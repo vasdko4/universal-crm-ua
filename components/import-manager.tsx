@@ -252,14 +252,18 @@ export function ImportManager({
   }
 
   async function handleFile(file: File) {
-    const text = await file.text()
-    const isXml = file.name.toLowerCase().endsWith(".xml")
-    const rows = isXml ? parseXML(text) : parseCSV(text)
-    if (rows.length === 0) {
+    try {
+      const text = await file.text()
+      const isXml = file.name.toLowerCase().endsWith(".xml")
+      const rows = isXml ? parseXML(text) : parseCSV(text)
+      if (rows.length === 0) {
+        toast.error(t.import.errorParsingFile)
+        return
+      }
+      setPreview({ fileName: file.name, type: isXml ? "xml" : "csv", rows })
+    } catch {
       toast.error(t.import.errorParsingFile)
-      return
     }
-    setPreview({ fileName: file.name, type: isXml ? "xml" : "csv", rows })
   }
 
   // Server Actions reject payloads over ~1MB — a catalog export with HTML
@@ -324,7 +328,7 @@ export function ImportManager({
               id="import-file"
               onChange={(e) => {
                 const file = e.target.files?.[0]
-                if (file) handleFile(file)
+                if (file) void handleFile(file)
               }}
             />
             {canEdit && (

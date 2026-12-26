@@ -78,8 +78,8 @@ export function PayForm({
       }
     }
 
-    poll()
-    pollRef.current = setInterval(poll, 5000)
+    void poll()
+    pollRef.current = setInterval(() => void poll(), 5000)
     return () => {
       if (pollRef.current) clearInterval(pollRef.current)
     }

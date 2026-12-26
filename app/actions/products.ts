@@ -446,7 +446,11 @@ async function syncRelations(
     .from(productVariants)
     .where(eq(productVariants.productId, productId))
   const variantKey = (options: VariantOptions): string =>
-    JSON.stringify(Object.keys(options).sort().map((k) => [k, options[k]]))
+    JSON.stringify(
+      Object.keys(options)
+        .sort((a, b) => a.localeCompare(b))
+        .map((k) => [k, options[k]]),
+    )
   const byOptions = new Map(existing.map((v) => [variantKey(v.options as VariantOptions), v]))
   const bySku = new Map(
     existing.filter((v) => v.sku?.trim()).map((v) => [v.sku!.trim(), v]),

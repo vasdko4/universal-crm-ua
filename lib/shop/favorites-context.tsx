@@ -78,7 +78,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       if (!cancelled) setIsReady(true)
     }
 
-    load()
+    void load()
     return () => {
       cancelled = true
     }
