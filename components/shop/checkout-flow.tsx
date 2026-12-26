@@ -190,10 +190,16 @@ export function CheckoutFlow({
 
   useEffect(() => {
     let cancelled = false
-    previewAutomaticDiscount(promoLines).then((res) => {
-      if (cancelled) return
-      setAutoDiscount(res.ok ? { name: res.name, discount: res.discount, noStacking: res.noStacking } : null)
-    })
+    previewAutomaticDiscount(promoLines)
+      .then((res) => {
+        if (cancelled) return
+        setAutoDiscount(res.ok ? { name: res.name, discount: res.discount, noStacking: res.noStacking } : null)
+      })
+      .catch(() => {
+        // Preview only — the authoritative discount is computed at order
+        // creation; on a transient failure show no automatic discount.
+        if (!cancelled) setAutoDiscount(null)
+      })
     return () => {
       cancelled = true
     }
@@ -231,6 +237,8 @@ export function CheckoutFlow({
         return
       }
       setApplied({ code: res.code, name: res.name, discount: res.discount, noStacking: res.noStacking })
+    } catch {
+      setPromoError(dict.account.genericError)
     } finally {
       setPromoChecking(false)
     }
@@ -247,15 +255,20 @@ export function CheckoutFlow({
   useEffect(() => {
     if (!applied) return
     let cancelled = false
-    validatePromoCode(applied.code, promoLines).then((res) => {
-      if (cancelled) return
-      if (!res.ok) {
-        setApplied(null)
-        setPromoError(res.error)
-      } else {
-        setApplied({ code: res.code, name: res.name, discount: res.discount, noStacking: res.noStacking })
-      }
-    })
+    validatePromoCode(applied.code, promoLines)
+      .then((res) => {
+        if (cancelled) return
+        if (!res.ok) {
+          setApplied(null)
+          setPromoError(res.error)
+        } else {
+          setApplied({ code: res.code, name: res.name, discount: res.discount, noStacking: res.noStacking })
+        }
+      })
+      .catch(() => {
+        // Transient failure — keep the applied promo; it is re-validated
+        // authoritatively when the order is created.
+      })
     return () => {
       cancelled = true
     }
@@ -1268,7 +1281,7 @@ export function CheckoutFlow({
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                         e.preventDefault()
-                        applyPromo()
+                        void applyPromo()
                       }
                     }}
                     placeholder={t.promoPlaceholder}

@@ -190,7 +190,9 @@ function MerchantFeedUrl({ siteUrl, t }: { siteUrl: string; t: AdminDictionary['
         variant="outline"
         size="sm"
         onClick={() => {
-          navigator.clipboard.writeText(url)
+          navigator.clipboard.writeText(url).catch(() => {
+            /* clipboard unavailable — the URL stays visible for manual copy */
+          })
           toast.success(t.toastCopied)
         }}
       >

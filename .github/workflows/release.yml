@@ -195,6 +195,10 @@ jobs:
       id-token: write
       contents: write
       packages: write
+    # NOSONAR: the SLSA generator reusable workflow MUST be referenced by
+    # tag (@vX.Y.Z) — slsa-verifier validates the builder identity from the
+    # tag ref, and SHA-pinning breaks provenance verification (upstream
+    # README, "Referencing SLSA builders and generators").
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0
     with:
       image: ${{ needs.merge.outputs.image }}

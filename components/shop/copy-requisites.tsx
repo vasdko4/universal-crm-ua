@@ -25,10 +25,15 @@ export function CopyRequisites({ text, className }: { text: string; className?: 
   const rows = useMemo(() => parseLines(text), [text])
 
   function copy(value: string, key: string) {
-    navigator.clipboard.writeText(value).then(() => {
-      setCopied(key)
-      setTimeout(() => setCopied((prev) => (prev === key ? null : prev)), 2000)
-    })
+    navigator.clipboard
+      .writeText(value)
+      .then(() => {
+        setCopied(key)
+        setTimeout(() => setCopied((prev) => (prev === key ? null : prev)), 2000)
+      })
+      .catch(() => {
+        /* clipboard unavailable (permissions/insecure context) — no feedback */
+      })
   }
 
   return (

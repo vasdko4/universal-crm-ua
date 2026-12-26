@@ -39,6 +39,9 @@ export function FavoritesGrid() {
         const byId = new Map(res.map((p) => [p.id, p]))
         setProducts(ids.map((id) => byId.get(id)).filter((p): p is ShopProduct => !!p))
       })
+      .catch(() => {
+        if (!cancelled) setProducts([])
+      })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
