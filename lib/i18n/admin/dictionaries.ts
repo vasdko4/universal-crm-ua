@@ -306,6 +306,11 @@ export type AdminDictionary = {
     presetHidden: string
     presetPopular: string
     bulkChooseAction: string
+    bulkActionDiscount: string
+    bulkDiscountLabel: string
+    bulkDiscountHint: string
+    toastDiscountSet: string
+    exportXlsx: string
     bulkActionPrice: string
     bulkActionStock: string
     bulkActionCategory: string
@@ -422,6 +427,26 @@ export type AdminDictionary = {
     toastSaveError: string
     toastDeleted: string
     toastDeleteError: string
+  }
+  media: {
+    title: string
+    subtitle: string
+    searchPlaceholder: string
+    upload: string
+    backfill: string
+    backfillDone: string
+    empty: string
+    altUk: string
+    altRu: string
+    saveAlt: string
+    altSaved: string
+    copyUrl: string
+    urlCopied: string
+    delete: string
+    deleted: string
+    pickTitle: string
+    pickFromLibrary: string
+    pickEmpty: string
   }
   trash: {
     title: string
@@ -2133,6 +2158,7 @@ const uk: AdminDictionary = {
     categories: 'Категорії',
     groups: 'Групи товарів',
     import: 'Імпорт',
+    mediaNav: 'Медіатека',
     promotions: 'Акції',
     modal_ads: 'Модальна реклама',
     bestsellers: 'Топ продажів',
@@ -2379,6 +2405,11 @@ const uk: AdminDictionary = {
     presetHidden: 'Приховані',
     presetPopular: 'Популярні',
     bulkChooseAction: 'Оберіть дію',
+    bulkActionDiscount: 'Знижка, %',
+    bulkDiscountLabel: 'Відсоток знижки (0 — скасувати знижку)',
+    bulkDiscountHint: 'Стара ціна збережеться, ціна знизиться на вказаний відсоток. 0 повертає стару ціну.',
+    toastDiscountSet: 'Знижку застосовано',
+    exportXlsx: 'Експорт Excel',
     bulkActionPrice: 'Встановити ціну',
     bulkActionStock: 'Змінити залишок (±)',
     bulkActionCategory: 'Змінити категорію',
@@ -2495,6 +2526,26 @@ const uk: AdminDictionary = {
     toastSaveError: 'Помилка збереження',
     toastDeleted: 'Групу видалено',
     toastDeleteError: 'Помилка видалення',
+  },
+  media: {
+    title: 'Медіатека',
+    subtitle: 'Усі фото магазину в одному місці: шукайте, додавайте alt-тексти і використовуйте повторно у товарах.',
+    searchPlaceholder: 'Пошук за назвою файлу або alt-текстом',
+    upload: 'Завантажити фото',
+    backfill: 'Підтягнути фото товарів і категорій',
+    backfillDone: 'Додано фото: {{count}}',
+    empty: 'Фото ще немає. Завантажте перше або підтягніть існуючі фото товарів.',
+    altUk: 'Alt-текст (укр)',
+    altRu: 'Alt-текст (рус)',
+    saveAlt: 'Зберегти alt',
+    altSaved: 'Alt-текст збережено',
+    copyUrl: 'Копіювати URL',
+    urlCopied: 'URL скопійовано',
+    delete: 'Видалити',
+    deleted: 'Фото видалено',
+    pickTitle: 'Вибрати фото з медіатеки',
+    pickFromLibrary: 'З медіатеки',
+    pickEmpty: 'У медіатеці ще немає фото',
   },
   trash: {
     title: 'Смітник',
@@ -4241,6 +4292,7 @@ const ru: AdminDictionary = {
     categories: 'Категории',
     groups: 'Группы товаров',
     import: 'Импорт',
+    mediaNav: 'Медиатека',
     promotions: 'Акции',
     modal_ads: 'Модальная реклама',
     bestsellers: 'Топ продаж',
@@ -4487,6 +4539,11 @@ const ru: AdminDictionary = {
     presetHidden: 'Скрытые',
     presetPopular: 'Популярные',
     bulkChooseAction: 'Выберите действие',
+    bulkActionDiscount: 'Скидка, %',
+    bulkDiscountLabel: 'Процент скидки (0 — отменить скидку)',
+    bulkDiscountHint: 'Старая цена сохранится, цена снизится на указанный процент. 0 возвращает старую цену.',
+    toastDiscountSet: 'Скидка применена',
+    exportXlsx: 'Экспорт Excel',
     bulkActionPrice: 'Установить цену',
     bulkActionStock: 'Изменить остаток (±)',
     bulkActionCategory: 'Изменить категорию',
@@ -4603,6 +4660,26 @@ const ru: AdminDictionary = {
     toastSaveError: 'Ошибка сохранения',
     toastDeleted: 'Группа удалена',
     toastDeleteError: 'Ошибка удаления',
+  },
+  media: {
+    title: 'Медиатека',
+    subtitle: 'Все фото магазина в одном месте: ищите, добавляйте alt-тексты и используйте повторно в товарах.',
+    searchPlaceholder: 'Поиск по имени файла или alt-тексту',
+    upload: 'Загрузить фото',
+    backfill: 'Подтянуть фото товаров и категорий',
+    backfillDone: 'Добавлено фото: {{count}}',
+    empty: 'Фото ещё нет. Загрузите первое или подтяните существующие фото товаров.',
+    altUk: 'Alt-текст (укр)',
+    altRu: 'Alt-текст (рус)',
+    saveAlt: 'Сохранить alt',
+    altSaved: 'Alt-текст сохранён',
+    copyUrl: 'Копировать URL',
+    urlCopied: 'URL скопирован',
+    delete: 'Удалить',
+    deleted: 'Фото удалено',
+    pickTitle: 'Выбрать фото из медиатеки',
+    pickFromLibrary: 'Из медиатеки',
+    pickEmpty: 'В медиатеке ещё нет фото',
   },
   trash: {
     title: 'Корзина',

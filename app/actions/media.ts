@@ -1,0 +1,44 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { pool } from '@/lib/db'
+import { assertPermission, assertWritePermission } from '@/lib/session'
+import { backfillMedia, listMedia, type MediaItem } from '@/lib/media'
+import { deleteImage } from '@/lib/storage'
+
+export async function getMedia(search = ''): Promise<MediaItem[]> {
+  await assertPermission('products')
+  return listMedia(search)
+}
+
+export async function updateMediaAlt(
+  id: number,
+  altUk: string,
+  altRu: string,
+): Promise<{ success: boolean }> {
+  await assertWritePermission('products')
+  await pool.query('UPDATE media_library SET alt_uk = $2, alt_ru = $3 WHERE id = $1', [
+    id,
+    altUk.slice(0, 500),
+    altRu.slice(0, 500),
+  ])
+  revalidatePath('/admin/media')
+  return { success: true }
+}
+
+export async function deleteMedia(id: number): Promise<{ success: boolean }> {
+  await assertWritePermission('products')
+  const { rows } = await pool.query('SELECT url FROM media_library WHERE id = $1', [id])
+  const url = rows[0]?.url as string | undefined
+  await pool.query('DELETE FROM media_library WHERE id = $1', [id])
+  if (url) await deleteImage(url).catch(() => {})
+  revalidatePath('/admin/media')
+  return { success: true }
+}
+
+export async function backfillMediaAction(): Promise<{ success: boolean; added: number }> {
+  await assertWritePermission('products')
+  const added = await backfillMedia()
+  revalidatePath('/admin/media')
+  return { success: true, added }
+}

@@ -5,7 +5,8 @@ import { isRateLimited } from '@/lib/api/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request: Request) {
+  const format = new URL(request.url).searchParams.get('format')
   const user = await getAdminUserWithPermission('products')
   if (!user) {
     return new Response('Unauthorized', { status: 401 })
@@ -80,7 +81,7 @@ export async function GET() {
 
   const truncated = rows.length > 5000
   const exportRows = truncated ? rows.slice(0, 5000) : rows
-  const lines = [header.map(csvCell).join(';')]
+  const dataRows: (string | number | null)[][] = []
   for (const r of exportRows) {
     let images = ''
     try {
@@ -89,7 +90,7 @@ export async function GET() {
     } catch {
       images = ''
     }
-    lines.push(
+    dataRows.push(
       [
         r.id,
         r.name_uk,
@@ -112,19 +113,40 @@ export async function GET() {
         r.description_uk,
         r.description_ru,
         r.created_at ? new Date(r.created_at).toISOString().slice(0, 10) : '',
-      ]
-        .map(csvCell)
-        .join(';'),
+      ],
     )
   }
 
+  const date = new Date().toISOString().slice(0, 10)
+
+  if (format === 'xlsx') {
+    const ExcelJS = (await import('exceljs')).default
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Товари')
+    sheet.addRow(header)
+    sheet.getRow(1).font = { bold: true }
+    for (const row of dataRows) sheet.addRow(row)
+    if (truncated) sheet.addRow(['EXPORT TRUNCATED AT 5000 ROWS'])
+    sheet.columns.forEach((col) => {
+      col.width = 18
+    })
+    const buffer = await workbook.xlsx.writeBuffer()
+    return new Response(buffer as ArrayBuffer, {
+      headers: {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="products-export-${date}.xlsx"`,
+      },
+    })
+  }
+
+  const lines = [header.map(csvCell).join(';')]
+  for (const row of dataRows) lines.push(row.map(csvCell).join(';'))
   if (truncated) {
     lines.push(csvCell('EXPORT TRUNCATED AT 5000 ROWS'))
   }
 
   // BOM so Excel opens the file with correct Cyrillic encoding.
   const csv = '\uFEFF' + lines.join('\r\n')
-  const date = new Date().toISOString().slice(0, 10)
 
   return new Response(csv, {
     headers: {

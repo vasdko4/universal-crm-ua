@@ -12,6 +12,7 @@ import {
   bulkSetProductPrice,
   bulkAdjustProductStock,
   bulkSetProductCategory,
+  bulkSetProductDiscount,
   bulkSetProductCharacteristics,
   updateProductPrice,
   updateProductStock,
@@ -93,7 +94,7 @@ type ProductPresetFilters = {
   sort?: string
 }
 
-type BulkAction = 'show' | 'hide' | 'price' | 'stock' | 'category' | 'chars' | 'trash'
+type BulkAction = 'show' | 'hide' | 'price' | 'discount' | 'stock' | 'category' | 'chars' | 'trash'
 
 function formatPrice(value: string | null, currency = 'UAH', locale: string = 'uk') {
   if (value == null) return '—'
@@ -126,6 +127,7 @@ export function ProductsTable({
   const searchRef = useRef<HTMLInputElement>(null)
   const [deleteTarget, setDeleteTarget] = useState<number[] | null>(null)
   const [bulkPrice, setBulkPrice] = useState('')
+  const [bulkDiscount, setBulkDiscount] = useState('')
   const [bulkDelta, setBulkDelta] = useState('')
   const [bulkCategory, setBulkCategory] = useState('')
   const [bulkBrand, setBulkBrand] = useState('')
@@ -249,6 +251,15 @@ export function ProductsTable({
         runBulk(() => bulkSetProductPrice(ids, n), t.toastPriceSet)
         break
       }
+      case 'discount': {
+        const n = parseBulkNumber(bulkDiscount)
+        if (n === null || n < 0 || n > 99) {
+          toast.error(t.invalidNumber)
+          return
+        }
+        runBulk(() => bulkSetProductDiscount(ids, n), t.toastDiscountSet)
+        break
+      }
       case 'stock': {
         const n = parseBulkNumber(bulkDelta)
         if (n === null) {
@@ -293,6 +304,12 @@ export function ProductsTable({
             <a href="/api/admin/products/export" download>
               <Download className="size-4" />
               {t.exportCsv}
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href="/api/admin/products/export?format=xlsx" download>
+              <Download className="size-4" />
+              {t.exportXlsx}
             </a>
           </Button>
           {canEdit && (
@@ -770,6 +787,7 @@ export function ProductsTable({
         isPending={isPending}
         confirmDisabled={
           (bulkAction === 'price' && !bulkPrice.trim()) ||
+          (bulkAction === 'discount' && !bulkDiscount.trim()) ||
           (bulkAction === 'stock' && !bulkDelta.trim()) ||
           (bulkAction === 'category' && !bulkCategory) ||
           (bulkAction === 'chars' &&
@@ -806,6 +824,25 @@ export function ProductsTable({
                 className="ml-6 w-48"
                 aria-label={t.bulkPriceLabel}
               />
+            )}
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value="discount" id="bulk-discount" />
+              <Label htmlFor="bulk-discount">{t.bulkActionDiscount}</Label>
+            </div>
+            {bulkAction === 'discount' && (
+              <>
+                <Input
+                  value={bulkDiscount}
+                  onChange={(e) => setBulkDiscount(e.target.value)}
+                  placeholder="10"
+                  inputMode="numeric"
+                  className="ml-6 w-48"
+                  aria-label={t.bulkDiscountLabel}
+                />
+                <p className="ml-6 text-xs text-muted-foreground">{t.bulkDiscountHint}</p>
+              </>
             )}
           </div>
           <div className="flex flex-col gap-2">

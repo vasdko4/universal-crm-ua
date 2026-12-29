@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { isOwnBlobUrl } from '@/lib/api/blob-url'
+import { MediaPickerButton } from '@/components/media/media-picker'
 
 async function uploadToBlob(file: File, fallbackError: string): Promise<string> {
   const fd = new FormData()
@@ -119,6 +120,7 @@ export function ImageUploader({
             {t.replace}
           </button>
         )}
+        <MediaPickerButton onPick={(url) => onChange(url)} />
         {error && <span className="text-xs text-destructive">{error}</span>}
       </div>
     </div>
@@ -290,6 +292,11 @@ export function ImageGalleryUploader({
           <span className="text-[10px]">{busy ? t.uploading : t.addPhoto}</span>
         </button>
       </div>
+      <MediaPickerButton
+        onPick={(url) => {
+          if (!images.includes(url)) onChange([...images, url])
+        }}
+      />
       {error && <span className="text-xs text-destructive">{error}</span>}
       {images.length > 0 && (
         <p className="text-xs text-muted-foreground">{t.galleryOrderHint}</p>

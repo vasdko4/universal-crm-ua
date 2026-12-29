@@ -17,6 +17,7 @@ import {
   Settings,
   Shield,
   FileUp,
+  Images,
   Trash2,
   ScrollText,
   RefreshCw,
@@ -95,6 +96,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: '/admin/categories', label: 'Категорії', icon: FolderTree, permission: 'categories' },
       { href: '/admin/groups', label: 'Групи товарів', icon: Layers, permission: 'groups' },
       { href: '/admin/import', label: 'Імпорт', icon: FileUp, permission: 'import' },
+      { href: '/admin/media', label: 'Медіатека', icon: Images, permission: 'products', labelKey: 'mediaNav' },
     ],
   },
   {

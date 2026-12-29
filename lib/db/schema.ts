@@ -777,6 +777,17 @@ export const storeSettings = pgTable('store_settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 
+// Медиабиблиотека: все загруженные фото магазина с alt-текстами uk/ru.
+// Регистрируются при загрузке; существующие фото товаров/категорий
+// подтягиваются backfill-ом из админки. См. lib/media.ts.
+export const mediaLibrary = pgTable('media_library', {
+  id: serial('id').primaryKey(),
+  url: varchar('url', { length: 500 }).notNull().unique(),
+  altUk: varchar('alt_uk', { length: 500 }).notNull().default(''),
+  altRu: varchar('alt_ru', { length: 500 }).notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+})
+
 export const analyticsEvents = pgTable('analytics_events', {
   id: serial('id').primaryKey(),
   type: varchar('type', { length: 30 }).notNull(),
