@@ -306,6 +306,11 @@ export function OrdersList({
             >
               {t.clearSelection}
             </Button>
+            <Button type="button" size="sm" variant="outline" asChild>
+              <a href={`/api/admin/np-label?orderIds=${selected.join(',')}`} target="_blank" rel="noopener noreferrer">
+                {t.printTtnBulk}
+              </a>
+            </Button>
             {canEdit && (
               <Button
                 type="button"

@@ -17,6 +17,10 @@ import { pickLocalized } from '@/lib/i18n/config'
 import { getStaffTwoFactorState } from '@/app/actions/staff-2fa'
 import { hasBackupEncryptionKey } from '@/lib/shop/backup-crypto'
 import { StaffTwoFactorCard } from '@/components/staff-2fa-card'
+import { pool } from '@/lib/db'
+import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { getActiveGateways } from '@/lib/shop/queries'
+import { CheckCircle2, Circle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
@@ -91,6 +95,37 @@ export default async function DashboardPage() {
 
   const backupKeyMissing = !hasBackupEncryptionKey()
 
+  // Onboarding checklist: shown until payment, delivery, products and
+  // contacts are all in place, then disappears on its own.
+  const onboarding = await (async () => {
+    try {
+      const [gateways, settings, counts] = await Promise.all([
+        getActiveGateways().catch(() => []),
+        getStoreSettingsInternal().catch(() => null),
+        pool.query(
+          `SELECT
+             (SELECT COUNT(*) FROM products WHERE deleted_at IS NULL) AS products,
+             (SELECT COUNT(*) FROM delivery_methods
+               WHERE code = 'nova_poshta' AND is_active = true
+                 AND COALESCE(config->>'apiKey', '') <> '') AS delivery`,
+        ),
+      ])
+      return [
+        { label: t.onboardingPayment, done: gateways.length > 0, href: '/admin/settings' },
+        { label: t.onboardingDelivery, done: Number(counts.rows[0]?.delivery ?? 0) > 0, href: '/admin/delivery' },
+        { label: t.onboardingProducts, done: Number(counts.rows[0]?.products ?? 0) > 0, href: '/admin/products' },
+        {
+          label: t.onboardingContacts,
+          done: Boolean(settings?.contact.phones.some((phone) => phone.trim())),
+          href: '/admin/settings',
+        },
+      ]
+    } catch {
+      return []
+    }
+  })()
+  const onboardingPending = onboarding.some((step) => !step.done)
+
   const cards = [
     { label: t.statOrdersTotal, value: dash(statsFailed, stats.total), icon: ShoppingCart, tone: 'text-primary' },
     { label: t.statOrdersActive, value: dash(statsFailed, stats.active), icon: Package, tone: 'text-warning' },
@@ -122,6 +157,31 @@ export default async function DashboardPage() {
       )}
 
       <StaffTwoFactorCard enabled={twoFa.enabled} />
+
+      {onboardingPending && (
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h2 className="font-semibold text-foreground">{t.onboardingTitle}</h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t.onboardingSubtitle}</p>
+          <ul className="flex flex-col gap-2">
+            {onboarding.map((step) => (
+              <li key={step.label}>
+                <Link
+                  href={step.href}
+                  className="flex items-center gap-2 text-sm text-foreground hover:underline"
+                >
+                  {step.done ? (
+                    <CheckCircle2 className="size-4 shrink-0 text-success" />
+                  ) : (
+                    <Circle className="size-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className={step.done ? 'text-muted-foreground line-through' : ''}>{step.label}</span>
+                  {step.done && <span className="text-xs text-muted-foreground">{t.onboardingDone}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {backupKeyMissing && (
         <div className="rounded-xl border border-warning/40 bg-card p-4">
