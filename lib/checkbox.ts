@@ -251,7 +251,7 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
     }
 
     const { rows } = await pool.query(
-      `SELECT id, order_number, payment_method, customer_email, customer_phone,
+      `SELECT id, order_number, payment_method, payment_status, customer_email, customer_phone,
               items_total, delivery_cost, discount_total, total,
               fiscal_receipt_id, fiscal_status, fiscal_code, fiscal_url
          FROM orders WHERE id = $1`,
@@ -261,6 +261,12 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
     if (!order) return { ok: false, status: 'error', error: 'Замовлення не знайдено' }
     if (order.fiscal_status === 'done') {
       return { ok: true, status: 'done', fiscalCode: order.fiscal_code, fiscalUrl: order.fiscal_url }
+    }
+    // Fiscal receipt only after a successful order: payment must be
+    // confirmed (online gateway paid, or COD marked paid when the money
+    // was received). Never fiscalize an unpaid/pending order.
+    if (order.payment_status !== 'paid' && order.payment_status !== 'partially_refunded') {
+      return { ok: false, status: 'skipped', error: 'Чек пробивається лише після успішної оплати замовлення' }
     }
 
     // Claim the receipt UUID once; concurrent callers share it.
