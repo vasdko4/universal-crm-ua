@@ -35,6 +35,10 @@ function gatewayFields(t: AdminDictionary): Record<string, FieldDef[]> {
     monobank: [
       { key: 'token', label: t.payments.monobankTokenLabel, secret: true, hint: t.payments.monobankTokenHint },
     ],
+    liqpay: [
+      { key: 'publicKey', label: 'Public key', hint: t.payments.liqpayPublicKeyHint },
+      { key: 'privateKey', label: 'Private key', secret: true, hint: t.payments.liqpayPrivateKeyHint },
+    ],
   }
 }
 
@@ -92,16 +96,21 @@ function GatewayUrls({ code }: { code: string }) {
           { label: t.payments.serviceUrlLabel, url: `${origin}/api/payments/wayforpay/callback` },
           { label: t.payments.approvedUrlLabel, url: `${origin}/checkout/return` },
         ]
-      : [
-          { label: t.payments.webhookUrlLabel, url: `${origin}/api/payments/monobank/callback` },
-          { label: t.payments.redirectUrlLabel, url: `${origin}/checkout/return` },
-        ]
+      : code === 'liqpay'
+        ? [
+            { label: t.payments.webhookUrlLabel, url: `${origin}/api/payments/liqpay/callback` },
+            { label: t.payments.redirectUrlLabel, url: `${origin}/checkout/return` },
+          ]
+        : [
+            { label: t.payments.webhookUrlLabel, url: `${origin}/api/payments/monobank/callback` },
+            { label: t.payments.redirectUrlLabel, url: `${origin}/checkout/return` },
+          ]
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3">
       <div className="flex items-center gap-2 text-xs font-medium text-foreground">
         <Link2 className="size-3.5" />
-        {t.payments.urlsSectionTitlePrefix} {code === 'wayforpay' ? 'WayForPay' : 'Monobank'}
+        {t.payments.urlsSectionTitlePrefix} {code === 'wayforpay' ? 'WayForPay' : code === 'liqpay' ? 'LiqPay' : 'Monobank'}
       </div>
       {rows.map((r) => (
         <CopyUrlRow key={r.url + r.label} label={r.label} url={r.url} />
@@ -164,7 +173,7 @@ function GatewayCard({ gateway }: { gateway: GatewayView }) {
           <div>
             <CardTitle className="text-base">{gateway.name}</CardTitle>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {gateway.code === 'wayforpay' ? t.payments.wfpDesc : t.payments.monoDesc}
+              {gateway.code === 'wayforpay' ? t.payments.wfpDesc : gateway.code === 'liqpay' ? t.payments.liqpayDesc : t.payments.monoDesc}
             </p>
           </div>
         </div>

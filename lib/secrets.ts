@@ -186,7 +186,7 @@ export function getBackupDataKey(keyId?: string): { key: Buffer; keyId: string }
 }
 
 /** Secret-bearing keys inside `payment_gateways.config` JSONB. */
-export const GATEWAY_CONFIG_SECRET_KEYS = ['token', 'merchantSecretKey', 'merchantPassword'] as const
+export const GATEWAY_CONFIG_SECRET_KEYS = ['token', 'merchantSecretKey', 'merchantPassword', 'privateKey'] as const
 
 /** Secret-bearing keys inside `delivery_methods.config` JSONB. */
 export const DELIVERY_CONFIG_SECRET_KEYS = ['apiKey'] as const

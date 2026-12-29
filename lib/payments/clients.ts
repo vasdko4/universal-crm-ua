@@ -12,6 +12,9 @@ export function isGatewayConfigured(code: string, config: unknown): boolean {
     const token = str(c.token)
     return token.length > 0 && !token.startsWith('test_')
   }
+  if (code === 'liqpay') {
+    return Boolean(str(c.publicKey) && str(c.privateKey))
+  }
   return false
 }
 
@@ -498,5 +501,210 @@ export async function monobankRefund(
     return { ok: false, message: data?.errText || 'Ошибка возврата', raw: data }
   } catch (e) {
     return { ok: false, message: (e as Error).message }
+  }
+}
+
+/* --------------------------------- LiqPay --------------------------------- */
+
+type LiqPayConfig = { publicKey?: string; privateKey?: string }
+const LIQPAY_API = 'https://www.liqpay.ua/api/request'
+
+// LiqPay status -> internal status.
+const LIQPAY_STATUS_MAP: Record<string, string> = {
+  success: 'paid',
+  sandbox: 'paid',
+  processing: 'pending',
+  wait_accept: 'pending',
+  wait_secure: 'pending',
+  wait_card: 'pending',
+  wait_compensation: 'pending',
+  invoice_wait: 'pending',
+  prepared: 'pending',
+  failure: 'failed',
+  error: 'failed',
+  reversed: 'refunded',
+  refunded: 'refunded',
+}
+
+/** Same rule as wfpStatusFromTransaction, for LiqPay statuses. Pure. */
+export function liqpayStatusFromPayment(status: unknown): string | null {
+  const mapped = typeof status === 'string' ? LIQPAY_STATUS_MAP[status] : undefined
+  return typeof mapped === 'string' ? mapped : null
+}
+
+function liqpayData(privateKey: string, params: Record<string, unknown>) {
+  const data = Buffer.from(JSON.stringify(params), 'utf8').toString('base64')
+  // LiqPay signature is base64(sha1(private_key + data + private_key)) —
+  // the protocol mandates SHA-1; there is no stronger option.
+  // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
+  const signature = crypto
+    .createHash('sha1')
+    .update(privateKey + data + privateKey, 'utf8')
+    .digest('base64')
+  return { data, signature }
+}
+
+async function liqpayRequest(
+  config: LiqPayConfig,
+  params: Record<string, unknown>,
+): Promise<any> {
+  const { data, signature } = liqpayData(config.privateKey ?? '', {
+    public_key: config.publicKey,
+    version: 3,
+    ...params,
+  })
+  const res = await fetchWithTimeout(LIQPAY_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ data, signature }).toString(),
+    timeoutMs: 15_000,
+    label: 'LiqPay API',
+  })
+  return res.json()
+}
+
+/**
+ * Creates a LiqPay invoice (action invoice_send) and returns the hosted
+ * payment page URL (href). The buyer pays by card / Apple Pay / Google Pay
+ * on LiqPay's page; result arrives via server_url callback.
+ */
+export async function liqpayCreateInvoice(
+  config: LiqPayConfig,
+  params: {
+    orderReference: string
+    amount: number
+    currency: string
+    description: string
+    clientEmail?: string
+    serverUrl?: string
+    resultUrl?: string
+  },
+): Promise<GatewayResult> {
+  if (!config.publicKey || !config.privateKey) {
+    return { ok: false, message: 'LiqPay: не заполнены ключи шлюза' }
+  }
+  if (!isSupportedGatewayCurrency(params.currency)) {
+    return { ok: false, message: 'LiqPay: неподдерживаемая валюта' }
+  }
+  const amount = Number(params.amount.toFixed(2))
+  try {
+    const data = await liqpayRequest(config, {
+      action: 'invoice_send',
+      email: params.clientEmail || 'buyer@example.com',
+      amount,
+      currency: params.currency,
+      order_id: params.orderReference,
+      goods: [{ amount, count: 1, unit: 'шт', name: params.description.slice(0, 255) }],
+      server_url: params.serverUrl || undefined,
+      result_url: params.resultUrl || undefined,
+      language: 'uk',
+    })
+    if (data?.result === 'ok' && data?.href) {
+      return {
+        ok: true,
+        status: 'pending',
+        invoiceId: data.invoice_id ? String(data.invoice_id) : undefined,
+        paymentUrl: data.href,
+        message: 'Счёт создан',
+        raw: data,
+      }
+    }
+    return { ok: false, message: data?.err_description || data?.err_code || 'Ошибка создания счёта', raw: data }
+  } catch (e) {
+    return { ok: false, message: (e as Error).message }
+  }
+}
+
+export async function liqpayCheckStatus(
+  config: LiqPayConfig,
+  orderReference: string,
+): Promise<GatewayResult> {
+  if (!config.publicKey || !config.privateKey) {
+    return { ok: false, message: 'LiqPay: не заполнены ключи шлюза' }
+  }
+  try {
+    const data = await liqpayRequest(config, { action: 'status', order_id: orderReference })
+    const status = liqpayStatusFromPayment(data?.status)
+    if (status == null) {
+      return {
+        ok: false,
+        message:
+          data?.err_description ||
+          `LiqPay: невідомий статус «${typeof data?.status === 'string' ? data.status : 'порожня відповідь'}»`,
+        raw: data,
+      }
+    }
+    return {
+      ok: true,
+      status,
+      message: data?.status,
+      raw: data,
+      amount: data?.amount != null ? Number(data.amount) : undefined,
+    }
+  } catch (e) {
+    return { ok: false, message: (e as Error).message }
+  }
+}
+
+export async function liqpayRefund(
+  config: LiqPayConfig,
+  params: { orderReference: string; amount: number },
+): Promise<GatewayResult> {
+  if (!config.publicKey || !config.privateKey) {
+    return { ok: false, message: 'LiqPay: не заполнены ключи шлюза' }
+  }
+  const amount = Number(params.amount.toFixed(2))
+  try {
+    const data = await liqpayRequest(config, {
+      action: 'refund',
+      order_id: params.orderReference,
+      amount,
+    })
+    if (data?.result === 'ok' || data?.status === 'reversed') {
+      return { ok: true, status: 'refunded', refundedAmount: amount, message: data?.status, raw: data }
+    }
+    return { ok: false, message: data?.err_description || data?.err_code || 'Ошибка возврата', raw: data }
+  } catch (e) {
+    return { ok: false, message: (e as Error).message }
+  }
+}
+
+export type LiqPayCallback = {
+  valid: boolean
+  orderReference?: string
+  status?: string
+  amount?: number
+  currency?: string
+  raw: Record<string, unknown>
+}
+
+// Verifies the LiqPay callback signature (base64 sha1 of private+data+private)
+// and decodes the payload. Never trust an unverified body.
+export function liqpayVerifyCallback(
+  privateKey: string,
+  data: string,
+  signature: string,
+): LiqPayCallback {
+  // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
+  const expected = crypto
+    .createHash('sha1')
+    .update(privateKey + data + privateKey, 'utf8')
+    .digest('base64')
+  const left = Buffer.from(expected)
+  const right = Buffer.from(signature)
+  const valid = left.length === right.length && crypto.timingSafeEqual(left, right)
+  let raw: Record<string, unknown> = {}
+  try {
+    raw = JSON.parse(Buffer.from(data, 'base64').toString('utf8')) as Record<string, unknown>
+  } catch {
+    return { valid: false, raw }
+  }
+  return {
+    valid,
+    orderReference: typeof raw.order_id === 'string' ? raw.order_id : undefined,
+    status: liqpayStatusFromPayment(raw.status) ?? undefined,
+    amount: raw.amount != null ? Number(raw.amount) : undefined,
+    currency: typeof raw.currency === 'string' ? raw.currency : undefined,
+    raw,
   }
 }

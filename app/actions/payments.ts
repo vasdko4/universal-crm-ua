@@ -15,6 +15,9 @@ import {
   monobankCreateInvoice,
   monobankCheckStatus,
   monobankRefund,
+  liqpayCreateInvoice,
+  liqpayCheckStatus,
+  liqpayRefund,
   reconcilePendingRefund,
   type GatewayResult,
 } from '@/lib/payments/clients'
@@ -35,7 +38,7 @@ type ActionResult = { ok: boolean; message: string; paymentUrl?: string; ambiguo
 // login required) could previously call this and read those secrets, which
 // would let them forge valid WayForPay webhook signatures (mark any order
 // "paid" for free) or call Monobank's API as the merchant.
-const GATEWAY_SECRET_KEYS = ['merchantSecretKey', 'merchantPassword', 'token'] as const
+const GATEWAY_SECRET_KEYS = ['merchantSecretKey', 'merchantPassword', 'token', 'privateKey'] as const
 
 export async function getGateways() {
   await assertPermission('payments')
@@ -63,13 +66,14 @@ async function getGateway(code: string) {
 const GATEWAY_CONFIG_KEYS: Record<string, readonly string[]> = {
   wayforpay: ['merchantAccount', 'merchantSecretKey', 'merchantDomainName', 'merchantPassword'],
   monobank: ['token'],
+  liqpay: ['publicKey', 'privateKey'],
 } as const
 
 export async function updateGateway(
   code: string,
   data: { isActive: boolean; isTestMode: boolean; config: Record<string, string> },
 ): Promise<ActionResult> {
-  if (code !== 'wayforpay' && code !== 'monobank') {
+  if (code !== 'wayforpay' && code !== 'monobank' && code !== 'liqpay') {
     return { ok: false, message: 'Неизвестный шлюз' }
   }
   if (typeof data.isActive !== 'boolean' || typeof data.isTestMode !== 'boolean') {
@@ -285,6 +289,16 @@ export async function createPayment(input: {
       description: input.description || 'Оплата заказа',
       redirectUrl: baseUrl ? `${baseUrl}/payments` : undefined,
     })
+  } else if (input.gatewayCode === 'liqpay') {
+    result = await liqpayCreateInvoice(config, {
+      orderReference,
+      amount: input.amount,
+      currency: input.currency,
+      description: input.description || 'Оплата заказа',
+      clientEmail: input.customerEmail,
+      serverUrl: baseUrl ? `${baseUrl}/api/payments/liqpay/callback` : undefined,
+      resultUrl: baseUrl ? `${baseUrl}/payments` : undefined,
+    })
   } else {
     return { ok: false, message: 'Неизвестный шлюз' }
   }
@@ -335,6 +349,8 @@ export async function refreshPaymentStatus(paymentId: number): Promise<ActionRes
   } else if (payment.gatewayCode === 'monobank') {
     if (!payment.invoiceId) return { ok: false, message: 'Отсутствует invoiceId' }
     result = await monobankCheckStatus(config, payment.invoiceId)
+  } else if (payment.gatewayCode === 'liqpay') {
+    result = await liqpayCheckStatus(config, payment.orderReference)
   } else {
     return { ok: false, message: 'Неизвестный шлюз' }
   }
@@ -469,6 +485,8 @@ async function reconcilePendingRefundAtGateway(
   } else if (payment.gatewayCode === 'monobank') {
     if (!payment.invoiceId) return { outcome: 'unknown' }
     check = await monobankCheckStatus(config, payment.invoiceId)
+  } else if (payment.gatewayCode === 'liqpay') {
+    check = await liqpayCheckStatus(config, payment.orderReference)
   } else {
     return { outcome: 'unknown' }
   }
@@ -656,6 +674,8 @@ export async function refundPayment(
         return { ok: false, message: 'Отсутствует invoiceId' }
       }
       result = await monobankRefund(config, { invoiceId: payment.invoiceId, amount: refundAmount })
+    } else if (payment.gatewayCode === 'liqpay') {
+      result = await liqpayRefund(config, { orderReference: payment.orderReference, amount: refundAmount })
     } else {
       await rollbackReserve()
       return { ok: false, message: 'Неизвестный шлюз' }

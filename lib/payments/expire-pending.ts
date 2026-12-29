@@ -2,7 +2,7 @@ import { db, pool } from '@/lib/db'
 import { decryptConfigSecrets, GATEWAY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { paymentGateways, payments } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
-import { monobankCheckStatus, wayforpayCheckStatus } from '@/lib/payments/clients'
+import { liqpayCheckStatus, monobankCheckStatus, wayforpayCheckStatus } from '@/lib/payments/clients'
 import { settlePayment } from '@/lib/payments/settle'
 import { releasePromotionUsageForOrder } from '@/lib/shop/promo-usage'
 import { reportError } from '@/lib/server-errors'
@@ -44,7 +44,7 @@ export async function expirePendingPayments(opts?: {
   for (const row of rows) {
     try {
       let canCancel = !row.gateway_code
-      if (row.gateway_code === 'wayforpay' || (row.gateway_code === 'monobank' && row.invoice_id)) {
+      if (row.gateway_code === 'wayforpay' || row.gateway_code === 'liqpay' || (row.gateway_code === 'monobank' && row.invoice_id)) {
         const [gateway] = await db
           .select()
           .from(paymentGateways)
@@ -58,7 +58,9 @@ export async function expirePendingPayments(opts?: {
         const result =
           row.gateway_code === 'wayforpay'
             ? await wayforpayCheckStatus(cfg, row.order_number)
-            : await monobankCheckStatus(cfg, row.invoice_id as string)
+            : row.gateway_code === 'liqpay'
+              ? await liqpayCheckStatus(cfg, row.order_number)
+              : await monobankCheckStatus(cfg, row.invoice_id as string)
         if (!result.ok || !result.status) continue
         if (result.status === 'paid' || result.status === 'refunded') {
           await settlePayment(row.order_number, result.status, {

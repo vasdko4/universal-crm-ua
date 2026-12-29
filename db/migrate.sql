@@ -877,3 +877,8 @@ CREATE TABLE IF NOT EXISTS "media_library" (
   "alt_ru" varchar(500) NOT NULL DEFAULT '',
   "created_at" timestamptz DEFAULT now()
 );
+
+-- ---------- LiqPay gateway row (inactive until keys are entered) ----------
+INSERT INTO "payment_gateways" ("code", "name", "is_active", "is_test_mode", "config", "sort_order")
+VALUES ('liqpay', 'LiqPay', false, true, '{"publicKey":"","privateKey":""}'::jsonb, 3)
+ON CONFLICT ("code") DO NOTHING;
