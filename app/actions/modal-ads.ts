@@ -124,7 +124,7 @@ function toValues(input: ModalAdInput) {
     size: input.size,
     startsAt: new Date(input.startsAt),
     endsAt: input.endsAt ? new Date(input.endsAt) : null,
-    isActive: input.isActive ?? true,
+    isActive: input.isActive ?? false,
   }
 }
 

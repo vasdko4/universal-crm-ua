@@ -534,6 +534,12 @@ export type AdminDictionary = {
     navProm: string
     navStorage: string
     navSystem: string
+    groupStore: string
+    groupAppearance: string
+    groupContacts: string
+    groupMarketing: string
+    groupIntegrations: string
+    groupSystem: string
     cacheTitle: string
     cacheDesc: string
     clearCacheLabel: string
@@ -2408,7 +2414,7 @@ const uk: AdminDictionary = {
   },
   groups: {
     title: 'Групи товарів',
-    subtitle: 'Добірки товарів для вітрин і акцій',
+    subtitle: 'Добірки товарів для вітрин і акцій. На відміну від категорій, товар може бути у багатьох групах одночасно — наприклад «Хіти продажу» або «Подарунки до 500 грн». Якщо добірки не потрібні, розділ можна не використовувати.',
     countOne: 'група',
     countFew: 'групи',
     countMany: 'груп',
@@ -2569,6 +2575,12 @@ const uk: AdminDictionary = {
     navProm: 'Prom.ua',
     navStorage: 'Сховище фото',
     navSystem: 'Система',
+    groupStore: 'Магазин',
+    groupAppearance: 'Зовнішній вигляд',
+    groupContacts: 'Контакти',
+    groupMarketing: 'Маркетинг',
+    groupIntegrations: 'Інтеграції',
+    groupSystem: 'Система',
     cacheTitle: 'Кеш сайту',
     cacheDesc:
       'Вітрина кешує каталог, сторінки товарів, налаштування та відгуки, щоб працювати швидко. Якщо після змін (імпорт товарів, правки напряму в базі) на сайті видно старі дані — очистіть кеш вручну.',
@@ -4478,7 +4490,7 @@ const ru: AdminDictionary = {
   },
   groups: {
     title: 'Группы товаров',
-    subtitle: 'Подборки товаров для витрин и акций',
+    subtitle: 'Подборки товаров для витрин и акций. В отличие от категорий, товар может быть во многих группах одновременно — например «Хиты продаж» или «Подарки до 500 грн». Если подборки не нужны, раздел можно не использовать.',
     countOne: 'группа',
     countFew: 'группы',
     countMany: 'групп',
@@ -4639,6 +4651,12 @@ const ru: AdminDictionary = {
     navProm: 'Prom.ua',
     navStorage: 'Хранилище фото',
     navSystem: 'Система',
+    groupStore: 'Магазин',
+    groupAppearance: 'Внешний вид',
+    groupContacts: 'Контакты',
+    groupMarketing: 'Маркетинг',
+    groupIntegrations: 'Интеграции',
+    groupSystem: 'Система',
     cacheTitle: 'Кеш сайта',
     cacheDesc:
       'Витрина кеширует каталог, страницы товаров, настройки и отзывы, чтобы работать быстро. Если после изменений (импорт товаров, правки напрямую в базе) на сайте видны старые данные — очистите кеш вручную.',

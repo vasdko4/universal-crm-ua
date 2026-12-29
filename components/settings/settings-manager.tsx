@@ -63,23 +63,57 @@ type Section =
   | 'storage'
   | 'system'
 
-function getSections(t: AdminDictionary['settings']): { key: Section; label: string; icon: typeof Store }[] {
+type SectionItem = { key: Section; label: string; icon: typeof Store }
+
+// 15 tabs grouped under six headings so a setting is found by meaning,
+// not by scanning a flat list.
+function getSectionGroups(
+  t: AdminDictionary['settings'],
+): { label: string; items: SectionItem[] }[] {
   return [
-    { key: 'general', label: t.navGeneral, icon: Store },
-    { key: 'homepage', label: t.navHomepage, icon: LayoutTemplate },
-    { key: 'seo', label: t.navSeo, icon: Search },
-    { key: 'design', label: t.navDesign, icon: Palette },
-    { key: 'branding', label: t.navBranding, icon: ImageIcon },
-    { key: 'contacts', label: t.navContacts, icon: Phone },
-    { key: 'widget', label: t.navWidget, icon: MessageCircle },
-    { key: 'social', label: t.navSocial, icon: Share2 },
-    { key: 'email', label: t.navEmail, icon: Mail },
-    { key: 'notifications', label: t.navNotifications, icon: Bell },
-    { key: 'ads', label: t.navAds, icon: BarChart3 },
-    { key: 'googleAuth', label: t.navGoogleAuth, icon: KeyRound },
-    { key: 'prom', label: t.navProm, icon: RefreshCw },
-    { key: 'storage', label: t.navStorage, icon: HardDrive },
-    { key: 'system', label: t.navSystem, icon: Power },
+    {
+      label: t.groupStore,
+      items: [
+        { key: 'general', label: t.navGeneral, icon: Store },
+        { key: 'homepage', label: t.navHomepage, icon: LayoutTemplate },
+      ],
+    },
+    {
+      label: t.groupAppearance,
+      items: [
+        { key: 'design', label: t.navDesign, icon: Palette },
+        { key: 'branding', label: t.navBranding, icon: ImageIcon },
+      ],
+    },
+    {
+      label: t.groupContacts,
+      items: [
+        { key: 'contacts', label: t.navContacts, icon: Phone },
+        { key: 'widget', label: t.navWidget, icon: MessageCircle },
+        { key: 'social', label: t.navSocial, icon: Share2 },
+      ],
+    },
+    {
+      label: t.groupMarketing,
+      items: [
+        { key: 'seo', label: t.navSeo, icon: Search },
+        { key: 'ads', label: t.navAds, icon: BarChart3 },
+        { key: 'prom', label: t.navProm, icon: RefreshCw },
+      ],
+    },
+    {
+      label: t.groupIntegrations,
+      items: [
+        { key: 'email', label: t.navEmail, icon: Mail },
+        { key: 'notifications', label: t.navNotifications, icon: Bell },
+        { key: 'googleAuth', label: t.navGoogleAuth, icon: KeyRound },
+        { key: 'storage', label: t.navStorage, icon: HardDrive },
+      ],
+    },
+    {
+      label: t.groupSystem,
+      items: [{ key: 'system', label: t.navSystem, icon: Power }],
+    },
   ]
 }
 
@@ -90,7 +124,7 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
   const [data, setData] = useState<StoreSettingsData>(initial)
   const [section, setSection] = useState<Section>('general')
   const [pending, startTransition] = useTransition()
-  const SECTIONS = getSections(t)
+  const SECTION_GROUPS = getSectionGroups(t)
 
   function save() {
     startTransition(async () => {
@@ -135,19 +169,26 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_1fr]">
         <nav className="flex flex-row flex-wrap gap-1 lg:flex-col">
-          {SECTIONS.map((s) => (
-            <button
-              key={s.key}
-              onClick={() => setSection(s.key)}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
-                section === s.key
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-            >
-              <s.icon className="size-4" />
-              {s.label}
-            </button>
+          {SECTION_GROUPS.map((group) => (
+            <div key={group.label} className="flex flex-row flex-wrap gap-1 lg:flex-col">
+              <p className="hidden px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground first:pt-0 lg:block">
+                {group.label}
+              </p>
+              {group.items.map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => setSection(s.key)}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    section === s.key
+                      ? 'bg-primary/10 text-primary'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  <s.icon className="size-4" />
+                  {s.label}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 

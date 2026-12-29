@@ -136,7 +136,7 @@ const emptyForm = (): FormState => ({
   size: 'medium',
   startsAt: toLocalInput(new Date()),
   endsAt: '',
-  isActive: true,
+  isActive: false,
 })
 
 const fromAd = (ad: ModalAd): FormState => ({

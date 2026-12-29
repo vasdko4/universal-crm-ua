@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Store, LogOut, ChevronDown, ShieldCheck, X } from 'lucide-react'
 import { clearStaffTwoFactorCookie } from '@/app/actions/staff-2fa'
-import { NAV_SECTIONS, hasPermission } from '@/lib/permissions'
+import { NAV_SECTIONS, hasPermission, isOwner } from '@/lib/permissions'
 import { authClient } from '@/lib/auth-client'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import {
@@ -78,7 +78,9 @@ export function AdminSidebar({
 
   const visibleSections = NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => hasPermission(user.permissions, item.permission)),
+    items: section.items.filter(
+      (item) => hasPermission(user.permissions, item.permission) && (!item.ownerOnly || isOwner(user.permissions)),
+    ),
   })).filter((section) => section.items.length > 0)
 
   const isItemActive = (href: string) =>

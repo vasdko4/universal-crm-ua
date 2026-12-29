@@ -1,4 +1,4 @@
-import { requirePermission } from '@/lib/session'
+import { requireOwner } from '@/lib/session'
 import { APP_VERSION } from '@/lib/app-version'
 import { UpdatesPanel } from '@/components/updates/updates-panel'
 
@@ -29,7 +29,7 @@ async function fetchLatestRelease(): Promise<LatestRelease> {
 }
 
 export default async function UpdatesPage() {
-  await requirePermission('system_updates')
+  await requireOwner('system_updates')
 
   const currentVersion = APP_VERSION
   const latest = await fetchLatestRelease()

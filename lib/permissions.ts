@@ -8,7 +8,6 @@ import {
   ShoppingBasket,
   Percent,
   Megaphone,
-  TrendingUp,
   FileText,
   Newspaper,
   MessageSquare,
@@ -21,7 +20,6 @@ import {
   Trash2,
   ScrollText,
   RefreshCw,
-  Target,
   Clock,
   TriangleAlert,
   type LucideIcon,
@@ -64,6 +62,9 @@ export type NavItem = {
   // permission for access control) — otherwise both items would render the
   // same translated label.
   labelKey?: string
+  // Technical screens (logs, cron, updates) — visible only to the owner
+  // (the '*' role), even if a staff role was granted the permission.
+  ownerOnly?: boolean
 }
 
 export type NavSection = {
@@ -101,14 +102,6 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/promotions', label: 'Акції', icon: Percent, permission: 'promotions' },
       { href: '/admin/modal-ads', label: 'Модальна реклама', icon: Megaphone, permission: 'modal_ads' },
-      { href: '/admin/bestsellers', label: 'Топ продажів', icon: TrendingUp, permission: 'bestsellers' },
-      {
-        href: '/admin/analytics',
-        label: 'Кампанії та ROAS',
-        icon: Target,
-        permission: 'statistics',
-        labelKey: 'analyticsNav',
-      },
     ],
   },
   {
@@ -130,13 +123,14 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Система',
     items: [
       { href: '/admin/users', label: 'Користувачі', icon: Shield, permission: 'users' },
-      { href: '/admin/logs', label: 'Логи', icon: ScrollText, permission: 'logs' },
+      { href: '/admin/logs', label: 'Логи', icon: ScrollText, permission: 'logs', ownerOnly: true },
       {
         href: '/admin/error-logs',
         label: 'Логи помилок',
         icon: TriangleAlert,
         permission: 'logs',
         labelKey: 'errorLogsNav',
+        ownerOnly: true,
       },
       {
         href: '/admin/cron',
@@ -144,9 +138,10 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Clock,
         permission: 'system_cron',
         labelKey: 'cronNav',
+        ownerOnly: true,
       },
       { href: '/admin/settings', label: 'Налаштування', icon: Settings, permission: 'settings' },
-      { href: '/admin/updates', label: 'Оновлення', icon: RefreshCw, permission: 'system_updates' },
+      { href: '/admin/updates', label: 'Оновлення', icon: RefreshCw, permission: 'system_updates', ownerOnly: true },
       { href: '/admin/trash', label: 'Смітник', icon: Trash2, permission: 'trash' },
     ],
   },
@@ -160,6 +155,10 @@ export const ALL_PERMISSIONS: { key: PermissionKey; label: string; group: string
       group: section.label,
     })),
   )
+
+export function isOwner(permissions: string[] | undefined | null): boolean {
+  return Boolean(permissions?.includes('*'))
+}
 
 export function writePermission(key: PermissionKey): string {
   return `${key}:write`
