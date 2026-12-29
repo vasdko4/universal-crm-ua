@@ -858,3 +858,6 @@ CREATE INDEX IF NOT EXISTS promotion_reservations_expires_idx
 -- Настройки → Сховище фото: local (диск/Vercel Blob) или S3 (Cloudflare R2,
 -- Backblaze B2, AWS S3). Секретный ключ шифруется в приложении (lib/secrets.ts).
 ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "storage" jsonb DEFAULT '{}'::jsonb NOT NULL;
+
+-- ---------- Модальна реклама: нові кампанії вимкнені за замовчуванням ----------
+ALTER TABLE "modal_ads" ALTER COLUMN "is_active" SET DEFAULT false;

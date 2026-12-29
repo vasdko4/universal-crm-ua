@@ -357,7 +357,8 @@ export const promotions = pgTable('promotions', {
   excludeWholesale: boolean('exclude_wholesale').notNull().default(false),
   startsAt: timestamp('starts_at', { withTimezone: true }).notNull().defaultNow(),
   endsAt: timestamp('ends_at', { withTimezone: true }),
-  isActive: boolean('is_active').notNull().default(true),
+  // Popups are off by default: a new campaign must be enabled deliberately.
+  isActive: boolean('is_active').notNull().default(false),
   usedCount: integer('used_count').notNull().default(0),
   totalOrdersAmount: numeric('total_orders_amount', { precision: 14, scale: 2 }).notNull().default('0'),
   totalDiscountAmount: numeric('total_discount_amount', { precision: 14, scale: 2 }).notNull().default('0'),
@@ -393,7 +394,8 @@ export const modalAds = pgTable('modal_ads', {
   theme: varchar('theme', { length: 20 }).notNull().default('classic'),
   startsAt: timestamp('starts_at', { withTimezone: true }).notNull().defaultNow(),
   endsAt: timestamp('ends_at', { withTimezone: true }),
-  isActive: boolean('is_active').notNull().default(true),
+  // Popups are off by default: a new campaign must be enabled deliberately.
+  isActive: boolean('is_active').notNull().default(false),
   // Denormalized analytics counters
   viewsCount: integer('views_count').notNull().default(0),
   clicksCount: integer('clicks_count').notNull().default(0),

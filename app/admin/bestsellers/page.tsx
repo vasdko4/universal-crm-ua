@@ -1,11 +1,8 @@
-import { getBestsellers } from '@/app/actions/analytics'
-import { BestsellersList } from '@/components/statistics/bestsellers-list'
-import { requirePermission } from '@/lib/session'
+import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
 
-export default async function BestsellersPage() {
-  await requirePermission('bestsellers')
-  const rows = await getBestsellers(30)
-  return <BestsellersList rows={rows} />
+// Merged into Статистика → Топ продажів tab.
+export default function BestsellersPage() {
+  redirect('/admin/statistics?tab=bestsellers')
 }

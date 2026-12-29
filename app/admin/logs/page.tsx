@@ -1,11 +1,11 @@
-import { requirePermission } from '@/lib/session'
+import { requireOwner } from '@/lib/session'
 import { getAdminLogs } from '@/app/actions/admin-logs'
 import { LogsViewer } from '@/components/admin-logs/logs-viewer'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminLogsPage() {
-  await requirePermission('logs')
+  await requireOwner('logs')
   const initial = await getAdminLogs()
 
   return (

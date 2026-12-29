@@ -338,6 +338,14 @@ export async function requirePermission(key: PermissionKey): Promise<AdminUser> 
   return user
 }
 
+// Guard a technical page (logs, cron, updates) to the owner role ('*')
+// only — staff roles never see these screens, even if granted the key.
+export async function requireOwner(key: PermissionKey): Promise<AdminUser> {
+  const user = await requireAdmin()
+  if (!user.permissions.includes('*')) redirect('/admin/access-denied?key=' + key)
+  return user
+}
+
 // Guard a page by write permission. Shows the access-denied page when the
 // user may only read this section (they can still view its list pages).
 export async function requireWritePermission(key: PermissionKey): Promise<AdminUser> {
