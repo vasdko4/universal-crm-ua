@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { deliveryMethods, orders } from '@/lib/db/schema'
 import { getAdminUserWithPermission } from '@/lib/session'
-import { novaPoshtaPrintUrl } from '@/lib/delivery/ttn'
+import { novaPoshtaPrintUrlMany } from '@/lib/delivery/ttn'
 import { parsePositiveInt } from '@/lib/api/helpers'
 import { decryptSecret } from '@/lib/secrets'
 import { isRateLimited } from '@/lib/api/rate-limit'
@@ -19,12 +19,25 @@ export async function GET(req: NextRequest) {
     return new NextResponse('Too many requests', { status: 429 })
   }
 
-  const orderId = parsePositiveInt(req.nextUrl.searchParams.get('orderId') ?? '')
-  if (orderId == null) return new NextResponse('Bad orderId', { status: 400 })
+  // Single label (?orderId=) or bulk print (?orderIds=1,2,3, max 50).
+  const idsParam = req.nextUrl.searchParams.get('orderIds')
+  const ids = idsParam
+    ? idsParam
+        .split(',')
+        .map((part) => parsePositiveInt(part.trim()))
+        .filter((id): id is number => id != null)
+        .slice(0, 50)
+    : [parsePositiveInt(req.nextUrl.searchParams.get('orderId') ?? '')].filter(
+        (id): id is number => id != null,
+      )
+  if (ids.length === 0) return new NextResponse('Bad orderId', { status: 400 })
 
-  const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1)
-  const ttn = (order?.trackingNumber || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)
-  if (!ttn) return new NextResponse('No TTN', { status: 404 })
+  const rows = await db.select().from(orders).where(inArray(orders.id, ids))
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  const ttns = ids
+    .map((id) => (byId.get(id)?.trackingNumber || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32))
+    .filter(Boolean)
+  if (ttns.length === 0) return new NextResponse('No TTN', { status: 404 })
 
   const [row] = await db
     .select()
@@ -35,7 +48,7 @@ export async function GET(req: NextRequest) {
   const apiKey = (decryptSecret(cfg.apiKey) || process.env.NOVA_POSHTA_API_KEY || '').trim()
   if (!apiKey) return new NextResponse('No API key', { status: 400 })
 
-  const upstream = await fetch(novaPoshtaPrintUrl(apiKey, ttn), {
+  const upstream = await fetch(novaPoshtaPrintUrlMany(apiKey, ttns), {
     redirect: 'follow',
     signal: AbortSignal.timeout(20_000),
   })
@@ -50,7 +63,7 @@ export async function GET(req: NextRequest) {
     headers: {
       'Content-Type': 'application/pdf',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Disposition': `inline; filename="ttn-${ttn}.pdf"`,
+      'Content-Disposition': `inline; filename="ttn-${ttns.length === 1 ? ttns[0] : `${ttns.length}-labels`}.pdf"`,
       'Cache-Control': 'private, no-store',
     },
   })

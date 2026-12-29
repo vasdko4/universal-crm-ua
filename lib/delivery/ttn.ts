@@ -140,9 +140,14 @@ export function parseTtnFromSaveResponse(data: unknown): string | null {
 }
 
 export function novaPoshtaPrintUrl(apiKey: string, ttn: string): string {
+  return novaPoshtaPrintUrlMany(apiKey, [ttn])
+}
+
+/** One PDF with labels for several waybills (bulk print). */
+export function novaPoshtaPrintUrlMany(apiKey: string, ttns: string[]): string {
   const key = encodeURIComponent(apiKey)
-  const doc = encodeURIComponent(ttn)
-  return `https://my.novaposhta.ua/orders/printDocument/orders[]/${doc}/type/pdf/apiKey/${key}`
+  const docs = ttns.map((ttn) => `orders[]/${encodeURIComponent(ttn)}`).join('/')
+  return `https://my.novaposhta.ua/orders/printDocument/${docs}/type/pdf/apiKey/${key}`
 }
 
 export function novaPoshtaTrackingUrl(ttn: string): string {

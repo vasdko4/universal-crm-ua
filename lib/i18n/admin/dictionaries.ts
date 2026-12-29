@@ -36,6 +36,12 @@ export type AdminDictionary = {
     presetDeleteAria: string
     bulkActions: string
     columnsLabel: string
+    globalSearchTitle: string
+    globalSearchPlaceholder: string
+    globalSearchEmpty: string
+    globalSearchSections: string
+    globalSearchProducts: string
+    globalSearchOrders: string
   }
   signIn: {
     subtitle: string
@@ -186,6 +192,8 @@ export type AdminDictionary = {
     missingTtn: string
     bulkStatus: string
     selectedCount: string
+    printTtnBulk: string
+    newOrderToast: string
     toastError: string
     toastSendError: string
     toastOpeningMessenger: string
@@ -1575,6 +1583,13 @@ export type AdminDictionary = {
     queueReviews: string
     loadError: string
     tryAgain: string
+    onboardingTitle: string
+    onboardingSubtitle: string
+    onboardingPayment: string
+    onboardingDelivery: string
+    onboardingProducts: string
+    onboardingContacts: string
+    onboardingDone: string
   }
   pages: {
     title: string
@@ -2095,6 +2110,12 @@ const uk: AdminDictionary = {
     presetDeleteAria: 'Видалити збережений фільтр',
     bulkActions: 'Масові дії',
     columnsLabel: 'Колонки',
+    globalSearchTitle: 'Пошук по адмінці',
+    globalSearchPlaceholder: 'Товар, замовлення або розділ…',
+    globalSearchEmpty: 'Нічого не знайдено',
+    globalSearchSections: 'Розділи',
+    globalSearchProducts: 'Товари',
+    globalSearchOrders: 'Замовлення',
   },
   signIn: {
     subtitle: 'Увійдіть в адмін-центр',
@@ -2285,6 +2306,8 @@ const uk: AdminDictionary = {
     missingTtn: 'Без ТТН',
     bulkStatus: 'Статус для вибраних',
     selectedCount: 'Вибрано',
+    printTtnBulk: 'Друк ТТН',
+    newOrderToast: 'Нове замовлення',
     toastError: 'Помилка',
     toastSendError: 'Помилка надсилання',
     toastOpeningMessenger: 'Відкриваю месенджер',
@@ -3703,6 +3726,13 @@ const uk: AdminDictionary = {
     queueReviews: 'Відгуки',
     loadError: 'Не вдалося завантажити дані дашборда. Спробуйте ще раз.',
     tryAgain: 'Спробувати ще раз',
+    onboardingTitle: 'Запуск магазину',
+    onboardingSubtitle: 'Кілька кроків, щоб магазин був готовий до продажів',
+    onboardingPayment: 'Підключіть оплату (WayForPay або Monobank)',
+    onboardingDelivery: 'Налаштуйте доставку (Нова Пошта)',
+    onboardingProducts: 'Додайте товари',
+    onboardingContacts: 'Заповніть контакти магазину',
+    onboardingDone: 'Готово',
   },
   pages: {
     title: 'Сторінки',
@@ -4229,6 +4259,12 @@ const ru: AdminDictionary = {
     presetDeleteAria: 'Удалить сохранённый фильтр',
     bulkActions: 'Массовые действия',
     columnsLabel: 'Колонки',
+    globalSearchTitle: 'Поиск по админке',
+    globalSearchPlaceholder: 'Товар, заказ или раздел…',
+    globalSearchEmpty: 'Ничего не найдено',
+    globalSearchSections: 'Разделы',
+    globalSearchProducts: 'Товары',
+    globalSearchOrders: 'Заказы',
   },
   signIn: {
     subtitle: 'Войдите в админ-центр',
@@ -4419,6 +4455,8 @@ const ru: AdminDictionary = {
     missingTtn: 'Без ТТН',
     bulkStatus: 'Статус для выбранных',
     selectedCount: 'Выбрано',
+    printTtnBulk: 'Печать ТТН',
+    newOrderToast: 'Новый заказ',
     toastError: 'Ошибка',
     toastSendError: 'Ошибка отправки',
     toastOpeningMessenger: 'Открываю мессенджер',
@@ -5837,6 +5875,13 @@ const ru: AdminDictionary = {
     queueReviews: 'Отзывы',
     loadError: 'Не удалось загрузить данные дашборда. Попробуйте ещё раз.',
     tryAgain: 'Попробовать ещё раз',
+    onboardingTitle: 'Запуск магазина',
+    onboardingSubtitle: 'Несколько шагов, чтобы магазин был готов к продажам',
+    onboardingPayment: 'Подключите оплату (WayForPay или Monobank)',
+    onboardingDelivery: 'Настройте доставку (Новая Почта)',
+    onboardingProducts: 'Добавьте товары',
+    onboardingContacts: 'Заполните контакты магазина',
+    onboardingDone: 'Готово',
   },
   pages: {
     title: 'Страницы',
