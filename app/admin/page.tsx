@@ -17,6 +17,7 @@ import { pickLocalized } from '@/lib/i18n/config'
 import { getStaffTwoFactorState } from '@/app/actions/staff-2fa'
 import { hasBackupEncryptionKey } from '@/lib/shop/backup-crypto'
 import { StaffTwoFactorCard } from '@/components/staff-2fa-card'
+import { DemoCatalogCard } from '@/components/admin/demo-catalog-card'
 import { pool } from '@/lib/db'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getActiveGateways } from '@/lib/shop/queries'
@@ -126,6 +127,12 @@ export default async function DashboardPage() {
   })()
   const onboardingPending = onboarding.some((step) => !step.done)
 
+  // Demo catalog card: offered while onboarding is pending or demo rows exist.
+  const demoCount = await pool
+    .query("SELECT COUNT(*)::int AS n FROM products WHERE sku LIKE 'DEMO-%'")
+    .then((r) => Number(r.rows[0]?.n ?? 0))
+    .catch(() => 0)
+
   const cards = [
     { label: t.statOrdersTotal, value: dash(statsFailed, stats.total), icon: ShoppingCart, tone: 'text-primary' },
     { label: t.statOrdersActive, value: dash(statsFailed, stats.active), icon: Package, tone: 'text-warning' },
@@ -182,6 +189,8 @@ export default async function DashboardPage() {
           </ul>
         </div>
       )}
+
+      {(onboardingPending || demoCount > 0) && <DemoCatalogCard demoCount={demoCount} />}
 
       {backupKeyMissing && (
         <div className="rounded-xl border border-warning/40 bg-card p-4">

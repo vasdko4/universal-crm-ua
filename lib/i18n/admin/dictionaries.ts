@@ -1587,6 +1587,11 @@ export type AdminDictionary = {
     loadError: string
     tryAgain: string
     onboardingTitle: string
+    demoTitle: string
+    demoHint: string
+    demoLoadedHint: string
+    demoLoad: string
+    demoRemove: string
     onboardingSubtitle: string
     onboardingPayment: string
     onboardingDelivery: string
@@ -3733,6 +3738,11 @@ const uk: AdminDictionary = {
     loadError: 'Не вдалося завантажити дані дашборда. Спробуйте ще раз.',
     tryAgain: 'Спробувати ще раз',
     onboardingTitle: 'Запуск магазину',
+    demoTitle: 'Демо-каталог',
+    demoHint: 'Завантажте демонстраційні товари, щоб побачити вітрину, чекаут і фіди в роботі. Видаляються однією кнопкою.',
+    demoLoadedHint: 'Демо-товари завантажено. Видаліть їх, коли додасте свої.',
+    demoLoad: 'Завантажити демо',
+    demoRemove: 'Видалити демо',
     onboardingSubtitle: 'Кілька кроків, щоб магазин був готовий до продажів',
     onboardingPayment: 'Підключіть оплату (WayForPay або Monobank)',
     onboardingDelivery: 'Налаштуйте доставку (Нова Пошта)',
@@ -5885,6 +5895,11 @@ const ru: AdminDictionary = {
     loadError: 'Не удалось загрузить данные дашборда. Попробуйте ещё раз.',
     tryAgain: 'Попробовать ещё раз',
     onboardingTitle: 'Запуск магазина',
+    demoTitle: 'Демо-каталог',
+    demoHint: 'Загрузите демонстрационные товары, чтобы увидеть витрину, чекаут и фиды в работе. Удаляются одной кнопкой.',
+    demoLoadedHint: 'Демо-товары загружены. Удалите их, когда добавите свои.',
+    demoLoad: 'Загрузить демо',
+    demoRemove: 'Удалить демо',
     onboardingSubtitle: 'Несколько шагов, чтобы магазин был готов к продажам',
     onboardingPayment: 'Подключите оплату (WayForPay или Monobank)',
     onboardingDelivery: 'Настройте доставку (Новая Почта)',
