@@ -868,3 +868,12 @@ ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_receipt_id" varchar(64);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_status" varchar(20);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_code" varchar(64);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_url" varchar(500);
+
+-- ---------- Медиабиблиотека фото ----------
+CREATE TABLE IF NOT EXISTS "media_library" (
+  "id" serial PRIMARY KEY,
+  "url" varchar(500) NOT NULL UNIQUE,
+  "alt_uk" varchar(500) NOT NULL DEFAULT '',
+  "alt_ru" varchar(500) NOT NULL DEFAULT '',
+  "created_at" timestamptz DEFAULT now()
+);

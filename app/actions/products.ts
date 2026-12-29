@@ -1,6 +1,6 @@
 'use server'
 
-import { db, withDbClient, dbForClient } from '@/lib/db'
+import { db, pool, withDbClient, dbForClient } from '@/lib/db'
 import {
   products,
   categories,
@@ -967,6 +967,56 @@ export async function bulkSetProductPrice(ids: number[], price: number) {
     action: 'update',
     entity: 'product',
     details: `Масова ціна ${price.toFixed(2)} для ${plain.length} товарів${skipped ? ` (пропущено ${skipped} з варіантами)` : ''}`,
+  })
+  revalidatePath('/admin/products')
+  revalidateStorefront()
+  return { success: true, skipped }
+}
+
+/**
+ * Bulk discount: percent 1-99 sets old_price = current price (kept if a
+ * higher old price already exists) and price = base * (1 - percent/100),
+ * where base is old_price when present so re-applying does not compound.
+ * Percent 0 clears the discount: price returns to old_price.
+ */
+export async function bulkSetProductDiscount(ids: number[], percent: number) {
+  const user = await assertWritePermission('products')
+  const t = getAdminDictionary(user.locale).products
+  const unique = uniqueIds(ids)
+  if (!unique.length) return { success: false, error: t.errNothingSelected }
+  if (!Number.isFinite(percent) || percent < 0 || percent > 99) {
+    return { success: false, error: t.errInvalidPrice }
+  }
+  const { plain, skipped } = await splitVariantProducts(unique)
+  if (plain.length > 0) {
+    if (percent === 0) {
+      await pool.query(
+        `UPDATE products
+            SET price = COALESCE(old_price, price), old_price = NULL, updated_at = NOW()
+          WHERE id = ANY($1)`,
+        [plain],
+      )
+    } else {
+      await pool.query(
+        `UPDATE products
+            SET old_price = COALESCE(old_price, price),
+                price = ROUND(COALESCE(old_price, price) * $2 / 100, 2),
+                updated_at = NOW()
+          WHERE id = ANY($1)`,
+        [plain, 100 - percent],
+      )
+    }
+  }
+  void auditLog({
+    userId: user.id,
+    userName: user.name,
+    userEmail: user.email,
+    action: 'update',
+    entity: 'product',
+    details:
+      percent === 0
+        ? `Масове скасування знижки для ${plain.length} товарів${skipped ? ` (пропущено ${skipped} з варіантами)` : ''}`
+        : `Масова знижка ${percent}% для ${plain.length} товарів${skipped ? ` (пропущено ${skipped} з варіантами)` : ''}`,
   })
   revalidatePath('/admin/products')
   revalidateStorefront()

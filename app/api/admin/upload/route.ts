@@ -6,6 +6,7 @@ import { detectImageKind, extForImageKind, mimeForImageKind } from '@/lib/api/im
 import { csrfCheck } from '@/lib/api/csrf'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { putImage, deleteImage, getStorageSettings, isS3Configured, ON_VERCEL } from '@/lib/storage'
+import { registerMedia } from '@/lib/media'
 
 const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
 const MAX_DIMENSION = 1600
@@ -121,6 +122,7 @@ export async function POST(request: NextRequest) {
     }
 
     const url = await putImage(body, ext, contentType)
+    await registerMedia(url)
     return NextResponse.json({ url })
   } catch (error) {
     console.error('[v0] upload error:', error)
