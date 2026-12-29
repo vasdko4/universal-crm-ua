@@ -19,6 +19,7 @@ import {
   KeyRound,
   LayoutTemplate,
   RefreshCw,
+  HardDrive,
 } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -43,6 +44,7 @@ import { NotificationsSection } from './notifications-tab'
 import { AdsSection } from './ads-tab'
 import { GoogleAuthSection } from './google-auth-tab'
 import { PromSection } from './prom-tab'
+import { StorageSection } from './storage-tab'
 
 type Section =
   | 'general'
@@ -58,6 +60,7 @@ type Section =
   | 'ads'
   | 'googleAuth'
   | 'prom'
+  | 'storage'
   | 'system'
 
 function getSections(t: AdminDictionary['settings']): { key: Section; label: string; icon: typeof Store }[] {
@@ -75,6 +78,7 @@ function getSections(t: AdminDictionary['settings']): { key: Section; label: str
     { key: 'ads', label: t.navAds, icon: BarChart3 },
     { key: 'googleAuth', label: t.navGoogleAuth, icon: KeyRound },
     { key: 'prom', label: t.navProm, icon: RefreshCw },
+    { key: 'storage', label: t.navStorage, icon: HardDrive },
     { key: 'system', label: t.navSystem, icon: Power },
   ]
 }
@@ -161,6 +165,7 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
           {section === 'ads' && <AdsSection data={data} setData={setData} t={t} />}
           {section === 'googleAuth' && <GoogleAuthSection data={data} setData={setData} t={t} />}
           {section === 'prom' && <PromSection data={data} setData={setData} t={t} />}
+          {section === 'storage' && <StorageSection data={data} setData={setData} t={t} />}
           {section === 'system' && <SystemSection t={t} />}
         </div>
       </div>

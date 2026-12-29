@@ -758,6 +758,10 @@ export const storeSettings = pgTable('store_settings', {
   // Интеграция с Prom.ua (Настройки → Prom): API-токен кабинета продавца,
   // флаги синхронизации цен/наличия/характеристик. См. lib/prom/sync.ts.
   prom: jsonb('prom').notNull().default({}),
+  // Хранилище фото товаров (Настройки → Сховище фото): local (диск/Vercel
+  // Blob) или S3-совместимый бакет (Cloudflare R2, Backblaze B2, AWS S3).
+  // См. lib/storage.ts.
+  storage: jsonb('storage').notNull().default({}),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 

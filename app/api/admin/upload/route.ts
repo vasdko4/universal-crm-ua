@@ -1,24 +1,16 @@
-import { put, del } from '@vercel/blob'
 import { type NextRequest, NextResponse } from 'next/server'
-import { writeFile, unlink, mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
-import { randomBytes } from 'node:crypto'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
 import { canWrite } from '@/lib/permissions'
 import { readJson } from '@/lib/api/helpers'
 import { detectImageKind, extForImageKind, mimeForImageKind } from '@/lib/api/image-kind'
-import { isOwnBlobUrl } from '@/lib/api/blob-url'
 import { csrfCheck } from '@/lib/api/csrf'
 import { isRateLimited } from '@/lib/api/rate-limit'
+import { putImage, deleteImage, getStorageSettings, isS3Configured, ON_VERCEL } from '@/lib/storage'
 
 const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
 const MAX_DIMENSION = 1600
 const WEBP_QUALITY = 82
 
-const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
-const ON_VERCEL = Boolean(process.env.VERCEL)
-const LOCAL_UPLOAD_DIR = join(process.cwd(), 'public', 'uploads', 'products')
-const LOCAL_URL_PREFIX = '/uploads/products/'
 
 async function loadSharp(): Promise<(typeof import('sharp'))['default'] | null> {
   try {
@@ -27,17 +19,6 @@ async function loadSharp(): Promise<(typeof import('sharp'))['default'] | null> 
     console.error('[upload] sharp unavailable, storing original image:', error)
     return null
   }
-}
-
-function generatedFileName(ext: string): string {
-  return `${Date.now()}-${randomBytes(6).toString('hex')}${ext}`
-}
-
-async function storeLocally(body: Buffer, ext: string): Promise<string> {
-  await mkdir(LOCAL_UPLOAD_DIR, { recursive: true })
-  const fileName = generatedFileName(ext)
-  await writeFile(join(LOCAL_UPLOAD_DIR, fileName), body)
-  return `${LOCAL_URL_PREFIX}${fileName}`
 }
 
 export async function POST(request: NextRequest) {
@@ -84,13 +65,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Файл больше 8 МБ' }, { status: 400 })
     }
 
-    if (ON_VERCEL && !USE_BLOB) {
+    // On Vercel there is no writable disk: uploads need Vercel Blob or a
+    // configured S3 bucket (Налаштування → Сховище фото).
+    const storage = await getStorageSettings()
+    const s3Ready = storage.driver === 's3' && isS3Configured(storage)
+    if (ON_VERCEL && !process.env.BLOB_READ_WRITE_TOKEN && !s3Ready) {
       return NextResponse.json(
         {
           error:
-            'Хранилище изображений не настроено. Подключите Vercel Blob к проекту ' +
-            '(Vercel → Storage → Create → Blob), чтобы переменная BLOB_READ_WRITE_TOKEN ' +
-            'появилась в окружении, и передеплойте.',
+            'Хранилище изображений не настроено. Подключите S3-бакет в админке ' +
+            '(Налаштування → Сховище фото) или Vercel Blob к проекту.',
         },
         { status: 503 },
       )
@@ -136,18 +120,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const fileName = generatedFileName(ext)
-    if (USE_BLOB) {
-      const blob = await put(`products/${fileName}`, body, {
-        access: 'public',
-        addRandomSuffix: true,
-        contentType,
-        cacheControlMaxAge: 60 * 60 * 24 * 365,
-      })
-      return NextResponse.json({ url: blob.url })
-    }
-
-    const url = await storeLocally(body, ext)
+    const url = await putImage(body, ext, contentType)
     return NextResponse.json({ url })
   } catch (error) {
     console.error('[v0] upload error:', error)
@@ -181,14 +154,7 @@ export async function DELETE(request: NextRequest) {
     if (!url) {
       return NextResponse.json({ error: 'URL не передан' }, { status: 400 })
     }
-    if (isOwnBlobUrl(url)) {
-      await del(url)
-    } else if (url.startsWith(LOCAL_URL_PREFIX)) {
-      const fileName = url.slice(LOCAL_URL_PREFIX.length)
-      if (fileName && !fileName.includes('/') && !fileName.includes('..')) {
-        await unlink(join(LOCAL_UPLOAD_DIR, fileName)).catch(() => {})
-      }
-    }
+    await deleteImage(url)
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('[v0] delete error:', error)

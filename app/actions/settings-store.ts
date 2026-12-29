@@ -20,6 +20,7 @@ import {
   STORE_GOOGLE_AUTH_SECRET_KEYS,
   STORE_NOTIFICATIONS_SECRET_KEYS,
   STORE_PROM_SECRET_KEYS,
+  STORE_STORAGE_SECRET_KEYS,
 } from '@/lib/secrets'
 
 // Re-export types for existing callers/components that import them from
@@ -41,6 +42,7 @@ export type {
   HomeBenefitItem,
   HomeBenefitsSettings,
   MinOrderSettings,
+  StorageSettings,
   PublicStoreSettings,
   StoreSettingsData,
 } from '@/lib/store-settings'
@@ -98,6 +100,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
       notifications: decryptConfigSecrets(s.notifications, STORE_NOTIFICATIONS_SECRET_KEYS),
       googleAuth: decryptConfigSecrets(s.googleAuth, STORE_GOOGLE_AUTH_SECRET_KEYS),
       prom: decryptConfigSecrets(s.prom, STORE_PROM_SECRET_KEYS),
+      storage: decryptConfigSecrets(s.storage, STORE_STORAGE_SECRET_KEYS),
     }
     const merged = { ...current, ...data }
     if (data.emailSettings) {
@@ -131,6 +134,13 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
         apiToken: keepSecret(data.prom.apiToken, current.prom.apiToken),
       }
     }
+    if (data.storage) {
+      merged.storage = {
+        ...current.storage,
+        ...data.storage,
+        secretAccessKey: keepSecret(data.storage.secretAccessKey, current.storage.secretAccessKey),
+      }
+    }
     // SECURITY: integration secrets are encrypted at rest — lib/secrets.ts.
     // Encryption is idempotent, so carried-over (already encrypted) values
     // from keepSecret() are not double-encrypted.
@@ -138,6 +148,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
     merged.notifications = encryptConfigSecrets(merged.notifications, STORE_NOTIFICATIONS_SECRET_KEYS)
     merged.googleAuth = encryptConfigSecrets(merged.googleAuth, STORE_GOOGLE_AUTH_SECRET_KEYS)
     merged.prom = encryptConfigSecrets(merged.prom, STORE_PROM_SECRET_KEYS)
+    merged.storage = encryptConfigSecrets(merged.storage, STORE_STORAGE_SECRET_KEYS)
     const values = {
       storeName: merged.storeName,
       storeDescription: merged.storeDescription,
@@ -162,6 +173,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
       homeBenefits: merged.homeBenefits,
       minOrder: merged.minOrder,
       prom: merged.prom,
+      storage: merged.storage,
       updatedAt: new Date(),
     }
     const tx = dbForClient(client)
@@ -192,7 +204,7 @@ const STORE_SETTINGS_KEYS = new Set([
   'storefrontCacheEnabled', 'sessionBindingEnabled', 'defaultLocale',
   'localePromptMode', 'activeTemplate', 'adminTheme', 'seo', 'social',
   'googleAds', 'merchantFeed', 'emailSettings', 'contact', 'notifications',
-  'googleAuth', 'homeHero', 'homeBenefits', 'minOrder', 'adsSpend', 'prom',
+  'googleAuth', 'homeHero', 'homeBenefits', 'minOrder', 'adsSpend', 'prom', 'storage',
 ])
 
 /**

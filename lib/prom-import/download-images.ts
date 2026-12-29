@@ -1,18 +1,15 @@
-import { writeFile, mkdir } from 'node:fs/promises'
-import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import sharp from 'sharp'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
-
-const LOCAL_UPLOAD_DIR = join(process.cwd(), 'public', 'uploads', 'products')
-const LOCAL_URL_PREFIX = '/uploads/products/'
+import { putImageNamed, getStorageSettings, storagePublicBase } from '@/lib/storage'
 
 const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
 
 /**
- * Download a remote image, convert to WebP, and store it locally.
- * Returns the local URL (e.g. /uploads/products/xxx.webp) or null on failure.
- * Remote URLs are never stored — files must live on the VPS.
+ * Download a remote image, convert to WebP, and store it in the configured
+ * photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.ts).
+ * Returns the stored URL or null on failure.
+ * Remote URLs are never stored — files must live in our storage.
  */
 export async function downloadImageLocally(remoteUrl: string): Promise<string | null> {
   // SSRF guard: only allow-listed image hosts (Prom CDN, Vercel blob) —
@@ -63,29 +60,31 @@ export async function downloadImageLocally(remoteUrl: string): Promise<string | 
     // Skip conversion for GIFs (animated) — keep as-is
     const isGif = contentType.includes('gif')
     
-    await mkdir(LOCAL_UPLOAD_DIR, { recursive: true })
     const fileName = `${Date.now()}-${randomBytes(6).toString('hex')}.${isGif ? 'gif' : 'webp'}`
-    const filePath = join(LOCAL_UPLOAD_DIR, fileName)
-    
+
     if (isGif) {
-      await writeFile(filePath, buffer)
-    } else {
-      const webpBuffer = await sharp(buffer)
-        .webp({ quality: 85 })
-        .toBuffer()
-      await writeFile(filePath, webpBuffer)
-      
-      // Generate 400px thumbnail for product cards — avoids on-the-fly
-      // Next.js resize on first page load (major speedup for catalog)
+      return await putImageNamed(buffer, fileName, 'image/gif')
+    }
+    const webpBuffer = await sharp(buffer)
+      .webp({ quality: 85 })
+      .toBuffer()
+    const url = await putImageNamed(webpBuffer, fileName, 'image/webp')
+
+    // Generate 400px thumbnail for product cards — avoids on-the-fly
+    // Next.js resize on first page load (major speedup for catalog).
+    // Best-effort: cards fall back to the original when it is missing.
+    try {
       const thumbName = fileName.replace(/\.webp$/, '-thumb.webp')
       const thumbBuffer = await sharp(buffer)
         .resize(400, 400, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 75 })
         .toBuffer()
-      await writeFile(join(LOCAL_UPLOAD_DIR, thumbName), thumbBuffer)
+      await putImageNamed(thumbBuffer, thumbName, 'image/webp')
+    } catch {
+      /* thumbnail is optional */
     }
-    
-    return `${LOCAL_URL_PREFIX}${fileName}`
+
+    return url
   } catch {
     return null
   }
@@ -96,10 +95,11 @@ export async function downloadImageLocally(remoteUrl: string): Promise<string | 
  */
 export async function downloadImagesLocally(urls: string[]): Promise<string[]> {
   const results: string[] = []
+  const ownBase = storagePublicBase(await getStorageSettings())
   for (const url of urls) {
     if (!url) continue
-    // Already local — keep as-is
-    if (url.startsWith('/uploads/')) {
+    // Already in our storage (local disk or own S3 bucket) — keep as-is
+    if (url.startsWith('/uploads/') || (ownBase && url.startsWith(`${ownBase}/`))) {
       results.push(url)
       continue
     }

@@ -1,0 +1,215 @@
+'use client'
+
+import { useEffect, useState, useTransition } from 'react'
+import { toast } from 'sonner'
+import { Eye, EyeOff, HardDrive, Loader2, PlugZap, UploadCloud } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import type { StoreSettingsData } from '@/app/actions/settings-store'
+import { getLocalPhotosInfo, migrateLocalPhotosToS3, testStorageConnection } from '@/app/actions/storage'
+import { useAdminI18n } from '@/lib/i18n/admin/context'
+import type { SectionProps } from './settings-types'
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
+}
+
+export function StorageSection({ data, setData, t }: SectionProps) {
+  const { canWrite } = useAdminI18n()
+  const canEdit = canWrite('settings')
+  const s = data.storage
+  const set = (patch: Partial<StoreSettingsData['storage']>) =>
+    setData((d) => ({ ...d, storage: { ...d.storage, ...patch } }))
+  const [showSecret, setShowSecret] = useState(false)
+  const [testing, startTest] = useTransition()
+  const [migrating, startMigrate] = useTransition()
+  const [localInfo, setLocalInfo] = useState<{ count: number; bytes: number } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    getLocalPhotosInfo()
+      .then((info) => {
+        if (!cancelled) setLocalInfo(info)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  function testConnection() {
+    startTest(async () => {
+      try {
+        const res = await testStorageConnection(s)
+        if (res.ok) toast.success(t.storageTestOk)
+        else toast.error(res.error || t.storageTestError)
+      } catch {
+        toast.error(t.storageTestError)
+      }
+    })
+  }
+
+  function migrate() {
+    startMigrate(async () => {
+      try {
+        const res = await migrateLocalPhotosToS3()
+        if (res.ok) {
+          toast.success(
+            t.storageMigrateDone
+              .replace('{{copied}}', String(res.copied ?? 0))
+              .replace('{{rewritten}}', String(res.rewritten ?? 0)),
+            { duration: 8000 },
+          )
+        } else {
+          toast.error(res.error || t.storageMigrateError)
+        }
+      } catch {
+        toast.error(t.storageMigrateError)
+      }
+    })
+  }
+
+  return (
+    <div className="flex max-w-xl flex-col gap-5">
+      <div>
+        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
+          <HardDrive className="size-4" />
+          {t.storageTitle}
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t.storageDesc}</p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label>{t.storageDriverLabel}</Label>
+        <Select
+          value={s.driver}
+          onValueChange={(v) => set({ driver: v === 's3' ? 's3' : 'local' })}
+          disabled={!canEdit}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="local">{t.storageDriverLocal}</SelectItem>
+            <SelectItem value="s3">{t.storageDriverS3}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {s.driver === 's3' && (
+        <>
+          <div className="flex flex-col gap-2">
+            <Label>{t.storageEndpointLabel}</Label>
+            <Input
+              value={s.endpoint}
+              onChange={(e) => set({ endpoint: e.target.value })}
+              placeholder="https://<account-id>.r2.cloudflarestorage.com"
+              disabled={!canEdit}
+              autoComplete="off"
+            />
+            <p className="text-xs text-muted-foreground">{t.storageEndpointHint}</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-2">
+              <Label>{t.storageBucketLabel}</Label>
+              <Input
+                value={s.bucket}
+                onChange={(e) => set({ bucket: e.target.value })}
+                placeholder="powerfox-photos"
+                disabled={!canEdit}
+                autoComplete="off"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>{t.storageRegionLabel}</Label>
+              <Input
+                value={s.region}
+                onChange={(e) => set({ region: e.target.value })}
+                placeholder="auto"
+                disabled={!canEdit}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label>{t.storageAccessKeyLabel}</Label>
+            <Input
+              value={s.accessKeyId}
+              onChange={(e) => set({ accessKeyId: e.target.value })}
+              disabled={!canEdit}
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label>{t.storageSecretKeyLabel}</Label>
+            <div className="relative">
+              <Input
+                type={showSecret ? 'text' : 'password'}
+                value={s.secretAccessKey}
+                onChange={(e) => set({ secretAccessKey: e.target.value })}
+                disabled={!canEdit}
+                autoComplete="new-password"
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowSecret((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label={showSecret ? t.hideSecretAria : t.showSecretAria}
+              >
+                {showSecret ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground">{t.storageSecretHint}</p>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label>{t.storagePublicUrlLabel}</Label>
+            <Input
+              value={s.publicUrl}
+              onChange={(e) => set({ publicUrl: e.target.value })}
+              placeholder="https://img.example.com"
+              disabled={!canEdit}
+              autoComplete="off"
+            />
+            <p className="text-xs text-muted-foreground">{t.storagePublicUrlHint}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={testConnection} disabled={testing || !canEdit}>
+              {testing ? <Loader2 className="size-4 animate-spin" /> : <PlugZap className="size-4" />}
+              {testing ? t.storageTesting : t.storageTestButton}
+            </Button>
+            <Button type="button" variant="outline" onClick={migrate} disabled={migrating || !canEdit}>
+              {migrating ? <Loader2 className="size-4 animate-spin" /> : <UploadCloud className="size-4" />}
+              {migrating ? t.storageMigrating : t.storageMigrateButton}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">{t.storageSaveFirstHint}</p>
+        </>
+      )}
+
+      {localInfo && (
+        <p className="text-sm text-muted-foreground">
+          {t.storageLocalInfo
+            .replace('{{count}}', String(localInfo.count))
+            .replace('{{size}}', formatBytes(localInfo.bytes))}
+        </p>
+      )}
+    </div>
+  )
+}
