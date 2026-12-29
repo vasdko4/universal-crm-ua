@@ -548,7 +548,7 @@ export function OrderDetail({
                         </a>
                       </Button>
                     )}
-                    {canEdit && order.fiscalStatus !== 'done' && (
+                    {canEdit && order.fiscalStatus !== 'done' && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
                       <Button variant="outline" size="sm" onClick={issueFiscalReceipt} disabled={fiscalizing}>
                         {order.fiscalStatus === 'error' ? t.fiscalRetry : t.fiscalIssue}
                       </Button>
