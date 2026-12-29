@@ -22,6 +22,8 @@ import {
   wayforpayCheckStatus,
   monobankCreateInvoice,
   monobankCheckStatus,
+  liqpayCreateInvoice,
+  liqpayCheckStatus,
 } from '@/lib/payments/clients'
 import { settlePayment } from '@/lib/payments/settle'
 import { getProductSlugMap, getActiveDeliveryMethods, getActivePaymentMethods } from '@/lib/shop/queries'
@@ -174,6 +176,9 @@ async function pickLiveGateway() {
     }
     if (g.code === 'monobank' && raw.token) {
       return { code: 'monobank' as const, config: decryptConfigSecrets(raw, GATEWAY_CONFIG_SECRET_KEYS) }
+    }
+    if (g.code === 'liqpay' && raw.publicKey && raw.privateKey) {
+      return { code: 'liqpay' as const, config: decryptConfigSecrets(raw, GATEWAY_CONFIG_SECRET_KEYS) }
     }
   }
   return null
@@ -824,14 +829,24 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
                 serviceUrl,
                 returnUrl,
               })
-            : await monobankCreateInvoice(gateway.config, {
-                orderReference: orderNumber,
-                amount: total,
-                currency: 'UAH',
-                description: `${locale === 'ru' ? 'Заказ' : 'Замовлення'} №${orderNumber}`,
-                redirectUrl: returnUrl,
-                webHookUrl: serviceUrl,
-              })
+            : gateway.code === 'liqpay'
+              ? await liqpayCreateInvoice(gateway.config, {
+                  orderReference: orderNumber,
+                  amount: total,
+                  currency: 'UAH',
+                  description: `${locale === 'ru' ? 'Заказ' : 'Замовлення'} №${orderNumber}`,
+                  clientEmail: input.email?.trim(),
+                  serverUrl: serviceUrl,
+                  resultUrl: returnUrl,
+                })
+              : await monobankCreateInvoice(gateway.config, {
+                  orderReference: orderNumber,
+                  amount: total,
+                  currency: 'UAH',
+                  description: `${locale === 'ru' ? 'Заказ' : 'Замовлення'} №${orderNumber}`,
+                  redirectUrl: returnUrl,
+                  webHookUrl: serviceUrl,
+                })
       } catch (e) {
         result = { ok: false as const, message: (e as Error).message }
       }
@@ -1243,7 +1258,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
 // 'wayforpay'/'monobank' (the demo fallback uses 'online', see
 // createStorefrontOrder) — if a real one is found, the order must be settled
 // by that gateway's webhook/status check (settlePayment) instead, so refuse.
-const REAL_GATEWAY_CODES = ['wayforpay', 'monobank']
+const REAL_GATEWAY_CODES = ['wayforpay', 'monobank', 'liqpay']
 
 export async function markOrderPaid(_orderNumber: string) {
   const t = getDictionary(await getLocale()).serverErrors
@@ -1341,6 +1356,13 @@ export async function checkOrderPaymentStatus(
     }
   } else if (payment.gatewayCode === 'monobank' && payment.invoiceId) {
     const r = await monobankCheckStatus(cfg, payment.invoiceId)
+    if (r.ok && r.status) {
+      status = r.status
+      amount = r.amount
+      refreshed = true
+    }
+  } else if (payment.gatewayCode === 'liqpay') {
+    const r = await liqpayCheckStatus(cfg, orderNumber)
     if (r.ok && r.status) {
       status = r.status
       amount = r.amount

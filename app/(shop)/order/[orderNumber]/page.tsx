@@ -16,7 +16,9 @@ import { GoogleAdsPurchase } from '@/components/shop/google-ads'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
-import { localizeRequisitesBody, requisitesBody } from '@/lib/payments/public-requisites'
+import { localizeRequisitesBody, publicRequisitesFromConfig, requisitesBody } from '@/lib/payments/public-requisites'
+import { ibanQrDataUrl } from '@/lib/payments/iban-qr'
+import { pool } from '@/lib/db'
 
 const T = {
   uk: {
@@ -27,6 +29,7 @@ const T = {
     payment: 'Оплата',
     delivery: 'Доставка',
     requisites: 'Реквізити для оплати',
+    qrHint: 'Відскануйте QR у банківському застосунку — реквізити та сума підставляться автоматично',
     composition: 'Склад замовлення',
     toPay: 'До сплати',
     continueShopping: 'Продовжити покупки',
@@ -40,6 +43,7 @@ const T = {
     payment: 'Оплата',
     delivery: 'Доставка',
     requisites: 'Реквизиты для оплаты',
+    qrHint: 'Отсканируйте QR в банковском приложении — реквизиты и сумма подставятся автоматически',
     composition: 'Состав заказа',
     toPay: 'К оплате',
     continueShopping: 'Продолжить покупки',
@@ -75,6 +79,28 @@ export default async function OrderConfirmationPage({
   const { order, items, productSlugs } = data
   const gads = settings?.googleAds
   const t = locale === 'ru' ? T.ru : T.uk
+
+  // QR for IBAN payment (NBU format) when the order is paid by requisites.
+  let qrDataUrl: string | null = null
+  if (order.paymentMethod === 'requisites' && order.paymentStatus !== 'paid') {
+    try {
+      const { rows } = await pool.query(
+        "SELECT config FROM payment_methods WHERE code = 'requisites' LIMIT 1",
+      )
+      const requisites = publicRequisitesFromConfig(rows[0]?.config)
+      if (requisites?.iban && requisites.recipientName) {
+        qrDataUrl = await ibanQrDataUrl({
+          recipientName: requisites.recipientName,
+          iban: requisites.iban,
+          amount: Number(order.total),
+          edrpou: requisites.edrpou,
+          purpose: `${locale === 'ru' ? 'Оплата заказа' : 'Оплата замовлення'} №${order.orderNumber}`,
+        })
+      }
+    } catch {
+      qrDataUrl = null
+    }
+  }
 
   const statusLabel =
     locale === 'ru'
@@ -147,6 +173,14 @@ export default async function OrderConfirmationPage({
           className="mt-4"
           text={localizeRequisitesBody(requisitesBody(order.note), locale === 'ru' ? 'ru' : 'uk')}
         />
+      ) : null}
+
+      {qrDataUrl ? (
+        <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-border bg-card p-5 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={qrDataUrl} alt="QR" width={200} height={200} />
+          <p className="max-w-sm text-sm text-muted-foreground">{t.qrHint}</p>
+        </div>
       ) : null}
 
       <div className="mt-4 rounded-xl border border-border bg-card">

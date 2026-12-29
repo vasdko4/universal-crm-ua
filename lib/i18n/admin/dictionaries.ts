@@ -995,6 +995,9 @@ export type AdminDictionary = {
     urlsHintEnd: string
     wfpDesc: string
     monoDesc: string
+    liqpayDesc: string
+    liqpayPublicKeyHint: string
+    liqpayPrivateKeyHint: string
     badgeActiveGateway: string
     badgeDisabledGateway: string
     badgeTestMode: string
@@ -3134,6 +3137,9 @@ const uk: AdminDictionary = {
     urlsHintEnd: 'як запасний варіант.',
     wfpDesc: 'Оплата карткою, Apple Pay, Google Pay',
     monoDesc: 'Еквайринг Monobank для бізнесу',
+    liqpayDesc: 'Оплата карткою, Apple Pay, Google Pay через LiqPay (ПриватБанк)',
+    liqpayPublicKeyHint: 'Публічний ключ з кабінету LiqPay (Налаштування → API)',
+    liqpayPrivateKeyHint: 'Приватний ключ з кабінету LiqPay. Зберігається зашифровано.',
     badgeActiveGateway: 'Активний',
     badgeDisabledGateway: 'Вимкнений',
     badgeTestMode: 'Тест',
@@ -5283,6 +5289,9 @@ const ru: AdminDictionary = {
     urlsHintEnd: 'как запасной вариант.',
     wfpDesc: 'Оплата картой, Apple Pay, Google Pay',
     monoDesc: 'Эквайринг Monobank для бизнеса',
+    liqpayDesc: 'Оплата картой, Apple Pay, Google Pay через LiqPay (ПриватБанк)',
+    liqpayPublicKeyHint: 'Публичный ключ из кабинета LiqPay (Настройки → API)',
+    liqpayPrivateKeyHint: 'Приватный ключ из кабинета LiqPay. Хранится зашифровано.',
     badgeActiveGateway: 'Активен',
     badgeDisabledGateway: 'Отключён',
     badgeTestMode: 'Тест',

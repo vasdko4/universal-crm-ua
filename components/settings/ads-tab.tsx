@@ -180,24 +180,36 @@ function MerchantFeedFields({ data, setData, t }: SectionProps) {
 function MerchantFeedUrl({ siteUrl, t }: { siteUrl: string; t: AdminDictionary['settings'] }) {
   const origin = useClientOrigin()
   const base = siteUrl?.trim() || origin
-  const url = base ? `${stripTrailingSlashes(base)}/feed/google-merchant.xml` : ''
+  const feeds = [
+    { label: 'Google Merchant', path: '/feed/google-merchant.xml' },
+    { label: 'Facebook / Instagram', path: '/feed/meta.xml' },
+    { label: 'TikTok', path: '/feed/tiktok.xml' },
+  ]
 
   return (
-    <div className="mt-2 flex items-center gap-2">
-      <Input readOnly value={url} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          navigator.clipboard.writeText(url).catch(() => {
-            /* clipboard unavailable — the URL stays visible for manual copy */
-          })
-          toast.success(t.toastCopied)
-        }}
-      >
-        {t.copyButton}
-      </Button>
+    <div className="mt-2 flex flex-col gap-2">
+      {feeds.map((feed) => {
+        const url = base ? `${stripTrailingSlashes(base)}${feed.path}` : ''
+        return (
+          <div key={feed.path} className="flex items-center gap-2">
+            <span className="w-36 shrink-0 text-xs text-muted-foreground">{feed.label}</span>
+            <Input readOnly value={url} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                navigator.clipboard.writeText(url).catch(() => {
+                  /* clipboard unavailable — the URL stays visible for manual copy */
+                })
+                toast.success(t.toastCopied)
+              }}
+            >
+              {t.copyButton}
+            </Button>
+          </div>
+        )
+      })}
     </div>
   )
 }

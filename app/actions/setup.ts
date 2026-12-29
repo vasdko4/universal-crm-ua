@@ -39,7 +39,8 @@ ON CONFLICT ("code") DO NOTHING;
 
 INSERT INTO "payment_gateways" ("code","name","is_active","is_test_mode","config","sort_order") VALUES
   ('wayforpay','WayForPay',false,true,'{"merchantAccount":"","merchantSecretKey":"","merchantDomainName":""}'::jsonb,1),
-  ('monobank','Monobank Acquiring',false,true,'{"token":""}'::jsonb,2)
+  ('monobank','Monobank Acquiring',false,true,'{"token":""}'::jsonb,2),
+  ('liqpay','LiqPay',false,true,'{"publicKey":"","privateKey":""}'::jsonb,3)
 ON CONFLICT ("code") DO NOTHING;
 
 -- Bilingual legal pages (Укр/Ру). Linked in the storefront footer via /p/<slug>.
