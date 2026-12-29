@@ -861,3 +861,10 @@ ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "storage" jsonb DEFAULT '{
 
 -- ---------- Модальна реклама: нові кампанії вимкнені за замовчуванням ----------
 ALTER TABLE "modal_ads" ALTER COLUMN "is_active" SET DEFAULT false;
+
+-- ---------- ПРРО Checkbox: настройки и фискальный чек заказа ----------
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "checkbox" jsonb DEFAULT '{}'::jsonb NOT NULL;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_receipt_id" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_status" varchar(20);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_code" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_url" varchar(500);

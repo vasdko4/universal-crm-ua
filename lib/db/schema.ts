@@ -661,6 +661,13 @@ export const orders = pgTable('orders', {
   // True once stock has been restored for this (cancelled) order, so
   // toggling the status back and forth never double-counts the restock.
   stockRestored: boolean('stock_restored').notNull().default(false),
+  // Checkbox ПРРО fiscal receipt for this order. fiscalReceiptId is our
+  // idempotency UUID (saved before sending, so retries never double-issue);
+  // status: pending | done | error; fiscalCode/fiscalUrl from Checkbox.
+  fiscalReceiptId: varchar('fiscal_receipt_id', { length: 64 }),
+  fiscalStatus: varchar('fiscal_status', { length: 20 }),
+  fiscalCode: varchar('fiscal_code', { length: 64 }),
+  fiscalUrl: varchar('fiscal_url', { length: 500 }),
   // Marketing attribution captured from the ?utm_* query params present when
   // the customer landed on the site (last-touch: whichever campaign link was
   // most recently opened before checkout). Populated from a client-side
@@ -764,6 +771,9 @@ export const storeSettings = pgTable('store_settings', {
   // Blob) или S3-совместимый бакет (Cloudflare R2, Backblaze B2, AWS S3).
   // См. lib/storage.ts.
   storage: jsonb('storage').notNull().default({}),
+  // ПРРО Checkbox (Настройки → ПРРО Checkbox): лицензия кассы, PIN кассира,
+  // автооткрытие смены. См. lib/checkbox.ts.
+  checkbox: jsonb('checkbox').notNull().default({}),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 

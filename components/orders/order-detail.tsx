@@ -47,6 +47,7 @@ import {
   refundOrder,
 } from '@/app/actions/orders'
 import { createTtnForOrder, printTtnForOrder } from '@/app/actions/ttn'
+import { fiscalizeOrderAction } from '@/app/actions/checkbox'
 import { novaPoshtaTrackingUrl } from '@/lib/delivery/ttn'
 import { safeOpenUrl } from '@/lib/safe-url'
 import {
@@ -105,6 +106,22 @@ export function OrderDetail({
   // (no waybill found in the NP list / several waybills match) — shown in
   // the confirm dialog; confirming calls createTtnForOrder with forceCreate.
   const [ttnForceDialog, setTtnForceDialog] = useState<string | null>(null)
+  const [fiscalizing, setFiscalizing] = useState(false)
+
+  async function issueFiscalReceipt() {
+    setFiscalizing(true)
+    try {
+      const res = await fiscalizeOrderAction(order.id)
+      if (res.status === 'done') toast.success(t.fiscalIssued)
+      else if (res.status === 'pending') toast.success(t.fiscalPending)
+      else toast.error(res.error || t.fiscalFailed)
+      router.refresh()
+    } catch {
+      toast.error(t.fiscalFailed)
+    } finally {
+      setFiscalizing(false)
+    }
+  }
 
   const orderStatuses = getOrderStatusOptions(locale)
   const paymentStatuses = getPaymentStatusOptions(locale)
@@ -512,6 +529,32 @@ export function OrderDetail({
                     </SelectContent>
                   </Select>
                 )}
+                <div className="flex flex-col gap-2 border-t border-border pt-3">
+                  <p className="text-xs font-medium text-muted-foreground">{t.fiscalTitle}</p>
+                  <p className="text-sm text-foreground">
+                    {order.fiscalStatus === 'done'
+                      ? `${t.fiscalDone}${order.fiscalCode ? ` № ${order.fiscalCode}` : ''}`
+                      : order.fiscalStatus === 'pending'
+                        ? t.fiscalPending
+                        : order.fiscalStatus === 'error'
+                          ? t.fiscalError
+                          : t.fiscalNone}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {order.fiscalUrl && (
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={order.fiscalUrl} target="_blank" rel="noopener noreferrer">
+                          {t.fiscalView}
+                        </a>
+                      </Button>
+                    )}
+                    {canEdit && order.fiscalStatus !== 'done' && (
+                      <Button variant="outline" size="sm" onClick={issueFiscalReceipt} disabled={fiscalizing}>
+                        {order.fiscalStatus === 'error' ? t.fiscalRetry : t.fiscalIssue}
+                      </Button>
+                    )}
+                  </div>
+                </div>
                 {canEdit && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="refund-amount" className="text-xs text-muted-foreground">

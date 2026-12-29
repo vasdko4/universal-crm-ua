@@ -274,6 +274,14 @@ export async function settlePayment(
     // checks, manual test-mode marks), so this is the single hook point.
     // Best-effort: uploadOfflineConversion reports failures internally and
     // never throws, so an Ads outage can never break settlement.
+    // Checkbox ПРРО fiscal receipt: only the caller that won the atomic
+    // unpaid -> paid claim issues it, and fiscalizeOrder is idempotent via
+    // the stored receipt UUID. Best-effort — never breaks settlement; a
+    // failed receipt stays visible in the order card for manual retry.
+    if (status === 'paid' && claimedPaidTransition) {
+      const { fiscalizeOrder } = await import('@/lib/checkbox')
+      await fiscalizeOrder(order.id)
+    }
     if (status === 'paid' && claimedPaidTransition) {
       const { uploadOfflineConversion } = await import('@/lib/ads/offline-conversions')
       await uploadOfflineConversion({

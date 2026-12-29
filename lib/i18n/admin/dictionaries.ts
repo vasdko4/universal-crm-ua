@@ -102,6 +102,16 @@ export type AdminDictionary = {
     packingSlip: string
     orderCompleted: string
     paidWith: string
+    fiscalTitle: string
+    fiscalDone: string
+    fiscalPending: string
+    fiscalError: string
+    fiscalNone: string
+    fiscalIssue: string
+    fiscalRetry: string
+    fiscalView: string
+    fiscalIssued: string
+    fiscalFailed: string
     itemsInOrder: string
     sku: string
     units: string
@@ -775,6 +785,28 @@ export type AdminDictionary = {
     storageMigrateDone: string
     storageMigrateError: string
     storageSaveFirstHint: string
+    navCheckbox: string
+    checkboxTitle: string
+    checkboxDesc: string
+    checkboxEnabled: string
+    checkboxEnabledHint: string
+    checkboxTestMode: string
+    checkboxTestModeHint: string
+    checkboxLicenseLabel: string
+    checkboxPinLabel: string
+    checkboxSecretHint: string
+    checkboxAutoShift: string
+    checkboxAutoShiftHint: string
+    checkboxPaymentLabelLabel: string
+    checkboxTestButton: string
+    checkboxTestOk: string
+    checkboxShiftLabel: string
+    checkboxShiftOpened: string
+    checkboxShiftClosed: string
+    checkboxShiftOpen: string
+    checkboxShiftClose: string
+    checkboxShiftRefresh: string
+    checkboxError: string
     uploadErrorDefault: string
     toastSettingsSaved: string
     toastSettingsSaveError: string
@@ -2143,6 +2175,16 @@ const uk: AdminDictionary = {
     packingSlip: 'Пакувальний лист',
     orderCompleted: 'Замовлення виконано',
     paidWith: 'Це замовлення оплачено',
+    fiscalTitle: 'Фіскальний чек (ПРРО)',
+    fiscalDone: 'Чек пробито',
+    fiscalPending: 'Чек обробляється',
+    fiscalError: 'Помилка фіскалізації',
+    fiscalNone: 'Чек ще не пробито',
+    fiscalIssue: 'Пробити чек',
+    fiscalRetry: 'Повторити',
+    fiscalView: 'Переглянути чек у ДПС',
+    fiscalIssued: 'Фіскальний чек пробито',
+    fiscalFailed: 'Не вдалося пробити фіскальний чек',
     itemsInOrder: 'Товари в замовленні',
     sku: 'Артикул',
     units: 'шт.',
@@ -2839,6 +2881,28 @@ const uk: AdminDictionary = {
     storageMigrateDone: 'Скопійовано файлів: {{copied}}, оновлено посилань: {{rewritten}}. Файли на диску збережено.',
     storageMigrateError: 'Помилка перенесення фото',
     storageSaveFirstHint: 'Спочатку збережіть налаштування кнопкою «Зберегти» вгорі, потім переносьте фото.',
+    navCheckbox: 'ПРРО Checkbox',
+    checkboxTitle: 'ПРРО Checkbox',
+    checkboxDesc: 'Фіскальні чеки через програмний РРО Checkbox. Коли увімкнено, чек пробивається автоматично після підтвердженої онлайн-оплати; для накладеного платежу — кнопкою в картці замовлення.',
+    checkboxEnabled: 'Фіскалізація увімкнена',
+    checkboxEnabledHint: 'Вимкнено — чеки не пробиваються, замовлення працюють як раніше.',
+    checkboxTestMode: 'Тестове середовище',
+    checkboxTestModeHint: 'api.checkbox.in.ua замість бойового api.checkbox.ua. Для перевірки з тестовою касою.',
+    checkboxLicenseLabel: 'Ключ ліцензії каси',
+    checkboxPinLabel: 'PIN касира',
+    checkboxSecretHint: 'Зберігається зашифровано. Порожнє поле — залишити збережене значення.',
+    checkboxAutoShift: 'Відкривати зміну автоматично',
+    checkboxAutoShiftHint: 'Якщо зміна закрита, відкрити її перед пробиттям чека.',
+    checkboxPaymentLabelLabel: 'Мітка оплати на чеку',
+    checkboxTestButton: 'Перевірити підключення',
+    checkboxTestOk: 'Підключення до Checkbox працює',
+    checkboxShiftLabel: 'Зміна',
+    checkboxShiftOpened: 'відкрита',
+    checkboxShiftClosed: 'закрита',
+    checkboxShiftOpen: 'Відкрити зміну',
+    checkboxShiftClose: 'Закрити зміну (Z-звіт)',
+    checkboxShiftRefresh: 'Оновити статус',
+    checkboxError: 'Помилка Checkbox',
     uploadErrorDefault: 'Помилка завантаження',
     toastSettingsSaved: 'Налаштування збережено',
     toastSettingsSaveError: 'Помилка збереження',
@@ -4219,6 +4283,16 @@ const ru: AdminDictionary = {
     packingSlip: 'Упаковочный лист',
     orderCompleted: 'Заказ выполнен',
     paidWith: 'Этот заказ оплачен',
+    fiscalTitle: 'Фискальный чек (ПРРО)',
+    fiscalDone: 'Чек пробит',
+    fiscalPending: 'Чек обрабатывается',
+    fiscalError: 'Ошибка фискализации',
+    fiscalNone: 'Чек ещё не пробит',
+    fiscalIssue: 'Пробить чек',
+    fiscalRetry: 'Повторить',
+    fiscalView: 'Посмотреть чек в ГНС',
+    fiscalIssued: 'Фискальный чек пробит',
+    fiscalFailed: 'Не удалось пробить фискальный чек',
     itemsInOrder: 'Товары в заказе',
     sku: 'Артикул',
     units: 'шт.',
@@ -4915,6 +4989,28 @@ const ru: AdminDictionary = {
     storageMigrateDone: 'Скопировано файлов: {{copied}}, обновлено ссылок: {{rewritten}}. Файлы на диске сохранены.',
     storageMigrateError: 'Ошибка переноса фото',
     storageSaveFirstHint: 'Сначала сохраните настройки кнопкой «Сохранить» вверху, затем переносите фото.',
+    navCheckbox: 'ПРРО Checkbox',
+    checkboxTitle: 'ПРРО Checkbox',
+    checkboxDesc: 'Фискальные чеки через программный РРО Checkbox. Когда включено, чек пробивается автоматически после подтверждённой онлайн-оплаты; для наложенного платежа — кнопкой в карточке заказа.',
+    checkboxEnabled: 'Фискализация включена',
+    checkboxEnabledHint: 'Выключено — чеки не пробиваются, заказы работают как раньше.',
+    checkboxTestMode: 'Тестовая среда',
+    checkboxTestModeHint: 'api.checkbox.in.ua вместо боевого api.checkbox.ua. Для проверки с тестовой кассой.',
+    checkboxLicenseLabel: 'Ключ лицензии кассы',
+    checkboxPinLabel: 'PIN кассира',
+    checkboxSecretHint: 'Хранится зашифровано. Пустое поле — оставить сохранённое значение.',
+    checkboxAutoShift: 'Открывать смену автоматически',
+    checkboxAutoShiftHint: 'Если смена закрыта, открыть её перед пробитием чека.',
+    checkboxPaymentLabelLabel: 'Метка оплаты на чеке',
+    checkboxTestButton: 'Проверить подключение',
+    checkboxTestOk: 'Подключение к Checkbox работает',
+    checkboxShiftLabel: 'Смена',
+    checkboxShiftOpened: 'открыта',
+    checkboxShiftClosed: 'закрыта',
+    checkboxShiftOpen: 'Открыть смену',
+    checkboxShiftClose: 'Закрыть смену (Z-отчёт)',
+    checkboxShiftRefresh: 'Обновить статус',
+    checkboxError: 'Ошибка Checkbox',
     uploadErrorDefault: 'Ошибка загрузки',
     toastSettingsSaved: 'Настройки сохранены',
     toastSettingsSaveError: 'Ошибка сохранения',

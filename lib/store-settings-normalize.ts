@@ -148,6 +148,24 @@ export type StorageSettings = {
   publicUrl: string
 }
 
+/**
+ * Checkbox ПРРО (програмний РРО) fiscalization. When enabled, a fiscal
+ * receipt is issued automatically after a confirmed online payment, and
+ * manually from the order card (e.g. for COD). License key and cashier PIN
+ * come from the Checkbox cabinet; both are encrypted at rest.
+ */
+export type CheckboxSettings = {
+  enabled: boolean
+  /** Test environment api.checkbox.in.ua instead of production api.checkbox.ua. */
+  testMode: boolean
+  licenseKey: string
+  pinCode: string
+  /** Open a shift automatically when a receipt is issued without one. */
+  autoOpenShift: boolean
+  /** Payment label printed on the receipt for online acquiring. */
+  paymentLabel: string
+}
+
 export type StoreSettingsData = {
   storeName: string
   storeDescription: string | null
@@ -201,6 +219,7 @@ export type StoreSettingsData = {
   adsSpend: AdsSpendSettings
   prom: PromSettings
   storage: StorageSettings
+  checkbox: CheckboxSettings
 }
 
 /**
@@ -328,6 +347,14 @@ export const DEFAULTS: StoreSettingsData = {
     syncIntervalMinutes: 60,
     lastSyncAt: null,
     lastSyncSummary: null,
+  },
+  checkbox: {
+    enabled: false,
+    testMode: false,
+    licenseKey: '',
+    pinCode: '',
+    autoOpenShift: true,
+    paymentLabel: 'Інтернет еквайринг',
   },
   storage: {
     driver: 'local',
@@ -547,6 +574,7 @@ export function stripSecrets(s: StoreSettingsData): StoreSettingsData {
     googleAuth: { ...s.googleAuth, clientSecret: '' },
     prom: { ...s.prom, apiToken: '' },
     storage: { ...s.storage, secretAccessKey: '' },
+    checkbox: { ...s.checkbox, licenseKey: '', pinCode: '' },
   }
 }
 
@@ -733,6 +761,17 @@ export function normalizeStoreSettingsRow(row: unknown): StoreSettingsData {
         accessKeyId: asString(merged.accessKeyId, ''),
         secretAccessKey: asString(merged.secretAccessKey, ''),
         publicUrl: asString(merged.publicUrl, ''),
+      }
+    })(),
+    checkbox: (() => {
+      const merged = mergeObject(DEFAULTS.checkbox, col(src, 'checkbox', 'checkbox'))
+      return {
+        enabled: asBool(merged.enabled, DEFAULTS.checkbox.enabled),
+        testMode: asBool(merged.testMode, DEFAULTS.checkbox.testMode),
+        licenseKey: asString(merged.licenseKey, ''),
+        pinCode: asString(merged.pinCode, ''),
+        autoOpenShift: asBool(merged.autoOpenShift, DEFAULTS.checkbox.autoOpenShift),
+        paymentLabel: asString(merged.paymentLabel, DEFAULTS.checkbox.paymentLabel),
       }
     })(),
   }
