@@ -1,6 +1,7 @@
 import { pool } from '@/lib/db'
 import { getAdminUserWithPermission } from '@/lib/session'
 import { csvCell } from '@/lib/csv'
+import { buildXlsx } from '@/lib/xlsx'
 import { isRateLimited } from '@/lib/api/rate-limit'
 
 export const dynamic = 'force-dynamic'
@@ -120,18 +121,9 @@ export async function GET(request: Request) {
   const date = new Date().toISOString().slice(0, 10)
 
   if (format === 'xlsx') {
-    const ExcelJS = (await import('exceljs')).default
-    const workbook = new ExcelJS.Workbook()
-    const sheet = workbook.addWorksheet('Товари')
-    sheet.addRow(header)
-    sheet.getRow(1).font = { bold: true }
-    for (const row of dataRows) sheet.addRow(row)
-    if (truncated) sheet.addRow(['EXPORT TRUNCATED AT 5000 ROWS'])
-    sheet.columns.forEach((col) => {
-      col.width = 18
-    })
-    const buffer = await workbook.xlsx.writeBuffer()
-    return new Response(buffer as ArrayBuffer, {
+    const rows = truncated ? [...dataRows, ['EXPORT TRUNCATED AT 5000 ROWS']] : dataRows
+    const buffer = buildXlsx('Товари', header, rows)
+    return new Response(new Uint8Array(buffer), {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="products-export-${date}.xlsx"`,
