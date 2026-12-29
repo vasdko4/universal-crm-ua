@@ -20,6 +20,7 @@ import {
   LayoutTemplate,
   RefreshCw,
   HardDrive,
+  Receipt,
 } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -45,6 +46,7 @@ import { AdsSection } from './ads-tab'
 import { GoogleAuthSection } from './google-auth-tab'
 import { PromSection } from './prom-tab'
 import { StorageSection } from './storage-tab'
+import { CheckboxSection } from './checkbox-tab'
 
 type Section =
   | 'general'
@@ -61,6 +63,7 @@ type Section =
   | 'googleAuth'
   | 'prom'
   | 'storage'
+  | 'checkbox'
   | 'system'
 
 type SectionItem = { key: Section; label: string; icon: typeof Store }
@@ -108,6 +111,7 @@ function getSectionGroups(
         { key: 'notifications', label: t.navNotifications, icon: Bell },
         { key: 'googleAuth', label: t.navGoogleAuth, icon: KeyRound },
         { key: 'storage', label: t.navStorage, icon: HardDrive },
+        { key: 'checkbox', label: t.navCheckbox, icon: Receipt },
       ],
     },
     {
@@ -207,6 +211,7 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
           {section === 'googleAuth' && <GoogleAuthSection data={data} setData={setData} t={t} />}
           {section === 'prom' && <PromSection data={data} setData={setData} t={t} />}
           {section === 'storage' && <StorageSection data={data} setData={setData} t={t} />}
+          {section === 'checkbox' && <CheckboxSection data={data} setData={setData} t={t} />}
           {section === 'system' && <SystemSection t={t} />}
         </div>
       </div>
