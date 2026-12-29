@@ -129,6 +129,25 @@ export type PromSettings = {
   lastSyncSummary: string | null
 }
 
+/**
+ * Product-photo storage. Default 'local' keeps uploads on the server disk
+ * (public/uploads) — or Vercel Blob when BLOB_READ_WRITE_TOKEN is set.
+ * 's3' stores them in any S3-compatible bucket (Cloudflare R2, Backblaze
+ * B2, AWS S3, …) configured in Налаштування → Сховище фото; the secret key
+ * is encrypted at rest like other integration secrets (lib/secrets.ts).
+ * publicUrl is the base the storefront loads images from (R2 public bucket
+ * URL or a custom domain such as https://img.example.com).
+ */
+export type StorageSettings = {
+  driver: 'local' | 's3'
+  endpoint: string
+  region: string
+  bucket: string
+  accessKeyId: string
+  secretAccessKey: string
+  publicUrl: string
+}
+
 export type StoreSettingsData = {
   storeName: string
   storeDescription: string | null
@@ -181,6 +200,7 @@ export type StoreSettingsData = {
   minOrder: MinOrderSettings
   adsSpend: AdsSpendSettings
   prom: PromSettings
+  storage: StorageSettings
 }
 
 /**
@@ -308,6 +328,15 @@ export const DEFAULTS: StoreSettingsData = {
     syncIntervalMinutes: 60,
     lastSyncAt: null,
     lastSyncSummary: null,
+  },
+  storage: {
+    driver: 'local',
+    endpoint: '',
+    region: 'auto',
+    bucket: '',
+    accessKeyId: '',
+    secretAccessKey: '',
+    publicUrl: '',
   },
   contact: {
     phones: [''],
@@ -517,6 +546,7 @@ export function stripSecrets(s: StoreSettingsData): StoreSettingsData {
     notifications: { ...s.notifications, telegramBotToken: '', telegramChatId: '' },
     googleAuth: { ...s.googleAuth, clientSecret: '' },
     prom: { ...s.prom, apiToken: '' },
+    storage: { ...s.storage, secretAccessKey: '' },
   }
 }
 
@@ -691,6 +721,18 @@ export function normalizeStoreSettingsRow(row: unknown): StoreSettingsData {
           Number.isFinite(interval) && interval >= 5 ? Math.round(interval) : DEFAULTS.prom.syncIntervalMinutes,
         lastSyncAt: asStringOrNull(merged.lastSyncAt, null),
         lastSyncSummary: asStringOrNull(merged.lastSyncSummary, null),
+      }
+    })(),
+    storage: (() => {
+      const merged = mergeObject(DEFAULTS.storage, col(src, 'storage', 'storage'))
+      return {
+        driver: merged.driver === 's3' ? ('s3' as const) : ('local' as const),
+        endpoint: asString(merged.endpoint, ''),
+        region: asString(merged.region, 'auto') || 'auto',
+        bucket: asString(merged.bucket, ''),
+        accessKeyId: asString(merged.accessKeyId, ''),
+        secretAccessKey: asString(merged.secretAccessKey, ''),
+        publicUrl: asString(merged.publicUrl, ''),
       }
     })(),
   }

@@ -853,3 +853,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS promotion_reservations_active_order_idx
 CREATE INDEX IF NOT EXISTS promotion_reservations_expires_idx
   ON promotion_reservations (expires_at) WHERE status = 'active';
 
+
+-- ---------- Хранилище фото товаров: S3-совместимый бакет ----------
+-- Настройки → Сховище фото: local (диск/Vercel Blob) или S3 (Cloudflare R2,
+-- Backblaze B2, AWS S3). Секретный ключ шифруется в приложении (lib/secrets.ts).
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "storage" jsonb DEFAULT '{}'::jsonb NOT NULL;

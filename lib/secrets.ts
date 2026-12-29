@@ -196,3 +196,4 @@ export const STORE_EMAIL_SECRET_KEYS = ['smtpPassword', 'dkimPrivateKey'] as con
 export const STORE_NOTIFICATIONS_SECRET_KEYS = ['telegramBotToken'] as const
 export const STORE_GOOGLE_AUTH_SECRET_KEYS = ['clientSecret'] as const
 export const STORE_PROM_SECRET_KEYS = ['apiToken'] as const
+export const STORE_STORAGE_SECRET_KEYS = ['secretAccessKey'] as const

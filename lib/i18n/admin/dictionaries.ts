@@ -532,6 +532,7 @@ export type AdminDictionary = {
     navAds: string
     navGoogleAuth: string
     navProm: string
+    navStorage: string
     navSystem: string
     cacheTitle: string
     cacheDesc: string
@@ -744,6 +745,30 @@ export type AdminDictionary = {
     promIntervalHint: string
     promTokenSaved: string
     promSyncDisconnected: string
+    storageTitle: string
+    storageDesc: string
+    storageDriverLabel: string
+    storageDriverLocal: string
+    storageDriverS3: string
+    storageEndpointLabel: string
+    storageEndpointHint: string
+    storageRegionLabel: string
+    storageBucketLabel: string
+    storageAccessKeyLabel: string
+    storageSecretKeyLabel: string
+    storageSecretHint: string
+    storagePublicUrlLabel: string
+    storagePublicUrlHint: string
+    storageTestButton: string
+    storageTesting: string
+    storageTestOk: string
+    storageTestError: string
+    storageLocalInfo: string
+    storageMigrateButton: string
+    storageMigrating: string
+    storageMigrateDone: string
+    storageMigrateError: string
+    storageSaveFirstHint: string
     uploadErrorDefault: string
     toastSettingsSaved: string
     toastSettingsSaveError: string
@@ -2542,6 +2567,7 @@ const uk: AdminDictionary = {
     navAds: 'Google Ads / Analytics',
     navGoogleAuth: 'Вхід через Google',
     navProm: 'Prom.ua',
+    navStorage: 'Сховище фото',
     navSystem: 'Система',
     cacheTitle: 'Кеш сайту',
     cacheDesc:
@@ -2777,6 +2803,30 @@ const uk: AdminDictionary = {
     promIntervalHint: 'Як часто оновлювати дані з Prom автоматично. Працює одразу після увімкнення — без налаштувань на сервері.',
     promTokenSaved: 'Токен збережено — поле показується порожнім з міркувань безпеки.',
     promSyncDisconnected: 'Зʼєднання перервано (таймаут), але синхронізація продовжується на сервері. Зачекайте хвилину, оновіть сторінку і перевірте «Останню синхронізацію».',
+    storageTitle: 'Сховище фото товарів',
+    storageDesc: 'Де зберігаються фото товарів. Локально — на диску сервера (або Vercel Blob). S3 — у зовнішньому бакеті: Cloudflare R2 (рекомендовано, 10 ГБ безкоштовно і безкоштовна віддача), Backblaze B2 або AWS S3.',
+    storageDriverLabel: 'Сховище',
+    storageDriverLocal: 'Локально на сервері',
+    storageDriverS3: 'S3-сумісний бакет (R2 / B2 / S3)',
+    storageEndpointLabel: 'Endpoint',
+    storageEndpointHint: 'Для R2: https://<account-id>.r2.cloudflarestorage.com',
+    storageRegionLabel: 'Регіон',
+    storageBucketLabel: 'Bucket',
+    storageAccessKeyLabel: 'Access Key ID',
+    storageSecretKeyLabel: 'Secret Access Key',
+    storageSecretHint: 'Зберігається зашифровано. Порожнє поле — залишити збережений ключ.',
+    storagePublicUrlLabel: 'Публічний URL',
+    storagePublicUrlHint: 'Звідки вітрина вантажить фото: публічний URL бакета R2 або власний домен, напр. https://img.example.com',
+    storageTestButton: 'Перевірити підключення',
+    storageTesting: 'Перевірка…',
+    storageTestOk: 'Підключення до бакета працює',
+    storageTestError: 'Не вдалося підключитися до бакета',
+    storageLocalInfo: 'На диску сервера зараз файлів фото: {{count}} ({{size}})',
+    storageMigrateButton: 'Перенести фото з диска в бакет',
+    storageMigrating: 'Перенесення…',
+    storageMigrateDone: 'Скопійовано файлів: {{copied}}, оновлено посилань: {{rewritten}}. Файли на диску збережено.',
+    storageMigrateError: 'Помилка перенесення фото',
+    storageSaveFirstHint: 'Спочатку збережіть налаштування кнопкою «Зберегти» вгорі, потім переносьте фото.',
     uploadErrorDefault: 'Помилка завантаження',
     toastSettingsSaved: 'Налаштування збережено',
     toastSettingsSaveError: 'Помилка збереження',
@@ -4587,6 +4637,7 @@ const ru: AdminDictionary = {
     navAds: 'Google Ads / Analytics',
     navGoogleAuth: 'Вход через Google',
     navProm: 'Prom.ua',
+    navStorage: 'Хранилище фото',
     navSystem: 'Система',
     cacheTitle: 'Кеш сайта',
     cacheDesc:
@@ -4822,6 +4873,30 @@ const ru: AdminDictionary = {
     promIntervalHint: 'Как часто обновлять данные из Prom автоматически. Работает сразу после включения — без настроек на сервере.',
     promTokenSaved: 'Токен сохранён — поле показывается пустым из соображений безопасности.',
     promSyncDisconnected: 'Соединение прервано (таймаут), но синхронизация продолжается на сервере. Подождите минуту, обновите страницу и проверьте «Последнюю синхронизацию».',
+    storageTitle: 'Хранилище фото товаров',
+    storageDesc: 'Где хранятся фото товаров. Локально — на диске сервера (или Vercel Blob). S3 — во внешнем бакете: Cloudflare R2 (рекомендуется, 10 ГБ бесплатно и бесплатная отдача), Backblaze B2 или AWS S3.',
+    storageDriverLabel: 'Хранилище',
+    storageDriverLocal: 'Локально на сервере',
+    storageDriverS3: 'S3-совместимый бакет (R2 / B2 / S3)',
+    storageEndpointLabel: 'Endpoint',
+    storageEndpointHint: 'Для R2: https://<account-id>.r2.cloudflarestorage.com',
+    storageRegionLabel: 'Регион',
+    storageBucketLabel: 'Bucket',
+    storageAccessKeyLabel: 'Access Key ID',
+    storageSecretKeyLabel: 'Secret Access Key',
+    storageSecretHint: 'Хранится зашифровано. Пустое поле — оставить сохранённый ключ.',
+    storagePublicUrlLabel: 'Публичный URL',
+    storagePublicUrlHint: 'Откуда витрина грузит фото: публичный URL бакета R2 или собственный домен, напр. https://img.example.com',
+    storageTestButton: 'Проверить подключение',
+    storageTesting: 'Проверка…',
+    storageTestOk: 'Подключение к бакету работает',
+    storageTestError: 'Не удалось подключиться к бакету',
+    storageLocalInfo: 'На диске сервера сейчас файлов фото: {{count}} ({{size}})',
+    storageMigrateButton: 'Перенести фото с диска в бакет',
+    storageMigrating: 'Перенос…',
+    storageMigrateDone: 'Скопировано файлов: {{copied}}, обновлено ссылок: {{rewritten}}. Файлы на диске сохранены.',
+    storageMigrateError: 'Ошибка переноса фото',
+    storageSaveFirstHint: 'Сначала сохраните настройки кнопкой «Сохранить» вверху, затем переносите фото.',
     uploadErrorDefault: 'Ошибка загрузки',
     toastSettingsSaved: 'Настройки сохранены',
     toastSettingsSaveError: 'Ошибка сохранения',
