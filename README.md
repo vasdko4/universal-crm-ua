@@ -11,19 +11,26 @@
 Каталог товаров, заказы, клиенты, склад, промокоды, отзывы, статьи — и всё это
 на вашем сервере, без SaaS-подписок и комиссий маркетплейсов.
 
-Из коробки для украинского рынка: **Новая Почта** (отделения, трекинг, автосинхронизация
-статусов), оплата **Monobank** и **WayForPay**, двуязычная витрина UA/RU, SMS/email-уведомления.
-Ставится одной командой на чистый VPS — данные (PostgreSQL) и фото хранятся у вас.
+Из коробки для украинского рынка: **Новая Почта** (отделения, почтоматы, ТТН, печать
+накладных пачкой, трекинг), оплата **WayForPay**, **Monobank** и **LiqPay** (Apple Pay /
+Google Pay внутри шлюзов), оплата по реквизитам с **QR-кодом IBAN**, **ПРРО Checkbox**
+(фискальный чек только после успешной оплаты), синхронизация с **Prom.ua**, фиды
+**Google Merchant**, **Facebook/Instagram** и **TikTok**, двуязычная витрина UA/RU,
+медиабиблиотека, фото на диске или в S3-хранилище (Cloudflare R2 и др.).
+Ставится одной командой на чистый VPS — данные (PostgreSQL) и фото хранятся у вас,
+без абонплаты и лимитов на товары.
 
 > **Self-hosted Ukrainian e-commerce + CRM (open source).** Storefront + admin panel in one
-> Next.js app: catalog, orders, customers, stock, promos, Nova Poshta delivery, Monobank /
-> WayForPay payments. One-command VPS install, Docker, no SaaS lock-in.
+> Next.js app: catalog, orders, customers, stock, promos, Nova Poshta delivery, WayForPay /
+> Monobank / LiqPay payments, Checkbox fiscal receipts, Prom.ua sync, Google/Meta/TikTok
+> feeds. One-command VPS install, Docker, no SaaS lock-in, no monthly fee.
 
-**Version 3.4.48** · Next.js 16 · PostgreSQL · Docker · MIT
+Next.js 16 · PostgreSQL · Docker · MIT
 
-**Демо:** https://magazine-test-ten.vercel.app — имя в вкладке берётся из `/admin` → Налаштування (`storeName`), не из кода.
+**Демо:** https://magazine-test-ten.vercel.app — витрина с демо-каталогом; в своём магазине
+демо-товары загружаются и удаляются одной кнопкой на дашборде админки.
 **Релиз:** https://github.com/vasdko4/universal-crm-ua/releases/latest
-**Образ:** `ghcr.io/vasdko4/universal-crm-ua:3.4.48`
+**Образ:** `ghcr.io/vasdko4/universal-crm-ua:latest`
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/install.sh | bash
