@@ -792,7 +792,7 @@
 {"path":"tests/session-subnet.test.ts","module":"tests","lines":94,"packages":["vitest"],"imports":["lib/session.ts"]}
 {"path":"tests/set-user-active.test.ts","module":"tests","lines":145,"packages":["next","vitest"],"imports":["app/actions/users.ts","lib/audit-log.ts","lib/db/index.ts","lib/session.ts"]}
 {"path":"tests/settle-amount.test.ts","module":"tests","lines":24,"packages":["vitest"]}
-{"path":"tests/settle-payment-live.test.ts","module":"tests","lines":189,"env":["TEST_DATABASE_URL"],"packages":["node:fs","node:path","pg","vitest"],"imports":["lib/db/index.ts","lib/payments/settle.ts"]}
+{"path":"tests/settle-payment-live.test.ts","module":"tests","lines":191,"env":["TEST_DATABASE_URL"],"packages":["node:fs","node:path","pg","vitest"],"imports":["lib/db/index.ts","lib/payments/settle.ts"]}
 {"path":"tests/setup-toctou.test.ts","module":"tests","lines":102,"packages":["node:fs","node:path","vitest"],"imports":["app/actions/setup.ts","lib/i18n/setup.ts"]}
 {"path":"tests/setup-token-revoke.test.ts","module":"tests","lines":71,"env":["SETUP_TOKEN"],"packages":["node:fs","node:path","vitest"],"imports":["lib/setup-token.ts"]}
 {"path":"tests/setup-token-runtime.test.ts","module":"tests","lines":61,"env":["SETUP_TOKEN","VERCEL"],"packages":["node:fs","vitest"],"imports":["lib/setup-token.ts"]}

@@ -151,9 +151,11 @@ describe.skipIf(!available)('settlePayment on a live database', () => {
   })
 
   it('still restores stock on a full refund of a live order', async () => {
-    const o = await seed('new', 'paid', 'paid')
+    const o = await seed('pending_payment', 'unpaid', 'created')
+    await settlePayment(o.ref, 'paid', { amount: 100 })
+    expect(await read(o)).toMatchObject({ stock: 4 })
     await settlePayment(o.ref, 'refunded', { amount: 100 })
-    expect(await read(o)).toMatchObject({ payment: 'refunded', refunded: 100, stock: 6 })
+    expect(await read(o)).toMatchObject({ payment: 'refunded', refunded: 100, stock: 5 })
   })
 
   const effects = () => [ga4, fiscal, ads].map((f) => f.mock.calls.length)
