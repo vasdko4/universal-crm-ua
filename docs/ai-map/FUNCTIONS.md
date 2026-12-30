@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1847. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1848. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -4310,36 +4310,37 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | rel | 24 | function | 1 |  |
-| uniq | 25 | function | 4 |  |
-| cut | 26 | function | 2 |  |
-| flat | 27 | function | 3 |  |
-| codeFiles | 37 | function | 2 |  |
-| isTest | 38 | function | 2 |  |
-| parseSchema | 43 | function | 1 | ---------- database schema from SQL ---------- A live database is schema.sql followed by migrate.sql (scripts/db-setup.mjs applies both), a… |
-| program | 84 | function | 1 |  |
-| lineOf | 91 | function | 1 |  |
-| docOf | 93 | function | 1 |  |
-| cleanComment | 105 | function | 2 |  |
-| isFn | 126 | function | 2 |  |
-| innerFn | 128 | function | 1 | Unwraps cache(fn), memo(fn), forwardRef(fn) so wrapped functions are indexed too. |
-| hasMod | 135 | function | 1 |  |
-| kindOf | 137 | function | 1 |  |
-| resolve | 231 | function | 2 | ---------- pass 2: relations ---------- |
-| resolveBinding | 238 | function | 1 | `const { x } = await import('…')`: x is a local binding, follow it to the module export. |
-| scanSql | 247 | function | 1 |  |
-| drizzleUse | 254 | function | 1 | Classifies how a Drizzle table identifier is used, from its syntactic position. |
-| reach | 354 | function | 2 | Guards and table access reached through same-file helpers or named callees, depth-limited. |
-| sameFile | 364 | function | 2 |  |
-| serverSide | 365 | function | 1 |  |
-| compact | 407 | function | 3 | ---------- serialise ---------- |
-| fnOut | 413 | function | 2 |  |
-| fileOut | 422 | function | 3 |  |
-| jsonl | 459 | function | 1 |  |
-| live | 466 | function | 1 |  |
-| md | 467 | function | 1 |  |
-| link | 468 | function | 1 |  |
-| top | 469 | function | 1 |  |
-| orphan | 552 | function | 1 |  |
+| byText | 26 | function | 2 | Plain code-unit order: the generated files must not depend on the locale. |
+| uniq | 27 | function | 4 |  |
+| cut | 28 | function | 2 |  |
+| flat | 29 | function | 3 |  |
+| codeFiles | 42 | function | 2 |  |
+| isTest | 43 | function | 2 |  |
+| parseSchema | 48 | function | 1 | ---------- database schema from SQL ---------- A live database is schema.sql followed by migrate.sql (scripts/db-setup.mjs applies both), a… |
+| program | 89 | function | 1 |  |
+| lineOf | 96 | function | 1 |  |
+| docOf | 98 | function | 1 |  |
+| cleanComment | 110 | function | 2 |  |
+| isFn | 133 | function | 2 |  |
+| innerFn | 135 | function | 1 | Unwraps cache(fn), memo(fn), forwardRef(fn) so wrapped functions are indexed too. |
+| hasMod | 142 | function | 1 |  |
+| kindOf | 144 | function | 1 |  |
+| resolve | 238 | function | 2 | ---------- pass 2: relations ---------- |
+| resolveBinding | 245 | function | 1 | `const { x } = await import('…')`: x is a local binding, follow it to the module export. |
+| scanSql | 254 | function | 1 |  |
+| drizzleUse | 261 | function | 1 | Classifies how a Drizzle table identifier is used, from its syntactic position. |
+| reach | 361 | function | 2 | Guards and table access reached through same-file helpers or named callees, depth-limited. |
+| sameFile | 371 | function | 2 |  |
+| serverSide | 372 | function | 1 |  |
+| compact | 418 | function | 3 | ---------- serialise ---------- |
+| fnOut | 424 | function | 2 |  |
+| fileOut | 433 | function | 3 |  |
+| jsonl | 470 | function | 1 |  |
+| live | 477 | function | 1 |  |
+| md | 478 | function | 1 |  |
+| link | 479 | function | 1 |  |
+| top | 480 | function | 1 |  |
+| orphan | 564 | function | 1 |  |
 
 ### scripts/e2e-bootstrap.mjs
 

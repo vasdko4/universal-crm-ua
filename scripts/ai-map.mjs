@@ -22,16 +22,21 @@ const SCHEMA_FILE = 'lib/db/schema.ts'
 const CHECK = process.argv.includes('--check')
 
 const rel = (p) => relative(ROOT, p).replaceAll('\\', '/')
-const uniq = (a) => [...new Set(a)].sort()
+// Plain code-unit order: the generated files must not depend on the locale.
+const byText = (a, b) => (a < b ? -1 : Number(a > b))
+const uniq = (a) => [...new Set(a)].sort(byText)
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s)
 const flat = (s) => s.replace(/\s+/g, ' ').trim()
 
 // ---------- file list ----------
-const tracked = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT })
+// Prefer git from a system directory over whatever PATH puts first.
+const GIT =
+  ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git', String.raw`C:\Program Files\Git\cmd\git.exe`].find((p) => existsSync(p)) ?? 'git'
+const tracked = execFileSync(GIT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT })
   .toString()
   .split('\0')
   .filter((f) => f && existsSync(join(ROOT, f)) && !f.startsWith('docs/ai-map/'))
-  .sort()
+  .sort(byText)
 const BINARY = /\.(png|jpe?g|webp|svg|ico|gif|woff2?|xlsx)$/i
 const CODE = /\.(ts|tsx|mts|mjs|js)$/
 const codeFiles = tracked.filter((f) => CODE.test(f))
@@ -44,7 +49,7 @@ function parseSchema() {
   const tables = {}
   const name = '(?:public\\.)?"?([a-z_]+)"?'
   const addColumn = (t, def, file) => {
-    const m = /^"?([A-Za-z_]\w*)"?\s+(.+)$/s.exec(def)
+    const m = /^"?([A-Za-z_]\w*)"?\s+(\S.*)$/s.exec(def)
     if (!m || /^(PRIMARY|UNIQUE|CONSTRAINT|CHECK|FOREIGN)$/i.test(m[1])) return
     const rest = flat(m[2])
     const type = /^(?:varchar|numeric)\([\d,\s]+\)|^[a-z]+/i.exec(rest)?.[0] ?? rest
@@ -103,7 +108,9 @@ function docOf(sf, node) {
   return cleanComment(block.join('\n'))
 }
 function cleanComment(raw) {
-  const text = flat(raw.replace(/^\s*(\/\*\*?|\*\/|\*|\/\/+)/gm, '').replace(/\*\/\s*$/g, ''))
+  const lines = raw.split('\n').map((l) => l.trim().replace(/^(?:\/\*\*?|\*\/|\*|\/\/+)/, ''))
+  const joined = flat(lines.join(' '))
+  const text = joined.endsWith('*/') ? joined.slice(0, -2).trimEnd() : joined
   if (/^(eslint|@ts-|[-=─]+$)/.test(text)) return ''
   const sentence = /^.{25,}?[.!?](?=\s|$)/.exec(text)?.[0] ?? text
   return cut(sentence, 200)
@@ -230,8 +237,8 @@ for (const [file, sf] of sources) {
 // ---------- pass 2: relations ----------
 function resolve(sym) {
   if (!sym) return null
-  if (sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym)
-  const d = sym?.valueDeclaration ?? sym?.declarations?.[0]
+  const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
+  const d = target?.valueDeclaration ?? target?.declarations?.[0]
   return d ?? null
 }
 /** `const { x } = await import('…')`: x is a local binding, follow it to the module export. */
@@ -397,7 +404,11 @@ for (const f of tracked) {
   else {
     const text = readFileSync(join(ROOT, f), 'utf8')
     base.lines = text.split('\n').length - 1
-    base.doc = cleanComment((/^(?:#!.*\n)?((?:\s*(?:#|--)[^\n]*\n)+)/.exec(text)?.[1] ?? '').replace(/^\s*(#+|--+)\s?/gm, ''))
+    // Leading comment block: everything after the shebang up to the first line of code.
+    const lines = text.split('\n').map((l) => l.trim())
+    if (lines[0].startsWith('#!')) lines.shift()
+    const codeAt = lines.findIndex((l) => l && !l.startsWith('#') && !l.startsWith('--'))
+    base.doc = cleanComment(lines.slice(0, codeAt === -1 ? undefined : codeAt).map((l) => l.replace(/^(?:#+|--+)\s?/, '')).join('\n'))
     if (/\.(sh|py)$/.test(f)) base.functions = [...text.matchAll(/^(?:def )?(\w+)\s*\(.*\)\s*[:{]/gm)].map((m) => m[1])
   }
   files[f] = base
@@ -511,12 +522,13 @@ const top = (list, n) => list.slice(0, n).join(', ') + (list.length > n ? ` и �
   outputs['FUNCTIONS.md'] = s
 }
 {
-  const names = Object.keys(tables).sort()
+  const names = Object.keys(tables).sort(byText)
   let s = `# База данных\n\n${GEN}Источник: \`db/schema.sql\` и затем \`db/migrate.sql\` (установщик применяет оба). ${names.length} таблиц. Полные списки читающих и пишущих функций: \`database.json\`.\n\nВнешние ключи есть только у части таблиц. Остальные связи логические: их поддерживает код приложения, а не PostgreSQL. Знак «?» — колонка допускает NULL, «ᵐ» — колонка добавлена только в \`migrate.sql\`.\n\n## Схема связей\n\nСплошная линия — внешний ключ, пунктир — логическая связь.\n\n\`\`\`mermaid\nflowchart LR\n`
   const seen = new Set()
   for (const n of names) {
     for (const [refs, arrow] of [[tables[n].foreignKeys, '-->'], [tables[n].logicalRefs, '-.->']]) for (const r of refs) {
-      const e = `  ${n}["${n}"] ${arrow}|${r.column}| ${r.references.split('.')[0]}_["${r.references.split('.')[0]}"]`.replace(/(\w+)_\["/, '$1["')
+      const target = r.references.split('.')[0]
+      const e = `  ${n}["${n}"] ${arrow}|${r.column}| ${target}["${target}"]`
       if (!seen.has(e)) { seen.add(e); s += e + '\n' }
     }
   }
@@ -545,7 +557,7 @@ const top = (list, n) => list.slice(0, n).join(', ') + (list.length > n ? ` и �
     if (files[f.file].runtime === 'server-action' && f.exported) s += `| ${f.name} | ${g(f.guards)} | ${f.writes?.join(', ') ?? '—'} | ${link(f.file, f.line)} |\n`
   }
   s += `\n## Переменные окружения\n\n| Имя | В .env.example | Где читается |\n|---|---|---|\n`
-  for (const e of Object.keys(env).sort()) s += `| \`${e}\` | ${new RegExp(`^#?\\s*${e}=`, 'm').test(example) ? 'да' : '**нет**'} | ${top(env[e].map((x) => link(x)), 4)} |\n`
+  for (const e of Object.keys(env).sort(byText)) s += `| \`${e}\` | ${new RegExp(`^#?\\s*${e}=`, 'm').test(example) ? 'да' : '**нет**'} | ${top(env[e].map((x) => link(x)), 4)} |\n`
   outputs['ROUTES.md'] = s
 }
 

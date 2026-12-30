@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 34 | 7745 | 130 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1702 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 19 | 1417 | 67 | — | shared |
-| [devops](#devops) | 50 | 15158 | 53 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 50 | 15172 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 6 | 357 | 29 | — | — |
 
 ## i18n
@@ -763,7 +763,7 @@
 | [lib/audit-log.ts](../../lib/audit-log.ts) | 60 | 2 |  |
 | [lib/server-errors.ts](../../lib/server-errors.ts) | 185 | 6 | Centralized server-side error reporting. |
 | [lib/version.ts](../../lib/version.ts) | 33 | 3 | Minimal semver-ish helpers for comparing app release versions (tags like `v1.0.14` / `1.0.14`). |
-| [scripts/updater.py](../../scripts/updater.py) | 109 | 0 | !/usr/bin/env python3 |
+| [scripts/updater.py](../../scripts/updater.py) | 109 | 0 |  |
 
 ## storefront
 
@@ -905,8 +905,8 @@
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 90 | 0 | @type {import('next').NextConfig} |
-| [package.json](../../package.json) | 92 | 0 |  |
-| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9235 | 0 |  |
+| [package.json](../../package.json) | 93 | 0 |  |
+| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9236 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 261 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
@@ -914,7 +914,7 @@
 | [README.md](../../README.md) | 303 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
-| [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 569 | 31 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
+| [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 581 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
 | [scripts/e2e-bootstrap.mjs](../../scripts/e2e-bootstrap.mjs) | 111 | 3 | Creates a CI/local e2e admin after schema+seed. |
 | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) | 60 | 2 | GitLab live-engine check. Hits the deployed shop and fails the job on regressions. |
 | [scripts/seed-demo-content.mjs](../../scripts/seed-demo-content.mjs) | 388 | 6 | Fills the store with realistic demo content: articles, reviews, Q&A, |
