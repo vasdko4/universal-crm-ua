@@ -8,10 +8,10 @@
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 13 | 9313 | 28 | locale_by_ip, user | db, auth, security, shared |
 | [setup](#setup) | 10 | 1751 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 2 |
-| [auth](#auth) | 36 | 4428 | 120 | account, admin_logs, roles, session, user, user_addresses и ещё 2 | i18n, ui, db, security, settings, system и ещё 4 |
+| [auth](#auth) | 36 | 4431 | 120 | account, admin_logs, roles, session, user, user_addresses и ещё 2 | i18n, ui, db, security, settings, system и ещё 4 |
 | [security](#security) | 13 | 1552 | 71 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 45 | 5520 | 71 | schema_migrations | system, cron, auth, security, shared |
-| [payments](#payments) | 27 | 4996 | 112 | order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, orders и ещё 8 |
+| [payments](#payments) | 27 | 5041 | 113 | order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, orders и ещё 8 |
 | [delivery](#delivery) | 13 | 2134 | 48 | delivery_methods, notification_outbox, orders, ttn_attempts | security, ui, db, auth, system, settings и ещё 4 |
 | [prom](#prom) | 20 | 20774 | 113 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 3 | db, security, ui, shared, catalog, auth и ещё 10 |
 | [analytics](#analytics) | 25 | 5209 | 131 | analytics_events, geo_cache, notification_outbox, products, rate_limits, store_settings | i18n, security, system, ui, db, shared и ещё 7 |
@@ -27,11 +27,11 @@
 | [media](#media) | 18 | 1355 | 50 | articles, categories, media_library, modal_ads, order_items, products и ещё 1 | ui, auth, settings, security, db, shared и ещё 2 |
 | [catalog](#catalog) | 60 | 11240 | 158 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, db, shared, auth и ещё 15 |
 | [settings](#settings) | 23 | 4407 | 62 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 8 |
-| [system](#system) | 16 | 1580 | 33 | admin_logs, error_logs | ui, i18n, db, auth, security, shared и ещё 1 |
+| [system](#system) | 16 | 1581 | 33 | admin_logs, error_logs | ui, i18n, db, auth, security, shared и ещё 1 |
 | [storefront](#storefront) | 34 | 7745 | 130 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1702 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 19 | 1417 | 67 | — | shared |
-| [devops](#devops) | 50 | 15156 | 53 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 50 | 15158 | 53 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 6 | 357 | 29 | — | — |
 
 ## i18n
@@ -98,7 +98,7 @@
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
 | [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 592 | 18 |  |
 | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 198 | 9 |  |
-| [actions/users.ts](../../app/actions/users.ts) | 302 | 10 |  |
+| [actions/users.ts](../../app/actions/users.ts) | 305 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
 | [security/page.tsx](../../app/admin/security/page.tsx) | 22 | 1 |  |
 | [users/page.tsx](../../app/admin/users/page.tsx) | 11 | 1 |  |
@@ -215,7 +215,7 @@
 
 **Платежи.** WayForPay, Monobank, LiqPay, IBAN-QR, возвраты, чеки, фискализация Checkbox.
 
-- Читает: order_items, orders, payment_events, payment_gateways, payments
+- Читает: order_history, order_items, orders, payment_events, payment_gateways, payments
 - Пишет: order_history, orders, payment_events, payment_gateways, payments
 - Зависит от: ui, db, i18n, security, settings, orders, shared, promotions, system, auth, cron, analytics, storefront, cart
 - Используется в: customers, cart, catalog, storefront, orders, notifications, prom, settings, admin
@@ -247,7 +247,7 @@
 | [payments/public-requisites.ts](../../lib/payments/public-requisites.ts) | 163 | 8 |  |
 | [payments/receipt.ts](../../lib/payments/receipt.ts) | 55 | 3 |  |
 | [payments/refund.ts](../../lib/payments/refund.ts) | 42 | 2 | Pure remaining-refund math so the admin card and gateway path stay in lockstep. |
-| [payments/settle.ts](../../lib/payments/settle.ts) | 360 | 1 |  |
+| [payments/settle.ts](../../lib/payments/settle.ts) | 405 | 2 |  |
 | [receipts/build-receipt.ts](../../lib/receipts/build-receipt.ts) | 44 | 1 | Shared, plain (non 'use server') helper for building the printable order |
 
 ## delivery
@@ -761,7 +761,7 @@
 | [updates/updates-panel.tsx](../../components/updates/updates-panel.tsx) | 147 | 1 |  |
 | [lib/app-version.ts](../../lib/app-version.ts) | 12 | 0 |  |
 | [lib/audit-log.ts](../../lib/audit-log.ts) | 60 | 2 |  |
-| [lib/server-errors.ts](../../lib/server-errors.ts) | 184 | 6 | Centralized server-side error reporting. |
+| [lib/server-errors.ts](../../lib/server-errors.ts) | 185 | 6 | Centralized server-side error reporting. |
 | [lib/version.ts](../../lib/version.ts) | 33 | 3 | Minimal semver-ish helpers for comparing app release versions (tags like `v1.0.14` / `1.0.14`). |
 | [scripts/updater.py](../../scripts/updater.py) | 109 | 0 | !/usr/bin/env python3 |
 
@@ -897,7 +897,7 @@
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 250 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
-| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 129 | 0 | Аудит проекта, 2026-12-30 |
+| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 131 | 0 | Аудит проекта, 2026-12-30 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1846. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1847. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -256,12 +256,12 @@
 | requireExistingRole | 41 | function | 2 |  |
 | requireAdminGuard | 47 | function | 7 |  |
 | **createUser** | 59 | function | 1 |  |
-| **updateUserRole** | 123 | function | 1 |  |
-| **setUserActive** | 150 | function | 1 |  |
-| **deleteUser** | 184 | function | 1 |  |
-| **listRoles** | 230 | function | 1 | Roles CRUD |
-| **saveRole** | 239 | function | 1 |  |
-| **deleteRole** | 286 | function | 1 |  |
+| **updateUserRole** | 126 | function | 1 |  |
+| **setUserActive** | 153 | function | 1 |  |
+| **deleteUser** | 187 | function | 1 |  |
+| **listRoles** | 233 | function | 1 | Roles CRUD |
+| **saveRole** | 242 | function | 1 |  |
+| **deleteRole** | 289 | function | 1 |  |
 
 ### app/admin/access-denied/page.tsx
 
@@ -997,6 +997,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **settlePayment** | 17 | function | 7 | Applies a verified gateway status update to the payment record and the linked storefront order (matched by orderReference === orders.orderN… |
+| flagPaidAfterCancel | 383 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
 
 ### lib/receipts/build-receipt.ts
 
@@ -3706,7 +3707,7 @@
 | safeText | 83 | function | 1 |  |
 | safeContext | 89 | function | 1 |  |
 | escapeHtml | 111 | function | 1 |  |
-| **reportError** | 121 | function | 33 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 121 | function | 34 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 
 ### lib/version.ts
 

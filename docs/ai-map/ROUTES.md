@@ -23,7 +23,7 @@
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:17](../../app/api/cron/db-backup/route.ts#L17) |
 | GET | /api/cron/delivery-sync | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox, orders | [delivery-sync/route.ts:26](../../app/api/cron/delivery-sync/route.ts#L26) |
-| GET | /api/cron/expire-pending | `authorizeCronRequest` | analytics_events, cron_jobs, customers, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [expire-pending/route.ts:20](../../app/api/cron/expire-pending/route.ts#L20) |
+| GET | /api/cron/expire-pending | `authorizeCronRequest` | analytics_events, cron_jobs, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [expire-pending/route.ts:20](../../app/api/cron/expire-pending/route.ts#L20) |
 | GET | /api/cron/notification-retry | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox | [notification-retry/route.ts:17](../../app/api/cron/notification-retry/route.ts#L17) |
 | GET | /api/cron/prom-sync | `authorizeCronRequest` | cron_jobs, error_logs, product_characteristics, products, store_settings | [prom-sync/route.ts:21](../../app/api/cron/prom-sync/route.ts#L21) |
 | GET | /api/email-image | **нет** | — | [email-image/route.ts:15](../../app/api/email-image/route.ts#L15) |
@@ -38,9 +38,9 @@
 | GET | /api/pages/[id] | **нет** | — | [[id]/route.ts:8](../../app/api/pages/%5Bid%5D/route.ts#L8) |
 | PUT | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [[id]/route.ts:24](../../app/api/pages/%5Bid%5D/route.ts#L24) |
 | GET | /api/payments/liqpay/callback | **нет** | — | [callback/route.ts:14](../../app/api/payments/liqpay/callback/route.ts#L14) |
-| POST | /api/payments/liqpay/callback | `isRateLimited('liqpay-webhook-ip')`, `liqpayVerifyCallback` | analytics_events, customers, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:25](../../app/api/payments/liqpay/callback/route.ts#L25) |
+| POST | /api/payments/liqpay/callback | `isRateLimited('liqpay-webhook-ip')`, `liqpayVerifyCallback` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:25](../../app/api/payments/liqpay/callback/route.ts#L25) |
 | GET | /api/payments/monobank/callback | **нет** | — | [callback/route.ts:15](../../app/api/payments/monobank/callback/route.ts#L15) |
-| POST | /api/payments/monobank/callback | `isRateLimited('mono-webhook')`, `isRateLimited('mono-webhook-ip')` | analytics_events, customers, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:26](../../app/api/payments/monobank/callback/route.ts#L26) |
+| POST | /api/payments/monobank/callback | `isRateLimited('mono-webhook')`, `isRateLimited('mono-webhook-ip')` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:26](../../app/api/payments/monobank/callback/route.ts#L26) |
 | GET | /api/payments/wayforpay/callback | **нет** | — | [callback/route.ts:16](../../app/api/payments/wayforpay/callback/route.ts#L16) |
 | POST | /api/payments/wayforpay/callback | `isRateLimited('wfp-webhook-ip')`, `wayforpayVerifyCallback` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:41](../../app/api/payments/wayforpay/callback/route.ts#L41) |
 | GET | /api/questions | **нет** | — | [questions/route.ts:6](../../app/api/questions/route.ts#L6) |
@@ -400,12 +400,12 @@
 | printTtnForOrder | `assertWritePermission('orders')`, `isRateLimited('ttn-print')` | — | [actions/ttn.ts:475](../../app/actions/ttn.ts#L475) |
 | listUsers | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:24](../../app/actions/users.ts#L24) |
 | createUser | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:59](../../app/actions/users.ts#L59) |
-| updateUserRole | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:123](../../app/actions/users.ts#L123) |
-| setUserActive | `getAdminUser`, `staffTwoFactorSatisfied` | session, user | [actions/users.ts:150](../../app/actions/users.ts#L150) |
-| deleteUser | `getAdminUser`, `staffTwoFactorSatisfied` | account, session, user, user_addresses, user_favorites | [actions/users.ts:184](../../app/actions/users.ts#L184) |
-| listRoles | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:230](../../app/actions/users.ts#L230) |
-| saveRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:239](../../app/actions/users.ts#L239) |
-| deleteRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:286](../../app/actions/users.ts#L286) |
+| updateUserRole | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:126](../../app/actions/users.ts#L126) |
+| setUserActive | `getAdminUser`, `staffTwoFactorSatisfied` | session, user | [actions/users.ts:153](../../app/actions/users.ts#L153) |
+| deleteUser | `getAdminUser`, `staffTwoFactorSatisfied` | account, session, user, user_addresses, user_favorites | [actions/users.ts:187](../../app/actions/users.ts#L187) |
+| listRoles | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:233](../../app/actions/users.ts#L233) |
+| saveRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:242](../../app/actions/users.ts#L242) |
+| deleteRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:289](../../app/actions/users.ts#L289) |
 
 ## Переменные окружения
 

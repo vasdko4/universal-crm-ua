@@ -35,7 +35,7 @@ pnpm map:find <function | file | table | /route | ENV_VAR>
 
 Do not read `*.jsonl` there in full (~1 MB); use `map:find` or `grep`. Run
 `pnpm map` after adding, moving or removing functions, files, tables or routes.
-Known bugs and backlog: `docs/audits/2026-12-30-project-audit.md`.
+Audit and backlog: `docs/audits/2026-12-30-project-audit.md`.
 
 ## Local Development
 

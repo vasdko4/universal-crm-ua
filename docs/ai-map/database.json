@@ -981,7 +981,8 @@
    }
   ],
   "readBy": [
-   "app/actions/orders.ts#getOrder"
+   "app/actions/orders.ts#getOrder",
+   "lib/payments/settle.ts#flagPaidAfterCancel"
   ],
   "writtenBy": [
    "app/actions/orders.ts#addHistory",
@@ -993,6 +994,7 @@
    "lib/checkbox.ts#fiscalizeOrder",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
+   "lib/payments/settle.ts#flagPaidAfterCancel",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/promo-usage.ts#recordPromoUsageForOrder",
    "scripts/seed-demo-content.mjs#main"

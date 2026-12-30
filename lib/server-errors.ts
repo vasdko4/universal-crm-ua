@@ -163,7 +163,8 @@ export async function reportError(
         return
       }
 
-      const text = `⚠️ <b>${escapeHtml(normalizedTag)}</b>\nA server-side failure was recorded. Check runtime logs.`
+      const orderLine = context.orderId != null ? `\nOrder: /admin/orders/${context.orderId}` : ''
+      const text = `⚠️ <b>${escapeHtml(normalizedTag)}</b>${orderLine}\nA server-side failure was recorded. Check runtime logs.`
       await fetch(`https://api.telegram.org/bot${notifications.telegramBotToken}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

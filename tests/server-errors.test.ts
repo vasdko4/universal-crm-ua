@@ -73,6 +73,15 @@ describe('reportError', () => {
     expect(body.text).not.toContain('private@example.com')
   })
 
+  it('names the order in the Telegram alert when the context has one', async () => {
+    mockedSettings.mockResolvedValue({
+      notifications: { telegramEnabled: true, telegramBotToken: 'tok', telegramChatId: 'chat' },
+    } as never)
+    await reportError('payments.paid-after-cancel', new Error('x'), { alertAdmin: true, context: { orderId: 42 } })
+    const [, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(String(init.body)).text).toContain('/admin/orders/42')
+  })
+
   it('escapes the tag in the Telegram alert', async () => {
     mockedSettings.mockResolvedValue({
       notifications: {
