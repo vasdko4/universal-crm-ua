@@ -17,7 +17,7 @@
 | [analytics](#analytics) | 25 | 5209 | 131 | analytics_events, geo_cache, notification_outbox, products, rate_limits, store_settings | i18n, security, system, ui, db, shared и ещё 7 |
 | [feeds](#feeds) | 10 | 849 | 34 | products | settings, i18n, storefront, media, shared, db |
 | [promotions](#promotions) | 20 | 4574 | 91 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, storefront, auth, shared и ещё 7 |
-| [notifications](#notifications) | 7 | 1465 | 34 | notification_outbox, order_history | db, security, settings, system, auth, cron и ещё 5 |
+| [notifications](#notifications) | 7 | 1466 | 34 | notification_outbox, order_history | db, security, settings, system, auth, cron и ещё 5 |
 | [cron](#cron) | 8 | 737 | 19 | cron_jobs | ui, db, i18n, auth, security, prom и ещё 1 |
 | [cart](#cart) | 14 | 3877 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 13 |
 | [orders](#orders) | 29 | 6667 | 104 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, security, shared, storefront и ещё 12 |
@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 34 | 7745 | 130 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1702 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 19 | 1417 | 67 | — | shared |
-| [devops](#devops) | 50 | 15172 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 50 | 15173 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 6 | 357 | 29 | — | — |
 
 ## i18n
@@ -410,7 +410,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/notifications.ts](../../app/actions/notifications.ts) | 45 | 1 |  |
-| [notification-retry/route.ts](../../app/api/cron/notification-retry/route.ts) | 47 | 1 |  |
+| [notification-retry/route.ts](../../app/api/cron/notification-retry/route.ts) | 48 | 1 |  |
 | [email-image/route.ts](../../app/api/email-image/route.ts) | 17 | 1 |  |
 | [message/route.ts](../../app/api/orders/%5Bid%5D/message/route.ts) | 133 | 1 |  |
 | [lib/mailer.ts](../../lib/mailer.ts) | 122 | 1 |  |
@@ -914,7 +914,7 @@
 | [README.md](../../README.md) | 303 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
-| [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 581 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
+| [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
 | [scripts/e2e-bootstrap.mjs](../../scripts/e2e-bootstrap.mjs) | 111 | 3 | Creates a CI/local e2e admin after schema+seed. |
 | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) | 60 | 2 | GitLab live-engine check. Hits the deployed shop and fails the job on regressions. |
 | [scripts/seed-demo-content.mjs](../../scripts/seed-demo-content.mjs) | 388 | 6 | Fills the store with realistic demo content: articles, reviews, Q&A, |

@@ -237,7 +237,8 @@ for (const [file, sf] of sources) {
 // ---------- pass 2: relations ----------
 function resolve(sym) {
   if (!sym) return null
-  const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym
+  const isAlias = (sym.flags & ts.SymbolFlags.Alias) !== 0
+  const target = isAlias ? checker.getAliasedSymbol(sym) : sym
   const d = target?.valueDeclaration ?? target?.declarations?.[0]
   return d ?? null
 }

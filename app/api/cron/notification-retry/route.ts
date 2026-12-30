@@ -10,7 +10,8 @@ export const maxDuration = 60
 
 /**
  * Retries failed order notifications from notification_outbox (audit item 33).
- * Runs every 15 minutes via the in-process scheduler (and Vercel Cron, see
+ * Runs every 15 minutes via the in-process scheduler; on Vercel, where that
+ * scheduler is off, once a day via Vercel Cron (Hobby plan limit, see
  * vercel.json). Same auth and kill-switch pattern as the other cron routes:
  * CRON_SECRET bearer + the admin Cron tab toggle, fail closed.
  */

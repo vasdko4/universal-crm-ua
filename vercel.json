@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/notification-retry",
-      "schedule": "*/15 * * * *"
+      "schedule": "30 6 * * *"
     },
     {
       "path": "/api/cron/delivery-sync",

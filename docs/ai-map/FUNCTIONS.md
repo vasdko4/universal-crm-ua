@@ -1869,7 +1869,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 17 | route-handler | 0 | Retries failed order notifications from notification_outbox (audit item 33). |
+| **GET** | 18 | route-handler | 0 | Retries failed order notifications from notification_outbox (audit item 33). |
 
 ### app/api/email-image/route.ts
 
@@ -4326,21 +4326,21 @@
 | hasMod | 142 | function | 1 |  |
 | kindOf | 144 | function | 1 |  |
 | resolve | 238 | function | 2 | ---------- pass 2: relations ---------- |
-| resolveBinding | 245 | function | 1 | `const { x } = await import('…')`: x is a local binding, follow it to the module export. |
-| scanSql | 254 | function | 1 |  |
-| drizzleUse | 261 | function | 1 | Classifies how a Drizzle table identifier is used, from its syntactic position. |
-| reach | 361 | function | 2 | Guards and table access reached through same-file helpers or named callees, depth-limited. |
-| sameFile | 371 | function | 2 |  |
-| serverSide | 372 | function | 1 |  |
-| compact | 418 | function | 3 | ---------- serialise ---------- |
-| fnOut | 424 | function | 2 |  |
-| fileOut | 433 | function | 3 |  |
-| jsonl | 470 | function | 1 |  |
-| live | 477 | function | 1 |  |
-| md | 478 | function | 1 |  |
-| link | 479 | function | 1 |  |
-| top | 480 | function | 1 |  |
-| orphan | 564 | function | 1 |  |
+| resolveBinding | 246 | function | 1 | `const { x } = await import('…')`: x is a local binding, follow it to the module export. |
+| scanSql | 255 | function | 1 |  |
+| drizzleUse | 262 | function | 1 | Classifies how a Drizzle table identifier is used, from its syntactic position. |
+| reach | 362 | function | 2 | Guards and table access reached through same-file helpers or named callees, depth-limited. |
+| sameFile | 372 | function | 2 |  |
+| serverSide | 373 | function | 1 |  |
+| compact | 419 | function | 3 | ---------- serialise ---------- |
+| fnOut | 425 | function | 2 |  |
+| fileOut | 434 | function | 3 |  |
+| jsonl | 471 | function | 1 |  |
+| live | 478 | function | 1 |  |
+| md | 479 | function | 1 |  |
+| link | 480 | function | 1 |  |
+| top | 481 | function | 1 |  |
+| orphan | 565 | function | 1 |  |
 
 ### scripts/e2e-bootstrap.mjs
 
