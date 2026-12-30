@@ -23,6 +23,20 @@ and **Better Auth**. TypeScript throughout, Tailwind v4 for styling.
 - A few `app/api/*` routes exist for webhooks/integrations (payments,
   cron, auth, search, health, track).
 
+## Project Map (look here before searching)
+
+`docs/ai-map/` indexes every file, function, table, route and env var with its
+relations. Start with `docs/ai-map/README.md`. To find where something lives,
+who calls it and which tables it touches:
+
+```bash
+pnpm map:find <function | file | table | /route | ENV_VAR>
+```
+
+Do not read `*.jsonl` there in full (~1 MB); use `map:find` or `grep`. Run
+`pnpm map` after adding, moving or removing functions, files, tables or routes.
+Known bugs and backlog: `docs/audits/2026-12-30-project-audit.md`.
+
 ## Local Development
 
 ```bash

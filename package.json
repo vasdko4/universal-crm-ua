@@ -32,6 +32,8 @@
     "refresh:cloudflare-ips": "node scripts/refresh-cloudflare-ips.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "map": "node scripts/ai-map.mjs",
+    "map:find": "node scripts/ai-map-find.mjs",
     "secrets:encrypt": "node scripts/encrypt-secrets.mjs",
     "secrets:encrypt:dry": "node scripts/encrypt-secrets.mjs --dry-run"
   },
