@@ -1,14 +1,16 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { assertOwner } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
+import { clientIpFromHeaders } from '@/lib/api/rate-limit'
 import {
   addManualBan,
+  banKey,
   getIpBanSettings,
   isBannableIp,
   listIpBans,
-  normalizeIp,
   removeBan,
   saveIpBanSettings,
   type IpBanRow,
@@ -34,8 +36,9 @@ export async function addIpBanAction(
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const me = await assertOwner()
-    const clean = normalizeIp(String(ip ?? ''))
-    if (!isBannableIp(clean)) return { ok: false, error: 'invalid_ip' }
+    const clean = banKey(String(ip ?? ''))
+    if (!isBannableIp(clean.replace(/\/64$/, ''))) return { ok: false, error: 'invalid_ip' }
+    if (clean === banKey(clientIpFromHeaders(await headers()))) return { ok: false, error: 'own_ip' }
     const duration =
       minutes === null ? null : Math.min(Math.max(Math.round(minutes) || 10, 1), 7 * 24 * 60)
     await addManualBan(clean, String(reason ?? '').trim(), duration, me.email)

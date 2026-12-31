@@ -5380,6 +5380,11 @@
     "name": "created_by",
     "type": "text",
     "notNull": false
+   },
+   {
+    "name": "hits",
+    "type": "integer",
+    "notNull": true
    }
   ],
   "foreignKeys": [],
@@ -5404,7 +5409,7 @@
  },
  "ip_ban_settings": {
   "file": "db/schema.sql",
-  "line": 1078,
+  "line": 1079,
   "columns": [
    {
     "name": "id",

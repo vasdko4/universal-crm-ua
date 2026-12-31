@@ -1070,6 +1070,7 @@ CREATE TABLE IF NOT EXISTS "ip_bans" (
   "banned_until" timestamptz,
   "created_at" timestamptz DEFAULT now() NOT NULL,
   "created_by" text,
+  "hits" integer DEFAULT 0 NOT NULL,
   PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ip_bans_ip_key ON public."ip_bans" USING btree ("ip");

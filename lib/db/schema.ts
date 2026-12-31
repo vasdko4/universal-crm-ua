@@ -406,6 +406,8 @@ export const ipBans = pgTable('ip_bans', {
   bannedUntil: timestamp('banned_until', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   createdBy: text('created_by'),
+  /** Auto-bans in a row; each one is longer. */
+  hits: integer('hits').notNull().default(0),
 })
 
 /** Auto-ban switch and duration in minutes (single row, id = 1). */

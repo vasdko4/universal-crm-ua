@@ -78,7 +78,7 @@ flowchart LR
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
 | [import_tasks](#import_tasks) | importTasks | 15 | 6 | 4 |
 | [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 4 | 1 | 1 |
-| [ip_bans](#ip_bans) | ipBans | 7 | 2 | 3 |
+| [ip_bans](#ip_bans) | ipBans | 8 | 2 | 3 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
@@ -279,7 +279,7 @@ flowchart LR
 
 ### ip_ban_settings
 
-[db/schema.sql:1078](../../db/schema.sql#L1078)
+[db/schema.sql:1079](../../db/schema.sql#L1079)
 
 - Колонки: `id` integer, `auto_ban_enabled` boolean, `auto_ban_minutes` integer, `updated_at` timestamptz
 - Пишут: `lib/security/ip-bans.ts#saveIpBanSettings`
@@ -289,7 +289,7 @@ flowchart LR
 
 [db/schema.sql:1065](../../db/schema.sql#L1065)
 
-- Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?
+- Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?, `hits` integer
 - Индексы: `ip_bans_ip_key` UNIQUE ("ip")
 - Пишут: `lib/security/ip-bans.ts#autoBanIp`, `lib/security/ip-bans.ts#addManualBan`, `lib/security/ip-bans.ts#removeBan`
 - Читают: `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#listIpBans`
