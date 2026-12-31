@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -93,7 +94,7 @@ export function PromotionsList({
   const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('promotions')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [query, setQuery] = useState(search)
   const [deleteId, setDeleteId] = useState<number | null>(null)
 

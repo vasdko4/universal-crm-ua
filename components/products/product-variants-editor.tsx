@@ -55,6 +55,33 @@ function sameOptions(a: VariantOptions, b: VariantOptions): boolean {
   return ak.every((k) => a[k] === b[k])
 }
 
+/** Keeps the text as typed: rebuilt from the values it lost every comma and space. */
+function OptionValuesInput({
+  id,
+  values,
+  placeholder,
+  onChange,
+}: {
+  id: string
+  values: string[]
+  placeholder: string
+  onChange: (raw: string) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <Input
+      id={id}
+      value={draft ?? values.join(', ')}
+      onChange={(e) => {
+        setDraft(e.target.value)
+        onChange(e.target.value)
+      }}
+      onBlur={() => setDraft(null)}
+      placeholder={placeholder}
+    />
+  )
+}
+
 export function ProductVariantsEditor({ options, variants, currency, onChange }: Props) {
   const { dict } = useAdminI18n()
   const t = dict.productVariants
@@ -78,10 +105,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
   }
 
   function setOptionValues(idx: number, raw: string) {
-    const values = raw
-      .split(',')
-      .map((v) => v.trim())
-      .filter(Boolean)
+    const values = [...new Set(raw.split(',').map((v) => v.trim()).filter(Boolean))]
     const next = options.map((o, i) => (i === idx ? { ...o, values } : o))
     updateOptions(next)
   }
@@ -152,10 +176,10 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor={`opt-values-${i}`}>{t.valuesLabel}</Label>
-                <Input
+                <OptionValuesInput
                   id={`opt-values-${i}`}
-                  value={opt.values.join(', ')}
-                  onChange={(e) => setOptionValues(i, e.target.value)}
+                  values={opt.values}
+                  onChange={(raw) => setOptionValues(i, raw)}
                   placeholder={opt.type === 'color' ? t.colorPlaceholder : t.textPlaceholder}
                 />
               </div>

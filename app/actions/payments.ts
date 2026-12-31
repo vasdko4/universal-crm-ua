@@ -3,7 +3,7 @@
 import { randomInt } from 'node:crypto'
 import { db, pool } from '@/lib/db'
 import { paymentGateways, payments, paymentEvents, orders, orderHistory } from '@/lib/db/schema'
-import { desc, eq, count } from 'drizzle-orm'
+import { desc, eq, count, sql } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
@@ -186,12 +186,27 @@ export async function getPayments(params: PaymentPageParams = {}) {
   // payload once the table grows). Page/pageSize are clamped through the
   // shared list helper, so defaults and bounds match every other admin list.
   const { page, pageSize, offset, limit } = normalizePaymentPage(params)
-  const [rows, totalRows] = await Promise.all([
+  const [rows, [totals]] = await Promise.all([
     db.select().from(payments).orderBy(desc(payments.createdAt)).limit(limit).offset(offset),
-    db.select({ value: count() }).from(payments),
+    db
+      .select({
+        value: count(),
+        paid: sql<number>`COALESCE(SUM(${payments.amount}) FILTER (WHERE ${payments.status} IN ('paid', 'partially_refunded')), 0)::float8`,
+        refunded: sql<number>`COALESCE(SUM(${payments.refundedAmount}), 0)::float8`,
+        pending: sql<number>`(COUNT(*) FILTER (WHERE ${payments.status} IN ('pending', 'created')))::int`,
+      })
+      .from(payments),
   ])
-  const total = totalRows[0]?.value ?? 0
-  return { items: rows, total, page, pageSize, totalPages: totalPages(total, pageSize) }
+  const total = totals?.value ?? 0
+  return {
+    items: rows,
+    total,
+    page,
+    pageSize,
+    totalPages: totalPages(total, pageSize),
+    // Over all payments, not over the page on the screen.
+    stats: { paid: totals?.paid ?? 0, refunded: totals?.refunded ?? 0, pending: totals?.pending ?? 0 },
+  }
 }
 
 // SECURITY: no permission check — reachable directly as a server action

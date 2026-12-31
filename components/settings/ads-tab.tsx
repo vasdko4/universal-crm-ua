@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { stripTrailingSlashes } from '@/lib/text'
 import { toast } from 'sonner'

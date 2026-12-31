@@ -86,7 +86,7 @@
 {"url":"/api/questions/[id]","type":"route","method":"PATCH","file":"app/api/questions/[id]/route.ts","line":8,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"writes":["product_questions"]}
 {"url":"/api/reviews","type":"route","method":"GET","file":"app/api/reviews/route.ts","line":6,"reads":["product_reviews","products"]}
 {"url":"/api/reviews","type":"route","method":"POST","file":"app/api/reviews/route.ts","line":25,"guards":["csrfCheck","isRateLimited('reviews')"],"reads":["products"],"writes":["product_reviews"]}
-{"url":"/api/reviews/[id]","type":"route","method":"DELETE","file":"app/api/reviews/[id]/route.ts","line":25,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"writes":["admin_logs","product_reviews"]}
+{"url":"/api/reviews/[id]","type":"route","method":"DELETE","file":"app/api/reviews/[id]/route.ts","line":29,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"writes":["admin_logs","product_reviews"]}
 {"url":"/api/reviews/[id]","type":"route","method":"PATCH","file":"app/api/reviews/[id]/route.ts","line":8,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"writes":["product_reviews"]}
 {"url":"/api/search","type":"route","method":"GET","file":"app/api/search/route.ts","line":7,"guards":["isRateLimited('search')"],"reads":["categories","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/api/track","type":"route","method":"POST","file":"app/api/track/route.ts","line":10,"guards":["csrfCheck","isRateLimited('track')"],"reads":["geo_cache"],"writes":["analytics_events","geo_cache","products"]}

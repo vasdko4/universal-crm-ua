@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -73,7 +74,7 @@ export function ArticlesManager({
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const { dict, canWrite } = useAdminI18n()
   const t = dict.articles
   const canEdit = canWrite('articles')
@@ -139,8 +140,9 @@ export function ArticlesManager({
     const target = deleteTarget
     setDeleteTarget(null)
     startTransition(async () => {
-      await deleteArticle(target.id)
-      toast.success(t.toastDeleted)
+      const res = await deleteArticle(target.id)
+      if (res.success) toast.success(t.toastDeleted)
+      else toast.error(res.error ?? dict.common.actionFailed)
       router.refresh()
     })
   }

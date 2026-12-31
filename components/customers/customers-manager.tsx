@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -117,7 +118,7 @@ export function CustomersManager({
     email: t.contactEmail,
     phone: t.contactPhone,
   }
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   const [search, setSearch] = useState(initialSearch)
   const [score, setScore] = useState(initialScore)
@@ -196,6 +197,7 @@ export function CustomersManager({
     startTransition(async () => {
       const res = await removeCustomerTag(id, tag)
       if (res.success) router.refresh()
+      else toast.error(res.error ?? dict.common.actionFailed)
     })
   }
 

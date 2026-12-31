@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import {
   Store,
@@ -128,7 +129,7 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
   const [data, setData] = useState<StoreSettingsData>(initial)
   const [saved, setSaved] = useState<StoreSettingsData>(initial)
   const [section, setSection] = useState<Section>('general')
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
   const SECTION_GROUPS = getSectionGroups(t)
 
   function save() {

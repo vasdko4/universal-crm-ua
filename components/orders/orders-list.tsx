@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -80,7 +81,7 @@ export function OrdersList({
   const t = dict.orders
   const c = dict.common
   const canEdit = canWrite('orders')
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [search, setSearch] = useState(initialSearch)
   const searchRef = useRef<HTMLInputElement>(null)
   const [status, setStatus] = useState(initialStatus)

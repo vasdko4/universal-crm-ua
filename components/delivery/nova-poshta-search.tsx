@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { npSearchCities, npSearchWarehouses } from '@/app/actions/settings'
 import type { NpCity, NpWarehouse } from '@/lib/delivery/nova-poshta'
 import { Input } from '@/components/ui/input'
@@ -13,7 +14,7 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 export function NovaPoshtaSearch() {
   const { dict: t } = useAdminI18n()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [cityQuery, setCityQuery] = useState('')
   const [cities, setCities] = useState<NpCity[]>([])
   const [selectedCity, setSelectedCity] = useState<NpCity | null>(null)

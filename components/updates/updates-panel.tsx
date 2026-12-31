@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Rocket } from 'lucide-react'
@@ -25,7 +26,7 @@ export function UpdatesPanel({
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('system_updates')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [updateStarted, setUpdateStarted] = useState(false)
 
   const hasUpdate = Boolean(currentVersion && latestVersion && isNewerVersion(latestVersion, currentVersion))

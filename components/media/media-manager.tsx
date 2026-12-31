@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { toast } from 'sonner'
@@ -20,7 +21,7 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [search, setSearch] = useState('')
   const [alts, setAlts] = useState<Record<number, { uk: string; ru: string }>>({})
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
   const fileRef = useRef<HTMLInputElement>(null)
 
   async function reload(q: string) {

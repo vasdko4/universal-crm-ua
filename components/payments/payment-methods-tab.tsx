@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { updatePaymentMethod } from '@/app/actions/settings'
@@ -40,7 +41,7 @@ function ToggleMethodCard({
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [isActive, setIsActive] = useState(method.isActive ?? false)
 
   function handleToggle(next: boolean) {
@@ -103,7 +104,7 @@ function RequisitesCard({ method }: { method: PaymentMethod }) {
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const initial = (method.config ?? {}) as Record<string, string>
 
   const [isActive, setIsActive] = useState(method.isActive ?? false)

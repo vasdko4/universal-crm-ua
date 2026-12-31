@@ -42,10 +42,14 @@ const q = (id) => '"' + id.replace(/"/g, '""') + '"'
 async function main() {
   const url = process.env.DATABASE_URL
   if (!url) throw new Error('DATABASE_URL is not set')
+  // Same rule as db-restore.mjs: managed providers need TLS, a local or Docker
+  // Postgres has none and refuses the connection when TLS is asked for.
+  const requiresSsl =
+    /[?&]sslmode=(require|verify-ca|verify-full)/.test(url) ||
+    /\b(neon\.tech|supabase\.co|amazonaws\.com|render\.com|azure\.com|cockroachlabs\.cloud)\b/.test(url)
   const pool = new pg.Pool({
     connectionString: cleanConnString(url),
-    // Managed Postgres (Neon etc.) requires TLS; local Docker does not verify a CA.
-    ssl: { rejectUnauthorized: false }, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
+    ssl: requiresSsl ? { rejectUnauthorized: false } : false, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
   })
   // Pooled connections (e.g. Neon pgbouncer) can arrive with a stale
   // search_path from a previous session — pin it so unqualified table
@@ -63,6 +67,13 @@ async function main() {
   out.push('SET standard_conforming_strings = on;')
   out.push('SET check_function_bodies = false;')
   out.push('SET client_min_messages = warning;')
+  out.push('')
+
+  // Trigram indexes need their extension before the indexes are created.
+  const { rows: extensions } = await pool.query(
+    `select extname from pg_extension where extname <> 'plpgsql' order by extname`,
+  )
+  for (const e of extensions) out.push(`CREATE EXTENSION IF NOT EXISTS ${q(e.extname)};`)
   out.push('')
 
   // ---- Tables ----
@@ -93,6 +104,7 @@ async function main() {
       `select a.attname as name,
               format_type(a.atttypid, a.atttypmod) as type,
               a.attnotnull as notnull,
+              a.attgenerated = 's' as generated,
               pg_get_expr(d.adbin, d.adrelid) as default_expr
          from pg_attribute a
          left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
@@ -114,7 +126,8 @@ async function main() {
 
     const lines = cols.map((c) => {
       let line = `  ${q(c.name)} ${c.type}`
-      if (c.default_expr) line += ` DEFAULT ${c.default_expr}`
+      if (c.generated) line += ` GENERATED ALWAYS AS (${c.default_expr}) STORED`
+      else if (c.default_expr) line += ` DEFAULT ${c.default_expr}`
       if (c.notnull) line += ' NOT NULL'
       return line
     })
@@ -136,6 +149,7 @@ async function main() {
          from pg_attribute a
         where a.attrelid = ('public.' || quote_ident($1))::regclass
           and a.attnum > 0 and not a.attisdropped
+          and a.attgenerated = '' -- computed by Postgres, cannot be inserted
         order by a.attnum`,
       [table],
     )

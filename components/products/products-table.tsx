@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -121,7 +122,7 @@ export function ProductsTable({
   const canEdit = canWrite('products')
   const t = dict.products
   const c = dict.common
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [searchValue, setSearchValue] = useState(filters.search ?? '')
   const searchRef = useRef<HTMLInputElement>(null)

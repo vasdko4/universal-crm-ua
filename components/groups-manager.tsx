@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -75,7 +76,7 @@ export function GroupsManager({ groups }: { groups: GroupWithCount[] }) {
   const canEdit = canWrite('groups')
   const groupName = (g: { nameUk: string; nameRu: string }) =>
     pickLocalized(locale, g.nameUk, g.nameRu)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<GroupWithCount | null>(null)
   const [deleting, setDeleting] = useState<GroupWithCount | null>(null)
@@ -142,7 +143,8 @@ export function GroupsManager({ groups }: { groups: GroupWithCount[] }) {
 
   function handleToggle(group: GroupWithCount) {
     startTransition(async () => {
-      await toggleGroupActive(group.id, !(group.isActive ?? true))
+      const res = await toggleGroupActive(group.id, !(group.isActive ?? true))
+      if (!res.success) toast.error(res.error ?? dict.common.actionFailed)
       router.refresh()
     })
   }

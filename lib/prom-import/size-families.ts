@@ -70,4 +70,8 @@ export type SizeFamilyState = {
   size: string
   inStock: boolean
   merged: boolean
+  /** Sizes already written by this task: a refresh of the main listing keeps them. */
+  seen?: string[]
+  /** Stock the other sizes had before the refresh took them out of stock. */
+  stock?: Record<string, number>
 }

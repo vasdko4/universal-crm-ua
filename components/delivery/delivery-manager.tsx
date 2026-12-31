@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { updateDeliveryMethod } from '@/app/actions/settings'
@@ -22,7 +23,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const router = useRouter()
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('delivery')
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const initialConfig = (method.config ?? {}) as Record<string, string>
   // The server never sends the stored key — only whether one exists.
   const hasStoredApiKey =
@@ -192,7 +193,7 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
   const router = useRouter()
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('delivery')
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [isActive, setIsActive] = useState(method.isActive ?? false)
 
   function handleToggle(next: boolean) {

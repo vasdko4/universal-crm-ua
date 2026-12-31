@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { Loader2, PlugZap, Receipt } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,8 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
   const c = data.checkbox
   const set = (patch: Partial<StoreSettingsData['checkbox']>) =>
     setData((d) => ({ ...d, checkbox: { ...d.checkbox, ...patch } }))
-  const [testing, startTest] = useTransition()
-  const [shiftPending, startShift] = useTransition()
+  const [testing, startTest] = useAdminTransition()
+  const [shiftPending, startShift] = useAdminTransition()
   const [shiftStatus, setShiftStatus] = useState<string | null | undefined>(undefined)
 
   function testConnection() {

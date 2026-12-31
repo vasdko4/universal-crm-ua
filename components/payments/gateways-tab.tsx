@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { updateGateway } from '@/app/actions/payments'
@@ -130,7 +131,7 @@ function GatewayCard({ gateway }: { gateway: GatewayView }) {
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const fields = gatewayFields(t)[gateway.code] ?? []
   const initialConfig = (gateway.config ?? {}) as Record<string, string>
   const storedSecret = gateway.hasSecret ?? {}

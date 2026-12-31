@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import type { AbandonedCart } from '@/lib/db/schema'
 import {
@@ -57,7 +58,7 @@ export function AbandonedCartsManager({
   const canEdit = canWrite('abandoned_carts')
   const STATUS_LABEL = statusLabels(t)
   const router = useRouter()
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
   const [busyId, setBusyId] = useState<number | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [filter, setFilter] = useState<'active' | 'recovered' | 'all'>('active')

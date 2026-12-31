@@ -1,6 +1,6 @@
 'use client'
 
-import { useTransition } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Sparkles, Trash2, Loader2 } from 'lucide-react'
@@ -11,7 +11,7 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 export function DemoCatalogCard({ demoCount }: { demoCount: number }) {
   const { dict: t } = useAdminI18n()
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   function run(action: () => Promise<{ ok: boolean; message: string }>) {
     startTransition(async () => {

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -132,7 +133,7 @@ export function ProductForm({
   const router = useRouter()
   const { dict } = useAdminI18n()
   const t = dict.productForm
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [form, setForm] = useState<ProductFormData>(initial)
   const isEdit = initial.id != null
   // When on, price/stock come from the variant matrix below and the base
@@ -425,7 +426,7 @@ export function ProductForm({
               <div className="flex flex-col gap-2">
                 <Label>{t.shownToBuyersLabel}</Label>
                 <div className="flex h-9 items-center rounded-md border bg-muted/50 px-3 text-sm font-semibold">
-                  {form.realOrdersCount + Math.max(0, Math.trunc(Number(form.purchasesBoost) || 0))}
+                  {form.realOrdersCount}
                 </div>
                 <p className="text-xs text-muted-foreground">{t.shownToBuyersHint}</p>
               </div>

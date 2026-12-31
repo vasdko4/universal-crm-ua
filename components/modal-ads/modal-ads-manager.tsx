@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import type { ModalAd } from '@/lib/db/schema'
@@ -169,7 +170,7 @@ export function ModalAdsManager({
   status: 'all' | 'active' | 'inactive'
 }) {
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const { dict, locale, canWrite } = useAdminI18n()
   const t = dict.modalAds
   const canEdit = canWrite('modal_ads')
@@ -275,8 +276,12 @@ export function ModalAdsManager({
       endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
       isActive: form.isActive,
     }
-    const res = editingId ? await updateModalAd(editingId, input) : await createModalAd(input)
+    const res = await (editingId ? updateModalAd(editingId, input) : createModalAd(input)).catch(() => null)
     setSaving(false)
+    if (!res) {
+      toast.error(t.toastSaveError)
+      return
+    }
     if (!res.success) {
       toast.error(res.error ?? t.toastSaveError)
       return
@@ -297,12 +302,14 @@ export function ModalAdsManager({
     })
   }
 
-  const onDelete = async () => {
+  const onDelete = () => {
     if (deleteId == null) return
-    await deleteModalAd(deleteId)
-    setDeleteId(null)
-    toast.success(t.toastDeleted)
-    router.refresh()
+    startTransition(async () => {
+      await deleteModalAd(deleteId)
+      setDeleteId(null)
+      toast.success(t.toastDeleted)
+      router.refresh()
+    })
   }
 
   const onResetStats = (id: number) => {
