@@ -33,6 +33,22 @@ describe('scripts agree with the app', () => {
     expect(appSettings(source('install.sh'))).toEqual(compose)
   })
 
+  it('a store without a domain starts', () => {
+    // Compose checks required variables of every service, also of a switched-off proxy.
+    for (const file of ['install.sh', 'docker-compose.yml']) expect(source(file)).not.toMatch(/\$\{DOMAIN:\?/)
+  })
+
+  it('sudo cannot drop the proxy profile, and every SSH port stays open', () => {
+    for (const file of ['install.sh', 'start.sh']) {
+      expect(source(file)).toContain('set_env COMPOSE_PROFILES')
+      expect(source(file)).not.toMatch(/COMPOSE_PROFILES=\S+ docker_bin/)
+    }
+    for (const file of ['install.sh', 'start.sh', 'scripts/vps-install.sh']) {
+      expect(source(file)).toContain('sshd -T')
+      expect(source(file)).not.toContain('ufw allow 22/tcp')
+    }
+  })
+
   it('start.sh does not hand out an address the app does not listen on', () => {
     expect(source('docker-compose.yml')).toContain('"127.0.0.1:3000:3000"')
     expect(source('start.sh')).not.toContain('PUBLIC_IP}:3000')

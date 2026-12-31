@@ -88,19 +88,17 @@ Telegram-бота и платёжных шлюзов, ключ Нова Пошт
 
 ## Бэкап базы данных на проде
 
-`scripts/vps-install.sh` сам настраивает ежедневный бэкап (systemd-таймер,
-03:30 UTC) — `pg_dump` в `/var/backups/magazine`, хранение 14 дней.
-Это защищает только от порчи БД, но не от потери самого сервера/диска.
+Бэкап делает само приложение раз в сутки (админка → Cron). После
+`scripts/vps-install.sh` файлы лежат в `/var/backups/magazine`, хранятся 10 дней
+и зашифрованы ключом `BACKUP_ENCRYPTION_KEY` из `.env.production`: сохраните его
+отдельно, без него копию не восстановить.
+Это защищает только от порчи БД, но не от потери самого сервера/диска: копируйте
+файлы на другое хранилище или задайте `BACKUP_S3_BUCKET` (см. `.env.example`).
 
-Чтобы бэкапы улетали ещё и на внешнее хранилище — настройте
-[rclone](https://rclone.org) (`rclone config`, поддерживает S3, Backblaze B2,
-Google Drive и т.д.) и задайте `RCLONE_REMOTE` в `.env.production`
-(например `RCLONE_REMOTE="b2:my-bucket/magazine-backups"`).
-
-Восстановление из бэкапа:
+Восстановление (стирает текущие данные) описано в `docs/db-backup.md`:
 
 ```bash
-pg_restore --clean --if-exists -d "$DATABASE_URL" /var/backups/magazine/magazine_<дата>.dump
+node --env-file=.env.production scripts/db-restore-backup.mjs /var/backups/magazine/<файл>.jsonl.gz.enc
 ```
 
 ## Заметки

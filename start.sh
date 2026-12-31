@@ -40,7 +40,8 @@ as_root() {
   if [[ "$(id -u)" = "0" ]]; then
     "$@"
   elif command -v sudo >/dev/null 2>&1; then
-    sudo "$@"
+    # sudo не передаёт окружение, а без этих переменных apt задаёт вопросы.
+    sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a "$@"
   else
     return 1
   fi
@@ -56,13 +57,79 @@ docker_bin() {
   fi
 }
 
+# На свежем сервере apt первые минуты занят автообновлением: ждём до 5 минут.
+apt_update() {
+  local i out
+  for i in $(seq 1 30); do
+    if out="$(as_root env LC_ALL=C apt-get update -qq 2>&1)"; then return 0; fi
+    if [[ "$out" != *"lock"* ]]; then break; fi
+    sleep 10
+  done
+  printf '%s\n' "$out" >&2
+}
+
+# Порты, на которых сейчас слушает SSH. Если открыть в UFW только 22, сервер
+# с другим портом SSH станет недоступен.
+ssh_ports() {
+  {
+    echo 22
+    as_root sshd -T 2>/dev/null | awk '$1 == "port" {print $2}'
+    as_root systemctl show ssh.socket -p Listen 2>/dev/null | grep -oE ':[0-9]+ ' | tr -d ': '
+    if [[ -n "${SSH_CONNECTION:-}" ]]; then echo "${SSH_CONNECTION##* }"; fi
+  } | grep -xE '[0-9]+' | sort -un
+}
+
+allow_ssh() {
+  local port
+  for port in $(ssh_ports); do
+    as_root ufw allow "${port}/tcp" >/dev/null 2>&1 || true
+  done
+}
+
+# Записывает KEY=value в .env: меняет строку или добавляет её.
+set_env() {
+  local tmp
+  tmp="$(grep -v "^$1=" .env || true)"
+  printf '%s\n%s=%s\n' "$tmp" "$1" "$2" > .env
+}
+
+env_value() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- || true; }
+
+clean_domain() {
+  local d="${1#https://}"
+  d="${d#http://}"
+  printf '%s' "${d%%/*}"
+}
+
+# Домен, заданный при повторном запуске, раньше молча не применялся.
+apply_domain() {
+  local domain
+  domain="$(clean_domain "${DOMAIN:-}")"
+  if [[ -z "$domain" ]] || [[ "$domain" = "$(env_value DOMAIN)" ]]; then return 0; fi
+  set_env DOMAIN "$domain"
+  set_env BETTER_AUTH_URL "https://${domain}"
+  set_env NEXT_PUBLIC_SITE_URL "https://${domain}"
+  ok "Домен магазина: ${domain}"
+}
+
+# Профили хранятся в .env: переменную окружения sudo отбрасывает, и Caddy не
+# запускался, а `docker compose up -d` после `down` поднимал магазин без него.
+save_profiles() {
+  local profiles=""
+  if [[ -n "$(env_value FTP_PASSWORD)" ]] && { [[ "${ENABLE_FTP:-0}" = "1" ]] || [[ ",$(env_value COMPOSE_PROFILES)," = *,ftp,* ]]; }; then
+    profiles="ftp"
+  fi
+  if [[ -n "$(env_value DOMAIN)" ]]; then profiles="${profiles:+${profiles},}proxy"; fi
+  set_env COMPOSE_PROFILES "$profiles"
+}
+
 # ── 0. Подготовка Linux-ВМ ──────────────────────────────────────────
 if [[ "$(uname -s)" = "Linux" ]] && [[ "${SKIP_VM_SETUP:-0}" != "1" ]] && as_root true >/dev/null 2>&1; then
   say "Подготовка виртуальной машины"
   export DEBIAN_FRONTEND=noninteractive
   if command -v apt-get >/dev/null 2>&1; then
-    as_root apt-get update -qq || true
-    as_root apt-get install -y -qq curl ca-certificates openssl ufw >/dev/null || true
+    apt_update
+    as_root apt-get -o DPkg::Lock::Timeout=300 install -y -qq curl ca-certificates openssl ufw >/dev/null || true
   fi
   command -v timedatectl >/dev/null 2>&1 && as_root timedatectl set-timezone Europe/Kyiv >/dev/null 2>&1 || true
   if [[ -r /proc/meminfo ]]; then
@@ -137,9 +204,7 @@ if [[ ! -f .env ]]; then
     echo "  (например: shop.example.com). Оставьте пустым для localhost."
     read -r -p "  Домен: " DOMAIN || DOMAIN=""
   fi
-  DOMAIN="${DOMAIN:-}"
-  DOMAIN="${DOMAIN#https://}"; DOMAIN="${DOMAIN#http://}"; DOMAIN="${DOMAIN%/}"
-  DOMAIN="${DOMAIN%%/*}"
+  DOMAIN="$(clean_domain "${DOMAIN:-}")"
 
   PUBLIC_IP="$(curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || true)"
   if [[ -z "$PUBLIC_IP" ]]; then
@@ -232,7 +297,15 @@ ENVEOF
   echo "Без этого ключа зашифрованные бэкапы (.jsonl.gz.enc) восстановить НЕВОЗМОЖНО — см. docs/db-backup.md. Не копируйте ключ в тикеты и логи."
 else
   ok "Файл .env уже существует — используем его"
+  apply_domain
+  if [[ "$ENABLE_FTP" = "1" ]] && [[ -z "$(env_value FTP_PASSWORD)" ]]; then
+    set_env FTP_USER magazine
+    set_env FTP_PASSWORD "$(openssl rand -hex 16)"
+  fi
 fi
+save_profiles
+# Без файла Docker создал бы на его месте каталог.
+if [[ ! -e .setup-token ]]; then (umask 077; env_value SETUP_TOKEN > .setup-token); fi
 
 # .env от версии до 3.4.109 не содержит ключа, а без него бэкапы не пишутся.
 if ! grep -q '^BACKUP_ENCRYPTION_KEY=.' .env; then
@@ -249,7 +322,7 @@ fi
 
 # ── 2b. Firewall ────────────────────────────────────────────────────
 if [[ "$(uname -s)" = "Linux" ]] && command -v ufw >/dev/null 2>&1 && as_root true >/dev/null 2>&1; then
-  as_root ufw allow OpenSSH >/dev/null 2>&1 || as_root ufw allow 22/tcp >/dev/null 2>&1 || true
+  allow_ssh
   as_root ufw allow 80/tcp >/dev/null 2>&1 || true
   as_root ufw allow 443/tcp >/dev/null 2>&1 || true
   # FTP-порты — только когда FTP реально включён: ENABLE_FTP=1 И в .env
@@ -264,14 +337,7 @@ fi
 # ── 3. Build & Start ────────────────────────────────────────────────
 say "Запуск контейнеров (первая сборка может занять 2-5 минут)"
 
-PROFILES=""
-if [[ "${ENABLE_FTP:-0}" = "1" ]] && grep -qE '^FTP_PASSWORD=.+' .env 2>/dev/null; then
-  PROFILES="ftp"
-fi
-if grep -qE '^DOMAIN=[^[:space:]]+' .env 2>/dev/null; then
-  PROFILES="${PROFILES:+${PROFILES},}proxy"
-fi
-COMPOSE_PROFILES="$PROFILES" docker_bin compose up -d --build
+docker_bin compose up -d --build
 
 printf "Ожидание готовности"
 READY=0

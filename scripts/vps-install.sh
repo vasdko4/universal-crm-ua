@@ -14,7 +14,7 @@
 #   3. Generates .env.production with secure secrets
 #   4. Builds the app and registers a systemd service (auto-restart, boot)
 #   5. Configures nginx as a reverse proxy on port 80
-#   6. Enables the UFW firewall (22, 80, 443 only)
+#   6. Enables the UFW firewall (SSH, 80, 443 only)
 #
 # Safe to re-run: every step is idempotent.
 # ─────────────────────────────────────────────────────────────────────
@@ -64,15 +64,27 @@ command -v timedatectl >/dev/null 2>&1 && timedatectl set-timezone Europe/Kyiv >
 # ── 1. System packages ──────────────────────────────────────────────
 say "Installing system packages (Node.js 22, PostgreSQL, nginx)"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq curl ca-certificates gnupg ufw nginx postgresql postgresql-contrib unattended-upgrades >/dev/null
+# A fresh server is often busy with its own updates: wait up to 5 minutes.
+for i in $(seq 1 30); do
+  if APT_OUT="$(LC_ALL=C apt-get update -qq 2>&1)"; then break; fi
+  if [[ "$APT_OUT" != *"lock"* ]] || [[ "$i" -eq 30 ]]; then echo "$APT_OUT" >&2; exit 1; fi
+  sleep 10
+done
+PACKAGES="sudo openssl curl ca-certificates gnupg ufw nginx postgresql postgresql-contrib unattended-upgrades"
+if ! apt-get -o DPkg::Lock::Timeout=300 install -y -qq $PACKAGES >/dev/null; then
+  # Without IPv6 on the server the default nginx site does not start and leaves
+  # its package half installed.
+  sed -i '/listen \[::\]/d' /etc/nginx/sites-available/default 2>/dev/null || true
+  dpkg --configure -a >/dev/null
+  apt-get -o DPkg::Lock::Timeout=300 install -y -qq $PACKAGES >/dev/null
+fi
 dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
 
 if ! command -v node >/dev/null || [[ "$(node -v | cut -c2-3)" -lt 20 ]]; then
   curl -fsSL --proto '=https' --tlsv1.2 -o /tmp/nodesource-setup.sh https://deb.nodesource.com/setup_22.x
   bash /tmp/nodesource-setup.sh >/dev/null
   rm -f /tmp/nodesource-setup.sh
-  apt-get install -y -qq nodejs >/dev/null
+  apt-get -o DPkg::Lock::Timeout=300 install -y -qq nodejs >/dev/null
 fi
 ok "Node $(node -v)"
 
@@ -97,7 +109,9 @@ sudo -u postgres psql -c "ALTER ROLE ${DB_USER} PASSWORD '${DB_PASS}'" >/dev/nul
 # Records which db/migrate.sql is applied, like scripts/db-setup.mjs; without it
 # the admin keeps offering a migration that is already there.
 apply_migrations() {
-  sudo -u postgres psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -f db/migrate.sql >/dev/null || return 1
+  # Without the hundred "already exists, skipping" notices of a repeated run.
+  sudo -u postgres env PGOPTIONS='-c client_min_messages=warning' \
+    psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -f db/migrate.sql >/dev/null || return 1
   local hash
   hash="$(sed 's/\r$//' db/migrate.sql | sha256sum | cut -d' ' -f1)"
   sudo -u postgres psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -c "
@@ -152,6 +166,11 @@ ENV
   ok ".env.production created"
 else
   ok ".env.production already exists — keeping it"
+  # A domain given on a later run used to be ignored.
+  if [[ -n "${DOMAIN:-}" ]]; then
+    sed -i -E "s#^(BETTER_AUTH_URL|NEXT_PUBLIC_SITE_URL)=.*#\\1=${PUBLIC_URL}#" .env.production
+  fi
+  PUBLIC_URL="$(grep '^BETTER_AUTH_URL=' .env.production | cut -d= -f2- || true)"
 fi
 # Nightly backups are written by the app itself, encrypted (docs/db-backup.md).
 grep -q '^BACKUP_DIR=' .env.production || echo "BACKUP_DIR=/var/backups/magazine" >> .env.production
@@ -222,7 +241,13 @@ ok "Daily encrypted backup runs inside the app (/var/backups/magazine)"
 
 # ── 6. nginx ────────────────────────────────────────────────────────
 say "Configuring nginx"
-cat > /etc/nginx/sites-available/magazine <<NGINX
+NGINX_SITE=/etc/nginx/sites-available/magazine
+# certbot writes the HTTPS part into this file: writing it anew would take the
+# store off HTTPS.
+if grep -qs 'managed by Certbot' "$NGINX_SITE" && { [[ -z "${DOMAIN:-}" ]] || grep -qF "server_name ${DOMAIN};" "$NGINX_SITE"; }; then
+  ok "nginx already serves HTTPS (certbot) — keeping its configuration"
+else
+cat > "$NGINX_SITE" <<NGINX
 # If a TLS-terminating proxy (Cloudflare, another nginx, etc.) sits in front
 # of this server, keep ITS X-Forwarded-Proto (https) instead of overwriting
 # it with our local scheme (http). Auth cookies depend on the correct proto.
@@ -258,16 +283,32 @@ server {
     }
 }
 NGINX
+fi
 ln -sf /etc/nginx/sites-available/magazine /etc/nginx/sites-enabled/magazine
 rm -f /etc/nginx/sites-enabled/default
-nginx -t >/dev/null && systemctl reload nginx
+nginx -t 2>/dev/null || { nginx -t; exit 1; }
+systemctl enable nginx >/dev/null 2>&1 || true
+if ! systemctl reload-or-restart nginx; then
+  err "nginx did not start. Another program may be using port 80:"
+  ss -ltnp 'sport = :80' >&2 || true
+  exit 1
+fi
 ok "nginx proxies :80 → :3000"
 
 # ── 7. Firewall ─────────────────────────────────────────────────────
-say "Enabling firewall (22, 80, 443)"
-ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+say "Enabling firewall (SSH, 80, 443)"
+# Every port SSH listens on: with only 22 open a server with another SSH port
+# would lock its owner out.
+SSH_PORTS="$({
+  echo 22
+  sshd -T 2>/dev/null | awk '$1 == "port" {print $2}'
+  systemctl show ssh.socket -p Listen 2>/dev/null | grep -oE ':[0-9]+ ' | tr -d ': '
+  if [[ -n "${SSH_CONNECTION:-}" ]]; then echo "${SSH_CONNECTION##* }"; fi
+} | grep -xE '[0-9]+' | sort -un)"
+for port in $SSH_PORTS; do ufw allow "${port}/tcp" >/dev/null; done
+ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
 ufw --force enable >/dev/null
-ok "UFW active"
+ok "UFW active, SSH ports: $(echo $SSH_PORTS)"
 
 # ── Done ────────────────────────────────────────────────────────────
 say "Installation complete!"

@@ -189,7 +189,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    command: caddy reverse-proxy --from ${DOMAIN:?set DOMAIN in .env to use the proxy} --to app:3000
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:3000
     depends_on:
       - app
     volumes:

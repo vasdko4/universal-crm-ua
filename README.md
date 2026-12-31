@@ -142,19 +142,11 @@ cd ~/magazine && docker compose exec app node scripts/db-setup.mjs --seed
 - порты **80** и **443** открыты;
 - для FTP снаружи — ещё **21** и **21000–21010**.
 
-Добавить домен к уже стоящему магазину: пропишите в `~/magazine/.env`
-
-```
-DOMAIN=shop.example.com
-BETTER_AUTH_URL=https://shop.example.com
-NEXT_PUBLIC_SITE_URL=https://shop.example.com
-```
-
-и перезапустите с профилем прокси:
+Добавить домен к уже стоящему магазину: запустите установщик ещё раз с доменом.
+Данные и пароли остаются, скрипт сам пропишет адрес в `~/magazine/.env` и включит HTTPS:
 
 ```bash
-cd ~/magazine
-COMPOSE_PROFILES=ftp,proxy docker compose up -d
+curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/install.sh | DOMAIN=shop.example.com bash
 ```
 
 ### Обновление
