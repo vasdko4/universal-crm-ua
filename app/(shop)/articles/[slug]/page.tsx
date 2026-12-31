@@ -70,6 +70,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
 
   const date = article.publishedAt
     ? new Date(article.publishedAt).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'uk-UA', {
+        timeZone: 'Europe/Kyiv',
         day: 'numeric',
         month: 'long',
         year: 'numeric',

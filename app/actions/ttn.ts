@@ -11,6 +11,7 @@ import {
   fetchSenderProfile,
   findRecentDocumentsByPhone,
   matchRecentDocument,
+  resolveRecipientWarehouse,
   saveInternetDocument,
 } from '@/lib/delivery/nova-poshta'
 import type { NpRecentDocument } from '@/lib/delivery/nova-poshta'
@@ -147,6 +148,13 @@ export async function createTtnForOrder(
     )
   const seats = opts.seats ?? 1
 
+  const resolved = order.deliveryWarehouseRef
+    ? null
+    : await resolveRecipientWarehouse(apiKey, {
+        city: order.deliveryCity || '',
+        branch: order.deliveryBranch || '',
+      }).catch(() => null)
+
   const props = buildInternetDocumentPayload({
     sender: {
       cityRef: sender.senderCityRef,
@@ -159,8 +167,8 @@ export async function createTtnForOrder(
       name: order.customerName || 'Отримувач',
       phone: order.customerPhone || '',
       cityName: order.deliveryCity || '',
-      cityRef: order.deliveryCityRef || undefined,
-      warehouseRef: order.deliveryWarehouseRef || undefined,
+      cityRef: resolved?.cityRef || order.deliveryCityRef || undefined,
+      warehouseRef: resolved?.warehouseRef || order.deliveryWarehouseRef || undefined,
       warehouseName: order.deliveryBranch || undefined,
       address: order.deliveryAddress || undefined,
     },

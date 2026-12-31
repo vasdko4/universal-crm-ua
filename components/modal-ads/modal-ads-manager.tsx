@@ -84,7 +84,7 @@ const BUTTON_COLOR_KEYS = ['', '#e11d48', '#ea580c', '#16a34a', '#2563eb', '#111
 function formatDate(d: Date | string | null, locale: string = 'uk') {
   if (!d) return null
   const tag = locale === 'ru' ? 'ru-RU' : 'uk-UA'
-  return new Intl.DateTimeFormat(tag, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(d))
+  return new Intl.DateTimeFormat(tag, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Kyiv' }).format(new Date(d))
 }
 
 function toLocalInput(d: Date | string | null): string {

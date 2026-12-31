@@ -19,6 +19,13 @@ type Props = {
   items: ShopProduct[]
 }
 
+function needsChoice(p: ShopProduct): boolean {
+  return (
+    p.needsSizeChoice ??
+    (p.variantsEnabled && p.options.some((o) => o.values.length > 1) && p.variants.length > 1)
+  )
+}
+
 /**
  * "Frequently bought together" bundle builder (Amazon-style): the current
  * product plus real co-purchase add-ons, each toggleable. One button adds
@@ -34,20 +41,19 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
   const addable = useMemo(
     () =>
       items.filter(
-        (p) =>
-          !(
-            p.needsSizeChoice ??
-            (p.variantsEnabled && p.options.some((o) => o.values.length > 1) && p.variants.length > 1)
-          ),
+        (p) => !needsChoice(p),
       ),
     [items],
   )
-  // Main product is always in the bundle; add-ons start checked.
+  // The size of the main product is picked in its own form above, so with a
+  // size to choose only the add-ons go to the cart from here.
+  const mainAddable = !needsChoice(main)
+  // Add-ons start checked.
   const [selected, setSelected] = useState<number[]>(() => addable.map((p) => p.id))
 
   const bundle = useMemo(
-    () => [main, ...addable.filter((p) => selected.includes(p.id))],
-    [main, addable, selected],
+    () => [...(mainAddable ? [main] : []), ...addable.filter((p) => selected.includes(p.id))],
+    [main, mainAddable, addable, selected],
   )
   const total = useMemo(() => calcBundleTotal(bundle), [bundle])
 
@@ -71,7 +77,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
     }
   }
 
-  const thumbs = [main, ...addable]
+  const thumbs = mainAddable ? [main, ...addable] : addable
 
   // Nothing to bundle — the section stays hidden, same as before.
   if (addable.length === 0) return null
@@ -85,7 +91,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
         {/* Thumbnails strip: main + add-ons with toggle checkboxes */}
         <div className="flex flex-wrap items-center gap-2 lg:gap-3">
           {thumbs.map((p, i) => {
-            const isMain = i === 0
+            const isMain = p === main
             const checked = isMain || selected.includes(p.id)
             return (
               <div key={p.id} className="flex items-center gap-2 lg:gap-3">
@@ -122,14 +128,16 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
 
         {/* Selectable list with prices */}
         <ul className="mt-4 space-y-2">
-          <li className="flex items-center gap-3 text-sm">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground">
-              <Check className="h-3.5 w-3.5" aria-hidden />
-            </span>
-            <span className="font-medium text-muted-foreground">{t.thisItem}:</span>
-            <span className="min-w-0 flex-1 truncate font-medium">{main.name}</span>
-            <span className="font-semibold">{formatPrice(main.price, main.currency, locale)}</span>
-          </li>
+          {mainAddable && (
+            <li className="flex items-center gap-3 text-sm">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full border border-primary bg-primary text-primary-foreground">
+                <Check className="h-3.5 w-3.5" aria-hidden />
+              </span>
+              <span className="font-medium text-muted-foreground">{t.thisItem}:</span>
+              <span className="min-w-0 flex-1 truncate font-medium">{main.name}</span>
+              <span className="font-semibold">{formatPrice(main.price, main.currency, locale)}</span>
+            </li>
+          )}
           {addable.map((p) => {
             const checked = selected.includes(p.id)
             const href = localizedPath(`/product/${p.slug}`, locale)

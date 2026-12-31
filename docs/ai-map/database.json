@@ -1484,6 +1484,7 @@
    "app/actions/orders.ts#updateOrderDelivery",
    "app/actions/orders.ts#updateOrderNote",
    "app/actions/payments.ts#completeRefundOrderSideEffects",
+   "app/actions/shop.ts#cancelUnpaidCheckout",
    "app/actions/shop.ts#issueGuestAccessToken",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",

@@ -408,3 +408,36 @@ export async function searchWarehouses(
     }))
   return { demo: false, items }
 }
+
+/**
+ * Finds the refs for a city and branch stored as text: orders made by phone,
+ * from a saved address, or with the branch typed instead of picked. Returns
+ * null unless exactly one branch fits — a guess would misroute the parcel.
+ */
+export async function resolveRecipientWarehouse(
+  apiKey: string,
+  input: { city: string; branch: string },
+): Promise<{ cityRef: string; warehouseRef: string } | null> {
+  const [head = '', ...rest] = input.city.split(',')
+  const cityName = head.replace(/^\s*(?:м|с|смт|г|пгт)\.\s*/iu, '').trim()
+  const branch = input.branch.replace(/^\s*[^:№]*:\s*(?=\S)/u, '').trim()
+  if (!apiKey || !cityName || !branch) return null
+
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const region = rest.join(',').toLowerCase()
+  let cities = (await searchCities(apiKey, cityName)).filter((c) => same(c.name, cityName))
+  if (region) cities = cities.filter((c) => c.area && region.includes(c.area.toLowerCase()))
+  if (cities.length !== 1) return null
+
+  const number = /№\s*(\d+)/.exec(branch)?.[1] ?? /^\d+$/.exec(branch)?.[0]
+  const type = /поштомат|почтомат/i.test(input.branch) ? 'postomat' : 'branch'
+  const { items } = await searchWarehouses(apiKey, {
+    cityName,
+    cityRef: cities[0].ref,
+    query: number ?? branch,
+    type,
+  })
+  const exact = items.filter((w) => same(w.description, branch))
+  const found = exact.length ? exact : items.filter((w) => number && w.number === number)
+  return found.length === 1 ? { cityRef: cities[0].ref, warehouseRef: found[0].ref } : null
+}

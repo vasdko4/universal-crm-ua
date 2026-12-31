@@ -1075,6 +1075,7 @@ export async function bulkSetProductPrice(ids: number[], price: number) {
  * Bulk discount: percent 1-99 sets old_price = current price (kept if a
  * higher old price already exists) and price = base * (1 - percent/100),
  * where base is old_price when present so re-applying does not compound.
+ * An old price below the current one is stale and ignored (GREATEST).
  * Percent 0 clears the discount: price returns to old_price.
  */
 export async function bulkSetProductDiscount(ids: number[], percent: number) {
@@ -1090,15 +1091,15 @@ export async function bulkSetProductDiscount(ids: number[], percent: number) {
     if (percent === 0) {
       await pool.query(
         `UPDATE products
-            SET price = COALESCE(old_price, price), old_price = NULL, updated_at = NOW()
+            SET price = GREATEST(old_price, price), old_price = NULL, updated_at = NOW()
           WHERE id = ANY($1)`,
         [plain],
       )
     } else {
       await pool.query(
         `UPDATE products
-            SET old_price = COALESCE(old_price, price),
-                price = ROUND(COALESCE(old_price, price) * $2 / 100, 2),
+            SET old_price = GREATEST(old_price, price),
+                price = ROUND(GREATEST(old_price, price) * $2 / 100, 2),
                 updated_at = NOW()
           WHERE id = ANY($1)`,
         [plain, 100 - percent],
