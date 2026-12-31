@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2265. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2268. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -534,8 +534,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| mayReload | 14 | function | 1 | True once per ten minutes, so that a page which stays broken does not reload forever. |
-| **StaleVersionNotice** | 30 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
+| openFreshCopy | 19 | function | 1 | A plain reload is not enough behind Cloudflare with a "cache everything" rule: it returns the same old page. |
+| mayReload | 26 | function | 1 | True once per ten minutes, so that a page which stays broken does not reload forever. |
+| **StaleVersionNotice** | 42 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
 
 ### lib/api/csrf.ts
 
@@ -1942,7 +1943,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **FestivePage** | 11 | component | 0 |  |
+| **FestivePage** | 12 | component | 0 |  |
 
 ### app/admin/modal-ads/page.tsx
 
@@ -1954,7 +1955,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **WheelPage** | 8 | component | 0 |  |
+| **WheelPage** | 9 | component | 0 |  |
 
 ### app/admin/promotions/[id]/edit/page.tsx
 
@@ -2139,6 +2140,13 @@
 | **ModalAdVisual** | 214 | component | 2 |  |
 | **ModalAdHost** | 478 | component | 1 |  |
 
+### components/shop/prize-burst.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| PIECES | 2 | component | 1 | Paper pieces flying out over a new prize; the look is in app/(shop)/popup-motion.css. |
+| **PrizeBurst** | 13 | component | 1 |  |
+
 ### components/shop/prize-host.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2149,7 +2157,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PrizeResult** | 45 | component | 2 | Result of the wheel or a game: the code with its conditions, or a kind word. |
+| **PrizeResult** | 46 | component | 2 | Result of the wheel or a game: the code with its conditions, or a kind word. |
 
 ### components/shop/promo-popup.tsx
 
@@ -4292,7 +4300,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 47 | component | 0 |  |
+| **ShopLayout** | 48 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
@@ -5231,4 +5239,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 128 |  |
+| **cn** | 4 | function | 129 |  |

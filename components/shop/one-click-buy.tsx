@@ -228,7 +228,7 @@ function OneClickModal({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-sm gap-0 overflow-hidden p-0">
+      <DialogContent className="tpl-pop max-w-sm gap-0 overflow-hidden p-0">
         <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-5 py-4">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Zap className="size-5 text-primary" />

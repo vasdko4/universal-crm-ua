@@ -5,6 +5,7 @@ import { kyivToday } from '@/lib/shop/festive-calendar'
 import { getTemplate } from '@/lib/shop/templates'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import '@/app/(shop)/wheel.css'
+import '@/app/(shop)/popup-motion.css'
 import '@/app/(shop)/festive.css'
 import '@/app/(shop)/games.css'
 

@@ -373,7 +373,7 @@ function GamesForm({ data, template, today, readOnly }: { data: FestiveAdminData
       </div>
 
       <Dialog open={trying} onOpenChange={setTrying}>
-        <DialogContent className="tpl-wheel-dialog focus:outline-none" data-palette={preset.id} data-wheel-style={preset.style}>
+        <DialogContent className="tpl-pop tpl-wheel-dialog focus:outline-none" data-palette={preset.id} data-wheel-style={preset.style}>
           <GameWindow
             game={{
               id,

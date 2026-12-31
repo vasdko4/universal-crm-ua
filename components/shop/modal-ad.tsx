@@ -78,7 +78,7 @@ function CtaButton({
   if (!action) return null
   if (action.kind === 'link') {
     return (
-      <Button asChild className={className} size="lg" style={style}>
+      <Button asChild className={cn('tpl-pop-cta', className)} size="lg" style={style}>
         <Link href={action.href} onClick={action.onClick}>
           {label}
         </Link>
@@ -98,7 +98,7 @@ function CtaButton({
     )
   }
   return (
-    <Button className={className} size="lg" style={style} onClick={action.onClick}>
+    <Button className={cn('tpl-pop-cta', className)} size="lg" style={style} onClick={action.onClick}>
       {label}
     </Button>
   )
@@ -238,7 +238,7 @@ export function ModalAdVisual({
           {skin.blobs && <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-white/20 blur-2xl" />}
           {skin.blobs && <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-12 size-64 rounded-full bg-black/10 blur-2xl" />}
           <div className="relative flex flex-col items-center gap-2 px-6 pb-6 pt-8 text-center sm:px-8 sm:pt-10">
-            <span className={cn('flex size-14 items-center justify-center rounded-2xl shadow-lg backdrop-blur-sm', skin.heroBadge)}>
+            <span className={cn('tpl-pop-badge flex size-14 items-center justify-center rounded-2xl shadow-lg backdrop-blur-sm', skin.heroBadge)}>
               <Gift className="size-7" />
             </span>
             {ad.imageUrl && (
@@ -354,7 +354,7 @@ export function ModalAdVisual({
             </div>
           )}
           <div className={`relative flex flex-col items-center gap-2 px-6 pb-6 text-center sm:px-8 ${ad.imageUrl ? '-mt-6 pt-0' : 'pt-10'}`}>
-            <span className={cn('flex size-12 items-center justify-center rounded-full border', skin.nightBadge)}>
+            <span className={cn('tpl-pop-badge flex size-12 items-center justify-center rounded-full border', skin.nightBadge)}>
               <Sparkles className="size-6" />
             </span>
             <DialogTitle className={cn('mt-1 text-balance text-2xl font-bold leading-tight', skin.nightTitle)}>
@@ -388,7 +388,7 @@ export function ModalAdVisual({
           <div className={cn('relative overflow-hidden px-6 pb-7 pt-8 text-center sm:px-8', skin.ticket)}>
             {skin.blobs && <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />}
             {skin.blobs && <div aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 size-44 rounded-full bg-black/10" />}
-            <span className={cn('relative mx-auto flex size-14 items-center justify-center rounded-2xl shadow-lg', skin.heroBadge)}>
+            <span className={cn('tpl-pop-badge relative mx-auto flex size-14 items-center justify-center rounded-2xl shadow-lg', skin.heroBadge)}>
               <Ticket className="size-7" />
             </span>
             <DialogTitle className={cn('relative mt-3 text-balance text-2xl font-extrabold uppercase leading-tight tracking-wide', skin.heroTitle)}>
@@ -433,7 +433,7 @@ export function ModalAdVisual({
             </div>
           )}
           <div className={`flex flex-col items-center gap-2 px-5 pb-5 text-center sm:px-6 sm:pb-6 ${ad.imageUrl ? 'pt-5' : 'pt-9'}`}>
-            <span className={cn('mb-1 flex size-12 items-center justify-center rounded-2xl shadow-md', skin.badge)}>
+            <span className={cn('tpl-pop-badge mb-1 flex size-12 items-center justify-center rounded-2xl shadow-md', skin.badge)}>
               <Sparkles className="size-6" />
             </span>
             <DialogTitle className={cn('text-balance text-xl font-bold leading-snug sm:text-2xl', skin.title)}>
@@ -479,13 +479,15 @@ export function ModalAdHost({ ads, themed }: { ads: PublicModalAd[]; themed: boo
   const pathname = usePathname()
   const { locale, dict } = useI18n()
   const [current, setCurrent] = useState<PublicModalAd | null>(null)
+  // Separate from `current`: the window needs its content while it leaves the screen.
+  const [open, setOpen] = useState(false)
   const firedRef = useRef(false)
   const capRef = useRef<ModalCapState>(emptyCapState())
 
   const [prevPathname, setPrevPathname] = useState(pathname)
   if (pathname !== prevPathname) {
     setPrevPathname(pathname)
-    setCurrent(null)
+    setOpen(false)
   }
 
   useEffect(() => {
@@ -515,6 +517,7 @@ export function ModalAdHost({ ads, themed }: { ads: PublicModalAd[]; themed: boo
       capRef.current = markShown(capRef.current, full.id, Date.now())
       persistCapState(capRef.current)
       setCurrent(full)
+      setOpen(true)
       void trackModalAdEvent(full.id, 'view')
     }
 
@@ -552,13 +555,13 @@ export function ModalAdHost({ ads, themed }: { ads: PublicModalAd[]; themed: boo
     capRef.current = markDismissed(capRef.current, current.id, Date.now())
     persistCapState(capRef.current)
     void trackModalAdEvent(current.id, 'close')
-    setCurrent(null)
+    setOpen(false)
   }
 
   // Closed by hand: a link to the same page or to another tab does not change the path.
   const clickAction = () => {
     void trackModalAdEvent(current.id, 'click')
-    setCurrent(null)
+    setOpen(false)
   }
 
   const action: VisualAction = current.buttonText
@@ -568,10 +571,15 @@ export function ModalAdHost({ ads, themed }: { ads: PublicModalAd[]; themed: boo
     : null
 
   return (
-    <Dialog open onOpenChange={(open) => !open && close()}>
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
       <DialogContent
+        // The window itself, or "Not now" gets a focus frame nobody asked for.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault()
+          if (e.currentTarget instanceof HTMLElement) e.currentTarget.focus()
+        }}
         className={cn(
-          'max-h-[min(88dvh,600px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-3xl border-0 p-0 shadow-2xl',
+          'tpl-pop tpl-pop-ad focus:outline-none max-h-[min(88dvh,600px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-3xl border-0 p-0 shadow-2xl',
           SIZE_CLASS[current.size] ?? SIZE_CLASS.medium,
           themed && CROSS[normalizeModalAdTheme(current.theme)],
         )}
