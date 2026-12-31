@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2042. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2045. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -52,7 +52,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 46 |  |
+| **useI18n** | 51 | hook | 47 |  |
 
 ### lib/i18n/config.ts
 
@@ -130,10 +130,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **loadDemoCatalog** | 12 | function | 1 | Loads the demo catalog (idempotent by SKU/slug). |
-| DEMO_SKUS | 75 | function | 2 | Rows created by loadDemoCatalog: a shop may use its own DEMO-* SKUs. |
-| **countDemoProducts** | 78 | function | 1 |  |
-| **removeDemoCatalog** | 85 | function | 1 | Removes exactly the demo products and their (now empty) categories. |
+| **loadDemoCatalog** | 13 | function | 1 | Loads the demo catalog (idempotent by SKU/slug). |
+| DEMO_SKUS | 77 | function | 2 | Rows created by loadDemoCatalog: a shop may use its own DEMO-* SKUs. |
+| **countDemoProducts** | 80 | function | 1 |  |
+| **removeDemoCatalog** | 87 | function | 1 | Removes exactly the demo products and their (now empty) categories. |
 
 ### app/actions/setup.ts
 
@@ -747,7 +747,7 @@
 | quoteIdent | 168 | function | 2 |  |
 | ByteCounter._transform | 178 | method | 0 |  |
 | **runDatabaseBackup** | 196 | function | 2 | Dumps every public table as gzipped NDJSON to the local backup dir, then prunes backups older than the retention window. |
-| collectSequences | 343 | function | 1 | Serial columns (nextval defaults) with their current sequence positions. |
+| collectSequences | 352 | function | 1 | Serial columns (nextval defaults) with their current sequence positions. |
 
 ### scripts/db-restore-backup.mjs
 
@@ -2069,8 +2069,8 @@
 |---|--:|---|--:|---|
 | baseUrl | 48 | function | 1 |  |
 | **runJob** | 53 | function | 1 |  |
-| **tick** | 104 | function | 1 |  |
-| **startCronScheduler** | 145 | function | 1 | Start the minute-tick. Idempotent; never throws. |
+| **tick** | 108 | function | 1 |  |
+| **startCronScheduler** | 149 | function | 1 | Start the minute-tick. Idempotent; never throws. |
 
 ### lib/cron/store.ts
 
@@ -2080,7 +2080,9 @@
 | **getCronJobStates** | 35 | function | 1 |  |
 | **isCronJobEnabled** | 63 | function | 8 |  |
 | **setCronJobEnabled** | 75 | function | 1 |  |
-| **recordCronRun** | 83 | function | 8 |  |
+| **cronClock** | 84 | function | 1 | Database time, for `cronErrorRecordedSince`: its clock stamps the runs. |
+| **cronErrorRecordedSince** | 93 | function | 1 | Whether the job itself saved an error after `since`. |
+| **recordCronRun** | 106 | function | 8 |  |
 
 ### lib/cron/with-cron-lock.ts
 
@@ -3150,7 +3152,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **adminSearch** | 14 | function | 1 | Ctrl+K global search: products by name/SKU, orders by number/customer. |
-| **countActiveOrders** | 55 | function | 1 | Number of orders staff can work on, for the new-order sound in the open admin. |
+| **activeOrdersState** | 56 | function | 1 | Orders staff can work on, for the new-order sound in the open admin: their number and the newest one, as a cancellation can hide a new orde… |
 
 ### app/actions/catalog.ts
 
@@ -3478,7 +3480,7 @@
 | **decodeFeedFile** | 30 | function | 1 | Text of an uploaded price list. |
 | **feedItemRow** | 45 | function | 1 | One product of an XML price list; understands our tags and the YML ones Prom exports. |
 | **parseCSV** | 93 | function | 1 |  |
-| **parseFeedNumber** | 173 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
+| **parseFeedNumber** | 175 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
 
 ### lib/product-slug.ts
 
@@ -3914,8 +3916,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 105 | function | 0 |  |
-| **HomePage** | 116 | component | 0 |  |
+| **generateMetadata** | 106 | function | 0 |  |
+| **HomePage** | 117 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -3984,7 +3986,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHeroCarousel** | 12 | component | 2 |  |
+| **HomeHeroCarousel** | 13 | component | 2 |  |
 
 ### components/shop/home-hero.tsx
 
@@ -4095,7 +4097,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **revalidateStorefront** | 11 | function | 30 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
+| **revalidateStorefront** | 11 | function | 32 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
 
 ### lib/shop/combine-discounts.ts
 
@@ -4122,6 +4124,12 @@
 |---|--:|---|--:|---|
 | numberLocale | 8 | function | 1 |  |
 | **formatPrice** | 12 | function | 30 |  |
+
+### lib/shop/hero-text.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **heroText** | 14 | function | 1 | The owner's hero text, or `fallback` when the field is empty or holds an old canned one. |
 
 ### lib/shop/home-hero-slides.ts
 

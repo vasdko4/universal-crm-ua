@@ -83,7 +83,7 @@
 
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
-| / | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 4 | [(shop)/page.tsx:116](../../app/%28shop%29/page.tsx#L116) |
+| / | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 4 | [(shop)/page.tsx:117](../../app/%28shop%29/page.tsx#L117) |
 | /[slug] | **нет** | categories, order_items, orders, pages, product_category, product_characteristics и ещё 3 | [[slug]/page.tsx:52](../../app/%28shop%29/%5Bslug%5D/page.tsx#L52) |
 | /account | `getShopUser` | order_items, orders, products, promotions | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
 | /account/addresses | **нет** | user_addresses | [addresses/page.tsx:14](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L14) |
@@ -165,7 +165,7 @@
 | getAdminLogs | **нет** | — | [actions/admin-logs.ts:26](../../app/actions/admin-logs.ts#L26) |
 | clearAdminLogs | **нет** | admin_logs | [actions/admin-logs.ts:83](../../app/actions/admin-logs.ts#L83) |
 | adminSearch | `assertPermission('dashboard')` | — | [actions/admin-search.ts:14](../../app/actions/admin-search.ts#L14) |
-| countActiveOrders | `assertPermission('orders')` | — | [actions/admin-search.ts:55](../../app/actions/admin-search.ts#L55) |
+| activeOrdersState | `assertPermission('orders')` | — | [actions/admin-search.ts:56](../../app/actions/admin-search.ts#L56) |
 | getBestsellers | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:87](../../app/actions/analytics.ts#L87) |
 | toggleProductPopular | `assertWritePermission('products')` | products | [actions/analytics.ts:127](../../app/actions/analytics.ts#L127) |
 | getStatsSummary | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/analytics.ts:219](../../app/actions/analytics.ts#L219) |
@@ -226,9 +226,9 @@
 | saveDatabaseConfig | `authorizeSetupToken` | — | [actions/db-config.ts:61](../../app/actions/db-config.ts#L61) |
 | getDbMigrationStatus | **нет** | — | [actions/db-migrate.ts:15](../../app/actions/db-migrate.ts#L15) |
 | applyDbMigrations | **нет** | — | [actions/db-migrate.ts:20](../../app/actions/db-migrate.ts#L20) |
-| loadDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:12](../../app/actions/demo-catalog.ts#L12) |
-| countDemoProducts | `assertPermission('dashboard')` | — | [actions/demo-catalog.ts:78](../../app/actions/demo-catalog.ts#L78) |
-| removeDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:85](../../app/actions/demo-catalog.ts#L85) |
+| loadDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:13](../../app/actions/demo-catalog.ts#L13) |
+| countDemoProducts | `assertPermission('dashboard')` | — | [actions/demo-catalog.ts:80](../../app/actions/demo-catalog.ts#L80) |
+| removeDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:87](../../app/actions/demo-catalog.ts#L87) |
 | getErrorLogs | **нет** | — | [actions/error-logs.ts:19](../../app/actions/error-logs.ts#L19) |
 | getErrorLogTags | **нет** | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
 | setErrorLogResolved | **нет** | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |

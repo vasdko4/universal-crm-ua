@@ -19,7 +19,7 @@ import { pool } from '@/lib/db'
 import { tryAdvisoryLock } from '@/lib/db/advisory-lock'
 import { isDaytime, readAnomalyConfig } from '@/lib/analytics/anomaly'
 import { CRON_JOBS } from './registry'
-import { isCronJobEnabled, recordCronRun } from './store'
+import { cronClock, cronErrorRecordedSince, isCronJobEnabled, recordCronRun } from './store'
 
 const TICK_MS = 60_000
 let started = false
@@ -70,6 +70,7 @@ export async function runJob(id: string): Promise<void> {
       return
     }
     const ctrl = new AbortController()
+    const startedAt = await cronClock()
     const timer = setTimeout(() => ctrl.abort(), JOB_FETCH_TIMEOUT_MS)
     try {
       const res = await fetch(`${baseUrl()}/api/cron/${id}`, {
@@ -85,7 +86,10 @@ export async function runJob(id: string): Promise<void> {
         console.log(`[cron-scheduler] ${id}: already running`)
       } else {
         const text = (await res.text()).slice(0, 200)
-        await recordCronRun(id, 'error', `HTTP ${res.status}: ${text}`)
+        // The answer says only "internal error"; the route has saved the cause.
+        if (!(await cronErrorRecordedSince(id, startedAt))) {
+          await recordCronRun(id, 'error', `HTTP ${res.status}: ${text}`)
+        }
         console.error(`[cron-scheduler] ${id}: HTTP ${res.status}`)
       }
     } finally {

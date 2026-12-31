@@ -447,7 +447,8 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect(await found(`№${n}`)).toContain(o.id)
       const { adminSearch } = await import('@/app/actions/admin-search')
       expect((await adminSearch('(050) 999 88 77')).orders.map((r) => r.id)).toEqual([o.id])
-      expect((await adminSearch('немає такого')).orders).toEqual([])
+      await order({ customer_phone: 'немає' })
+      expect((await adminSearch('такого не існує')).orders).toEqual([])
     })
 
     it('counts profit from the money received, after the discount', async () => {
@@ -659,7 +660,9 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     it('removes its own products and leaves a shop product with a DEMO- SKU', async () => {
       const { loadDemoCatalog, removeDemoCatalog, countDemoProducts } = await import('@/app/actions/demo-catalog')
       const own = await product({ sku: 'DEMO-777' })
+      revalidateTag.mockClear()
       await loadDemoCatalog()
+      expect(revalidateTag).toHaveBeenCalled()
       expect(await countDemoProducts()).toBeGreaterThan(0)
       expect((await removeDemoCatalog()).ok).toBe(true)
       expect(await countDemoProducts()).toBe(0)
@@ -786,12 +789,16 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     })
 
     it('an online order counts for the sound once it is paid', async () => {
-      const { countActiveOrders } = await import('@/app/actions/admin-search')
-      const before = await countActiveOrders()
+      const { activeOrdersState } = await import('@/app/actions/admin-search')
+      const before = await activeOrdersState()
       const { id } = await order({ status: 'pending_payment' })
-      expect(await countActiveOrders()).toBe(before)
+      expect(await activeOrdersState()).toEqual(before)
       await pool.query(`UPDATE orders SET status = 'new', payment_status = 'paid' WHERE id = $1`, [id])
-      expect(await countActiveOrders()).toBe(before + 1)
+      expect(await activeOrdersState()).toEqual({ count: before.count + 1, newestId: id })
+      // A cancellation in the same half minute must not hide a new order.
+      await pool.query(`UPDATE orders SET status = 'cancelled' WHERE id = $1`, [id])
+      const next = await order({})
+      expect(await activeOrdersState()).toEqual({ count: before.count + 1, newestId: next.id })
     })
   })
 

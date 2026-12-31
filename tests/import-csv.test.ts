@@ -35,6 +35,14 @@ describe('parseCSV', () => {
     expect(rows[0].name_uk).toBe('Каже "супер"; товар')
   })
 
+  it('reads an inch mark as text, not as an open quote', () => {
+    const rows = parseCSV('name_uk;sku;price\nТелевізор 42";TV-42;9000\nКабель; "C-1";50')
+    expect(rows).toMatchObject([
+      { name_uk: 'Телевізор 42"', sku: 'TV-42', price: '9000' },
+      { name_uk: 'Кабель', sku: 'C-1', price: '50' },
+    ])
+  })
+
   it('auto-detects comma delimiter', () => {
     const rows = parseCSV('"name_uk","sku","price"\n"Товар","S1","10"')
     expect(rows).toHaveLength(1)

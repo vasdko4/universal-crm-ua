@@ -1423,7 +1423,7 @@
   ],
   "readBy": [
    "app/actions/admin-search.ts#adminSearch",
-   "app/actions/admin-search.ts#countActiveOrders",
+   "app/actions/admin-search.ts#activeOrdersState",
    "app/actions/analytics.ts#getBestsellers",
    "app/actions/analytics.ts#getStatsSummary",
    "app/actions/analytics.ts#getTimeseries",
@@ -4846,7 +4846,8 @@
   "readBy": [
    "lib/cron/scheduler.ts#tick",
    "lib/cron/store.ts#getCronJobStates",
-   "lib/cron/store.ts#isCronJobEnabled"
+   "lib/cron/store.ts#isCronJobEnabled",
+   "lib/cron/store.ts#cronErrorRecordedSince"
   ],
   "writtenBy": [
    "lib/cron/scheduler.ts#tick",

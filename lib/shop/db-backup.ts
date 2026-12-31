@@ -208,6 +208,7 @@ export async function runDatabaseBackup(now = new Date()): Promise<BackupSummary
   const tmpPathname = `${pathname}.tmp`
 
   const client = await pool.connect()
+  let stopWriting: (() => Promise<void>) | null = null
   try {
     await client.query('BEGIN')
     await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
@@ -272,6 +273,13 @@ export async function runDatabaseBackup(now = new Date()): Promise<BackupSummary
       streamError = e
       throw e
     })
+    // A full disk can fail the file while a table is being read, when nobody
+    // awaits it: that would be an unhandled rejection.
+    const settled = done.catch(() => {})
+    stopWriting = () => {
+      gzip.destroy()
+      return settled
+    }
     const writeChunk = async (chunk: string): Promise<void> => {
       if (streamError) throw streamError
       if (!gzip.write(chunk)) {
@@ -328,6 +336,7 @@ export async function runDatabaseBackup(now = new Date()): Promise<BackupSummary
     } catch {
       /* connection already closed */
     }
+    await stopWriting?.()
     try {
       await unlink(tmpPathname)
     } catch {
