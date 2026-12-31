@@ -46,6 +46,10 @@ describe('isProxiedMedia', () => {
     expect(isProxiedMedia('/api/media')).toBe(true)
     expect(isProxiedMedia('/products/a.jpg')).toBe(false)
     expect(isProxiedMedia(null)).toBe(false)
+    // A bucket host is unknown to the optimizer; the built-in hosts are not.
+    expect(isProxiedMedia('https://cdn.example.com/products/a.webp')).toBe(true)
+    expect(isProxiedMedia('https://x.public.blob.vercel-storage.com/a.webp')).toBe(false)
+    expect(isProxiedMedia('https://images.unsplash.com/a')).toBe(false)
   })
 })
 

@@ -30,6 +30,9 @@ const { LIST_PRODUCT, DETAIL } = vi.hoisted(() => ({
       images: ['/img/cable.jpg', '/img/cable-2.jpg'],
       inStock: true,
       isPreorder: false,
+      variants: [
+        { id: 5, options: { Розмір: 'M' }, sku: 'CX-M', price: 160, oldPrice: null, quantity: 3, inStock: true, image: null },
+      ],
     },
     characteristics: [
       { name: 'Бренд', value: 'ACEFAST' },
@@ -230,6 +233,7 @@ describe('GET /api/v1/products/[slug]', () => {
         category: { id: 7, slug: 'cables', name: 'Кабелі' },
         inStock: true,
         isPreorder: false,
+        variants: [{ id: 5, options: { Розмір: 'M' }, price: 160, oldPrice: null, image: null, inStock: true }],
         gtin: '4820000000014',
       },
     })

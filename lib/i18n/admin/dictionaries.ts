@@ -1561,6 +1561,7 @@ export type AdminDictionary = {
     itemQtyTemplate: string
     toastReminderSent: string
     errorNotFound: string
+    errorClosed: string
     errorNoEmail: string
     errorSmtp: string
     errorSend: string
@@ -1780,6 +1781,8 @@ export type AdminDictionary = {
     userNotFound: string
     deleteFailed: string
     roleSaveFailed: string
+    roleNameRequired: string
+    roleCodeTaken: string
     cannotDeleteSystemRole: string
     roleInUse: string
     unknownRole: string
@@ -3786,6 +3789,7 @@ const uk: AdminDictionary = {
     itemQtyTemplate: '{qty} шт. × {price}',
     toastReminderSent: 'Нагадування надіслано',
     errorNotFound: 'Кошик не знайдено',
+    errorClosed: 'Кошик уже закрито: замовлення оформлено або кошик приховано',
     errorNoEmail: 'У покупця немає email — зв’яжіться по телефону',
     errorSmtp: 'SMTP не налаштований — лист не пішов, налаштуйте Email у налаштуваннях',
     errorSend: 'Лист не надіслано: поштовий сервер відхилив його. Перевірте Email у налаштуваннях',
@@ -4006,6 +4010,8 @@ const uk: AdminDictionary = {
     userNotFound: 'Користувача не знайдено',
     deleteFailed: 'Не вдалося видалити користувача. Спробуйте ще раз.',
     roleSaveFailed: 'Помилка збереження ролі',
+    roleNameRequired: 'Вкажіть назву ролі',
+    roleCodeTaken: 'Роль із таким кодом уже є',
     cannotDeleteSystemRole: 'Системну роль не можна видалити',
     roleInUse: 'Роль призначена користувачам',
     unknownRole: 'Невідома роль',
@@ -6018,6 +6024,7 @@ const ru: AdminDictionary = {
     itemQtyTemplate: '{qty} шт. × {price}',
     toastReminderSent: 'Напоминание отправлено',
     errorNotFound: 'Корзина не найдена',
+    errorClosed: 'Корзина уже закрыта: заказ оформлен или корзина скрыта',
     errorNoEmail: 'У покупателя нет email — свяжитесь по телефону',
     errorSmtp: 'SMTP не настроен — письмо не ушло, настройте Email в настройках',
     errorSend: 'Письмо не отправлено: почтовый сервер отклонил его. Проверьте Email в настройках',
@@ -6238,6 +6245,8 @@ const ru: AdminDictionary = {
     userNotFound: 'Пользователь не найден',
     deleteFailed: 'Не удалось удалить пользователя. Попробуйте ещё раз.',
     roleSaveFailed: 'Ошибка сохранения роли',
+    roleNameRequired: 'Укажите название роли',
+    roleCodeTaken: 'Роль с таким кодом уже есть',
     cannotDeleteSystemRole: 'Системную роль нельзя удалить',
     roleInUse: 'Роль назначена пользователям',
     unknownRole: 'Неизвестная роль',

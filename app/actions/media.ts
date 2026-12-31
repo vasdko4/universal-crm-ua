@@ -37,7 +37,12 @@ export async function deleteMedia(id: number): Promise<{ success: boolean; error
     return { success: false, error: getAdminDictionary(user.locale).media.inUse }
   }
   await pool.query('DELETE FROM media_library WHERE id = $1', [id])
-  if (url) await deleteImage(url).catch(() => {})
+  if (url) {
+    await deleteImage(url).catch(() => {})
+    // Prom import stores a small copy next to the photo; the library never lists it.
+    const thumb = url.replace(/\.webp$/, '-thumb.webp')
+    if (thumb !== url && !(await isMediaInUse(thumb))) await deleteImage(thumb).catch(() => {})
+  }
   void auditBy(user, { action: 'delete', entity: 'media', entityId: id }, 'recordDeleted', { name: url ?? `#${id}` })
   revalidatePath('/admin/media')
   return { success: true }

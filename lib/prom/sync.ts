@@ -369,7 +369,8 @@ async function runSyncPromProducts(
     // --- Stock ---
     if (cfg.syncStock && !ep.hasVariants) {
       const inStock = promInStock(pp)
-      const qty = pp.quantity ?? (inStock ? ep.quantity : 0)
+      // "In stock" without a count needs at least one, or nobody can order it.
+      const qty = pp.quantity ?? (inStock ? Math.max(1, ep.quantity) : 0)
       // Without quantity info from Prom, don't flip the stock state blindly.
       const stockKnown = pp.quantity !== null || pp.presence !== null
       if (stockKnown && (qty !== ep.quantity || inStock !== ep.isInStock)) {

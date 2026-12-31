@@ -248,19 +248,25 @@ export async function saveRole(input: {
 }) {
   const me = await requireAdminGuard()
   const dict = getAdminDictionary(me.locale).users
+  const name = typeof input.name === 'string' ? input.name.trim() : ''
+  if (!name) return { success: false as const, error: dict.roleNameRequired }
   try {
   if (input.id) {
     const [existing] = await db.select().from(roles).where(eq(roles.id, input.id)).limit(1)
     // BUGFIX: reported success even when the role id didn't exist.
     if (!existing) return { success: false as const, error: dict.unknownRole }
+    // Same guard as updateUserRole: do not lock yourself out through the role.
+    if (existing.code === me.role && existing.code !== 'admin' && !input.permissions.includes('*')) {
+      return { success: false as const, error: dict.cannotDemoteSelf }
+    }
     const updated = await db
       .update(roles)
       .set(
         existing.isSystem && existing.code === 'admin'
           // keep admin permissions as '*'
-          ? { name: input.name, description: input.description, updatedAt: new Date() }
+          ? { name, description: input.description, updatedAt: new Date() }
           : {
-              name: input.name,
+              name,
               description: input.description,
               permissions: input.permissions,
               updatedAt: new Date(),
@@ -270,16 +276,20 @@ export async function saveRole(input: {
       .returning({ id: roles.id })
     if (updated.length === 0) return { success: false as const, error: dict.unknownRole }
   } else {
+    const code = input.code.trim()
+    if (!code) return { success: false as const, error: dict.roleNameRequired }
+    const [taken] = await db.select({ id: roles.id }).from(roles).where(eq(roles.code, code)).limit(1)
+    if (taken) return { success: false as const, error: dict.roleCodeTaken }
     await db.insert(roles).values({
-      code: input.code,
-      name: input.name,
+      code,
+      name,
       description: input.description,
       permissions: input.permissions,
       isSystem: false,
     })
   }
   void auditBy(me, { action: 'security', entity: 'role', entityId: input.id ?? input.code }, 'roleSaved', {
-    name: input.name,
+    name,
     permissions: input.permissions.join(', ') || '—',
   })
   revalidatePath('/admin/users')

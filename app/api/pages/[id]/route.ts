@@ -48,6 +48,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params
   const idNum = parsePositiveInt(id)
   if (idNum == null) return fail('Некорректный id', 400)
-  await deletePage(idNum)
+  const result = await deletePage(idNum)
+  if (!result.success) return fail(result.error ?? 'Страница не найдена', 404)
   return ok({ deleted: true })
 }

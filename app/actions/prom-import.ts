@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { db, dbForClient, pool, withDbClient } from '@/lib/db'
 import {
   categories,
@@ -34,6 +34,8 @@ import {
   familyKeyFromParts,
   type SizeFamilyState,
 } from '@/lib/prom-import/size-families'
+import { matchVariants } from '@/lib/products/match-variants'
+import { tryAdvisoryLock } from '@/lib/db/advisory-lock'
 import { cleanUkrainianDescription, findCapacityMismatch } from '@/lib/prom-import/hygiene'
 import { downloadImagesLocally } from '@/lib/prom-import/download-images'
 import {
@@ -50,6 +52,24 @@ const MAX_PRODUCTS_PER_JOB = 500
 // Each button click / poll tick only scrapes this many products, so a single
 // server action call always finishes in a few seconds regardless of shop size.
 const BATCH_SIZE = 4
+
+/** What a re-import needs to know about the product it updates. */
+const existingColumns = {
+  id: products.id,
+  slug: products.slug,
+  feedTitleUk: products.feedTitleUk,
+  feedTitleRu: products.feedTitleRu,
+  nameRu: products.nameRu,
+  descriptionRu: products.descriptionRu,
+  metaTitleRu: products.metaTitleRu,
+  metaDescriptionRu: products.metaDescriptionRu,
+  image: products.image,
+  images: products.images,
+  quantity: products.quantity,
+}
+
+// Advisory-lock namespace: one worker per import task.
+const PROM_IMPORT_TASK_LOCK_NS = 20261231
 
 type PromImportState = {
   shopUrl: string
@@ -386,6 +406,41 @@ function stripSizeSuffix(name: string, size: string): string {
 }
 
 /**
+ * Writes the variants of an imported product. Rows with the same options are
+ * updated in place: carts and orders refer to variant ids, and a cancelled
+ * order could not return its stock to a variant that had been re-created.
+ */
+async function saveVariants(productId: number, variants: BuiltVariant[], price: string, oldPrice: string | null) {
+  await db.transaction(async (tx) => {
+    const stored = await tx
+      .select({
+        id: productVariants.id,
+        options: productVariants.options,
+        sku: productVariants.sku,
+        quantity: productVariants.quantity,
+      })
+      .from(productVariants)
+      .where(eq(productVariants.productId, productId))
+      .orderBy(productVariants.id)
+      .for('update')
+    const targets = matchVariants(stored, variants)
+    let total = 0
+    for (const [i, v] of variants.entries()) {
+      const target = targets[i]
+      const quantity = v.isInStock ? Math.max(1, target?.quantity ?? 0) : 0
+      total += quantity
+      const row = { options: v.options, price, oldPrice, quantity, isInStock: v.isInStock, sortOrder: v.sortOrder }
+      if (target) await tx.update(productVariants).set(row).where(eq(productVariants.id, target.id))
+      else await tx.insert(productVariants).values({ productId, ...row })
+    }
+    const kept = new Set(targets.map((t) => t?.id))
+    const stale = stored.filter((v) => !kept.has(v.id)).map((v) => v.id)
+    if (stale.length > 0) await tx.delete(productVariants).where(inArray(productVariants.id, stale))
+    if (variants.length > 0) await tx.update(products).set({ quantity: total }).where(eq(products.id, productId))
+  })
+}
+
+/**
  * Adds one size (from a standalone Prom listing) onto an already-imported
  * canonical product, then retires the duplicate row if this listing was
  * imported as its own product on an earlier run.
@@ -422,7 +477,7 @@ async function mergeSizeIntoProduct(opts: {
     }
     if (!sizeOpt.values.includes(opts.size)) sizeOpt.values = [...sizeOpt.values, opts.size]
     const existingVars = await tx
-      .select({ id: productVariants.id, options: productVariants.options })
+      .select({ id: productVariants.id, options: productVariants.options, quantity: productVariants.quantity })
       .from(productVariants)
       .where(eq(productVariants.productId, opts.productId))
     const already = existingVars.some((v) => {
@@ -441,6 +496,7 @@ async function mergeSizeIntoProduct(opts: {
       })
     }
     const anyInStock = opts.inStock || Boolean(row.isInStock)
+    const total = existingVars.reduce((n, v) => n + v.quantity, 0) + (!already && opts.inStock ? 1 : 0)
     await tx
       .update(products)
       .set({
@@ -448,7 +504,7 @@ async function mergeSizeIntoProduct(opts: {
         sizes: sizesFromOptions(options),
         variantsEnabled: true,
         isInStock: anyInStock,
-        quantity: anyInStock ? 1 : 0,
+        quantity: anyInStock ? Math.max(1, total) : 0,
         stockStatus: anyInStock ? 'В наявності' : 'Немає в наявності',
       })
       .where(eq(products.id, opts.productId))
@@ -464,7 +520,32 @@ async function mergeSizeIntoProduct(opts: {
 /** Processes the next small batch of a Prom.ua import job. Call repeatedly until `done: true`. */
 export async function continuePromImport(taskId: number) {
   await assertWritePermission('import')
+  if (!Number.isInteger(taskId) || taskId < 1) {
+    return { success: false as const, error: 'Задача импорта не найдена' }
+  }
+  // One worker per task. A second tab on the same task would take the batch in
+  // progress for one left by a crash and import the same products twice.
+  // The lock dies with its session, so a real crash still frees the task.
+  const lock = await tryAdvisoryLock(PROM_IMPORT_TASK_LOCK_NS, String(taskId))
+  if (!lock) {
+    await new Promise((r) => setTimeout(r, 1500))
+    const [task] = await db.select().from(importTasks).where(eq(importTasks.id, taskId)).limit(1)
+    if (!task) return { success: false as const, error: 'Задача импорта не найдена' }
+    return {
+      success: true as const,
+      done: task.status !== 'processing',
+      processed: task.processedItems ?? 0,
+      total: task.totalItems ?? 0,
+    }
+  }
+  try {
+    return await runImportBatch(taskId)
+  } finally {
+    await lock.release()
+  }
+}
 
+async function runImportBatch(taskId: number) {
   // Atomic claim: two parallel polls used to read the same pending slice,
   // import the same products twice, then overwrite each other's state.
   // Lock the row, peel off this batch, write the remainder, then release —
@@ -615,14 +696,14 @@ export async function continuePromImport(taskId: number) {
       // is always present, so it's tried first and is the reliable key;
       // SKU is kept as a fallback for rows imported before this field
       // existed.
-      const existing: { id: number; slug: string | null; feedTitleUk: string | null; feedTitleRu: string | null }[] = await db
-        .select({ id: products.id, slug: products.slug, feedTitleUk: products.feedTitleUk, feedTitleRu: products.feedTitleRu })
+      const existing = await db
+        .select({ ...existingColumns })
         .from(products)
         .where(and(eq(products.promId, item.id), isNull(products.deletedAt)))
         .limit(1)
       if (existing.length === 0 && sku) {
         const bySku = await db
-          .select({ id: products.id, slug: products.slug, feedTitleUk: products.feedTitleUk, feedTitleRu: products.feedTitleRu })
+          .select({ ...existingColumns })
           .from(products)
           .where(and(eq(products.sku, sku), isNull(products.deletedAt)))
           .limit(1)
@@ -633,7 +714,7 @@ export async function continuePromImport(taskId: number) {
       // Restore the trashed row so the update path below revives it.
       if (existing.length === 0) {
         const [trashed] = await db
-          .select({ id: products.id, slug: products.slug, feedTitleUk: products.feedTitleUk, feedTitleRu: products.feedTitleRu })
+          .select({ ...existingColumns })
           .from(products)
           .where(eq(products.promId, item.id))
           .limit(1)
@@ -698,11 +779,23 @@ export async function continuePromImport(taskId: number) {
       const isInStock = anyInStock
 
       // Download images to local /uploads — remote URLs are never stored.
-      const localImages = await downloadImagesLocally(p.images || [])
+      // A re-import keeps the current photos when any download failed: a
+      // network hiccup must not leave a product without its pictures.
+      const downloaded = await downloadImagesLocally(p.images || [])
+      const current = existing[0]
+      const oldImages = Array.isArray(current?.images) ? (current.images as string[]) : []
+      const keepPhotos =
+        downloaded.length < Math.max(1, (p.images || []).length) && (oldImages.length > 0 || Boolean(current?.image))
+      const localImages = keepPhotos ? oldImages : downloaded
+
+      // A re-import skips the Russian page, so its Russian texts are only
+      // Ukrainian copies: they fill empty fields and never replace a translation.
+      const ru = (fresh: string, stored: string | null | undefined) =>
+        (p.hasRu ? fresh : stored || fresh) || null
 
       const values = {
         nameUk: p.nameUk || null,
-        nameRu: p.nameRu || null,
+        nameRu: ru(p.nameRu, current?.nameRu),
         // The Merchant feed title is filled from the name only when the
         // product has none yet — a title edited by hand in admin must
         // survive re-imports.
@@ -710,7 +803,7 @@ export async function continuePromImport(taskId: number) {
         feedTitleRu: existing[0]?.feedTitleRu || trimFeedTitle(p.nameRu),
         slug,
         descriptionUk: p.descriptionUk || null,
-        descriptionRu: p.descriptionRu || null,
+        descriptionRu: ru(p.descriptionRu, current?.descriptionRu),
         // Prom.ua's own auto-generated SEO title/description for this
         // listing (scraped from the page's <head>, see extractHeadMeta in
         // lib/prom-import/scraper.ts) — previously left null for every
@@ -718,9 +811,9 @@ export async function continuePromImport(taskId: number) {
         // metaTitleUk/Ru are varchar(255) — Prom's rendered <title> includes
         // price/seller/marketplace suffixes and can run past that.
         metaTitleUk: p.metaTitleUk ? p.metaTitleUk.slice(0, 255) : null,
-        metaTitleRu: p.metaTitleRu ? p.metaTitleRu.slice(0, 255) : null,
+        metaTitleRu: ru(p.metaTitleRu.slice(0, 255), current?.metaTitleRu),
         metaDescriptionUk: p.metaDescriptionUk || null,
-        metaDescriptionRu: p.metaDescriptionRu || null,
+        metaDescriptionRu: ru(p.metaDescriptionRu, current?.metaDescriptionRu),
         sku,
         promId: item.id,
         price: String(p.price ?? 0),
@@ -728,10 +821,15 @@ export async function continuePromImport(taskId: number) {
         currency: 'UAH',
         // Prom.ua doesn't expose exact stock counts, only in-stock/out-of-stock,
         // so 1 (not a made-up large number) is the honest quantity per variant.
-        quantity: isInStock ? 1 : 0,
+        // A real count entered in the admin panel survives a re-import.
+        quantity: !isInStock
+          ? 0
+          : variants.length > 0
+            ? 1 // saveVariants sets the sum
+            : Math.max(1, current?.quantity ?? 0),
         stockStatus: isInStock ? 'В наявності' : 'Немає в наявності',
         isInStock,
-        image: localImages[0] || null,
+        image: keepPhotos ? (current?.image ?? localImages[0]) : localImages[0] || null,
         images: localImages,
         options,
         sizes: sizesFromOptions(options),
@@ -758,7 +856,6 @@ export async function continuePromImport(taskId: number) {
         // Re-imports refresh characteristics/variants from the source
         // rather than appending duplicates.
         await db.delete(productCharacteristics).where(eq(productCharacteristics.productId, productId))
-        await db.delete(productVariants).where(eq(productVariants.productId, productId))
       } else {
         try {
           // The pool-checked slug can still collide with a concurrent
@@ -783,19 +880,7 @@ export async function continuePromImport(taskId: number) {
         }
       }
 
-      if (variants.length > 0) {
-        await db.insert(productVariants).values(
-          variants.map((v) => ({
-            productId,
-            options: v.options,
-            price: values.price,
-            oldPrice: values.oldPrice,
-            quantity: v.isInStock ? 1 : 0,
-            isInStock: v.isInStock,
-            sortOrder: v.sortOrder,
-          })),
-        )
-      }
+      await saveVariants(productId, variants, values.price, values.oldPrice)
 
       if (sizeHint && p.variationItems.length === 0) {
         const key = familyKeyFromParts(sizeHint.base)

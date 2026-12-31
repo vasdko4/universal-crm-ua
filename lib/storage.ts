@@ -166,8 +166,8 @@ export async function listLocalPhotos(): Promise<LocalPhotoFile[]> {
     const files: LocalPhotoFile[] = []
     for (const fileName of names) {
       if (fileName.startsWith('.')) continue
-      const body = await readFile(join(LOCAL_UPLOAD_DIR, fileName)).catch(() => null)
-      if (body) files.push({ fileName, url: `${LOCAL_URL_PREFIX}${fileName}`, bytes: body.length })
+      const info = await stat(join(LOCAL_UPLOAD_DIR, fileName)).catch(() => null)
+      if (info?.isFile()) files.push({ fileName, url: `${LOCAL_URL_PREFIX}${fileName}`, bytes: info.size })
     }
     return files
   } catch {
@@ -183,7 +183,7 @@ export async function copyLocalPhotoToS3(s: StorageSettings, fileName: string): 
   const key = `products/${fileName}`
   const ext = fileName.slice(fileName.lastIndexOf('.')).toLowerCase()
   const contentType =
-    ext === '.webp' ? 'image/webp' : ext === '.png' ? 'image/png' : ext === '.gif' ? 'image/gif' : 'image/jpeg'
+    { '.webp': 'image/webp', '.png': 'image/png', '.gif': 'image/gif', '.avif': 'image/avif' }[ext] ?? 'image/jpeg'
   await client.send(
     new PutObjectCommand({
       Bucket: s.bucket.trim(),

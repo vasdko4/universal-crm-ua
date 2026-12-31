@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { pages } from '@/lib/db/schema'
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -203,7 +203,7 @@ export async function updatePage(id: number, input: PageInput) {
         sortOrder: input.sortOrder ?? 0,
         metaTitle: input.metaTitle ?? null,
         metaDescription: input.metaDescription ?? null,
-        publishedAt: isPublished ? current.publishedAt ?? new Date() : null,
+        publishedAt: current.publishedAt ?? (isPublished ? new Date() : null),
         updatedAt: new Date(),
       })
       .where(eq(pages.id, id))
@@ -214,9 +214,14 @@ export async function updatePage(id: number, input: PageInput) {
 
 export async function togglePageStatus(id: number, status: 'draft' | 'published') {
   await assertWritePermission('pages')
+  if (status !== 'draft' && status !== 'published') return { success: false, error: 'Некорректный статус страницы' }
   const updated = await db
     .update(pages)
-    .set({ status, publishedAt: status === 'published' ? new Date() : null, updatedAt: new Date() })
+    .set({
+      status,
+      ...(status === 'published' ? { publishedAt: sql`COALESCE(${pages.publishedAt}, NOW())` } : {}),
+      updatedAt: new Date(),
+    })
     .where(eq(pages.id, id))
     .returning({ id: pages.id })
   if (updated.length === 0) return { success: false, error: 'Страница не найдена' }

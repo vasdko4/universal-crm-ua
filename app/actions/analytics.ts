@@ -31,6 +31,7 @@ import {
   financialOrdersWhere,
   financialPaymentsJoin,
   netOrderTotal,
+  ORDER_MONEY_RECEIVED,
 } from '@/lib/analytics/financial'
 
 async function adminLocale(): Promise<Locale> {
@@ -280,8 +281,8 @@ export async function getStatsSummary(
   const funnelOrdersRes = await pool.query(
     `SELECT
       COUNT(*) FILTER (WHERE status <> 'cancelled')::int AS placed,
-      COUNT(*) FILTER (WHERE status <> 'cancelled' AND payment_status = 'paid')::int AS paid,
-      COUNT(*) FILTER (WHERE status <> 'cancelled' AND payment_status = 'paid' AND status IN ('shipped', 'done'))::int AS fulfilled
+      COUNT(*) FILTER (WHERE status <> 'cancelled' AND ${ORDER_MONEY_RECEIVED})::int AS paid,
+      COUNT(*) FILTER (WHERE status <> 'cancelled' AND ${ORDER_MONEY_RECEIVED} AND status IN ('shipped', 'done'))::int AS fulfilled
      FROM orders
      WHERE created_at >= ${kyivWindowStart('$1')}`,
     [days],
@@ -990,7 +991,8 @@ export async function getAbandonedCartStats(days = 30): Promise<AbandonedCartSta
     `SELECT COUNT(*)::int AS count, COALESCE(SUM(items_total), 0)::float AS total
      FROM abandoned_carts
      WHERE created_at >= ${kyivWindowStart('$1')}
-       AND status <> 'dismissed'`,
+       AND (status IN ('reminded', 'recovered')
+            OR (status = 'open' AND updated_at < NOW() - INTERVAL '30 minutes'))`,
     [days],
   ).catch(() => ({ rows: [{ count: 0, total: 0 }] }))
   return { count: res.rows[0].count ?? 0, total: res.rows[0].total ?? 0 }
@@ -1280,8 +1282,8 @@ export async function getCheckoutFunnel(
     pool.query(
       `SELECT
          COUNT(*) FILTER (WHERE status <> 'cancelled')::int AS placed,
-         COUNT(*) FILTER (WHERE status <> 'cancelled' AND payment_status = 'paid')::int AS paid,
-         COUNT(*) FILTER (WHERE status <> 'cancelled' AND payment_status = 'paid' AND status IN ('shipped', 'done'))::int AS fulfilled
+         COUNT(*) FILTER (WHERE status <> 'cancelled' AND ${ORDER_MONEY_RECEIVED})::int AS paid,
+         COUNT(*) FILTER (WHERE status <> 'cancelled' AND ${ORDER_MONEY_RECEIVED} AND status IN ('shipped', 'done'))::int AS fulfilled
        FROM orders
        WHERE created_at >= $1 AND created_at <= $2`,
       [fromTs, toTs],

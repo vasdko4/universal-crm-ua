@@ -116,6 +116,21 @@ describe('order message validation (audit #10)', () => {
     )
   })
 
+  it('links photos from the shop bucket directly and Prom photos through the proxy', () => {
+    const html = (image: string) =>
+      buildOrderMessage('confirmation', order, [{ ...(items[0] as object), image }] as never, {
+        siteUrl: 'https://shop.example',
+      } as never).html
+    expect(html('https://cdn.example.com/products/a.webp')).toContain('src="https://cdn.example.com/products/a.webp"')
+    expect(html('https://images.prom.ua/1.jpg')).toContain('https://shop.example/api/email-image?src=')
+  })
+
+  it('names the courier and the address in the customer email', () => {
+    const courier = { ...(order as object), deliveryMethod: 'courier', deliveryCity: null, deliveryBranch: null, deliveryAddress: 'Київ, Хрещатик 1' }
+    const { text } = buildOrderMessage('confirmation', courier as never, items, { locale: 'uk' } as never)
+    expect(text).toContain("Кур'єр, Київ, Хрещатик 1")
+  })
+
   it('escapes the support email inside the mailto href', () => {
     const { html } = buildOrderMessage('confirmation', order, items, {
       supportEmail: 'a@b.com" onclick="alert(1)',

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { ShoppingCart, User, Heart, Phone, Clock, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CartDrawer } from '@/components/shop/cart-drawer'
@@ -149,7 +150,7 @@ export function SiteHeader({
         {/* Logo */}
         <Link href={lp('/')} className="flex min-w-0 shrink-0 items-center gap-2">
           {logoUrl ? (
-            <Image src={logoUrl || "/placeholder.svg"} alt={storeName} width={140} height={36} className="h-8 w-auto object-contain lg:h-9" />
+            <Image src={logoUrl || "/placeholder.svg"} alt={storeName} unoptimized={isProxiedMedia(logoUrl)} width={140} height={36} className="h-8 w-auto object-contain lg:h-9" />
           ) : (
             <span className="truncate text-base font-semibold tracking-[-0.03em] text-foreground lg:text-xl">{storeName}</span>
           )}

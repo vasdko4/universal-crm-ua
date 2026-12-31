@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
 import { safeInternalPath } from '@/lib/safe-url'
+import { storageImageOrigin } from '@/lib/net/storage-origin'
 
 // Public storefront account routes that must stay reachable while logged out.
 const PUBLIC_ACCOUNT_PATHS = ['/account/login', '/account/register', '/account/forgot-password']
@@ -39,7 +40,7 @@ function isLocaleExempt(pathname: string) {
 
 const HSTS = 'max-age=31536000; includeSubDomains; preload'
 
-function contentSecurityPolicy(nonce: string) {
+function contentSecurityPolicy(nonce: string, photoOrigin: string) {
   // React dev mode (callstack reconstruction) and Turbopack HMR both need
   // eval(), which production never uses — the strict policy below stays intact
   // in real builds, this only loosens it while running `next dev`.
@@ -62,11 +63,12 @@ function contentSecurityPolicy(nonce: string) {
     // No blanket https: — catalog photos are same-origin (/api/media); Ads/GA pixels only.
     // *.prom.ua / *.prom.st are allowed because order snapshots intentionally
     // embed the original external product photos (see lib/api/safe-image-url.ts).
+    // The S3 bucket from the admin settings is added at the end.
     // gtag serves the Ads remarketing pixel (1p-user-list) from the VISITOR's
     // local Google domain — google.com.ua is the shop's market, google.no is
     // the owner's location; a visitor from another country hits the same block
     // on their domain, add it the same way.
-    "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://*.prom.ua https://*.prom.st https://www.google.com https://www.google.com.ua https://*.google.no https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.gstatic.com",
+    `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://*.prom.ua https://*.prom.st https://www.google.com https://www.google.com.ua https://*.google.no https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.gstatic.com${photoOrigin ? ` ${photoOrigin}` : ''}`,
     "font-src 'self' data:",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://region1.google-analytics.com https://*.vercel-storage.com https://*.blob.vercel-storage.com https://vitals.vercel-insights.com",
     "frame-src https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net",
@@ -74,16 +76,16 @@ function contentSecurityPolicy(nonce: string) {
   ].join('; ')
 }
 
-function withSecurityHeaders(response: NextResponse, nonce?: string) {
+function withSecurityHeaders(response: NextResponse, csp?: string) {
   response.headers.set('Strict-Transport-Security', HSTS)
   response.headers.set('X-Content-Type-Options', 'nosniff')
   response.headers.set('X-Frame-Options', 'DENY')
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
-  if (nonce) response.headers.set('Content-Security-Policy', contentSecurityPolicy(nonce))
+  if (csp) response.headers.set('Content-Security-Policy', csp)
   return response
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   let locale: 'uk' | 'ru' = 'uk'
@@ -164,7 +166,7 @@ export function proxy(request: NextRequest) {
   // the URL, not a cookie) as authoritative so the same URL always renders the
   // same language for every visitor, including crawlers with no cookies.
   const nonce = crypto.randomUUID().replace(/-/g, '')
-  const csp = contentSecurityPolicy(nonce)
+  const csp = contentSecurityPolicy(nonce, await storageImageOrigin())
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-pathname', innerPathname)
   requestHeaders.set('x-locale', locale)
@@ -179,7 +181,7 @@ export function proxy(request: NextRequest) {
   } else {
     response = NextResponse.next({ request: { headers: requestHeaders } })
   }
-  return withSecurityHeaders(response, nonce)
+  return withSecurityHeaders(response, csp)
 }
 
 export const config = {

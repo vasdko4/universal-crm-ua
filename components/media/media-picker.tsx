@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { Images, Loader2, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -75,7 +76,7 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
                   }}
                   title={item.altUk || item.altRu || item.url}
                 >
-                  <Image src={item.url} alt={item.altUk || item.altRu} fill className="object-cover" sizes="200px" />
+                  <Image src={item.url} alt={item.altUk || item.altRu} fill className="object-cover" sizes="200px" unoptimized={isProxiedMedia(item.url)} />
                 </button>
               ))}
             </div>

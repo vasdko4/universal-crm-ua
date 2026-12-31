@@ -55,7 +55,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ numb
 
   // No payment row (e.g. cash on delivery): the order's own paymentStatus
   // ('unpaid' by default) is the answer.
-  const paymentStatus = payment?.status ?? order.paymentStatus
+  // The order also wins once it is settled: an admin can mark it paid by hand
+  // while the gateway row is still pending.
+  const paymentStatus = order.paymentStatus !== 'unpaid' ? order.paymentStatus : (payment?.status ?? 'unpaid')
   return ok({
     orderNumber: order.orderNumber,
     paid: paymentStatus === 'paid',

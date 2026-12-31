@@ -12,6 +12,7 @@ import { isRateLimited } from '@/lib/api/rate-limit'
 import { getAdminUserWithWritePermission } from '@/lib/session'
 import { db } from '@/lib/db'
 import { orderHistory } from '@/lib/db/schema'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { getProductSlugMap } from '@/lib/shop/queries'
 import { readJson, parsePositiveInt } from '@/lib/api/helpers'
 
@@ -66,10 +67,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     items,
     {
       storeName: storeSettings.storeName,
-      siteUrl: (storeSettings.seo?.siteUrl || '').replace(/\/$/, ''),
+      siteUrl: await getPublicSiteUrl(),
       logoUrl: storeSettings.logoUrl,
       phone: storeSettings.contact?.phones?.find(Boolean) ?? null,
       supportEmail: (storeSettings.emailSettings?.fromEmail as string) || null,
+      locale: storeSettings.defaultLocale === 'ru' ? 'ru' : 'uk',
     },
     productSlugs,
   )

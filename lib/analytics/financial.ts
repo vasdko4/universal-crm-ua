@@ -22,6 +22,13 @@
  * anywhere, so a partial refund cannot be allocated to lines. The
  * order-level figures are the authoritative money numbers.
  */
+
+/**
+ * SQL predicate: the shop has the money. Cash on delivery is collected by the
+ * carrier, so nobody marks it "paid": a completed order means it was.
+ */
+export const ORDER_MONEY_RECEIVED = `(payment_status = 'paid' OR (payment_method = 'cod' AND status = 'done' AND payment_status = 'unpaid'))`
+
 export function financialOrdersWhere(orderAlias: string): string {
   return `${orderAlias}.status NOT IN ('cancelled', 'pending_payment') AND ${orderAlias}.payment_status <> 'refunded'`
 }

@@ -971,7 +971,13 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   if (input.cartToken) {
     await pool
       .query(
-        `UPDATE abandoned_carts SET status = 'recovered', recovered_order_number = $1, updated_at = NOW()
+        // A cart is saved while the form is being filled in, so an ordinary
+        // order has one too. Only a cart that had really been left behind is
+        // "recovered"; the others just leave the list.
+        `UPDATE abandoned_carts
+            SET status = CASE WHEN status = 'reminded' OR created_at < NOW() - INTERVAL '30 minutes'
+                              THEN 'recovered' ELSE 'dismissed' END,
+                recovered_order_number = $1, updated_at = NOW()
          WHERE token = $2 AND status IN ('open', 'reminded')`,
         [orderNumber, input.cartToken],
       )

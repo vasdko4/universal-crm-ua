@@ -45,6 +45,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     ...(category ? { category: { id: category.id, slug: category.slug, name: category.name } } : {}),
     inStock: product.inStock,
     isPreorder: product.isPreorder,
+    // POST /api/v1/orders refuses such a product without a variantId.
+    variants: product.variants.map((v) => ({
+      id: v.id,
+      options: v.options,
+      price: v.price,
+      oldPrice: v.oldPrice,
+      image: v.image,
+      inStock: v.inStock,
+    })),
     ...(gtin ? { gtin } : {}),
   })
 }

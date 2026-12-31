@@ -63,7 +63,11 @@ async function updateImportedProduct(
   await withDbClient(async (client) => {
     const tx = dbForClient(client)
     const [current] = await tx
-      .select({ quantity: products.quantity, variantsEnabled: products.variantsEnabled })
+      .select({
+        quantity: products.quantity,
+        variantsEnabled: products.variantsEnabled,
+        stockStatus: products.stockStatus,
+      })
       .from(products)
       .where(eq(products.id, id))
       .for('update')
@@ -71,6 +75,11 @@ async function updateImportedProduct(
     if (current.variantsEnabled) {
       await tx.update(products).set(values).where(eq(products.id, id))
       return
+    }
+    // A label typed by the admin ("Під замовлення") survives while there is
+    // stock, the same as when the product is saved from its form.
+    if (priceAndStock.isInStock && current.stockStatus && current.stockStatus !== 'Немає в наявності') {
+      priceAndStock = { ...priceAndStock, stockStatus: current.stockStatus }
     }
     await tx.update(products).set({ ...values, ...priceAndStock }).where(eq(products.id, id))
     const after = priceAndStock.quantity
