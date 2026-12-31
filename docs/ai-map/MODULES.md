@@ -6,18 +6,18 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 13 | 9466 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 13 | 9491 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4745 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, system и ещё 4 |
 | [security](#security) | 13 | 1552 | 71 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 47 | 5818 | 71 | schema_migrations | system, cron, auth, security, media, shared |
-| [payments](#payments) | 28 | 5479 | 128 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, system и ещё 9 |
-| [delivery](#delivery) | 13 | 2134 | 48 | delivery_methods, notification_outbox, orders, ttn_attempts | security, ui, db, auth, system, settings и ещё 4 |
-| [prom](#prom) | 19 | 4131 | 113 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 3 | db, security, ui, shared, catalog, auth и ещё 10 |
+| [payments](#payments) | 28 | 5494 | 129 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, system и ещё 9 |
+| [delivery](#delivery) | 13 | 2193 | 49 | delivery_methods, notification_outbox, orders, ttn_attempts | ui, security, db, auth, settings, i18n и ещё 4 |
+| [prom](#prom) | 19 | 4150 | 113 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 3 | db, security, ui, shared, catalog, auth и ещё 10 |
 | [analytics](#analytics) | 25 | 5232 | 131 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, db, shared и ещё 8 |
 | [feeds](#feeds) | 10 | 884 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 20 | 4648 | 93 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, storefront, auth, shared и ещё 7 |
-| [notifications](#notifications) | 7 | 1466 | 34 | notification_outbox, order_history | db, security, settings, system, auth, cron и ещё 5 |
+| [notifications](#notifications) | 7 | 1475 | 36 | notification_outbox, order_history | db, security, settings, system, shared, auth и ещё 5 |
 | [cron](#cron) | 8 | 743 | 19 | cron_jobs | ui, db, i18n, auth, security, system и ещё 2 |
 | [cart](#cart) | 14 | 3885 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 14 |
 | [orders](#orders) | 29 | 6731 | 103 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
@@ -27,12 +27,12 @@
 | [media](#media) | 18 | 1468 | 54 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
 | [catalog](#catalog) | 60 | 11390 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4369 | 61 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 9 |
-| [system](#system) | 16 | 1632 | 35 | admin_logs, error_logs | ui, i18n, db, auth, security, shared и ещё 1 |
+| [system](#system) | 16 | 1638 | 37 | admin_logs, error_logs | ui, i18n, db, auth, shared, security и ещё 1 |
 | [storefront](#storefront) | 37 | 10839 | 142 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1707 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 50 | 15273 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 8 | 448 | 31 | customers | db, storefront, analytics |
+| [devops](#devops) | 50 | 15265 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [shared](#shared) | 9 | 464 | 32 | customers | db, storefront, analytics |
 
 ## i18n
 
@@ -49,7 +49,7 @@
 | [actions/locale.ts](../../app/actions/locale.ts) | 60 | 3 |  |
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6565 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6590 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 54 | 5 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1912 | 2 |  |
@@ -244,7 +244,7 @@
 | [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 194 | 5 | Background issuing and automatic retry of Checkbox receipts. |
 | [lib/checkbox.ts](../../lib/checkbox.ts) | 519 | 21 | Checkbox ПРРО (програмний РРО) fiscalization. |
 | [payments/clients.ts](../../lib/payments/clients.ts) | 710 | 23 |  |
-| [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 132 | 1 |  |
+| [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 147 | 2 |  |
 | [payments/iban-qr.ts](../../lib/payments/iban-qr.ts) | 45 | 2 |  |
 | [payments/pagination.ts](../../lib/payments/pagination.ts) | 22 | 2 |  |
 | [payments/public-requisites.ts](../../lib/payments/public-requisites.ts) | 163 | 8 |  |
@@ -259,24 +259,24 @@
 
 - Читает: delivery_methods, order_items, orders, products, ttn_attempts
 - Пишет: delivery_methods, notification_outbox, orders, ttn_attempts
-- Зависит от: security, ui, db, auth, system, settings, i18n, shared, cron, orders
+- Зависит от: ui, security, db, auth, settings, i18n, system, shared, cron, orders
 - Используется в: cart, orders, settings
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts) | 126 | 6 |  |
-| [actions/ttn.ts](../../app/actions/ttn.ts) | 493 | 4 |  |
+| [actions/ttn.ts](../../app/actions/ttn.ts) | 499 | 4 |  |
 | [delivery/page.tsx](../../app/admin/delivery/page.tsx) | 15 | 1 |  |
 | [np-label/route.ts](../../app/api/admin/np-label/route.ts) | 70 | 1 |  |
 | [delivery-sync/route.ts](../../app/api/cron/delivery-sync/route.ts) | 63 | 1 |  |
 | [cities/route.ts](../../app/api/v1/delivery/nova-poshta/cities/route.ts) | 28 | 1 |  |
 | [warehouses/route.ts](../../app/api/v1/delivery/nova-poshta/warehouses/route.ts) | 29 | 1 |  |
-| [delivery/delivery-manager.tsx](../../components/delivery/delivery-manager.tsx) | 248 | 3 |  |
+| [delivery/delivery-manager.tsx](../../components/delivery/delivery-manager.tsx) | 274 | 3 |  |
 | [delivery/nova-poshta-search.tsx](../../components/delivery/nova-poshta-search.tsx) | 188 | 1 |  |
-| [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 409 | 11 |  |
+| [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 410 | 11 |  |
 | [delivery/np-sender.ts](../../lib/delivery/np-sender.ts) | 105 | 8 |  |
-| [delivery/sync-tracking.ts](../../lib/delivery/sync-tracking.ts) | 205 | 1 |  |
-| [delivery/ttn.ts](../../lib/delivery/ttn.ts) | 155 | 9 |  |
+| [delivery/sync-tracking.ts](../../lib/delivery/sync-tracking.ts) | 208 | 1 |  |
+| [delivery/ttn.ts](../../lib/delivery/ttn.ts) | 178 | 10 |  |
 
 ## prom
 
@@ -300,8 +300,8 @@
 | [prom-import/scraper.ts](../../lib/prom-import/scraper.ts) | 525 | 21 | Scrapes a Prom.ua seller's storefront (all products, photos, descriptions, |
 | [prom-import/size-families.ts](../../lib/prom-import/size-families.ts) | 73 | 3 | Prom.ua often lists each size range as its own product ("Ролики 29-33" / "Ролики 34-37") instead of one page with a selector. |
 | [prom/client.ts](../../lib/prom/client.ts) | 218 | 9 | Minimal client for the Prom.ua seller API (https://my.prom.ua/api/v1). |
-| [prom/scheduler.ts](../../lib/prom/scheduler.ts) | 96 | 4 | In-process scheduler for the Prom.ua sync. |
-| [prom/sync.ts](../../lib/prom/sync.ts) | 458 | 7 | Prom.ua → engine catalog sync. |
+| [prom/scheduler.ts](../../lib/prom/scheduler.ts) | 102 | 4 | In-process scheduler for the Prom.ua sync. |
+| [prom/sync.ts](../../lib/prom/sync.ts) | 471 | 7 | Prom.ua → engine catalog sync. |
 | [shop/prom-image.ts](../../lib/shop/prom-image.ts) | 40 | 6 | Prom.ua CDN encodes size in the filename: `755_w700_h500_slug.jpg`. |
 | [scripts/prom-import-v2.mjs](../../scripts/prom-import-v2.mjs) | 149 | 2 | Full re-import of demo products from prom-products-v2.json: |
 | [scripts/prom-links.txt](../../scripts/prom-links.txt) | 161 | 0 |  |
@@ -406,7 +406,7 @@
 
 - Читает: notification_outbox, order_items, orders
 - Пишет: notification_outbox, order_history
-- Зависит от: db, security, settings, system, auth, cron, shared, storefront, payments, media, orders
+- Зависит от: db, security, settings, system, shared, auth, cron, storefront, payments, media, orders
 - Используется в: auth, cart, orders, analytics, settings
 
 | Файл | Строк | Функций | Описание |
@@ -416,7 +416,7 @@
 | [email-image/route.ts](../../app/api/email-image/route.ts) | 17 | 1 |  |
 | [message/route.ts](../../app/api/orders/%5Bid%5D/message/route.ts) | 133 | 1 |  |
 | [lib/mailer.ts](../../lib/mailer.ts) | 122 | 1 |  |
-| [lib/notifications.ts](../../lib/notifications.ts) | 753 | 23 |  |
+| [lib/notifications.ts](../../lib/notifications.ts) | 762 | 25 |  |
 | [lib/order-messages.ts](../../lib/order-messages.ts) | 348 | 6 |  |
 
 ## cron
@@ -746,7 +746,7 @@
 
 - Читает: admin_logs, error_logs
 - Пишет: admin_logs, error_logs
-- Зависит от: ui, i18n, db, auth, security, shared, settings
+- Зависит от: ui, i18n, db, auth, shared, security, settings
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, analytics, cron, db, reviews, media, notifications, delivery, prom, settings, admin
 
 | Файл | Строк | Функций | Описание |
@@ -763,8 +763,8 @@
 | [updates/db-schema-panel.tsx](../../components/updates/db-schema-panel.tsx) | 123 | 1 |  |
 | [updates/updates-panel.tsx](../../components/updates/updates-panel.tsx) | 147 | 1 |  |
 | [lib/app-version.ts](../../lib/app-version.ts) | 12 | 0 |  |
-| [lib/audit-log.ts](../../lib/audit-log.ts) | 83 | 3 |  |
-| [lib/server-errors.ts](../../lib/server-errors.ts) | 202 | 7 | Centralized server-side error reporting. |
+| [lib/audit-log.ts](../../lib/audit-log.ts) | 88 | 4 |  |
+| [lib/server-errors.ts](../../lib/server-errors.ts) | 203 | 8 | Centralized server-side error reporting. |
 | [lib/version.ts](../../lib/version.ts) | 33 | 3 | Minimal semver-ish helpers for comparing app release versions (tags like `v1.0.14` / `1.0.14`). |
 | [scripts/updater.py](../../scripts/updater.py) | 109 | 0 |  |
 
@@ -901,7 +901,7 @@
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 250 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
-| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 127 | 0 | Аудит проекта, 2026-12-30 |
+| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 139 | 0 | Аудит проекта, 2026-12-30 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
@@ -909,8 +909,8 @@
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 90 | 0 | @type {import('next').NextConfig} |
-| [package.json](../../package.json) | 93 | 0 |  |
-| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9258 | 0 |  |
+| [package.json](../../package.json) | 94 | 0 |  |
+| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 261 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
@@ -948,5 +948,6 @@
 | [customers/sales.ts](../../lib/customers/sales.ts) | 43 | 1 |  |
 | [hooks/use-client-only.ts](../../lib/hooks/use-client-only.ts) | 33 | 3 |  |
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |
+| [lib/keep-alive.ts](../../lib/keep-alive.ts) | 16 | 1 |  |
 | [lib/text.ts](../../lib/text.ts) | 103 | 9 | Linear string helpers — no backtracking regex (Sonar S8786). |
 | [lib/utils.ts](../../lib/utils.ts) | 6 | 1 |  |

@@ -14,6 +14,9 @@ const DEFAULT_LIMIT = 25
  * Re-probes gateways for stale `pending_payment` orders, then cancels anything
  * still unpaid (FIX-07). Paid / refunded answers go through settlePayment.
  * A failed probe does not cancel — the shopper may have paid while the API was down.
+ *
+ * Orders left as they are move to the back of the queue (postpone), so a batch
+ * of unanswerable ones cannot keep newer orders from ever being checked.
  */
 export async function expirePendingPayments(opts?: {
   maxAgeMinutes?: number
@@ -33,7 +36,7 @@ export async function expirePendingPayments(opts?: {
        LEFT JOIN payments p ON p.order_reference = o.order_number
       WHERE o.status = 'pending_payment'
         AND o.created_at < NOW() - ($1::text || ' minutes')::interval
-      ORDER BY o.created_at ASC
+      ORDER BY COALESCE(p.updated_at, o.created_at) ASC, o.id ASC
       LIMIT $2`,
     [String(maxAgeMinutes), limit],
   )
@@ -61,7 +64,10 @@ export async function expirePendingPayments(opts?: {
             : row.gateway_code === 'liqpay'
               ? await liqpayCheckStatus(cfg, row.order_number)
               : await monobankCheckStatus(cfg, row.invoice_id as string)
-        if (!result.ok || !result.status) continue
+        if (!result.ok || !result.status) {
+          await postpone(row.order_number)
+          continue
+        }
         if (result.status === 'paid' || result.status === 'refunded') {
           await settlePayment(row.order_number, result.status, {
             eventType: 'expire-cron',
@@ -83,11 +89,15 @@ export async function expirePendingPayments(opts?: {
           canCancel = true
         } else {
           // pending / hold / InProcessing — invoice is still payable.
+          await postpone(row.order_number)
           continue
         }
       }
 
-      if (!canCancel) continue
+      if (!canCancel) {
+        await postpone(row.order_number)
+        continue
+      }
 
       const claim = await pool.query(
         `UPDATE orders
@@ -125,8 +135,13 @@ export async function expirePendingPayments(opts?: {
       await reportError('cron.expire-pending-order', e, {
         context: { reason: `expire-pending failed for ${row.order_number}` },
       })
+      await postpone(row.order_number).catch(() => {})
     }
   }
 
   return { probed: rows.length, settled, cancelled }
+}
+
+async function postpone(orderReference: string): Promise<void> {
+  await pool.query(`UPDATE payments SET updated_at = NOW() WHERE order_reference = $1`, [orderReference])
 }

@@ -907,6 +907,13 @@ export type AdminDictionary = {
     npCheckTitle: string
     npSenderPhoneLabel: string
     npDefaultWeightLabel: string
+    npCodLabel: string
+    npCodUnset: string
+    npCodTransfer: string
+    npCodControl: string
+    npCodManual: string
+    npCodHint: string
+    npCodRequired: string
     npPullFromCabinet: string
     npPullHint: string
     npCitySenderRef: string
@@ -3103,6 +3110,15 @@ const uk: AdminDictionary = {
     npCheckTitle: 'Перевірка отримання: відділення і поштомати',
     npSenderPhoneLabel: 'Телефон відправника',
     npDefaultWeightLabel: 'Вага за замовч. (кг)',
+    npCodLabel: 'Післяплата в ТТН',
+    npCodUnset: 'Не вибрано',
+    npCodTransfer: 'Грошовий переказ',
+    npCodControl: 'Контроль оплати (за договором з НП)',
+    npCodManual: 'Не додавати, оформлюю сам',
+    npCodHint:
+      'Як Нова Пошта забирає гроші за неоплачені замовлення з післяплатою. Сума в ТТН дорівнює сумі замовлення, округленій до гривні.',
+    npCodRequired:
+      'Замовлення з післяплатою: спершу виберіть у «Доставка → Нова Пошта», як забирати гроші. Без суми в ТТН посилку віддадуть безкоштовно.',
     npPullFromCabinet: 'Підтягнути з кабінету',
     npPullHint:
       '«Підтягнути з кабінету» одразу збирає Ref-и. ТТН з картки теж підтягне й збереже їх, якщо поля порожні. Вага береться з карток товарів, інакше — значення нижче.',
@@ -5310,6 +5326,15 @@ const ru: AdminDictionary = {
     npCheckTitle: 'Проверка получения: отделения и почтоматы',
     npSenderPhoneLabel: 'Телефон отправителя',
     npDefaultWeightLabel: 'Вес по умолч. (кг)',
+    npCodLabel: 'Наложенный платёж в ТТН',
+    npCodUnset: 'Не выбрано',
+    npCodTransfer: 'Денежный перевод',
+    npCodControl: 'Контроль оплаты (по договору с НП)',
+    npCodManual: 'Не добавлять, оформляю сам',
+    npCodHint:
+      'Как Новая Почта забирает деньги за неоплаченные заказы с наложенным платежом. Сумма в ТТН равна сумме заказа, округлённой до гривны.',
+    npCodRequired:
+      'Заказ с наложенным платежом: сначала выберите в «Доставка → Нова Пошта», как забирать деньги. Без суммы в ТТН посылку отдадут бесплатно.',
     npPullFromCabinet: 'Подтянуть из кабинета',
     npPullHint:
       '«Подтянуть из кабинета» сразу собирает Ref-ы. ТТН с карточки тоже подтянет и сохранит их, если поля пустые. Вес берётся из карточек товаров, иначе — значение ниже.',

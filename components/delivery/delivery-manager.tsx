@@ -10,7 +10,9 @@ import { NovaPoshtaSearch } from './nova-poshta-search'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { COD_MODES, parseCodMode, type CodMode } from '@/lib/delivery/ttn'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Save, Truck, PackageCheck, Lock } from 'lucide-react'
@@ -32,6 +34,13 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const [contactSenderRef, setContactSenderRef] = useState(initialConfig.contactSenderRef ?? '')
   const [senderPhone, setSenderPhone] = useState(initialConfig.senderPhone ?? '')
   const [defaultWeight, setDefaultWeight] = useState(initialConfig.defaultWeight ?? '0.5')
+  const [codMode, setCodMode] = useState<CodMode | null>(parseCodMode(initialConfig.codMode))
+
+  const codLabels: Record<CodMode, string> = {
+    transfer: t.delivery.npCodTransfer,
+    control: t.delivery.npCodControl,
+    manual: t.delivery.npCodManual,
+  }
 
   function pullSender() {
     startTransition(async () => {
@@ -65,6 +74,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           contactSenderRef,
           senderPhone,
           defaultWeight,
+          codMode: codMode ?? '',
         },
       })
       if (result.ok) {
@@ -135,6 +145,22 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           <div className="flex flex-col gap-1.5">
             <Label>{t.delivery.npDefaultWeightLabel}</Label>
             <Input value={defaultWeight} onChange={(e) => setDefaultWeight(e.target.value)} disabled={!canEdit} />
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="np-cod-mode">{t.delivery.npCodLabel}</Label>
+            <Select value={codMode ?? ''} onValueChange={(v) => setCodMode(parseCodMode(v))} disabled={!canEdit}>
+              <SelectTrigger id="np-cod-mode" className="w-full">
+                <SelectValue placeholder={t.delivery.npCodUnset} />
+              </SelectTrigger>
+              <SelectContent>
+                {COD_MODES.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {codLabels[m]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{t.delivery.npCodHint}</p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">{t.delivery.npPullHint}</p>

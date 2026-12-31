@@ -2,6 +2,7 @@ import 'server-only'
 
 import { headers } from 'next/headers'
 import { pool } from '@/lib/db'
+import { keepAlive } from '@/lib/keep-alive'
 import { clientIpFromHeaders } from '@/lib/api/rate-limit'
 import { reportError } from '@/lib/server-errors'
 import { getAdminDictionary, type AdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -33,7 +34,11 @@ export function fillAuditTemplate(template: string, values: Record<string, strin
  * Fire-and-forget audit logging for the admin center. Never throws: a broken
  * log write must not take down the action that triggered it.
  */
-export async function auditLog(entry: AuditEntry): Promise<void> {
+export function auditLog(entry: AuditEntry): Promise<void> {
+  return keepAlive(writeAuditLog(entry))
+}
+
+async function writeAuditLog(entry: AuditEntry): Promise<void> {
   try {
     let ip: string | null = null
     try {

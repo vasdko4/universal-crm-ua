@@ -1,15 +1,10 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Client } from 'pg'
+import { liveDatabase } from './helpers/live-db'
 
 // Runs settlePayment against a real Postgres. Same convention as
 // stock-ledger-race.test.ts: TEST_DATABASE_URL or postgres:postgres on
 // localhost:5432, skipped when no server answers. Everything happens in a
 // throwaway database that is dropped afterwards.
-const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/postgres'
-const DB_NAME = `settle_test_${process.pid}_${Date.now()}`
-
 const { ga4, fiscal, ads, report, state } = vi.hoisted(() => ({
   ga4: vi.fn(async () => {}),
   fiscal: vi.fn(async () => ({})),
@@ -34,42 +29,19 @@ vi.mock('@/lib/shop/order-fulfillment', async (original) => {
   }
 })
 
-async function onServer(sql: string) {
-  const client = new Client({ connectionString: ADMIN_URL, connectionTimeoutMillis: 2000 })
-  await client.connect()
-  try {
-    await client.query(sql)
-  } finally {
-    await client.end()
-  }
-}
-const available = await onServer('SELECT 1').then(
-  () => true,
-  () => false,
-)
+const live = await liveDatabase('settle_test')
 
-describe.skipIf(!available)('settlePayment on a live database', () => {
+describe.skipIf(!live.available)('settlePayment on a live database', () => {
   let pool: typeof import('@/lib/db').pool
   let settlePayment: typeof import('@/lib/payments/settle').settlePayment
   let seq = 0
 
   beforeAll(async () => {
-    await onServer(`CREATE DATABASE ${DB_NAME}`)
-    const url = new URL(ADMIN_URL)
-    url.pathname = `/${DB_NAME}`
-    vi.stubEnv('DATABASE_URL', url.toString())
-    ;({ pool } = await import('@/lib/db'))
-    for (const file of ['db/schema.sql', 'db/migrate.sql']) {
-      await pool.query(readFileSync(resolve(import.meta.dirname, '..', file), 'utf8'))
-    }
+    pool = await live.create()
     ;({ settlePayment } = await import('@/lib/payments/settle'))
   }, 30_000)
 
-  afterAll(async () => {
-    await pool?.end()
-    await onServer(`DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)`)
-    vi.unstubAllEnvs()
-  })
+  afterAll(live.drop)
 
   beforeEach(() => {
     vi.clearAllMocks()

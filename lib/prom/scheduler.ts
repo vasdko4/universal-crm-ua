@@ -17,7 +17,10 @@ import { pool } from '@/lib/db'
 import { syncPromProducts } from './sync'
 
 const TICK_MS = 60_000
+/** Pause after a failed run (bad token, Prom down) instead of retrying every tick. */
+const RETRY_AFTER_FAILURE_MS = 15 * 60_000
 let running = false
+let lastFailureAt = 0
 let started = false
 
 export type PromSchedule = {
@@ -28,8 +31,9 @@ export type PromSchedule = {
 }
 
 /** Pure decision: is a sync due right now? */
-export function isPromSyncDue(s: PromSchedule, now: number): boolean {
+export function isPromSyncDue(s: PromSchedule, now: number, failedAt = 0): boolean {
   if (!s.enabled || !s.hasToken) return false
+  if (now - failedAt < RETRY_AFTER_FAILURE_MS) return false
   const intervalMs = Math.max(5, s.intervalMinutes) * 60_000
   if (!s.lastSyncAt) return true
   const last = Date.parse(s.lastSyncAt)
@@ -61,7 +65,7 @@ async function readSchedule(): Promise<PromSchedule | null> {
 async function tick(): Promise<void> {
   if (running) return
   const schedule = await readSchedule()
-  if (!schedule || !isPromSyncDue(schedule, Date.now())) return
+  if (!schedule || !isPromSyncDue(schedule, Date.now(), lastFailureAt)) return
   // Single-flight is enforced inside syncPromProducts (advisory lock), so
   // a tick that lands while a manual/cron sync runs just reports "already
   // running" instead of starting a second run. The `running` flag only
@@ -69,8 +73,10 @@ async function tick(): Promise<void> {
   running = true
   try {
     const res = await syncPromProducts()
+    lastFailureAt = res.ok ? 0 : Date.now()
     console.log(`[prom-scheduler] sync finished: ${res.summary ?? res.reason ?? 'done'}`)
   } catch (e) {
+    lastFailureAt = Date.now()
     console.error('[prom-scheduler] sync failed:', (e as Error).message)
   } finally {
     running = false

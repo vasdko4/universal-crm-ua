@@ -4,9 +4,10 @@
  * Matches engine products to Prom products by SKU (normalized: trimmed,
  * case-insensitive), falling back to `products.prom_id`. Per the toggles in
  * Настройки → Prom, updates:
- *  - prices (`price`, plus `old_price` when Prom carries a discount),
+ *  - prices (`price`, and the variants that cost the same as the product),
  *  - stock (`quantity`, `is_in_stock`, and `stock_status` for default-mode
- *    products — `coming_soon`/`preorder` labels are left alone),
+ *    products — `coming_soon`/`preorder` labels are left alone); products
+ *    with variants are skipped, their stock is the sum of the variants,
  *  - characteristics: only FILLS missing names and REPLACES empty values;
  *    already-filled characteristics are never overwritten.
  *
@@ -51,6 +52,7 @@ type EngineProduct = {
   isInStock: boolean
   stockStatus: string
   availabilityMode: string
+  hasVariants: boolean
 }
 
 const IN_STOCK_LABEL = 'В наявності'
@@ -228,7 +230,8 @@ async function runSyncPromProducts(
   // 2) Load engine products. Match key is the SKU (normalized); prom_id is a
   // fallback for products imported with a real Prom id.
   const { rows } = await pool.query(
-    `SELECT id, prom_id, sku, price, old_price, quantity, is_in_stock, stock_status, availability_mode
+    `SELECT id, prom_id, sku, price, old_price, quantity, is_in_stock, stock_status, availability_mode,
+            (variants_enabled AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = products.id)) AS has_variants
        FROM products
       WHERE deleted_at IS NULL
         AND (prom_id IS NOT NULL OR (sku IS NOT NULL AND btrim(sku) <> ''))`,
@@ -251,6 +254,7 @@ async function runSyncPromProducts(
       isInStock: Boolean(r.is_in_stock),
       stockStatus: String(r.stock_status ?? ''),
       availabilityMode: String(r.availability_mode ?? 'default'),
+      hasVariants: Boolean(r.has_variants),
     }
     engineProducts.push(ep)
     if (ep.promId !== null && !byPromId.has(ep.promId)) byPromId.set(ep.promId, ep)
@@ -341,10 +345,19 @@ async function runSyncPromProducts(
     // Only the selling price is synced. old_price (strikethrough discount)
     // is intentionally left alone: the Prom API does not report it, so
     // syncing it would wipe discounts based on absence of evidence.
-    if (cfg.syncPrices && pp.price !== null) {
+    // 0 means "price on request" on Prom, never a selling price.
+    if (cfg.syncPrices && pp.price !== null && pp.price > 0) {
       if (Math.abs(ep.price - pp.price) > 0.005) {
+        // Checkout charges the variant's price, so the variants that shared
+        // the old product price move with it; a different one was set by hand.
+        // One statement: both updates see the old price and commit together.
         await pool.query(
-          `UPDATE products SET price = $1, updated_at = NOW() WHERE id = $2`,
+          `WITH moved AS (
+             UPDATE product_variants v SET price = $1
+               FROM products p
+              WHERE p.id = $2 AND v.product_id = p.id AND v.price = p.price
+           )
+           UPDATE products SET price = $1, updated_at = NOW() WHERE id = $2`,
           [pp.price, ep.id],
         )
         result.pricesUpdated++
@@ -354,7 +367,7 @@ async function runSyncPromProducts(
     }
 
     // --- Stock ---
-    if (cfg.syncStock) {
+    if (cfg.syncStock && !ep.hasVariants) {
       const inStock = promInStock(pp)
       const qty = pp.quantity ?? (inStock ? ep.quantity : 0)
       // Without quantity info from Prom, don't flip the stock state blindly.

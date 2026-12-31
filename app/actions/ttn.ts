@@ -5,9 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { db, pool } from '@/lib/db'
 import { deliveryMethods, orders, orderItems, products } from '@/lib/db/schema'
 import { assertWritePermission } from '@/lib/session'
-import { fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { buildInternetDocumentPayload, declaredCost, parcelWeightKg } from '@/lib/delivery/ttn'
+import { buildInternetDocumentPayload, declaredCost, parcelWeightKg, parseCodMode } from '@/lib/delivery/ttn'
 import {
   fetchSenderProfile,
   findRecentDocumentsByPhone,
@@ -35,6 +34,7 @@ type NpConfig = {
   contactSenderRef?: string
   senderPhone?: string
   defaultWeight?: string
+  codMode?: string
 }
 
 async function npConfig(): Promise<NpConfig> {
@@ -80,8 +80,16 @@ export async function createTtnForOrder(
     return { ok: false, error: 'ТТН доступна лише для Нової Пошти' }
   }
   if (order.trackingNumber) return { ok: false, error: 'ТТН уже створена' }
+  if (order.status === 'cancelled') return { ok: false, error: 'Замовлення скасовано — ТТН не створено' }
 
   const cfg = await npConfig()
+  // Without an amount in the waybill Nova Poshta hands the parcel over for
+  // free, so an unpaid cash-on-delivery order needs an explicit choice.
+  const collectCash = order.paymentMethod === 'cod' && order.paymentStatus !== 'paid'
+  const codMode = parseCodMode(cfg.codMode)
+  if (collectCash && !codMode) {
+    return { ok: false, error: getAdminDictionary(user.locale).delivery.npCodRequired }
+  }
   const apiKey = (decryptSecret(cfg.apiKey) || process.env.NOVA_POSHTA_API_KEY || '').trim()
   if (!apiKey) return { ok: false, error: 'Не задано API-ключ Нової Пошти' }
 
@@ -162,6 +170,7 @@ export async function createTtnForOrder(
       weightKg: weight,
       seats,
     },
+    cod: collectCash && codMode ? { mode: codMode, amount: Number(order.total) } : undefined,
   })
 
   // Serialize concurrent creates per order with an advisory lock — NOT with
@@ -464,9 +473,6 @@ export async function createTtnForOrder(
   // two separate actions: the TTN alone does not mean the parcel left the
   // warehouse. The "shipped" notification is sent when the admin moves the
   // order to the `shipped` status (updateOrderStatus).
-  const t = getAdminDictionary(user.locale).auditLog
-  void t
-  void fillAuditTemplate
   revalidatePath(`/admin/orders/${orderId}`)
   revalidatePath('/admin/orders')
   return { ok: true, ttn: saved.ttn, printUrl: `/api/admin/np-label?orderId=${orderId}` }

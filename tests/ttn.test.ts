@@ -245,3 +245,29 @@ describe('audit 63: TTN create reconciles instead of duplicating', () => {
     expect(src).toContain("status = 'ambiguous'")
   })
 })
+
+describe('cash on delivery in the waybill', () => {
+  const build = (cod?: { mode: 'transfer' | 'control' | 'manual'; amount: number }) =>
+    buildInternetDocumentPayload({
+      sender,
+      recipient: { name: 'Іван', phone: '0670000000', cityName: 'Київ', cityRef: 'c', warehouseRef: 'w' },
+      cargo: { description: 'x', cost: 1500.5, weightKg: 1, seats: 1 },
+      cod,
+    })
+
+  it('asks Nova Poshta to collect exactly the declared value', () => {
+    expect(build({ mode: 'transfer', amount: 1500.5 }).BackwardDeliveryData).toEqual([
+      { PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: '1501' },
+    ])
+    const control = build({ mode: 'control', amount: 1500.5 })
+    expect(control.AfterpaymentOnGoodsCost).toBe(control.Cost)
+    expect(control.BackwardDeliveryData).toBeUndefined()
+  })
+
+  it('adds nothing for prepaid orders or the manual mode', () => {
+    for (const props of [build(), build({ mode: 'manual', amount: 1500.5 })]) {
+      expect(props.BackwardDeliveryData).toBeUndefined()
+      expect(props.AfterpaymentOnGoodsCost).toBeUndefined()
+    }
+  })
+})
