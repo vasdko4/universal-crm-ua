@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1976. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1977. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -62,8 +62,9 @@
 | **normalizeLocale** | 11 | function | 7 |  |
 | **localizedPath** | 23 | function | 76 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
-| **pickLocalized** | 47 | function | 16 | Pick a localized value from bilingual DB fields with fallback. |
-| **ownMeta** | 60 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
+| **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
+| **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
+| **ownMeta** | 76 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
 
 ### lib/i18n/dictionaries.ts
 
@@ -2852,30 +2853,30 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 8 | route-handler | 0 |  |
-| **PUT** | 24 | route-handler | 0 |  |
-| **DELETE** | 41 | route-handler | 0 |  |
+| **PUT** | 18 | route-handler | 0 |  |
+| **DELETE** | 35 | route-handler | 0 |  |
 
 ### app/api/articles/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 9 | route-handler | 0 |  |
-| **POST** | 48 | route-handler | 0 |  |
+| **POST** | 44 | route-handler | 0 |  |
 
 ### app/api/pages/[id]/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 8 | route-handler | 0 |  |
-| **PUT** | 24 | route-handler | 0 |  |
-| **DELETE** | 41 | route-handler | 0 |  |
+| **PUT** | 18 | route-handler | 0 |  |
+| **DELETE** | 35 | route-handler | 0 |  |
 
 ### app/api/pages/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 8 | route-handler | 0 |  |
-| **POST** | 38 | route-handler | 0 |  |
+| **POST** | 30 | route-handler | 0 |  |
 
 ### components/articles/article-editor-dialog.tsx
 

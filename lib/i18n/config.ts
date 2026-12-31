@@ -53,6 +53,22 @@ export function pickLocalized(
   return uk || ru || ''
 }
 
+/** A page or article for the public API: texts in one language, without the *Ru columns. */
+export function localizeContent<
+  T extends { title: string; excerpt: string | null; content: string | null } & Record<
+    'titleRu' | 'excerptRu' | 'contentRu',
+    string | null
+  >,
+>(row: T, locale: Locale) {
+  const { titleRu, excerptRu, contentRu, ...rest } = row
+  return {
+    ...rest,
+    title: pickLocalized(locale, row.title, titleRu),
+    excerpt: pickLocalized(locale, row.excerpt, excerptRu),
+    content: pickLocalized(locale, row.content, contentRu),
+  }
+}
+
 /**
  * Meta title/description of a page or article: one field, written for the main
  * language. A translated page uses its own texts instead of the Ukrainian ones.

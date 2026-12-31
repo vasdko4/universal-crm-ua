@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 14 | 9619 | 31 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 14 | 9635 | 32 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4771 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
 | [security](#security) | 14 | 1621 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, i18n, auth |
@@ -23,7 +23,7 @@
 | [orders](#orders) | 29 | 6904 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, ui, db, shared, storefront, security и ещё 12 |
 | [customers](#customers) | 28 | 2861 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
 | [reviews](#reviews) | 14 | 1899 | 50 | product_questions, product_reviews | ui, security, shared, i18n, storefront, auth и ещё 3 |
-| [content](#content) | 20 | 3357 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
+| [content](#content) | 20 | 3333 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1664 | 62 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
 | [catalog](#catalog) | 62 | 11602 | 170 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
@@ -52,7 +52,7 @@
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
 | [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6663 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
-| [i18n/config.ts](../../lib/i18n/config.ts) | 62 | 6 |  |
+| [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1912 | 2 |  |
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
@@ -594,10 +594,10 @@
 | [actions/pages.ts](../../app/actions/pages.ts) | 244 | 11 |  |
 | [articles/page.tsx](../../app/admin/articles/page.tsx) | 30 | 1 |  |
 | [pages/page.tsx](../../app/admin/pages/page.tsx) | 26 | 1 |  |
-| [[id]/route.ts](../../app/api/articles/%5Bid%5D/route.ts) | 54 | 3 |  |
-| [articles/route.ts](../../app/api/articles/route.ts) | 60 | 2 |  |
-| [[id]/route.ts](../../app/api/pages/%5Bid%5D/route.ts) | 54 | 3 |  |
-| [pages/route.ts](../../app/api/pages/route.ts) | 52 | 2 |  |
+| [[id]/route.ts](../../app/api/articles/%5Bid%5D/route.ts) | 48 | 3 |  |
+| [articles/route.ts](../../app/api/articles/route.ts) | 56 | 2 |  |
+| [[id]/route.ts](../../app/api/pages/%5Bid%5D/route.ts) | 48 | 3 |  |
+| [pages/route.ts](../../app/api/pages/route.ts) | 44 | 2 |  |
 | [articles/article-editor-dialog.tsx](../../components/articles/article-editor-dialog.tsx) | 379 | 1 |  |
 | [articles/articles-manager.tsx](../../components/articles/articles-manager.tsx) | 372 | 1 |  |
 | [pages/page-editor-dialog.tsx](../../components/pages/page-editor-dialog.tsx) | 350 | 1 |  |

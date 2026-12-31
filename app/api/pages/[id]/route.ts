@@ -3,7 +3,7 @@ import { ok, fail, readJson, parsePositiveInt } from '@/lib/api/helpers'
 import { getAdminUserWithWritePermission } from '@/lib/session'
 import { csrfCheck } from '@/lib/api/csrf'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
-import { pickLocalized } from '@/lib/i18n/config'
+import { localizeContent } from '@/lib/i18n/config'
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -12,13 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const row = await getPublicPublishedPageById(idNum)
   if (!row) return fail('Страница не найдена', 404)
   const locale = localeFromRequest(req)
-  const { titleRu, excerptRu, contentRu, ...rest } = row
-  return ok({
-    ...rest,
-    title: pickLocalized(locale, row.title, titleRu),
-    excerpt: pickLocalized(locale, row.excerpt, excerptRu) || row.excerpt,
-    content: pickLocalized(locale, row.content, contentRu) || row.content,
-  }, { locale })
+  return ok(localizeContent(row, locale), { locale })
 }
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
