@@ -18,7 +18,7 @@
 | PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:18](../../app/api/articles/%5Bid%5D/route.ts#L18) |
 | GET | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
 | POST | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
-| GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:56](../../app/api/cron/analytics-retention/route.ts#L56) |
+| GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:57](../../app/api/cron/analytics-retention/route.ts#L57) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:18](../../app/api/cron/db-backup/route.ts#L18) |
 | GET | /api/cron/delivery-sync | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox, order_history, orders | [delivery-sync/route.ts:26](../../app/api/cron/delivery-sync/route.ts#L26) |
@@ -270,10 +270,10 @@
 | getImportTasks | `assertPermission('import')` | — | [actions/import.ts:29](../../app/actions/import.ts#L29) |
 | deleteImportTask | `assertWritePermission('import')` | import_tasks | [actions/import.ts:38](../../app/actions/import.ts#L38) |
 | runImport | `assertWritePermission('import')` | import_tasks, products | [actions/import.ts:108](../../app/actions/import.ts#L108) |
-| getIpBansAdmin | **нет** | — | [actions/ip-bans.ts:23](../../app/actions/ip-bans.ts#L23) |
-| addIpBanAction | **нет** | — | [actions/ip-bans.ts:30](../../app/actions/ip-bans.ts#L30) |
-| removeIpBanAction | **нет** | — | [actions/ip-bans.ts:54](../../app/actions/ip-bans.ts#L54) |
-| saveIpBanSettingsAction | **нет** | — | [actions/ip-bans.ts:71](../../app/actions/ip-bans.ts#L71) |
+| getIpBansAdmin | **нет** | — | [actions/ip-bans.ts:25](../../app/actions/ip-bans.ts#L25) |
+| addIpBanAction | **нет** | — | [actions/ip-bans.ts:32](../../app/actions/ip-bans.ts#L32) |
+| removeIpBanAction | **нет** | — | [actions/ip-bans.ts:57](../../app/actions/ip-bans.ts#L57) |
+| saveIpBanSettingsAction | **нет** | — | [actions/ip-bans.ts:74](../../app/actions/ip-bans.ts#L74) |
 | setLocale | `isRateLimited('set-locale')` | locale_by_ip | [actions/locale.ts:18](../../app/actions/locale.ts#L18) |
 | getLocaleForCurrentIp | **нет** | — | [actions/locale.ts:54](../../app/actions/locale.ts#L54) |
 | getMedia | `assertPermission('products')` | — | [actions/media.ts:11](../../app/actions/media.ts#L11) |

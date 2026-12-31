@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2233. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2238. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7167 | function | 52 |  |
+| **getAdminDictionary** | 7173 | function | 52 |  |
 
 ### lib/i18n/client.tsx
 
@@ -405,7 +405,7 @@
 | **trustedAuthProxies** | 33 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
 | readGoogleCreds | 61 | function | 1 |  |
 | buildAuth | 88 | function | 2 |  |
-| **getAuth** | 366 | function | 10 |  |
+| **getAuth** | 366 | function | 11 |  |
 | **invalidateAuthCache** | 381 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
@@ -510,10 +510,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getIpBansAdmin** | 23 | function | 1 |  |
-| **addIpBanAction** | 30 | function | 1 | `minutes = null` — permanent ban. |
-| **removeIpBanAction** | 54 | function | 1 |  |
-| **saveIpBanSettingsAction** | 71 | function | 1 |  |
+| **getIpBansAdmin** | 25 | function | 1 |  |
+| **addIpBanAction** | 32 | function | 1 | `minutes = null` — permanent ban. |
+| **removeIpBanAction** | 57 | function | 1 |  |
+| **saveIpBanSettingsAction** | 74 | function | 1 |  |
 
 ### app/admin/ip-bans/page.tsx
 
@@ -544,7 +544,7 @@
 |---|--:|---|--:|---|
 | trustedProxyCidrs | 38 | function | 1 | CIDRs the rate limiter trusts as proxies when walking X-Forwarded-For. |
 | isValidIp | 49 | function | 1 |  |
-| **clientIpFromHeaders** | 59 | function | 20 |  |
+| **clientIpFromHeaders** | 59 | function | 21 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 28 |  |
 | **isRateLimited** | 105 | function | 73 |  |
@@ -591,12 +591,12 @@
 | **parseIPv4** | 13 | function | 2 | Parse a dotted-quad IPv4 address into 4 octets, or null. |
 | parseV6Group | 26 | function | 1 |  |
 | **parseIPv6** | 36 | function | 1 | Parse an IPv6 address into 8 x 16-bit groups, or null. |
-| **parseIp** | 90 | function | 2 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
+| **parseIp** | 90 | function | 3 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
 | **maskV6Groups** | 102 | function | 1 | Apply a /prefix mask to 8 IPv6 groups; returns a new array. |
 | **maskV4Octets** | 112 | function | 1 | Apply a /prefix mask to 4 IPv4 octets; returns a new array. |
 | **isIPv4MappedIPv6** | 122 | function | 1 | True when the 8 groups are an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
 | **ipv4ToV6Groups** | 135 | function | 1 | Embed 4 IPv4 octets as an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
-| **v6GroupsToIPv4** | 140 | function | 0 | Extract the IPv4 octets from an IPv4-mapped IPv6 address, or null. |
+| **v6GroupsToIPv4** | 140 | function | 1 | Extract the IPv4 octets from an IPv4-mapped IPv6 address, or null. |
 | **isIpInCidr** | 150 | function | 1 | True when `ip` lies in `cidr` ("192.0.2.0/24", "2001:db8::/32"). |
 | **isIpInCidrs** | 177 | function | 3 | True when `ip` lies in any of the given CIDR ranges. |
 
@@ -636,27 +636,37 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| decodeRepeated | 29 | function | 1 | Decode percent-escapes a few rounds; malformed escapes stay as-is. |
-| **detectAttack** | 81 | function | 1 | Inspect a request URL. `pathname` and `search` come from `request.nextUrl` (search includes the leading '?'). |
+| decodeRun | 37 | function | 1 | Decodes one run of %XX; bytes that are not UTF-8 become Latin-1 characters. |
+| decodeRepeated | 50 | function | 1 | Decode percent-escapes a few rounds. |
+| **detectAttack** | 130 | function | 1 | Inspect a request URL. `pathname` and `search` come from `request.nextUrl` (search includes the leading '?'). |
+
+### lib/security/guard.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| refuse | 12 | function | 1 |  |
+| isStaff | 24 | function | 1 | A signed-in employee, checked against the database: the owner has to reach the blacklist page to lift a ban put on their own address. |
+| **guardRequest** | 37 | function | 1 | The 403 for a banned address or an attack, or null to let the request on. |
 
 ### lib/security/ip-bans.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isBannableIp** | 53 | function | 3 |  |
-| **normalizeIp** | 60 | function | 6 | Normalize for storage/comparison: trim, lowercase, drop the zone id. |
-| load | 78 | function | 1 |  |
-| clampMinutes | 112 | function | 4 |  |
-| refreshIfStale | 118 | function | 3 |  |
-| **isIpBanned** | 137 | function | 1 | True when the IP is currently banned (manual or unexpired auto-ban). |
-| **getIpBanSettings** | 144 | function | 1 |  |
-| **autoBanIp** | 154 | function | 1 | Ban an IP for attacking. Repeat attacks extend the ban. |
-| **listIpBans** | 181 | function | 1 | All bans for the admin center, active first, newest first. |
-| **addManualBan** | 200 | function | 1 | Manual ban from the admin center; `minutes = null` means permanent. |
-| **removeBan** | 221 | function | 1 |  |
-| **saveIpBanSettings** | 231 | function | 1 |  |
-| **banUntilAfterAttack** | 250 | function | 1 | Pure expiry/extension logic, unit-tested without a database. |
-| **isBanActive** | 259 | function | 0 |  |
+| **isBannableIp** | 69 | function | 4 |  |
+| **normalizeIp** | 76 | function | 1 | Normalize for storage/comparison: trim, lowercase, drop the zone id. |
+| **banKey** | 85 | function | 7 | What a ban is stored under. |
+| applyLocal | 125 | function | 3 |  |
+| load | 131 | function | 1 |  |
+| clampMinutes | 171 | function | 3 |  |
+| refreshIfStale | 177 | function | 3 |  |
+| **isIpBanned** | 196 | function | 1 | True when the IP is currently banned (manual or unexpired auto-ban). |
+| **getIpBanSettings** | 203 | function | 1 |  |
+| **addStrike** | 211 | function | 1 | Counts a doubtful request; true when the address has earned a ban. |
+| **autoBanIp** | 233 | function | 1 | Ban an IP for attacking; each repeat lasts longer. |
+| **listIpBans** | 272 | function | 1 | All bans for the admin center, active first, newest first. |
+| **addManualBan** | 293 | function | 1 | Manual ban from the admin center; `minutes = null` means permanent. |
+| **removeBan** | 315 | function | 1 |  |
+| **saveIpBanSettings** | 325 | function | 1 |  |
 
 ### lib/shop/sanitize.ts
 
@@ -671,12 +681,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 14 | function | 1 |  |
-| hasSessionCookie | 25 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 41 | function | 1 |  |
-| contentSecurityPolicy | 47 | function | 1 |  |
-| withSecurityHeaders | 83 | function | 1 |  |
-| **proxy** | 92 | function | 0 |  |
+| isProtectedAccountPath | 12 | function | 1 |  |
+| hasSessionCookie | 23 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 39 | function | 1 |  |
+| contentSecurityPolicy | 45 | function | 1 |  |
+| withSecurityHeaders | 81 | function | 1 |  |
+| **proxy** | 90 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -760,7 +770,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 880 | function | 0 |  |
+| **schemaMigrations** | 882 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1526,7 +1536,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 56 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
+| **GET** | 57 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
 
 ### app/api/cron/anomaly-alert/route.ts
 

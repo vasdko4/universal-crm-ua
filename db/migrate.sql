@@ -1040,3 +1040,6 @@ CREATE TABLE IF NOT EXISTS ip_ban_settings (
   auto_ban_minutes integer NOT NULL DEFAULT 10,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Сколько раз адрес попадался: каждый следующий автобан дольше.
+ALTER TABLE ip_bans ADD COLUMN IF NOT EXISTS hits integer NOT NULL DEFAULT 0;

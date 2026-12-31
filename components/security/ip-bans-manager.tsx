@@ -54,7 +54,7 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
   const saveSettings = (nextEnabled: boolean, nextMinutes: string) => {
     start(async () => {
       const res = await saveIpBanSettingsAction(nextEnabled, Number(nextMinutes) || 10)
-      if (!res.ok) toast.error(res.error ?? t.invalidIp)
+      if (!res.ok) toast.error(t.failed)
       else toast.success(t.saved)
       router.refresh()
     })
@@ -68,7 +68,9 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
         duration === 'forever' ? null : Number(duration),
       )
       if (!res.ok) {
-        toast.error(res.error === 'invalid_ip' ? t.invalidIp : (res.error ?? t.invalidIp))
+        toast.error(
+          res.error === 'invalid_ip' ? t.invalidIp : res.error === 'own_ip' ? t.ownIp : t.failed,
+        )
         return
       }
       toast.success(t.added)
@@ -81,7 +83,7 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
   const remove = (id: number) => {
     start(async () => {
       const res = await removeIpBanAction(id)
-      if (!res.ok) toast.error(res.error ?? t.invalidIp)
+      if (!res.ok) toast.error(t.failed)
       else toast.success(t.removed)
       router.refresh()
     })
@@ -118,7 +120,9 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
             value={minutes}
             disabled={pending}
             onChange={(e) => setMinutes(e.target.value)}
-            onBlur={() => saveSettings(enabled, minutes)}
+            onBlur={() => {
+              if (Number(minutes) !== initial.settings.autoBanMinutes) saveSettings(enabled, minutes)
+            }}
             className="w-24"
           />
         </label>
@@ -187,6 +191,7 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
                     <TableCell>
                       <Badge variant="outline">
                         {ban.source === 'auto' ? t.sourceAuto : t.sourceManual}
+                        {ban.source === 'auto' && ban.hits > 1 ? ` ×${ban.hits}` : ''}
                       </Badge>
                     </TableCell>
                     <TableCell>
