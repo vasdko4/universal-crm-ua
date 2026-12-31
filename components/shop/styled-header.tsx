@@ -22,6 +22,7 @@ export function StyledHeader({
   storeName,
   logoUrl,
   categories,
+  menuPages = [],
   googleAuthEnabled = false,
   phone = null,
   workingHoursShort = null,
@@ -44,6 +45,7 @@ export function StyledHeader({
     { href: '/catalog', label: dict.nav.allProducts },
     { href: '/catalog?discount=1', label: dict.nav.promotions, accent: true },
     { href: '/articles', label: dict.nav.articles },
+    ...menuPages.map((page) => ({ href: `/${page.slug}`, label: page.title })),
   ]
   const categoryLinks = categories
     .filter((c) => !c.parentId && c.slug)

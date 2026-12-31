@@ -17,8 +17,9 @@
  * Prom products without an engine match are counted, not imported.
  */
 
-import { pool } from '@/lib/db'
+import { pool, withDbClient } from '@/lib/db'
 import { tryAdvisoryLock, type AdvisoryLock } from '@/lib/db/advisory-lock'
+import { recordStockMovement } from '@/lib/shop/stock-ledger'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import {
   fetchAllPromProducts,
@@ -104,6 +105,24 @@ async function applyCharacteristics(
     }
   }
   return added
+}
+
+/** Writes the stock together with its line in the product's stock history. */
+async function saveStock(id: number, quantity: number, inStock: boolean, stockStatus: string): Promise<void> {
+  await withDbClient(async (client) => {
+    const { rows } = await client.query('SELECT quantity FROM products WHERE id = $1 FOR UPDATE', [id])
+    if (rows.length === 0) return
+    await client.query(
+      `UPDATE products
+          SET quantity = $1, is_in_stock = $2, stock_status = $3, updated_at = NOW()
+        WHERE id = $4`,
+      [quantity, inStock, stockStatus, id],
+    )
+    const delta = quantity - Number(rows[0].quantity ?? 0)
+    if (delta !== 0) {
+      await recordStockMovement({ productId: id, delta, quantityAfter: quantity, reason: 'import', actor: 'Prom' }, client)
+    }
+  })
 }
 
 /** Run `fn` over items with at most `limit` concurrent executions. */
@@ -374,18 +393,11 @@ async function runSyncPromProducts(
       // Without quantity info from Prom, don't flip the stock state blindly.
       const stockKnown = pp.quantity !== null || pp.presence !== null
       if (stockKnown && (qty !== ep.quantity || inStock !== ep.isInStock)) {
+        // A label typed by the admin ("Під замовлення") survives while there is stock.
+        const customLabel = ep.stockStatus && ep.stockStatus !== OUT_OF_STOCK_LABEL ? ep.stockStatus : IN_STOCK_LABEL
         const newStatus =
-          ep.availabilityMode === 'default'
-            ? inStock
-              ? IN_STOCK_LABEL
-              : OUT_OF_STOCK_LABEL
-            : ep.stockStatus
-        await pool.query(
-          `UPDATE products
-              SET quantity = $1, is_in_stock = $2, stock_status = $3, updated_at = NOW()
-            WHERE id = $4`,
-          [qty, inStock, newStatus, ep.id],
-        )
+          ep.availabilityMode === 'default' ? (inStock ? customLabel : OUT_OF_STOCK_LABEL) : ep.stockStatus
+        await saveStock(ep.id, qty, inStock, newStatus)
         result.stockUpdated++
         changedIds.add(ep.id)
         ep.quantity = qty

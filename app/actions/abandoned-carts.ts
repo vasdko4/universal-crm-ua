@@ -215,14 +215,15 @@ ${copy.regards}, ${settings.storeName}`
 
   // Branded like the order emails: header with logo, item rows with
   // thumbnails and line totals, CTA button, footer with contacts.
-  const logoHtml = settings.logoUrl
-    ? `<img src="${esc(settings.logoUrl)}" height="36" alt="${esc(settings.storeName)}" style="display:block;max-height:36px;width:auto" />`
-    : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(settings.storeName)}</span>`
-  const phone = settings.contact?.phones?.find(Boolean) ?? null
   const itemImg = (src: string | null): string => {
     if (!src) return ''
     return src.startsWith('http') ? src : siteUrl ? `${siteUrl}${src}` : ''
   }
+  const logoUrl = itemImg(settings.logoUrl)
+  const logoHtml = logoUrl
+    ? `<img src="${esc(logoUrl)}" height="36" alt="${esc(settings.storeName)}" style="display:block;max-height:36px;width:auto" />`
+    : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(settings.storeName)}</span>`
+  const phone = settings.contact?.phones?.find(Boolean) ?? null
   const rowsHtml = items
     .map((i) => {
       const img = itemImg(i.image)

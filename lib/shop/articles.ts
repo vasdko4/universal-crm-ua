@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { and, desc, eq, ne, sql } from 'drizzle-orm'
 import { db, pool } from '@/lib/db'
 import { articles, articleCategories } from '@/lib/db/schema'
-import { pickLocalized, type Locale } from '@/lib/i18n/config'
+import { ownMeta, pickLocalized, type Locale } from '@/lib/i18n/config'
 
 export type StorefrontArticleCard = {
   id: number
@@ -120,6 +120,8 @@ export const getArticleBySlug = cache(async (slug: string, locale: Locale = 'uk'
 
   return {
     ...row,
+    metaTitle: ownMeta(locale, row.metaTitle, row.titleRu),
+    metaDescription: ownMeta(locale, row.metaDescription, row.titleRu),
     title: pickLocalized(locale, row.title, row.titleRu),
     excerpt: pickLocalized(locale, row.excerpt, row.excerptRu) || row.excerpt,
     content: pickLocalized(locale, row.content, row.contentRu) || row.content,

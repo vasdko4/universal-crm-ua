@@ -1718,6 +1718,7 @@
    "app/actions/pages.ts#getPublicPublishedPageById",
    "app/actions/pages.ts#ensureSlug",
    "lib/shop/pages.ts#getPublishedLegalPages",
+   "lib/shop/pages.ts#getMenuPages",
    "lib/shop/pages.ts#getPageBySlug",
    "lib/shop/queries.ts#getSitemapPages"
   ],
@@ -2964,6 +2965,7 @@
    "app/api/admin/products/export/route.ts#GET",
    "lib/media.ts#backfillMedia",
    "lib/product-slug.ts#generateUniqueSlug",
+   "lib/prom/sync.ts#saveStock",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/backfill-feed-titles.ts#run",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
@@ -3013,6 +3015,7 @@
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/prom-import.ts#runImportBatch",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/prom/sync.ts#saveStock",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/backfill-feed-titles.ts#run",
    "lib/shop/order-fulfillment.ts#bumpProductStock",

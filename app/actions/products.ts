@@ -856,7 +856,7 @@ export async function getTrashedProducts() {
 
 export async function restoreProducts(ids: number[]) {
   await assertWritePermission('trash')
-  const unique = uniqueIds(ids)
+  const unique = uniqueIds(ids, MAX_TRASH_IDS)
   if (unique.length === 0) return { success: false, error: 'Ничего не выбрано' }
   await db.update(products).set({ deletedAt: null }).where(inArray(products.id, unique))
   revalidatePath('/admin/products')
@@ -886,12 +886,12 @@ async function deleteTrashed(ids?: number[]) {
 
 export async function permanentlyDeleteProducts(ids: number[]) {
   const user = await assertWritePermission('trash')
-  const unique = uniqueIds(ids)
+  const unique = uniqueIds(ids, MAX_TRASH_IDS)
   if (unique.length === 0) return { success: false, error: 'Ничего не выбрано' }
   await deleteTrashed(unique)
   void auditBy(user, { action: 'delete', entity: 'product' }, 'productsPurged', {
     count: unique.length,
-    ids: unique.join(', '),
+    ids: unique.slice(0, 200).join(', ') + (unique.length > 200 ? '…' : ''),
   })
   revalidatePath('/admin/trash')
   revalidateStorefront()
@@ -934,8 +934,11 @@ export async function emptyTrash() {
   return { success: true }
 }
 
-function uniqueIds(ids: number[]) {
-  return [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))].slice(0, 200)
+/** The trash is shown whole, so "select all" there can be much more than a page. */
+const MAX_TRASH_IDS = 50_000
+
+function uniqueIds(ids: number[], limit = 200) {
+  return [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))].slice(0, limit)
 }
 
 // BUGFIX: products with variants_enabled derive price/quantity from the

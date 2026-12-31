@@ -84,6 +84,9 @@ function columnName(index: number): string {
   return name
 }
 
+/** Excel refuses to open a file with a longer cell without "repairing" it. */
+const MAX_CELL_CHARS = 32_767
+
 export type XlsxCell = string | number | null | undefined
 
 export function buildXlsx(sheetName: string, header: string[], rows: XlsxCell[][]): Buffer {
@@ -95,7 +98,7 @@ export function buildXlsx(sheetName: string, header: string[], rows: XlsxCell[][
         if (typeof cell === 'number' && Number.isFinite(cell)) {
           return `<c r="${ref}"><v>${cell}</v></c>`
         }
-        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(String(cell))}</t></is></c>`
+        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(String(cell).slice(0, MAX_CELL_CHARS))}</t></is></c>`
       })
       .join('')
     return `<row r="${rowIndex + 1}">${rendered}</row>`

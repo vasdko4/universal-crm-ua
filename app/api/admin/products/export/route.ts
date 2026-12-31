@@ -121,7 +121,10 @@ export async function GET(request: Request) {
   const date = new Date().toISOString().slice(0, 10)
 
   if (format === 'xlsx') {
-    const rows = truncated ? [...dataRows, ['EXPORT TRUNCATED AT 5000 ROWS']] : dataRows
+    // Postgres returns prices as text; Excel can only add up numbers.
+    const priceColumns = new Set(['Цена', 'Старая цена', 'Цена закупки'].map((name) => header.indexOf(name)))
+    const numbered = dataRows.map((row) => row.map((cell, i) => (cell != null && priceColumns.has(i) ? Number(cell) : cell)))
+    const rows = truncated ? [...numbered, ['EXPORT TRUNCATED AT 5000 ROWS']] : numbered
     const buffer = buildXlsx('Товари', header, rows)
     return new Response(new Uint8Array(buffer), {
       headers: {

@@ -349,6 +349,16 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       const { rows } = await pool.query(`SELECT price::float FROM products WHERE name_uk = 'Пром'`)
       expect(rows).toEqual([{ price: 12 }])
     })
+    it('puts one piece in stock when the feed only says "available"', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      const row = (sku: string) => one(`SELECT quantity, is_in_stock FROM products WHERE sku = $1`, [sku])
+      await product({ sku: 'YML-0', quantity: 0 })
+      await product({ sku: 'YML-7', quantity: 7 })
+      await runImport('f.xml', 'xml', ['YML-0', 'YML-7', 'YML-N'].map((sku) => ({ sku, name_uk: sku, price: '10', available: 'true' })))
+      expect(await row('YML-0')).toEqual({ quantity: 1, is_in_stock: true })
+      expect((await row('YML-7')).quantity).toBe(7)
+      expect(await row('YML-N')).toEqual({ quantity: 1, is_in_stock: true })
+    })
     it('leaves price and stock of a product with variants to its variants', async () => {
       const { runImport } = await import('@/app/actions/import')
       const id = await product({ sku: 'VAR-1', quantity: 3, variants_enabled: true })

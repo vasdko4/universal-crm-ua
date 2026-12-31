@@ -18,6 +18,7 @@ import {
   isSixDigitCode,
 } from '@/lib/shop/email-verification'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { hashVerificationCode } from '@/lib/shop/verification-codes'
 
 // The phone number is the stable customer identifier: it must be unique
@@ -148,7 +149,7 @@ export async function sendEmailVerification() {
   const settings = await getStoreSettingsInternal().catch(() => null)
   const mail = emailVerificationMail(locale === 'ru' ? 'ru' : 'uk', code, {
     storeName: settings?.storeName,
-    siteUrl: settings?.seo?.siteUrl,
+    siteUrl: await getPublicSiteUrl(),
     logoUrl: settings?.logoUrl,
     supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
   })

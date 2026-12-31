@@ -33,8 +33,10 @@ export function codeMailHtml(opts: {
   const { locale, title, intro, code, codeHint, ignoreHint, branding = {} } = opts
   const storeName = branding.storeName || 'Наш магазин'
   const siteUrl = (branding.siteUrl || '').replace(/\/$/, '')
-  const logoHtml = branding.logoUrl
-    ? `<img src="${esc(branding.logoUrl)}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
+  // A mail client cannot open a path of the site, only a full address.
+  const logoUrl = branding.logoUrl?.startsWith('/') ? siteUrl && `${siteUrl}${branding.logoUrl}` : branding.logoUrl
+  const logoHtml = logoUrl
+    ? `<img src="${esc(logoUrl)}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
     : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(storeName)}</span>`
   const footerService =
     locale === 'ru'

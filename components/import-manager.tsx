@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { runImport, deleteImportTask, type ImportRow } from "@/app/actions/import"
-import { parseCSV } from "@/lib/import-csv"
+import { decodeFeedFile, feedItemRow, parseCSV } from "@/lib/import-csv"
 import { startPromImport, continuePromImport } from "@/app/actions/prom-import"
 import { useAdminI18n } from "@/lib/i18n/admin/context"
 import type { AdminDictionary } from "@/lib/i18n/admin/dictionaries"
@@ -47,19 +47,10 @@ function parseXML(text: string): ImportRow[] {
   if (doc.querySelector("parsererror")) return []
   const items = Array.from(doc.querySelectorAll("product, item, offer"))
   return items.map((item) => {
-    const get = (tag: string) => item.querySelector(tag)?.textContent?.trim() ?? ""
-    return {
-      name_uk: get("name_uk") || get("name"),
-      name_ru: get("name_ru") || get("name"),
-      sku: get("sku") || get("vendorCode"),
-      prom_id: get("prom_id") || get("promid") || get("id"),
-      price: get("price"),
-      old_price: get("old_price") || get("oldprice"),
-      quantity: get("quantity") || get("stock_quantity"),
-      description_uk: get("description_uk"),
-      description_ru: get("description_ru") || get("description"),
-      unit: get("unit"),
-    }
+    return feedItemRow(
+      (tag) => item.querySelector(tag)?.textContent?.trim() ?? "",
+      (name) => item.getAttribute(name)?.trim() ?? "",
+    )
   })
 }
 
@@ -256,7 +247,7 @@ export function ImportManager({
 
   async function handleFile(file: File) {
     try {
-      const text = await file.text()
+      const text = decodeFeedFile(await file.arrayBuffer())
       const isXml = file.name.toLowerCase().endsWith(".xml")
       const rows = isXml ? parseXML(text) : parseCSV(text)
       if (rows.length === 0) {
