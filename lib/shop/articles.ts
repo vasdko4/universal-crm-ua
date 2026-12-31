@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { and, desc, eq, ne, sql } from 'drizzle-orm'
 import { db, pool } from '@/lib/db'
 import { articles, articleCategories } from '@/lib/db/schema'
@@ -84,7 +85,8 @@ export async function getPublishedArticles(params: { categorySlug?: string; loca
   }))
 }
 
-export async function getArticleBySlug(slug: string, locale: Locale = 'uk') {
+// cache(): the page and its metadata share one read, so a visit is one view.
+export const getArticleBySlug = cache(async (slug: string, locale: Locale = 'uk') => {
   const [row] = await db
     .select({
       id: articles.id,
@@ -122,7 +124,7 @@ export async function getArticleBySlug(slug: string, locale: Locale = 'uk') {
     excerpt: pickLocalized(locale, row.excerpt, row.excerptRu) || row.excerpt,
     content: pickLocalized(locale, row.content, row.contentRu) || row.content,
   }
-}
+})
 
 export async function getRelatedArticles(articleId: number, categoryId: number | null, limit = 3, locale: Locale = 'uk') {
   const conditions = [eq(articles.status, 'published'), ne(articles.id, articleId)]

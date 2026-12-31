@@ -203,7 +203,10 @@ export async function getPromotions(params: PromotionListParams = {}) {
   const { page, perPage: pageSize } = normalizeCatalogPaging(params.page, params.pageSize ?? 8)
   const conditions = []
   const q = sanitizeSearch(search).trim()
-  if (q) conditions.push(ilikeEscaped(promotions.name, `%${escapeLikeWildcards(q)}%`))
+  if (q) {
+    const like = `%${escapeLikeWildcards(q)}%`
+    conditions.push(or(ilikeEscaped(promotions.name, like), ilikeEscaped(promotions.promoCode, like)))
+  }
   if (status === 'active') conditions.push(eq(promotions.isActive, true))
   if (status === 'inactive') conditions.push(eq(promotions.isActive, false))
   const where = conditions.length ? and(...conditions) : undefined

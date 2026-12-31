@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ChevronDown, ChevronRight, LayoutGrid, Percent } from 'lucide-react'
@@ -9,6 +9,9 @@ import type { HeaderCategory } from '@/components/shop/site-header'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
+
+/** w-72 of the first column. */
+const COLUMN_WIDTH = 288
 
 /**
  * Desktop category dropdown, zhuk.ua style: a "Каталог" trigger opens a
@@ -24,6 +27,23 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
   const lp = (p: string) => localizedPath(p, locale)
   const [open, setOpen] = useState(false)
   const [activeId, setActiveId] = useState<number | null>(null)
+  // Space between the category column and the right edge of the window: the
+  // button stands in a different place in every header.
+  const [room, setRoom] = useState(0)
+
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // A finger never "leaves" the menu: a tap outside closes it.
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (rootRef.current?.contains(e.target as Node)) return
+      setOpen(false)
+      setActiveId(null)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
 
   const topCategories = categories.filter((c) => !c.parentId)
   const childrenOf = (parentId: number) => categories.filter((c) => c.parentId === parentId)
@@ -31,17 +51,38 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
 
   if (topCategories.length === 0) return null
 
+  const show = (button: HTMLElement) => {
+    setRoom(document.documentElement.clientWidth - button.getBoundingClientRect().left - COLUMN_WIDTH - 24)
+    setOpen(true)
+  }
   const close = () => {
     setOpen(false)
     setActiveId(null)
   }
 
   return (
-    <div className="relative" onMouseLeave={close}>
+    <div
+      className="relative"
+      ref={rootRef}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') close()
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') close()
+      }}
+    >
       <button
         type="button"
-        onMouseEnter={() => setOpen(true)}
-        onClick={() => setOpen((v) => !v)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') show(e.currentTarget)
+        }}
+        // A mouse has already opened the menu by hovering: a click must not
+        // close it again. Touch and keyboard toggle.
+        onClick={(e) => {
+          const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse'
+          if (mouse || !open) show(e.currentTarget)
+          else close()
+        }}
         aria-expanded={open}
         className="tpl-catalog-btn flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
       >
@@ -116,7 +157,7 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
                 multi-column flow so many children wrap onto extra rows
                 within columns instead of needing horizontal scrolling. */}
             {activeChildren.length > 0 && (
-              <div className="max-h-[70vh] w-[56rem] overflow-y-auto border-l border-border p-5">
+              <div className="max-h-[70vh] w-[56rem] overflow-y-auto border-l border-border p-5" style={{ maxWidth: Math.max(room, 240) }}>
                 <Link
                   href={lp(`/category/${categories.find((c) => c.id === activeId)?.slug ?? activeId}`)}
                   onClick={close}
@@ -124,7 +165,7 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
                 >
                   {dict.nav.goToCategory} →
                 </Link>
-                <div className="columns-2 gap-x-8 lg:columns-4">
+                <div className="columns-[11rem] gap-x-8">
                   {activeChildren.map((c) => {
                     const grandChildren = childrenOf(c.id)
                     return (

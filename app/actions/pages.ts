@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { pages } from '@/lib/db/schema'
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -36,6 +36,11 @@ export type PageListParams = {
   pageSize?: number
 }
 
+function titleMatches(q: string) {
+  const like = `%${escapeLikeWildcards(q)}%`
+  return or(ilikeEscaped(pages.title, like), ilikeEscaped(pages.titleRu, like))!
+}
+
 // SECURITY: this admin listing (default status 'all') had no permission
 // check, even though it's directly reachable as a server action regardless
 // of which page imports it — so anyone could call it to read draft pages.
@@ -47,7 +52,7 @@ export async function getPages(params: PageListParams = {}) {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = []
   const q = sanitizeSearch(search).trim()
-  if (q) conditions.push(ilikeEscaped(pages.title, `%${escapeLikeWildcards(q)}%`))
+  if (q) conditions.push(titleMatches(q))
   if (status !== 'all') conditions.push(eq(pages.status, status))
   const where = conditions.length ? and(...conditions) : undefined
 
@@ -76,7 +81,7 @@ export async function getPublicPublishedPages(params: {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = [eq(pages.status, 'published')]
   const q = sanitizeSearch(search).trim()
-  if (q) conditions.push(ilikeEscaped(pages.title, `%${escapeLikeWildcards(q)}%`))
+  if (q) conditions.push(titleMatches(q))
   const where = and(...conditions)
 
   const [rows, totalRows] = await Promise.all([

@@ -78,6 +78,21 @@ function tsQueryText(q: string): string {
 }
 
 /**
+ * to_tsquery text that matches words by their beginning, so results appear
+ * while the shopper is still typing ("крос" finds "Кросівки"). Longer Cyrillic
+ * words also lose a vowel ending: "кабелі" finds "Кабель". Only letters and
+ * digits get through, so the text is always a valid tsquery.
+ */
+export function prefixTsQuery(q: string): string {
+  return (q.toLowerCase().match(/[\p{L}\d]+/gu) ?? [])
+    .map((word) => {
+      const stem = /^\p{Script=Cyrillic}{5,}$/u.test(word) ? word.replace(/[аеєиіїйоуюяьыэё]{1,2}$/u, '') : word
+      return `${stem.length >= 4 ? stem : word}:*`
+    })
+    .join(' & ')
+}
+
+/**
  * Name, SKU, barcode, option JSON, and Prom characteristics — the legacy
  * ILIKE matcher, kept verbatim for short queries (<3 chars) where
  * full-text search is useless. Each token must match at least one of those
@@ -107,8 +122,8 @@ function legacyProductSearchCondition(search: string): SQL | undefined {
 /**
  * Product search: full-text over products.search_vector
  * (websearch_to_tsquery('simple', q), ranked with ts_rank() — see
- * searchRelevanceOrder) plus a pg_trgm similarity() fallback for typos
- * (similarity(name, q) > 0.3, GIN-indexed). Barcode, option JSON and Prom
+ * searchRelevanceOrder), word beginnings (prefixTsQuery) and a pg_trgm
+ * word_similarity() fallback for typos. Barcode, option JSON and Prom
  * characteristics keep ILIKE matching — short structured values, not prose.
  * Queries shorter than 3 characters use the legacy ILIKE path above.
  */
@@ -119,13 +134,16 @@ export function productSearchCondition(search: string): SQL | undefined {
   if (q.length < FULLTEXT_MIN_QUERY_LENGTH) return legacyProductSearchCondition(search)
   const like = likePattern(q)
   const tsq = tsQueryText(q)
+  const prefix = prefixTsQuery(q)
   return or(
     // Full-text hit — ranking is handled by searchRelevanceOrder() via ts_rank().
     // tsq has tsquery operators stripped so hyphenated SKUs don't become NOT queries.
     ...(tsq ? [sql`${products.searchVector} @@ websearch_to_tsquery('simple', ${tsq})`] : []),
-    // Typo-tolerant fallback: trigram similarity against the bilingual names.
-    sql`similarity(coalesce(${products.nameUk}, ''), ${q}) > 0.3`,
-    sql`similarity(coalesce(${products.nameRu}, ''), ${q}) > 0.3`,
+    ...(prefix ? [sql`${products.searchVector} @@ to_tsquery('simple', ${prefix})`] : []),
+    // Typo-tolerant fallback against the closest part of the name: similarity()
+    // compares whole strings, so one word never matched a long product name.
+    sql`word_similarity(${q}, coalesce(${products.nameUk}, '')) > 0.5`,
+    sql`word_similarity(${q}, coalesce(${products.nameRu}, '')) > 0.5`,
     // SKU: exact-ish ILIKE so "ABC-123" finds the product even when the
     // tsquery path can't express the hyphen.
     ilike(products.sku, like),
@@ -187,7 +205,11 @@ export function searchRelevanceOrder(search: string): SQL {
         ELSE 2
       END ASC`
     }
-    return sql`ts_rank(${products.searchVector}, websearch_to_tsquery('simple', ${tsq})) DESC`
+    // The vector mixes names with descriptions; a hit in the name comes first.
+    const prefix = prefixTsQuery(q)
+    if (!prefix) return sql`ts_rank(${products.searchVector}, websearch_to_tsquery('simple', ${tsq})) DESC`
+    return sql`(to_tsvector('simple', coalesce(${products.nameUk}, '') || ' ' || coalesce(${products.nameRu}, '')) @@ to_tsquery('simple', ${prefix})) DESC,
+      ts_rank(${products.searchVector}, to_tsquery('simple', ${prefix})) DESC`
   }
   const first = tokens[0] ? likePattern(tokens[0]) : '%\u0000%'
   return sql`CASE

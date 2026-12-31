@@ -17,7 +17,7 @@ export default async function FavoritesPage() {
   const locale = await getLocale()
   const dict = getDictionary(locale)
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-8 lg:py-12">
       <h1 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">{dict.favorites.title}</h1>
       <FavoritesGrid />
     </div>

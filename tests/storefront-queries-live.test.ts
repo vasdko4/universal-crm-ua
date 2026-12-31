@@ -39,6 +39,25 @@ describe.skipIf(!live.available)('storefront and payment reads on a live databas
     expect(values).toEqual({ Розмір: ['M', 'S'], Колір: ['Синій'] })
   })
 
+  it('search finds unfinished words and other endings, names before descriptions', async () => {
+    const { getCatalogProducts } = await import('@/lib/shop/queries')
+    await pool.query(`
+      INSERT INTO products (id, name_uk, name_ru, slug, description_uk, price, quantity, is_in_stock, is_visible) VALUES
+      (21, 'Кросівки бігові Air Flow, білі', 'Кроссовки беговые Air Flow, белые', 's21', '', 1, 5, true, true),
+      (22, 'Кабель USB-C', NULL, 's22', '', 1, 5, true, true),
+      (23, 'Устілки', NULL, 's23', 'Для кросівок і кросівки, кросівки', 1, 5, true, true)`)
+    const find = async (search: string) => (await getCatalogProducts({ search, locale: 'uk' })).items.map((p) => p.id)
+    expect(await find('крос')).toEqual([21, 23])
+    expect(await find('кабелі')).toEqual([22])
+    expect(await find('usb-c каб')).toEqual([22])
+    expect(await find('біг крос')).toEqual([21])
+    // Russian spelling and a typo reach the closest word of a long name.
+    expect(await find('кросовки')).toEqual([21])
+    expect(await find('кавоварка')).toEqual([])
+    expect(await find("' & !:*")).toEqual([])
+    await pool.query(`DELETE FROM products WHERE id > 20`)
+  })
+
   it('a used-up promotion is not announced on the product page', async () => {
     const { getProductPromotionDeadline } = await import('@/lib/shop/queries')
     await pool.query(`

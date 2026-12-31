@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SQL } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
-import { productSearchCondition, searchRelevanceOrder } from '@/lib/shop/queries'
+import { prefixTsQuery, productSearchCondition, searchRelevanceOrder } from '@/lib/shop/queries'
 
 /**
  * Full-text product search (Block C) — query building on mocks, no live DB.
@@ -43,12 +43,12 @@ describe('productSearchCondition', () => {
     expect(text).not.toContain('ролики')
   })
 
-  it('adds a pg_trgm similarity fallback for typos (threshold 0.3, both names)', () => {
+  it('adds a pg_trgm similarity fallback for typos (both names)', () => {
     const rendered = render(productSearchCondition('роліки'))
     expect(rendered).not.toBeNull()
     const { text } = rendered!
-    expect(text).toContain('similarity')
-    expect(text).toContain('> 0.3')
+    expect(text).toContain('word_similarity')
+    expect(text).toContain('> 0.5')
     expect(text).toContain('name_uk')
     expect(text).toContain('name_ru')
   })
@@ -77,15 +77,27 @@ describe('productSearchCondition', () => {
   })
 })
 
+describe('prefixTsQuery', () => {
+  it('matches word beginnings and drops Cyrillic vowel endings', () => {
+    expect(prefixTsQuery('крос')).toBe('крос:*')
+    expect(prefixTsQuery('Кабелі USB-C')).toBe('кабел:* & usb:* & c:*')
+    expect(prefixTsQuery('чаю')).toBe('чаю:*')
+  })
+
+  it('lets no tsquery syntax through', () => {
+    expect(prefixTsQuery("a'b & !c | (d) :* <-> \\\\")).toBe('a:* & b:* & c:* & d:*')
+    expect(prefixTsQuery('--- !')).toBe('')
+  })
+})
+
 describe('searchRelevanceOrder', () => {
   it('ranks full-text queries with ts_rank() DESC', () => {
     const rendered = render(searchRelevanceOrder('ролики'))
     expect(rendered).not.toBeNull()
     const { text, params } = rendered!
     expect(text).toContain('ts_rank')
-    expect(text).toContain('websearch_to_tsquery')
     expect(text).toMatch(/desc$/i)
-    expect(params).toContain('ролики')
+    expect(params).toContain('ролик:*')
   })
 
   it('keeps the legacy CASE ordering for short queries', () => {
