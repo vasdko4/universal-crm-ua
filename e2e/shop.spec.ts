@@ -168,3 +168,13 @@ test('e2e admin can open the storefront cabinet', async ({ page }) => {
   await accountNav.getByRole('link', { name: 'Промокоди' }).click()
   await expect(page.getByRole('heading', { name: 'Мої промокоди' })).toBeVisible()
 })
+
+test('a Russian link stays Russian for a first-time visitor', async ({ page, context }) => {
+  await context.clearCookies()
+  // Hydration is over once the cart is ready; the language guess runs right after it.
+  await page.goto('/ru/catalog')
+  await expect(page.getByTestId('cart-ready')).toHaveAttribute('data-ready', '1', { timeout: 30_000 })
+  await page.waitForTimeout(2_000)
+  await expect(page).toHaveURL(/\/ru\/catalog/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
+})

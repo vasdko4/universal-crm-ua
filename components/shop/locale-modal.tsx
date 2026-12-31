@@ -31,13 +31,16 @@ export function LocaleModal({
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const { dict } = useI18n()
+  const { dict, locale: current } = useI18n()
 
   useEffect(() => {
     const alreadyChosen = document.cookie
       .split('; ')
       .some((c) => c.startsWith(`${LOCALE_COOKIE}=`))
     if (alreadyChosen) return
+    // A /ru link (search results, a shared page) already names the language:
+    // guessing by IP or browser must not move the visitor off it.
+    if (current === 'ru' && mode === 'browser') return
 
     let cancelled = false
 
@@ -45,7 +48,7 @@ export function LocaleModal({
       try {
         const fromIp = await getLocaleForCurrentIp()
         if (cancelled) return
-        if (fromIp) {
+        if (fromIp && current !== 'ru') {
           await choose(fromIp, { silent: true })
           return
         }
@@ -80,7 +83,10 @@ export function LocaleModal({
     }
     const query = searchParams.toString()
     const target = localizedPath(stripLocalePrefix(pathname), locale) + (query ? `?${query}` : '')
-    router.push(target)
+    if (locale === current) return
+    // The visitor did not click anything, so Back must not lead to this page again.
+    if (opts?.silent) router.replace(target)
+    else router.push(target)
     router.refresh()
   }
 
