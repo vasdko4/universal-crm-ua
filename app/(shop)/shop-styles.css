@@ -1094,7 +1094,6 @@ body:has([data-style='minimal']) {
     }
     & .product-grid,
     & .grid:has(> .tpl-card) {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.75rem;
     }
     & .tpl-card-price {
@@ -1102,6 +1101,12 @@ body:has([data-style='minimal']) {
     }
     & .tpl-spotlight-media {
       min-height: 20rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    & .product-grid,
+    & .grid:has(> .tpl-card) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
 }
@@ -1652,4 +1657,23 @@ body:has(:is([data-style='editorial'], [data-style='minimal'], [data-style='bold
   [data-style='bold'] .tpl-ticker-track {
     animation: none;
   }
+}
+
+/* ============================================================
+   Desktop header height, read by everything that sticks below it
+   (account menu, catalog toolbar, cart and checkout totals, buy bar).
+   Classic has no value here and uses the 155px fallback.
+   ============================================================ */
+[data-style='soft'],
+[data-style='bold'],
+[data-style='minimal'] {
+  --header-h: 69px;
+}
+[data-style='tech'],
+[data-style='market'],
+[data-style='editorial'] {
+  --header-h: 111px;
+}
+[data-style='natural'] {
+  --header-h: 129px;
 }

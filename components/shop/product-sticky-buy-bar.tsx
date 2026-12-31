@@ -22,9 +22,8 @@ type Props = {
 
 /**
  * Desktop-only sticky buy bar (hidden lg:flex). It sits directly under the
- * sticky site header (top 155px — measured header height: 43px utility bar +
- * 69px main row + 43px nav row, verified live on powerfox.shop) and slides in once the purchase panel has
- * scrolled out of view. Deliberately NOT rendered on mobile: the pinned
+ * sticky site header (--header-h from shop-styles.css; classic falls back to its
+ * measured 155px) and slides in once the purchase panel has scrolled out of view. Deliberately NOT rendered on mobile: the pinned
  * duplicate used to float over the bottom navigation and cover content.
  */
 export function ProductStickyBuyBar({
@@ -53,7 +52,7 @@ export function ProductStickyBuyBar({
     <div
       aria-hidden={!pastPanel}
       className={cn(
-        'fixed inset-x-0 top-[155px] z-30 hidden border-b border-border bg-card/95 backdrop-blur transition-all duration-300 lg:flex lg:justify-center',
+        'fixed inset-x-0 top-[var(--header-h,155px)] z-30 hidden border-b border-border bg-card/95 backdrop-blur transition-all duration-300 lg:flex lg:justify-center',
         pastPanel ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0',
       )}
     >

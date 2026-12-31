@@ -23,7 +23,7 @@ import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getActivePromotions } from '@/lib/shop/queries'
 import { getPublishedLegalPages } from '@/lib/shop/pages'
-import { getTemplate } from '@/lib/shop/templates'
+import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateFontCss } from '@/lib/shop/template-fonts'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
@@ -90,7 +90,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {fontCss && <style>{fontCss}</style>}
-          <div data-template={template.id} data-style={template.style} className="flex min-h-screen flex-col bg-background text-foreground">
+          <div data-template={template.id} data-style={template.style} data-scheme={isDarkTemplate(template) ? 'dark' : 'light'} className="flex min-h-screen flex-col bg-background text-foreground">
             <AnalyticsTracker gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined} />
             <GoogleTag
               adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
