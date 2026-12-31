@@ -157,7 +157,7 @@ export async function testS3Connection(s: StorageSettings): Promise<{ ok: boolea
   }
 }
 
-export type LocalPhotoFile = { fileName: string; url: string; bytes: number }
+export type LocalPhotoFile = { fileName: string; url: string; bytes: number; modifiedAt: number }
 
 /** Photo files currently on the local disk (for the migration tool). */
 export async function listLocalPhotos(): Promise<LocalPhotoFile[]> {
@@ -167,7 +167,7 @@ export async function listLocalPhotos(): Promise<LocalPhotoFile[]> {
     for (const fileName of names) {
       if (fileName.startsWith('.')) continue
       const info = await stat(join(LOCAL_UPLOAD_DIR, fileName)).catch(() => null)
-      if (info?.isFile()) files.push({ fileName, url: `${LOCAL_URL_PREFIX}${fileName}`, bytes: info.size })
+      if (info?.isFile()) files.push({ fileName, url: `${LOCAL_URL_PREFIX}${fileName}`, bytes: info.size, modifiedAt: info.mtimeMs })
     }
     return files
   } catch {

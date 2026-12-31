@@ -391,9 +391,11 @@
 | currentUserRequiresTwoFactor | `getAdminUser` | — | [actions/staff-2fa.ts:261](../../app/actions/staff-2fa.ts#L261) |
 | regenerateRecoveryCodes | `getAdminUser`, `isRateLimited('staff-2fa')`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:276](../../app/actions/staff-2fa.ts#L276) |
 | setStaffTwoFactorRequired | **нет** | store_settings | [actions/staff-2fa.ts:301](../../app/actions/staff-2fa.ts#L301) |
-| testStorageConnection | `assertWritePermission('settings')` | — | [actions/storage.ts:23](../../app/actions/storage.ts#L23) |
-| getLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:35](../../app/actions/storage.ts#L35) |
-| migrateLocalPhotosToS3 | `assertWritePermission('settings')` | articles, categories, media_library, modal_ads, pages, product_variants, products, store_settings | [actions/storage.ts:48](../../app/actions/storage.ts#L48) |
+| testStorageConnection | `assertWritePermission('settings')` | — | [actions/storage.ts:24](../../app/actions/storage.ts#L24) |
+| getLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:36](../../app/actions/storage.ts#L36) |
+| migrateLocalPhotosToS3 | `assertWritePermission('settings')` | articles, categories, media_library, modal_ads, pages, product_variants, products, store_settings | [actions/storage.ts:59](../../app/actions/storage.ts#L59) |
+| getUnusedLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:192](../../app/actions/storage.ts#L192) |
+| deleteUnusedLocalPhotos | `assertWritePermission('settings')` | — | [actions/storage.ts:213](../../app/actions/storage.ts#L213) |
 | triggerSelfUpdate | `isRateLimited('system-update')` | — | [actions/system-update.ts:22](../../app/actions/system-update.ts#L22) |
 | createTtnForOrder | `assertWritePermission('orders')`, `isRateLimited('ttn-create')` | orders, ttn_attempts | [actions/ttn.ts:67](../../app/actions/ttn.ts#L67) |
 | printTtnForOrder | `assertPermission('orders')`, `isRateLimited('ttn-print')` | — | [actions/ttn.ts:492](../../app/actions/ttn.ts#L492) |

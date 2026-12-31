@@ -139,41 +139,47 @@ export async function migrateLocalPhotosToS3(
   return { ok: true, copied: files.length, rewritten, total: all.length, nextOffset, done: true }
 }
 
+/** Files newer than this may belong to a form that is not saved yet. */
+const UNSAVED_UPLOAD_MS = 24 * 60 * 60 * 1000
+const CLEANUP_CHUNK = 1000
+
 /**
- * File names referenced anywhere in the database: product/variant images,
- * media library, pages, categories, ads, articles, logo/favicon and any
- * /uploads/products/ mention inside store_settings JSON. Thumbnails
- * (<name>-thumb.webp) count as used when their original is used.
+ * File names mentioned anywhere in the database, in any column of any table:
+ * photos also live inside descriptions, article texts and old orders, and a
+ * list of known columns would miss the next one. A failed query must throw —
+ * skipping it would make every photo of that table look unused.
  */
 async function referencedPhotoNames(): Promise<Set<string>> {
-  const queries = [
-    `SELECT image AS v FROM products WHERE image LIKE '%/uploads/products/%'`,
-    `SELECT images::text AS v FROM products WHERE images::text LIKE '%/uploads/products/%'`,
-    `SELECT image AS v FROM product_variants WHERE image LIKE '%/uploads/products/%'`,
-    `SELECT url AS v FROM media_library WHERE url LIKE '%/uploads/products/%'`,
-    `SELECT cover_image AS v FROM pages WHERE cover_image LIKE '%/uploads/products/%'`,
-    `SELECT image AS v FROM categories WHERE image LIKE '%/uploads/products/%'`,
-    `SELECT image_url AS v FROM modal_ads WHERE image_url LIKE '%/uploads/products/%'`,
-    `SELECT cover_image AS v FROM articles WHERE cover_image LIKE '%/uploads/products/%'`,
-    `SELECT logo_url AS v FROM store_settings WHERE logo_url LIKE '%/uploads/products/%'`,
-    `SELECT favicon_url AS v FROM store_settings WHERE favicon_url LIKE '%/uploads/products/%'`,
-    `SELECT to_jsonb(store_settings)::text AS v FROM store_settings`,
-  ]
+  const tables = await pool.query<{ name: string }>(
+    `SELECT quote_ident(tablename) AS name FROM pg_tables WHERE schemaname = 'public'`,
+  )
   const names = new Set<string>()
-  for (const sql of queries) {
-    try {
-      const res = await pool.query(sql)
-      for (const row of res.rows as { v: string | null }[]) {
-        if (!row.v) continue
-        for (const match of row.v.matchAll(/\/uploads\/products\/([^\s"'\\]+)/g)) {
-          names.add(decodeURIComponent(match[1]))
-        }
+  for (const { name } of tables.rows) {
+    const res = await pool.query<{ file: string }>(
+      `SELECT DISTINCT m[1] AS file
+         FROM (SELECT t::text AS body FROM public.${name} t) row_text,
+              regexp_matches(body, '/uploads/products/([A-Za-z0-9._%-]+)', 'g') m
+        WHERE body LIKE '%/uploads/products/%'`,
+    )
+    for (const { file } of res.rows) {
+      names.add(file)
+      try {
+        names.add(decodeURIComponent(file))
+      } catch {
+        // Not an encoded name; the raw one is already kept.
       }
-    } catch (error) {
-      console.error('[storage] reference scan skipped:', (error as Error).message)
     }
   }
   return names
+}
+
+async function unusedLocalPhotos() {
+  // Files first: one uploaded and saved in between is then seen as used.
+  const files = await listLocalPhotos()
+  const referenced = await referencedPhotoNames()
+  const newest = Date.now() - UNSAVED_UPLOAD_MS
+  const unused = files.filter((f) => f.modifiedAt < newest && !isUsedPhoto(f.fileName, referenced))
+  return { files, unused }
 }
 
 function isUsedPhoto(fileName: string, referenced: Set<string>): boolean {
@@ -190,8 +196,7 @@ export async function getUnusedLocalPhotosInfo(): Promise<{
   unusedBytes: number
 }> {
   await assertWritePermission('settings')
-  const [files, referenced] = await Promise.all([listLocalPhotos(), referencedPhotoNames()])
-  const unused = files.filter((f) => !isUsedPhoto(f.fileName, referenced))
+  const { files, unused } = await unusedLocalPhotos()
   return {
     total: files.length,
     used: files.length - unused.length,
@@ -201,38 +206,25 @@ export async function getUnusedLocalPhotosInfo(): Promise<{
 }
 
 /**
- * Delete local photo files that nothing in the database references.
- * Chunked like the migration so thousands of files never time out;
- * the UI repeats with nextOffset until done. Referenced files and
- * thumbnails of referenced originals are never touched.
+ * Delete local photo files that nothing in the database references, one chunk
+ * per call. Deleted files leave the list, so the next call starts from the
+ * beginning again; `skip` only passes over files that could not be deleted.
  */
 export async function deleteUnusedLocalPhotos(
-  offset = 0,
-): Promise<{
-  ok: boolean
-  deleted?: number
-  total?: number
-  nextOffset?: number
-  done?: boolean
-  error?: string
-}> {
+  skip = 0,
+): Promise<{ ok: boolean; deleted: number; remaining: number; skip: number }> {
   const user = await assertWritePermission('settings')
-  const [all, referenced] = await Promise.all([listLocalPhotos(), referencedPhotoNames()])
-  const unused = all
-    .filter((f) => !isUsedPhoto(f.fileName, referenced))
-    .sort((a, b) => a.fileName.localeCompare(b.fileName))
-  const start = Math.max(0, Math.min(Math.floor(offset) || 0, unused.length))
-  const chunk = unused.slice(start, start + MIGRATION_CHUNK)
+  const { unused } = await unusedLocalPhotos()
+  unused.sort((a, b) => a.fileName.localeCompare(b.fileName))
+  const start = Math.max(0, Math.floor(skip) || 0)
+  const chunk = unused.slice(start, start + CLEANUP_CHUNK)
   let deleted = 0
   for (const file of chunk) {
     if (await deleteLocalPhoto(file.fileName)) deleted++
   }
-  const nextOffset = start + chunk.length
-  const done = nextOffset >= unused.length
-  if (done && unused.length > 0) {
-    void auditBy(user, { action: 'delete', entity: 'media' }, 'unusedPhotosDeleted', {
-      count: unused.length,
-    })
+  if (deleted > 0) {
+    void auditBy(user, { action: 'delete', entity: 'media' }, 'unusedPhotosDeleted', { count: deleted })
   }
-  return { ok: true, deleted, total: unused.length, nextOffset, done }
+  const remaining = Math.max(0, unused.length - start - chunk.length)
+  return { ok: true, deleted, remaining, skip: start + chunk.length - deleted }
 }
