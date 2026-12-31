@@ -1,7 +1,7 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
-import { and, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { db, pool, withDbClient, dbForClient } from '@/lib/db'
 import {
   orders,
@@ -51,6 +51,29 @@ import { formatPrice } from '@/lib/shop/format'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
 import { stripToPlainText, parseStrictRating, safeTextField } from '@/lib/shop/sanitize'
 import { composeCheckoutNote, formatRequisitesNote } from '@/lib/payments/public-requisites'
+
+/** Same rule as listingNeedsSizeChoice() on the storefront. */
+const needsVariantChoice = (options: { values?: string[] }[] | null, variantCount: number) =>
+  variantCount > 1 && (options ?? []).some((o) => (o.values?.length ?? 0) > 1)
+
+/** Product name in the shopper's language: it goes into the order, the emails and the receipt. */
+const localizedProductName = (locale: Locale) =>
+  locale === 'ru'
+    ? sql<string>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})`
+    : sql<string>`COALESCE(NULLIF(${products.nameUk}, ''), ${products.nameRu})`
+
+/**
+ * Online order whose gateway invoice could not be created. The promo slot is
+ * given back at once, otherwise the shopper's retry hits "code already used".
+ */
+async function cancelUnpaidCheckout(orderId: number, orderNumber: string, note: string) {
+  await pool.query(
+    `UPDATE orders SET status = 'cancelled', note = COALESCE(note || E'\\n', '') || $1 WHERE id = $2`,
+    [note, orderId],
+  )
+  const { releasePromotionUsageForOrder } = await import('@/lib/shop/promo-usage')
+  await releasePromotionUsageForOrder(orderNumber).catch((e) => reportError('checkout.promo-release', e, { context: { orderId } }))
+}
 
 // Guest access token cookie (3.4.107, fix 5). The cookie holds ONLY the
 // random token — never the order number. The previous behaviour (plain
@@ -419,18 +442,21 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   const rows = await db
     .select({
       id: products.id,
-      name: sql<string>`COALESCE(${products.nameRu}, ${products.nameUk})`,
+      name: localizedProductName(locale),
       sku: products.sku,
       price: products.price,
       costPrice: products.costPrice,
       image: products.image,
       quantity: products.quantity,
+      isInStock: products.isInStock,
+      options: products.options,
       variantsEnabled: products.variantsEnabled,
       availabilityMode: products.availabilityMode,
       salesType: products.salesType,
     })
     .from(products)
-    .where(and(inArray(products.id, ids), sql`${products.deletedAt} IS NULL`))
+    // A cart can outlive the product being hidden from the storefront.
+    .where(and(inArray(products.id, ids), sql`${products.deletedAt} IS NULL`, eq(products.isVisible, true)))
 
   const byId = new Map(rows.map((r) => [r.id, r]))
 
@@ -450,10 +476,24 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
     .filter((i) => i.variantId != null && byId.get(i.productId)?.variantsEnabled)
     .map((i) => i.variantId)
     .filter((v): v is number => typeof v === 'number')
-  const variantRows = variantIds.length
-    ? await db.select().from(productVariants).where(inArray(productVariants.id, variantIds))
-    : []
+  // Lines without a variant whose product has variants: loaded by product.
+  const parentLineIds = input.items
+    .filter((i) => i.variantId == null && byId.get(i.productId)?.variantsEnabled)
+    .map((i) => i.productId)
+  const variantRows =
+    variantIds.length || parentLineIds.length
+      ? await db
+          .select()
+          .from(productVariants)
+          .where(or(inArray(productVariants.id, variantIds), inArray(productVariants.productId, parentLineIds)))
+      : []
   const variantById = new Map(variantRows.map((v) => [v.id, v]))
+  // A single variant needs no choice, but its own stock must be written off.
+  input.items = input.items.map((i) => {
+    if (i.variantId != null || !byId.get(i.productId)?.variantsEnabled) return i
+    const own = variantRows.filter((v) => v.productId === i.productId)
+    return own.length === 1 ? { ...i, variantId: own[0].id } : i
+  })
 
   const lineItems: {
     productId: number
@@ -499,7 +539,12 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
       continue
     }
 
-    if (p.quantity < qty && !isPreorder) {
+    // Added to the cart before the product got sizes: the order would not say
+    // which one to ship, and its stock would come off the wrong row.
+    if (p.variantsEnabled && needsVariantChoice(p.options, variantRows.filter((v) => v.productId === p.id).length)) {
+      return { success: false, error: fillTemplate(t.variantUnavailable, { name: p.name }) }
+    }
+    if ((!p.isInStock || p.quantity < qty) && !isPreorder) {
       return { success: false, error: fillTemplate(t.productOutOfStock, { name: p.name }) }
     }
     lineItems.push({
@@ -869,10 +914,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           })
         } catch (e) {
           console.error('[checkout] payment row failed:', (e as Error).message)
-          await pool.query(
-            `UPDATE orders SET status = 'cancelled', note = COALESCE(note || E'\n', '') || $1 WHERE id = $2`,
-            [locale === 'ru' ? 'Не удалось сохранить платёж после создания инвойса шлюза' : 'Не вдалося зберегти платіж після створення інвойса шлюзу', order.id],
-          )
+          await cancelUnpaidCheckout(order.id, orderNumber, locale === 'ru' ? 'Не удалось сохранить платёж после создания инвойса шлюза' : 'Не вдалося зберегти платіж після створення інвойса шлюзу')
           return { success: false, error: t.paymentInvoiceFailed }
         }
         paymentUrl = result.paymentUrl // external gateway page
@@ -887,10 +929,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           alertAdmin: true,
           context: { gateway: gateway.code },
         })
-        await pool.query(
-          `UPDATE orders SET status = 'cancelled', note = COALESCE(note || E'\n', '') || $1 WHERE id = $2`,
-          [`${locale === 'ru' ? 'Ошибка шлюза' : 'Помилка шлюзу'} ${gateway.code}`, order.id],
-        )
+        await cancelUnpaidCheckout(order.id, orderNumber, `${locale === 'ru' ? 'Ошибка шлюза' : 'Помилка шлюзу'} ${gateway.code}`)
         return {
           success: false,
           error: t.paymentInvoiceFailed,
@@ -902,10 +941,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
       // No live gateway (unconfigured / test mode). Do not fall through to the
       // built-in demo page — that lets the shopper mark the order paid with no
       // real charge. Cancel and ask them to pick another method.
-      await pool.query(
-        `UPDATE orders SET status = 'cancelled', note = COALESCE(note || E'\\n', '') || $1 WHERE id = $2`,
-        [locale === 'ru' ? 'Онлайн-оплата недоступна: нет живого шлюза' : 'Онлайн-оплата недоступна: немає живого шлюзу', order.id],
-      )
+      await cancelUnpaidCheckout(order.id, orderNumber, locale === 'ru' ? 'Онлайн-оплата недоступна: нет живого шлюза' : 'Онлайн-оплата недоступна: немає живого шлюзу')
       return { success: false, error: t.paymentInvoiceFailed }
     }
   }
@@ -1018,19 +1054,20 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
   const productRow = await db
     .select({
       id: products.id,
-      name: sql<string>`COALESCE(${products.nameRu}, ${products.nameUk})`,
+      name: localizedProductName(locale),
       sku: products.sku,
       price: products.price,
       costPrice: products.costPrice,
       image: products.image,
       quantity: products.quantity,
       isInStockFlag: products.isInStock,
+      options: products.options,
       variantsEnabled: products.variantsEnabled,
       availabilityMode: products.availabilityMode,
       salesType: products.salesType,
     })
     .from(products)
-    .where(and(eq(products.id, productId), sql`${products.deletedAt} IS NULL`))
+    .where(and(eq(products.id, productId), sql`${products.deletedAt} IS NULL`, eq(products.isVisible, true)))
   const first = productRow[0]
   if (!first) return { success: false, error: t.someItemsUnavailable }
   // Same storefront rule as lib/shop/queries.ts toShopProduct: genuinely out
@@ -1056,8 +1093,17 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     image: string | null
     options: Record<string, unknown> | null
   } | null = null
-  if (variantId != null && p.variantsEnabled) {
-    const [v] = await db.select().from(productVariants).where(eq(productVariants.id, variantId))
+  if (p.variantsEnabled) {
+    const found = await db
+      .select()
+      .from(productVariants)
+      .where(variantId != null ? eq(productVariants.id, variantId) : eq(productVariants.productId, productId))
+      .limit(2)
+    if (variantId == null && needsVariantChoice(p.options, found.length)) {
+      return { success: false, error: t.invalidVariant }
+    }
+    // Without an id: only a single variant can be taken for the shopper.
+    const v = found.length === 1 ? found[0] : undefined
     variantRow = v
       ? {
           id: v.id,

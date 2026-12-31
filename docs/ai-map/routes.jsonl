@@ -28,7 +28,7 @@
 {"url":"/admin/logs","type":"page","method":"GET","file":"app/admin/logs/page.tsx","line":7,"guards":["requireOwner('logs')"],"reads":["admin_logs","store_settings","user"]}
 {"url":"/admin/media","type":"page","method":"GET","file":"app/admin/media/page.tsx","line":7,"guards":["requirePermission('products')"],"reads":["media_library"]}
 {"url":"/admin/modal-ads","type":"page","method":"GET","file":"app/admin/modal-ads/page.tsx","line":6,"guards":["requirePermission('modal_ads')"],"reads":["modal_ads"]}
-{"url":"/admin/orders","type":"page","method":"GET","file":"app/admin/orders/page.tsx","line":7,"guards":["requirePermission('orders')"],"reads":["orders"]}
+{"url":"/admin/orders","type":"page","method":"GET","file":"app/admin/orders/page.tsx","line":7,"guards":["requirePermission('orders')"],"reads":["orders","payments"]}
 {"url":"/admin/orders/[id]","type":"page","method":"GET","file":"app/admin/orders/[id]/page.tsx","line":9,"guards":["requirePermission('orders')"],"reads":["fiscal_refunds","order_history","order_items","orders","payments","products","store_settings"]}
 {"url":"/admin/orders/new","type":"page","method":"GET","file":"app/admin/orders/new/page.tsx","line":6,"guards":["requireWritePermission('orders')"]}
 {"url":"/admin/pages","type":"page","method":"GET","file":"app/admin/pages/page.tsx","line":8,"guards":["requirePermission('pages')"],"reads":["pages"]}

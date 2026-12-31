@@ -212,7 +212,7 @@ export function buildAdminOrderHtml(
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
   <tr><td style="padding:24px 28px;border-bottom:1px solid #ececea">
     <div style="font-size:20px;font-weight:800;color:#1a1a1a">🛒 Нове замовлення №${escHtml(String(order.orderNumber))}</div>
-    <div style="font-size:13px;color:#6b6b68;margin-top:4px">${escHtml(new Date().toLocaleString('uk-UA'))}</div>
+    <div style="font-size:13px;color:#6b6b68;margin-top:4px">${escHtml(new Date(order.createdAt ?? Date.now()).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }))}</div>
   </td></tr>
   <tr><td style="padding:20px 28px 4px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#4a4a47">
@@ -344,7 +344,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
       `SELECT id, order_number, customer_name, customer_phone, customer_email,
               delivery_method, delivery_city, delivery_branch, delivery_address,
               delivery_cost, delivery_status, tracking_number, payment_method,
-              payment_status, items_total, total, currency, status, note
+              payment_status, items_total, total, currency, status, note, created_at
          FROM orders WHERE id = $1`,
       [orderId],
     ),
@@ -599,6 +599,7 @@ function normalizeOrder(r: Record<string, unknown>): Order {
     paymentMethod: r.payment_method,
     paymentStatus: r.payment_status,
     itemsTotal: r.items_total,
+    createdAt: r.created_at,
   } as Order
 }
 

@@ -60,6 +60,7 @@ export default async function PromotionsPage() {
   const lp = (path: string) => localizedPath(path, locale)
   const siteUrl = await getCanonicalSiteUrl()
   const dateFmt = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-UA' : 'uk-UA', {
+    timeZone: 'Europe/Kyiv',
     day: 'numeric',
     month: 'long',
     year: 'numeric',

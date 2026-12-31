@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       p.description_ru,
       p.created_at,
       COALESCE(
-        (SELECT string_agg(c.name_ru, ' | ' ORDER BY c.id)
+        (SELECT string_agg(COALESCE(NULLIF(c.name_ru, ''), c.name_uk), ' | ' ORDER BY c.id)
          FROM product_category pc
          JOIN categories c ON c.id = pc.category_id
          WHERE pc.product_id = p.id),

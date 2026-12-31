@@ -14,7 +14,7 @@ const NP_URL = 'https://api.novaposhta.ua/v2.0/json/'
 // with the store's key. Rate-limit per IP so a script cannot burn the API
 // quota (NP throttles/blocks keys that flood requests).
 async function isNpSearchRateLimited(): Promise<boolean> {
-  return await isRateLimited('np-search', clientIpFromHeaders(await headers()), 30)
+  return await isRateLimited('np-search', clientIpFromHeaders(await headers()), 60)
 }
 
 async function getApiKey(): Promise<string | null> {
@@ -70,6 +70,8 @@ export async function searchCities(query: string): Promise<NpCity[]> {
 
 export type NpWarehouse = { ref: string; name: string; number: string }
 
+const POSTOMAT_TYPE_REF = 'f9316480-5f2d-425d-bc2c-ac7cd29decf0'
+
 export async function loadNovaPoshtaSender(apiKeyFromForm?: string): Promise<
   | { ok: true; refs: import('@/lib/delivery/np-sender').NpSenderRefs }
   | { ok: false; error: string }
@@ -111,11 +113,16 @@ export async function loadNovaPoshtaSender(apiKeyFromForm?: string): Promise<
   return fetched
 }
 
-export async function searchWarehouses(cityRef: string, query = ''): Promise<NpWarehouse[]> {
+export async function searchWarehouses(
+  cityRef: string,
+  query = '',
+  type?: 'branch' | 'postomat',
+): Promise<NpWarehouse[]> {
   if (!cityRef) return []
   if (await isNpSearchRateLimited()) return []
   const props: Record<string, unknown> = { CityRef: cityRef, Limit: 50, Page: 1 }
-  if (query.trim()) props.FindByString = query.trim()
+  if (typeof query === 'string' && query.trim()) props.FindByString = query.trim().slice(0, 100)
+  if (type === 'postomat') props.TypeOfWarehouseRef = POSTOMAT_TYPE_REF
   const res = await npRequest('AddressGeneral', 'getWarehouses', props)
   if (!res.success) return []
   return (res.data ?? []).map((w: Record<string, unknown>) => ({

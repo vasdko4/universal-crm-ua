@@ -20,6 +20,7 @@ import { ORDER_STATUSES, PAYMENT_STATUSES, getOrderStatusLabel, getPaymentStatus
 import { normalizeUaPhone } from '@/lib/shop/phone'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
+import { financialOrdersWhere, financialPaymentsJoin, netOrderTotal } from '@/lib/analytics/financial'
 import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -125,10 +126,10 @@ export async function getOrderStats() {
   const res = await pool.query(`
     SELECT
       COUNT(*)::int AS total,
-      COUNT(*) FILTER (WHERE status = 'new')::int AS new,
-      COUNT(*) FILTER (WHERE status NOT IN ('done','cancelled'))::int AS active,
-      COALESCE(SUM(total) FILTER (WHERE payment_status = 'paid'), 0)::float AS revenue
-    FROM orders
+      COUNT(*) FILTER (WHERE o.status = 'new')::int AS new,
+      COUNT(*) FILTER (WHERE o.status NOT IN ('done','cancelled'))::int AS active,
+      COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.payment_status = 'paid' AND ${financialOrdersWhere('o')}), 0)::float AS revenue
+    FROM orders o ${financialPaymentsJoin('o', 'p')}
   `)
   return res.rows[0] as { total: number; new: number; active: number; revenue: number }
 }
@@ -171,7 +172,8 @@ export async function searchProductsForOrder(query: string) {
   const rows = await db
     .select({
       id: products.id,
-      name: sql<string>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})`,
+      // Goes into the order, the emails and the receipt: Ukrainian first.
+      name: sql<string>`COALESCE(NULLIF(${products.nameUk}, ''), ${products.nameRu})`,
       sku: products.sku,
       price: products.price,
       image: products.image,
@@ -867,6 +869,20 @@ export async function updateOrderDelivery(
   if (data.deliveryCity !== undefined) set.deliveryCity = data.deliveryCity
   if (data.deliveryBranch !== undefined) set.deliveryBranch = data.deliveryBranch
   if (data.deliveryAddress !== undefined) set.deliveryAddress = data.deliveryAddress
+  // The Nova Poshta refs belong to the old text: kept, the TTN would still go
+  // to the previous branch.
+  const cityChanged = sql`${orders.deliveryCity} IS DISTINCT FROM ${data.deliveryCity ?? null}`
+  const branchChanged = sql`${orders.deliveryBranch} IS DISTINCT FROM ${data.deliveryBranch ?? null}`
+  if (data.deliveryCity !== undefined) {
+    set.deliveryCityRef = sql`CASE WHEN ${cityChanged} THEN NULL ELSE ${orders.deliveryCityRef} END`
+  }
+  if (data.deliveryCity !== undefined || data.deliveryBranch !== undefined) {
+    const changed = [
+      ...(data.deliveryCity !== undefined ? [cityChanged] : []),
+      ...(data.deliveryBranch !== undefined ? [branchChanged] : []),
+    ]
+    set.deliveryWarehouseRef = sql`CASE WHEN ${sql.join(changed, sql` OR `)} THEN NULL ELSE ${orders.deliveryWarehouseRef} END`
+  }
   // Normalize the TTN: trim whitespace; empty/blank means "no TTN" (NULL),
   // restoring the invariant the 3.4.91 migration established — an empty
   // string must never reach the unique index, or a second order cleared the

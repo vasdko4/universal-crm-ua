@@ -65,7 +65,7 @@ export function OrderReceipt({
           <p className="text-sm font-bold uppercase tracking-wide">{storeName}</p>
           <div className="my-2 border-t border-dashed border-neutral-400" />
           <p>{dict.checkNumber}{orderNumber}</p>
-          {date && <p>{date.toLocaleString(dateLocale)}</p>}
+          {date && <p>{date.toLocaleString(dateLocale, { timeZone: 'Europe/Kyiv' })}</p>}
         </div>
 
         <div className="my-3 border-t border-dashed border-neutral-400" />

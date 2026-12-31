@@ -12,26 +12,26 @@
 | [security](#security) | 13 | 1552 | 71 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 47 | 5818 | 71 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5494 | 129 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, system и ещё 9 |
-| [delivery](#delivery) | 13 | 2193 | 49 | delivery_methods, notification_outbox, orders, ttn_attempts | ui, security, db, auth, settings, i18n и ещё 4 |
+| [delivery](#delivery) | 13 | 2241 | 50 | delivery_methods, notification_outbox, orders, ttn_attempts | ui, security, db, auth, settings, i18n и ещё 4 |
 | [prom](#prom) | 19 | 4150 | 113 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 3 | db, security, ui, shared, catalog, auth и ещё 10 |
 | [analytics](#analytics) | 25 | 5232 | 131 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, db, shared и ещё 8 |
 | [feeds](#feeds) | 10 | 884 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
-| [promotions](#promotions) | 20 | 4648 | 93 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, storefront, auth, shared и ещё 7 |
-| [notifications](#notifications) | 7 | 1475 | 36 | notification_outbox, order_history | db, security, settings, system, shared, auth и ещё 5 |
+| [promotions](#promotions) | 20 | 4652 | 93 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, storefront, auth, shared и ещё 7 |
+| [notifications](#notifications) | 7 | 1476 | 36 | notification_outbox, order_history | db, security, settings, system, shared, auth и ещё 5 |
 | [cron](#cron) | 8 | 743 | 19 | cron_jobs | ui, db, i18n, auth, security, system и ещё 2 |
-| [cart](#cart) | 14 | 3885 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 14 |
-| [orders](#orders) | 29 | 6731 | 103 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
+| [cart](#cart) | 14 | 3933 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 14 |
+| [orders](#orders) | 29 | 6793 | 106 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
 | [customers](#customers) | 27 | 2818 | 64 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, auth, shared, orders и ещё 5 |
 | [reviews](#reviews) | 14 | 1778 | 50 | product_questions, product_reviews | ui, security, shared, auth, storefront, orders и ещё 3 |
-| [content](#content) | 20 | 3278 | 56 | article_categories, articles, pages | ui, i18n, db, shared, auth, security и ещё 6 |
+| [content](#content) | 20 | 3280 | 56 | article_categories, articles, pages | ui, i18n, db, shared, auth, security и ещё 6 |
 | [media](#media) | 18 | 1468 | 54 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
-| [catalog](#catalog) | 60 | 11390 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
+| [catalog](#catalog) | 60 | 11391 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4369 | 61 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1638 | 37 | admin_logs, error_logs | ui, i18n, db, auth, shared, security и ещё 1 |
-| [storefront](#storefront) | 37 | 10839 | 142 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
+| [storefront](#storefront) | 37 | 10847 | 143 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1707 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 50 | 15265 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 50 | 15280 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 9 | 464 | 32 | customers | db, storefront, analytics |
 
 ## i18n
@@ -264,8 +264,8 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts) | 126 | 6 |  |
-| [actions/ttn.ts](../../app/actions/ttn.ts) | 499 | 4 |  |
+| [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts) | 133 | 6 |  |
+| [actions/ttn.ts](../../app/actions/ttn.ts) | 507 | 4 |  |
 | [delivery/page.tsx](../../app/admin/delivery/page.tsx) | 15 | 1 |  |
 | [np-label/route.ts](../../app/api/admin/np-label/route.ts) | 70 | 1 |  |
 | [delivery-sync/route.ts](../../app/api/cron/delivery-sync/route.ts) | 63 | 1 |  |
@@ -273,7 +273,7 @@
 | [warehouses/route.ts](../../app/api/v1/delivery/nova-poshta/warehouses/route.ts) | 29 | 1 |  |
 | [delivery/delivery-manager.tsx](../../components/delivery/delivery-manager.tsx) | 274 | 3 |  |
 | [delivery/nova-poshta-search.tsx](../../components/delivery/nova-poshta-search.tsx) | 188 | 1 |  |
-| [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 410 | 11 |  |
+| [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 443 | 12 |  |
 | [delivery/np-sender.ts](../../lib/delivery/np-sender.ts) | 105 | 8 |  |
 | [delivery/sync-tracking.ts](../../lib/delivery/sync-tracking.ts) | 208 | 1 |  |
 | [delivery/ttn.ts](../../lib/delivery/ttn.ts) | 178 | 10 |  |
@@ -380,7 +380,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [promocodes/page.tsx](../../app/%28shop%29/account/%28protected%29/promocodes/page.tsx) | 15 | 2 |  |
-| [promotions/page.tsx](../../app/%28shop%29/promotions/page.tsx) | 167 | 2 |  |
+| [promotions/page.tsx](../../app/%28shop%29/promotions/page.tsx) | 168 | 2 |  |
 | [actions/customer-promos.ts](../../app/actions/customer-promos.ts) | 61 | 1 |  |
 | [actions/modal-ads.ts](../../app/actions/modal-ads.ts) | 323 | 11 |  |
 | [modal-ads/page.tsx](../../app/admin/modal-ads/page.tsx) | 18 | 1 |  |
@@ -390,7 +390,7 @@
 | [promotions/route.ts](../../app/api/v1/promotions/route.ts) | 60 | 1 |  |
 | [modal-ads/modal-ads-manager.tsx](../../components/modal-ads/modal-ads-manager.tsx) | 950 | 9 |  |
 | [promotions/promotion-form.tsx](../../components/promotions/promotion-form.tsx) | 779 | 11 |  |
-| [promotions/promotions-list.tsx](../../components/promotions/promotions-list.tsx) | 492 | 7 |  |
+| [promotions/promotions-list.tsx](../../components/promotions/promotions-list.tsx) | 495 | 7 |  |
 | [account/promo-list.tsx](../../components/shop/account/promo-list.tsx) | 91 | 2 |  |
 | [shop/modal-ad.tsx](../../components/shop/modal-ad.tsx) | 566 | 11 |  |
 | [shop/promo-popup.tsx](../../components/shop/promo-popup.tsx) | 112 | 3 |  |
@@ -416,7 +416,7 @@
 | [email-image/route.ts](../../app/api/email-image/route.ts) | 17 | 1 |  |
 | [message/route.ts](../../app/api/orders/%5Bid%5D/message/route.ts) | 133 | 1 |  |
 | [lib/mailer.ts](../../lib/mailer.ts) | 122 | 1 |  |
-| [lib/notifications.ts](../../lib/notifications.ts) | 762 | 25 |  |
+| [lib/notifications.ts](../../lib/notifications.ts) | 763 | 25 |  |
 | [lib/order-messages.ts](../../lib/order-messages.ts) | 348 | 6 |  |
 
 ## cron
@@ -458,7 +458,7 @@
 | [abandoned-carts/abandoned-carts-manager.tsx](../../components/abandoned-carts/abandoned-carts-manager.tsx) | 249 | 6 |  |
 | [shop/cart-drawer.tsx](../../components/shop/cart-drawer.tsx) | 123 | 1 |  |
 | [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 175 | 1 |  |
-| [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1634 | 6 |  |
+| [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1682 | 6 |  |
 | [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 380 | 4 |  |
 | [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 240 | 11 |  |
 | [shop/checkout-stock.ts](../../lib/shop/checkout-stock.ts) | 34 | 2 | Pure stock math used by checkout / fulfillment. |
@@ -471,14 +471,14 @@
 
 - Читает: customers, fiscal_refunds, order_history, order_items, orders, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
 - Пишет: abandoned_carts, analytics_events, customers, order_history, order_items, orders, payments, product_questions, product_reviews, product_variants, products, stock_movements
-- Зависит от: ui, i18n, db, shared, security, storefront, payments, auth, system, notifications, cart, promotions, admin, analytics, settings, delivery, customers, prom
+- Зависит от: ui, i18n, db, shared, security, storefront, payments, auth, analytics, system, notifications, cart, promotions, admin, settings, delivery, customers, prom
 - Используется в: customers, cart, catalog, payments, reviews, notifications, delivery, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 253 | 2 |  |
-| [actions/orders.ts](../../app/actions/orders.ts) | 914 | 13 |  |
-| [actions/shop.ts](../../app/actions/shop.ts) | 1619 | 25 |  |
+| [actions/orders.ts](../../app/actions/orders.ts) | 930 | 13 |  |
+| [actions/shop.ts](../../app/actions/shop.ts) | 1665 | 28 |  |
 | [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 26 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 9 | 1 |  |
 | [orders/page.tsx](../../app/admin/orders/page.tsx) | 39 | 1 |  |
@@ -583,7 +583,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[slug]/page.tsx](../../app/%28shop%29/%5Bslug%5D/page.tsx) | 79 | 2 |  |
-| [[slug]/page.tsx](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx) | 190 | 2 |  |
+| [[slug]/page.tsx](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx) | 191 | 2 |  |
 | [articles/page.tsx](../../app/%28shop%29/articles/page.tsx) | 120 | 2 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/p/%5Bslug%5D/page.tsx) | 57 | 2 |  |
 | [actions/articles.ts](../../app/actions/articles.ts) | 287 | 13 |  |
@@ -598,7 +598,7 @@
 | [articles/articles-manager.tsx](../../components/articles/articles-manager.tsx) | 362 | 1 |  |
 | [pages/page-editor-dialog.tsx](../../components/pages/page-editor-dialog.tsx) | 349 | 1 |  |
 | [pages/pages-manager.tsx](../../components/pages/pages-manager.tsx) | 319 | 1 |  |
-| [shop/article-card.tsx](../../components/shop/article-card.tsx) | 110 | 1 |  |
+| [shop/article-card.tsx](../../components/shop/article-card.tsx) | 111 | 1 |  |
 | [shop/articles.ts](../../lib/shop/articles.ts) | 164 | 4 |  |
 | [shop/pages.ts](../../lib/shop/pages.ts) | 67 | 3 |  |
 | [scripts/seed-articles.mjs](../../scripts/seed-articles.mjs) | 297 | 1 | One-off seed: fills article_categories and articles with store-related content. |
@@ -653,7 +653,7 @@
 | [actions/categories.ts](../../app/actions/categories.ts) | 240 | 9 |  |
 | [actions/groups.ts](../../app/actions/groups.ts) | 214 | 9 |  |
 | [actions/import.ts](../../app/actions/import.ts) | 300 | 4 |  |
-| [actions/products.ts](../../app/actions/products.ts) | 1236 | 31 |  |
+| [actions/products.ts](../../app/actions/products.ts) | 1237 | 31 |  |
 | [categories/page.tsx](../../app/admin/categories/page.tsx) | 11 | 1 |  |
 | [groups/page.tsx](../../app/admin/groups/page.tsx) | 11 | 1 |  |
 | [import/page.tsx](../../app/admin/import/page.tsx) | 12 | 1 |  |
@@ -790,7 +790,7 @@
 | [shop/contact-widget.tsx](../../components/shop/contact-widget.tsx) | 197 | 4 |  |
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
-| [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 178 | 2 |  |
+| [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 186 | 3 |  |
 | [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 189 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 424 | 11 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
@@ -901,7 +901,7 @@
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 250 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
-| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 139 | 0 | Аудит проекта, 2026-12-30 |
+| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 154 | 0 | Аудит проекта, 2026-12-30 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |

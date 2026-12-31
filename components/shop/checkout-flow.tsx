@@ -356,6 +356,9 @@ export function CheckoutFlow({
       setUpIndex(a.postIndex || '')
     } else {
       // Nova Poshta: prefill the free-text city + branch fields.
+      // A branch picked for the previous address must not go with this one.
+      setWarehouse(null)
+      setWarehouses([])
       if (a.city) {
         setCityQuery(a.city)
         setCity({ ref: a.cityRef || '', name: a.city, area: '', deliveryCityRef: a.cityRef || '' })
@@ -363,7 +366,7 @@ export function CheckoutFlow({
       if (a.branchType === 'postomat' || a.branchType === 'branch') {
         setBranchType(a.branchType)
       }
-      if (a.branch) setBranchQuery(a.branch)
+      setBranchQuery(a.branch || '')
     }
   }
 
@@ -487,29 +490,63 @@ export function CheckoutFlow({
 
   const isPostomatName = (n: string) => /поштомат|почтомат/i.test(n)
   const branchSuggestions = useMemo(() => {
-    const q = branchQuery.trim().toLowerCase()
+    const typed = branchQuery.trim()
+    const number = /№\s*(\d+)/.exec(typed)?.[1] ?? typed
+    const q = typed.toLowerCase()
     return warehouses
       .filter((w) => (branchType === 'postomat' ? isPostomatName(w.name) : !isPostomatName(w.name)))
-      .filter((w) => (q.length === 0 ? true : w.name.toLowerCase().includes(q) || w.number.includes(branchQuery.trim())))
+      .filter((w) => (q.length === 0 ? true : w.name.toLowerCase().includes(q) || w.number.includes(number)))
+      .sort((a, b) => Number(b.number === number) - Number(a.number === number))
       .slice(0, 50)
   }, [warehouses, branchType, branchQuery])
 
-  async function selectCity(c: NpCity) {
+  function selectCity(c: NpCity) {
     setCity(c)
     setCityQuery(c.name)
     setCities([])
+    setWarehouses([])
     setWarehouse(null)
     setBranchQuery('')
-    setLoadingWh(true)
-    try {
-      // Nova Poshta getWarehouses needs the reference-book city ref
-      // (DeliveryCity), not the settlement Ref returned by searchSettlements.
-      const res = await searchWarehouses(c.deliveryCityRef || c.ref)
-      setWarehouses(res)
-    } finally {
-      setLoadingWh(false)
-    }
   }
+
+  // Nova Poshta returns one page per request and a big city has thousands of
+  // branches, so the text goes to the server instead of filtering page one.
+  // getWarehouses needs the reference-book city ref (DeliveryCity), not the
+  // settlement Ref returned by searchSettlements.
+  const cityRef = city ? city.deliveryCityRef || city.ref : ''
+  const cityName = city?.name ?? ''
+  const branchPicked = !!warehouse
+  useEffect(() => {
+    if (!isNova || !cityName || branchPicked) return
+    let stale = false
+    const timer = setTimeout(async () => {
+      setLoadingWh(true)
+      try {
+        const typed = branchQuery.trim()
+        const query = /№\s*(\d+)/.exec(typed)?.[1] ?? typed
+        const found = cityRef ? await searchWarehouses(cityRef, query, branchType) : []
+        if (stale) return
+        setWarehouses(found)
+        // A saved address keeps only the text: link it to the real branch.
+        const exact = found.find((w) => w.name === typed)
+        if (exact) setWarehouse(exact)
+        // Addresses saved earlier hold the settlement ref: look the city up again.
+        if (found.length === 0 && city?.area === '') {
+          const plain = cityName.split(',')[0].replace(/^\s*(?:м|с|смт)\.\s*/u, '')
+          const match = (await searchCities(plain)).find((c) => c.name === cityName)
+          if (!stale && match) setCity({ ...match, area: match.area || cityName })
+        }
+      } catch {
+        // Suggestions only: the branch can still be typed by hand.
+      } finally {
+        if (!stale) setLoadingWh(false)
+      }
+    }, 350)
+    return () => {
+      stale = true
+      clearTimeout(timer)
+    }
+  }, [isNova, city, cityRef, cityName, branchPicked, branchQuery, branchType])
 
   // ---- Abandoned cart tracking ----------------------------------------------
   // Once the visitor typed contact info (phone or email), we snapshot the cart
@@ -520,6 +557,7 @@ export function CheckoutFlow({
   // stable across retries (double-tap, lost response) so a retried submit
   // returns the already-created order instead of a duplicate.
   const idempotencyKeyRef = useRef<string>('')
+  const submittedRef = useRef<string>('')
   useEffect(() => {
     if (idempotencyKeyRef.current) return
     idempotencyKeyRef.current = crypto.randomUUID()
@@ -632,8 +670,7 @@ export function CheckoutFlow({
     setError(null)
     setSubmitting(true)
     try {
-      const submitOnce = () =>
-        createStorefrontOrder({
+      const order = {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           phone: normalizeUaPhone(phone) ?? phone.trim(),
@@ -654,8 +691,17 @@ export function CheckoutFlow({
           promoCode: applied?.code || undefined,
           items: items.map((i) => ({ productId: i.id, quantity: i.quantity, variantId: i.variantId ?? undefined })),
           cartToken: cartTokenRef.current || undefined,
-          idempotencyKey: idempotencyKeyRef.current || undefined,
-        })
+      }
+      // The key protects a repeat of the SAME order. After Back from the
+      // payment page the shopper may change the cart, delivery or payment:
+      // with the old key they would get the old order back.
+      const fingerprint = JSON.stringify(order)
+      if (submittedRef.current && submittedRef.current !== fingerprint) {
+        idempotencyKeyRef.current = crypto.randomUUID()
+      }
+      submittedRef.current = fingerprint
+      const submitOnce = () =>
+        createStorefrontOrder({ ...order, idempotencyKey: idempotencyKeyRef.current || undefined })
       let res = await submitOnce()
       // A3: the order may already exist but its gateway invoice is still
       // being created by a parallel request (retryable). Wait for it
@@ -695,7 +741,7 @@ export function CheckoutFlow({
             phone: normalizeUaPhone(phone) ?? phone.trim(),
             deliveryMethod: delivery,
             city: isNova ? city?.name ?? null : upCity.trim() || null,
-            cityRef: isNova ? city?.ref ?? null : null,
+            cityRef: isNova ? city?.deliveryCityRef || city?.ref || null : null,
             branch: isNova ? branchQuery.trim() || null : null,
             branchType: isNova ? branchType : null,
             postIndex: isUkr ? upIndex.trim() || null : null,
@@ -1026,6 +1072,8 @@ export function CheckoutFlow({
                             onClick={() => {
                               setBranchType(opt.value)
                               setBranchQuery('')
+                              setWarehouse(null)
+                              setWarehouses([])
                             }}
                             className={cn(
                               'h-10 rounded-md border text-sm font-medium transition-colors',

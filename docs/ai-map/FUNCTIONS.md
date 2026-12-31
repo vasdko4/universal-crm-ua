@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1905. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1910. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1045,17 +1045,17 @@
 | getApiKey | 20 | function | 2 |  |
 | npRequest | 30 | function | 2 |  |
 | **searchCities** | 53 | function | 2 |  |
-| **loadNovaPoshtaSender** | 73 | function | 1 |  |
-| **searchWarehouses** | 114 | function | 2 |  |
+| **loadNovaPoshtaSender** | 75 | function | 1 |  |
+| **searchWarehouses** | 116 | function | 2 |  |
 
 ### app/actions/ttn.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| npConfig | 40 | function | 2 |  |
-| persistSenderRefs | 49 | function | 1 |  |
-| **createTtnForOrder** | 66 | function | 1 |  |
-| **printTtnForOrder** | 481 | function | 1 |  |
+| npConfig | 41 | function | 2 |  |
+| persistSenderRefs | 50 | function | 1 |  |
+| **createTtnForOrder** | 67 | function | 1 |  |
+| **printTtnForOrder** | 489 | function | 1 |  |
 
 ### app/admin/delivery/page.tsx
 
@@ -1114,8 +1114,9 @@
 | **parseNpDateTime** | 230 | function | 1 | Parses a Nova Poshta `DateTime` (`dd.mm.yyyy hh:mm:ss`) into epoch ms. |
 | **matchRecentDocument** | 258 | function | 1 | Picks the waybill to bind when reconciling a TTN create whose response was lost. |
 | **fetchSenderProfile** | 282 | function | 2 |  |
-| **searchCities** | 350 | function | 2 |  |
-| **searchWarehouses** | 366 | function | 1 |  |
+| **searchCities** | 350 | function | 3 |  |
+| **searchWarehouses** | 366 | function | 2 |  |
+| **resolveRecipientWarehouse** | 417 | function | 1 | Finds the refs for a city and branch stored as text: orders made by phone, from a saved address, or with the branch typed instead of picked. |
 
 ### lib/delivery/np-sender.ts
 
@@ -1539,9 +1540,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **financialOrdersWhere** | 25 | function | 15 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded mo… |
-| **financialPaymentsJoin** | 30 | function | 7 | The LEFT JOIN that makes netOrderTotal() available. |
-| **netOrderTotal** | 40 | function | 7 | Net order amount: total minus whatever was already refunded (0 when the order has no payment row, e.g. |
+| **financialOrdersWhere** | 25 | function | 16 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded mo… |
+| **financialPaymentsJoin** | 30 | function | 8 | The LEFT JOIN that makes netOrderTotal() available. |
+| **netOrderTotal** | 40 | function | 8 | Net order amount: total minus whatever was already refunded (0 when the order has no payment row, e.g. |
 
 ### lib/analytics/funnel.ts
 
@@ -1803,9 +1804,9 @@
 | numberTag | 64 | function | 2 |  |
 | formatMoney | 68 | function | 1 |  |
 | formatDate | 72 | function | 1 |  |
-| **PromotionsList** | 79 | component | 1 |  |
-| Hero | 261 | component | 1 |  |
-| PromotionCard | 304 | component | 1 |  |
+| **PromotionsList** | 82 | component | 1 |  |
+| Hero | 264 | component | 1 |  |
+| PromotionCard | 307 | component | 1 |  |
 
 ### components/shop/account/promo-list.tsx
 
@@ -1889,7 +1890,7 @@
 | **recordPromoUsageForOrder** | 502 | function | 2 | Records promo usage for an order from its stored promo fields. |
 | releaseReservationsTx | 572 | function | 2 | Releases the ACTIVE reservations of an order (cancel / failed or expired payment / full refund): status -> 'released' and one `usedCount` d… |
 | **releasePromoReservationForOrder** | 619 | function | 0 | Public release step (see releaseReservationsTx). |
-| **releasePromotionUsageForOrder** | 647 | function | 5 | Releases promo usage recorded for an order: deletes its ledger rows and reverses the promotion counters (usedCount, totals), floored at zer… |
+| **releasePromotionUsageForOrder** | 647 | function | 6 | Releases promo usage recorded for an order: deletes its ledger rows and reverses the promotion counters (usedCount, totals), floored at zer… |
 | releaseWith | 676 | function | 1 |  |
 
 ## notifications — Уведомления
@@ -1947,12 +1948,12 @@
 | **notifyNewOrder** | 556 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
 | sendNewOrderNotifications | 560 | function | 1 |  |
 | normalizeOrder | 585 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 605 | function | 1 |  |
-| **notifyShippedOrder** | 610 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 614 | function | 1 |  |
-| sendOutboxRow | 630 | function | 1 |  |
-| reapStaleOutboxClaims | 672 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 705 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| normalizeItem | 606 | function | 1 |  |
+| **notifyShippedOrder** | 611 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 615 | function | 1 |  |
+| sendOutboxRow | 631 | function | 1 |  |
+| reapStaleOutboxClaims | 673 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 706 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -2094,10 +2095,10 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 60 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 74 | component | 1 |  |
-| SectionHeader | 1384 | component | 1 |  |
-| Field | 1408 | component | 1 |  |
-| OptionCard | 1433 | component | 1 |  |
-| OrderSuccess | 1474 | component | 1 |  |
+| SectionHeader | 1432 | component | 1 |  |
+| Field | 1456 | component | 1 |  |
+| OptionCard | 1481 | component | 1 |  |
+| OrderSuccess | 1522 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2167,49 +2168,52 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **listOrders** | 32 | function | 4 |  |
-| **getOrderStats** | 123 | function | 2 |  |
-| **getOrder** | 136 | function | 2 |  |
-| **searchProductsForOrder** | 166 | function | 1 | Product search for the order builder. |
-| addHistory | 224 | function | 3 |  |
-| **getOpsQueue** | 234 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 290 | function | 1 |  |
-| **refundOrder** | 315 | function | 1 |  |
-| **createOrder** | 347 | function | 2 |  |
-| **updateOrderStatus** | 575 | function | 3 |  |
-| **updateOrderPayment** | 712 | function | 1 |  |
-| **updateOrderDelivery** | 831 | function | 2 |  |
-| **updateOrderNote** | 903 | function | 1 |  |
+| **listOrders** | 33 | function | 4 |  |
+| **getOrderStats** | 124 | function | 2 |  |
+| **getOrder** | 137 | function | 2 |  |
+| **searchProductsForOrder** | 167 | function | 1 | Product search for the order builder. |
+| addHistory | 226 | function | 3 |  |
+| **getOpsQueue** | 236 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 292 | function | 1 |  |
+| **refundOrder** | 317 | function | 1 |  |
+| **createOrder** | 349 | function | 2 |  |
+| **updateOrderStatus** | 577 | function | 3 |  |
+| **updateOrderPayment** | 714 | function | 1 |  |
+| **updateOrderDelivery** | 833 | function | 2 |  |
+| **updateOrderNote** | 919 | function | 1 |  |
 
 ### app/actions/shop.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| setGuestAccessCookie | 63 | function | 1 |  |
-| guestTokenFromCookie | 79 | function | 1 |  |
-| issueGuestAccessToken | 92 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| canAccessGuestOrder | 99 | function | 2 |  |
-| actionClientIp | 111 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 118 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 143 | function | 1 |  |
-| getBaseUrl | 153 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 167 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 254 | function | 1 |  |
-| buildIdempotentCheckoutResult | 295 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 349 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 974 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **markOrderPaid** | 1263 | function | 1 |  |
-| **getOrderNumberByGuestToken** | 1289 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1299 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1317 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1427 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1431 | function | 4 |  |
-| **getMyOrderSummary** | 1484 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1501 | function | 2 |  |
-| resolveFeedbackProductId | 1529 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1546 | function | 2 |  |
-| **submitQuestion** | 1586 | function | 2 |  |
-| isFeedbackRateLimited | 1617 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 56 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 60 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 69 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 86 | function | 1 |  |
+| guestTokenFromCookie | 102 | function | 1 |  |
+| issueGuestAccessToken | 115 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| canAccessGuestOrder | 122 | function | 2 |  |
+| actionClientIp | 134 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 141 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 166 | function | 1 |  |
+| getBaseUrl | 176 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 190 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 277 | function | 1 |  |
+| buildIdempotentCheckoutResult | 318 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 372 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1010 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **markOrderPaid** | 1309 | function | 1 |  |
+| **getOrderNumberByGuestToken** | 1335 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1345 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1363 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1473 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1477 | function | 4 |  |
+| **getMyOrderSummary** | 1530 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1547 | function | 2 |  |
+| resolveFeedbackProductId | 1575 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1592 | function | 2 |  |
+| **submitQuestion** | 1632 | function | 2 |  |
+| isFeedbackRateLimited | 1663 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/orders/[id]/page.tsx
 
@@ -3138,10 +3142,10 @@
 | **updateProductPrice** | 961 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
 | **updateProductStock** | 986 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
 | **bulkSetProductPrice** | 1048 | function | 1 |  |
-| **bulkSetProductDiscount** | 1080 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1124 | function | 1 |  |
-| **bulkSetProductCategory** | 1191 | function | 1 |  |
-| **getStockMovements** | 1212 | function | 1 |  |
+| **bulkSetProductDiscount** | 1081 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1125 | function | 1 |  |
+| **bulkSetProductCategory** | 1192 | function | 1 |  |
+| **getStockMovements** | 1213 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3762,7 +3766,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 38 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 39 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -3847,7 +3851,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **calcBundleTotal** | 13 | function | 1 | Pure helper — total price of the selected bundle items. |
-| **FrequentlyBoughtTogether** | 27 | component | 1 | "Frequently bought together" bundle builder (Amazon-style): the current product plus real co-purchase add-ons, each toggleable. |
+| needsChoice | 22 | function | 1 |  |
+| **FrequentlyBoughtTogether** | 34 | component | 1 | "Frequently bought together" bundle builder (Amazon-style): the current product plus real co-purchase add-ons, each toggleable. |
 
 ### components/shop/home-hero-carousel.tsx
 

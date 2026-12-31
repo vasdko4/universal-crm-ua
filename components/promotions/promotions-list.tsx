@@ -71,9 +71,12 @@ function formatMoney(v: number, locale: string = 'uk') {
 
 function formatDate(d: Date | string | null, locale: string = 'uk') {
   if (!d) return null
-  return new Intl.DateTimeFormat(numberTag(locale), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
-    new Date(d),
-  )
+  return new Intl.DateTimeFormat(numberTag(locale), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Kyiv',
+  }).format(new Date(d))
 }
 
 export function PromotionsList({
