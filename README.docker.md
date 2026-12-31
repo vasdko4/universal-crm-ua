@@ -31,19 +31,23 @@ chmod +x start.sh
 ```
 
 Скрипт автоматически:
-1. Проверит что Docker установлен (на Linux предложит установить сам)
+1. Проверит, что Docker установлен (на Linux поставит сам)
 2. Спросит домен магазина — он сразу настраивает авторизацию и SEO
    (canonical, sitemap.xml, robots.txt). Можно передать без вопросов:
    `DOMAIN=shop.example.com ./start.sh`
-3. Сгенерирует в `.env`: секреты авторизации, пароль пользователя БД,
-   логин/пароль FTP-доступа к загрузкам
-4. Соберёт приложение, запустит PostgreSQL и FTP
+3. Сгенерирует в `.env` секреты авторизации, пароль БД и ключ бэкапов
+   (ключ печатается один раз — сохраните его отдельно)
+4. Соберёт приложение, запустит PostgreSQL, а с доменом — и Caddy с HTTPS
 5. Применит схему базы данных (без демо-данных — магазин настраивается через мастер)
 
-Все данные хранятся на этой же машине в Docker-томах:
-- `magazine_pgdata` — база данных (товары, заказы, клиенты, настройки)
-- `magazine_uploads` — загруженные фото товаров/логотипы
-  (доступны также по FTP: порт 21, логин/пароль в `.env`)
+FTP-доступ к фото выключен. Включить: `ENABLE_FTP=1 ./start.sh`, логин и пароль
+появятся в `.env`.
+
+Все данные хранятся на этой же машине в Docker-томах (к имени Docker добавляет
+имя проекта; при установке через `install.sh` вместо `techno_store` — `magazine`):
+- `techno_store_pgdata` — база данных (товары, заказы, клиенты, настройки)
+- `techno_store_uploads` — загруженные фото товаров и логотипы
+- `techno_store_backups` — ежедневные бэкапы базы
 
 После запуска откройте **http://localhost:3000** — вас автоматически
 перенаправит на мастер установки, где вы создадите магазин и свой собственный
@@ -91,7 +95,8 @@ docker compose down -v        # Удалить вместе с данными
 | `magazine-app` | 3000 | Next.js приложение |
 | `magazine-db` | 5433 | PostgreSQL 16 |
 | `magazine-caddy` | 80/443 | Реверс-прокси + авто-HTTPS (профиль `proxy`, если указан домен) |
-| `magazine-ftp` | 21, 21000-21010 | FTP-доступ к загрузкам (профиль `ftp`) |
+| `magazine-updater` | — | Обновление по кнопке из админки, наружу не открыт |
+| `magazine-ftp` | 21, 21000-21010 | FTP-доступ к загрузкам (только с `ENABLE_FTP=1`) |
 
 ## Продакшен-настройка
 
@@ -105,14 +110,9 @@ docker compose down -v        # Удалить вместе с данными
 - A-запись домена указывает на IP этого сервера;
 - порты **80** и **443** свободны и открыты в файрволе.
 
-Добавить домен к уже работающей установке:
+Добавить домен к уже работающей установке — запустите скрипт ещё раз, данные останутся:
 ```bash
-# 1. Впишите домен в .env:
-#    DOMAIN=shop.example.com
-#    BETTER_AUTH_URL=https://shop.example.com
-#    NEXT_PUBLIC_SITE_URL=https://shop.example.com
-# 2. Перезапустите с профилем proxy:
-COMPOSE_PROFILES=proxy docker compose up -d
+DOMAIN=shop.example.com ./start.sh
 ```
 
 <details>
@@ -139,21 +139,20 @@ server {
 HTTPS: `apt install certbot python3-certbot-nginx && certbot --nginx -d your-domain.com`
 </details>
 
-### 2. Настройте бэкапы
+### 2. Бэкапы
 
-```bash
-# Добавьте в crontab:
-crontab -e
+Приложение само делает зашифрованную копию базы раз в сутки и хранит её 10 дней
+в томе `techno_store_backups`. Том лежит на том же сервере, поэтому копируйте файлы
+и на другое хранилище или задайте `BACKUP_S3_BUCKET`. Восстановление:
+[docs/db-backup.md](docs/db-backup.md).
 
-# Ежедневный бэкап в 3:00
-0 3 * * * cd /path/to/project && make backup
-```
+Разовая копия перед рискованной операцией: `make backup`.
 
 ## Загрузка фото товаров
 
 Фото товаров в админ-центре по умолчанию сохраняются **локально**, в папку
 `public/uploads/products` внутри контейнера — она вынесена в отдельный Docker
-volume (`magazine_uploads`), поэтому фото не пропадут при перезапуске или
+volume (`techno_store_uploads`), поэтому фото не пропадут при перезапуске или
 пересборке контейнера (`docker compose down` без `-v`, `make rebuild`).
 
 Ничего дополнительно настраивать не нужно — это работает "из коробки".
@@ -195,16 +194,23 @@ docker compose cp app:/app/public/uploads ./uploads-backup
 | `BETTER_AUTH_URL` | ✅ | URL приложения (по умолчанию http://localhost:3000) |
 | `CRON_SECRET` | ✅ | Секрет для защиты cron-эндпоинтов |
 | `NEXT_PUBLIC_SITE_URL` | ❌ | Публичный URL для SEO |
+| `POSTGRES_PASSWORD` | ✅ | Пароль базы (генерируется автоматически) |
+| `BACKUP_ENCRYPTION_KEY` | ✅ | Ключ бэкапов: без него они не пишутся |
+| `DOMAIN` | ❌ | Домен для Caddy и HTTPS |
 | `NOVA_POSHTA_API_KEY` | ❌ | API-ключ Новой Почты |
+
+Все переменные с пояснениями: [.env.example](.env.example).
 
 ## Подключение к базе данных
 
 ```bash
 # Через docker compose:
-docker compose exec db psql -U magazine -d magazine
+docker compose exec db psql -U techno -d techno_store
+# после install.sh база называется иначе:
+docker compose exec db psql -U techno -d magazine
 
-# Или напрямую (порт 5433 на хосте):
-psql postgres://magazine:magazine@localhost:5433/magazine
+# Или напрямую, порт 5433 (пароль — POSTGRES_PASSWORD из .env; только start.sh):
+psql postgres://techno:ПАРОЛЬ@localhost:5433/techno_store
 ```
 
 ## Обновление
