@@ -1,6 +1,6 @@
 'use server'
 
-import { desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { db, pool } from '@/lib/db'
 import { abandonedCarts, type AbandonedCart } from '@/lib/db/schema'
@@ -90,6 +90,10 @@ export async function saveAbandonedCart(input: {
          items_count = EXCLUDED.items_count,
          -- A cart that was already recovered/dismissed but is filled again re-opens.
          status = CASE WHEN abandoned_carts.status IN ('recovered','dismissed') THEN 'open' ELSE abandoned_carts.status END,
+         -- The token outlives an order, so a re-opened row is a new cart.
+         created_at = CASE WHEN abandoned_carts.status IN ('recovered','dismissed') THEN NOW() ELSE abandoned_carts.created_at END,
+         reminded_at = CASE WHEN abandoned_carts.status IN ('recovered','dismissed') THEN NULL ELSE abandoned_carts.reminded_at END,
+         recovered_order_number = NULL,
          updated_at = NOW()`,
       [token, name, phone, email, JSON.stringify(items), itemsTotal.toFixed(2), itemsCount],
     )
@@ -152,6 +156,8 @@ export async function sendCartReminder(id: number): Promise<{ success: boolean; 
   const ac = getAdminDictionary(user.locale).abandonedCarts
   const [cart] = await db.select().from(abandonedCarts).where(eq(abandonedCarts.id, id)).limit(1)
   if (!cart) return { success: false, error: ac.errorNotFound }
+  // The list may be stale: do not nag someone who has already bought.
+  if (cart.status !== 'open' && cart.status !== 'reminded') return { success: false, error: ac.errorClosed }
   if (!cart.customerEmail) return { success: false, error: ac.errorNoEmail }
 
   const settings = await getStoreSettingsInternal()
@@ -294,7 +300,8 @@ ${copy.regards}, ${settings.storeName}`
   await db
     .update(abandonedCarts)
     .set({ status: 'reminded', remindedAt: new Date(), updatedAt: new Date() })
-    .where(eq(abandonedCarts.id, id))
+    // An order placed while the email was going out stays recovered.
+    .where(and(eq(abandonedCarts.id, id), inArray(abandonedCarts.status, ['open', 'reminded'])))
 
   void auditLog({
     userId: user.id, userName: user.name, userEmail: user.email,

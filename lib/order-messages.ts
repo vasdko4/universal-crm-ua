@@ -1,4 +1,5 @@
 import type { Order, OrderItem } from '@/lib/db/schema'
+import { getDeliveryMethodLabel } from '@/lib/order-status'
 import { noteLooksLikeRequisites, requisitesBody } from '@/lib/payments/public-requisites'
 
 const STATUS_LABELS = {
@@ -180,8 +181,8 @@ export function buildOrderMessage(
   const intro =
     kind === 'confirmation' ? L.introConfirm : kind === 'shipped' ? L.introShipped : L.introStatus
 
-  // Carrier metadata: label + public tracking page for the TTN.
-  const CARRIERS: Record<string, { label: string; trackUrl: (ttn: string) => string }> = {
+  // Label of every delivery method; only the two carriers have a tracking page.
+  const CARRIERS: Record<string, { label: string; trackUrl?: (ttn: string) => string }> = {
     nova_poshta: {
       label: L.nova,
       trackUrl: (ttn) => `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}`,
@@ -190,18 +191,20 @@ export function buildOrderMessage(
       label: L.ukr,
       trackUrl: (ttn) => `https://track.ukrposhta.ua/tracking_UA.html?barcode=${encodeURIComponent(ttn)}`,
     },
+    courier: { label: getDeliveryMethodLabel('courier', loc) ?? '' },
+    pickup: { label: getDeliveryMethodLabel('pickup', loc) ?? '' },
   }
   const carrier = order.deliveryMethod ? CARRIERS[order.deliveryMethod] : undefined
   const trackingUrl =
-    order.trackingNumber && carrier ? carrier.trackUrl(order.trackingNumber) : ''
+    (order.trackingNumber && carrier?.trackUrl?.(order.trackingNumber)) || ''
 
   const trackingLine = order.trackingNumber
     ? `${L.carrier.charAt(0).toUpperCase()}${L.carrier.slice(1)}: ${carrier?.label ?? L.carrier}\n${L.ttnLabel}: ${order.trackingNumber}${order.deliveryStatus ? ` — ${order.deliveryStatus}` : ''}${trackingUrl ? `\n${L.track}: ${trackingUrl}` : ''}`
     : ''
 
   const deliveryLine =
-    order.deliveryCity || order.deliveryBranch || carrier
-      ? `${L.delivery}: ${[carrier?.label, order.deliveryCity, order.deliveryBranch].filter(Boolean).join(', ')}`
+    order.deliveryCity || order.deliveryBranch || order.deliveryAddress || carrier
+      ? `${L.delivery}: ${[carrier?.label, order.deliveryCity, order.deliveryBranch, order.deliveryAddress].filter(Boolean).join(', ')}`
       : ''
 
   // Bank-requisite orders keep the payment details at the start of the note

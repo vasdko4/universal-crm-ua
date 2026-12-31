@@ -91,6 +91,20 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(rows.map((r) => r.name)).toEqual(['Куртка', 'Куртка зимняя'])
   })
 
+  it('calls a cart recovered only when it had really been left behind', async () => {
+    const id = await product()
+    const status = async (token: string, age: string) => {
+      await pool.query(
+        `INSERT INTO abandoned_carts (token, customer_phone, status, created_at) VALUES ($1, '+380671112233', 'open', NOW() - $2::interval)`,
+        [token, age],
+      )
+      expect((await buy(id, { cartToken: token })).success).toBe(true)
+      return (await pool.query('SELECT status FROM abandoned_carts WHERE token = $1', [token])).rows[0].status
+    }
+    expect(await status('cart-token-ordinary-01', '3 minutes')).toBe('dismissed')
+    expect(await status('cart-token-returned-01', '1 day')).toBe('recovered')
+  })
+
   it('refuses hidden products and products marked out of stock', async () => {
     expect((await buy(await product({ is_visible: false }))).success).toBe(false)
     expect((await buy(await product({ is_in_stock: false }))).success).toBe(false)

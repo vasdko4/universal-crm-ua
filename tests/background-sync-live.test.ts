@@ -104,6 +104,26 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
     expect(await orderStatus('NP1')).toBe('done')
   })
 
+  it('closes an order marked shipped after its parcel was already delivered', async () => {
+    const { syncNovaPoshtaTracking } = await import('@/lib/delivery/sync-tracking')
+    vi.stubEnv('NOVA_POSHTA_API_KEY', 'env-key')
+    await pool.query(
+      `INSERT INTO orders (order_number, status, delivery_method, tracking_number, delivery_status, customer_email, total)
+       VALUES ('NP2', 'processing', 'nova_poshta', '2046', 'Отримано', 'b@example.com', 100)`,
+    )
+    track.mockResolvedValue([{ ttn: '2046', status: 'Отримано', statusCode: '9', delivered: true, returned: false }])
+    await syncNovaPoshtaTracking()
+    expect(await orderStatus('NP2')).toBe('processing')
+
+    await pool.query(`UPDATE orders SET status = 'shipped' WHERE order_number = 'NP2'`)
+    await syncNovaPoshtaTracking()
+    expect(await orderStatus('NP2')).toBe('done')
+    const { rows } = await pool.query(
+      `SELECT h.actor FROM order_history h JOIN orders o ON o.id = h.order_id WHERE o.order_number = 'NP2'`,
+    )
+    expect(rows).toEqual([{ actor: 'System' }])
+  })
+
   describe('TTN for cash on delivery', () => {
     async function codOrder(codMode: string | undefined, order: { status?: string; paid?: boolean } = {}) {
       const config = {

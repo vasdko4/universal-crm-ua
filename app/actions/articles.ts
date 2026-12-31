@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { articles, articleCategories } from '@/lib/db/schema'
-import { and, asc, count, desc, eq } from 'drizzle-orm'
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -252,7 +252,8 @@ export async function updateArticle(id: number, input: ArticleInput) {
         readingMinutes: input.readingMinutes ?? 1,
         metaTitle: input.metaTitle ?? null,
         metaDescription: input.metaDescription ?? null,
-        publishedAt: isPublished ? current.publishedAt ?? new Date() : null,
+        // A draft keeps its date: fixing a typo must not make an old article new.
+        publishedAt: current.publishedAt ?? (isPublished ? new Date() : null),
         updatedAt: new Date(),
       })
       .where(eq(articles.id, id))
@@ -263,9 +264,14 @@ export async function updateArticle(id: number, input: ArticleInput) {
 
 export async function toggleArticleStatus(id: number, status: 'draft' | 'published') {
   await assertWritePermission('articles')
+  if (status !== 'draft' && status !== 'published') return { success: false, error: 'Некорректный статус статьи' }
   const updated = await db
     .update(articles)
-    .set({ status, publishedAt: status === 'published' ? new Date() : null, updatedAt: new Date() })
+    .set({
+      status,
+      ...(status === 'published' ? { publishedAt: sql`COALESCE(${articles.publishedAt}, NOW())` } : {}),
+      updatedAt: new Date(),
+    })
     .where(eq(articles.id, id))
     .returning({ id: articles.id })
   if (updated.length === 0) return { success: false, error: 'Статья не найдена' }

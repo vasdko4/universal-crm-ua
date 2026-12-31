@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { evaluateAnomalies, readAnomalyConfig, isDaytime, kyivHour, type AnomalyConfig } from '@/lib/analytics/anomaly'
+import { evaluateAnomalies, readAnomalyConfig, isDaytime, kyivHour, zeroOrderLookbackHours, type AnomalyConfig } from '@/lib/analytics/anomaly'
 
 const CONFIG: AnomalyConfig = {
   zeroOrderHours: 6,
@@ -26,6 +26,15 @@ describe('isDaytime', () => {
   it('is true inside the configured window only', () => {
     expect(isDaytime(DAYTIME, CONFIG)).toBe(true)
     expect(isDaytime(NIGHT, CONFIG)).toBe(false)
+  })
+})
+
+describe('zeroOrderLookbackHours', () => {
+  it('skips the night when the shop has only just opened', () => {
+    // 09:00 Kyiv: one hour today plus five from yesterday evening.
+    expect(zeroOrderLookbackHours(new Date('2026-10-01T06:00:00Z'), CONFIG)).toBe(15)
+    // 18:00 Kyiv: the window is all daytime.
+    expect(zeroOrderLookbackHours(new Date('2026-10-01T15:00:00Z'), CONFIG)).toBe(6)
   })
 })
 

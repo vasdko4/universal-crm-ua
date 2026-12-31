@@ -52,7 +52,7 @@ describe('audit P1 (3.4.96): refunded money is not revenue', () => {
         analytics.indexOf('const profitRes'),
       )
       expect(funnel).toContain("COUNT(*) FILTER (WHERE status <> 'cancelled')::int AS placed")
-      expect(funnel).toContain("payment_status = 'paid')::int AS paid")
+      expect(funnel).toContain('${ORDER_MONEY_RECEIVED})::int AS paid')
       expect(funnel).not.toContain('financialOrdersWhere')
     })
 

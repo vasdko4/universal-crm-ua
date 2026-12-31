@@ -987,6 +987,7 @@
    "app/actions/shop.ts#createOneClickOrder",
    "app/api/orders/[id]/message/route.ts#POST",
    "lib/checkbox.ts#receiptNote",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
    "lib/payments/settle.ts#flagPaidAfterCancel",

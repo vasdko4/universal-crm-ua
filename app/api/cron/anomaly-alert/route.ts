@@ -15,7 +15,7 @@ export const maxDuration = 60
  *   - a spike of cancellations/refunds over 24h vs the 7-day baseline.
  * Thresholds are env-configurable (see .env.example, ANOMALY_*).
  *
- * Runs every 2 hours during the day; the check itself re-verifies the Kyiv
+ * Runs once a day; the check itself re-verifies the Kyiv
  * daytime window so a shifted cron schedule cannot page the admin at night.
  *
  * SECURITY: same fail-closed model as the other cron routes — without a

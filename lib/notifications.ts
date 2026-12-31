@@ -1,6 +1,7 @@
 import { pool } from '@/lib/db'
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { sendMail } from '@/lib/mailer'
+import { getDeliveryMethodLabel } from '@/lib/order-status'
 import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
 import { buildOrderMessage, type StoreEmailContext } from '@/lib/order-messages'
@@ -87,11 +88,6 @@ const PAYMENT_LABELS: Record<string, string> = {
   cash: 'Готівка',
 }
 
-const CARRIER_LABELS: Record<string, string> = {
-  nova_poshta: 'Нова Пошта',
-  ukrposhta: 'Укрпошта',
-}
-
 function escHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -119,7 +115,7 @@ function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string):
     .map((i) => `• ${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''} — ${i.quantity} шт. × ${money(i.price, order.currency, 'uk')}`)
     .join('\n')
   const delivery = [
-    order.deliveryMethod ? CARRIER_LABELS[order.deliveryMethod] : null,
+    getDeliveryMethodLabel(order.deliveryMethod, 'uk'),
     order.deliveryCity,
     order.deliveryBranch,
     order.deliveryAddress,
@@ -181,7 +177,7 @@ export function buildAdminOrderHtml(
     })
     .join('')
   const delivery = [
-    order.deliveryMethod ? CARRIER_LABELS[order.deliveryMethod] : null,
+    getDeliveryMethodLabel(order.deliveryMethod, 'uk'),
     order.deliveryCity,
     order.deliveryBranch,
     order.deliveryAddress,
@@ -259,7 +255,7 @@ export function buildAdminOrderTelegramHtml(
     })
     .join('\n')
   const delivery = [
-    order.deliveryMethod ? CARRIER_LABELS[order.deliveryMethod] : null,
+    getDeliveryMethodLabel(order.deliveryMethod, 'uk'),
     order.deliveryCity,
     order.deliveryBranch,
     order.deliveryAddress,

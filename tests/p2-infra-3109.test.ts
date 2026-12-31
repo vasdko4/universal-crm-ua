@@ -116,6 +116,12 @@ describe('order message validation (audit #10)', () => {
     )
   })
 
+  it('names the courier and the address in the customer email', () => {
+    const courier = { ...(order as object), deliveryMethod: 'courier', deliveryCity: null, deliveryBranch: null, deliveryAddress: 'Київ, Хрещатик 1' }
+    const { text } = buildOrderMessage('confirmation', courier as never, items, { locale: 'uk' } as never)
+    expect(text).toContain("Кур'єр, Київ, Хрещатик 1")
+  })
+
   it('escapes the support email inside the mailto href', () => {
     const { html } = buildOrderMessage('confirmation', order, items, {
       supportEmail: 'a@b.com" onclick="alert(1)',

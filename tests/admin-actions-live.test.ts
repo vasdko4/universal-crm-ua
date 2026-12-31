@@ -408,7 +408,7 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect((await deleteMedia(used.id)).success).toBe(false)
       expect(deleteImage).not.toHaveBeenCalled()
       expect((await deleteMedia(free.id)).success).toBe(true)
-      expect(deleteImage).toHaveBeenCalledTimes(1)
+      expect(deleteImage).toHaveBeenCalledWith('/uploads/products/free.webp')
     })
     it('moves gallery photos to S3 addresses too', async () => {
       const { migrateLocalPhotosToS3 } = await import('@/app/actions/storage')
@@ -427,6 +427,77 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       sendMail.mockRejectedValueOnce(new Error('535 auth failed'))
       expect((await sendCartReminder(cart.id)).success).toBe(false)
       expect((await one(`SELECT status FROM abandoned_carts WHERE id = $1`, [cart.id])).status).toBe('open')
+    })
+  })
+
+  describe('fixes of the fourth map check', () => {
+    it('does not remind a shopper who has already bought', async () => {
+      const { sendCartReminder } = await import('@/app/actions/abandoned-carts')
+      sendMail.mockClear()
+      const cart = await one(
+        `INSERT INTO abandoned_carts (token, customer_email, status) VALUES ('tok-recovered-0000001', 'b@example.com', 'recovered') RETURNING id`,
+      )
+      expect((await sendCartReminder(cart.id)).success).toBe(false)
+      expect(sendMail).not.toHaveBeenCalled()
+    })
+    it('starts a new cart when the token is used again after an order', async () => {
+      const { saveAbandonedCart } = await import('@/app/actions/abandoned-carts')
+      const token = 'tok-reopened-00000001'
+      await one(
+        `INSERT INTO abandoned_carts (token, status, recovered_order_number, reminded_at, created_at)
+         VALUES ('${token}', 'recovered', 'OLD-1', NOW(), NOW() - INTERVAL '9 days') RETURNING id`,
+      )
+      const items = [{ productId: 1, name: 'T', price: 5, quantity: 1, image: null }]
+      expect((await saveAbandonedCart({ token, phone: '+380671112233', items })).ok).toBe(true)
+      expect(
+        await one(
+          `SELECT status, recovered_order_number AS num, reminded_at AS reminded, created_at > NOW() - INTERVAL '1 minute' AS fresh
+             FROM abandoned_carts WHERE token = $1`,
+          [token],
+        ),
+      ).toEqual({ status: 'open', num: null, reminded: null, fresh: true })
+    })
+    it('keeps the publication date of an article put back to draft', async () => {
+      const { toggleArticleStatus } = await import('@/app/actions/articles')
+      const a = await one(
+        `INSERT INTO articles (title, slug, status, published_at) VALUES ('T', 'keep-date', 'published', '2026-01-05T00:00:00Z') RETURNING id`,
+      )
+      await toggleArticleStatus(a.id, 'draft')
+      await toggleArticleStatus(a.id, 'published')
+      const row = await one(`SELECT status, published_at FROM articles WHERE id = $1`, [a.id])
+      expect(row.status).toBe('published')
+      expect(new Date(row.published_at as string).toISOString()).toBe('2026-01-05T00:00:00.000Z')
+    })
+    it('import keeps a custom stock label while there is stock', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      const id = await product({ sku: 'LABEL-1', stock_status: 'Під замовлення', quantity: 2 })
+      const status = async () => (await one(`SELECT stock_status FROM products WHERE id = $1`, [id])).stock_status
+      await runImport('a.csv', 'csv', [{ sku: 'LABEL-1', price: '10', quantity: '5' }])
+      expect(await status()).toBe('Під замовлення')
+      await runImport('a.csv', 'csv', [{ sku: 'LABEL-1', price: '10', quantity: '0' }])
+      expect(await status()).toBe('Немає в наявності')
+    })
+    it('refuses a role without a name and a code that is taken', async () => {
+      const { saveRole } = await import('@/app/actions/users')
+      expect((await saveRole({ code: 'x1', name: ' ', permissions: [] })).success).toBe(false)
+      expect((await saveRole({ code: 'x1', name: 'X', permissions: [] })).success).toBe(true)
+      expect((await saveRole({ code: 'x1', name: 'Y', permissions: [] })).success).toBe(false)
+    })
+    it('deletes the small copy together with the photo', async () => {
+      const { deleteMedia } = await import('@/app/actions/media')
+      deleteImage.mockClear()
+      const m = await one(`INSERT INTO media_library (url) VALUES ('/uploads/products/p1.webp') RETURNING id`)
+      await deleteMedia(m.id)
+      expect(deleteImage.mock.calls).toEqual([['/uploads/products/p1.webp'], ['/uploads/products/p1-thumb.webp']])
+    })
+    it('counts a delivered cash-on-delivery order as paid in the funnel', async () => {
+      const { getCheckoutFunnel } = await import('@/app/actions/analytics')
+      const paid = async () => (await getCheckoutFunnel()).stages.find((s) => s.key === 'paidOrders')!.value
+      const before = await paid()
+      await one(
+        `INSERT INTO orders (order_number, status, payment_method, payment_status, total) VALUES ('COD-F1', 'done', 'cod', 'unpaid', 10) RETURNING id`,
+      )
+      expect(await paid()).toBe(before + 1)
     })
   })
 

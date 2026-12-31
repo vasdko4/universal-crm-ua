@@ -3,6 +3,7 @@ import { trackDocuments } from '@/lib/delivery/nova-poshta'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { decryptSecret } from '@/lib/secrets'
 import { reportError } from '@/lib/server-errors'
+import { getOrderStatusLabel } from '@/lib/order-status'
 
 export type DeliverySyncResult = {
   ok: boolean
@@ -99,13 +100,15 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
       // change, so don't overwrite the order or notify the customer.
       if (tracked.statusCode === '2' || tracked.statusCode === '3') continue
 
-      const oldStatus = String(row.delivery_status ?? '')
-      if (tracked.status === oldStatus) continue
+      // An order marked "shipped" after its parcel was already recorded as
+      // delivered must still be closed, although the parcel status is the same.
+      const completes = tracked.delivered && String(row.status) === 'shipped'
+      const statusChanged = tracked.status !== String(row.delivery_status ?? '')
+      if (!statusChanged && !completes) continue
 
       try {
         // Delivered parcels complete the order lifecycle automatically.
-        const newOrderStatus =
-          tracked.delivered && String(row.status) === 'shipped' ? 'done' : String(row.status)
+        const newOrderStatus = completes ? 'done' : String(row.status)
 
         // A11 + A13: the status UPDATE and the outbox INSERT run in ONE
         // transaction on a single pool client. A failed enqueue rolls the
@@ -155,8 +158,14 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
           // never double-sends; the worker builds the message from the
           // live order row, so rapid successive status changes coalesce
           // into a single email carrying the latest status.
+          if (completes) {
+            await client.query(
+              `INSERT INTO order_history (order_id, type, message, actor) VALUES ($1, 'status', $2, 'System')`,
+              [row.id, `Статус змінено на «${getOrderStatusLabel('done', 'uk')}»: посилку отримано`],
+            )
+          }
           const email = String(row.customer_email ?? '').trim()
-          willEmail = notifyCustomers && email !== ''
+          willEmail = statusChanged && notifyCustomers && email !== ''
           if (willEmail) {
             await client.query(
               `INSERT INTO notification_outbox (kind, channel, order_id, status)

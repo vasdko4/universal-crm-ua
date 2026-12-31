@@ -3,6 +3,7 @@
 // instead of each product uploading its own copies.
 //
 // Server-side only.
+import { escapeLikeWildcards } from '@/lib/api/helpers'
 import { pool } from '@/lib/db'
 
 export type MediaItem = {
@@ -25,7 +26,7 @@ export async function registerMedia(url: string): Promise<void> {
 }
 
 export async function listMedia(search: string, offset = 0): Promise<MediaItem[]> {
-  const q = search.trim()
+  const q = escapeLikeWildcards(search.trim())
   const { rows } = q
     ? await pool.query(
         `SELECT id, url, alt_uk, alt_ru, created_at FROM media_library

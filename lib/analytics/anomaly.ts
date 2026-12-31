@@ -72,6 +72,18 @@ export function isDaytime(date: Date, config: AnomalyConfig): boolean {
   return h >= config.dayStartHour && h < config.dayEndHour
 }
 
+/**
+ * How far back "no orders" has to look so that it covers `zeroOrderHours` of
+ * daytime. Right after opening the window reaches into yesterday evening:
+ * otherwise it would hold mostly night hours, when no orders is normal.
+ */
+export function zeroOrderLookbackHours(now: Date, config: AnomalyConfig): number {
+  const sinceOpening = kyivHour(now) - config.dayStartHour
+  if (sinceOpening >= config.zeroOrderHours) return config.zeroOrderHours
+  const night = Math.max(0, 24 - (config.dayEndHour - config.dayStartHour))
+  return config.zeroOrderHours + night
+}
+
 export type AnomalyInput = {
   now: Date
   ordersLastNHours: number
@@ -98,7 +110,7 @@ export function evaluateAnomalies(input: AnomalyInput): AnomalyAlert[] {
     alerts.push({
       kind: 'zero_orders',
       title: 'Нуль замовлень',
-      details: `Жодного замовлення за останні ${config.zeroOrderHours} год у денний час (${config.dayStartHour}:00–${config.dayEndHour}:00 за Києвом). Можливо, впав чекаут або оплата.`,
+      details: `Жодного замовлення за останні ${config.zeroOrderHours} год денного часу (${config.dayStartHour}:00–${config.dayEndHour}:00 за Києвом). Можливо, впав чекаут або оплата.`,
     })
   }
 
@@ -138,7 +150,7 @@ export async function runAnomalyCheck(now: Date = new Date()): Promise<AnomalyCh
         `SELECT COUNT(*)::int AS c FROM orders
           WHERE status NOT IN ('cancelled', 'pending_payment')
             AND created_at >= NOW() - ($1 || ' hours')::interval`,
-        [String(config.zeroOrderHours)],
+        [String(zeroOrderLookbackHours(now, config))],
       ),
       pool.query(
         `SELECT COUNT(*)::int AS c FROM orders
@@ -147,14 +159,11 @@ export async function runAnomalyCheck(now: Date = new Date()): Promise<AnomalyCh
         [],
       ),
       pool.query(
-        `SELECT COALESCE(AVG(cnt), 0)::float AS avg FROM (
-           SELECT COUNT(*)::int AS cnt
-             FROM orders
-            WHERE (status = 'cancelled' OR payment_status = 'refunded')
-              AND created_at >= NOW() - interval '8 days'
-              AND created_at < NOW() - interval '1 day'
-            GROUP BY date_trunc('day', created_at AT TIME ZONE '${SHOP_TZ}')
-         ) t`,
+        // Divided by all 7 days: a day without cancellations counts as zero.
+        `SELECT COUNT(*)::float / 7 AS avg FROM orders
+          WHERE (status = 'cancelled' OR payment_status = 'refunded')
+            AND created_at >= NOW() - interval '8 days'
+            AND created_at < NOW() - interval '1 day'`,
         [],
       ),
     ])

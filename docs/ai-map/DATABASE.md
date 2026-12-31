@@ -79,7 +79,7 @@ flowchart LR
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 5 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 7 |
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
-| [order_history](#order_history) | orderHistory | 6 | 2 | 13 |
+| [order_history](#order_history) | orderHistory | 6 | 2 | 14 |
 | [order_items](#order_items) | orderItems | 13 | 21 | 4 |
 | [orders](#orders) | orders | 46 | 59 | 23 |
 | [pages](#pages) | pages | 20 | 8 | 5 |
@@ -305,7 +305,7 @@ flowchart LR
 - Колонки: `id` serial, `order_id` integer, `type` varchar(30), `message` text, `actor` varchar(150)?, `created_at` timestamptz?
 - Логические связи: order_id → orders.id
 - Индексы: `idx_order_history_order_id` (order_id)
-- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `lib/shop/promo-usage.ts#recordPromoUsageForOrder` и ещё 1
+- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment` и ещё 2
 - Читают: `app/actions/orders.ts#getOrder`, `lib/payments/settle.ts#flagPaidAfterCancel`
 
 ### order_items
