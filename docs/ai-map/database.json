@@ -3370,9 +3370,143 @@
    "app/actions/modal-ads.ts#trackModalAdEvent"
   ]
  },
+ "discount_wheel": {
+  "file": "db/schema.sql",
+  "line": 566,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "title_uk",
+    "type": "varchar(120)",
+    "notNull": true
+   },
+   {
+    "name": "title_ru",
+    "type": "varchar(120)",
+    "notNull": true
+   },
+   {
+    "name": "text_uk",
+    "type": "varchar(300)",
+    "notNull": true
+   },
+   {
+    "name": "text_ru",
+    "type": "varchar(300)",
+    "notNull": true
+   },
+   {
+    "name": "segments",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "target_pages",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "auto_open",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "delay_seconds",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "repeat_days",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "discountWheel",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/wheel.ts#readWheel"
+  ],
+  "writtenBy": [
+   "app/actions/wheel.ts#saveWheel"
+  ]
+ },
+ "wheel_spins": {
+  "file": "db/schema.sql",
+  "line": 582,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "visitor_hash",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "segment_id",
+    "type": "varchar(32)",
+    "notNull": true
+   },
+   {
+    "name": "label",
+    "type": "varchar(60)",
+    "notNull": true
+   },
+   {
+    "name": "promotion_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "wheel_spins_visitor_idx",
+    "unique": false,
+    "on": "(visitor_hash, created_at DESC)"
+   }
+  ],
+  "drizzle": "wheelSpins",
+  "logicalRefs": [
+   {
+    "column": "promotion_id",
+    "references": "promotions.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/wheel.ts#spinWheel",
+   "app/actions/wheel.ts#getWheelAdmin"
+  ],
+  "writtenBy": [
+   "app/actions/wheel.ts#spinWheel"
+  ]
+ },
  "promotion_usages": {
   "file": "db/schema.sql",
-  "line": 565,
+  "line": 592,
   "columns": [
    {
     "name": "id",
@@ -3435,7 +3569,7 @@
  },
  "promotions": {
   "file": "db/schema.sql",
-  "line": 576,
+  "line": 603,
   "columns": [
    {
     "name": "id",
@@ -3563,6 +3697,9 @@
    "app/actions/promotions.ts#deletePromotion",
    "app/actions/promotions.ts#evaluatePromoCode",
    "app/actions/promotions.ts#findBestAutomaticDiscount",
+   "app/actions/wheel.ts#promosOf",
+   "app/actions/wheel.ts#spinWheel",
+   "app/actions/wheel.ts#getWheelAdmin",
    "lib/shop/promo-usage.ts#resolvePromoLegs",
    "lib/shop/queries.ts#getProductPromotionDeadline",
    "lib/shop/queries.ts#_getActiveAutoDiscounts",
@@ -3583,7 +3720,7 @@
  },
  "roles": {
   "file": "db/schema.sql",
-  "line": 605,
+  "line": 632,
   "columns": [
    {
     "name": "id",
@@ -3651,7 +3788,7 @@
  },
  "session": {
   "file": "db/schema.sql",
-  "line": 619,
+  "line": 646,
   "columns": [
    {
     "name": "id",
@@ -3720,7 +3857,7 @@
  },
  "site_groups": {
   "file": "db/schema.sql",
-  "line": 633,
+  "line": 660,
   "columns": [
    {
     "name": "id",
@@ -3774,7 +3911,7 @@
  },
  "store_settings": {
   "file": "db/schema.sql",
-  "line": 646,
+  "line": 673,
   "columns": [
    {
     "name": "id",
@@ -3948,7 +4085,7 @@
  },
  "user": {
   "file": "db/schema.sql",
-  "line": 674,
+  "line": 701,
   "columns": [
    {
     "name": "id",
@@ -4095,7 +4232,7 @@
  },
  "verification": {
   "file": "db/schema.sql",
-  "line": 694,
+  "line": 721,
   "columns": [
    {
     "name": "id",
@@ -4147,7 +4284,7 @@
  },
  "import_tasks": {
   "file": "db/schema.sql",
-  "line": 705,
+  "line": 732,
   "columns": [
    {
     "name": "id",
@@ -4246,7 +4383,7 @@
  },
  "rate_limits": {
   "file": "db/schema.sql",
-  "line": 724,
+  "line": 751,
   "columns": [
    {
     "name": "key",
@@ -4276,7 +4413,7 @@
  },
  "user_favorites": {
   "file": "db/schema.sql",
-  "line": 733,
+  "line": 760,
   "columns": [
    {
     "name": "id",
@@ -4337,7 +4474,7 @@
  },
  "user_addresses": {
   "file": "db/schema.sql",
-  "line": 748,
+  "line": 775,
   "columns": [
    {
     "name": "id",
@@ -4449,7 +4586,7 @@
  },
  "abandoned_carts": {
   "file": "db/schema.sql",
-  "line": 808,
+  "line": 835,
   "columns": [
    {
     "name": "id",
@@ -4547,7 +4684,7 @@
  },
  "locale_by_ip": {
   "file": "db/schema.sql",
-  "line": 840,
+  "line": 867,
   "columns": [
    {
     "name": "ip",
@@ -4578,7 +4715,7 @@
  },
  "schema_migrations": {
   "file": "db/schema.sql",
-  "line": 846,
+  "line": 873,
   "columns": [
    {
     "name": "id",
@@ -4611,7 +4748,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 888,
+  "line": 915,
   "columns": [
    {
     "name": "id",
@@ -4673,7 +4810,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 898,
+  "line": 925,
   "columns": [
    {
     "name": "id",
@@ -4760,7 +4897,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 913,
+  "line": 940,
   "columns": [
    {
     "name": "ip_hash",
@@ -4803,7 +4940,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 920,
+  "line": 947,
   "columns": [
    {
     "name": "id",
@@ -4855,7 +4992,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 928,
+  "line": 955,
   "columns": [
    {
     "name": "id",
@@ -4936,7 +5073,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 942,
+  "line": 969,
   "columns": [
    {
     "name": "id",
@@ -5025,7 +5162,7 @@
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 957,
+  "line": 984,
   "columns": [
    {
     "name": "id",
@@ -5076,7 +5213,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 999,
+  "line": 1026,
   "columns": [
    {
     "name": "id",

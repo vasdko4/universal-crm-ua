@@ -45,6 +45,7 @@ import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { readSpin, wonCode } from '@/lib/shop/wheel-storage'
 import { quoteDelivery, type DeliveryPrice } from '@/lib/shop/delivery-price'
 import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
@@ -188,6 +189,13 @@ export function CheckoutFlow({
   const [promoChecking, setPromoChecking] = useState(false)
   const [promoError, setPromoError] = useState<string | null>(null)
   const [applied, setApplied] = useState<{ code: string; name: string; discount: number; discountType: 'percentage' | 'fixed'; noStacking: boolean } | null>(null)
+
+  // A code won on the discount wheel waits in the field; the buyer applies it.
+  useEffect(() => {
+    const won = wonCode(readSpin(), Date.now())
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (won) setPromoInput((typed) => typed || won)
+  }, [])
 
   // Automatic ("type: discount") promotion — applies with no code needed, so
   // it's looked up/previewed automatically whenever the cart changes rather

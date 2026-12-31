@@ -37,6 +37,23 @@ body:has([data-style]:not([data-style='classic'])) {
   }
 }
 
+/* On <body>, so buttons in dialogs and drawers get the shape of the template. */
+body:where(:has([data-style]:not([data-style='classic']))) {
+  --btn-radius: var(--radius);
+}
+body:has([data-style='editorial']) {
+  --btn-radius: calc(var(--radius) * 2);
+}
+body:has([data-style='soft']) {
+  --btn-radius: 999px;
+}
+body:has([data-style='natural']) {
+  --btn-radius: calc(var(--radius) * 1.5);
+}
+body:has([data-style='bold']) {
+  --btn-radius: calc(var(--radius) * 0.75);
+}
+
 body:has([data-style='minimal']) {
   background: var(--background);
 }
@@ -47,7 +64,6 @@ body:has([data-style='minimal']) {
   --head: var(--card);
   --head-fg: var(--foreground);
   --hl: clamp(2rem, 8.6vw, 3.6rem);
-  --btn-radius: var(--radius);
 
   & :is(h1, h2),
   & .tpl-logo,
@@ -440,7 +456,6 @@ body:has([data-style='minimal']) {
 
 [data-style='editorial'] {
   --head: var(--background);
-  --btn-radius: calc(var(--radius) * 2);
 
   & .tpl-eyebrow {
     color: var(--muted-foreground);
@@ -556,7 +571,6 @@ body:has([data-style='minimal']) {
 /* ---------- soft: rounded and friendly ---------- */
 
 [data-style='soft'] {
-  --btn-radius: 999px;
 
   & .tpl-soft-panel {
     border-radius: calc(var(--radius) * 1.6);
@@ -760,7 +774,6 @@ body:has([data-style='minimal']) {
   --hl: clamp(2.75rem, 13.5vw, 4.75rem);
   --head: var(--deep);
   --head-fg: var(--deep-foreground);
-  --btn-radius: calc(var(--radius) * 0.75);
 
   & :is(h1, h2),
   & .tpl-logo {
@@ -1119,7 +1132,6 @@ body:has([data-style='minimal']) {
 
 [data-style='natural'] {
   --head: var(--background);
-  --btn-radius: calc(var(--radius) * 1.5);
 
   & .tpl-natural-field {
     background: var(--secondary);

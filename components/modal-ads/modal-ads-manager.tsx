@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { ModalAd } from '@/lib/db/schema'
 import {
@@ -51,6 +52,7 @@ import { PageNumbers } from '@/components/admin/page-numbers'
 import {
   Search,
   Plus,
+  LoaderPinwheel,
   Megaphone,
   MoreVertical,
   Trash2,
@@ -165,10 +167,13 @@ export function ModalAdsManager({
   data,
   search,
   status,
+  template,
 }: {
   data: Data
   search: string
   status: 'all' | 'active' | 'inactive'
+  /** Storefront template: the preview is drawn in its palette. */
+  template: string
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useAdminTransition()
@@ -342,12 +347,20 @@ export function ModalAdsManager({
             </Badge>
           )}
         </div>
-        {canEdit && (
-          <Button onClick={openCreate}>
-            <Plus className="size-4" />
-            {t.newCampaign}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/admin/modal-ads/wheel">
+              <LoaderPinwheel className="size-4" />
+              {dict.wheel.open}
+            </Link>
           </Button>
-        )}
+          {canEdit && (
+            <Button onClick={openCreate}>
+              <Plus className="size-4" />
+              {t.newCampaign}
+            </Button>
+          )}
+        </div>
       </header>
 
       {/* Aggregate analytics for the visible page */}
@@ -685,8 +698,9 @@ export function ModalAdsManager({
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>{t.livePreviewLabel}</Label>
-                  <div className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl border border-border shadow-xl">
+                  <div data-palette={template} className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl border border-border shadow-xl">
                     <ModalAdVisual
+                      themed={template !== 'classic'}
                       ad={{
                         title: form.title.trim() || t.bannerTitlePlaceholder,
                         body: form.body.trim() || null,

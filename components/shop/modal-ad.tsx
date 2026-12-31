@@ -10,6 +10,7 @@ import { trackModalAdEvent, type PublicModalAd } from '@/app/actions/modal-ads'
 import { useI18n } from '@/lib/i18n/client'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
+import { cn } from '@/lib/utils'
 import { normalizeModalAdTheme, type ModalAdTheme } from '@/lib/shop/modal-ad-themes'
 import { Gift, Sparkles, Ticket, BadgePercent } from 'lucide-react'
 import {
@@ -20,84 +21,12 @@ import {
   pickEligibleAd,
   type ModalCapState,
 } from '@/lib/shop/modal-ad-rules'
+import { loadCapState, persistCapState } from '@/lib/shop/modal-ad-storage'
 
 function localizeHref(href: string, locale: Locale): string {
   if (!href || href.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(href)) return href
   if (!href.startsWith('/')) return href
   return localizedPath(href, locale)
-}
-
-const LS_KEY = 'modal-ad-cap'
-const SS_KEY = 'modal-ad-session'
-const LEGACY_LS = 'modal-ad-seen'
-
-function readJson(raw: string | null): Record<string, unknown> {
-  try {
-    const v = JSON.parse(raw ?? '')
-    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
-  } catch {
-    return {}
-  }
-}
-
-function numberMap(value: unknown): Record<string, number> {
-  if (!value || typeof value !== 'object') return {}
-  const out: Record<string, number> = {}
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    const n = typeof v === 'number' ? v : Number(v)
-    if (Number.isFinite(n)) out[k] = n
-  }
-  return out
-}
-
-function loadCapState(): ModalCapState {
-  const state = emptyCapState()
-  if (typeof window === 'undefined') return state
-  try {
-    const persisted = readJson(localStorage.getItem(LS_KEY))
-    state.lastAnyAt = typeof persisted.lastAnyAt === 'number' ? persisted.lastAnyAt : null
-    state.shownAt = numberMap(persisted.shownAt)
-    state.dismissedAt = numberMap(persisted.dismissedAt)
-
-    // Older builds stored last-view timestamps as { [id]: epoch }.
-    const legacy = numberMap(readJson(localStorage.getItem(LEGACY_LS)))
-    for (const [id, at] of Object.entries(legacy)) {
-      if (state.shownAt[id] == null) state.shownAt[id] = at
-      if (state.lastAnyAt == null || at > state.lastAnyAt) state.lastAnyAt = at
-    }
-
-    const session = readJson(sessionStorage.getItem(SS_KEY))
-    state.anyThisSession = session.any === true
-    const ids = session.ids
-    if (ids && typeof ids === 'object') {
-      for (const id of Object.keys(ids as Record<string, unknown>)) {
-        state.sessionShown[id] = true
-        state.anyThisSession = true
-      }
-    }
-  } catch {
-    return emptyCapState()
-  }
-  return state
-}
-
-function persistCapState(state: ModalCapState) {
-  try {
-    localStorage.setItem(
-      LS_KEY,
-      JSON.stringify({
-        lastAnyAt: state.lastAnyAt,
-        shownAt: state.shownAt,
-        dismissedAt: state.dismissedAt,
-      }),
-    )
-    sessionStorage.setItem(
-      SS_KEY,
-      JSON.stringify({ any: state.anyThisSession, ids: state.sessionShown }),
-    )
-  } catch {
-    // Safari private mode / quota — fail open, do not crash the storefront.
-  }
 }
 
 const SIZE_CLASS: Record<string, string> = {
@@ -212,17 +141,91 @@ function AdImage({ src, alt, className }: { src: string; alt: string; className?
   )
 }
 
+type Skin = Record<
+  | 'surface' | 'title' | 'text' | 'dim' | 'line' | 'photo' | 'badge' | 'btn' | 'hero' | 'heroTitle' | 'heroText'
+  | 'heroDim' | 'heroBadge' | 'heroBtn' | 'panel' | 'ticket' | 'night' | 'nightShade' | 'nightGlow' | 'nightTitle'
+  | 'nightText' | 'nightDim' | 'nightBadge',
+  string
+> & { nightBtn?: React.CSSProperties; minimalBtn?: React.CSSProperties; ticketBtn?: React.CSSProperties; blobs: boolean }
+
+/** The popup's own colours, for the classic storefront. */
+const OWN_SKIN: Skin = {
+  surface: 'bg-white',
+  title: 'text-zinc-900',
+  text: 'text-zinc-500',
+  dim: 'text-zinc-400 hover:text-zinc-700',
+  line: 'border-zinc-200',
+  photo: 'bg-zinc-100',
+  badge: 'bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white',
+  btn: '',
+  hero: 'bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400',
+  heroTitle: 'text-white',
+  heroText: 'text-white/85',
+  heroDim: 'text-white/75 hover:text-white',
+  heroBadge: 'bg-white/20 text-white',
+  heroBtn: 'rounded-full bg-white text-fuchsia-700 hover:bg-white/95',
+  panel: 'bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white/70',
+  ticket: 'bg-gradient-to-r from-rose-600 to-orange-500',
+  night: 'bg-zinc-950',
+  nightShade: 'from-zinc-950 via-zinc-950/30',
+  nightGlow: 'bg-amber-500/15',
+  nightTitle: 'text-white',
+  nightText: 'text-zinc-400',
+  nightDim: 'text-zinc-500 hover:text-zinc-300',
+  nightBadge: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
+  nightBtn: { backgroundColor: '#fbbf24', color: '#18181b' },
+  minimalBtn: { backgroundColor: '#18181b', color: '#ffffff' },
+  ticketBtn: { backgroundColor: '#e11d48', color: '#ffffff' },
+  blobs: true,
+}
+
+const TITLE_FONT =
+  'font-[family-name:var(--font-display,inherit)] [font-weight:var(--display-weight,700)] tracking-[var(--display-tracking,-0.02em)]'
+
+/** The same layouts in the palette, fonts and corners of the storefront template. */
+const TEMPLATE_SKIN: Skin = {
+  surface: 'bg-card',
+  title: `text-card-foreground ${TITLE_FONT}`,
+  text: 'text-muted-foreground',
+  dim: 'text-muted-foreground hover:text-card-foreground',
+  line: 'border-border',
+  photo: 'bg-secondary',
+  badge: 'bg-primary text-primary-foreground',
+  btn: 'rounded-(--btn-radius,var(--radius))',
+  hero: 'bg-primary',
+  heroTitle: `text-primary-foreground ${TITLE_FONT}`,
+  heroText: 'text-primary-foreground',
+  heroDim: 'text-primary-foreground hover:underline',
+  heroBadge: 'bg-(--pop) text-(--pop-foreground)',
+  heroBtn: 'rounded-(--btn-radius,var(--radius)) bg-card text-card-foreground hover:bg-card/90',
+  panel: 'bg-(--pop) text-(--pop-foreground)',
+  ticket: 'bg-primary',
+  night: 'bg-(--deep)',
+  nightShade: 'from-(--deep) via-transparent',
+  nightGlow: 'bg-primary/40',
+  nightTitle: `text-(--deep-foreground) ${TITLE_FONT}`,
+  nightText: 'text-(--deep-foreground)',
+  nightDim: 'text-(--deep-foreground) hover:underline',
+  nightBadge: 'border-transparent bg-(--pop) text-(--pop-foreground)',
+  nightBtn: { backgroundColor: 'var(--pop)', color: 'var(--pop-foreground)' },
+  blobs: false,
+}
+
 export function ModalAdVisual({
   ad,
   action,
   dismissLabel,
   onDismiss,
+  themed = false,
 }: {
   ad: ModalAdVisualData
   action: VisualAction
   dismissLabel: string
   onDismiss?: (() => void) | null
+  /** Colours, fonts and corners of the storefront template instead of the popup's own. */
+  themed?: boolean
 }) {
+  const skin = themed ? TEMPLATE_SKIN : OWN_SKIN
   const theme = normalizeModalAdTheme(ad.theme)
   const buttonStyle = ad.buttonColor
     ? { backgroundColor: ad.buttonColor, color: contrastText(ad.buttonColor) }
@@ -231,11 +234,11 @@ export function ModalAdVisual({
   switch (theme) {
     case 'gradient':
       return (
-        <div className="relative overflow-hidden bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400">
-          <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-white/20 blur-2xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-12 size-64 rounded-full bg-black/10 blur-2xl" />
+        <div className={cn('relative overflow-hidden', skin.hero)}>
+          {skin.blobs && <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-white/20 blur-2xl" />}
+          {skin.blobs && <div aria-hidden className="pointer-events-none absolute -bottom-20 -right-12 size-64 rounded-full bg-black/10 blur-2xl" />}
           <div className="relative flex flex-col items-center gap-2 px-6 pb-6 pt-8 text-center sm:px-8 sm:pt-10">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-white/20 text-white shadow-lg backdrop-blur-sm">
+            <span className={cn('flex size-14 items-center justify-center rounded-2xl shadow-lg backdrop-blur-sm', skin.heroBadge)}>
               <Gift className="size-7" />
             </span>
             {ad.imageUrl && (
@@ -243,25 +246,25 @@ export function ModalAdVisual({
                 <AdImage src={ad.imageUrl} alt="" />
               </div>
             )}
-            <DialogTitle className="mt-2 text-balance text-2xl font-extrabold leading-tight text-white drop-shadow-sm">
+            <DialogTitle className={cn('mt-2 text-balance text-2xl font-extrabold leading-tight drop-shadow-sm', skin.heroTitle)}>
               {ad.title}
             </DialogTitle>
             {ad.body && (
-              <p className="text-pretty text-sm leading-relaxed text-white/85">{ad.body}</p>
+              <p className={cn('text-pretty text-sm leading-relaxed', skin.heroText)}>{ad.body}</p>
             )}
             {ad.buttonText && (
               <div className="mt-3 w-full">
                 <CtaButton
                   action={action}
                   label={ad.buttonText}
-                  className="h-12 w-full rounded-full bg-white font-bold text-fuchsia-700 shadow-xl hover:bg-white/95"
+                  className={cn('h-12 w-full font-bold shadow-xl', skin.heroBtn)}
                 />
               </div>
             )}
             <DismissLink
               label={dismissLabel}
               onDismiss={onDismiss}
-              className="mt-1 text-sm text-white/75 hover:text-white"
+              className={cn('mt-1 text-sm', skin.heroDim)}
             />
           </div>
         </div>
@@ -270,28 +273,28 @@ export function ModalAdVisual({
     case 'split':
       return (
         <div className="grid sm:grid-cols-2">
-          <div className="relative min-h-44 overflow-hidden bg-gradient-to-br from-violet-500 to-fuchsia-600 sm:min-h-full">
+          <div className={cn('relative min-h-44 overflow-hidden sm:min-h-full', skin.panel)}>
             {ad.imageUrl ? (
               <AdImage src={ad.imageUrl} alt="" />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <BadgePercent className="size-16 text-white/70" />
+                <BadgePercent className="size-16" />
               </div>
             )}
           </div>
-          <div className="flex flex-col justify-center gap-2 bg-white px-6 py-6 text-left sm:px-7 sm:py-8">
-            <DialogTitle className="text-balance text-xl font-extrabold leading-snug text-zinc-900 sm:text-2xl">
+          <div className={cn('flex flex-col justify-center gap-2 px-6 py-6 text-left sm:px-7 sm:py-8', skin.surface)}>
+            <DialogTitle className={cn('text-balance text-xl font-extrabold leading-snug sm:text-2xl', skin.title)}>
               {ad.title}
             </DialogTitle>
             {ad.body && (
-              <p className="text-pretty text-sm leading-relaxed text-zinc-500">{ad.body}</p>
+              <p className={cn('text-pretty text-sm leading-relaxed', skin.text)}>{ad.body}</p>
             )}
             {ad.buttonText && (
               <div className="mt-3">
                 <CtaButton
                   action={action}
                   label={ad.buttonText}
-                  className="h-11 w-full rounded-xl font-semibold"
+                  className={cn('h-11 w-full rounded-xl font-semibold', skin.btn)}
                   style={buttonStyle}
                 />
               </div>
@@ -299,7 +302,7 @@ export function ModalAdVisual({
             <DismissLink
               label={dismissLabel}
               onDismiss={onDismiss}
-              className="mt-1 self-start text-sm text-zinc-400 hover:text-zinc-700"
+              className={cn('mt-1 self-start text-sm', skin.dim)}
             />
           </div>
         </div>
@@ -307,13 +310,13 @@ export function ModalAdVisual({
 
     case 'minimal':
       return (
-        <div className="flex flex-col items-center gap-2 bg-white px-6 pb-6 pt-10 text-center sm:px-10 sm:pt-12">
-          <DialogTitle className="text-balance text-2xl font-semibold leading-snug tracking-tight text-zinc-900 sm:text-[1.7rem]">
+        <div className={cn('flex flex-col items-center gap-2 px-6 pb-6 pt-10 text-center sm:px-10 sm:pt-12', skin.surface)}>
+          <DialogTitle className={cn('text-balance text-2xl font-semibold leading-snug tracking-tight sm:text-[1.7rem]', skin.title)}>
             {ad.title}
           </DialogTitle>
-          <span aria-hidden className="my-1 h-px w-12 bg-zinc-200" />
+          <span aria-hidden className={cn('my-1 w-12 border-t', skin.line)} />
           {ad.body && (
-            <p className="max-w-sm text-pretty text-sm leading-relaxed text-zinc-500">{ad.body}</p>
+            <p className={cn('max-w-sm text-pretty text-sm leading-relaxed', skin.text)}>{ad.body}</p>
           )}
           {ad.imageUrl && (
             <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden rounded-xl">
@@ -325,9 +328,9 @@ export function ModalAdVisual({
               <CtaButton
                 action={action}
                 label={ad.buttonText}
-                className="h-12 w-full rounded-full font-semibold"
+                className={cn('h-12 w-full rounded-full font-semibold', skin.btn)}
                 style={
-                  buttonStyle ?? { backgroundColor: '#18181b', color: '#ffffff' }
+                  buttonStyle ?? skin.minimalBtn
                 }
               />
             </div>
@@ -335,45 +338,45 @@ export function ModalAdVisual({
           <DismissLink
             label={dismissLabel}
             onDismiss={onDismiss}
-            className="mt-1 text-sm text-zinc-400 underline-offset-4 hover:text-zinc-700 hover:underline"
+            className={cn('mt-1 text-sm underline-offset-4 hover:underline', skin.dim)}
           />
         </div>
       )
 
     case 'dark':
       return (
-        <div className="relative overflow-hidden bg-zinc-950">
-          <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-amber-500/15 blur-3xl" />
+        <div className={cn('relative overflow-hidden', skin.night)}>
+          <div aria-hidden className={cn('pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full blur-3xl', skin.nightGlow)} />
           {ad.imageUrl && (
             <div className="relative aspect-[16/8] w-full">
               <AdImage src={ad.imageUrl} alt="" />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
+              <div aria-hidden className={cn('absolute inset-0 bg-gradient-to-t to-transparent', skin.nightShade)} />
             </div>
           )}
           <div className={`relative flex flex-col items-center gap-2 px-6 pb-6 text-center sm:px-8 ${ad.imageUrl ? '-mt-6 pt-0' : 'pt-10'}`}>
-            <span className="flex size-12 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-300">
+            <span className={cn('flex size-12 items-center justify-center rounded-full border', skin.nightBadge)}>
               <Sparkles className="size-6" />
             </span>
-            <DialogTitle className="mt-1 text-balance text-2xl font-bold leading-tight text-white">
+            <DialogTitle className={cn('mt-1 text-balance text-2xl font-bold leading-tight', skin.nightTitle)}>
               {ad.title}
             </DialogTitle>
             {ad.body && (
-              <p className="text-pretty text-sm leading-relaxed text-zinc-400">{ad.body}</p>
+              <p className={cn('text-pretty text-sm leading-relaxed', skin.nightText)}>{ad.body}</p>
             )}
             {ad.buttonText && (
               <div className="mt-3 w-full">
                 <CtaButton
                   action={action}
                   label={ad.buttonText}
-                  className="h-12 w-full rounded-xl font-bold"
-                  style={buttonStyle ?? { backgroundColor: '#fbbf24', color: '#18181b' }}
+                  className={cn('h-12 w-full rounded-xl font-bold', skin.btn)}
+                  style={buttonStyle ?? skin.nightBtn}
                 />
               </div>
             )}
             <DismissLink
               label={dismissLabel}
               onDismiss={onDismiss}
-              className="mt-1 text-sm text-zinc-500 hover:text-zinc-300"
+              className={cn('mt-1 text-sm', skin.nightDim)}
             />
           </div>
         </div>
@@ -381,40 +384,40 @@ export function ModalAdVisual({
 
     case 'ticket':
       return (
-        <div className="bg-white">
-          <div className="relative overflow-hidden bg-gradient-to-r from-rose-600 to-orange-500 px-6 pb-7 pt-8 text-center sm:px-8">
-            <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 size-44 rounded-full bg-black/10" />
-            <span className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-white/20 text-white shadow-lg">
+        <div className={skin.surface}>
+          <div className={cn('relative overflow-hidden px-6 pb-7 pt-8 text-center sm:px-8', skin.ticket)}>
+            {skin.blobs && <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/15" />}
+            {skin.blobs && <div aria-hidden className="pointer-events-none absolute -bottom-14 -left-8 size-44 rounded-full bg-black/10" />}
+            <span className={cn('relative mx-auto flex size-14 items-center justify-center rounded-2xl shadow-lg', skin.heroBadge)}>
               <Ticket className="size-7" />
             </span>
-            <DialogTitle className="relative mt-3 text-balance text-2xl font-extrabold uppercase leading-tight tracking-wide text-white">
+            <DialogTitle className={cn('relative mt-3 text-balance text-2xl font-extrabold uppercase leading-tight tracking-wide', skin.heroTitle)}>
               {ad.title}
             </DialogTitle>
           </div>
-          <div className="border-t-2 border-dashed border-zinc-200 px-6 py-5 text-center sm:px-8">
+          <div className={cn('border-t-2 border-dashed px-6 py-5 text-center sm:px-8', skin.line)}>
             {ad.imageUrl && (
               <div className="relative mb-3 aspect-[16/9] w-full overflow-hidden rounded-xl">
                 <AdImage src={ad.imageUrl} alt="" />
               </div>
             )}
             {ad.body && (
-              <p className="text-pretty text-sm leading-relaxed text-zinc-600">{ad.body}</p>
+              <p className={cn('text-pretty text-sm leading-relaxed', skin.text, !themed && 'text-zinc-600')}>{ad.body}</p>
             )}
             {ad.buttonText && (
               <div className="mt-4">
                 <CtaButton
                   action={action}
                   label={ad.buttonText}
-                  className="h-12 w-full rounded-xl font-bold uppercase tracking-wide"
-                  style={buttonStyle ?? { backgroundColor: '#e11d48', color: '#ffffff' }}
+                  className={cn('h-12 w-full rounded-xl font-bold uppercase tracking-wide', skin.btn)}
+                  style={buttonStyle ?? skin.ticketBtn}
                 />
               </div>
             )}
             <DismissLink
               label={dismissLabel}
               onDismiss={onDismiss}
-              className="mt-1 text-sm text-zinc-400 hover:text-zinc-700"
+              className={cn('mt-1 text-sm', skin.dim)}
             />
           </div>
         </div>
@@ -423,28 +426,28 @@ export function ModalAdVisual({
     case 'classic':
     default:
       return (
-        <div className="bg-white">
+        <div className={skin.surface}>
           {ad.imageUrl && (
-            <div className="relative aspect-[2/1] w-full bg-zinc-100 sm:aspect-[16/9]">
+            <div className={cn('relative aspect-[2/1] w-full sm:aspect-[16/9]', skin.photo)}>
               <AdImage src={ad.imageUrl} alt="" />
             </div>
           )}
           <div className={`flex flex-col items-center gap-2 px-5 pb-5 text-center sm:px-6 sm:pb-6 ${ad.imageUrl ? 'pt-5' : 'pt-9'}`}>
-            <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-md">
+            <span className={cn('mb-1 flex size-12 items-center justify-center rounded-2xl shadow-md', skin.badge)}>
               <Sparkles className="size-6" />
             </span>
-            <DialogTitle className="text-balance text-xl font-bold leading-snug text-zinc-900 sm:text-2xl">
+            <DialogTitle className={cn('text-balance text-xl font-bold leading-snug sm:text-2xl', skin.title)}>
               {ad.title}
             </DialogTitle>
             {ad.body && (
-              <p className="text-pretty text-sm leading-relaxed text-zinc-500">{ad.body}</p>
+              <p className={cn('text-pretty text-sm leading-relaxed', skin.text)}>{ad.body}</p>
             )}
             {ad.buttonText && (
               <div className="mt-3 w-full">
                 <CtaButton
                   action={action}
                   label={ad.buttonText}
-                  className="h-12 w-full rounded-xl font-semibold shadow-sm"
+                  className={cn('h-12 w-full rounded-xl font-semibold shadow-sm', skin.btn)}
                   style={buttonStyle}
                 />
               </div>
@@ -452,7 +455,7 @@ export function ModalAdVisual({
             <DismissLink
               label={dismissLabel}
               onDismiss={onDismiss}
-              className="mt-1 text-sm text-zinc-400 hover:text-zinc-700"
+              className={cn('mt-1 text-sm', skin.dim)}
             />
           </div>
         </div>
@@ -464,7 +467,15 @@ export function ModalAdVisual({
 // Storefront host: trigger logic + dialog shell.
 // ---------------------------------------------------------------------------
 
-export function ModalAdHost({ ads }: { ads: PublicModalAd[] }) {
+/** Colour of the closing cross over the coloured top of a popup in template colours. */
+const CROSS: Partial<Record<ModalAdTheme, string>> = {
+  gradient: '[&>button]:text-primary-foreground',
+  ticket: '[&>button]:text-primary-foreground',
+  dark: '[&>button]:text-(--deep-foreground)',
+  split: 'max-sm:[&>button]:text-(--pop-foreground)',
+}
+
+export function ModalAdHost({ ads, themed }: { ads: PublicModalAd[]; themed: boolean }) {
   const pathname = usePathname()
   const { locale, dict } = useI18n()
   const [current, setCurrent] = useState<PublicModalAd | null>(null)
@@ -487,16 +498,26 @@ export function ModalAdHost({ ads }: { ads: PublicModalAd[] }) {
     const full = ads.find((a) => a.id === ad.id)
     if (!full) return
 
+    let timer: ReturnType<typeof setTimeout> | undefined
     const fire = () => {
       if (firedRef.current) return
+      // Another popup may have been shown since the page was opened.
+      const state = loadCapState()
+      if (state.anyThisSession) return
+      // Another window is on screen: wait for it to close.
+      if (document.querySelector('[role="dialog"]')) {
+        clearTimeout(timer)
+        timer = setTimeout(fire, 3000)
+        return
+      }
       firedRef.current = true
+      capRef.current = state
       capRef.current = markShown(capRef.current, full.id, Date.now())
       persistCapState(capRef.current)
       setCurrent(full)
       void trackModalAdEvent(full.id, 'view')
     }
 
-    let timer: ReturnType<typeof setTimeout> | undefined
     const onScroll = () => {
       const doc = document.documentElement
       const max = doc.scrollHeight - window.innerHeight
@@ -549,10 +570,15 @@ export function ModalAdHost({ ads }: { ads: PublicModalAd[] }) {
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent
-        className={`max-h-[min(88dvh,600px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-3xl border-0 p-0 shadow-2xl ${SIZE_CLASS[current.size] ?? SIZE_CLASS.medium}`}
+        className={cn(
+          'max-h-[min(88dvh,600px)] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-3xl border-0 p-0 shadow-2xl',
+          SIZE_CLASS[current.size] ?? SIZE_CLASS.medium,
+          themed && CROSS[normalizeModalAdTheme(current.theme)],
+        )}
       >
         <ModalAdVisual
           ad={current}
+          themed={themed}
           action={action}
           dismissLabel={dict.common.notNowThanks}
           onDismiss={close}

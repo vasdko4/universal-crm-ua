@@ -1901,6 +1901,52 @@ export type AdminDictionary = {
     toastCreated: string
     toastSaveError: string
   }
+  wheel: {
+    title: string
+    subtitle: string
+    open: string
+    back: string
+    enabled: string
+    enabledHint: string
+    segments: string
+    segmentsHint: string
+    noPromos: string
+    goPromos: string
+    prize: string
+    noPrize: string
+    labelUk: string
+    labelRu: string
+    weight: string
+    weightHint: string
+    chance: string
+    spins: string
+    dead: string
+    addSegment: string
+    removeSegment: string
+    texts: string
+    textsHint: string
+    titleUk: string
+    titleRu: string
+    textUk: string
+    textRu: string
+    show: string
+    autoOpen: string
+    autoOpenHint: string
+    delay: string
+    repeat: string
+    repeatHint: string
+    pages: string
+    preview: string
+    previewHint: string
+    current: string
+    save: string
+    saved: string
+    saveError: string
+    errorFewSegments: string
+    errorNoPrize: string
+    auditOn: string
+    auditOff: string
+  }
   modalAds: {
     title: string
     subtitle: string
@@ -4172,6 +4218,52 @@ const uk: AdminDictionary = {
     toastUpdated: 'Статтю оновлено',
     toastCreated: 'Статтю створено',
     toastSaveError: 'Помилка збереження',
+  },
+  wheel: {
+    title: 'Рулетка знижок',
+    subtitle: 'Покупець крутить колесо і отримує ваш промокод. Кольори, шрифти й форма беруться з шаблону вітрини',
+    open: 'Рулетка знижок',
+    back: 'До модальної реклами',
+    enabled: 'Показувати на вітрині',
+    enabledHint: 'Увімкніть, коли додасте призи. Якщо всі промокоди закінчаться, колесо сховається саме',
+    segments: 'Сектори',
+    segmentsHint: 'Приз сектора — промокод із розділу «Промоакції». Один код отримують усі, кому випав цей сектор, тож обмежте його кількістю використань або строком',
+    noPromos: 'Промокодів ще немає. Створіть їх у розділі «Промоакції»',
+    goPromos: 'Відкрити промоакції',
+    prize: 'Приз',
+    noPrize: 'Без призу',
+    labelUk: 'Напис українською',
+    labelRu: 'Напис російською',
+    weight: 'Шанс',
+    weightHint: 'Чим більше число, тим частіше випадає сектор',
+    chance: 'Випадає',
+    spins: 'Випало',
+    dead: 'Промокод не діє: сектор не показується',
+    addSegment: 'Додати сектор',
+    removeSegment: 'Видалити сектор',
+    texts: 'Тексти',
+    textsHint: 'Порожні поля заповнює шаблон: у кожного свій заголовок',
+    titleUk: 'Заголовок українською',
+    titleRu: 'Заголовок російською',
+    textUk: 'Текст українською',
+    textRu: 'Текст російською',
+    show: 'Показ',
+    autoOpen: 'Відкривати вікно автоматично',
+    autoOpenHint: 'Не частіше ніж раз на 14 днів і не разом з іншою рекламою. Кнопка з колесом є на сторінці завжди',
+    delay: 'Через скільки секунд',
+    repeat: 'Крутити знову через, днів',
+    repeatHint: '0 — лише один раз',
+    pages: 'Сторінки',
+    preview: 'Перегляд у шаблоні',
+    previewHint: 'Кольори й форма як на вітрині, шрифти тут — адмін-панелі',
+    current: '(зараз на вітрині)',
+    save: 'Зберегти',
+    saved: 'Рулетку збережено',
+    saveError: 'Не вдалося зберегти',
+    errorFewSegments: 'Додайте щонайменше два сектори',
+    errorNoPrize: 'Потрібен хоча б один чинний промокод і ще один сектор',
+    auditOn: 'Рулетку знижок збережено (увімкнена)',
+    auditOff: 'Рулетку знижок збережено (вимкнена)',
   },
   modalAds: {
     title: 'Модальна реклама',
@@ -6450,6 +6542,52 @@ const ru: AdminDictionary = {
     toastUpdated: 'Статья обновлена',
     toastCreated: 'Статья создана',
     toastSaveError: 'Ошибка сохранения',
+  },
+  wheel: {
+    title: 'Рулетка скидок',
+    subtitle: 'Покупатель крутит колесо и получает ваш промокод. Цвета, шрифты и форма берутся из шаблона витрины',
+    open: 'Рулетка скидок',
+    back: 'К модальной рекламе',
+    enabled: 'Показывать на витрине',
+    enabledHint: 'Включите, когда добавите призы. Если все промокоды закончатся, колесо скроется само',
+    segments: 'Секторы',
+    segmentsHint: 'Приз сектора — промокод из раздела «Промоакции». Один код получают все, кому выпал этот сектор, поэтому ограничьте его количеством использований или сроком',
+    noPromos: 'Промокодов ещё нет. Создайте их в разделе «Промоакции»',
+    goPromos: 'Открыть промоакции',
+    prize: 'Приз',
+    noPrize: 'Без приза',
+    labelUk: 'Надпись на украинском',
+    labelRu: 'Надпись на русском',
+    weight: 'Шанс',
+    weightHint: 'Чем больше число, тем чаще выпадает сектор',
+    chance: 'Выпадает',
+    spins: 'Выпало',
+    dead: 'Промокод не действует: сектор не показывается',
+    addSegment: 'Добавить сектор',
+    removeSegment: 'Удалить сектор',
+    texts: 'Тексты',
+    textsHint: 'Пустые поля заполняет шаблон: у каждого свой заголовок',
+    titleUk: 'Заголовок на украинском',
+    titleRu: 'Заголовок на русском',
+    textUk: 'Текст на украинском',
+    textRu: 'Текст на русском',
+    show: 'Показ',
+    autoOpen: 'Открывать окно автоматически',
+    autoOpenHint: 'Не чаще раза в 14 дней и не вместе с другой рекламой. Кнопка с колесом есть на странице всегда',
+    delay: 'Через сколько секунд',
+    repeat: 'Крутить снова через, дней',
+    repeatHint: '0 — только один раз',
+    pages: 'Страницы',
+    preview: 'Просмотр в шаблоне',
+    previewHint: 'Цвета и форма как на витрине, шрифты здесь — админ-панели',
+    current: '(сейчас на витрине)',
+    save: 'Сохранить',
+    saved: 'Рулетка сохранена',
+    saveError: 'Не удалось сохранить',
+    errorFewSegments: 'Добавьте минимум два сектора',
+    errorNoPrize: 'Нужен хотя бы один действующий промокод и ещё один сектор',
+    auditOn: 'Рулетка скидок сохранена (включена)',
+    auditOff: 'Рулетка скидок сохранена (выключена)',
   },
   modalAds: {
     title: 'Модальная реклама',

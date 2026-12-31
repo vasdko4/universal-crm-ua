@@ -1,0 +1,413 @@
+/*
+ * Discount wheel: window, floating button and their look per art direction.
+ * Colours and fonts come from the template variables, so the same rules serve
+ * the storefront and the preview in the admin ([data-palette] in globals.css).
+ */
+
+.tpl-wheel-dialog,
+.tpl-wheel,
+.tpl-wheel-button {
+  --wheel-btn: var(--radius);
+  --stage: color-mix(in oklab, var(--primary) 10%, var(--card));
+  --stage-fg: var(--card-foreground);
+  --copy: transparent;
+  --copy-fg: var(--card-foreground);
+  --copy-dim: var(--muted-foreground);
+  --act: var(--primary);
+  --act-fg: var(--primary-foreground);
+
+  &[data-wheel-style='editorial'] {
+    --stage: transparent;
+    --wheel-btn: calc(var(--radius) * 2);
+  }
+  &[data-wheel-style='soft'] {
+    --stage: var(--secondary);
+    --stage-fg: var(--secondary-foreground);
+    --wheel-btn: 999px;
+  }
+  &[data-wheel-style='tech'] {
+    --stage: var(--deep);
+    --stage-fg: var(--deep-foreground);
+  }
+  &[data-wheel-style='market'] {
+    --stage: var(--card);
+    --copy: var(--primary);
+    --copy-fg: var(--primary-foreground);
+    --copy-dim: var(--primary-foreground);
+    --act: var(--pop);
+    --act-fg: var(--pop-foreground);
+  }
+  &[data-wheel-style='natural'] {
+    --stage: transparent;
+    --wheel-btn: calc(var(--radius) * 1.5);
+  }
+  &[data-wheel-style='bold'] {
+    --stage: var(--pop);
+    --stage-fg: var(--pop-foreground);
+    --wheel-btn: calc(var(--radius) * 0.75);
+  }
+  &[data-wheel-style='minimal'] {
+    --stage: transparent;
+  }
+}
+
+.tpl-wheel-dialog {
+  display: block;
+  width: calc(100% - 1.5rem);
+  max-width: 52rem;
+  max-height: min(94dvh, 46rem);
+  overflow: hidden auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: min(calc(var(--radius) * 1.5), 2rem);
+  background: var(--card);
+  color: var(--card-foreground);
+
+  /* The closing cross sits on the wheel panel on a phone, on the text beside it. */
+  & > button {
+    z-index: 2;
+    padding: 0.375rem;
+    color: var(--stage-fg);
+  }
+
+  &[data-wheel-style='editorial'] {
+    max-width: 30rem;
+  }
+  &[data-wheel-style='bold'] {
+    border: 3px solid var(--card-foreground);
+  }
+
+  @media (min-width: 640px) {
+    &:not([data-wheel-style='minimal'], [data-wheel-style='editorial']) > button {
+      color: var(--copy-fg);
+    }
+  }
+}
+
+.tpl-wheel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.tpl-wheel-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 1.25rem 1.25rem 1rem;
+  background: var(--stage);
+}
+
+.tpl-wheel-disc {
+  position: relative;
+  width: min(100%, 20rem, 36dvh);
+  filter: drop-shadow(0 8px 18px color-mix(in oklab, var(--foreground) 18%, transparent));
+}
+
+.tpl-wheel-label {
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.tpl-wheel-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--copy);
+  color: var(--copy-fg);
+  text-align: center;
+}
+
+.tpl-wheel-title {
+  font-family: var(--font-display, inherit), var(--font-text, system-ui), sans-serif;
+  font-size: calc(1.625rem * var(--display-scale, 1));
+  font-weight: var(--display-weight, 700);
+  line-height: 1.15;
+  letter-spacing: var(--display-tracking, -0.02em);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.tpl-wheel-text {
+  max-width: 24rem;
+  color: var(--copy-dim);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.tpl-wheel-note {
+  color: var(--copy-dim);
+  font-size: 0.8125rem;
+}
+
+.tpl-wheel-prize {
+  font-family: var(--font-display, inherit), var(--font-text, system-ui), sans-serif;
+  font-size: calc(2.75rem * var(--display-scale, 1));
+  font-weight: var(--display-weight, 700);
+  line-height: 1;
+}
+
+.tpl-wheel-spin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--wheel-btn);
+  background: var(--act);
+  color: var(--act-fg);
+  font-weight: 600;
+  transition: filter 0.15s;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.tpl-wheel :is(a, button):focus-visible,
+.tpl-wheel-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.tpl-wheel-later {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  color: var(--copy-dim);
+  font-size: 0.875rem;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.tpl-wheel-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 22rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  border: 1.5px dashed var(--primary);
+  border-radius: min(var(--radius), 1rem);
+  background: var(--card);
+  color: var(--card-foreground);
+  text-align: left;
+}
+
+.tpl-wheel-copybtn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border-radius: min(var(--wheel-btn), 1.25rem);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ---------- art directions ---------- */
+
+.tpl-wheel[data-wheel-style='editorial'] {
+  outline: 1px solid var(--primary);
+  outline-offset: -0.625rem;
+
+  & .tpl-wheel-stage {
+    padding-top: 2.25rem;
+  }
+  & .tpl-wheel-copy {
+    padding: 0.75rem 2rem 2.25rem;
+  }
+  & .tpl-wheel-title {
+    font-size: calc(1.875rem * var(--display-scale, 1));
+  }
+}
+
+.tpl-wheel[data-wheel-style='soft'] .tpl-wheel-stage {
+  margin: 0.625rem 0.625rem 0;
+  border-radius: min(calc(var(--radius) * 1.25), 1.75rem);
+  background:
+    radial-gradient(circle at 12% 18%, var(--pop) 0 2.75rem, transparent 2.85rem),
+    radial-gradient(circle at 94% 88%, var(--accent) 0 5rem, transparent 5.1rem),
+    var(--stage);
+}
+
+.tpl-wheel[data-wheel-style='tech'] {
+  & .tpl-wheel-stage {
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 62%),
+      repeating-linear-gradient(0deg, color-mix(in oklab, var(--deep-foreground) 9%, transparent) 0 1px, transparent 1px 1.5rem),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--deep-foreground) 9%, transparent) 0 1px, transparent 1px 1.5rem),
+      var(--stage);
+  }
+  & .tpl-wheel-disc {
+    filter: drop-shadow(0 0 22px color-mix(in oklab, var(--primary) 55%, transparent));
+  }
+}
+
+.tpl-wheel[data-wheel-style='natural'] .tpl-wheel-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem 1.25rem 0.25rem;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  background: var(--secondary);
+}
+
+.tpl-wheel[data-wheel-style='bold'] {
+  & .tpl-wheel-title {
+    font-size: calc(2.125rem * var(--display-scale, 1));
+    line-height: 1.02;
+    text-transform: uppercase;
+  }
+  & .tpl-wheel-spin {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+.tpl-wheel[data-wheel-style='minimal'] {
+  & .tpl-wheel-disc {
+    filter: none;
+  }
+  & .tpl-wheel-title {
+    font-size: calc(2rem * var(--display-scale, 1));
+  }
+  & .tpl-wheel-copy {
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Side by side from a tablet up; the editorial window stays one narrow column. */
+@media (min-width: 640px) {
+  .tpl-wheel:not([data-wheel-style='editorial'], .tpl-wheel-preview) {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    min-height: 27rem;
+
+    & .tpl-wheel-stage {
+      padding: 2rem 1.5rem;
+    }
+    & .tpl-wheel-disc {
+      width: min(100%, 23rem);
+    }
+    & .tpl-wheel-copy {
+      align-items: flex-start;
+      padding: 2.75rem 2rem 2rem;
+      text-align: left;
+    }
+    & .tpl-wheel-later {
+      padding: 0;
+    }
+  }
+
+  .tpl-wheel[data-wheel-style='soft']:not(.tpl-wheel-preview) {
+    & .tpl-wheel-stage {
+      margin: 0.75rem 0 0.75rem 0.75rem;
+    }
+  }
+
+  .tpl-wheel[data-wheel-style='natural']:not(.tpl-wheel-preview) .tpl-wheel-stage::before {
+    inset: 1rem 0.5rem 1rem 1rem;
+  }
+
+  .tpl-wheel[data-wheel-style='bold']:not(.tpl-wheel-preview) .tpl-wheel-title {
+    font-size: calc(2.75rem * var(--display-scale, 1));
+  }
+
+  .tpl-wheel[data-wheel-style='minimal']:not(.tpl-wheel-preview) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+
+    & .tpl-wheel-stage {
+      order: 1;
+    }
+    & .tpl-wheel-copy {
+      justify-content: flex-end;
+      border-top: 0;
+      border-right: 1px solid var(--border);
+    }
+    & .tpl-wheel-title {
+      font-size: calc(2.5rem * var(--display-scale, 1));
+    }
+  }
+}
+
+/* ---------- floating button ---------- */
+
+.tpl-wheel-button {
+  position: fixed;
+  bottom: calc(9.25rem + env(safe-area-inset-bottom));
+  left: 1rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: min(var(--wheel-btn), 1.75rem);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 10px 30px -8px color-mix(in oklab, var(--foreground) 35%, transparent);
+  transition:
+    transform 0.3s,
+    opacity 0.3s;
+
+  @media (min-width: 1024px) {
+    bottom: 1.25rem;
+    left: 1.25rem;
+    padding-right: 1.125rem;
+  }
+}
+
+.tpl-wheel-button-disc {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: inherit;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.tpl-wheel-button-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  @media (max-width: 1023.98px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@keyframes tpl-wheel-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tpl-wheel-bulbs circle:nth-child(odd) {
+    animation: tpl-wheel-blink 1s steps(1) infinite;
+  }
+  .tpl-wheel-bulbs circle:nth-child(even) {
+    animation: tpl-wheel-blink 1s steps(1) -0.5s infinite;
+  }
+}

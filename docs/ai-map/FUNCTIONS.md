@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2064. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2107. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 83 |  |
+| **useAdminI18n** | 59 | hook | 84 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6772 | function | 48 |  |
+| **getAdminDictionary** | 6910 | function | 49 |  |
 
 ### lib/i18n/client.tsx
 
@@ -52,7 +52,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 47 |  |
+| **useI18n** | 51 | hook | 48 |  |
 
 ### lib/i18n/config.ts
 
@@ -60,7 +60,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 7 |  |
-| **localizedPath** | 23 | function | 77 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 78 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
@@ -438,14 +438,14 @@
 | mustEnrollTwoFactor | 319 | function | 4 | True when 2FA is mandatory and this user has not enabled it yet. |
 | **staffTwoFactorSatisfied** | 328 | function | 11 |  |
 | **requireAdmin** | 359 | function | 5 |  |
-| **requirePermission** | 375 | function | 21 | Guard a page by permission. |
+| **requirePermission** | 375 | function | 22 | Guard a page by permission. |
 | **requireOwner** | 383 | function | 5 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 399 | function | 68 | Guard a server action or API route by permission. |
+| **assertPermission** | 399 | function | 69 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 418 | function | 13 |  |
 | **assertOwner** | 425 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 434 | function | 96 |  |
+| **assertWritePermission** | 434 | function | 97 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -522,10 +522,10 @@
 |---|--:|---|--:|---|
 | trustedProxyCidrs | 38 | function | 1 | CIDRs the rate limiter trusts as proxies when walking X-Forwarded-For. |
 | isValidIp | 49 | function | 1 |  |
-| **clientIpFromHeaders** | 59 | function | 18 |  |
+| **clientIpFromHeaders** | 59 | function | 19 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 28 |  |
-| **isRateLimited** | 105 | function | 72 |  |
+| **isRateLimited** | 105 | function | 73 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 1 |  |
 | upstashLimited | 150 | function | 2 |  |
@@ -712,7 +712,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 823 | function | 0 |  |
+| **schemaMigrations** | 850 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1806,11 +1806,29 @@
 | **getActiveModalAds** | 275 | function | 1 |  |
 | **trackModalAdEvent** | 312 | function | 1 | Storefront analytics: bump the denormalized counter for a campaign. |
 
+### app/actions/wheel.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| toPromo | 49 | function | 3 |  |
+| readWheel | 56 | function | 3 |  |
+| promosOf | 61 | function | 3 |  |
+| **getPublicWheel** | 69 | function | 1 | The wheel as the storefront shows it: no codes, no chances. |
+| **spinWheel** | 97 | function | 1 | One spin per visitor (cookie) in `repeatDays`; a second try answers with the first prize. |
+| **getWheelAdmin** | 173 | function | 1 |  |
+| **saveWheel** | 195 | function | 1 |  |
+
 ### app/admin/modal-ads/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ModalAdsPage** | 7 | component | 0 |  |
+| **ModalAdsPage** | 9 | component | 0 |  |
+
+### app/admin/modal-ads/wheel/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **WheelPage** | 8 | component | 0 |  |
 
 ### app/admin/promotions/[id]/edit/page.tsx
 
@@ -1840,15 +1858,25 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 86 | function | 1 |  |
-| toLocalInput | 92 | function | 2 |  |
-| ctr | 99 | function | 1 |  |
-| emptyForm | 124 | function | 1 |  |
-| fromAd | 144 | function | 1 |  |
-| **ModalAdsManager** | 164 | component | 1 |  |
-| StatCard | 874 | component | 1 |  |
-| AdStat | 888 | component | 1 |  |
-| ThemeSwatch | 898 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
+| formatDate | 88 | function | 1 |  |
+| toLocalInput | 94 | function | 2 |  |
+| ctr | 101 | function | 1 |  |
+| emptyForm | 126 | function | 1 |  |
+| fromAd | 146 | function | 1 |  |
+| **ModalAdsManager** | 166 | component | 1 |  |
+| StatCard | 888 | component | 1 |  |
+| AdStat | 902 | component | 1 |  |
+| ThemeSwatch | 912 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
+
+### components/modal-ads/wheel-settings.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| newSegment | 36 | function | 1 |  |
+| Section | 44 | component | 1 |  |
+| Toggle | 56 | component | 1 |  |
+| **WheelSettings** | 70 | component | 1 |  |
+| newSegmentStub | 342 | function | 1 | Sample segment for the preview while the wheel has no prizes of its own. |
 
 ### components/promotions/promotion-form.tsx
 
@@ -1889,25 +1917,21 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| localizeHref | 24 | function | 1 |  |
-| readJson | 34 | function | 1 |  |
-| numberMap | 43 | function | 1 |  |
-| loadCapState | 53 | function | 1 |  |
-| persistCapState | 84 | function | 1 |  |
-| contrastText | 109 | function | 1 |  |
-| CtaButton | 138 | component | 1 |  |
-| DismissLink | 178 | component | 1 |  |
-| AdImage | 201 | component | 1 |  |
-| **ModalAdVisual** | 215 | component | 2 |  |
-| **ModalAdHost** | 467 | component | 1 |  |
+| localizeHref | 26 | function | 1 |  |
+| contrastText | 38 | function | 1 |  |
+| CtaButton | 67 | component | 1 |  |
+| DismissLink | 107 | component | 1 |  |
+| AdImage | 130 | component | 1 |  |
+| **ModalAdVisual** | 214 | component | 2 |  |
+| **ModalAdHost** | 478 | component | 1 |  |
 
 ### components/shop/promo-popup.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isPromoPopupEligiblePath** | 42 | function | 1 | The entry popup is shown only on storefront browsing pages: home, catalog, categories, and product pages (locale-prefix aware). |
-| **promoDiscountLabel** | 54 | function | 1 | Honest discount label — the same rendering as /promotions. |
-| **PromoPopupHost** | 64 | component | 1 | Entry popup: shows the currently-live campaign once per session, on site entry. |
+| **isPromoPopupEligiblePath** | 43 | function | 1 | The entry popup is shown only on storefront browsing pages: home, catalog, categories, and product pages (locale-prefix aware). |
+| **promoDiscountLabel** | 55 | function | 1 | Honest discount label — the same rendering as /promotions. |
+| **PromoPopupHost** | 65 | component | 1 | Entry popup: shows the currently-live campaign once per session, on site entry. |
 
 ### components/shop/promo-timer.tsx
 
@@ -1916,23 +1940,58 @@
 | **formatRemaining** | 20 | function | 1 | Formats a remaining duration for the promo countdown. |
 | **PromoTimer** | 41 | component | 4 | Live "Акція діє ще: …" countdown for a product covered by a real, currently-active automatic promotion with a deadline (see getProductPromo… |
 
+### components/shop/wheel-graphic.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| at | 33 | function | 3 | Point on a circle, clockwise from the top; rounded so server and browser agree. |
+| around | 38 | function | 2 |  |
+| slice | 40 | function | 1 |  |
+| Dots | 47 | component | 1 |  |
+| Label | 139 | component | 1 | Label along the radius of its segment, two lines when it is long. |
+| **WheelGraphic** | 161 | component | 2 |  |
+
+### components/shop/wheel-host.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| WheelWindow | 18 | component | 1 |  |
+| **WheelHost** | 29 | component | 1 | Floating button and window of the discount wheel, on browsing pages only. |
+
+### components/shop/wheel-window.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| offCentre | 18 | function | 1 | Where inside the segment the pointer stops, −1…1: a real wheel never stops dead centre. |
+| Prize | 68 | component | 1 |  |
+| **WheelWindow** | 119 | component | 1 | Wheel and texts of the discount window; the dialog around it is in wheel-host.tsx. |
+
 ### lib/shop/modal-ad-rules.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **emptyCapState** | 27 | function | 2 |  |
-| **classifyStorefrontPath** | 37 | function | 1 |  |
+| **classifyStorefrontPath** | 37 | function | 2 |  |
 | matchesPage | 62 | function | 1 |  |
 | daysMs | 68 | function | 1 |  |
-| **pickEligibleAd** | 73 | function | 1 | First eligible campaign, or null when a popup would feel like spam. |
-| **markShown** | 98 | function | 1 |  |
+| **pickEligibleAd** | 73 | function | 2 | First eligible campaign, or null when a popup would feel like spam. |
+| **markShown** | 98 | function | 2 |  |
 | **markDismissed** | 109 | function | 1 |  |
+
+### lib/shop/modal-ad-storage.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| readJson | 9 | function | 1 |  |
+| numberMap | 18 | function | 1 |  |
+| **loadCapState** | 28 | function | 2 |  |
+| **persistCapState** | 59 | function | 2 |  |
 
 ### lib/shop/modal-ad-themes.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **normalizeModalAdTheme** | 17 | function | 5 |  |
+| **normalizeModalAdTheme** | 17 | function | 6 |  |
 
 ### lib/shop/promo-dates.ts
 
@@ -1964,6 +2023,39 @@
 | **releasePromoReservationForOrder** | 619 | function | 0 | Public release step (see releaseReservationsTx). |
 | **releasePromotionUsageForOrder** | 647 | function | 6 | Releases promo usage recorded for an order: deletes its ledger rows and reverses the promotion counters (usedCount, totals), floored at zer… |
 | releaseWith | 676 | function | 1 |  |
+
+### lib/shop/wheel-looks.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| look | 31 | function | 1 |  |
+| **segmentTone** | 130 | function | 1 | Colour of a segment; the last one never repeats the colour of the first. |
+
+### lib/shop/wheel-storage.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **readSpin** | 9 | function | 2 |  |
+| **saveSpin** | 18 | function | 1 |  |
+| **currentSpin** | 27 | function | 1 | The saved spin while it still counts, i.e. |
+| **wonCode** | 32 | function | 1 | The code won on the wheel, for the promo field of the checkout. |
+
+### lib/shop/wheel.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isPromoLive** | 86 | function | 3 | The checkout would accept this code right now (cart conditions aside). |
+| **promoLabel** | 93 | function | 2 |  |
+| **segmentLabel** | 99 | function | 3 |  |
+| **liveSegments** | 108 | function | 3 | Segments that can come up now: a code that has ended or run out leaves the wheel. |
+| **pickSegment** | 115 | function | 1 | `roll` is a whole number from 0 up to the sum of the weights. |
+| **totalWeight** | 124 | function | 2 |  |
+| **drawnSegments** | 129 | function | 2 | A wheel of two to four prizes looks empty, so its segments go round twice. |
+| **landingAngle** | 134 | function | 1 | Clockwise turn that brings the middle of segment `index` under the top pointer. |
+| **labelLines** | 140 | function | 1 | Splits a long label at the space closest to its middle. |
+| text | 148 | function | 1 |  |
+| whole | 150 | function | 1 |  |
+| **normalizeWheel** | 156 | function | 2 | Stored or submitted settings with every field in range. |
 
 ## notifications — Уведомления
 
@@ -2175,12 +2267,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 64 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 83 | component | 1 |  |
-| SectionHeader | 1528 | component | 1 |  |
-| Field | 1552 | component | 1 |  |
-| OptionCard | 1577 | component | 1 |  |
-| OrderSuccess | 1618 | component | 1 |  |
+| isRetryableCheckoutResult | 65 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 84 | component | 1 |  |
+| SectionHeader | 1536 | component | 1 |  |
+| Field | 1560 | component | 1 |  |
+| OptionCard | 1585 | component | 1 |  |
+| OrderSuccess | 1626 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3813,7 +3905,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 48 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 50 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 141 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -3900,7 +3992,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 37 | function | 23 | Fire-and-forget audit logging for the admin center. |
+| **auditLog** | 37 | function | 24 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 41 | function | 1 |  |
 | **auditBy** | 75 | function | 33 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
@@ -3931,7 +4023,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 38 | component | 0 |  |
+| **ShopLayout** | 42 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
@@ -3977,10 +4069,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| ViberIcon | 14 | component | 1 | Brand glyphs (lucide has no brand icons). |
-| TelegramIcon | 23 | component | 1 |  |
-| WhatsAppIcon | 31 | component | 1 |  |
-| **ContactWidgetButton** | 77 | component | 1 |  |
+| ViberIcon | 15 | component | 1 | Brand glyphs (lucide has no brand icons). |
+| TelegramIcon | 24 | component | 1 |  |
+| WhatsAppIcon | 32 | component | 1 |  |
+| **ContactWidgetButton** | 78 | component | 1 |  |
 
 ### components/shop/copy-requisites.tsx
 
@@ -4152,7 +4244,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | numberLocale | 8 | function | 1 |  |
-| **formatPrice** | 12 | function | 30 |  |
+| **formatPrice** | 12 | function | 32 |  |
 
 ### lib/shop/hero-text.ts
 
@@ -4333,7 +4425,7 @@
 |---|--:|---|--:|---|
 | **TEMPLATE_IDS** | 833 | function | 1 |  |
 | **isTemplateId** | 835 | function | 0 |  |
-| **getTemplate** | 840 | function | 2 | Resolve a template preset by id, falling back to "classic". |
+| **getTemplate** | 840 | function | 5 | Resolve a template preset by id, falling back to "classic". |
 | **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
 ## admin — Админка: каркас
@@ -4483,13 +4575,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Badge** | 30 | component | 34 |  |
+| **Badge** | 30 | component | 35 |  |
 
 ### components/ui/button.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 100 |  |
+| **Button** | 42 | component | 101 |  |
 
 ### components/ui/card.tsx
 
@@ -4507,11 +4599,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DialogOverlay** | 17 | component | 2 |  |
-| **DialogContent** | 32 | component | 20 |  |
+| **DialogContent** | 32 | component | 21 |  |
 | **DialogHeader** | 56 | component | 17 |  |
 | **DialogFooter** | 70 | component | 11 |  |
-| **DialogTitle** | 84 | component | 20 |  |
-| **DialogDescription** | 99 | component | 11 |  |
+| **DialogTitle** | 84 | component | 22 |  |
+| **DialogDescription** | 99 | component | 13 |  |
 
 ### components/ui/dropdown-menu.tsx
 
@@ -4531,13 +4623,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 65 |  |
+| **Input** | 5 | component | 66 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 54 |  |
+| **Label** | 13 | component | 56 |  |
 
 ### components/ui/popover.tsx
 
@@ -4585,7 +4677,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 29 |  |
+| **Switch** | 8 | component | 30 |  |
 
 ### components/ui/table.tsx
 
@@ -4612,7 +4704,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Textarea** | 5 | component | 19 |  |
+| **Textarea** | 5 | component | 20 |  |
 
 ## devops — Сборка, деплой, скрипты
 
@@ -4767,7 +4859,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 46 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 47 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -4776,6 +4868,12 @@
 | subscribeNoop | 7 | function | 2 | There's nothing to subscribe to here — these values never change after hydration — so the subscribe function is a no-op. |
 | **useIsClient** | 22 | hook | 3 | True only once the component has actually mounted on the client. |
 | **useClientOrigin** | 31 | hook | 2 | `window.location.origin` on the client, `fallback` during SSR / before hydration. |
+
+### lib/hooks/use-hide-on-scroll.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **useHideOnScroll** | 9 | hook | 2 | Hides a floating button while the visitor scrolls down so it never covers content (e.g. |
 
 ### lib/html-entities.ts
 
@@ -4820,4 +4918,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 120 |  |
+| **cn** | 4 | function | 124 |  |
