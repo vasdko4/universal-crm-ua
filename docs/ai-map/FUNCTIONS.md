@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2185. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2210. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7060 | function | 51 |  |
+| **getAdminDictionary** | 7063 | function | 51 |  |
 
 ### lib/i18n/client.tsx
 
@@ -1796,11 +1796,11 @@
 |---|--:|---|--:|---|
 | readFestive | 18 | function | 3 |  |
 | **getPublicFestive** | 28 | function | 1 | Decoration and game for today; null where nothing is switched on. |
-| **playGame** | 52 | function | 1 | Called after a won round: the prize is drawn here, the round itself runs in the browser. |
-| **getFestiveAdmin** | 69 | function | 1 |  |
-| store | 88 | function | 2 |  |
-| **saveEffects** | 94 | function | 1 |  |
-| **saveGame** | 107 | function | 1 |  |
+| **playGame** | 55 | function | 1 | Called after a won round: the prize is drawn here, the round itself runs in the browser. |
+| **getFestiveAdmin** | 72 | function | 1 |  |
+| store | 91 | function | 2 |  |
+| **saveEffects** | 97 | function | 1 |  |
+| **saveGame** | 110 | function | 1 |  |
 
 ### app/actions/modal-ads.ts
 
@@ -1899,12 +1899,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| newSegment | 28 | function | 1 |  |
-| **Section** | 36 | component | 4 |  |
-| **Toggle** | 48 | component | 4 |  |
-| NumberField | 63 | component | 1 | Keeps what is typed; an emptied field means `fallback`. |
-| **PrizeList** | 95 | component | 2 | Prizes with their chances: promo codes of the shop or "no prize". |
-| **PrizeTexts** | 195 | component | 2 | Texts and showing, the same for the wheel and the games. |
+| newSegment | 29 | function | 1 |  |
+| **Section** | 37 | component | 4 |  |
+| **Toggle** | 49 | component | 4 |  |
+| NumberField | 64 | component | 1 | Keeps what is typed; an emptied field means `fallback`. |
+| **PrizeList** | 96 | component | 2 | Prizes with their chances: promo codes of the shop or "no prize". |
+| **PrizeTexts** | 213 | component | 2 | Texts and showing, the same for the wheel and the games. |
 
 ### components/modal-ads/wheel-settings.tsx
 
@@ -1954,7 +1954,7 @@
 |---|--:|---|--:|---|
 | petals | 5 | function | 1 |  |
 | ribbon | 12 | function | 1 |  |
-| **FestiveArt** | 255 | component | 12 |  |
+| **FestiveArt** | 286 | component | 8 |  |
 
 ### components/shop/festive-layer.tsx
 
@@ -1981,46 +1981,41 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GameWindow** | 67 | component | 2 | A holiday game: rules, the round, then the prize drawn by the server. |
+| Round | 28 | component | 1 |  |
+| **GameWindow** | 79 | component | 2 | A holiday game: rules, the round, then the prize drawn by the server. |
+
+### components/shop/games/arcade-board.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| chance | 12 | function | 1 |  |
+| **ArcadeBoard** | 15 | component | 1 | Runs one arcade game on a canvas: input, sparks, sprites, score. |
 
 ### components/shop/games/motion-games.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GiftsGame** | 10 | component | 1 | Catch falling gifts in the sack; an icicle takes one away. |
-| focusOnce | 80 | function | 1 | Keyboard players start steering at once. |
-| **EggGame** | 88 | component | 1 | Scratch the paint off a pysanka. |
-| **IcecreamGame** | 178 | component | 1 | Drop each scoop right over the cone. |
-| SunflowerPicture | 231 | component | 1 |  |
-| mixedUp | 250 | function | 1 |  |
-| **SunflowerGame** | 258 | component | 1 | Swap tiles until the picture is whole. |
-| hideAll | 294 | function | 1 | Places on a loose 4×4 grid, so nothing overlaps. |
-| **PumpkinsGame** | 304 | component | 1 | Find the pumpkins with a torch. |
+| starsForTime | 9 | function | 2 | Quick = more stars. |
+| **EggGame** | 15 | component | 1 | Scratch the paint off a pysanka. |
+| **IcecreamGame** | 106 | component | 1 | Drop each scoop right over the cone. |
+| SunflowerPicture | 160 | component | 1 |  |
+| mixedUp | 179 | function | 1 |  |
+| **SunflowerGame** | 187 | component | 1 | Swap tiles until the picture is whole. |
+| hideAll | 224 | function | 1 | Places on a loose 4×4 grid, so nothing overlaps. |
+| **PumpkinsGame** | 234 | component | 1 | Find the pumpkins with a torch. |
 
 ### components/shop/games/parts.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **byLevel** | 15 | function | 11 | One value per difficulty. |
-| **roll** | 18 | function | 7 |  |
-| **shuffled** | 20 | function | 5 |  |
-| **Hud** | 35 | component | 9 | Line above the board: progress on the left, time or tries on the right. |
-| **useCountdown** | 59 | hook | 5 | Seconds left in the round; `take` is a penalty. |
-| **useFrames** | 75 | hook | 2 | Runs `step` every frame with the milliseconds since the last one. |
-| **useFinish** | 90 | hook | 10 | Ends the round a moment after `won` is known, so the last move is seen. |
-| **boardPoint** | 100 | function | 3 | Pointer position on the board in percent of its size. |
-
-### components/shop/games/quick-games.tsx
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| swapped | 8 | function | 1 |  |
-| **StockingGame** | 15 | component | 1 | Follow the boot with the gift while the boots change places. |
-| **SnowballsGame** | 68 | component | 1 | Snowmen look out of nine drifts. |
-| **HeartsGame** | 124 | component | 1 | Memory: six pairs, a limited number of tries. |
-| **BouquetGame** | 179 | component | 1 | Repeat the order in which the flowers light up. |
-| example | 231 | function | 1 |  |
-| **SchoolGame** | 254 | component | 1 | Five sums on the blackboard, one mistake allowed. |
+| **roll** | 17 | function | 3 |  |
+| **shuffled** | 19 | function | 2 |  |
+| **Stars** | 33 | component | 2 |  |
+| **Hud** | 44 | component | 5 | Line above the board: points and stars on the left, lives and time on the right. |
+| **useCountdown** | 87 | hook | 2 | Seconds left in the round; `take` is a penalty. |
+| **useFrames** | 103 | hook | 1 | Runs `step` every frame with the milliseconds since the last one. |
+| **useFinish** | 118 | hook | 4 | Ends the round a moment after the result is known, so the last move is seen. |
+| **boardPoint** | 132 | function | 2 | Pointer position on the board in percent of its size. |
 
 ### components/shop/modal-ad.tsx
 
@@ -2112,9 +2107,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isGameId** | 102 | function | 3 |  |
-| **normalizeGame** | 104 | function | 2 |  |
-| **gamesToday** | 118 | function | 2 | Games switched on whose dates include today, holidays before seasons. |
+| **isGameId** | 113 | function | 3 |  |
+| **normalizeGame** | 115 | function | 2 |  |
+| **gamesToday** | 129 | function | 2 | Games switched on whose dates include today, holidays before seasons. |
+| **prizeLadder** | 140 | function | 2 | Prizes by stars for the game window: labels only, no codes, no chances. |
 
 ### lib/shop/modal-ad-rules.ts
 
@@ -2152,7 +2148,7 @@
 | **promoOptions** | 61 | function | 2 | Promo codes an admin can put up as a prize. |
 | visitorToken | 78 | function | 1 |  |
 | **drawLimited** | 94 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
-| **drawPrize** | 103 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
+| **drawPrize** | 104 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
 
 ### lib/shop/promo-dates.ts
 
@@ -2207,18 +2203,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isPromoLive** | 86 | function | 3 | The checkout would accept this code right now (cart conditions aside). |
-| **promoLabel** | 93 | function | 2 |  |
-| **segmentLabel** | 99 | function | 4 |  |
-| **liveSegments** | 108 | function | 5 | Segments that can come up now: a code that has ended or run out leaves the wheel. |
-| **pickSegment** | 115 | function | 1 | `roll` is a whole number from 0 up to the sum of the weights. |
-| **totalWeight** | 124 | function | 2 |  |
-| **drawnSegments** | 129 | function | 2 | A wheel of two to four prizes looks empty, so its segments go round twice. |
-| **landingAngle** | 134 | function | 1 | Clockwise turn that brings the middle of segment `index` under the top pointer. |
-| **labelLines** | 140 | function | 1 | Splits a long label at the space closest to its middle. |
-| text | 148 | function | 1 |  |
-| whole | 150 | function | 1 |  |
-| **normalizeWheel** | 156 | function | 3 | Stored or submitted settings with every field in range. |
+| **isPromoLive** | 88 | function | 3 | The checkout would accept this code right now (cart conditions aside). |
+| **promoLabel** | 95 | function | 2 |  |
+| **segmentLabel** | 101 | function | 5 |  |
+| **liveSegments** | 110 | function | 5 | Segments that can come up now: a code that has ended or run out leaves the wheel. |
+| **pickSegment** | 117 | function | 1 | `roll` is a whole number from 0 up to the sum of the weights. |
+| **totalWeight** | 126 | function | 2 |  |
+| **drawnSegments** | 131 | function | 2 | A wheel of two to four prizes looks empty, so its segments go round twice. |
+| **landingAngle** | 136 | function | 1 | Clockwise turn that brings the middle of segment `index` under the top pointer. |
+| **labelLines** | 142 | function | 1 | Splits a long label at the space closest to its middle. |
+| text | 150 | function | 1 |  |
+| whole | 152 | function | 1 |  |
+| **normalizeWheel** | 158 | function | 3 | Stored or submitted settings with every field in range. |
 
 ## notifications — Уведомления
 
@@ -4369,6 +4365,50 @@
 | **actionFailed** | 5 | function | 5 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | **authCallFailed** | 8 | function | 3 | The same for the Better Auth client, which answers with `{ error }`. |
 
+### lib/shop/arcade/bright-games.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| shaft | 136 | function | 1 |  |
+| placeFlower | 159 | function | 1 |  |
+| **tailSpots** | 164 | function | 1 | Where the i-th flower of the tail is: a fixed way behind the bee along its path. |
+| insect | 246 | function | 1 |  |
+| wall | 285 | function | 1 |  |
+| serve | 290 | function | 1 |  |
+| fly | 366 | function | 1 |  |
+
+### lib/shop/arcade/core.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **byLevel** | 52 | function | 8 |  |
+| **between** | 54 | function | 3 |  |
+| **clamp** | 55 | function | 5 |  |
+| **near** | 56 | function | 3 |  |
+| **starsOf** | 59 | function | 3 |  |
+| **isOver** | 63 | function | 1 |  |
+| **sweep** | 68 | function | 2 | Keeps what `keep` returns true for, in place. |
+| **hurt** | 75 | function | 2 | A hit costs a life once, then the player blinks and cannot be hit for a while. |
+| **blink** | 83 | function | 2 |  |
+
+### lib/shop/arcade/winter-games.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| tree | 118 | function | 1 |  |
+| rock | 138 | function | 1 |  |
+| flyer | 257 | function | 1 |  |
+| **matches** | 341 | function | 2 | Every cell that is part of a row of three or more. |
+| beside | 359 | function | 2 |  |
+| **hasMove** | 362 | function | 2 |  |
+| **freshKinds** | 375 | function | 1 | A board without ready rows but with a move to make. |
+| swap | 389 | function | 2 |  |
+| at | 397 | function | 1 |  |
+| pick | 488 | function | 1 |  |
+| drop | 508 | function | 1 |  |
+| cut | 636 | function | 1 | Did the last stroke of the finger go through the rocket? |
+| skyline | 645 | function | 1 |  |
+
 ### lib/shop/cache.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -5081,4 +5121,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 126 |  |
+| **cn** | 4 | function | 128 |  |

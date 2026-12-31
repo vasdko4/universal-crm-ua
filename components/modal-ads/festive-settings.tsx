@@ -29,7 +29,7 @@ import {
   type Period,
 } from '@/lib/shop/festive-calendar'
 import { EFFECT_AMOUNTS, EFFECT_LOOKS, type EffectsConfig } from '@/lib/shop/festive-effects'
-import { GAME_IDS, GAME_LEVELS, GAMES, type GameConfig, type GameId } from '@/lib/shop/festive-games'
+import { GAME_IDS, GAME_LEVELS, GAMES, prizeLadder, type GameConfig, type GameId } from '@/lib/shop/festive-games'
 import { getTemplate, type TemplateId } from '@/lib/shop/templates'
 import { cn } from '@/lib/utils'
 
@@ -285,7 +285,7 @@ function GamesForm({ data, template, today, readOnly }: { data: FestiveAdminData
         {GAME_IDS.map((game) => {
           const dates = datesOf(game)
           return (
-            <li key={game} className={cn('relative flex items-center gap-3 rounded-lg border p-3', game === id ? 'border-primary bg-primary/5' : 'border-border')}>
+            <li key={game} className={cn('relative isolate flex items-center gap-3 rounded-lg border p-3', game === id ? 'border-primary bg-primary/5' : 'border-border')}>
               <FestiveArt name={GAMES[game].icon} className="size-9 shrink-0" />
               <div className="min-w-0 flex-1">
                 <button type="button" aria-pressed={game === id} onClick={() => setId(game)} className="text-left text-sm font-medium text-foreground after:absolute after:inset-0">
@@ -359,7 +359,7 @@ function GamesForm({ data, template, today, readOnly }: { data: FestiveAdminData
           </label>
         </div>
         <Section title={t.prizes} hint={t.prizesHint}>
-          <PrizeList form={form} set={set} readOnly={readOnly} promos={data.promos} spins={data.plays[id] ?? {}} />
+          <PrizeList form={form} set={set} readOnly={readOnly} promos={data.promos} spins={data.plays[id] ?? {}} stars />
           {form.segments.length > 0 && (
             <div>
               <Button variant="ghost" size="sm" disabled={readOnly || saving} onClick={copyPrizes}>
@@ -378,6 +378,7 @@ function GamesForm({ data, template, today, readOnly }: { data: FestiveAdminData
             game={{
               id,
               level: form.level,
+              ladder: prizeLadder(form.segments, data.promos, lang),
               title: (lang === 'ru' && form.titleRu) || form.titleUk,
               text: (lang === 'ru' && form.textRu) || form.textUk,
             }}

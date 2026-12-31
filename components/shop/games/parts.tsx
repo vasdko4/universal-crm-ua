@@ -1,19 +1,18 @@
 'use client'
 
 import { useEffect, useEffectEvent, useState } from 'react'
+import { Heart, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n/config'
+import { starsOf } from '@/lib/shop/arcade/core'
 import type { GameLevel } from '@/lib/shop/festive-games'
+import { cn } from '@/lib/utils'
 
 export type GameProps = {
   level: GameLevel
   locale: Locale
-  /** Called once, when the round is won or lost. */
-  onEnd: (won: boolean) => void
+  /** Called once, when the round is over: 0 = lost, up to 3 stars. */
+  onEnd: (stars: number) => void
 }
-
-/** One value per difficulty. */
-export const byLevel = <T,>(level: GameLevel, easy: T, normal: T, hard: T): T =>
-  ({ easy, normal, hard })[level]
 
 export const roll = (max: number) => Math.floor(Math.random() * max)
 
@@ -27,30 +26,59 @@ export function shuffled<T>(items: readonly T[]): T[] {
 }
 
 const WORDS = {
-  uk: { time: 'Час', sec: 'с', left: 'Спроб', of: 'з' },
-  ru: { time: 'Время', sec: 'с', left: 'Попыток', of: 'из' },
+  uk: { time: 'Час', sec: 'с', lives: 'Життя', tries: 'Спроби', of: 'з', stars: 'Зірок' },
+  ru: { time: 'Время', sec: 'с', lives: 'Жизни', tries: 'Попытки', of: 'из', stars: 'Звёзд' },
 }
 
-/** Line above the board: progress on the left, time or tries on the right. */
-export function Hud({ locale, done, goal, seconds, tries }: {
-  locale: Locale; done: number; goal: number; seconds?: number; tries?: number
+export function Stars({ count, locale, className }: { count: number; locale: Locale; className?: string }) {
+  return (
+    <span className={cn('tpl-game-stars', className)} role="img" aria-label={`${WORDS[locale].stars}: ${count}`}>
+      {[1, 2, 3].map((n) => (
+        <Star key={n} data-on={count >= n} aria-hidden="true" />
+      ))}
+    </span>
+  )
+}
+
+/** Line above the board: points and stars on the left, lives and time on the right. */
+export function Hud({ locale, score, goals, seconds, lives, tries }: {
+  locale: Locale
+  score: number
+  /** One goal = "3 of 6"; three = points with a star for each. */
+  goals: readonly number[]
+  seconds?: number
+  lives?: number
+  tries?: number
 }) {
   const w = WORDS[locale]
+  const left = lives ?? tries
   return (
     <div className="tpl-game-hud">
-      <span>
-        {Math.min(done, goal)} {w.of} {goal}
+      <span className="tpl-game-score">
+        {goals.length === 1 ? (
+          `${Math.min(score, goals[0])} ${w.of} ${goals[0]}`
+        ) : (
+          <>
+            <b>{score}</b>
+            <Stars count={starsOf(score, goals)} locale={locale} />
+          </>
+        )}
       </span>
-      {seconds !== undefined && (
-        <span data-low={seconds <= 5}>
-          {w.time}: {seconds} {w.sec}
-        </span>
-      )}
-      {tries !== undefined && (
-        <span data-low={tries <= 1}>
-          {w.left}: {tries}
-        </span>
-      )}
+      <span className="tpl-game-left">
+        {left !== undefined && (
+          <span role="img" aria-label={`${lives === undefined ? w.tries : w.lives}: ${left}`}>
+            {[1, 2, 3].map((n) => (
+              <Heart key={n} data-on={left >= n} aria-hidden="true" />
+            ))}
+          </span>
+        )}
+        {seconds !== undefined && (
+          <span data-low={seconds <= 5}>
+            <span className="sr-only">{w.time}: </span>
+            {seconds} {w.sec}
+          </span>
+        )}
+      </span>
     </div>
   )
 }
@@ -78,7 +106,7 @@ export function useFrames(step: (ms: number) => void) {
     let last = performance.now()
     let id = requestAnimationFrame(function frame(now) {
       // A hidden tab must not make everything jump when it comes back.
-      run(Math.min(50, now - last))
+      run(Math.min(50, Math.max(0, now - last)))
       last = now
       id = requestAnimationFrame(frame)
     })
@@ -86,14 +114,18 @@ export function useFrames(step: (ms: number) => void) {
   }, [])
 }
 
-/** Ends the round a moment after `won` is known, so the last move is seen. */
-export function useFinish(won: boolean | null, onEnd: (won: boolean) => void, delay = 700) {
+/** Ends the round a moment after the result is known, so the last move is seen. */
+export function useFinish(stars: number | null, onEnd: (stars: number) => void, delay = 700) {
+  const over = stars !== null
   const end = useEffectEvent(onEnd)
+  const result = useEffectEvent(() => stars ?? 0)
   useEffect(() => {
-    if (won === null) return
-    const timer = setTimeout(() => end(won), delay)
+    if (!over) return
+    // Taken now: the clock may go on ticking and must not take a star away.
+    const got = result()
+    const timer = setTimeout(() => end(got), delay)
     return () => clearTimeout(timer)
-  }, [won, delay])
+  }, [over, delay])
 }
 
 /** Pointer position on the board in percent of its size. */

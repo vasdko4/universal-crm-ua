@@ -9,7 +9,7 @@ import { auditLog } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import type { Locale } from '@/lib/i18n/config'
 import { normalizeEffects, publicEffect, type EffectsConfig, type PublicEffect } from '@/lib/shop/festive-effects'
-import { GAME_IDS, GAMES, gamesToday, isGameId, normalizeGame, type GameConfig, type GameId, type PublicGame } from '@/lib/shop/festive-games'
+import { GAME_IDS, GAMES, gamesToday, isGameId, normalizeGame, prizeLadder, type GameConfig, type GameId, type PublicGame } from '@/lib/shop/festive-games'
 import { drawLimited, drawPrize, promoOptions, promosOf, type PromoOption, type SpinResult } from '@/lib/shop/prize-draw'
 import { liveSegments } from '@/lib/shop/wheel'
 
@@ -32,10 +32,13 @@ export async function getPublicFestive(locale: Locale): Promise<{ effect: Public
   for (const id of gamesToday(games, now)) {
     const g = games[id]
     // A game whose codes have all run out gives way to the next one.
-    if (!liveSegments(g.segments, await promosOf(g), now).length) continue
+    const promos = await promosOf(g)
+    const live = liveSegments(g.segments, promos, now)
+    if (!live.length) continue
     game = {
       id,
       level: g.level,
+      ladder: prizeLadder(live, promos, locale),
       title: (locale === 'ru' && g.titleRu) || g.titleUk,
       text: (locale === 'ru' && g.textRu) || g.textUk,
       targetPages: g.targetPages,
@@ -49,13 +52,13 @@ export async function getPublicFestive(locale: Locale): Promise<{ effect: Public
 }
 
 /** Called after a won round: the prize is drawn here, the round itself runs in the browser. */
-export async function playGame(id: GameId, locale: Locale): Promise<SpinResult> {
+export async function playGame(id: GameId, locale: Locale, stars: number): Promise<SpinResult> {
   if (await drawLimited()) return { ok: false, reason: 'limit' }
   if (!isGameId(id)) return { ok: false, reason: 'closed' }
   const { games } = await readFestive()
   // Dates are checked again: a page may stay open past the holiday.
   if (!gamesToday(games, new Date()).includes(id)) return { ok: false, reason: 'closed' }
-  return drawPrize(id, games[id], locale === 'ru' ? 'ru' : 'uk')
+  return drawPrize(id, games[id], locale === 'ru' ? 'ru' : 'uk', stars === 3 || stars === 2 ? stars : 1)
 }
 
 export type FestiveAdminData = {

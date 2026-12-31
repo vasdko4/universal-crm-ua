@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanMonthDay, defaultPeriod, easterDay, inPeriod, kyivToday, OCCASIONS, periodOf } from '@/lib/shop/festive-calendar'
 import { normalizeEffects, occasionToday, publicEffect } from '@/lib/shop/festive-effects'
-import { GAME_IDS, gamesToday, normalizeGame } from '@/lib/shop/festive-games'
+import { GAME_IDS, gamesToday, normalizeGame, prizeLadder } from '@/lib/shop/festive-games'
 import { latestCode } from '@/lib/shop/wheel-storage'
 
 const noon = (day: string) => new Date(`${day}T10:00:00Z`)
@@ -66,10 +66,23 @@ describe('holiday games', () => {
   it('shows the switched-on games of the day, holidays first', () => {
     const game = (patch = {}) => normalizeGame({ isActive: true, ...patch })
     const all = Object.fromEntries(GAME_IDS.map((id) => [id, game()]))
-    expect(gamesToday(all, noon('2026-12-31'))).toEqual(['gifts', 'snowballs'])
-    expect(gamesToday({ ...all, gifts: game({ isActive: false }) }, noon('2026-12-31'))).toEqual(['snowballs'])
+    expect(gamesToday(all, noon('2026-12-31'))).toEqual(['fireworks', 'sled'])
+    expect(gamesToday({ ...all, fireworks: game({ isActive: false }) }, noon('2026-12-31'))).toEqual(['sled'])
     expect(gamesToday({ egg: game({ from: '12-30', to: '01-02' }) }, noon('2026-12-31'))).toEqual(['egg'])
     expect(gamesToday({}, noon('2026-12-31'))).toEqual([])
+  })
+
+  it('tells what each number of stars can win, without the codes', () => {
+    const promo = { id: 7, name: 'Winter', promoCode: 'SECRET', discountType: 'percent', discountValue: 10 } as unknown as Parameters<typeof prizeLadder>[1][number]
+    const { segments } = normalizeGame({
+      segments: [
+        { id: 'a', promotionId: 7, weight: 5, labelUk: 'Малий', stars: 1 },
+        { id: 'b', promotionId: 7, weight: 5, labelUk: 'Великий', stars: 3 },
+        { id: 'c', promotionId: null, weight: 5, stars: 9 },
+      ],
+    })
+    expect(segments.map((s) => s.stars)).toEqual([1, 3, 3])
+    expect(prizeLadder(segments, [promo], 'uk')).toEqual([{ stars: 1, labels: ['Малий'] }, { stars: 3, labels: ['Великий'] }])
   })
 })
 
@@ -82,9 +95,9 @@ describe('code for the checkout', () => {
       JSON.stringify({ at, prize: { segmentId: 'a', label: 'x', promo: true, code, minOrderAmount: null, endsAt } })
     const kept: Record<string, string> = {
       'discount-wheel': win(1, 'WHEEL'),
-      'festive-game:gifts': win(3, 'OLD', '2026-12-30T00:00:00Z'),
+      'festive-game:sled': win(3, 'OLD', '2026-12-30T00:00:00Z'),
       'festive-game:egg': win(2, 'EGG'),
-      'festive-game:school': win(4, null),
+      'festive-game:breakout': win(4, null),
     }
     vi.stubGlobal('window', { localStorage: { getItem: (key: string) => kept[key] ?? null } })
     expect(latestCode(now)).toBe('EGG')

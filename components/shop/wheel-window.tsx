@@ -73,7 +73,7 @@ export function WheelWindow({
     const res = await spinWheel(locale).catch(() => null)
     if (!res?.ok) {
       setBusy(false)
-      setError(res ? t[res.reason] : t.error)
+      setError(res ? t[res.reason === 'limit' ? 'limit' : 'closed'] : t.error)
       return
     }
     // Saved before the animation: closing the window mid-spin keeps the prize.

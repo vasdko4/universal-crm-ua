@@ -255,10 +255,10 @@
 | answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:288](../../app/actions/feedback.ts#L288) |
 | deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:302](../../app/actions/feedback.ts#L302) |
 | getPublicFestive | **нет** | — | [actions/festive.ts:28](../../app/actions/festive.ts#L28) |
-| playGame | **нет** | — | [actions/festive.ts:52](../../app/actions/festive.ts#L52) |
-| getFestiveAdmin | `assertPermission('modal_ads')` | — | [actions/festive.ts:69](../../app/actions/festive.ts#L69) |
-| saveEffects | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:94](../../app/actions/festive.ts#L94) |
-| saveGame | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:107](../../app/actions/festive.ts#L107) |
+| playGame | **нет** | — | [actions/festive.ts:55](../../app/actions/festive.ts#L55) |
+| getFestiveAdmin | `assertPermission('modal_ads')` | — | [actions/festive.ts:72](../../app/actions/festive.ts#L72) |
+| saveEffects | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:97](../../app/actions/festive.ts#L97) |
+| saveGame | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:110](../../app/actions/festive.ts#L110) |
 | getGroups | `assertPermission('groups')` | — | [actions/groups.ts:25](../../app/actions/groups.ts#L25) |
 | getSiteGroups | `assertPermission('groups')` | — | [actions/groups.ts:42](../../app/actions/groups.ts#L42) |
 | getMarketplaceCategories | `assertPermission('groups')` | — | [actions/groups.ts:47](../../app/actions/groups.ts#L47) |

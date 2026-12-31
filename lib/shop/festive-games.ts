@@ -1,22 +1,26 @@
 import type { ArtName } from '@/lib/shop/festive-art'
 import { cleanMonthDay, inPeriod, kyivToday, periodOf, type Occasion } from '@/lib/shop/festive-calendar'
+import type { Level } from '@/lib/shop/arcade/core'
 import type { Locale } from '@/lib/i18n/config'
-import { normalizeWheel, type PublicWheel, type WheelConfig } from '@/lib/shop/wheel'
+import { normalizeWheel, segmentLabel, type PublicWheel, type WheelConfig, type WheelPromo, type WheelSegment } from '@/lib/shop/wheel'
 
 /** Holiday mini-games: a won round draws a prize the same way as the discount wheel. */
 
 export const GAME_IDS = [
-  'stocking', 'snowballs', 'gifts', 'hearts', 'bouquet', 'egg', 'icecream', 'sunflower', 'school', 'pumpkins',
+  'sleigh', 'baubles', 'fireworks', 'sled', 'cupid', 'bee', 'egg', 'icecream', 'sunflower', 'breakout', 'pumpkins',
 ] as const
 export type GameId = (typeof GAME_IDS)[number]
 
-export type GameLevel = 'easy' | 'normal' | 'hard'
+export type GameLevel = Level
 export const GAME_LEVELS = ['easy', 'normal', 'hard'] as const
 
 /** Prizes, texts and showing work like the wheel's. Empty from/to = the holiday's own dates. */
 export type GameConfig = WheelConfig & { from: string; to: string; level: GameLevel }
 
-export type PublicGame = Omit<PublicWheel, 'segments'> & { id: GameId; level: GameLevel }
+/** What can be won for one, two and three stars. */
+export type PrizeLadder = { stars: number; labels: string[] }[]
+
+export type PublicGame = Omit<PublicWheel, 'segments'> & { id: GameId; level: GameLevel; ladder: PrizeLadder }
 
 type GameInfo = {
   occasion: Occasion
@@ -27,40 +31,47 @@ type GameInfo = {
 }
 
 export const GAMES: Record<GameId, GameInfo> = {
-  stocking: {
+  sleigh: {
     occasion: 'nicholas',
-    icon: 'boot',
-    name: { uk: 'Чобіток Миколая', ru: 'Сапожок Николая' },
-    title: { uk: 'Що сховав Миколай?', ru: 'Что спрятал Николай?' },
-    text: { uk: 'Подарунок лежить в одному з чобітків. Стежте, де він, поки вони міняються місцями.', ru: 'Подарок лежит в одном из сапожков. Следите, где он, пока они меняются местами.' },
+    icon: 'reindeer',
+    name: { uk: 'Нічний політ', ru: 'Ночной полёт' },
+    title: { uk: 'Політ над дахами', ru: 'Полёт над крышами' },
+    text: { uk: 'Натискайте, щоб злітати. Збирайте подарунки й не зачепіть димарі та бурульки.', ru: 'Нажимайте, чтобы взлетать. Собирайте подарки и не заденьте трубы и сосульки.' },
   },
-  snowballs: {
-    occasion: 'winter',
-    icon: 'snowman',
-    name: { uk: 'Сніжки', ru: 'Снежки' },
-    title: { uk: 'Влучте у сніговиків', ru: 'Попадите в снеговиков' },
-    text: { uk: 'Сніговики визирають із заметів. Влучте в них, поки не сховалися.', ru: 'Снеговики выглядывают из сугробов. Попадите в них, пока не спрятались.' },
+  baubles: {
+    occasion: 'christmas',
+    icon: 'ball',
+    name: { uk: 'Три в ряд', ru: 'Три в ряд' },
+    title: { uk: 'Ялинкові прикраси: три в ряд', ru: 'Ёлочные игрушки: три в ряд' },
+    text: { uk: 'Міняйте місцями сусідні іграшки. Ланцюжки множать бали, чотири в ряд додають час.', ru: 'Меняйте местами соседние игрушки. Цепочки умножают очки, четыре в ряд добавляют время.' },
   },
-  gifts: {
+  fireworks: {
     occasion: 'newyear',
-    icon: 'gift',
-    name: { uk: 'Мішок подарунків', ru: 'Мешок подарков' },
-    title: { uk: 'Зловіть подарунки', ru: 'Поймайте подарки' },
-    text: { uk: 'Ведіть мішок пальцем, мишкою або стрілками. Бурульки забирають подарунок.', ru: 'Ведите мешок пальцем, мышкой или стрелками. Сосульки отнимают подарок.' },
+    icon: 'firework',
+    name: { uk: 'Салют', ru: 'Салют' },
+    title: { uk: 'Запустіть новорічний салют', ru: 'Запустите новогодний салют' },
+    text: { uk: 'Проводьте по ракетах, щоб вони спалахнули. Кілька поспіль — комбо. Чорні бомби не чіпайте.', ru: 'Проводите по ракетам, чтобы они вспыхнули. Несколько подряд — комбо. Чёрные бомбы не трогайте.' },
   },
-  hearts: {
+  sled: {
+    occasion: 'winter',
+    icon: 'sled',
+    name: { uk: 'Гонка на санях', ru: 'Гонка на санях' },
+    title: { uk: 'Гонка з гори на санях', ru: 'Гонка с горы на санях' },
+    text: { uk: 'Кермуйте пальцем, мишкою або стрілками. Оминайте ялинки й каміння, зірка дає прискорення і захист.', ru: 'Рулите пальцем, мышкой или стрелками. Объезжайте ёлки и камни, звезда даёт ускорение и защиту.' },
+  },
+  cupid: {
     occasion: 'valentine',
     icon: 'heart',
-    name: { uk: 'Знайди пару', ru: 'Найди пару' },
-    title: { uk: 'Кожному потрібна пара', ru: 'Каждому нужна пара' },
-    text: { uk: 'Відкривайте картки по дві й знайдіть усі пари, доки є спроби.', ru: 'Открывайте карточки по две и найдите все пары, пока есть попытки.' },
+    name: { uk: 'Стріли Купідона', ru: 'Стрелы Купидона' },
+    title: { uk: 'Влучте в самі серця', ru: 'Попадите в самые сердца' },
+    text: { uk: 'Цільтеся й тримайте, щоб стріляти. Кілька сердець однією стрілою — більше балів. Хмари не чіпайте.', ru: 'Цельтесь и держите, чтобы стрелять. Несколько сердец одной стрелой — больше очков. Тучи не трогайте.' },
   },
-  bouquet: {
+  bee: {
     occasion: 'women',
     icon: 'tulip',
-    name: { uk: 'Букет по пам’яті', ru: 'Букет по памяти' },
-    title: { uk: 'Зберіть букет по пам’яті', ru: 'Соберите букет по памяти' },
-    text: { uk: 'Подивіться, у якому порядку спалахують квіти, і повторіть.', ru: 'Посмотрите, в каком порядке загораются цветы, и повторите.' },
+    name: { uk: 'Бджілка', ru: 'Пчёлка' },
+    title: { uk: 'Зберіть букет для весни', ru: 'Соберите букет для весны' },
+    text: { uk: 'Ведіть бджілку до квітів: швидко зірвана дає два бали. Бережіться ос і власного букета.', ru: 'Ведите пчёлку к цветам: быстро сорванный даёт два очка. Берегитесь ос и собственного букета.' },
   },
   egg: {
     occasion: 'easter',
@@ -83,12 +94,12 @@ export const GAMES: Record<GameId, GameInfo> = {
     title: { uk: 'Складіть соняшник', ru: 'Соберите подсолнух' },
     text: { uk: 'Натисніть дві частини, щоб поміняти їх місцями.', ru: 'Нажмите две части, чтобы поменять их местами.' },
   },
-  school: {
+  breakout: {
     occasion: 'school',
-    icon: 'pencil',
-    name: { uk: 'Усна лічба', ru: 'Устный счёт' },
-    title: { uk: 'П’ять прикладів на п’ятірку', ru: 'Пять примеров на пятёрку' },
-    text: { uk: 'Розв’яжіть п’ять прикладів. Помилитися можна один раз.', ru: 'Решите пять примеров. Ошибиться можно один раз.' },
+    icon: 'book',
+    name: { uk: 'Велика перерва', ru: 'Большая перемена' },
+    title: { uk: 'Розбийте шкільну дошку', ru: 'Разбейте школьную доску' },
+    text: { uk: 'Відбивайте м’яч лінійкою. Що більше цеглинок поспіль, то більше балів. Ловіть олівці й книжки.', ru: 'Отбивайте мяч линейкой. Чем больше кирпичиков подряд, тем больше очков. Ловите карандаши и книги.' },
   },
   pumpkins: {
     occasion: 'halloween',
@@ -123,4 +134,13 @@ export function gamesToday(configs: Partial<Record<GameId, GameConfig>>, now: Da
   })
   const season = (id: GameId) => ['winter', 'spring', 'summer', 'autumn'].includes(GAMES[id].occasion)
   return [...on.filter((id) => !season(id)), ...on.filter(season)]
+}
+
+/** Prizes by stars for the game window: labels only, no codes, no chances. */
+export function prizeLadder(segments: WheelSegment[], promos: WheelPromo[], locale: Locale): PrizeLadder {
+  return [1, 2, 3].flatMap((stars) => {
+    const own = segments.filter((s) => s.promotionId !== null && (s.stars ?? 1) === stars)
+    const labels = [...new Set(own.map((s) => segmentLabel(s, promos.find((p) => p.id === s.promotionId), locale)))]
+    return labels.length ? [{ stars, labels }] : []
+  })
 }

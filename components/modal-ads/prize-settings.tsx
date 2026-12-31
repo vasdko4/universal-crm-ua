@@ -21,6 +21,7 @@ import {
   type WheelPages,
   type WheelSegment,
 } from '@/lib/shop/wheel'
+import { cn } from '@/lib/utils'
 
 export const selectClass =
   'h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground disabled:opacity-60'
@@ -92,7 +93,12 @@ export type PrizeFormProps = {
 }
 
 /** Prizes with their chances: promo codes of the shop or "no prize". */
-export function PrizeList({ form, set, readOnly, promos, spins }: PrizeFormProps & { promos: PromoOption[]; spins: Record<string, number> }) {
+export function PrizeList({ form, set, readOnly, promos, spins, stars = false }: PrizeFormProps & {
+  promos: PromoOption[]
+  spins: Record<string, number>
+  /** Games: the prize may ask for a better result. */
+  stars?: boolean
+}) {
   const { dict, locale } = useAdminI18n()
   const t = dict.wheel
   const setSegment = (id: string, patch: Partial<WheelSegment>) =>
@@ -112,7 +118,7 @@ export function PrizeList({ form, set, readOnly, promos, spins }: PrizeFormProps
       )}
       <ul className="flex flex-col divide-y divide-border">
         {form.segments.map((s) => (
-          <li key={s.id} className="grid grid-cols-2 items-end gap-3 py-3 first:pt-0 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_5rem_7rem_2.25rem]">
+          <li key={s.id} className={cn('grid grid-cols-2 items-end gap-3 py-3 first:pt-0', stars ? 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_6rem_5rem_7rem_2.25rem]' : 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_5rem_7rem_2.25rem]')}>
             <label className="col-span-2 flex min-w-0 flex-col gap-1.5 text-xs text-muted-foreground md:col-span-1">
               {t.prize}
               <select
@@ -142,6 +148,18 @@ export function PrizeList({ form, set, readOnly, promos, spins }: PrizeFormProps
                 />
               </label>
             ))}
+            {stars && (
+              <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                {dict.festive.needStars}
+                <select className={selectClass} value={s.stars ?? 1} disabled={readOnly} onChange={(e) => setSegment(s.id, { stars: Number(e.target.value) })}>
+                  {[1, 2, 3].map((n) => (
+                    <option key={n} value={n}>
+                      {'★'.repeat(n)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="flex flex-col gap-1.5 text-xs text-muted-foreground" title={t.weightHint}>
               {t.weight}
               <Input

@@ -2,96 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { FestiveArt } from '@/components/shop/festive-art'
-import { boardPoint, byLevel, Hud, roll, shuffled, useCountdown, useFinish, useFrames, type GameProps } from '@/components/shop/games/parts'
+import { boardPoint, Hud, roll, shuffled, useCountdown, useFinish, useFrames, type GameProps } from '@/components/shop/games/parts'
+import { byLevel } from '@/lib/shop/arcade/core'
 
-type Falling = { id: number; x: number; y: number; bad: boolean }
-
-/** Catch falling gifts in the sack; an icicle takes one away. */
-export function GiftsGame({ level, locale, onEnd }: GameProps) {
-  const goal = byLevel(level, 8, 10, 12)
-  const speed = byLevel(level, 0.032, 0.041, 0.052)
-  const [sack, setSack] = useState(50)
-  const [world, setWorld] = useState<{ items: Falling[]; score: number; next: number; id: number }>({ items: [], score: 0, next: 0, id: 0 })
-  const held = useRef(0)
-  const won = world.score >= goal
-  const [seconds] = useCountdown(30, () => !won && onEnd(false))
-  useFinish(won ? true : null, onEnd)
-
-  useFrames((ms) => {
-    if (won || seconds <= 0) return
-    const x = Math.min(92, Math.max(8, sack + held.current * ms * 0.09))
-    if (x !== sack) setSack(x)
-    setWorld((w) => {
-      let { score, next, id } = w
-      const items: Falling[] = []
-      for (const item of w.items) {
-        const y = item.y + speed * ms
-        if (y > 74 && y < 86 && Math.abs(item.x - x) < 13) score = Math.max(0, score + (item.bad ? -1 : 1))
-        else if (y < 104) items.push({ ...item, y })
-      }
-      next -= ms
-      if (next <= 0) {
-        id += 1
-        items.push({ id, x: 8 + roll(85), y: -10, bad: id % 4 === 0 })
-        next = byLevel(level, 900, 780, 660)
-      }
-      return { items, score, next, id }
-    })
-  })
-
-  const steer = (e: React.KeyboardEvent, on: boolean) => {
-    const way = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
-    if (!way) return
-    e.preventDefault()
-    if (on) held.current = way
-    else if (held.current === way) held.current = 0
-  }
-  return (
-    <>
-      <Hud locale={locale} done={world.score} goal={goal} seconds={seconds} />
-      <div
-        className="tpl-game-board"
-        data-scene="night"
-        tabIndex={0}
-        role="application"
-        aria-label={locale === 'ru' ? 'Мешок: стрелки влево и вправо' : 'Мішок: стрілки вліво і вправо'}
-        ref={focusOnce}
-        onPointerMove={(e) => setSack(boardPoint(e).x)}
-        onPointerDown={(e) => setSack(boardPoint(e).x)}
-        onKeyDown={(e) => steer(e, true)}
-        onKeyUp={(e) => steer(e, false)}
-      >
-        {world.items.map((item) => (
-          <span key={item.id} className="tpl-game-item" style={{ left: `${item.x}%`, top: `${item.y}%` }}>
-            <FestiveArt name={item.bad ? 'icicle' : 'gift'} />
-          </span>
-        ))}
-        <svg viewBox="0 0 40 32" className="tpl-game-sack" style={{ left: `${sack}%` }} aria-hidden="true">
-          <path d="M7 7q13 5 26 0 7 24-1 24H8Q0 31 7 7z" fill="#b3202e" />
-          <path d="M5 5q15 7 30 0" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" />
-          <path d="M14 20l6-6 6 6-6 6z" fill="#f2c14e" />
-        </svg>
-      </div>
-    </>
-  )
-}
-
-/** Keyboard players start steering at once. */
-function focusOnce(node: HTMLElement | null) {
-  node?.focus({ preventScroll: true })
-}
+/** Quick = more stars. */
+const starsForTime = (left: number, total: number) => (left > total * 0.5 ? 3 : left > total * 0.25 ? 2 : 1)
 
 const EGG = 'M50 6C68 14 82 40 82 62 82 82 68 95 50 95S18 82 18 62C18 40 32 14 50 6Z'
 const EGG_PX = 400
 
-/** Scratch the paint off a pysanka. Always won: the prize itself is the surprise. */
+/** Scratch the paint off a pysanka. Never lost: the stars under the paint are the surprise. */
 export function EggGame({ level, locale, onEnd }: GameProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const last = useRef<{ x: number; y: number } | null>(null)
   const [cleared, setCleared] = useState(0)
   const goal = byLevel(level, 45, 60, 75)
   const won = cleared >= goal
-  useFinish(won ? true : null, onEnd, 900)
+  const [stars] = useState(() => 1 + roll(3))
+  useFinish(won ? stars : null, onEnd, 900)
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d', { willReadFrequently: true })
@@ -144,7 +72,7 @@ export function EggGame({ level, locale, onEnd }: GameProps) {
   }
   return (
     <>
-      <Hud locale={locale} done={Math.min(100, Math.round((cleared / goal) * 100))} goal={100} />
+      <Hud locale={locale} score={Math.min(100, Math.round((cleared / goal) * 100))} goals={[100]} />
       <div className="tpl-game-board" data-scene="spring" onPointerMove={rub} onPointerDown={rub} onPointerUp={lift} onPointerLeave={lift}>
         <svg viewBox="0 0 100 100" className="tpl-game-egg" aria-hidden="true">
           <defs>
@@ -186,7 +114,8 @@ export function IcecreamGame({ level, locale, onEnd }: GameProps) {
   const [tries, setTries] = useState(3)
   const won = tower.length >= goal
   const lost = tries <= 0
-  useFinish(won ? true : lost ? false : null, onEnd)
+  // A star for each try left.
+  useFinish(won ? tries : lost ? 0 : null, onEnd)
 
   const target = 66 - tower.length * SCOOP_STEP
   useFrames((ms) => {
@@ -213,7 +142,7 @@ export function IcecreamGame({ level, locale, onEnd }: GameProps) {
   )
   return (
     <>
-      <Hud locale={locale} done={tower.length} goal={goal} tries={tries} />
+      <Hud locale={locale} score={tower.length} goals={[goal]} tries={tries} />
       <button type="button" className="tpl-game-board" data-scene="beach" onPointerDown={release} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !e.repeat && release()}>
         <span className="sr-only">{locale === 'ru' ? 'Отпустить шарик' : 'Відпустити кульку'}</span>
         <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
@@ -261,8 +190,9 @@ export function SunflowerGame({ level, locale, onEnd }: GameProps) {
   const [first, setFirst] = useState<number | null>(null)
   const placed = tiles.filter((tile, i) => tile === i).length
   const won = placed === tiles.length
-  const [seconds] = useCountdown(byLevel(level, 90, 50, 80), () => !won && onEnd(false))
-  useFinish(won ? true : null, onEnd, 1000)
+  const total = byLevel(level, 90, 60, 90)
+  const [seconds] = useCountdown(total, () => !won && onEnd(0))
+  useFinish(won ? starsForTime(seconds, total) : null, onEnd, 1000)
 
   const tap = (i: number) => {
     if (won) return
@@ -274,7 +204,7 @@ export function SunflowerGame({ level, locale, onEnd }: GameProps) {
   const part = locale === 'ru' ? 'Часть' : 'Частина'
   return (
     <>
-      <Hud locale={locale} done={placed} goal={tiles.length} seconds={seconds} />
+      <Hud locale={locale} score={placed} goals={[tiles.length]} seconds={seconds} />
       <div className="tpl-game-board tpl-game-puzzle" data-won={won} style={{ gridTemplateColumns: `repeat(${side}, 1fr)` }}>
         {tiles.map((tile, i) => (
           <button key={i} type="button" aria-label={`${part} ${tile + 1}`} aria-pressed={first === i} onClick={() => tap(i)}>
@@ -308,8 +238,9 @@ export function PumpkinsGame({ level, locale, onEnd }: GameProps) {
   const [scared, setScared] = useState<number[]>([])
   const [light, setLight] = useState({ x: 50, y: 50 })
   const won = found.length >= goal
-  const [seconds, take] = useCountdown(byLevel(level, 35, 28, 22), () => !won && onEnd(false))
-  useFinish(won ? true : null, onEnd)
+  const total = byLevel(level, 35, 28, 22)
+  const [seconds, take] = useCountdown(total, () => !won && onEnd(0))
+  useFinish(won ? starsForTime(seconds, total) : null, onEnd)
 
   const tap = (i: number) => {
     if (won || found.includes(i) || scared.includes(i)) return
@@ -320,7 +251,7 @@ export function PumpkinsGame({ level, locale, onEnd }: GameProps) {
   const names = locale === 'ru' ? ['Тыква', 'Привидение'] : ['Гарбуз', 'Привид']
   return (
     <>
-      <Hud locale={locale} done={found.length} goal={goal} seconds={seconds} />
+      <Hud locale={locale} score={found.length} goals={[goal]} seconds={seconds} />
       <div className="tpl-game-board" data-scene="dark" onPointerMove={(e) => setLight(boardPoint(e))} onPointerDown={(e) => setLight(boardPoint(e))}>
         {items.map((item, i) => (
           <button

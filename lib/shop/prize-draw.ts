@@ -73,7 +73,7 @@ export async function promoOptions(): Promise<PromoOption[]> {
 
 export type SpinResult =
   | { ok: true; repeated: boolean; prize: WheelPrize }
-  | { ok: false; reason: 'closed' | 'limit' }
+  | { ok: false; reason: 'closed' | 'limit' | 'low' }
 
 async function visitorToken(): Promise<string> {
   const jar = await cookies()
@@ -98,9 +98,10 @@ export async function drawLimited(): Promise<boolean> {
 
 /**
  * One prize per visitor (cookie) and game in `repeatDays`; a second try answers
- * with the first prize.
+ * with the first prize. `stars` is the result of a game as the browser reports it:
+ * it opens the better prizes, so those codes need a limit of their own too.
  */
-export async function drawPrize(game: string, config: WheelConfig, locale: Locale): Promise<SpinResult> {
+export async function drawPrize(game: string, config: WheelConfig, locale: Locale, stars = 3): Promise<SpinResult> {
   if (!config.isActive) return { ok: false, reason: 'closed' }
   const promos = await promosOf(config)
   const segments = liveSegments(config.segments, promos)
@@ -119,7 +120,9 @@ export async function drawPrize(game: string, config: WheelConfig, locale: Local
     if (last && (config.repeatDays === 0 || Date.now() - last.createdAt.getTime() < config.repeatDays * DAY_MS)) {
       return { repeated: true, segmentId: last.segmentId, label: last.label, promotionId: last.promotionId }
     }
-    const segment = pickSegment(segments, randomInt(totalWeight(segments)))
+    const open = segments.filter((s) => (s.stars ?? 1) <= stars)
+    if (!open.length) return null
+    const segment = pickSegment(open, randomInt(totalWeight(open)))
     const drawn = {
       segmentId: segment.id,
       label: segmentLabel(segment, promos.find((p) => p.id === segment.promotionId), locale),
@@ -128,6 +131,8 @@ export async function drawPrize(game: string, config: WheelConfig, locale: Local
     await tx.insert(wheelSpins).values({ visitorHash, game, ...drawn })
     return { repeated: false, ...drawn }
   })
+
+  if (!spin) return { ok: false, reason: 'low' }
 
   // The prize of an earlier spin may be off the wheel by now but still valid.
   let promo = promos.find((p) => p.id === spin.promotionId)

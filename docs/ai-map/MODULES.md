@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 10366 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
+| [i18n](#i18n) | 15 | 10369 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
 | [setup](#setup) | 10 | 1768 | 34 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, system и ещё 4 |
 | [auth](#auth) | 36 | 4804 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
 | [security](#security) | 14 | 1625 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, i18n, auth |
@@ -16,7 +16,7 @@
 | [prom](#prom) | 19 | 4436 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, catalog, ui, settings и ещё 11 |
 | [analytics](#analytics) | 25 | 5356 | 140 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, shared, security, system, ui, db и ещё 8 |
 | [feeds](#feeds) | 10 | 890 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
-| [promotions](#promotions) | 50 | 9212 | 215 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 9 |
+| [promotions](#promotions) | 50 | 9202 | 211 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 9 |
 | [notifications](#notifications) | 7 | 1512 | 37 | notification_outbox, order_history | security, db, settings, shared, system, orders и ещё 7 |
 | [cron](#cron) | 8 | 806 | 22 | cron_jobs | db, ui, i18n, auth, shared, security и ещё 4 |
 | [cart](#cart) | 15 | 4223 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, settings и ещё 15 |
@@ -28,10 +28,10 @@
 | [catalog](#catalog) | 65 | 11897 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
 | [settings](#settings) | 24 | 4651 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1687 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 49 | 12507 | 194 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
+| [storefront](#storefront) | 52 | 13521 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16163 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16180 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 16 | 634 | 41 | customers | i18n, db, storefront, analytics |
 
 ## i18n
@@ -50,7 +50,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7062 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7065 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1939 | 2 |  |
@@ -393,7 +393,7 @@
 | [promotions/page.tsx](../../app/%28shop%29/promotions/page.tsx) | 171 | 2 |  |
 | [(shop)/wheel.css](../../app/%28shop%29/wheel.css) | 413 | 0 |  |
 | [actions/customer-promos.ts](../../app/actions/customer-promos.ts) | 61 | 1 |  |
-| [actions/festive.ts](../../app/actions/festive.ts) | 123 | 7 |  |
+| [actions/festive.ts](../../app/actions/festive.ts) | 126 | 7 |  |
 | [actions/modal-ads.ts](../../app/actions/modal-ads.ts) | 327 | 11 |  |
 | [actions/wheel.ts](../../app/actions/wheel.ts) | 86 | 5 |  |
 | [festive/page.tsx](../../app/admin/modal-ads/festive/page.tsx) | 15 | 1 |  |
@@ -403,20 +403,20 @@
 | [new/page.tsx](../../app/admin/promotions/new/page.tsx) | 9 | 1 |  |
 | [promotions/page.tsx](../../app/admin/promotions/page.tsx) | 30 | 1 |  |
 | [promotions/route.ts](../../app/api/v1/promotions/route.ts) | 64 | 1 |  |
-| [modal-ads/festive-settings.tsx](../../components/modal-ads/festive-settings.tsx) | 395 | 6 |  |
+| [modal-ads/festive-settings.tsx](../../components/modal-ads/festive-settings.tsx) | 396 | 6 |  |
 | [modal-ads/modal-ads-manager.tsx](../../components/modal-ads/modal-ads-manager.tsx) | 982 | 9 |  |
-| [modal-ads/prize-settings.tsx](../../components/modal-ads/prize-settings.tsx) | 275 | 6 |  |
+| [modal-ads/prize-settings.tsx](../../components/modal-ads/prize-settings.tsx) | 293 | 6 |  |
 | [modal-ads/wheel-settings.tsx](../../components/modal-ads/wheel-settings.tsx) | 126 | 2 |  |
 | [promotions/promotion-form.tsx](../../components/promotions/promotion-form.tsx) | 783 | 11 |  |
 | [promotions/promotions-list.tsx](../../components/promotions/promotions-list.tsx) | 504 | 7 |  |
 | [account/promo-list.tsx](../../components/shop/account/promo-list.tsx) | 91 | 2 |  |
-| [shop/festive-art.tsx](../../components/shop/festive-art.tsx) | 261 | 3 |  |
+| [shop/festive-art.tsx](../../components/shop/festive-art.tsx) | 292 | 3 |  |
 | [shop/festive-layer.tsx](../../components/shop/festive-layer.tsx) | 114 | 9 |  |
 | [shop/game-host.tsx](../../components/shop/game-host.tsx) | 30 | 2 |  |
-| [shop/game-window.tsx](../../components/shop/game-window.tsx) | 152 | 1 |  |
-| [games/motion-games.tsx](../../components/shop/games/motion-games.tsx) | 353 | 9 |  |
-| [games/parts.tsx](../../components/shop/games/parts.tsx) | 104 | 8 |  |
-| [games/quick-games.tsx](../../components/shop/games/quick-games.tsx) | 289 | 7 |  |
+| [shop/game-window.tsx](../../components/shop/game-window.tsx) | 189 | 2 |  |
+| [games/arcade-board.tsx](../../components/shop/games/arcade-board.tsx) | 197 | 2 |  |
+| [games/motion-games.tsx](../../components/shop/games/motion-games.tsx) | 284 | 8 |  |
+| [games/parts.tsx](../../components/shop/games/parts.tsx) | 136 | 8 |  |
 | [shop/modal-ad.tsx](../../components/shop/modal-ad.tsx) | 589 | 7 |  |
 | [shop/prize-host.tsx](../../components/shop/prize-host.tsx) | 110 | 1 |  |
 | [shop/prize-result.tsx](../../components/shop/prize-result.tsx) | 95 | 1 |  |
@@ -425,19 +425,19 @@
 | [shop/wheel-graphic.tsx](../../components/shop/wheel-graphic.tsx) | 209 | 6 |  |
 | [shop/wheel-host.tsx](../../components/shop/wheel-host.tsx) | 35 | 2 |  |
 | [shop/wheel-window.tsx](../../components/shop/wheel-window.tsx) | 122 | 2 |  |
-| [shop/festive-art.ts](../../lib/shop/festive-art.ts) | 6 | 0 | Names of the small drawings in components/shop/festive-art.tsx. |
+| [shop/festive-art.ts](../../lib/shop/festive-art.ts) | 7 | 0 | Names of the small drawings in components/shop/festive-art.tsx. |
 | [shop/festive-calendar.ts](../../lib/shop/festive-calendar.ts) | 97 | 8 |  |
 | [shop/festive-effects.ts](../../lib/shop/festive-effects.ts) | 86 | 4 |  |
-| [shop/festive-games.ts](../../lib/shop/festive-games.ts) | 126 | 3 |  |
+| [shop/festive-games.ts](../../lib/shop/festive-games.ts) | 146 | 4 |  |
 | [shop/modal-ad-rules.ts](../../lib/shop/modal-ad-rules.ts) | 114 | 7 |  |
 | [shop/modal-ad-storage.ts](../../lib/shop/modal-ad-storage.ts) | 76 | 4 |  |
 | [shop/modal-ad-themes.ts](../../lib/shop/modal-ad-themes.ts) | 22 | 1 | Visual themes for the storefront modal-ad popup. |
-| [shop/prize-draw.ts](../../lib/shop/prize-draw.ts) | 151 | 6 |  |
+| [shop/prize-draw.ts](../../lib/shop/prize-draw.ts) | 156 | 6 |  |
 | [shop/promo-dates.ts](../../lib/shop/promo-dates.ts) | 32 | 1 | Kyiv day boundaries for promo date ranges. |
 | [shop/promo-usage.ts](../../lib/shop/promo-usage.ts) | 706 | 20 |  |
 | [shop/wheel-looks.ts](../../lib/shop/wheel-looks.ts) | 134 | 2 |  |
 | [shop/wheel-storage.ts](../../lib/shop/wheel-storage.ts) | 47 | 6 |  |
-| [shop/wheel.ts](../../lib/shop/wheel.ts) | 188 | 12 |  |
+| [shop/wheel.ts](../../lib/shop/wheel.ts) | 191 | 12 |  |
 
 ## notifications
 
@@ -825,7 +825,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [(shop)/games.css](../../app/%28shop%29/games.css) | 371 | 0 |  |
+| [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
 | [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 168 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 582 | 2 |  |
 | [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2181 | 0 |  |
@@ -851,6 +851,9 @@
 | [shop/site-header.tsx](../../components/shop/site-header.tsx) | 223 | 2 |  |
 | [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 195 | 1 |  |
 | [shop/action-failed.ts](../../lib/shop/action-failed.ts) | 8 | 2 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
+| [arcade/bright-games.ts](../../lib/shop/arcade/bright-games.ts) | 396 | 7 |  |
+| [arcade/core.ts](../../lib/shop/arcade/core.ts) | 83 | 9 |  |
+| [arcade/winter-games.ts](../../lib/shop/arcade/winter-games.ts) | 653 | 13 |  |
 | [shop/cache.ts](../../lib/shop/cache.ts) | 15 | 1 |  |
 | [shop/combine-discounts.ts](../../lib/shop/combine-discounts.ts) | 31 | 2 |  |
 | [shop/contact-links.ts](../../lib/shop/contact-links.ts) | 61 | 7 |  |
@@ -955,7 +958,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 172 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 175 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 205 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
@@ -963,7 +966,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 414 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 428 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |

@@ -148,6 +148,37 @@ const ART: Record<ArtName, React.ReactNode> = {
       <path d="M9 14q1-5 6-6" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" />
     </>
   ),
+  reindeer: (
+    <>
+      <path d="M9 12L5 8M9 12L8 5M9 12L4 13M23 12l4-4M23 12l1-7M23 12l5 1" stroke="#7a4a22" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <path d="M8 15l-5 1 4 3zM24 15l5 1-4 3z" fill="#9a683f" />
+      <path d="M16 9q9 0 8 9-1 11-8 11T8 18q-1-9 8-9z" fill="#a8744a" />
+      <path d="M16 19q6 0 5 5-1 5-5 5t-5-5q-1-5 5-5z" fill="#e3c3a0" />
+      <circle cx="12.5" cy="16" r="1.4" fill="#2c2320" />
+      <circle cx="19.5" cy="16" r="1.4" fill="#2c2320" />
+      <circle cx="16" cy="21.5" r="2.8" fill="#e5262f" />
+    </>
+  ),
+  firework: (
+    <>
+      <g strokeWidth="2" strokeLinecap="round">
+        {petals(4, <path d="M16 11V4" stroke="#ff5d6c" />)}
+        <g transform="rotate(45 16 16)">{petals(4, <path d="M16 11V5" stroke="#f2b632" />)}</g>
+        <g transform="rotate(22.5 16 16)">{petals(8, <circle cx="16" cy="3.5" r="1.3" fill="#3f9fe0" />)}</g>
+      </g>
+      <circle cx="16" cy="16" r="2.6" fill="#f2b632" />
+    </>
+  ),
+  sled: (
+    <>
+      <path d="M3 25h21q5 0 5-5" stroke="#b07a2a" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M8 20v5M20 20v5" stroke="#b07a2a" strokeWidth="2.2" />
+      <path d="M4 15h22l-2 5H6z" fill="#c8202f" />
+      <rect x="8" y="7" width="8" height="8" rx="1" fill="#2f6fb3" />
+      <path d="M11 7h2v8h-2z" fill="#f2c14e" />
+      <circle cx="20" cy="11.5" r="3.5" fill="#33a06f" />
+    </>
+  ),
   icecream: (
     <>
       <path d="M9 16h14l-7 14z" fill="#d99a4e" />

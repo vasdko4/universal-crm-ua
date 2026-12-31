@@ -4,41 +4,50 @@ import { useState } from 'react'
 import { playGame } from '@/app/actions/festive'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { FestiveArt } from '@/components/shop/festive-art'
-import type { GameProps } from '@/components/shop/games/parts'
-import { EggGame, GiftsGame, IcecreamGame, PumpkinsGame, SunflowerGame } from '@/components/shop/games/motion-games'
-import { BouquetGame, HeartsGame, SchoolGame, SnowballsGame, StockingGame } from '@/components/shop/games/quick-games'
+import { ArcadeBoard } from '@/components/shop/games/arcade-board'
+import { EggGame, IcecreamGame, PumpkinsGame, SunflowerGame } from '@/components/shop/games/motion-games'
+import { Stars, type GameProps } from '@/components/shop/games/parts'
 import { PrizeResult } from '@/components/shop/prize-result'
 import type { Locale } from '@/lib/i18n/config'
 import { GAMES, type GameId, type PublicGame } from '@/lib/shop/festive-games'
+import { bee, breakout, cupid } from '@/lib/shop/arcade/bright-games'
+import type { Arcade } from '@/lib/shop/arcade/core'
+import { baubles, fireworks, sled, sleigh } from '@/lib/shop/arcade/winter-games'
 import type { TemplateStyle } from '@/lib/shop/templates'
 import type { WheelPrize } from '@/lib/shop/wheel'
 
-const BOARDS: Record<GameId, React.ComponentType<GameProps>> = {
-  stocking: StockingGame,
-  snowballs: SnowballsGame,
-  gifts: GiftsGame,
-  hearts: HeartsGame,
-  bouquet: BouquetGame,
+const BOARDS: Partial<Record<GameId, React.ComponentType<GameProps>>> = {
   egg: EggGame,
   icecream: IcecreamGame,
   sunflower: SunflowerGame,
-  school: SchoolGame,
   pumpkins: PumpkinsGame,
 }
 
+const ARCADES: Partial<Record<GameId, Arcade>> = { sled, sleigh, baubles, fireworks, cupid, bee, breakout } as unknown as Partial<Record<GameId, Arcade>>
+
+function Round({ id, ...props }: GameProps & { id: GameId }) {
+  const Board = BOARDS[id]
+  if (Board) return <Board {...props} />
+  const game = ARCADES[id]
+  return game ? <ArcadeBoard game={game} label={GAMES[id].name[props.locale]} {...props} /> : null
+}
+
 const STRINGS: Record<Locale, Record<
-  'play' | 'bonus' | 'again' | 'later' | 'lost' | 'lostText' | 'wait' | 'retry' | 'trial' | 'trialText' | 'limit' | 'closed' | 'error', string
+  'play' | 'again' | 'later' | 'lost' | 'lostText' | 'wait' | 'claim' | 'more' | 'won' | 'best' | 'better' | 'low' | 'trialText' | 'limit' | 'closed' | 'error', string
 >> = {
   uk: {
     play: 'Грати',
-    bonus: 'За перемогу — бонус до замовлення.',
     again: 'Спробувати ще',
     later: 'Не зараз',
     lost: 'Майже вийшло',
     lostText: 'Спробуйте ще раз: кількість спроб не обмежена.',
     wait: 'Дивимось, що ви виграли…',
-    retry: 'Отримати приз',
-    trial: 'Перемога!',
+    claim: 'Забрати приз',
+    more: 'Грати заради більшого',
+    won: 'Чудово!',
+    best: 'Найкращий результат: доступні всі призи.',
+    better: 'Заберіть приз зараз або зіграйте ще й наберіть більше зірок. Приз можна забрати один раз.',
+    low: 'За цей результат призу немає. Наберіть більше зірок.',
     trialText: 'Це пробна гра. Покупець побачить тут свій приз.',
     limit: 'Забагато призів за сьогодні. Спробуйте завтра.',
     closed: 'Гру вже завершено.',
@@ -46,14 +55,17 @@ const STRINGS: Record<Locale, Record<
   },
   ru: {
     play: 'Играть',
-    bonus: 'За победу — бонус к заказу.',
     again: 'Попробовать ещё',
     later: 'Не сейчас',
     lost: 'Почти получилось',
     lostText: 'Попробуйте ещё раз: число попыток не ограничено.',
     wait: 'Смотрим, что вы выиграли…',
-    retry: 'Получить приз',
-    trial: 'Победа!',
+    claim: 'Забрать приз',
+    more: 'Играть ради большего',
+    won: 'Отлично!',
+    best: 'Лучший результат: доступны все призы.',
+    better: 'Заберите приз сейчас или сыграйте ещё и наберите больше звёзд. Приз можно забрать один раз.',
+    low: 'За этот результат приза нет. Наберите больше звёзд.',
     trialText: 'Это пробная игра. Покупатель увидит здесь свой приз.',
     limit: 'Слишком много призов за сегодня. Попробуйте завтра.',
     closed: 'Игра уже завершена.',
@@ -65,7 +77,7 @@ type Phase = 'start' | 'play' | 'lost' | 'won' | 'done'
 
 /** A holiday game: rules, the round, then the prize drawn by the server. */
 export function GameWindow({ game, style, locale, saved, trial = false, onPrize, onClose }: {
-  game: Pick<PublicGame, 'id' | 'level' | 'title' | 'text'>
+  game: Pick<PublicGame, 'id' | 'level' | 'title' | 'text' | 'ladder'>
   style: TemplateStyle
   locale: Locale
   saved: WheelPrize | null
@@ -76,9 +88,10 @@ export function GameWindow({ game, style, locale, saved, trial = false, onPrize,
 }) {
   const t = STRINGS[locale]
   const info = GAMES[game.id]
-  const Board = BOARDS[game.id]
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'start')
   const [round, setRound] = useState(0)
+  const [stars, setStars] = useState(0)
+  const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<{ prize: WheelPrize; repeated: boolean } | null>(saved && { prize: saved, repeated: true })
 
@@ -87,22 +100,29 @@ export function GameWindow({ game, style, locale, saved, trial = false, onPrize,
     setRound((n) => n + 1)
     setPhase('play')
   }
+  const finish = (got: number) => {
+    setStars(got)
+    setPhase(got ? 'won' : 'lost')
+  }
   const claim = async () => {
-    setPhase('won')
+    setAsking(true)
     setError(null)
-    if (trial) return
-    const res = await playGame(game.id, locale).catch(() => null)
+    const res = await playGame(game.id, locale, stars).catch(() => null)
+    setAsking(false)
     if (!res?.ok) return setError(res ? t[res.reason] : t.error)
     onPrize(res.prize)
     setResult({ prize: res.prize, repeated: res.repeated })
     setPhase('done')
   }
 
+  const rules = game.text || info.text[locale]
+  const hasPrize = game.ladder.some((step) => step.stars <= stars)
+  const wonText = trial ? t.trialText : !hasPrize ? t.low : stars === 3 ? t.best : t.better
   const heading = {
-    start: { title: game.title || info.title[locale], text: `${game.text || info.text[locale]} ${game.text ? '' : t.bonus}` },
-    play: { title: info.name[locale], text: game.text || info.text[locale] },
+    start: { title: game.title || info.title[locale], text: rules },
+    play: { title: info.name[locale], text: rules },
     lost: { title: t.lost, text: t.lostText },
-    won: trial ? { title: t.trial, text: t.trialText } : { title: t.trial, text: error ?? t.wait },
+    won: { title: t.won, text: asking ? t.wait : (error ?? wonText) },
     done: { title: '', text: '' },
   }[phase]
 
@@ -111,7 +131,9 @@ export function GameWindow({ game, style, locale, saved, trial = false, onPrize,
       <div className="tpl-wheel-stage">
         <div className="tpl-game-stage">
           {phase === 'play' ? (
-            <Board key={round} level={game.level} locale={locale} onEnd={(won) => (won ? claim() : setPhase('lost'))} />
+            <Round key={round} id={game.id} level={game.level} locale={locale} onEnd={finish} />
+          ) : phase === 'won' ? (
+            <Stars count={stars} locale={locale} className="tpl-game-result" />
           ) : (
             <FestiveArt name={phase === 'done' && result?.prize.promo ? 'gift' : info.icon} className="tpl-game-cover" />
           )}
@@ -125,19 +147,34 @@ export function GameWindow({ game, style, locale, saved, trial = false, onPrize,
           <DialogDescription className="tpl-wheel-text" role={error ? 'alert' : undefined}>
             {heading.text}
           </DialogDescription>
+          {phase !== 'play' && game.ladder.length > 0 && (
+            <ul className="tpl-game-ladder">
+              {game.ladder.map((step) => (
+                <li key={step.stars} data-on={phase === 'won' && step.stars <= stars}>
+                  <Stars count={step.stars} locale={locale} />
+                  <span>{step.labels.join(' · ')}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           {phase === 'start' && (
             <button type="button" onClick={start} className="tpl-wheel-spin">
               {t.play}
             </button>
           )}
-          {(phase === 'lost' || (phase === 'won' && trial)) && (
+          {phase === 'won' && !trial && hasPrize && (
+            <button type="button" onClick={claim} disabled={asking} className="tpl-wheel-spin">
+              {t.claim}
+            </button>
+          )}
+          {(phase === 'lost' || (phase === 'won' && (trial || !hasPrize))) && (
             <button type="button" onClick={start} className="tpl-wheel-spin">
               {t.again}
             </button>
           )}
-          {phase === 'won' && error && (
-            <button type="button" onClick={claim} className="tpl-wheel-spin">
-              {t.retry}
+          {phase === 'won' && !trial && hasPrize && stars < 3 && !asking && (
+            <button type="button" onClick={start} className="tpl-wheel-later">
+              {t.more}
             </button>
           )}
           {(phase === 'start' || phase === 'lost') && (
