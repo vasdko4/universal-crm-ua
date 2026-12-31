@@ -168,7 +168,7 @@ else
   ok ".env.production already exists — keeping it"
   # A domain given on a later run used to be ignored.
   if [[ -n "${DOMAIN:-}" ]]; then
-    sed -i -E "s#^(BETTER_AUTH_URL|NEXT_PUBLIC_SITE_URL)=.*#\\1=${PUBLIC_URL}#" .env.production
+    sed -i -E "s#^(BETTER_AUTH_URL|NEXT_PUBLIC_SITE_URL)=.*#\\1=https://${DOMAIN}#" .env.production
   fi
   PUBLIC_URL="$(grep '^BETTER_AUTH_URL=' .env.production | cut -d= -f2- || true)"
 fi
