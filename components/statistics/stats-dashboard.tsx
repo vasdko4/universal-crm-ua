@@ -465,9 +465,9 @@ export function StatsDashboard({
         )}
       </header>
 
-      <div className="grid gap-6 p-6">
+      <div className="grid grid-cols-1 gap-6 p-4 md:p-6">
         {/* Traffic counters */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {cards.map((c) => (
             <div key={c.label} className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center justify-between">
@@ -483,7 +483,7 @@ export function StatsDashboard({
         </div>
 
         {/* Money counters */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-sm text-muted-foreground">{t.statistics.cardRevenuePeriod}</p>
             <div className="mt-2 flex items-center gap-2">
@@ -573,7 +573,7 @@ export function StatsDashboard({
         </div>
 
         {/* Funnel + order statuses */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.funnelTitle}</h2>
             <div className="flex flex-col gap-4">
@@ -689,7 +689,7 @@ export function StatsDashboard({
         </div>
 
         {/* Top products + categories */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.topProductsTitle}</h2>
             <div className="flex flex-col gap-3">
@@ -771,7 +771,7 @@ export function StatsDashboard({
         </div>
 
         {/* Customers + delivery/payment */}
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.customersTitle}</h2>
             <div className="grid grid-cols-2 gap-3">
@@ -939,7 +939,7 @@ export function StatsDashboard({
         </div>
 
         {/* Pages + referrers */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.topPagesTitle}</h2>
             <div className="flex flex-col gap-3">
@@ -1029,7 +1029,7 @@ export function StatsDashboard({
         </div>
 
         {/* Humans vs bots + top bots */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">
               {t.statistics.visitorsDetailTitle}
@@ -1121,7 +1121,7 @@ export function StatsDashboard({
             <h2 className="text-lg font-semibold text-foreground">{t.statistics.geoTitle}</h2>
             <p className="text-xs text-muted-foreground">{t.statistics.geoHumansHint}</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <div>
               <h3 className="mb-3 text-sm font-medium text-muted-foreground">
                 {t.statistics.geoCountries}

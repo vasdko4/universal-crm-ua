@@ -106,7 +106,7 @@
 | /admin/bestsellers | **нет** | — | [bestsellers/page.tsx:6](../../app/admin/bestsellers/page.tsx#L6) |
 | /admin/categories | `requirePermission('categories')` | categories, product_category | [categories/page.tsx:7](../../app/admin/categories/page.tsx#L7) |
 | /admin/cron | `requireOwner('system_cron')` | cron_jobs | [cron/page.tsx:8](../../app/admin/cron/page.tsx#L8) |
-| /admin/customers | `requirePermission('customers')` | customer_contacts, customers | [customers/page.tsx:8](../../app/admin/customers/page.tsx#L8) |
+| /admin/customers | `requirePermission('customers')` | customer_contacts, customers, orders, payments | [customers/page.tsx:8](../../app/admin/customers/page.tsx#L8) |
 | /admin/delivery | `requirePermission('delivery')` | delivery_methods | [delivery/page.tsx:7](../../app/admin/delivery/page.tsx#L7) |
 | /admin/error-logs | `requireOwner('logs')` | error_logs | [error-logs/page.tsx:8](../../app/admin/error-logs/page.tsx#L8) |
 | /admin/groups | `requirePermission('groups')` | product_group_items, product_groups | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
@@ -154,44 +154,44 @@
 
 | Функция | Проверки | Пишет | Код |
 |---|---|---|---|
-| saveAbandonedCart | `isRateLimited('abandoned-cart')` | abandoned_carts | [actions/abandoned-carts.ts:40](../../app/actions/abandoned-carts.ts#L40) |
-| getAbandonedCarts | `assertPermission('abandoned_carts')` | — | [actions/abandoned-carts.ts:112](../../app/actions/abandoned-carts.ts#L112) |
-| sendCartReminder | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:149](../../app/actions/abandoned-carts.ts#L149) |
-| dismissAbandonedCarts | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:304](../../app/actions/abandoned-carts.ts#L304) |
+| saveAbandonedCart | `isRateLimited('abandoned-cart')` | abandoned_carts | [actions/abandoned-carts.ts:41](../../app/actions/abandoned-carts.ts#L41) |
+| getAbandonedCarts | `assertPermission('abandoned_carts')` | — | [actions/abandoned-carts.ts:113](../../app/actions/abandoned-carts.ts#L113) |
+| sendCartReminder | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:150](../../app/actions/abandoned-carts.ts#L150) |
+| dismissAbandonedCarts | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:312](../../app/actions/abandoned-carts.ts#L312) |
 | getUserAddresses | `getShopUser` | — | [actions/addresses.ts:55](../../app/actions/addresses.ts#L55) |
 | saveUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:66](../../app/actions/addresses.ts#L66) |
 | deleteUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:192](../../app/actions/addresses.ts#L192) |
 | setDefaultAddress | `getShopUser` | user_addresses | [actions/addresses.ts:201](../../app/actions/addresses.ts#L201) |
 | setAdminLocale | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/admin-locale.ts:14](../../app/actions/admin-locale.ts#L14) |
-| getAdminLogs | `requirePermission('logs')` | — | [actions/admin-logs.ts:26](../../app/actions/admin-logs.ts#L26) |
-| clearAdminLogs | `assertWritePermission('logs')` | admin_logs | [actions/admin-logs.ts:83](../../app/actions/admin-logs.ts#L83) |
-| adminSearch | `assertPermission('dashboard')` | — | [actions/admin-search.ts:12](../../app/actions/admin-search.ts#L12) |
-| latestOrderId | `assertPermission('orders')` | — | [actions/admin-search.ts:42](../../app/actions/admin-search.ts#L42) |
-| getBestsellers | `assertPermission('bestsellers')`, `getAdminUser` | — | [actions/analytics.ts:82](../../app/actions/analytics.ts#L82) |
-| toggleProductPopular | `assertWritePermission('bestsellers')` | products | [actions/analytics.ts:121](../../app/actions/analytics.ts#L121) |
-| getStatsSummary | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/analytics.ts:210](../../app/actions/analytics.ts#L210) |
-| getTopReferrers | `assertPermission('statistics')` | — | [actions/analytics.ts:377](../../app/actions/analytics.ts#L377) |
-| getTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:401](../../app/actions/analytics.ts#L401) |
-| getTopPaths | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:464](../../app/actions/analytics.ts#L464) |
-| getVisitorSplit | `assertPermission('statistics')` | — | [actions/analytics.ts:522](../../app/actions/analytics.ts#L522) |
-| getTopBots | `assertPermission('statistics')` | — | [actions/analytics.ts:547](../../app/actions/analytics.ts#L547) |
-| getGeoStats | `assertPermission('statistics')` | — | [actions/analytics.ts:582](../../app/actions/analytics.ts#L582) |
-| trackEvent | `isRateLimited('analytics-track')` | analytics_events, products | [actions/analytics.ts:642](../../app/actions/analytics.ts#L642) |
-| getRevenueTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:713](../../app/actions/analytics.ts#L713) |
-| getOrderStatusBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:761](../../app/actions/analytics.ts#L761) |
-| getDeliveryBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:777](../../app/actions/analytics.ts#L777) |
-| getPaymentBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:793](../../app/actions/analytics.ts#L793) |
-| getTopProductsPeriod | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:819](../../app/actions/analytics.ts#L819) |
-| getCategorySales | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:859](../../app/actions/analytics.ts#L859) |
-| getCustomerInsights | `assertPermission('statistics')` | — | [actions/analytics.ts:895](../../app/actions/analytics.ts#L895) |
-| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:961](../../app/actions/analytics.ts#L961) |
-| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:983](../../app/actions/analytics.ts#L983) |
-| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1013](../../app/actions/analytics.ts#L1013) |
-| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1058](../../app/actions/analytics.ts#L1058) |
-| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1105](../../app/actions/analytics.ts#L1105) |
-| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1180](../../app/actions/analytics.ts#L1180) |
-| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1226](../../app/actions/analytics.ts#L1226) |
-| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1260](../../app/actions/analytics.ts#L1260) |
+| getAdminLogs | **нет** | — | [actions/admin-logs.ts:26](../../app/actions/admin-logs.ts#L26) |
+| clearAdminLogs | **нет** | admin_logs | [actions/admin-logs.ts:83](../../app/actions/admin-logs.ts#L83) |
+| adminSearch | `assertPermission('dashboard')` | — | [actions/admin-search.ts:14](../../app/actions/admin-search.ts#L14) |
+| latestOrderId | `assertPermission('orders')` | — | [actions/admin-search.ts:46](../../app/actions/admin-search.ts#L46) |
+| getBestsellers | `assertPermission('bestsellers')`, `getAdminUser` | — | [actions/analytics.ts:83](../../app/actions/analytics.ts#L83) |
+| toggleProductPopular | `assertWritePermission('bestsellers')` | products | [actions/analytics.ts:123](../../app/actions/analytics.ts#L123) |
+| getStatsSummary | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/analytics.ts:213](../../app/actions/analytics.ts#L213) |
+| getTopReferrers | `assertPermission('statistics')` | — | [actions/analytics.ts:380](../../app/actions/analytics.ts#L380) |
+| getTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:404](../../app/actions/analytics.ts#L404) |
+| getTopPaths | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:467](../../app/actions/analytics.ts#L467) |
+| getVisitorSplit | `assertPermission('statistics')` | — | [actions/analytics.ts:525](../../app/actions/analytics.ts#L525) |
+| getTopBots | `assertPermission('statistics')` | — | [actions/analytics.ts:550](../../app/actions/analytics.ts#L550) |
+| getGeoStats | `assertPermission('statistics')` | — | [actions/analytics.ts:585](../../app/actions/analytics.ts#L585) |
+| trackEvent | `isRateLimited('analytics-track')` | analytics_events, products | [actions/analytics.ts:645](../../app/actions/analytics.ts#L645) |
+| getRevenueTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:716](../../app/actions/analytics.ts#L716) |
+| getOrderStatusBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:764](../../app/actions/analytics.ts#L764) |
+| getDeliveryBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:780](../../app/actions/analytics.ts#L780) |
+| getPaymentBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:796](../../app/actions/analytics.ts#L796) |
+| getTopProductsPeriod | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:822](../../app/actions/analytics.ts#L822) |
+| getCategorySales | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:862](../../app/actions/analytics.ts#L862) |
+| getCustomerInsights | `assertPermission('statistics')` | — | [actions/analytics.ts:898](../../app/actions/analytics.ts#L898) |
+| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:964](../../app/actions/analytics.ts#L964) |
+| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:986](../../app/actions/analytics.ts#L986) |
+| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1016](../../app/actions/analytics.ts#L1016) |
+| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1061](../../app/actions/analytics.ts#L1061) |
+| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1108](../../app/actions/analytics.ts#L1108) |
+| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1183](../../app/actions/analytics.ts#L1183) |
+| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1229](../../app/actions/analytics.ts#L1229) |
+| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1263](../../app/actions/analytics.ts#L1263) |
 | getArticleCategories | `assertPermission('articles')` | — | [actions/articles.ts:44](../../app/actions/articles.ts#L44) |
 | getArticles | `assertPermission('articles')` | — | [actions/articles.ts:55](../../app/actions/articles.ts#L55) |
 | getArticleById | `assertPermission('articles')` | — | [actions/articles.ts:77](../../app/actions/articles.ts#L77) |
@@ -212,26 +212,26 @@
 | testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:27](../../app/actions/checkbox.ts#L27) |
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:34](../../app/actions/checkbox.ts#L34) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:52](../../app/actions/checkbox.ts#L52) |
-| getCronJobsAdmin | `assertPermission('system_cron')` | — | [actions/cron.ts:20](../../app/actions/cron.ts#L20) |
-| setCronJobEnabledAction | `assertWritePermission('system_cron')` | — | [actions/cron.ts:39](../../app/actions/cron.ts#L39) |
-| runCronJobNow | `assertWritePermission('system_cron')`, `isRateLimited('cron-run-now')` | — | [actions/cron.ts:61](../../app/actions/cron.ts#L61) |
+| getCronJobsAdmin | **нет** | — | [actions/cron.ts:20](../../app/actions/cron.ts#L20) |
+| setCronJobEnabledAction | **нет** | — | [actions/cron.ts:39](../../app/actions/cron.ts#L39) |
+| runCronJobNow | `isRateLimited('cron-run-now')` | — | [actions/cron.ts:61](../../app/actions/cron.ts#L61) |
 | getMyPromocodes | `getShopUser` | — | [actions/customer-promos.ts:24](../../app/actions/customer-promos.ts#L24) |
-| getCustomers | `assertPermission('customers')` | — | [actions/customers.ts:43](../../app/actions/customers.ts#L43) |
-| createCustomer | `assertWritePermission('customers')` | customer_contacts, customers | [actions/customers.ts:189](../../app/actions/customers.ts#L189) |
-| updateCustomer | `assertWritePermission('customers')` | customer_contacts, customers | [actions/customers.ts:225](../../app/actions/customers.ts#L225) |
-| deleteCustomer | `assertWritePermission('customers')` | customers | [actions/customers.ts:275](../../app/actions/customers.ts#L275) |
-| addCustomerTag | `assertWritePermission('customers')` | customers | [actions/customers.ts:286](../../app/actions/customers.ts#L286) |
-| removeCustomerTag | `assertWritePermission('customers')` | customers | [actions/customers.ts:308](../../app/actions/customers.ts#L308) |
+| getCustomers | `assertPermission('customers')` | — | [actions/customers.ts:45](../../app/actions/customers.ts#L45) |
+| createCustomer | `assertWritePermission('customers')` | customer_contacts, customers | [actions/customers.ts:208](../../app/actions/customers.ts#L208) |
+| updateCustomer | `assertWritePermission('customers')` | customer_contacts, customers | [actions/customers.ts:246](../../app/actions/customers.ts#L246) |
+| deleteCustomer | `assertWritePermission('customers')` | customers | [actions/customers.ts:300](../../app/actions/customers.ts#L300) |
+| addCustomerTag | `assertWritePermission('customers')` | customers | [actions/customers.ts:311](../../app/actions/customers.ts#L311) |
+| removeCustomerTag | `assertWritePermission('customers')` | customers | [actions/customers.ts:334](../../app/actions/customers.ts#L334) |
 | getDatabaseStatus | **нет** | — | [actions/db-config.ts:34](../../app/actions/db-config.ts#L34) |
 | saveDatabaseConfig | `authorizeSetupToken` | — | [actions/db-config.ts:61](../../app/actions/db-config.ts#L61) |
-| getDbMigrationStatus | `assertPermission('system_updates')` | — | [actions/db-migrate.ts:14](../../app/actions/db-migrate.ts#L14) |
-| applyDbMigrations | `assertWritePermission('system_updates')` | — | [actions/db-migrate.ts:19](../../app/actions/db-migrate.ts#L19) |
+| getDbMigrationStatus | **нет** | — | [actions/db-migrate.ts:14](../../app/actions/db-migrate.ts#L14) |
+| applyDbMigrations | **нет** | — | [actions/db-migrate.ts:19](../../app/actions/db-migrate.ts#L19) |
 | loadDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:11](../../app/actions/demo-catalog.ts#L11) |
 | removeDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:74](../../app/actions/demo-catalog.ts#L74) |
-| getErrorLogs | `assertPermission('logs')` | — | [actions/error-logs.ts:19](../../app/actions/error-logs.ts#L19) |
-| getErrorLogTags | `assertPermission('logs')` | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
-| setErrorLogResolved | `assertWritePermission('logs')` | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |
-| clearResolvedErrorLogs | `assertWritePermission('logs')` | error_logs | [actions/error-logs.ts:76](../../app/actions/error-logs.ts#L76) |
+| getErrorLogs | **нет** | — | [actions/error-logs.ts:19](../../app/actions/error-logs.ts#L19) |
+| getErrorLogTags | **нет** | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
+| setErrorLogResolved | **нет** | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |
+| clearResolvedErrorLogs | **нет** | error_logs | [actions/error-logs.ts:76](../../app/actions/error-logs.ts#L76) |
 | getFavoriteProducts | **нет** | — | [actions/favorites.ts:14](../../app/actions/favorites.ts#L14) |
 | getFavoriteIds | `getShopUser` | — | [actions/favorites.ts:26](../../app/actions/favorites.ts#L26) |
 | addFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:36](../../app/actions/favorites.ts#L36) |
@@ -257,40 +257,40 @@
 | updateGroup | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:121](../../app/actions/groups.ts#L121) |
 | deleteGroup | `assertWritePermission('groups')` | product_group_items, product_groups | [actions/groups.ts:166](../../app/actions/groups.ts#L166) |
 | toggleGroupActive | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:202](../../app/actions/groups.ts#L202) |
-| getImportTasks | `assertPermission('import')` | — | [actions/import.ts:26](../../app/actions/import.ts#L26) |
-| deleteImportTask | `assertWritePermission('import')` | import_tasks | [actions/import.ts:35](../../app/actions/import.ts#L35) |
-| runImport | `assertWritePermission('import')` | import_tasks, products | [actions/import.ts:48](../../app/actions/import.ts#L48) |
+| getImportTasks | `assertPermission('import')` | — | [actions/import.ts:27](../../app/actions/import.ts#L27) |
+| deleteImportTask | `assertWritePermission('import')` | import_tasks | [actions/import.ts:36](../../app/actions/import.ts#L36) |
+| runImport | `assertWritePermission('import')` | import_tasks, products | [actions/import.ts:83](../../app/actions/import.ts#L83) |
 | setLocale | **нет** | locale_by_ip | [actions/locale.ts:17](../../app/actions/locale.ts#L17) |
 | getLocaleForCurrentIp | **нет** | — | [actions/locale.ts:51](../../app/actions/locale.ts#L51) |
-| getMedia | `assertPermission('products')` | — | [actions/media.ts:9](../../app/actions/media.ts#L9) |
-| updateMediaAlt | `assertWritePermission('products')` | media_library | [actions/media.ts:14](../../app/actions/media.ts#L14) |
-| deleteMedia | `assertWritePermission('products')` | media_library | [actions/media.ts:29](../../app/actions/media.ts#L29) |
-| backfillMediaAction | `assertWritePermission('products')` | — | [actions/media.ts:39](../../app/actions/media.ts#L39) |
-| getModalAds | `assertPermission('modal_ads')` | — | [actions/modal-ads.ts:131](../../app/actions/modal-ads.ts#L131) |
-| createModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:161](../../app/actions/modal-ads.ts#L161) |
-| updateModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:175](../../app/actions/modal-ads.ts#L175) |
-| toggleModalAdActive | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:192](../../app/actions/modal-ads.ts#L192) |
-| deleteModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:204](../../app/actions/modal-ads.ts#L204) |
-| resetModalAdStats | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:216](../../app/actions/modal-ads.ts#L216) |
-| getActiveModalAds | **нет** | — | [actions/modal-ads.ts:255](../../app/actions/modal-ads.ts#L255) |
-| trackModalAdEvent | `isRateLimited('modal-ad-track')` | modal_ads | [actions/modal-ads.ts:292](../../app/actions/modal-ads.ts#L292) |
+| getMedia | `assertPermission('products')` | — | [actions/media.ts:10](../../app/actions/media.ts#L10) |
+| updateMediaAlt | `assertWritePermission('products')` | media_library | [actions/media.ts:15](../../app/actions/media.ts#L15) |
+| deleteMedia | `assertWritePermission('products')` | media_library | [actions/media.ts:30](../../app/actions/media.ts#L30) |
+| backfillMediaAction | `assertWritePermission('products')` | — | [actions/media.ts:43](../../app/actions/media.ts#L43) |
+| getModalAds | `assertPermission('modal_ads')` | — | [actions/modal-ads.ts:147](../../app/actions/modal-ads.ts#L147) |
+| createModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:177](../../app/actions/modal-ads.ts#L177) |
+| updateModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:191](../../app/actions/modal-ads.ts#L191) |
+| toggleModalAdActive | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:208](../../app/actions/modal-ads.ts#L208) |
+| deleteModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:220](../../app/actions/modal-ads.ts#L220) |
+| resetModalAdStats | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:232](../../app/actions/modal-ads.ts#L232) |
+| getActiveModalAds | **нет** | — | [actions/modal-ads.ts:271](../../app/actions/modal-ads.ts#L271) |
+| trackModalAdEvent | `isRateLimited('modal-ad-track')` | modal_ads | [actions/modal-ads.ts:308](../../app/actions/modal-ads.ts#L308) |
 | sendTestTelegram | `assertWritePermission('settings')`, `isRateLimited('telegram-test')` | — | [actions/notifications.ts:23](../../app/actions/notifications.ts#L23) |
 | searchCities | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:53](../../app/actions/nova-poshta.ts#L53) |
 | loadNovaPoshtaSender | `assertWritePermission('delivery')` | delivery_methods | [actions/nova-poshta.ts:73](../../app/actions/nova-poshta.ts#L73) |
 | searchWarehouses | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:114](../../app/actions/nova-poshta.ts#L114) |
-| listOrders | `assertPermission('orders')` | — | [actions/orders.ts:30](../../app/actions/orders.ts#L30) |
-| getOrderStats | `assertPermission('orders')` | — | [actions/orders.ts:120](../../app/actions/orders.ts#L120) |
-| getOrder | `assertPermission('orders')` | — | [actions/orders.ts:133](../../app/actions/orders.ts#L133) |
-| searchProductsForOrder | `assertPermission('orders')` | — | [actions/orders.ts:155](../../app/actions/orders.ts#L155) |
-| getOpsQueue | `assertPermission('dashboard')` | — | [actions/orders.ts:222](../../app/actions/orders.ts#L222) |
-| bulkUpdateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | — | [actions/orders.ts:270](../../app/actions/orders.ts#L270) |
-| refundOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `isRateLimited('order-refund')` | — | [actions/orders.ts:295](../../app/actions/orders.ts#L295) |
-| createOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')` | order_history, order_items, orders | [actions/orders.ts:327](../../app/actions/orders.ts#L327) |
-| updateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:543](../../app/actions/orders.ts#L543) |
-| updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:680](../../app/actions/orders.ts#L680) |
-| updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:795](../../app/actions/orders.ts#L795) |
-| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:867](../../app/actions/orders.ts#L867) |
-| updateOrderTags | `assertWritePermission('orders')` | orders | [actions/orders.ts:880](../../app/actions/orders.ts#L880) |
+| listOrders | `assertPermission('orders')` | — | [actions/orders.ts:32](../../app/actions/orders.ts#L32) |
+| getOrderStats | `assertPermission('orders')` | — | [actions/orders.ts:123](../../app/actions/orders.ts#L123) |
+| getOrder | `assertPermission('orders')` | — | [actions/orders.ts:136](../../app/actions/orders.ts#L136) |
+| searchProductsForOrder | `assertPermission('orders')` | — | [actions/orders.ts:158](../../app/actions/orders.ts#L158) |
+| getOpsQueue | `assertPermission('dashboard')` | — | [actions/orders.ts:226](../../app/actions/orders.ts#L226) |
+| bulkUpdateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | — | [actions/orders.ts:274](../../app/actions/orders.ts#L274) |
+| refundOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `isRateLimited('order-refund')` | — | [actions/orders.ts:299](../../app/actions/orders.ts#L299) |
+| createOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')` | order_history, order_items, orders | [actions/orders.ts:331](../../app/actions/orders.ts#L331) |
+| updateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:559](../../app/actions/orders.ts#L559) |
+| updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:696](../../app/actions/orders.ts#L696) |
+| updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:811](../../app/actions/orders.ts#L811) |
+| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:883](../../app/actions/orders.ts#L883) |
+| updateOrderTags | `assertWritePermission('orders')` | orders | [actions/orders.ts:896](../../app/actions/orders.ts#L896) |
 | getPages | `assertPermission('pages')` | — | [actions/pages.ts:43](../../app/actions/pages.ts#L43) |
 | getPageById | `assertPermission('pages')` | — | [actions/pages.ts:61](../../app/actions/pages.ts#L61) |
 | getPublicPublishedPages | **нет** | — | [actions/pages.ts:69](../../app/actions/pages.ts#L69) |
@@ -299,34 +299,34 @@
 | updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:170](../../app/actions/pages.ts#L170) |
 | togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:214](../../app/actions/pages.ts#L214) |
 | deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:226](../../app/actions/pages.ts#L226) |
-| getGateways | `assertPermission('payments')` | — | [actions/payments.ts:43](../../app/actions/payments.ts#L43) |
-| updateGateway | `assertWritePermission('payments')` | payment_gateways | [actions/payments.ts:72](../../app/actions/payments.ts#L72) |
-| getPayments | `assertPermission('payments')` | — | [actions/payments.ts:171](../../app/actions/payments.ts#L171) |
-| getPaymentEvents | `assertPermission('payments')` | — | [actions/payments.ts:189](../../app/actions/payments.ts#L189) |
-| createPayment | `assertWritePermission('payments')`, `isRateLimited('payment-create')` | payments | [actions/payments.ts:218](../../app/actions/payments.ts#L218) |
-| refreshPaymentStatus | `assertWritePermission('payments')`, `isRateLimited('payment-status')` | — | [actions/payments.ts:331](../../app/actions/payments.ts#L331) |
-| refundPayment | `assertWritePermission('payments')`, `isRateLimited('refund-payment')` | payments | [actions/payments.ts:508](../../app/actions/payments.ts#L508) |
-| markPaymentPaid | `assertWritePermission('payments')` | — | [actions/payments.ts:735](../../app/actions/payments.ts#L735) |
-| getProducts | `assertPermission('products')` | — | [actions/products.ts:51](../../app/actions/products.ts#L51) |
-| getProduct | `assertPermission('products')` | — | [actions/products.ts:124](../../app/actions/products.ts#L124) |
-| createProduct | `assertWritePermission('products')` | products | [actions/products.ts:488](../../app/actions/products.ts#L488) |
-| updateProduct | `assertWritePermission('products')` | products | [actions/products.ts:532](../../app/actions/products.ts#L532) |
-| softDeleteProducts | `assertWritePermission('products')` | products | [actions/products.ts:591](../../app/actions/products.ts#L591) |
-| setProductsVisibility | `assertWritePermission('products')` | products | [actions/products.ts:611](../../app/actions/products.ts#L611) |
-| bulkSetProductCharacteristics | `assertWritePermission('products')` | product_characteristics, products | [actions/products.ts:630](../../app/actions/products.ts#L630) |
-| duplicateProduct | `assertPermission('products')`, `assertWritePermission('products')` | products | [actions/products.ts:691](../../app/actions/products.ts#L691) |
-| getTrashedProducts | `assertPermission('trash')` | — | [actions/products.ts:770](../../app/actions/products.ts#L770) |
-| restoreProducts | `assertWritePermission('trash')` | products | [actions/products.ts:779](../../app/actions/products.ts#L779) |
-| permanentlyDeleteProducts | `assertWritePermission('trash')` | product_category, product_characteristics, product_group_items, products | [actions/products.ts:790](../../app/actions/products.ts#L790) |
-| getLowStockProducts | `assertPermission('dashboard')` | — | [actions/products.ts:808](../../app/actions/products.ts#L808) |
-| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:833](../../app/actions/products.ts#L833) |
-| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:862](../../app/actions/products.ts#L862) |
-| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:887](../../app/actions/products.ts#L887) |
-| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:950](../../app/actions/products.ts#L950) |
-| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:982](../../app/actions/products.ts#L982) |
-| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1026](../../app/actions/products.ts#L1026) |
-| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1094](../../app/actions/products.ts#L1094) |
-| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1115](../../app/actions/products.ts#L1115) |
+| getGateways | `assertPermission('payments')` | — | [actions/payments.ts:44](../../app/actions/payments.ts#L44) |
+| updateGateway | `assertWritePermission('payments')` | payment_gateways | [actions/payments.ts:73](../../app/actions/payments.ts#L73) |
+| getPayments | `assertPermission('payments')` | — | [actions/payments.ts:172](../../app/actions/payments.ts#L172) |
+| getPaymentEvents | `assertPermission('payments')` | — | [actions/payments.ts:190](../../app/actions/payments.ts#L190) |
+| createPayment | `assertWritePermission('payments')`, `isRateLimited('payment-create')` | payments | [actions/payments.ts:219](../../app/actions/payments.ts#L219) |
+| refreshPaymentStatus | `assertWritePermission('payments')`, `isRateLimited('payment-status')` | — | [actions/payments.ts:337](../../app/actions/payments.ts#L337) |
+| refundPayment | `assertWritePermission('payments')`, `isRateLimited('refund-payment')` | payments | [actions/payments.ts:514](../../app/actions/payments.ts#L514) |
+| markPaymentPaid | `assertWritePermission('payments')` | — | [actions/payments.ts:741](../../app/actions/payments.ts#L741) |
+| getProducts | `assertPermission('products')` | — | [actions/products.ts:53](../../app/actions/products.ts#L53) |
+| getProduct | `assertPermission('products')` | — | [actions/products.ts:126](../../app/actions/products.ts#L126) |
+| createProduct | `assertWritePermission('products')` | products | [actions/products.ts:563](../../app/actions/products.ts#L563) |
+| updateProduct | `assertWritePermission('products')` | products | [actions/products.ts:607](../../app/actions/products.ts#L607) |
+| softDeleteProducts | `assertWritePermission('products')` | products | [actions/products.ts:670](../../app/actions/products.ts#L670) |
+| setProductsVisibility | `assertWritePermission('products')` | products | [actions/products.ts:690](../../app/actions/products.ts#L690) |
+| bulkSetProductCharacteristics | `assertWritePermission('products')` | product_characteristics, products | [actions/products.ts:709](../../app/actions/products.ts#L709) |
+| duplicateProduct | `assertPermission('products')`, `assertWritePermission('products')` | products | [actions/products.ts:775](../../app/actions/products.ts#L775) |
+| getTrashedProducts | `assertPermission('trash')` | — | [actions/products.ts:856](../../app/actions/products.ts#L856) |
+| restoreProducts | `assertWritePermission('trash')` | products | [actions/products.ts:865](../../app/actions/products.ts#L865) |
+| permanentlyDeleteProducts | `assertWritePermission('trash')` | — | [actions/products.ts:893](../../app/actions/products.ts#L893) |
+| getLowStockProducts | `assertPermission('dashboard')` | — | [actions/products.ts:905](../../app/actions/products.ts#L905) |
+| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:930](../../app/actions/products.ts#L930) |
+| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:956](../../app/actions/products.ts#L956) |
+| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:981](../../app/actions/products.ts#L981) |
+| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:1043](../../app/actions/products.ts#L1043) |
+| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:1075](../../app/actions/products.ts#L1075) |
+| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1119](../../app/actions/products.ts#L1119) |
+| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1186](../../app/actions/products.ts#L1186) |
+| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1207](../../app/actions/products.ts#L1207) |
 | startPromImport | `assertWritePermission('import')`, `isRateLimited('prom-import-start')` | import_tasks | [actions/prom-import.ts:71](../../app/actions/prom-import.ts#L71) |
 | continuePromImport | `assertWritePermission('import')` | import_tasks, product_category, product_characteristics, product_variants, products | [actions/prom-import.ts:465](../../app/actions/prom-import.ts#L465) |
 | getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:932](../../app/actions/prom-import.ts#L932) |
@@ -335,16 +335,17 @@
 | getPromotions | `assertPermission('promotions')` | — | [actions/promotions.ts:200](../../app/actions/promotions.ts#L200) |
 | getPromotionsCount | `assertPermission('promotions')` | — | [actions/promotions.ts:226](../../app/actions/promotions.ts#L226) |
 | getPromotionById | `assertPermission('promotions')` | — | [actions/promotions.ts:232](../../app/actions/promotions.ts#L232) |
-| getTargetOptions | `assertPermission('promotions')` | — | [actions/promotions.ts:238](../../app/actions/promotions.ts#L238) |
-| createPromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:276](../../app/actions/promotions.ts#L276) |
-| updatePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:299](../../app/actions/promotions.ts#L299) |
-| togglePromotionActive | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:326](../../app/actions/promotions.ts#L326) |
-| deletePromotion | `assertWritePermission('promotions')` | promotion_usages, promotions | [actions/promotions.ts:334](../../app/actions/promotions.ts#L334) |
-| evaluatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:442](../../app/actions/promotions.ts#L442) |
-| validatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:499](../../app/actions/promotions.ts#L499) |
-| findBestAutomaticDiscount | **нет** | — | [actions/promotions.ts:514](../../app/actions/promotions.ts#L514) |
-| previewAutomaticDiscount | `isRateLimited('promo-preview')` | — | [actions/promotions.ts:556](../../app/actions/promotions.ts#L556) |
-| recordPromotionUsage | `assertPermission('promotions')` | — | [actions/promotions.ts:584](../../app/actions/promotions.ts#L584) |
+| getTargetOptions | `assertPermission('promotions')` | — | [actions/promotions.ts:244](../../app/actions/promotions.ts#L244) |
+| searchTargetProducts | `assertPermission('promotions')` | — | [actions/promotions.ts:268](../../app/actions/promotions.ts#L268) |
+| createPromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:307](../../app/actions/promotions.ts#L307) |
+| updatePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:330](../../app/actions/promotions.ts#L330) |
+| togglePromotionActive | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:357](../../app/actions/promotions.ts#L357) |
+| deletePromotion | `assertWritePermission('promotions')` | promotion_usages, promotions | [actions/promotions.ts:365](../../app/actions/promotions.ts#L365) |
+| evaluatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:473](../../app/actions/promotions.ts#L473) |
+| validatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:530](../../app/actions/promotions.ts#L530) |
+| findBestAutomaticDiscount | **нет** | — | [actions/promotions.ts:545](../../app/actions/promotions.ts#L545) |
+| previewAutomaticDiscount | `isRateLimited('promo-preview')` | — | [actions/promotions.ts:587](../../app/actions/promotions.ts#L587) |
+| recordPromotionUsage | `assertPermission('promotions')` | — | [actions/promotions.ts:615](../../app/actions/promotions.ts#L615) |
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:60](../../app/actions/settings-store.ts#L60) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:72](../../app/actions/settings-store.ts#L72) |
@@ -392,10 +393,10 @@
 | verifyStaffTwoFactorLogin | `getAdminUser`, `isRateLimited('staff-2fa')` | — | [actions/staff-2fa.ts:160](../../app/actions/staff-2fa.ts#L160) |
 | clearStaffTwoFactorCookie | **нет** | — | [actions/staff-2fa.ts:181](../../app/actions/staff-2fa.ts#L181) |
 | currentUserRequiresTwoFactor | `getAdminUser` | — | [actions/staff-2fa.ts:186](../../app/actions/staff-2fa.ts#L186) |
-| testStorageConnection | `assertWritePermission('settings')` | — | [actions/storage.ts:21](../../app/actions/storage.ts#L21) |
-| getLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:33](../../app/actions/storage.ts#L33) |
-| migrateLocalPhotosToS3 | `assertWritePermission('settings')` | articles, categories, modal_ads, products, store_settings | [actions/storage.ts:46](../../app/actions/storage.ts#L46) |
-| triggerSelfUpdate | `assertWritePermission('system_updates')`, `isRateLimited('system-update')` | — | [actions/system-update.ts:17](../../app/actions/system-update.ts#L17) |
+| testStorageConnection | `assertWritePermission('settings')` | — | [actions/storage.ts:22](../../app/actions/storage.ts#L22) |
+| getLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:34](../../app/actions/storage.ts#L34) |
+| migrateLocalPhotosToS3 | `assertWritePermission('settings')` | articles, categories, media_library, modal_ads, pages, product_variants, products, store_settings | [actions/storage.ts:47](../../app/actions/storage.ts#L47) |
+| triggerSelfUpdate | `isRateLimited('system-update')` | — | [actions/system-update.ts:17](../../app/actions/system-update.ts#L17) |
 | createTtnForOrder | `assertWritePermission('orders')`, `isRateLimited('ttn-create')` | orders, ttn_attempts | [actions/ttn.ts:66](../../app/actions/ttn.ts#L66) |
 | printTtnForOrder | `assertWritePermission('orders')`, `isRateLimited('ttn-print')` | — | [actions/ttn.ts:475](../../app/actions/ttn.ts#L475) |
 | listUsers | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:24](../../app/actions/users.ts#L24) |
@@ -451,9 +452,9 @@
 | `UPLOADS_DIR` | **нет** | [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) |
 | `UPSTASH_REDIS_REST_TOKEN` | **нет** | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `UPSTASH_REDIS_REST_URL` | **нет** | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
-| `V0_RUNTIME_URL` | **нет** | [actions/payments.ts](../../app/actions/payments.ts), [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
+| `V0_RUNTIME_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `VERCEL` | **нет** | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [api/rate-limit.ts](../../lib/api/rate-limit.ts) и ещё 5 |
 | `VERCEL_BRANCH_URL` | **нет** | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `VERCEL_PROJECT_PRODUCTION_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts) |
-| `VERCEL_URL` | **нет** | [actions/payments.ts](../../app/actions/payments.ts), [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) и ещё 1 |
+| `VERCEL_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/seo.ts](../../lib/seo.ts) |
 | `VITEST` | **нет** | [cron/scheduler.ts](../../lib/cron/scheduler.ts), [prom/scheduler.ts](../../lib/prom/scheduler.ts) |

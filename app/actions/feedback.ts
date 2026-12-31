@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { productReviews, productQuestions, products } from '@/lib/db/schema'
-import { and, count, desc, eq, inArray } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { CACHE_TAGS } from '@/lib/shop/queries'
@@ -25,7 +25,7 @@ async function attachProductNames<T extends { productId: number }>(rows: T[]) {
   const ids = [...new Set(rows.map((r) => r.productId))]
   if (!ids.length) return rows.map((r) => ({ ...r, productName: null as string | null }))
   const prods = await db
-    .select({ id: products.id, name: products.nameRu })
+    .select({ id: products.id, name: sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})` })
     .from(products)
     .where(inArray(products.id, ids))
   const map = new Map(prods.map((p) => [p.id, p.name]))

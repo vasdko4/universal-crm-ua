@@ -3,6 +3,7 @@
 import { pool } from '@/lib/db'
 import { extractProductSlug } from '@/lib/shop/product-path'
 import { revalidatePath } from 'next/cache'
+import { revalidateStorefront } from '@/lib/shop/cache'
 import { headers } from 'next/headers'
 import { assertPermission, assertWritePermission, getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
@@ -85,14 +86,14 @@ export async function getBestsellers(limit = 20): Promise<BestsellerRow[]> {
   const locale = await adminLocale()
   const res = await pool.query(
     `SELECT
-       oi.product_id AS product_id,
-       ${productNameExpr(locale)} AS name,
-       COALESCE(p.image, oi.image) AS image,
-       COALESCE(p.price, oi.price)::float AS price,
+       MAX(oi.product_id) AS product_id,
+       (array_agg(${productNameExpr(locale)} ORDER BY oi.id DESC))[1] AS name,
+       (array_agg(COALESCE(p.image, oi.image) ORDER BY oi.id DESC))[1] AS image,
+       (array_agg(COALESCE(p.price, oi.price) ORDER BY oi.id DESC))[1]::float AS price,
        SUM(oi.quantity)::int AS units_sold,
        SUM(oi.total)::float AS revenue,
        COUNT(DISTINCT oi.order_id)::int AS orders_count,
-       COALESCE(p.is_popular, false) AS is_popular
+       COALESCE(bool_or(p.is_popular), false) AS is_popular
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
      LEFT JOIN products p ON p.id = oi.product_id
@@ -101,7 +102,8 @@ export async function getBestsellers(limit = 20): Promise<BestsellerRow[]> {
      -- Audit P1, 3.4.96: fully-refunded orders also counted as sold here
      -- (refund state lives on payment_status — see lib/analytics/financial).
      WHERE ${financialOrdersWhere('o')}
-     GROUP BY oi.product_id, p.name_ru, p.name_uk, oi.name, p.image, oi.image, p.price, oi.price, p.is_popular
+     -- One row per product: its name, price or photo at sale time may differ.
+     GROUP BY COALESCE(oi.product_id::text, 'name:' || oi.name)
      ORDER BY units_sold DESC
      LIMIT $1`,
     [limit],
@@ -123,6 +125,7 @@ export async function toggleProductPopular(productId: number, value: boolean) {
   await pool.query(`UPDATE products SET is_popular = $1 WHERE id = $2`, [value, productId])
   revalidatePath('/admin/bestsellers')
   revalidatePath('/admin/products')
+  revalidateStorefront(productId)
   return { success: true }
 }
 
@@ -823,9 +826,9 @@ export async function getTopProductsPeriod(days = 30, limit = 10): Promise<TopPr
   const locale = await adminLocale()
   const res = await pool.query(
     `SELECT
-       oi.product_id,
-       ${productNameExpr(locale)} AS name,
-       COALESCE(p.image, oi.image) AS image,
+       MAX(oi.product_id) AS product_id,
+       (array_agg(${productNameExpr(locale)} ORDER BY oi.id DESC))[1] AS name,
+       (array_agg(COALESCE(p.image, oi.image) ORDER BY oi.id DESC))[1] AS image,
        SUM(oi.quantity)::int AS units_sold,
        SUM(oi.total)::float AS revenue,
        SUM(oi.total - oi.cost_price * oi.quantity)::float AS profit
@@ -837,7 +840,7 @@ export async function getTopProductsPeriod(days = 30, limit = 10): Promise<TopPr
      -- not tracked) — the order-level figures are the authoritative ones.
      WHERE ${financialOrdersWhere('o')}
        AND o.created_at >= ${kyivWindowStart('$1')}
-     GROUP BY oi.product_id, p.name_ru, p.name_uk, oi.name, p.image, oi.image
+     GROUP BY COALESCE(oi.product_id::text, 'name:' || oi.name)
      ORDER BY revenue DESC
      LIMIT $2`,
     [days, limit],

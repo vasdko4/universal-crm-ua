@@ -611,8 +611,8 @@ export function OrderDetail({
                 <span className="text-muted-foreground">{t.cost}</span>
                 <span className="text-foreground">{money(order.deliveryCost, locale)}</span>
               </div>
-              <div className="mt-2 flex items-end gap-2 border-t border-border pt-3">
-                <div className="flex-1">
+              <div className="mt-2 flex flex-wrap items-end gap-2 border-t border-border pt-3">
+                <div className="min-w-48 flex-1">
                   <Label htmlFor="tracking" className="text-xs text-muted-foreground">{t.trackingLabel}</Label>
                   <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="20450000000000" className="mt-1" disabled={!canEdit} />
                 </div>

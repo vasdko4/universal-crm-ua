@@ -452,6 +452,8 @@ export type AdminDictionary = {
     urlCopied: string
     delete: string
     deleted: string
+    deleteConfirm: string
+    inUse: string
     pickTitle: string
     pickFromLibrary: string
     pickEmpty: string
@@ -1517,6 +1519,7 @@ export type AdminDictionary = {
     errorNotFound: string
     errorNoEmail: string
     errorSmtp: string
+    errorSend: string
     timeMinutesAgo: string
     timeHoursAgo: string
     timeDaysAgo: string
@@ -2574,6 +2577,8 @@ const uk: AdminDictionary = {
     urlCopied: 'URL скопійовано',
     delete: 'Видалити',
     deleted: 'Фото видалено',
+    deleteConfirm: 'Видалити фото з медіатеки разом із файлом?',
+    inUse: 'Фото ще використовується в товарах, статтях або налаштуваннях. Спочатку приберіть його звідти.',
     pickTitle: 'Вибрати фото з медіатеки',
     pickFromLibrary: 'З медіатеки',
     pickEmpty: 'У медіатеці ще немає фото',
@@ -3667,6 +3672,7 @@ const uk: AdminDictionary = {
     errorNotFound: 'Кошик не знайдено',
     errorNoEmail: 'У покупця немає email — зв’яжіться по телефону',
     errorSmtp: 'SMTP не налаштований — лист не пішов, налаштуйте Email у налаштуваннях',
+    errorSend: 'Лист не надіслано: поштовий сервер відхилив його. Перевірте Email у налаштуваннях',
     timeMinutesAgo: '{n} хв тому',
     timeHoursAgo: '{n} год тому',
     timeDaysAgo: '{n} дн тому',
@@ -4731,6 +4737,8 @@ const ru: AdminDictionary = {
     urlCopied: 'URL скопирован',
     delete: 'Удалить',
     deleted: 'Фото удалено',
+    deleteConfirm: 'Удалить фото из медиатеки вместе с файлом?',
+    inUse: 'Фото ещё используется в товарах, статьях или настройках. Сначала уберите его оттуда.',
     pickTitle: 'Выбрать фото из медиатеки',
     pickFromLibrary: 'Из медиатеки',
     pickEmpty: 'В медиатеке ещё нет фото',
@@ -5824,6 +5832,7 @@ const ru: AdminDictionary = {
     errorNotFound: 'Корзина не найдена',
     errorNoEmail: 'У покупателя нет email — свяжитесь по телефону',
     errorSmtp: 'SMTP не настроен — письмо не ушло, настройте Email в настройках',
+    errorSend: 'Письмо не отправлено: почтовый сервер отклонил его. Проверьте Email в настройках',
     timeMinutesAgo: '{n} мин назад',
     timeHoursAgo: '{n} ч назад',
     timeDaysAgo: '{n} дн назад',

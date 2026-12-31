@@ -4,7 +4,7 @@ import { randomInt } from 'node:crypto'
 import { headers } from 'next/headers'
 import { db, withDbClient, dbForClient } from '@/lib/db'
 import { promotions, promotionUsages, productGroups, productGroupItems, products } from '@/lib/db/schema'
-import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
@@ -235,21 +235,52 @@ export async function getPromotionById(id: number) {
   return rows[0] ?? null
 }
 
-export async function getTargetOptions() {
+const targetProduct = {
+  id: products.id,
+  name: sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})`,
+}
+
+/** Options for the form: all groups, the first products and every already selected one. */
+export async function getTargetOptions(selectedProductIds: number[] = []) {
   await assertPermission('promotions')
-  const [groups, prods] = await Promise.all([
+  const selected = selectedProductIds.filter((id) => Number.isInteger(id) && id > 0).slice(0, MAX_TARGET_IDS)
+  const [groups, chosen, first] = await Promise.all([
     db
-      .select({ id: productGroups.id, name: productGroups.nameRu })
+      .select({
+        id: productGroups.id,
+        name: sql<string | null>`COALESCE(NULLIF(${productGroups.nameRu}, ''), ${productGroups.nameUk})`,
+      })
       .from(productGroups)
       .orderBy(asc(productGroups.sortOrder), asc(productGroups.id)),
+    selected.length ? db.select(targetProduct).from(products).where(inArray(products.id, selected)) : [],
     db
-      .select({ id: products.id, name: products.nameRu })
+      .select(targetProduct)
       .from(products)
-      .where(sql`${products.deletedAt} IS NULL`)
-      .orderBy(asc(products.nameRu))
-      .limit(200),
+      .where(isNull(products.deletedAt))
+      .orderBy(asc(targetProduct.name), asc(products.id))
+      .limit(100),
   ])
-  return { groups, products: prods }
+  const chosenIds = new Set(chosen.map((p) => p.id))
+  return { groups, products: [...chosen, ...first.filter((p) => !chosenIds.has(p.id))] }
+}
+
+/** Product search for the promotion form (name in either language or SKU). */
+export async function searchTargetProducts(query: string) {
+  await assertPermission('promotions')
+  const q = sanitizeSearch(String(query ?? '')).trim()
+  if (!q) return []
+  const like = `%${escapeLikeWildcards(q)}%`
+  return db
+    .select(targetProduct)
+    .from(products)
+    .where(
+      and(
+        isNull(products.deletedAt),
+        or(ilikeEscaped(products.nameUk, like), ilikeEscaped(products.nameRu, like), ilikeEscaped(products.sku, like)),
+      ),
+    )
+    .orderBy(asc(targetProduct.name), asc(products.id))
+    .limit(50)
 }
 
 /** Shared insert/update payload for promotions. */

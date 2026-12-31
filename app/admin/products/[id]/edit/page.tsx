@@ -85,6 +85,7 @@ export default async function EditProductPage({
       price: v.price ?? '',
       oldPrice: v.oldPrice ?? '',
       quantity: v.quantity ?? 0,
+      initialQuantity: v.quantity ?? 0,
       image: v.image ?? '',
     })),
     variantsEnabled: product.variantsEnabled ?? false,

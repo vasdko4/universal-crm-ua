@@ -8,6 +8,7 @@ import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { sendMail } from '@/lib/mailer'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { headers } from 'next/headers'
@@ -154,7 +155,7 @@ export async function sendCartReminder(id: number): Promise<{ success: boolean; 
   if (!cart.customerEmail) return { success: false, error: ac.errorNoEmail }
 
   const settings = await getStoreSettingsInternal()
-  const siteUrl = (settings.seo?.siteUrl || '').replace(/\/$/, '')
+  const siteUrl = await getPublicSiteUrl()
   const items = (cart.items as AbandonedCartItem[]) ?? []
   const loc = settings.defaultLocale === 'ru' ? 'ru' : 'uk'
   const tag = loc === 'ru' ? 'ru-RU' : 'uk-UA'
@@ -270,12 +271,19 @@ ${copy.regards}, ${settings.storeName}`
 </body>
 </html>`
 
-  const result = await sendMail({
-    to: cart.customerEmail,
-    subject: `${copy.subject} — ${settings.storeName}`,
-    text,
-    html,
-  })
+  let result: Awaited<ReturnType<typeof sendMail>>
+  try {
+    result = await sendMail({
+      to: cart.customerEmail,
+      subject: `${copy.subject} — ${settings.storeName}`,
+      text,
+      html,
+    })
+  } catch (e) {
+    // The mail server refused the message: the cart stays open for a retry.
+    console.error('[abandoned-cart] reminder failed:', (e as Error).message)
+    return { success: false, error: ac.errorSend }
+  }
 
   // The email did not actually go out (no SMTP configured) — keep the cart
   // in "open" so the admin can retry after configuring email.

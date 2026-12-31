@@ -62,8 +62,13 @@ export function MediaManager({ initial }: { initial: MediaItem[] }) {
   }
 
   function remove(item: MediaItem) {
+    if (!window.confirm(t.deleteConfirm)) return
     startTransition(async () => {
-      await deleteMedia(item.id)
+      const res = await deleteMedia(item.id)
+      if (!res.success) {
+        toast.error(res.error ?? t.delete)
+        return
+      }
       toast.success(t.deleted)
       setItems((prev) => prev.filter((i) => i.id !== item.id))
     })

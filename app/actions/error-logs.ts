@@ -1,6 +1,6 @@
 'use server'
 
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
 import { pool } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 
@@ -21,7 +21,7 @@ export async function getErrorLogs(opts?: {
   tag?: string
   limit?: number
 }): Promise<ErrorLogRow[]> {
-  await assertPermission('logs')
+  await assertOwner()
   const limit = Math.min(Math.max(opts?.limit ?? 100, 1), 500)
   const conds: string[] = []
   const params: unknown[] = []
@@ -56,7 +56,7 @@ export async function getErrorLogs(opts?: {
 }
 
 export async function getErrorLogTags(): Promise<string[]> {
-  await assertPermission('logs')
+  await assertOwner()
   const { rows } = await pool.query(
     `SELECT DISTINCT tag FROM error_logs ORDER BY tag LIMIT 100`,
   )
@@ -67,14 +67,14 @@ export async function setErrorLogResolved(
   id: number,
   resolved: boolean,
 ): Promise<{ ok: boolean }> {
-  await assertWritePermission('logs')
+  await assertOwner()
   await pool.query(`UPDATE error_logs SET resolved = $2 WHERE id = $1`, [id, resolved])
   revalidatePath('/admin/error-logs')
   return { ok: true }
 }
 
 export async function clearResolvedErrorLogs(): Promise<{ ok: boolean; deleted: number }> {
-  await assertWritePermission('logs')
+  await assertOwner()
   const { rowCount } = await pool.query(`DELETE FROM error_logs WHERE resolved = true`)
   revalidatePath('/admin/error-logs')
   return { ok: true, deleted: rowCount ?? 0 }
