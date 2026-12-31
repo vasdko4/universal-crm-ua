@@ -49,6 +49,13 @@ curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/insta
 
 ---
 
+
+### Cloudflare перед магазином
+
+Режим SSL в Cloudflare: **Full (strict)**. С «Flexible» сайт уходит в бесконечные перенаправления.
+Магазин, установленный через `install.sh` до версии 3.4.123, должен один раз запустить `install.sh`
+ещё раз: иначе он видит адрес Cloudflare вместо адреса посетителя, и автобан не работает.
+
 ## Что это
 
 Один процесс Next.js отдаёт витрину и админку. Данные — PostgreSQL на том же сервере.

@@ -189,7 +189,23 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:3000
+    # Behind Cloudflare the address Caddy sees is Cloudflare's. From these
+    # networks, and from nobody else, it accepts the visitor's address.
+    # Same list as lib/net/cloudflare-ips.ts (tested).
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      CLOUDFLARE_IPS: >-
+        173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18
+        108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17
+        162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32
+        2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29
+        2c0f:f248::/32
+    command:
+      - sh
+      - -c
+      - |
+        printf '{\n\tservers {\n\t\ttrusted_proxies static %s\n\t}\n}\n\n%s {\n\treverse_proxy app:3000\n}\n' "$$CLOUDFLARE_IPS" "$$DOMAIN" > /etc/caddy/Caddyfile
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     depends_on:
       - app
     volumes:

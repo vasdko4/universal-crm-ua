@@ -12,6 +12,7 @@ import {
 import { toast } from '@/lib/admin-toast'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import type { IpBanSettings } from '@/lib/security/ip-bans'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -40,20 +41,56 @@ function formatDate(value: string, locale: string): string {
   })
 }
 
+function Setting({ title, hint, checked, disabled, onChange, children }: {
+  title: string; hint: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void; children?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-semibold text-foreground">{title}</h2>
+          <p className="mt-1 max-w-[75ch] text-sm text-muted-foreground">{hint}</p>
+        </div>
+        <Switch aria-label={title} checked={checked} disabled={disabled} onCheckedChange={onChange} />
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** Saved when the field is left, and only if the number has changed. */
+function NumberField({ label, value, min, max, disabled, onSave }: {
+  label: string; value: number; min: number; max: number; disabled: boolean; onSave: (value: number) => void
+}) {
+  const [typed, setTyped] = useState(String(value))
+  const leave = () => {
+    const next = Math.min(Math.max(Math.round(Number(typed)) || value, min), max)
+    setTyped(String(next))
+    if (next !== value) onSave(next)
+  }
+  return (
+    <label className="flex items-center gap-3 text-sm text-foreground">
+      {label}
+      <Input type="number" min={min} max={max} value={typed} disabled={disabled} onChange={(e) => setTyped(e.target.value)} onBlur={leave} className="w-24" />
+    </label>
+  )
+}
+
 export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dict }) {
   const router = useRouter()
   const { locale } = useAdminI18n()
   const [pending, start] = useAdminTransition()
-  const [enabled, setEnabled] = useState(initial.settings.autoBanEnabled)
-  const [minutes, setMinutes] = useState(String(initial.settings.autoBanMinutes))
+  const [settings, setSettings] = useState(initial.settings)
   const [ip, setIp] = useState('')
   const [reason, setReason] = useState('')
   const [duration, setDuration] = useState('forever')
   const [now] = useState(() => Date.now())
 
-  const saveSettings = (nextEnabled: boolean, nextMinutes: string) => {
+  const saveSettings = (patch: Partial<IpBanSettings>) => {
+    const next = { ...settings, ...patch }
+    setSettings(next)
     start(async () => {
-      const res = await saveIpBanSettingsAction(nextEnabled, Number(nextMinutes) || 10)
+      const res = await saveIpBanSettingsAction(next)
       if (!res.ok) toast.error(t.failed)
       else toast.success(t.saved)
       router.refresh()
@@ -96,36 +133,14 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
         <p className="text-sm text-muted-foreground">{t.subtitle}</p>
       </header>
 
-      <Card className="flex flex-col gap-4 p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-semibold text-foreground">{t.autoBanTitle}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t.autoBanHint}</p>
-          </div>
-          <Switch
-            checked={enabled}
-            disabled={pending}
-            onCheckedChange={(v) => {
-              setEnabled(v)
-              saveSettings(v, minutes)
-            }}
-          />
-        </div>
-        <label className="flex items-center gap-3 text-sm text-foreground">
-          {t.autoBanMinutes}
-          <Input
-            type="number"
-            min={1}
-            max={10080}
-            value={minutes}
-            disabled={pending}
-            onChange={(e) => setMinutes(e.target.value)}
-            onBlur={() => {
-              if (Number(minutes) !== initial.settings.autoBanMinutes) saveSettings(enabled, minutes)
-            }}
-            className="w-24"
-          />
-        </label>
+      <Card className="flex flex-col gap-5 p-5">
+        <Setting title={t.autoBanTitle} hint={t.autoBanHint} checked={settings.autoBanEnabled} disabled={pending} onChange={(autoBanEnabled) => saveSettings({ autoBanEnabled })}>
+          <NumberField label={t.autoBanMinutes} value={settings.autoBanMinutes} min={1} max={10080} disabled={pending} onSave={(autoBanMinutes) => saveSettings({ autoBanMinutes })} />
+        </Setting>
+        <Setting title={t.botTitle} hint={t.botHint} checked={settings.botLimitEnabled} disabled={pending} onChange={(botLimitEnabled) => saveSettings({ botLimitEnabled })}>
+          <NumberField label={t.botPerMinute} value={settings.botLimitPerMinute} min={30} max={10000} disabled={pending} onSave={(botLimitPerMinute) => saveSettings({ botLimitPerMinute })} />
+        </Setting>
+        <Setting title={t.alertsTitle} hint={t.alertsHint} checked={settings.alertsEnabled} disabled={pending} onChange={(alertsEnabled) => saveSettings({ alertsEnabled })} />
       </Card>
 
       <Card className="flex flex-col gap-3 p-5">

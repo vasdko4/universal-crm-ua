@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2238. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2265. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7173 | function | 52 |  |
+| **getAdminDictionary** | 7188 | function | 52 |  |
 
 ### lib/i18n/client.tsx
 
@@ -279,12 +279,12 @@
 | requireExistingRole | 42 | function | 2 |  |
 | requireAdminGuard | 48 | function | 7 |  |
 | **createUser** | 60 | function | 1 |  |
-| **updateUserRole** | 127 | function | 1 |  |
-| **setUserActive** | 154 | function | 1 |  |
-| **deleteUser** | 188 | function | 1 |  |
-| **listRoles** | 234 | function | 1 | Roles CRUD |
-| **saveRole** | 243 | function | 1 |  |
-| **deleteRole** | 309 | function | 1 |  |
+| **updateUserRole** | 120 | function | 1 |  |
+| **setUserActive** | 143 | function | 1 |  |
+| **deleteUser** | 177 | function | 1 |  |
+| **listRoles** | 223 | function | 1 | Roles CRUD |
+| **saveRole** | 232 | function | 1 |  |
+| **deleteRole** | 298 | function | 1 |  |
 
 ### app/admin/access-denied/page.tsx
 
@@ -402,11 +402,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **trustedAuthProxies** | 33 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
-| readGoogleCreds | 61 | function | 1 |  |
-| buildAuth | 88 | function | 2 |  |
-| **getAuth** | 366 | function | 11 |  |
-| **invalidateAuthCache** | 381 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **trustedAuthProxies** | 41 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
+| readGoogleCreds | 69 | function | 1 |  |
+| buildAuth | 96 | function | 2 |  |
+| **getAuth** | 399 | function | 11 |  |
+| **invalidateAuthCache** | 414 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -525,8 +525,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 32 | function | 1 |  |
-| **IpBansManager** | 43 | component | 1 |  |
+| formatDate | 33 | function | 1 |  |
+| Setting | 44 | component | 1 |  |
+| NumberField | 62 | component | 1 | Saved when the field is left, and only if the number has changed. |
+| **IpBansManager** | 79 | component | 1 |  |
+
+### components/stale-version-notice.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| mayReload | 14 | function | 1 | True once per ten minutes, so that a page which stays broken does not reload forever. |
+| **StaleVersionNotice** | 30 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
 
 ### lib/api/csrf.ts
 
@@ -547,7 +556,7 @@
 | **clientIpFromHeaders** | 59 | function | 21 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 28 |  |
-| **isRateLimited** | 105 | function | 73 |  |
+| **isRateLimited** | 105 | function | 74 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 1 |  |
 | upstashLimited | 150 | function | 2 |  |
@@ -591,14 +600,15 @@
 | **parseIPv4** | 13 | function | 2 | Parse a dotted-quad IPv4 address into 4 octets, or null. |
 | parseV6Group | 26 | function | 1 |  |
 | **parseIPv6** | 36 | function | 1 | Parse an IPv6 address into 8 x 16-bit groups, or null. |
-| **parseIp** | 90 | function | 3 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
+| **parseIp** | 90 | function | 5 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
 | **maskV6Groups** | 102 | function | 1 | Apply a /prefix mask to 8 IPv6 groups; returns a new array. |
 | **maskV4Octets** | 112 | function | 1 | Apply a /prefix mask to 4 IPv4 octets; returns a new array. |
 | **isIPv4MappedIPv6** | 122 | function | 1 | True when the 8 groups are an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
 | **ipv4ToV6Groups** | 135 | function | 1 | Embed 4 IPv4 octets as an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
-| **v6GroupsToIPv4** | 140 | function | 1 | Extract the IPv4 octets from an IPv4-mapped IPv6 address, or null. |
+| **v6GroupsToIPv4** | 140 | function | 2 | Extract the IPv4 octets from an IPv4-mapped IPv6 address, or null. |
 | **isIpInCidr** | 150 | function | 1 | True when `ip` lies in `cidr` ("192.0.2.0/24", "2001:db8::/32"). |
 | **isIpInCidrs** | 177 | function | 3 | True when `ip` lies in any of the given CIDR ranges. |
+| **networkOf** | 182 | function | 3 | The network an address belongs to: IPv4 /24, IPv6 /64. |
 
 ### lib/net/storage-origin.ts
 
@@ -632,6 +642,14 @@
 | **decryptConfigSecrets** | 141 | function | 9 | Shallow-copy `config`, decrypting the listed keys (plaintext passes through). |
 | **getBackupDataKey** | 168 | function | 0 | Backup encryption key (3.4.109 backup-encryption design §3): a dedicated 32-byte KEK, base64 in env — deliberately NOT derived from BETTER_… |
 
+### lib/security/alerts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| escapeHtml | 11 | function | 1 |  |
+| deliver | 13 | function | 1 |  |
+| **securityAlert** | 31 | function | 5 | Tells the owner about something that looks like a break-in: Telegram, or the admin e-mail when Telegram is off. |
+
 ### lib/security/attack-detect.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -644,29 +662,63 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| refuse | 12 | function | 1 |  |
-| isStaff | 24 | function | 1 | A signed-in employee, checked against the database: the owner has to reach the blacklist page to lift a ban put on their own address. |
-| **guardRequest** | 37 | function | 1 | The 403 for a banned address or an attack, or null to let the request on. |
+| refuse | 16 | function | 1 |  |
+| isStaff | 32 | function | 1 | A signed-in employee, checked against the database: the owner has to reach the blacklist page to lift a ban put on their own address. |
+| isScraping | 48 | function | 1 | Copying of the whole catalog: 429, never a ban, because an office or a mobile operator can put many shoppers behind one address. |
+| **guardRequest** | 56 | function | 1 | The 403 for a banned address or an attack, or null to let the request on. |
 
 ### lib/security/ip-bans.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isBannableIp** | 69 | function | 4 |  |
-| **normalizeIp** | 76 | function | 1 | Normalize for storage/comparison: trim, lowercase, drop the zone id. |
-| **banKey** | 85 | function | 7 | What a ban is stored under. |
-| applyLocal | 125 | function | 3 |  |
-| load | 131 | function | 1 |  |
-| clampMinutes | 171 | function | 3 |  |
-| refreshIfStale | 177 | function | 3 |  |
-| **isIpBanned** | 196 | function | 1 | True when the IP is currently banned (manual or unexpired auto-ban). |
-| **getIpBanSettings** | 203 | function | 1 |  |
-| **addStrike** | 211 | function | 1 | Counts a doubtful request; true when the address has earned a ban. |
-| **autoBanIp** | 233 | function | 1 | Ban an IP for attacking; each repeat lasts longer. |
-| **listIpBans** | 272 | function | 1 | All bans for the admin center, active first, newest first. |
-| **addManualBan** | 293 | function | 1 | Manual ban from the admin center; `minutes = null` means permanent. |
-| **removeBan** | 315 | function | 1 |  |
-| **saveIpBanSettings** | 325 | function | 1 |  |
+| **isBannableIp** | 82 | function | 5 |  |
+| **normalizeIp** | 89 | function | 1 | Normalize for storage/comparison: trim, lowercase, drop the zone id. |
+| **banKey** | 98 | function | 8 | What a ban is stored under. |
+| applyLocal | 138 | function | 3 |  |
+| load | 144 | function | 1 |  |
+| clampMinutes | 188 | function | 3 |  |
+| clampPages | 195 | function | 2 | At least 30: fewer would stop people who browse quickly. |
+| refreshIfStale | 200 | function | 3 |  |
+| **isIpBanned** | 219 | function | 1 | True when the IP is currently banned (manual or unexpired auto-ban). |
+| **getSecuritySettings** | 226 | function | 3 |  |
+| alertOnWave | 233 | function | 1 |  |
+| **addStrike** | 248 | function | 1 | Counts a doubtful request; true when the address has earned a ban. |
+| **autoBanIp** | 270 | function | 1 | Ban an IP for attacking; each repeat lasts longer. |
+| **listIpBans** | 312 | function | 1 | All bans for the admin center, active first, newest first. |
+| **addManualBan** | 333 | function | 1 | Manual ban from the admin center; `minutes = null` means permanent. |
+| **removeBan** | 355 | function | 1 |  |
+| **saveIpBanSettings** | 365 | function | 1 |  |
+
+### lib/security/login-guard.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| emailKey | 23 | function | 2 |  |
+| accountOf | 27 | function | 2 |  |
+| isStaffRole | 34 | function | 2 |  |
+| countUp | 36 | function | 1 |  |
+| **recordLoginFailure** | 49 | function | 1 | Called after a wrong password. |
+| usedNetworks | 69 | function | 2 |  |
+| deviceSignature | 79 | function | 2 |  |
+| **deviceToken** | 84 | function | 1 | Marks a browser that has signed in to this account; opens nothing by itself. |
+| **isKnownDevice** | 88 | function | 1 |  |
+| **isLoginGuarded** | 96 | function | 1 | True when this sign-in must be refused before the password is looked at. |
+| **alertNewPlace** | 116 | function | 1 | Called for a new staff session, before it gets into the log. |
+
+### lib/security/page-limit.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isCountedPage** | 22 | function | 1 |  |
+| **overPageLimit** | 27 | function | 1 | Counts one page; true when the address is over its limit. |
+
+### lib/security/search-bot.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| same | 21 | function | 1 |  |
+| check | 23 | function | 1 |  |
+| **isSearchBot** | 33 | function | 2 |  |
 
 ### lib/shop/sanitize.ts
 
@@ -770,7 +822,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 882 | function | 0 |  |
+| **schemaMigrations** | 885 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -2304,14 +2356,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendMail** | 28 | function | 12 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
+| **sendMail** | 28 | function | 13 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
 
 ### lib/notifications.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | money | 13 | function | 5 |  |
-| **sendTelegramMessage** | 24 | function | 4 | Sends a Telegram message via the Bot API. |
+| **sendTelegramMessage** | 24 | function | 5 | Sends a Telegram message via the Bot API. |
 | **sendTelegramPhoto** | 53 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
 | escHtml | 91 | function | 2 |  |
 | safeUrl | 105 | function | 1 | URL sanitizer for href/src attributes. |
@@ -3950,9 +4002,9 @@
 | writeStoreSettings | 87 | function | 1 |  |
 | validateStoreSettingsInput | 253 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
 | **updateStoreSettings** | 290 | function | 1 |  |
-| **clearSiteCache** | 340 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
-| **getGoogleAuthEnabled** | 362 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
-| **sendTestEmail** | 374 | function | 1 | Sends a test email using the current SMTP settings. |
+| **clearSiteCache** | 360 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
+| **getGoogleAuthEnabled** | 382 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
+| **sendTestEmail** | 394 | function | 1 | Sends a test email using the current SMTP settings. |
 
 ### app/actions/settings.ts
 
@@ -4122,7 +4174,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 51 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 52 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 141 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -4208,10 +4260,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 37 | function | 26 | Fire-and-forget audit logging for the admin center. |
-| writeAuditLog | 41 | function | 1 |  |
-| **auditBy** | 75 | function | 36 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **fillAuditTemplate** | 30 | function | 14 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
+| **auditLog** | 38 | function | 24 | Fire-and-forget audit logging for the admin center. |
+| writeAuditLog | 42 | function | 1 |  |
+| **auditBy** | 82 | function | 38 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
@@ -4266,8 +4318,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 26 | function | 0 |  |
-| **RootLayout** | 110 | component | 0 |  |
+| **generateMetadata** | 27 | function | 0 |  |
+| **RootLayout** | 111 | component | 0 |  |
 
 ### app/not-found.tsx
 
@@ -4884,7 +4936,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 70 |  |
+| **Input** | 5 | component | 71 |  |
 
 ### components/ui/label.tsx
 
@@ -5147,7 +5199,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **keepAlive** | 9 | function | 5 | Keeps a fire-and-forget promise running past the response. |
+| **keepAlive** | 9 | function | 6 | Keeps a fire-and-forget promise running past the response. |
 
 ### lib/pem.ts
 

@@ -130,6 +130,15 @@ the shop layout when Настройки → Google Ads has a conversion ID) and
 page only, deduped per order via sessionStorage). Don't add gtag to admin
 pages.
 
+## Attack Protection
+
+`lib/security/`, switches on `/admin/ip-bans`. `proxy.ts` → `guard.ts`: attack rules
+and bans (`attack-detect.ts`, `ip-bans.ts`), page limit for scrapers (`page-limit.ts`).
+`login-guard.ts` counts wrong passwords per account; never lock a customer account by
+failures, anybody could then lock anyone out. `alerts.ts` tells the owner; an audit key
+in `ALERT_KEYS` (`lib/audit-log.ts`) is also sent as an alert. Proxy and server actions
+are separate bundles: shared in-memory state goes through `globalThis`.
+
 ## Performance Notes (matters on small VPS deployments)
 
 - Add an index whenever you introduce a new `WHERE`/`JOIN` column that's

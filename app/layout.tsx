@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type React from 'react'
 import { Geist, Geist_Mono } from 'next/font/google'
+import { StaleVersionNotice } from '@/components/stale-version-notice'
 import { Toaster } from '@/components/ui/sonner'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getCanonicalSiteUrl } from '@/lib/seo'
@@ -122,6 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Script src="/dev-perf-patch.js" nonce={nonce} strategy="beforeInteractive" />
         )}
         {children}
+        <StaleVersionNotice locale={locale} />
         {/* On mobile Sonner ignores `position` and always renders toasts
             full-width at the bottom of the viewport, which otherwise sits on
             top of the fixed mobile bottom nav bar (`MobileBottomNav`, h-16 +

@@ -61,7 +61,7 @@ flowchart LR
 |---|---|--:|--:|--:|
 | [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 3 | 5 |
 | [account](#account) | — (сырой SQL) | 13 | 7 | 3 |
-| [admin_logs](#admin_logs) | adminLogs | 10 | 1 | 3 |
+| [admin_logs](#admin_logs) | adminLogs | 10 | 2 | 3 |
 | [analytics_events](#analytics_events) | analyticsEvents | 14 | 12 | 5 |
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 8 |
@@ -77,8 +77,8 @@ flowchart LR
 | [fiscal_refunds](#fiscal_refunds) | — (сырой SQL) | 10 | 4 | 4 |
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
 | [import_tasks](#import_tasks) | importTasks | 15 | 6 | 4 |
-| [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 4 | 1 | 1 |
-| [ip_bans](#ip_bans) | ipBans | 8 | 2 | 3 |
+| [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 7 | 1 | 1 |
+| [ip_bans](#ip_bans) | ipBans | 8 | 3 | 3 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
@@ -104,7 +104,7 @@ flowchart LR
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
-| [rate_limits](#rate_limits) | — (сырой SQL) | 3 | 0 | 2 |
+| [rate_limits](#rate_limits) | — (сырой SQL) | 3 | 1 | 3 |
 | [roles](#roles) | roles | 8 | 6 | 2 |
 | [schema_migrations](#schema_migrations) | schemaMigrations | 3 | 2 | 2 |
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
@@ -112,7 +112,7 @@ flowchart LR
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
 | [store_settings](#store_settings) | storeSettings | 29 | 9 | 6 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
-| [user](#user) | — (сырой SQL) | 16 | 28 | 19 |
+| [user](#user) | — (сырой SQL) | 16 | 29 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
 | [user_favorites](#user_favorites) | userFavorites | 4 | 1 | 4 |
 | [verification](#verification) | — (сырой SQL) | 6 | 1 | 7 |
@@ -144,7 +144,7 @@ flowchart LR
 - Логические связи: user_id → user.id
 - Индексы: `admin_logs_created_at_idx` (created_at DESC); `admin_logs_entity_idx` (entity)
 - Пишут: `app/actions/admin-logs.ts#clearAdminLogs`, `lib/audit-log.ts#writeAuditLog`, `lib/auth.ts#buildAuth`
-- Читают: `app/actions/admin-logs.ts#getAdminLogs`
+- Читают: `app/actions/admin-logs.ts#getAdminLogs`, `lib/security/login-guard.ts#usedNetworks`
 
 ### analytics_events
 
@@ -281,7 +281,7 @@ flowchart LR
 
 [db/schema.sql:1079](../../db/schema.sql#L1079)
 
-- Колонки: `id` integer, `auto_ban_enabled` boolean, `auto_ban_minutes` integer, `updated_at` timestamptz
+- Колонки: `id` integer, `auto_ban_enabled` boolean, `auto_ban_minutes` integer, `alerts_enabled` boolean, `bot_limit_enabled` boolean, `bot_limit_per_minute` integer, `updated_at` timestamptz
 - Пишут: `lib/security/ip-bans.ts#saveIpBanSettings`
 - Читают: `lib/security/ip-bans.ts#load`
 
@@ -292,7 +292,7 @@ flowchart LR
 - Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?, `hits` integer
 - Индексы: `ip_bans_ip_key` UNIQUE ("ip")
 - Пишут: `lib/security/ip-bans.ts#autoBanIp`, `lib/security/ip-bans.ts#addManualBan`, `lib/security/ip-bans.ts#removeBan`
-- Читают: `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#listIpBans`
+- Читают: `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#alertOnWave`, `lib/security/ip-bans.ts#listIpBans`
 
 ### locale_by_ip
 
@@ -533,7 +533,8 @@ flowchart LR
 [db/schema.sql:759](../../db/schema.sql#L759)
 
 - Колонки: `key` varchar(200), `count` integer, `reset_at` timestamptz
-- Пишут: `app/api/cron/analytics-retention/route.ts#GET`, `lib/api/rate-limit.ts#postgresLimited`
+- Пишут: `app/api/cron/analytics-retention/route.ts#GET`, `lib/api/rate-limit.ts#postgresLimited`, `lib/security/login-guard.ts#countUp`
+- Читают: `lib/security/login-guard.ts#isLoginGuarded`
 
 ### roles
 
@@ -603,7 +604,7 @@ flowchart LR
 - Колонки: `id` text, `name` text, `email` text, `emailVerified` boolean, `image` text?, `role` text, `is_active` boolean, `createdAt` timestamptz, `updatedAt` timestamptz, `phone` varchar(50)?, `locale` varchar(5), `two_factor_secret` varchar(255)?, `two_factor_enabled` boolean, `two_factor_pending_secret` varchar(255)?, `two_factor_last_step` bigint?, `two_factor_recovery_codes` jsonb
 - Индексы: `user_email_key` UNIQUE (email)
 - Пишут: `app/actions/admin-locale.ts#setAdminLocale`, `app/actions/setup.ts#runSetup`, `app/actions/shop-auth.ts#finalizeCustomerRole`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#saveCustomerPhone`, `app/actions/shop-auth.ts#updateCustomerProfile`, `app/actions/shop-auth.ts#confirmEmailChange`, `app/actions/staff-2fa.ts#consumeCode`, `app/actions/staff-2fa.ts#beginStaffTwoFactor`, `app/actions/staff-2fa.ts#confirmStaffTwoFactor`, `app/actions/staff-2fa.ts#disableStaffTwoFactor` и ещё 7
-- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange` и ещё 20
+- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange` и ещё 21
 
 ### user_addresses
 

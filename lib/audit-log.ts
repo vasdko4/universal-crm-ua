@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { pool } from '@/lib/db'
 import { keepAlive } from '@/lib/keep-alive'
 import { clientIpFromHeaders } from '@/lib/api/rate-limit'
+import { securityAlert } from '@/lib/security/alerts'
 import { reportError } from '@/lib/server-errors'
 import { getAdminDictionary, type AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import type { Locale } from '@/lib/i18n/config'
@@ -66,6 +67,12 @@ async function writeAuditLog(entry: AuditEntry): Promise<void> {
   }
 }
 
+// What a burglar does first: these also go to the owner's Telegram.
+const ALERT_KEYS = new Set<keyof AdminDictionary['auditLog']>([
+  'userCreated', 'userRoleChanged', 'roleSaved', 'gatewayUpdated', 'methodUpdated',
+  'twoFactorOff', 'twoFactorRequiredOff', 'ipBanSettingsSaved',
+])
+
 type AuditActor = { id: string; name: string; email: string; locale: Locale }
 
 /**
@@ -78,11 +85,12 @@ export function auditBy(
   key: keyof AdminDictionary['auditLog'],
   values: Record<string, string | number> = {},
 ): Promise<void> {
-  return auditLog({
-    userId: user.id,
-    userName: user.name,
-    userEmail: user.email,
-    ...entry,
-    details: fillAuditTemplate(getAdminDictionary(user.locale).auditLog[key], values),
-  })
+  const details = fillAuditTemplate(getAdminDictionary(user.locale).auditLog[key], values)
+  if (ALERT_KEYS.has(key) && entry.entity !== 'delivery') {
+    void securityAlert(`${key}:${user.id}:${details}`, `${details}\n${user.name} (${user.email})`, {
+      cooldownMs: 60_000,
+      force: key === 'ipBanSettingsSaved',
+    })
+  }
+  return auditLog({ userId: user.id, userName: user.name, userEmail: user.email, ...entry, details })
 }

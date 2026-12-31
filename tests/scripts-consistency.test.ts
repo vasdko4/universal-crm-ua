@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { CLOUDFLARE_IP_RANGES } from '@/lib/net/cloudflare-ips'
 import * as secrets from '@/lib/secrets'
 
 const root = resolve(import.meta.dirname, '..')
@@ -52,5 +53,12 @@ describe('scripts agree with the app', () => {
   it('start.sh does not hand out an address the app does not listen on', () => {
     expect(source('docker-compose.yml')).toContain('"127.0.0.1:3000:3000"')
     expect(source('start.sh')).not.toContain('PUBLIC_IP}:3000')
+  })
+
+  it('Caddy trusts exactly the Cloudflare networks the app knows', () => {
+    for (const file of ['docker-compose.yml', 'install.sh']) {
+      const list = /CLOUDFLARE_IPS: >-\n((?: {8}\S.*\n)+)/.exec(source(file))?.[1] ?? ''
+      expect(list.trim().split(/\s+/)).toEqual(CLOUDFLARE_IP_RANGES)
+    }
   })
 })
