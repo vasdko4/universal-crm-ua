@@ -17,18 +17,19 @@ const EMPTY_SLIDE: HomeHeroSlide = {
 
 export function HomepageSection({ data, setData, t }: SectionProps) {
   const [locale, setLocale] = useState<'uk' | 'ru'>('uk')
-  const slides = data.homeHero.slides?.length ? data.homeHero.slides : [EMPTY_SLIDE, EMPTY_SLIDE, EMPTY_SLIDE, EMPTY_SLIDE]
+  const slidesOf = (d: typeof data) =>
+    d.homeHero.slides?.length ? d.homeHero.slides : [EMPTY_SLIDE, EMPTY_SLIDE, EMPTY_SLIDE, EMPTY_SLIDE]
+  const slides = slidesOf(data)
 
-  function setSlides(next: HomeHeroSlide[]) {
+  // From the current state: a photo upload ends after other fields were edited.
+  function patchSlide(i: number, patch: Partial<HomeHeroSlide>) {
     setData((d) => ({
       ...d,
-      homeHero: { ...d.homeHero, slides: next },
+      homeHero: {
+        ...d.homeHero,
+        slides: slidesOf(d).map((s, idx) => (idx === i ? { ...s, ...patch } : s)),
+      },
     }))
-  }
-
-  function patchSlide(i: number, patch: Partial<HomeHeroSlide>) {
-    const next = slides.map((s, idx) => (idx === i ? { ...s, ...patch } : s))
-    setSlides(next)
   }
 
   function patchSlideLocale(i: number, patch: Partial<HomeHeroSlide['uk']>) {

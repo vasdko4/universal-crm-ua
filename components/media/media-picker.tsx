@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { Images, Loader2, Search } from 'lucide-react'
@@ -26,15 +26,22 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Only the latest search may show its results.
+  const seq = useRef(0)
+
   function load(q: string) {
+    const current = ++seq.current
     setLoading(true)
     getMedia(q)
       .then((page) => {
+        if (seq.current !== current) return
         setItems(page.items)
         setHasMore(page.hasMore)
       })
       .catch(() => {})
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (seq.current === current) setLoading(false)
+      })
   }
 
   return (

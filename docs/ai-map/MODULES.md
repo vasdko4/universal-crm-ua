@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 14 | 9635 | 32 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 14 | 9644 | 32 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4771 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
 | [security](#security) | 14 | 1621 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, i18n, auth |
@@ -20,18 +20,18 @@
 | [notifications](#notifications) | 7 | 1500 | 36 | notification_outbox, order_history | security, db, settings, system, orders, shared и ещё 7 |
 | [cron](#cron) | 8 | 771 | 19 | cron_jobs | db, ui, i18n, auth, security, system и ещё 4 |
 | [cart](#cart) | 15 | 4112 | 59 | abandoned_carts | i18n, ui, storefront, shared, db, settings и ещё 14 |
-| [orders](#orders) | 29 | 6904 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, ui, db, shared, storefront, security и ещё 12 |
+| [orders](#orders) | 29 | 6944 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, ui, db, shared, storefront, security и ещё 12 |
 | [customers](#customers) | 28 | 2861 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
 | [reviews](#reviews) | 14 | 1899 | 50 | product_questions, product_reviews | ui, security, shared, i18n, storefront, auth и ещё 3 |
 | [content](#content) | 20 | 3333 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
-| [media](#media) | 18 | 1664 | 62 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
-| [catalog](#catalog) | 62 | 11616 | 170 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
-| [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
+| [media](#media) | 18 | 1678 | 62 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
+| [catalog](#catalog) | 63 | 11701 | 173 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
+| [settings](#settings) | 23 | 4491 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1680 | 37 | admin_logs, error_logs | ui, i18n, db, shared, auth, security и ещё 2 |
 | [storefront](#storefront) | 38 | 11827 | 166 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1709 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 52 | 15752 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 52 | 15775 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 10 | 508 | 34 | customers | db, storefront, analytics, i18n |
 
 ## i18n
@@ -50,7 +50,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 47 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6663 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6672 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1912 | 2 |  |
@@ -492,11 +492,11 @@
 | [[number]/route.ts](../../app/api/v1/orders/%5Bnumber%5D/route.ts) | 43 | 1 |  |
 | [lookup/route.ts](../../app/api/v1/orders/lookup/route.ts) | 40 | 1 |  |
 | [orders/route.ts](../../app/api/v1/orders/route.ts) | 255 | 5 |  |
-| [orders/order-builder.tsx](../../components/orders/order-builder.tsx) | 460 | 2 |  |
-| [orders/order-detail.tsx](../../components/orders/order-detail.tsx) | 878 | 3 |  |
+| [orders/order-builder.tsx](../../components/orders/order-builder.tsx) | 465 | 2 |  |
+| [orders/order-detail.tsx](../../components/orders/order-detail.tsx) | 880 | 3 |  |
 | [orders/order-receipt-section.tsx](../../components/orders/order-receipt-section.tsx) | 78 | 1 |  |
 | [orders/order-receipt.tsx](../../components/orders/order-receipt.tsx) | 141 | 1 |  |
-| [orders/orders-list.tsx](../../components/orders/orders-list.tsx) | 465 | 3 |  |
+| [orders/orders-list.tsx](../../components/orders/orders-list.tsx) | 498 | 3 |  |
 | [orders/status-badge.tsx](../../components/orders/status-badge.tsx) | 43 | 2 |  |
 | [account/order-status-badge.tsx](../../components/shop/account/order-status-badge.tsx) | 52 | 4 |  |
 | [account/recent-orders.tsx](../../components/shop/account/recent-orders.tsx) | 77 | 1 |  |
@@ -625,8 +625,8 @@
 | [media/route.ts](../../app/api/media/route.ts) | 13 | 1 |  |
 | [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) | 17 | 1 |  |
 | [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) | 55 | 2 |  |
-| [media/media-manager.tsx](../../components/media/media-manager.tsx) | 201 | 1 |  |
-| [media/media-picker.tsx](../../components/media/media-picker.tsx) | 89 | 1 |  |
+| [media/media-manager.tsx](../../components/media/media-manager.tsx) | 208 | 1 |  |
+| [media/media-picker.tsx](../../components/media/media-picker.tsx) | 96 | 1 |  |
 | [api/blob-url.ts](../../lib/api/blob-url.ts) | 18 | 1 | True only for URLs that actually live in this project's Vercel Blob store. |
 | [api/image-kind.ts](../../lib/api/image-kind.ts) | 50 | 3 | Identify an uploaded image from its bytes, never from `File.type` or the original filename. |
 | [api/proxy-image.ts](../../lib/api/proxy-image.ts) | 119 | 2 |  |
@@ -657,7 +657,7 @@
 | [actions/categories.ts](../../app/actions/categories.ts) | 248 | 10 |  |
 | [actions/groups.ts](../../app/actions/groups.ts) | 216 | 9 |  |
 | [actions/import.ts](../../app/actions/import.ts) | 332 | 4 |  |
-| [actions/products.ts](../../app/actions/products.ts) | 1234 | 30 |  |
+| [actions/products.ts](../../app/actions/products.ts) | 1236 | 30 |  |
 | [categories/page.tsx](../../app/admin/categories/page.tsx) | 11 | 1 |  |
 | [groups/page.tsx](../../app/admin/groups/page.tsx) | 11 | 1 |  |
 | [import/page.tsx](../../app/admin/import/page.tsx) | 12 | 1 |  |
@@ -671,16 +671,16 @@
 | [[slug]/route.ts](../../app/api/v1/products/%5Bslug%5D/route.ts) | 59 | 1 |  |
 | [products/route.ts](../../app/api/v1/products/route.ts) | 101 | 1 |  |
 | [admin/demo-catalog-card.tsx](../../components/admin/demo-catalog-card.tsx) | 57 | 1 |  |
-| [admin/global-search.tsx](../../components/admin/global-search.tsx) | 140 | 1 |  |
+| [admin/global-search.tsx](../../components/admin/global-search.tsx) | 148 | 1 |  |
 | [components/categories-manager.tsx](../../components/categories-manager.tsx) | 427 | 1 |  |
 | [components/groups-manager.tsx](../../components/groups-manager.tsx) | 356 | 1 |  |
 | [components/import-manager.tsx](../../components/import-manager.tsx) | 500 | 5 |  |
 | [products/category-cascader.tsx](../../components/products/category-cascader.tsx) | 164 | 1 |  |
-| [products/image-uploader.tsx](../../components/products/image-uploader.tsx) | 292 | 4 |  |
-| [products/inline-edit-cell.tsx](../../components/products/inline-edit-cell.tsx) | 137 | 3 |  |
-| [products/product-form.tsx](../../components/products/product-form.tsx) | 874 | 1 |  |
-| [products/product-variants-editor.tsx](../../components/products/product-variants-editor.tsx) | 324 | 5 |  |
-| [products/products-table.tsx](../../components/products/products-table.tsx) | 968 | 2 |  |
+| [products/image-uploader.tsx](../../components/products/image-uploader.tsx) | 290 | 4 |  |
+| [products/inline-edit-cell.tsx](../../components/products/inline-edit-cell.tsx) | 139 | 3 |  |
+| [products/product-form.tsx](../../components/products/product-form.tsx) | 883 | 1 |  |
+| [products/product-variants-editor.tsx](../../components/products/product-variants-editor.tsx) | 318 | 3 |  |
+| [products/products-table.tsx](../../components/products/products-table.tsx) | 974 | 2 |  |
 | [products/stock-history.tsx](../../components/products/stock-history.tsx) | 67 | 1 |  |
 | [shop/catalog-categories-mobile.tsx](../../components/shop/catalog-categories-mobile.tsx) | 210 | 1 |  |
 | [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 349 | 1 |  |
@@ -699,6 +699,7 @@
 | [lib/product-slug.ts](../../lib/product-slug.ts) | 87 | 2 |  |
 | [products/bulk-characteristics.ts](../../lib/products/bulk-characteristics.ts) | 72 | 2 | Bulk brand + characteristics editing: normalization and upsert planning. |
 | [products/match-variants.ts](../../lib/products/match-variants.ts) | 25 | 1 |  |
+| [products/variant-matrix.ts](../../lib/products/variant-matrix.ts) | 66 | 5 |  |
 | [shop/backfill-product-sizes.ts](../../lib/shop/backfill-product-sizes.ts) | 118 | 2 |  |
 | [shop/catalog-paging.ts](../../lib/shop/catalog-paging.ts) | 20 | 1 | Pure paging normalization for catalog queries. |
 | [shop/catalog-search.ts](../../lib/shop/catalog-search.ts) | 137 | 8 |  |
@@ -733,7 +734,7 @@
 | [settings/email-tab.tsx](../../components/settings/email-tab.tsx) | 247 | 1 |  |
 | [settings/general-tab.tsx](../../components/settings/general-tab.tsx) | 157 | 1 |  |
 | [settings/google-auth-tab.tsx](../../components/settings/google-auth-tab.tsx) | 160 | 1 |  |
-| [settings/homepage-tab.tsx](../../components/settings/homepage-tab.tsx) | 217 | 1 |  |
+| [settings/homepage-tab.tsx](../../components/settings/homepage-tab.tsx) | 218 | 1 |  |
 | [settings/image-field.tsx](../../components/settings/image-field.tsx) | 131 | 1 |  |
 | [settings/notifications-tab.tsx](../../components/settings/notifications-tab.tsx) | 175 | 1 |  |
 | [settings/seo-tab.tsx](../../components/settings/seo-tab.tsx) | 147 | 1 |  |
@@ -910,7 +911,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 222 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 245 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |

@@ -283,7 +283,9 @@ export function OrderDetail({
         const trimmed = tracking.trim()
         const res = await updateOrderDelivery(order.id, {
           trackingNumber: trimmed,
-          ...(trimmed ? { deliveryStatus: 'В пути' } : {}),
+          // The status belongs to the number: saving the same one again must
+          // not turn a delivered parcel back into one on its way.
+          ...(trimmed === (order.trackingNumber ?? '') ? {} : { deliveryStatus: trimmed ? 'В пути' : '' }),
         })
         if (!res.success) {
           toast.error(res.error ?? t.toastError)

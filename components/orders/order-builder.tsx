@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/dialog'
 import { createOrder, searchProductsForOrder } from '@/app/actions/orders'
 import Link from 'next/link'
+import { getPaymentMethodLabel } from '@/lib/order-status'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 type CartItem = {
@@ -98,6 +99,8 @@ export function OrderBuilder() {
       searchSeq.current++
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
       setResults([])
+      // The search in flight is ignored from now on and won't clear it.
+      setSearching(false)
       return
     }
     // BUGFIX: every keystroke used to fire a server action immediately, and a
@@ -308,6 +311,7 @@ export function OrderBuilder() {
                   <SelectItem value="cod">{dict.paymentMethods.cod}</SelectItem>
                   <SelectItem value="prepay">{dict.paymentMethods.prepay}</SelectItem>
                   <SelectItem value="cash">{dict.paymentMethods.cash}</SelectItem>
+                  <SelectItem value="requisites">{getPaymentMethodLabel('requisites', locale)}</SelectItem>
                 </SelectContent>
               </Select>
             </section>
@@ -332,7 +336,7 @@ export function OrderBuilder() {
                     <Input value={deliveryBranch} onChange={(e) => setDeliveryBranch(e.target.value)} placeholder={t.branch} />
                     <div className="flex items-center gap-2">
                       <Label htmlFor="d-cost" className="text-sm text-muted-foreground">{t.cost}</Label>
-                      <Input id="d-cost" type="number" value={deliveryCost} onChange={(e) => setDeliveryCost(e.target.value)} className="w-28" />
+                      <Input id="d-cost" type="number" min="0" value={deliveryCost} onChange={(e) => setDeliveryCost(e.target.value)} className="w-28" />
                     </div>
                   </>
                 )}
@@ -444,6 +448,7 @@ export function OrderBuilder() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">{p.name}</p>
+                    {p.variantLabel && <p className="truncate text-xs text-foreground">{p.variantLabel}</p>}
                     <p className="text-xs text-muted-foreground">
                       {money(Number.parseFloat(p.price), locale)} · {t.stockLabel}: {p.quantity}
                     </p>

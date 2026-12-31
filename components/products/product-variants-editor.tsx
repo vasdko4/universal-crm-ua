@@ -17,42 +17,22 @@ import type { ProductOption, VariantOptions } from '@/lib/db/schema'
 import { ImageUploader } from '@/components/products/image-uploader'
 import type { VariantInput } from '@/app/actions/products'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { generateVariants, sameOptions } from '@/lib/products/variant-matrix'
+
+type Matrix = { options: ProductOption[]; variants: VariantInput[] }
 
 type Props = {
   options: ProductOption[]
   variants: VariantInput[]
   currency: string
-  onChange: (options: ProductOption[], variants: VariantInput[]) => void
+  /** An updater: a photo upload ends after other fields were edited. */
+  onChange: (update: (prev: Matrix) => Matrix) => void
 }
 
 function labelFor(options: VariantOptions): string {
   return Object.entries(options)
     .map(([k, v]) => `${k}: ${v}`)
     .join(' / ')
-}
-
-// Cartesian product of every axis's values -> one row per combination.
-function buildCombinations(options: ProductOption[]): VariantOptions[] {
-  const axes = options.filter((o) => o.name.trim() && o.values.length > 0)
-  if (axes.length === 0) return []
-  let combos: VariantOptions[] = [{}]
-  for (const axis of axes) {
-    const next: VariantOptions[] = []
-    for (const combo of combos) {
-      for (const value of axis.values) {
-        next.push({ ...combo, [axis.name]: value })
-      }
-    }
-    combos = next
-  }
-  return combos
-}
-
-function sameOptions(a: VariantOptions, b: VariantOptions): boolean {
-  const ak = Object.keys(a)
-  const bk = Object.keys(b)
-  if (ak.length !== bk.length) return false
-  return ak.every((k) => a[k] === b[k])
 }
 
 /** Keeps the text as typed: rebuilt from the values it lost every comma and space. */
@@ -77,6 +57,10 @@ function OptionValuesInput({
         onChange(e.target.value)
       }}
       onBlur={() => setDraft(null)}
+      // Enter would submit the whole product form.
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.preventDefault()
+      }}
       placeholder={placeholder}
     />
   )
@@ -89,7 +73,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
   const [newOptionType, setNewOptionType] = useState<'text' | 'color'>('text')
 
   function updateOptions(next: ProductOption[]) {
-    onChange(next, variants)
+    onChange((prev) => ({ ...prev, options: next }))
   }
 
   function addOption() {
@@ -117,30 +101,22 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
     updateOptions(next)
   }
 
-  // Regenerate the matrix, preserving values already entered for existing combos.
   function generateMatrix() {
-    const combos = buildCombinations(options)
-    const next: VariantInput[] = combos.map((combo) => {
-      const existing = variants.find((v) => sameOptions(v.options, combo))
-      return (
-        existing ?? {
-          options: combo,
-          sku: '',
-          price: '',
-          oldPrice: '',
-          quantity: 0,
-          image: '',
-        }
-      )
-    })
-    onChange(options, next)
+    onChange((prev) => ({ ...prev, variants: generateVariants(prev.options, prev.variants) }))
   }
 
-  function updateVariant(idx: number, patch: Partial<VariantInput>) {
-    onChange(
-      options,
-      variants.map((v, i) => (i === idx ? { ...v, ...patch } : v)),
-    )
+  function updateVariant(target: VariantOptions, patch: Partial<VariantInput>) {
+    onChange((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v) => (sameOptions(v.options, target) ? { ...v, ...patch } : v)),
+    }))
+  }
+
+  function removeVariant(target: VariantOptions) {
+    onChange((prev) => ({
+      ...prev,
+      variants: prev.variants.filter((v) => !sameOptions(v.options, target)),
+    }))
   }
 
   const hasAxes = options.some((o) => o.name.trim() && o.values.length > 0)
@@ -209,6 +185,12 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                 id="new-opt-name"
                 value={newOptionName}
                 onChange={(e) => setNewOptionName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    addOption()
+                  }
+                }}
                 placeholder={t.newAxisPlaceholder}
                 className="w-40"
               />
@@ -252,7 +234,19 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
               >
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t.combinationLabel}</Label>
-                  <span className="text-sm font-medium">{labelFor(v.options)}</span>
+                  <span className="flex items-center gap-1 text-sm font-medium">
+                    {labelFor(v.options)}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-7 text-destructive hover:text-destructive"
+                      aria-label={`${t.removeCombinationAria} ${labelFor(v.options)}`}
+                      onClick={() => removeVariant(v.options)}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </span>
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label htmlFor={`v-price-${i}`} className="text-xs">
@@ -265,7 +259,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                     min="0"
                     step="0.01"
                     value={v.price}
-                    onChange={(e) => updateVariant(i, { price: e.target.value })}
+                    onChange={(e) => updateVariant(v.options, { price: e.target.value })}
                     placeholder="0"
                   />
                 </div>
@@ -277,7 +271,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                     id={`v-old-${i}`}
                     inputMode="decimal"
                     value={v.oldPrice ?? ''}
-                    onChange={(e) => updateVariant(i, { oldPrice: e.target.value })}
+                    onChange={(e) => updateVariant(v.options, { oldPrice: e.target.value })}
                     placeholder="—"
                   />
                 </div>
@@ -290,7 +284,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                     inputMode="numeric"
                     value={String(v.quantity)}
                     onChange={(e) =>
-                      updateVariant(i, { quantity: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })
+                      updateVariant(v.options, { quantity: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })
                     }
                     placeholder="0"
                   />
@@ -302,7 +296,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                   <Input
                     id={`v-sku-${i}`}
                     value={v.sku ?? ''}
-                    onChange={(e) => updateVariant(i, { sku: e.target.value })}
+                    onChange={(e) => updateVariant(v.options, { sku: e.target.value })}
                     placeholder="—"
                   />
                 </div>
@@ -311,7 +305,7 @@ export function ProductVariantsEditor({ options, variants, currency, onChange }:
                   <ImageUploader
                     size="sm"
                     value={v.image ?? null}
-                    onChange={(url) => updateVariant(i, { image: url ?? '' })}
+                    onChange={(url) => updateVariant(v.options, { image: url ?? '' })}
                   />
                 </div>
               </div>

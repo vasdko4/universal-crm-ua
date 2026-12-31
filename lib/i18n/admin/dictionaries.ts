@@ -2001,6 +2001,7 @@ export type AdminDictionary = {
     generateMatrix: string
     combinationsTitle: string
     combinationLabel: string
+    removeCombinationAria: string
     priceLabel: string
     oldPriceLabel: string
     quantityLabel: string
@@ -2116,6 +2117,8 @@ export type AdminDictionary = {
     feedTitleUkLabel: string
     toastNameRequired: string
     toastPriceInvalid: string
+    toastVariantsOutdated: string
+    toastVariantPrice: string
     toastUpdated: string
     toastCreated: string
     toastSaveError: string
@@ -4238,6 +4241,7 @@ const uk: AdminDictionary = {
     generateMatrix: 'Згенерувати комбінації',
     combinationsTitle: 'Комбінації',
     combinationLabel: 'Комбінація',
+    removeCombinationAria: 'Видалити комбінацію',
     priceLabel: 'Ціна',
     oldPriceLabel: 'Стара ціна',
     quantityLabel: 'Залишок',
@@ -4357,6 +4361,8 @@ const uk: AdminDictionary = {
     feedTitleUkLabel: 'Заголовок у фіді Google (UK)',
     toastNameRequired: 'Вкажіть назву товару хоча б однією мовою',
     toastPriceInvalid: 'Вкажіть коректну ціну',
+    toastVariantsOutdated: 'Осі вибору змінено. На вкладці «Варіанти» натисніть «Згенерувати комбінації».',
+    toastVariantPrice: 'Вкажіть ціну кожної комбінації на вкладці «Варіанти» або видаліть зайві.',
     toastUpdated: 'Товар оновлено',
     toastCreated: 'Товар створено',
     toastSaveError: 'Помилка збереження',
@@ -6479,6 +6485,7 @@ const ru: AdminDictionary = {
     generateMatrix: 'Сгенерировать комбинации',
     combinationsTitle: 'Комбинации',
     combinationLabel: 'Комбинация',
+    removeCombinationAria: 'Удалить комбинацию',
     priceLabel: 'Цена',
     oldPriceLabel: 'Старая цена',
     quantityLabel: 'Остаток',
@@ -6598,6 +6605,8 @@ const ru: AdminDictionary = {
     feedTitleUkLabel: 'Заголовок в фиде Google (UK)',
     toastNameRequired: 'Укажите название товара хотя бы на одном языке',
     toastPriceInvalid: 'Укажите корректную цену',
+    toastVariantsOutdated: 'Оси выбора изменены. На вкладке «Варианты» нажмите «Сгенерировать комбинации».',
+    toastVariantPrice: 'Укажите цену каждой комбинации на вкладке «Варианты» или удалите лишние.',
     toastUpdated: 'Товар обновлён',
     toastCreated: 'Товар создан',
     toastSaveError: 'Ошибка сохранения',

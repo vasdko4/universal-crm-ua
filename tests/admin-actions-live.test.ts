@@ -208,6 +208,25 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect((await one(`SELECT quantity FROM products WHERE id = $1`, [id])).quantity).toBe(11)
       expect((await one(`SELECT SUM(delta)::int d FROM stock_movements WHERE product_id = $1`, [id])).d).toBe(4)
     })
+    it('creates a product whose price comes only from its variants', async () => {
+      const { createProduct } = await import('@/app/actions/products')
+      const matrix = {
+        nameUk: 'Футболка', price: '', quantity: 0, variantsEnabled: true,
+        options: [{ name: 'Розмір', type: 'text' as const, values: ['S', 'M'] }],
+      }
+      const res = await createProduct({
+        ...matrix,
+        variants: [
+          { options: { Розмір: 'S' }, price: '250', quantity: 1 },
+          { options: { Розмір: 'M' }, price: '200', quantity: 2 },
+        ],
+      })
+      expect(res).toMatchObject({ success: true })
+      const row = await one(`SELECT price::float, quantity FROM products WHERE id = $1`, [res.id])
+      expect(row).toEqual({ price: 200, quantity: 3 })
+      // Without a single usable variant the price is still required.
+      expect((await createProduct({ ...matrix, variants: [] })).success).toBe(false)
+    })
     it('keeps a custom stock status the form does not know about', async () => {
       const { updateProduct } = await import('@/app/actions/products')
       const id = await product({ stock_status: 'Під замовлення' })

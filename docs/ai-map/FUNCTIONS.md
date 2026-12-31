@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1979. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1982. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6661 | function | 48 |  |
+| **getAdminDictionary** | 6670 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -2322,8 +2322,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 60 | function | 1 |  |
-| **OrderBuilder** | 65 | component | 1 |  |
+| money | 61 | function | 1 |  |
+| **OrderBuilder** | 66 | component | 1 |  |
 
 ### components/orders/order-detail.tsx
 
@@ -2349,9 +2349,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 45 | function | 1 |  |
-| formatDate | 51 | function | 1 |  |
-| **OrdersList** | 63 | component | 1 |  |
+| money | 55 | function | 1 |  |
+| formatDate | 61 | function | 1 |  |
+| **OrdersList** | 73 | component | 1 |  |
 
 ### components/orders/status-badge.tsx
 
@@ -2393,7 +2393,7 @@
 | **getOrderStatusOptions** | 102 | function | 2 |  |
 | **getPaymentStatusLabel** | 106 | function | 4 |  |
 | **getPaymentStatusOptions** | 111 | function | 2 |  |
-| **getPaymentMethodLabel** | 131 | function | 1 |  |
+| **getPaymentMethodLabel** | 131 | function | 2 |  |
 | **getDeliveryMethodLabel** | 151 | function | 7 |  |
 
 ### lib/orders/guest-token.ts
@@ -3171,33 +3171,33 @@
 | **getProducts** | 54 | function | 1 |  |
 | **getProduct** | 127 | function | 2 |  |
 | validateProduct | 214 | function | 2 |  |
-| cleanOptions | 281 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
-| cleanVariants | 297 | function | 3 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
-| toProductRow | 316 | function | 3 |  |
-| resolveStock | 392 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
-| syncRelations | 439 | function | 3 |  |
-| **createProduct** | 540 | function | 1 |  |
-| **updateProduct** | 584 | function | 1 |  |
-| **softDeleteProducts** | 656 | function | 1 |  |
-| **setProductsVisibility** | 676 | function | 1 |  |
-| **bulkSetProductCharacteristics** | 695 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
-| withSuffix | 757 | function | 1 | Appends a suffix without exceeding the column length. |
-| **duplicateProduct** | 761 | function | 1 |  |
-| **getTrashedProducts** | 848 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 857 | function | 1 |  |
-| deleteTrashed | 869 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 887 | function | 1 |  |
-| **getLowStockProducts** | 903 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 928 | function | 1 |  |
-| uniqueIds | 940 | function | 9 |  |
-| splitVariantProducts | 947 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 958 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 983 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1045 | function | 1 |  |
-| **bulkSetProductDiscount** | 1078 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1122 | function | 1 |  |
-| **bulkSetProductCategory** | 1189 | function | 1 |  |
-| **getStockMovements** | 1210 | function | 1 |  |
+| cleanOptions | 283 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
+| cleanVariants | 299 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
+| toProductRow | 318 | function | 3 |  |
+| resolveStock | 394 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
+| syncRelations | 441 | function | 3 |  |
+| **createProduct** | 542 | function | 1 |  |
+| **updateProduct** | 586 | function | 1 |  |
+| **softDeleteProducts** | 658 | function | 1 |  |
+| **setProductsVisibility** | 678 | function | 1 |  |
+| **bulkSetProductCharacteristics** | 697 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
+| withSuffix | 759 | function | 1 | Appends a suffix without exceeding the column length. |
+| **duplicateProduct** | 763 | function | 1 |  |
+| **getTrashedProducts** | 850 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 859 | function | 1 |  |
+| deleteTrashed | 871 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 889 | function | 1 |  |
+| **getLowStockProducts** | 905 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 930 | function | 1 |  |
+| uniqueIds | 942 | function | 9 |  |
+| splitVariantProducts | 949 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 960 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 985 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1047 | function | 1 |  |
+| **bulkSetProductDiscount** | 1080 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1124 | function | 1 |  |
+| **bulkSetProductCategory** | 1191 | function | 1 |  |
+| **getStockMovements** | 1212 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3317,32 +3317,30 @@
 |---|--:|---|--:|---|
 | uploadToBlob | 14 | function | 2 | Removing a photo from a form only drops the link: the form may not be saved and other products may use the file. |
 | **ImageUploader** | 27 | component | 4 |  |
-| **reorderItems** | 127 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
-| **ImageGalleryUploader** | 135 | component | 1 |  |
+| **reorderItems** | 129 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
+| **ImageGalleryUploader** | 137 | component | 1 |  |
 
 ### components/products/inline-edit-cell.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **parsePriceInput** | 14 | function | 1 | Parse a localized price input: strips spaces, accepts a comma as the decimal separator. |
-| **parseStockInput** | 19 | function | 1 | Parse a stock quantity input: integer, truncates any decimal part. |
-| **InlineEditCell** | 47 | component | 1 | Click-to-edit table cell: renders `display` as a button, swaps to a numeric input on click. |
+| **parsePriceInput** | 15 | function | 2 | Parse a localized price input: strips spaces, accepts a comma as the decimal separator. |
+| **parseStockInput** | 21 | function | 1 | Parse a stock quantity input: integer, truncates any decimal part. |
+| **InlineEditCell** | 49 | component | 1 | Click-to-edit table cell: renders `display` as a button, swaps to a numeric input on click. |
 
 ### components/products/product-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductForm** | 120 | component | 2 |  |
+| **ProductForm** | 121 | component | 2 |  |
 
 ### components/products/product-variants-editor.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| labelFor | 28 | function | 1 |  |
-| buildCombinations | 35 | function | 1 | Cartesian product of every axis's values -> one row per combination. |
-| sameOptions | 51 | function | 1 |  |
-| OptionValuesInput | 59 | component | 1 | Keeps the text as typed: rebuilt from the values it lost every comma and space. |
-| **ProductVariantsEditor** | 85 | component | 1 |  |
+| labelFor | 32 | function | 1 |  |
+| OptionValuesInput | 39 | component | 1 | Keeps the text as typed: rebuilt from the values it lost every comma and space. |
+| **ProductVariantsEditor** | 69 | component | 1 |  |
 
 ### components/products/products-table.tsx
 
@@ -3468,6 +3466,16 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **matchVariants** | 4 | function | 3 | For each incoming variant, the stored row it updates: by options, then by SKU, each row once. |
+
+### lib/products/variant-matrix.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| buildCombinations | 5 | function | 2 | Cartesian product of every axis's values: one entry per combination. |
+| **sameOptions** | 15 | function | 3 |  |
+| overlaps | 21 | function | 1 | Agrees on every axis both have, and they have at least one in common. |
+| **generateVariants** | 31 | function | 1 | Rebuilds the matrix after the axes changed, keeping what was typed. |
+| **variantProblem** | 58 | function | 1 | Why saving would silently lose variants: the server drops such rows. |
 
 ### lib/shop/backfill-product-sizes.ts
 
@@ -4307,13 +4315,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AlertDialogOverlay** | 15 | component | 2 |  |
-| **AlertDialogContent** | 30 | component | 13 |  |
-| **AlertDialogHeader** | 48 | component | 13 |  |
-| **AlertDialogFooter** | 62 | component | 13 |  |
-| **AlertDialogTitle** | 76 | component | 13 |  |
-| **AlertDialogDescription** | 88 | component | 13 |  |
-| **AlertDialogAction** | 101 | component | 13 |  |
-| **AlertDialogCancel** | 113 | component | 13 |  |
+| **AlertDialogContent** | 30 | component | 14 |  |
+| **AlertDialogHeader** | 48 | component | 14 |  |
+| **AlertDialogFooter** | 62 | component | 14 |  |
+| **AlertDialogTitle** | 76 | component | 14 |  |
+| **AlertDialogDescription** | 88 | component | 14 |  |
+| **AlertDialogAction** | 101 | component | 14 |  |
+| **AlertDialogCancel** | 113 | component | 14 |  |
 
 ### components/ui/badge.tsx
 
