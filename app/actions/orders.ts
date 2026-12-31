@@ -743,6 +743,21 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
     if (!isPaymentStatusTransitionAllowed(current.paymentStatus, paymentStatus)) {
       return { success: false as const, error: 'Недопустимий перехід статусу оплати' }
     }
+    // A partial refund without an amount would leave reports and receipts
+    // wrong; online payments have a refund button that asks for the amount.
+    if (paymentStatus === 'partially_refunded' && current.paymentStatus !== paymentStatus) {
+      const [online] = await tx
+        .select({ id: payments.id })
+        .from(payments)
+        .where(eq(payments.orderReference, current.orderNumber))
+        .limit(1)
+      if (online) {
+        return {
+          success: false as const,
+          error: 'Для онлайн-оплати вкажіть суму й натисніть «Часткове повернення»',
+        }
+      }
+    }
     await tx.update(orders).set({ paymentStatus, updatedAt: new Date() }).where(eq(orders.id, id))
     // BUGFIX: manually marking an order 'paid' used to leave an online order
     // stuck in 'pending_payment' — stock never deducted, promo usage never

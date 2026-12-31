@@ -11,19 +11,33 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { backfillMediaAction, deleteMedia, getMedia, updateMediaAlt } from '@/app/actions/media'
 import type { MediaItem } from '@/lib/media'
 
-export function MediaManager({ initial }: { initial: MediaItem[] }) {
+export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]; initialHasMore: boolean }) {
   const { dict, canWrite } = useAdminI18n()
   const t = dict.media
   const canEdit = canWrite('products')
   const [items, setItems] = useState(initial)
+  const [hasMore, setHasMore] = useState(initialHasMore)
   const [search, setSearch] = useState('')
   const [alts, setAlts] = useState<Record<number, { uk: string; ru: string }>>({})
   const [pending, startTransition] = useTransition()
   const fileRef = useRef<HTMLInputElement>(null)
 
+  async function reload(q: string) {
+    const page = await getMedia(q)
+    setItems(page.items)
+    setHasMore(page.hasMore)
+  }
+
   function refresh(q: string) {
+    startTransition(() => reload(q))
+  }
+
+  function loadMore() {
     startTransition(async () => {
-      setItems(await getMedia(q))
+      const page = await getMedia(search, items.length)
+      // An upload or delete in between shifts the pages.
+      setItems((prev) => [...prev, ...page.items.filter((i) => !prev.some((p) => p.id === i.id))])
+      setHasMore(page.hasMore)
     })
   }
 
@@ -38,7 +52,7 @@ export function MediaManager({ initial }: { initial: MediaItem[] }) {
         toast.error(dict.settings.uploadErrorDefault)
         return
       }
-      setItems(await getMedia(search))
+      await reload(search)
     })
   }
 
@@ -46,7 +60,7 @@ export function MediaManager({ initial }: { initial: MediaItem[] }) {
     startTransition(async () => {
       const res = await backfillMediaAction()
       toast.success(t.backfillDone.replace('{{count}}', String(res.added)))
-      setItems(await getMedia(search))
+      await reload(search)
     })
   }
 
@@ -174,6 +188,11 @@ export function MediaManager({ initial }: { initial: MediaItem[] }) {
             )
           })}
         </div>
+      )}
+      {hasMore && (
+        <Button variant="outline" className="self-center" onClick={loadMore} disabled={pending}>
+          {t.loadMore}
+        </Button>
       )}
     </div>
   )

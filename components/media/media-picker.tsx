@@ -21,13 +21,17 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
   const t = dict.media
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState<MediaItem[]>([])
+  const [hasMore, setHasMore] = useState(false)
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
 
   function load(q: string) {
     setLoading(true)
     getMedia(q)
-      .then((rows) => setItems(rows))
+      .then((page) => {
+        setItems(page.items)
+        setHasMore(page.hasMore)
+      })
       .catch(() => {})
       .finally(() => setLoading(false))
   }
@@ -76,6 +80,7 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
               ))}
             </div>
           )}
+          {hasMore && !loading && <p className="text-xs text-muted-foreground">{t.pickMoreHint}</p>}
         </DialogContent>
       </Dialog>
     </>

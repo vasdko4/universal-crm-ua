@@ -146,9 +146,9 @@ function validate(input: PromotionInput): string | null {
   // column as a Postgres error → 500. Reject non-integers up front.
   if (
     input.usageLimit != null &&
-    (!Number.isInteger(input.usageLimit) || input.usageLimit < 0 || input.usageLimit > INT32_MAX)
+    (!Number.isInteger(input.usageLimit) || input.usageLimit < 1 || input.usageLimit > INT32_MAX)
   ) {
-    return 'Ліміт використань має бути цілим невідʼємним числом'
+    return 'Ліміт використань має бути цілим числом від 1'
   }
   if (!DATE_RE.test(input.startsAt)) return 'Некорректная дата начала'
   if (input.endsAt && !DATE_RE.test(input.endsAt)) return 'Некорректная дата окончания'

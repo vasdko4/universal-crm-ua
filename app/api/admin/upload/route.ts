@@ -1,11 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
 import { canWrite } from '@/lib/permissions'
-import { readJson } from '@/lib/api/helpers'
 import { detectImageKind, extForImageKind, mimeForImageKind } from '@/lib/api/image-kind'
 import { csrfCheck } from '@/lib/api/csrf'
 import { isRateLimited } from '@/lib/api/rate-limit'
-import { putImage, deleteImage, getStorageSettings, isS3Configured, ON_VERCEL } from '@/lib/storage'
+import { putImage, getStorageSettings, isS3Configured, ON_VERCEL } from '@/lib/storage'
 import { registerMedia } from '@/lib/media'
 
 const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
@@ -129,37 +128,5 @@ export async function POST(request: NextRequest) {
     // The full error stays in the server log only: the message may carry
     // storage internals that must not reach the admin UI.
     return NextResponse.json({ error: 'Не удалось загрузить файл' }, { status: 500 })
-  }
-}
-
-export async function DELETE(request: NextRequest) {
-  const csrf = csrfCheck(request)
-  if (csrf) return csrf
-  const admin = await getAdminUser()
-  if (
-    !admin ||
-    !(await staffTwoFactorSatisfied(admin.id)) ||
-    !(canWrite(admin.permissions, 'products') || canWrite(admin.permissions, 'settings'))
-  ) {
-    return NextResponse.json({ error: 'Доступ запрещён' }, { status: 403 })
-  }
-  if (await isRateLimited('admin-upload', admin.id, 30, 60_000)) {
-    return NextResponse.json({ error: 'Забагато запитів' }, { status: 429 })
-  }
-
-  try {
-    const body = await readJson<{ url?: string }>(request)
-    if (!body) {
-      return NextResponse.json({ error: 'Некорректный JSON' }, { status: 400 })
-    }
-    const url = body.url
-    if (!url) {
-      return NextResponse.json({ error: 'URL не передан' }, { status: 400 })
-    }
-    await deleteImage(url)
-    return NextResponse.json({ success: true })
-  } catch (error) {
-    console.error('[v0] delete error:', error)
-    return NextResponse.json({ error: 'Не удалось удалить файл' }, { status: 500 })
   }
 }

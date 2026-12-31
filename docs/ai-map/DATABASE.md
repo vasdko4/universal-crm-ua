@@ -73,7 +73,7 @@ flowchart LR
 | [error_logs](#error_logs) | — (сырой SQL) | 9 | 3 | 3 |
 | [fiscal_refunds](#fiscal_refunds) | — (сырой SQL) | 10 | 4 | 4 |
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
-| [import_tasks](#import_tasks) | importTasks | 15 | 4 | 4 |
+| [import_tasks](#import_tasks) | importTasks | 15 | 5 | 4 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 5 |
@@ -85,7 +85,7 @@ flowchart LR
 | [pages](#pages) | pages | 20 | 8 | 5 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 11 | 2 |
-| [payment_methods](#payment_methods) | paymentMethods | 8 | 6 | 1 |
+| [payment_methods](#payment_methods) | paymentMethods | 8 | 7 | 1 |
 | [payments](#payments) | payments | 19 | 18 | 9 |
 | [product_category](#product_category) | productCategory | 4 | 13 | 8 |
 | [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
@@ -94,8 +94,8 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 15 | 5 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 14 | 8 |
-| [products](#products) | products | 48 | 58 | 30 |
+| [product_variants](#product_variants) | productVariants | 11 | 14 | 9 |
+| [products](#products) | products | 48 | 59 | 30 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 1 | 3 |
 | [promotions](#promotions) | promotions | 21 | 12 | 12 |
@@ -253,7 +253,7 @@ flowchart LR
 
 - Колонки: `id` serial, `file_name` varchar(255), `source_type` varchar(20), `status` varchar(20)?, `total_items` integer?, `processed_items` integer?, `success_items` integer?, `failed_items` integer?, `error_log` text?, `started_at` timestamptz?, `completed_at` timestamptz?, `created_at` timestamptz?, `updated_at` timestamptz?, `source_url` text?, `state` jsonb?
 - Пишут: `app/actions/import.ts#deleteImportTask`, `app/actions/import.ts#runImport`, `app/actions/prom-import.ts#startPromImport`, `app/actions/prom-import.ts#continuePromImport`
-- Читают: `app/actions/import.ts#getImportTasks`, `app/actions/import.ts#deleteImportTask`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/prom-import.ts#getUnfinishedPromImports`
+- Читают: `app/actions/import.ts#getImportTasks`, `app/actions/import.ts#deleteImportTask`, `app/actions/import.ts#runImport`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/prom-import.ts#getUnfinishedPromImports`
 
 ### locale_by_ip
 
@@ -362,7 +362,7 @@ flowchart LR
 - Колонки: `id` serial, `code` varchar(30), `name` varchar(100), `is_active` boolean?, `config` jsonb, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `payment_methods_code_key` UNIQUE (code)
 - Пишут: `app/actions/settings.ts#updatePaymentMethod`
-- Читают: `app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage`, `app/actions/settings.ts#getPaymentMethods`, `app/actions/settings.ts#updatePaymentMethod`, `app/actions/shop.ts#buildIdempotentCheckoutResult`, `app/actions/shop.ts#createStorefrontOrder`, `lib/shop/queries.ts#getActivePaymentMethods`
+- Читают: `app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage`, `app/actions/settings.ts#getPaymentMethods`, `app/actions/settings.ts#updatePaymentMethod`, `app/actions/shop.ts#buildIdempotentCheckoutResult`, `app/actions/shop.ts#createStorefrontOrder`, `app/admin/page.tsx#DashboardPage`, `lib/shop/queries.ts#getActivePaymentMethods`
 
 ### payments
 
@@ -447,7 +447,7 @@ flowchart LR
 - Колонки: `id` serial, `product_id` integer, `options` jsonb, `sku` varchar(100)?, `price` numeric(10,2), `old_price` numeric(10,2)?, `quantity` integer, `image` varchar(500)?, `is_in_stock` boolean?, `sort_order` integer?, `created_at` timestamptz?
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
-- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
+- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
 - Читают: `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder` и ещё 6
 
 ### products
@@ -458,7 +458,7 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics` и ещё 18
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/feedback.ts#attachProductNames`, `app/actions/feedback.ts#requireExistingProduct` и ещё 50
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/feedback.ts#attachProductNames` и ещё 51
 
 ### promotion_reservations
 

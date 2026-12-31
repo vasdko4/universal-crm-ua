@@ -1,6 +1,6 @@
 'use server'
 
-import { pool } from '@/lib/db'
+import { pool, withDbClient } from '@/lib/db'
 import { extractProductSlug } from '@/lib/shop/product-path'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
@@ -1022,11 +1022,13 @@ export async function resetAnalyticsTraffic(): Promise<{
 }> {
   const user = await assertWritePermission('settings')
   try {
-    const events = await pool.query('DELETE FROM analytics_events')
-    const geo = await pool.query('DELETE FROM geo_cache')
-    const products = await pool.query(
-      'UPDATE products SET views_count = 0 WHERE views_count IS NOT NULL AND views_count <> 0',
-    )
+    const { events, geo, products } = await withDbClient(async (client) => ({
+      events: await client.query('DELETE FROM analytics_events'),
+      geo: await client.query('DELETE FROM geo_cache'),
+      products: await client.query(
+        'UPDATE products SET views_count = 0 WHERE views_count IS NOT NULL AND views_count <> 0',
+      ),
+    }))
     const eventsDeleted = events.rowCount ?? 0
     const geoDeleted = geo.rowCount ?? 0
     const productsReset = products.rowCount ?? 0

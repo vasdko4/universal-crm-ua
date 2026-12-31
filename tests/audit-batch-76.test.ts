@@ -35,9 +35,7 @@ describe('audit batch 3.4.76 (source-level)', () => {
   })
 
   it('category/group deletes run in one transaction and check the affected row', () => {
-    const categories = source('app/actions/categories.ts')
-    expect(categories).toContain('db.transaction(async (tx) => {')
-    expect(categories).toContain("if (deleted.length === 0) return { success: false, error: 'Категория не найдена' }")
+    // Category deletes are covered on a real database (admin-actions-live).
     const groups = source('app/actions/groups.ts')
     expect(groups).toContain('db.transaction(async (tx) => {')
     expect(groups).toContain("if (deleted.length === 0) return { success: false as const, error: 'Группа не найдена' }")

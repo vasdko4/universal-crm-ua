@@ -1,8 +1,8 @@
 'use server'
 
 import { db, dbForClient, withDbClient } from '@/lib/db'
-import { categories, productCategory } from '@/lib/db/schema'
-import { asc, eq, sql } from 'drizzle-orm'
+import { categories, productCategory, products } from '@/lib/db/schema'
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -26,6 +26,7 @@ export async function getCategories() {
         count: sql<number>`count(*)::int`,
       })
       .from(productCategory)
+      .innerJoin(products, and(eq(products.id, productCategory.productId), isNull(products.deletedAt)))
       .groupBy(productCategory.categoryId),
   ])
   const countMap = new Map(counts.map((c) => [c.categoryId, c.count]))
@@ -62,9 +63,16 @@ function validate(input: CategoryInput): string | null {
   return null
 }
 
-async function assertParentExists(parentId: number | null | undefined): Promise<string | null> {
+type Reader = Pick<typeof db, 'select'>
+
+/** Tree edits run one at a time: two parallel moves could form a cycle, a parallel delete an orphan. */
+function lockCategoryTree(client: { query: (sql: string) => Promise<unknown> }) {
+  return client.query(`SELECT pg_advisory_xact_lock(hashtext('category-tree'))`)
+}
+
+async function assertParentExists(tx: Reader, parentId: number | null | undefined): Promise<string | null> {
   if (parentId == null) return null
-  const [row] = await db.select({ id: categories.id }).from(categories).where(eq(categories.id, parentId)).limit(1)
+  const [row] = await tx.select({ id: categories.id }).from(categories).where(eq(categories.id, parentId)).limit(1)
   return row ? null : 'Родительская категория не найдена'
 }
 
@@ -78,7 +86,7 @@ async function generateUniqueCategorySlug(
   name: string,
   fallbackId: number,
   excludeId?: number,
-  runner?: Pick<typeof db, 'select'>,
+  runner?: Reader,
 ): Promise<string> {
   const tx = runner ?? db
   return ensureUniqueSlug(
@@ -100,36 +108,42 @@ export async function createCategory(input: CategoryInput) {
   await assertWritePermission('categories')
   const error = validate(input)
   if (error) return { success: false, error }
-  const parentError = await assertParentExists(input.parentId)
-  if (parentError) return { success: false, error: parentError }
 
   const firstSlug = await generateUniqueCategorySlug(input.nameUk, Date.now())
-  await withSlugRetry(firstSlug, async (slug) => {
-    await db.insert(categories).values({
-      nameUk: input.nameUk.trim(),
-      nameRu: input.nameRu.trim(),
-      slug,
-      descriptionUk: input.descriptionUk || null,
-      descriptionRu: input.descriptionRu || null,
-      parentId: input.parentId ?? null,
-      isVisible: input.isVisible ?? true,
-      sortOrder: input.sortOrder ?? 0,
-      image: input.image || null,
-    })
-  })
+  const { result: parentError } = await withSlugRetry(firstSlug, (slug) =>
+    withDbClient(async (client) => {
+      const tx = dbForClient(client)
+      await lockCategoryTree(client)
+      const missing = await assertParentExists(tx, input.parentId)
+      if (missing) return missing
+      await tx.insert(categories).values({
+        nameUk: input.nameUk.trim(),
+        nameRu: input.nameRu.trim(),
+        slug,
+        descriptionUk: input.descriptionUk || null,
+        descriptionRu: input.descriptionRu || null,
+        parentId: input.parentId ?? null,
+        isVisible: input.isVisible ?? true,
+        sortOrder: input.sortOrder ?? 0,
+        image: input.image || null,
+      })
+      return null
+    }),
+  )
+  if (parentError) return { success: false, error: parentError }
   revalidatePath('/admin/categories')
   revalidateStorefront()
   return { success: true }
 }
 
 /** All descendant category ids (children, grandchildren, …) via visited-set BFS. */
-async function getCategoryDescendantIds(rootId: number): Promise<number[]> {
+async function getCategoryDescendantIds(tx: Reader, rootId: number): Promise<number[]> {
   const visited = new Set<number>([rootId])
   const queue = [rootId]
   const out: number[] = []
   while (queue.length > 0) {
     const current = queue.shift()!
-    const children = await db
+    const children = await tx
       .select({ id: categories.id })
       .from(categories)
       .where(eq(categories.parentId, current))
@@ -147,21 +161,7 @@ export async function updateCategory(id: number, input: CategoryInput) {
   await assertWritePermission('categories')
   const error = validate(input)
   if (error) return { success: false, error }
-  const parentError = await assertParentExists(input.parentId)
-  if (parentError) return { success: false, error: parentError }
-
   if (input.parentId === id) return { success: false, error: 'Категория не может быть родителем самой себя' }
-  // BUGFIX: only the self-parent case was rejected. A↔B cycles were creatable
-  // in two edits and sent the storefront category BFS
-  // (_getCategoryAndDescendantIds) into an infinite loop (Vercel timeout).
-  // Reject any parent that is a descendant of the category being moved.
-  if (input.parentId != null) {
-    const descendants = await getCategoryDescendantIds(id)
-    if (descendants.includes(input.parentId)) {
-      return { success: false, error: 'Категория не может быть вложена в свою подкатегорию' }
-    }
-  }
-
   // Slugs are set once at creation and kept stable across renames — the
   // same rule as products: a rename must not break links/SEO already
   // shared or indexed. Only self-heal categories that predate the slug.
@@ -169,18 +169,25 @@ export async function updateCategory(id: number, input: CategoryInput) {
   // concurrent save cannot interleave a stale slug; on a 23505 race the
   // retry uses the bumped suffix.
   const firstSlug = await generateUniqueCategorySlug(input.nameUk, id, id)
-  const { result: updated } = await withSlugRetry(firstSlug, async (candidate) => {
+  const { result } = await withSlugRetry(firstSlug, async (candidate) => {
     return withDbClient(async (client) => {
       const tx = dbForClient(client)
+      await lockCategoryTree(client)
+      const parentError = await assertParentExists(tx, input.parentId)
+      if (parentError) return { error: parentError }
+      // A cycle would send the storefront's category walk into an endless loop.
+      if (input.parentId != null && (await getCategoryDescendantIds(tx, id)).includes(input.parentId)) {
+        return { error: 'Категория не может быть вложена в свою подкатегорию' }
+      }
       const [current] = await tx
         .select({ slug: categories.slug })
         .from(categories)
         .where(eq(categories.id, id))
         .for('update')
         .limit(1)
-      if (!current) return null
+      if (!current) return { error: 'Категория не найдена' }
       const slug = current.slug || candidate
-      const rows = await tx
+      await tx
         .update(categories)
         .set({
           nameUk: input.nameUk.trim(),
@@ -195,11 +202,10 @@ export async function updateCategory(id: number, input: CategoryInput) {
           updatedAt: new Date(),
         })
         .where(eq(categories.id, id))
-        .returning({ id: categories.id })
-      return rows.length > 0 ? rows[0] : null
+      return { error: null }
     })
   })
-  if (!updated) return { success: false, error: 'Категория не найдена' }
+  if (result.error) return { success: false, error: result.error }
   revalidatePath('/admin/categories')
   revalidateStorefront()
   return { success: true }
@@ -207,18 +213,20 @@ export async function updateCategory(id: number, input: CategoryInput) {
 
 export async function deleteCategory(id: number) {
   const user = await assertWritePermission('categories')
-  const [child] = await db
-    .select({ id: categories.id })
-    .from(categories)
-    .where(eq(categories.parentId, id))
-    .limit(1)
-  if (child) return { success: false, error: 'Сначала удалите или переместите подкатегории' }
-
-  const deleted = await db.transaction(async (tx) => {
+  const error = await withDbClient(async (client) => {
+    const tx = dbForClient(client)
+    await lockCategoryTree(client)
+    const [child] = await tx
+      .select({ id: categories.id })
+      .from(categories)
+      .where(eq(categories.parentId, id))
+      .limit(1)
+    if (child) return 'Сначала удалите или переместите подкатегории'
     await tx.delete(productCategory).where(eq(productCategory.categoryId, id))
-    return tx.delete(categories).where(eq(categories.id, id)).returning({ id: categories.id })
+    const deleted = await tx.delete(categories).where(eq(categories.id, id)).returning({ id: categories.id })
+    return deleted.length === 0 ? 'Категория не найдена' : null
   })
-  if (deleted.length === 0) return { success: false, error: 'Категория не найдена' }
+  if (error) return { success: false, error }
   void auditBy(user, { action: 'delete', entity: 'category', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/categories')
   revalidatePath('/admin/products')

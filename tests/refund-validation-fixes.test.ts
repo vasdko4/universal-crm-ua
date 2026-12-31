@@ -88,7 +88,8 @@ describe('audit small fixes (source-level)', () => {
     // transaction — 3.4.89 merged the old separate pre-check into it)
     // + toggleCategoryVisibility + deleteCategory.
     expect(count(categories, 'Категория не найдена')).toBe(3)
-    expect(count(categories, '.returning({ id: categories.id })')).toBe(3)
+    // updateCategory checks the locked row before the update instead.
+    expect(count(categories, '.returning({ id: categories.id })')).toBe(2)
     const groups = source('app/actions/groups.ts')
     // updateGroup + toggleGroupActive + deleteGroup (3.4.76).
     expect(count(groups, 'Группа не найдена')).toBe(3)

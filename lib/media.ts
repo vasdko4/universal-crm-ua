@@ -13,6 +13,9 @@ export type MediaItem = {
   createdAt: string | null
 }
 
+/** Photos per page of the library. */
+export const MEDIA_PAGE_SIZE = 200
+
 /** Register an uploaded photo (no-op when the URL is already known). */
 export async function registerMedia(url: string): Promise<void> {
   if (!url) return
@@ -21,19 +24,19 @@ export async function registerMedia(url: string): Promise<void> {
     .catch(() => {})
 }
 
-export async function listMedia(search: string, limit = 200): Promise<MediaItem[]> {
+export async function listMedia(search: string, offset = 0): Promise<MediaItem[]> {
   const q = search.trim()
   const { rows } = q
     ? await pool.query(
         `SELECT id, url, alt_uk, alt_ru, created_at FROM media_library
           WHERE url ILIKE $1 OR alt_uk ILIKE $1 OR alt_ru ILIKE $1
-          ORDER BY id DESC LIMIT $2`,
-        [`%${q}%`, limit],
+          ORDER BY id DESC LIMIT $2 OFFSET $3`,
+        [`%${q}%`, MEDIA_PAGE_SIZE, offset],
       )
     : await pool.query(
         `SELECT id, url, alt_uk, alt_ru, created_at FROM media_library
-          ORDER BY id DESC LIMIT $1`,
-        [limit],
+          ORDER BY id DESC LIMIT $1 OFFSET $2`,
+        [MEDIA_PAGE_SIZE, offset],
       )
   return rows.map((r) => ({
     id: r.id,

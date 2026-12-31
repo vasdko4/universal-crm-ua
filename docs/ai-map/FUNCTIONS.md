@@ -37,7 +37,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6588 | function | 48 |  |
+| **getAdminDictionary** | 6616 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -397,7 +397,7 @@
 | **writePermission** | 165 | function | 3 |  |
 | **readPermission** | 169 | function | 3 |  |
 | **hasPermission** | 173 | function | 10 |  |
-| **canWrite** | 190 | function | 6 | Mutating a section: `*` or `{key}:write`. |
+| **canWrite** | 190 | function | 5 | Mutating a section: `*` or `{key}:write`. |
 | **permissionForPath** | 201 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
@@ -409,22 +409,22 @@
 | parseIPv4 | 100 | function | 1 | Dotted quad, or an IPv4-mapped IPv6 address (::ffff:192.0.2.1). |
 | parseIPv6 | 111 | function | 1 | Expands :: compression; returns the eight 16-bit groups, or null for anything that is not a plain IPv6 address (zone ids are stripped). |
 | killSession | 137 | function | 1 |  |
-| **getAdminUser** | 162 | function | 23 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
+| **getAdminUser** | 162 | function | 22 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
 | getAdminUserInner | 171 | function | 1 |  |
 | **getShopUser** | 238 | function | 39 | Returns the current logged-in storefront user (any role, including customer). |
 | **getStaffSessionId** | 292 | function | 2 |  |
 | **staffTwoFactorRequired** | 304 | function | 2 | Owner's "2FA is mandatory for staff" switch (Безпека входу). |
 | mustEnrollTwoFactor | 318 | function | 4 | True when 2FA is mandatory and this user has not enabled it yet. |
-| **staffTwoFactorSatisfied** | 327 | function | 13 |  |
+| **staffTwoFactorSatisfied** | 327 | function | 12 |  |
 | **requireAdmin** | 358 | function | 5 |  |
 | **requirePermission** | 374 | function | 22 | Guard a page by permission. |
 | **requireOwner** | 382 | function | 4 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 390 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 398 | function | 65 | Guard a server action or API route by permission. |
+| **assertPermission** | 398 | function | 66 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 408 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 417 | function | 12 |  |
 | **assertOwner** | 424 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 433 | function | 95 |  |
+| **assertWritePermission** | 433 | function | 94 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -489,7 +489,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **csrfCheck** | 36 | function | 21 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
+| **csrfCheck** | 36 | function | 20 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
 | originOf | 43 | function | 2 |  |
 | **configuredAllowedOrigins** | 52 | function | 1 | Configured public origins, read at call time (mirrors lib/auth.ts trustedOrigins). |
 | matchesAllowedOrigin | 69 | function | 1 |  |
@@ -504,7 +504,7 @@
 | **clientIpFromHeaders** | 59 | function | 17 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 28 |  |
-| **isRateLimited** | 105 | function | 72 |  |
+| **isRateLimited** | 105 | function | 71 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 1 |  |
 | upstashLimited | 150 | function | 2 |  |
@@ -666,8 +666,8 @@
 |---|--:|---|--:|---|
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
-| **dbForClient** | 108 | function | 29 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 22 | Run `fn` in a single Postgres transaction on one connection. |
+| **dbForClient** | 108 | function | 31 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
+| **withDbClient** | 117 | function | 25 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -811,7 +811,7 @@
 | reconcilePendingRefundAtGateway | 493 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
 | **refundPayment** | 528 | function | 2 |  |
 | runRefund | 555 | function | 1 |  |
-| **markPaymentPaid** | 787 | function | 1 |  |
+| **markPaymentPaid** | 796 | function | 1 |  |
 
 ### app/admin/payments/page.tsx
 
@@ -1055,7 +1055,7 @@
 | npConfig | 41 | function | 2 |  |
 | persistSenderRefs | 50 | function | 1 |  |
 | **createTtnForOrder** | 67 | function | 1 |  |
-| **printTtnForOrder** | 489 | function | 1 |  |
+| **printTtnForOrder** | 492 | function | 1 |  |
 
 ### app/admin/delivery/page.tsx
 
@@ -1384,13 +1384,13 @@
 | **getWeekdayActivity** | 964 | function | 1 | Orders per day of week (1 = Monday ... |
 | **getAbandonedCartStats** | 986 | function | 1 |  |
 | **resetAnalyticsTraffic** | 1016 | function | 1 | Clears collected storefront traffic statistics: every analytics_events row, the geo cache, and the denormalized per-product view counters. |
-| **getProductAnalytics** | 1061 | function | 1 | Aggregated funnel for a single product over the given period (days). |
-| **getProductViewCounts** | 1108 | function | 0 | Views per product over the period — used for the admin products table column. |
-| validDateStr | 1133 | function | 1 |  |
-| parseDateRange | 1147 | function | 2 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
-| **getCampaignReport** | 1183 | function | 1 | Campaign -> orders -> ROAS report. |
-| **saveCampaignSpend** | 1229 | function | 1 | Saves the manually-entered ad spend for the ROAS report. |
-| **getCheckoutFunnel** | 1263 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
+| **getProductAnalytics** | 1063 | function | 1 | Aggregated funnel for a single product over the given period (days). |
+| **getProductViewCounts** | 1110 | function | 0 | Views per product over the period — used for the admin products table column. |
+| validDateStr | 1135 | function | 1 |  |
+| parseDateRange | 1149 | function | 2 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
+| **getCampaignReport** | 1185 | function | 1 | Campaign -> orders -> ROAS report. |
+| **saveCampaignSpend** | 1231 | function | 1 | Saves the manually-entered ad spend for the ROAS report. |
+| **getCheckoutFunnel** | 1265 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
 
 ### app/admin/analytics/page.tsx
 
@@ -2179,8 +2179,8 @@
 | **createOrder** | 349 | function | 2 |  |
 | **updateOrderStatus** | 577 | function | 3 |  |
 | **updateOrderPayment** | 714 | function | 1 |  |
-| **updateOrderDelivery** | 833 | function | 2 |  |
-| **updateOrderNote** | 919 | function | 1 |  |
+| **updateOrderDelivery** | 848 | function | 2 |  |
+| **updateOrderNote** | 934 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -2895,10 +2895,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getMedia** | 11 | function | 2 |  |
-| **updateMediaAlt** | 16 | function | 1 |  |
-| **deleteMedia** | 31 | function | 1 |  |
-| **backfillMediaAction** | 45 | function | 1 |  |
+| **getMedia** | 11 | function | 3 |  |
+| **updateMediaAlt** | 17 | function | 1 |  |
+| **deleteMedia** | 32 | function | 1 |  |
+| **backfillMediaAction** | 46 | function | 1 |  |
 
 ### app/actions/storage.ts
 
@@ -2918,9 +2918,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadSharp | 16 | function | 1 |  |
-| **POST** | 25 | route-handler | 0 |  |
-| **DELETE** | 135 | route-handler | 0 |  |
+| loadSharp | 15 | function | 1 |  |
+| **POST** | 24 | route-handler | 0 |  |
 
 ### app/api/media/route.ts
 
@@ -2957,7 +2956,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isOwnBlobUrl** | 10 | function | 2 | True only for URLs that actually live in this project's Vercel Blob store. |
+| **isOwnBlobUrl** | 10 | function | 1 | True only for URLs that actually live in this project's Vercel Blob store. |
 
 ### lib/api/image-kind.ts
 
@@ -2978,10 +2977,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **registerMedia** | 17 | function | 1 | Register an uploaded photo (no-op when the URL is already known). |
-| **listMedia** | 24 | function | 2 |  |
-| **backfillMedia** | 52 | function | 1 | Pull existing product/category photo URLs into the library so shops that uploaded photos before the library existed see them all. |
-| **isMediaInUse** | 80 | function | 1 | Whether anything in the shop still shows this photo. |
+| **registerMedia** | 20 | function | 1 | Register an uploaded photo (no-op when the URL is already known). |
+| **listMedia** | 27 | function | 1 |  |
+| **backfillMedia** | 55 | function | 1 | Pull existing product/category photo URLs into the library so shops that uploaded photos before the library existed see them all. |
+| **isMediaInUse** | 83 | function | 1 | Whether anything in the shop still shows this photo. |
 
 ### lib/shop/own-image-url.ts
 
@@ -3010,7 +3009,7 @@
 | **getStorageSettings** | 66 | function | 5 |  |
 | **putImage** | 76 | function | 1 | Store an already-validated image body and return its public URL. |
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
-| **deleteImage** | 117 | function | 2 | Delete an image previously stored by putImage(). |
+| **deleteImage** | 117 | function | 1 | Delete an image previously stored by putImage(). |
 | **testS3Connection** | 144 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
 | **listLocalPhotos** | 163 | function | 3 | Photo files currently on the local disk (for the migration tool). |
 | **copyLocalPhotoToS3** | 179 | function | 1 | Upload one local file to the configured S3 bucket under the same name. |
@@ -3079,14 +3078,15 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCategories** | 19 | function | 4 | SECURITY: no permission check — reachable directly as a server action regardless of which page imports it, exposing hidden/invisible catego… |
-| validate | 46 | function | 2 |  |
-| assertParentExists | 65 | function | 2 |  |
-| generateUniqueCategorySlug | 77 | function | 2 | Unique category slug (fix 4): the old bare `slugify` let two categories share one slug. |
-| **createCategory** | 99 | function | 1 |  |
-| getCategoryDescendantIds | 126 | function | 1 | All descendant category ids (children, grandchildren, …) via visited-set BFS. |
-| **updateCategory** | 146 | function | 1 |  |
-| **deleteCategory** | 208 | function | 1 |  |
-| **toggleCategoryVisibility** | 229 | function | 1 |  |
+| validate | 47 | function | 2 |  |
+| lockCategoryTree | 69 | function | 3 | Tree edits run one at a time: two parallel moves could form a cycle, a parallel delete an orphan. |
+| assertParentExists | 73 | function | 2 |  |
+| generateUniqueCategorySlug | 85 | function | 2 | Unique category slug (fix 4): the old bare `slugify` let two categories share one slug. |
+| **createCategory** | 107 | function | 1 |  |
+| getCategoryDescendantIds | 140 | function | 1 | All descendant category ids (children, grandchildren, …) via visited-set BFS. |
+| **updateCategory** | 160 | function | 1 |  |
+| **deleteCategory** | 214 | function | 1 |  |
+| **toggleCategoryVisibility** | 237 | function | 1 |  |
 
 ### app/actions/groups.ts
 
@@ -3106,10 +3106,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getImportTasks** | 27 | function | 1 |  |
-| **deleteImportTask** | 36 | function | 1 |  |
-| updateImportedProduct | 56 | function | 1 | Updates one product and journals the stock change. |
-| **runImport** | 83 | function | 1 |  |
+| **getImportTasks** | 28 | function | 1 |  |
+| **deleteImportTask** | 37 | function | 1 |  |
+| updateImportedProduct | 57 | function | 1 | Updates one product and journals the stock change. |
+| **runImport** | 84 | function | 1 |  |
 
 ### app/actions/products.ts
 
@@ -3131,21 +3131,21 @@
 | **bulkSetProductCharacteristics** | 709 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
 | withSuffix | 771 | function | 1 | Appends a suffix without exceeding the column length. |
 | **duplicateProduct** | 775 | function | 1 |  |
-| **getTrashedProducts** | 856 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 865 | function | 1 |  |
-| deleteTrashed | 877 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 893 | function | 1 |  |
-| **getLowStockProducts** | 909 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 934 | function | 1 |  |
-| uniqueIds | 943 | function | 9 |  |
-| splitVariantProducts | 950 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 961 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 986 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1048 | function | 1 |  |
-| **bulkSetProductDiscount** | 1081 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1125 | function | 1 |  |
-| **bulkSetProductCategory** | 1192 | function | 1 |  |
-| **getStockMovements** | 1213 | function | 1 |  |
+| **getTrashedProducts** | 862 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 871 | function | 1 |  |
+| deleteTrashed | 883 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 901 | function | 1 |  |
+| **getLowStockProducts** | 917 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 942 | function | 1 |  |
+| uniqueIds | 951 | function | 9 |  |
+| splitVariantProducts | 958 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 969 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 994 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1056 | function | 1 |  |
+| **bulkSetProductDiscount** | 1089 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1133 | function | 1 |  |
+| **bulkSetProductCategory** | 1200 | function | 1 |  |
+| **getStockMovements** | 1221 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3263,11 +3263,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| uploadToBlob | 12 | function | 2 |  |
-| deleteFromBlob | 22 | function | 2 | Best-effort remove from Blob storage. |
-| **ImageUploader** | 35 | component | 4 |  |
-| **reorderItems** | 139 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
-| **ImageGalleryUploader** | 147 | component | 1 |  |
+| uploadToBlob | 14 | function | 2 | Removing a photo from a form only drops the link: the form may not be saved and other products may use the file. |
+| **ImageUploader** | 27 | component | 4 |  |
+| **reorderItems** | 127 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
+| **ImageGalleryUploader** | 135 | component | 1 |  |
 
 ### components/products/inline-edit-cell.tsx
 
@@ -3394,6 +3393,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **parseCSV** | 53 | function | 1 |  |
+| **parseFeedNumber** | 132 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
 
 ### lib/product-slug.ts
 
@@ -3500,11 +3500,11 @@
 | **getPublicStoreSettings** | 72 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
 | keepSecret | 81 | function | 1 |  |
 | writeStoreSettings | 86 | function | 1 |  |
-| validateStoreSettingsInput | 231 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
-| **updateStoreSettings** | 268 | function | 1 |  |
-| **clearSiteCache** | 318 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
-| **getGoogleAuthEnabled** | 340 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
-| **sendTestEmail** | 352 | function | 1 | Sends a test email using the current SMTP settings. |
+| validateStoreSettingsInput | 234 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
+| **updateStoreSettings** | 271 | function | 1 |  |
+| **clearSiteCache** | 321 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
+| **getGoogleAuthEnabled** | 343 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
+| **sendTestEmail** | 355 | function | 1 | Sends a test email using the current SMTP settings. |
 
 ### app/actions/settings.ts
 
@@ -3666,7 +3666,7 @@
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
 | **getStoreSettingsInternal** | 111 | function | 47 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
-| **getStoreSettingsOrNull** | 141 | function | 3 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
+| **getStoreSettingsOrNull** | 141 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
 
@@ -4112,7 +4112,7 @@
 | money | 29 | function | 1 |  |
 | dash | 34 | function | 1 |  |
 | **DashboardPage** | 38 | component | 0 |  |
-| FunnelRow | 365 | component | 1 |  |
+| FunnelRow | 367 | component | 1 |  |
 
 ### components/admin-header.tsx
 
@@ -4462,7 +4462,7 @@
 | **ilikeEscaped** | 63 | function | 11 | ILIKE with an explicit ESCAPE clause — pair with escapeLikeWildcards() so user-typed `%`/`_` stay literal. |
 | **normPageParams** | 72 | function | 11 | Normalize page/pageSize for list actions. |
 | **parseListParams** | 85 | function | 4 |  |
-| **readJson** | 121 | function | 18 | Parse a JSON body without using Request.json(). |
+| **readJson** | 121 | function | 17 | Parse a JSON body without using Request.json(). |
 | concatBytes | 163 | function | 1 |  |
 
 ### lib/cache/single-flight.ts

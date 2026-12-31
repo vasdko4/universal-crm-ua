@@ -806,6 +806,12 @@ export async function duplicateProduct(id: number) {
             ...rest,
             slug,
             promId: null,
+            // The copy is a draft: hidden and without stock, otherwise it goes on
+            // sale at once and the same goods are counted twice.
+            isVisible: false,
+            quantity: 0,
+            isInStock: false,
+            stockStatus: 'Немає в наявності',
             nameRu: rest.nameRu ? withSuffix(rest.nameRu, ' (копия)', ADMIN_MAX_LEN.productName) : null,
             nameUk: rest.nameUk ? withSuffix(rest.nameUk, ' (копія)', ADMIN_MAX_LEN.productName) : null,
             sku: rest.sku ? withSuffix(rest.sku, '-COPY', ADMIN_MAX_LEN.sku) : null,
@@ -816,7 +822,7 @@ export async function duplicateProduct(id: number) {
         // zero variants. Copy the source matrix over (new SKUs to avoid clashes).
         await syncRelations(row.id, {
           price: rest.price,
-          quantity: rest.quantity,
+          quantity: 0,
           categoryIds,
           groupIds,
           characteristics: characteristics.map((c) => ({ name: c.name, value: c.value })),
@@ -827,7 +833,7 @@ export async function duplicateProduct(id: number) {
             sku: v.sku ? withSuffix(v.sku, '-COPY', ADMIN_MAX_LEN.sku) : null,
             price: String(v.price ?? 0),
             oldPrice: v.oldPrice != null ? String(v.oldPrice) : null,
-            quantity: v.quantity ?? 0,
+            quantity: 0,
             image: v.image,
           })),
         }, tx)
@@ -885,6 +891,8 @@ async function deleteTrashed(ids?: number[]) {
       await tx.delete(productCategory).where(inArray(productCategory.productId, chunk))
       await tx.delete(productGroupItems).where(inArray(productGroupItems.productId, chunk))
       await tx.delete(productCharacteristics).where(inArray(productCharacteristics.productId, chunk))
+      // Databases upgraded from old versions have no cascade on this table.
+      await tx.delete(productVariants).where(inArray(productVariants.productId, chunk))
       await tx.delete(products).where(inArray(products.id, chunk))
     }
   })

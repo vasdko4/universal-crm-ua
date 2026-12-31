@@ -213,6 +213,72 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       const id = await product({ name_uk: 'я'.repeat(255), sku: 's'.repeat(100) })
       expect((await duplicateProduct(id)).success).toBe(true)
     })
+    it('makes the copy a hidden draft without stock', async () => {
+      const { duplicateProduct } = await import('@/app/actions/products')
+      const id = await product({
+        quantity: 7, variants_enabled: true, options: '[{"name":"a","type":"text","values":["b"]}]',
+      })
+      await pool.query(`INSERT INTO product_variants (product_id, options, price, quantity) VALUES ($1, '{"a":"b"}', 1, 7)`, [id])
+      const copy = await duplicateProduct(id)
+      const row = await one(
+        `SELECT p.is_visible, p.quantity, p.is_in_stock, (SELECT SUM(quantity)::int FROM product_variants WHERE product_id = p.id) v
+           FROM products p WHERE id = $1`,
+        ['id' in copy ? copy.id : 0],
+      )
+      expect(row).toEqual({ is_visible: false, quantity: 0, is_in_stock: false, v: 0 })
+    })
+  })
+
+  describe('categories, import and refunds', () => {
+    const category = async (parent: number | null = null) =>
+      Number((await one(`INSERT INTO categories (name_uk, name_ru, slug, parent_id) VALUES ('К', 'К', $1, $2) RETURNING id`, [`c-${++seq}`, parent])).id)
+
+    it('never builds a cycle from two parallel moves, nor orphans a child', async () => {
+      const { updateCategory, deleteCategory, createCategory } = await import('@/app/actions/categories')
+      const [a, b] = [await category(), await category()]
+      const names = { nameUk: 'К', nameRu: 'К' }
+      const moves = await Promise.all([
+        updateCategory(a, { ...names, parentId: b }),
+        updateCategory(b, { ...names, parentId: a }),
+      ])
+      expect(moves.filter((m) => m.success)).toHaveLength(1)
+      const p = await category()
+      const [child, removed] = await Promise.all([createCategory({ ...names, parentId: p }), deleteCategory(p)])
+      expect([child.success, removed.success].filter(Boolean)).toHaveLength(1)
+      expect((await deleteCategory(999_999)).success).toBe(false)
+    })
+    it('does not count trashed products', async () => {
+      const { getCategories } = await import('@/app/actions/categories')
+      const c = await category()
+      const [live, trashed] = [await product({}), await product({ deleted_at: new Date() })]
+      await pool.query(`INSERT INTO product_category (product_id, category_id) VALUES ($1, $3), ($2, $3)`, [live, trashed, c])
+      expect((await getCategories()).find((x) => x.id === c)?.productCount).toBe(1)
+    })
+    it('imports one file at a time and reports a skipped old price', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      const rows = [{ name_uk: 'Імпорт', sku: 'IMP-1', price: '1 299,50', old_price: 'abc', quantity: '3' }]
+      const runs = await Promise.all([runImport('a.csv', 'csv', rows), runImport('a.csv', 'csv', rows)])
+      expect(runs.filter((r) => r.success)).toHaveLength(1)
+      const { rows: found } = await pool.query(`SELECT price FROM products WHERE sku = 'IMP-1'`)
+      expect(found).toEqual([{ price: '1299.50' }])
+      expect((await one(`SELECT error_log FROM import_tasks ORDER BY id DESC LIMIT 1`)).error_log).toContain('стару ціну')
+    })
+    it('does not simulate a refund of real money, nor mark an online partial refund without an amount', async () => {
+      const { refundPayment } = await import('@/app/actions/payments')
+      const { updateOrderPayment } = await import('@/app/actions/orders')
+      await pool.query(`INSERT INTO payment_gateways (code, name, is_active, is_test_mode) VALUES ('liqpay', 'L', true, true)
+                        ON CONFLICT (code) DO UPDATE SET is_test_mode = true`)
+      const pay = async (ref: string, invoice: string | null) =>
+        Number((await one(
+          `INSERT INTO payments (gateway_code, order_reference, invoice_id, amount, status) VALUES ('liqpay', $1, $2, 50, 'paid') RETURNING id`,
+          [ref, invoice],
+        )).id)
+      expect((await refundPayment(await pay('REAL-1', null))).ok).toBe(false)
+      expect((await one(`SELECT status, refunded_amount::int r FROM payments WHERE order_reference = 'REAL-1'`))).toEqual({ status: 'paid', r: 0 })
+      expect((await refundPayment(await pay('FAKE-1', 'TEST-1'))).ok).toBe(true)
+      const order = await one(`INSERT INTO orders (order_number, status, payment_status, total) VALUES ('REAL-1', 'new', 'paid', 50) RETURNING id`)
+      expect((await updateOrderPayment(Number(order.id), 'partially_refunded')).success).toBe(false)
+    })
   })
 
   describe('orders', () => {

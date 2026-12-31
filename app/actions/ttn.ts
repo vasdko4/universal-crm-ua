@@ -4,7 +4,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { db, pool } from '@/lib/db'
 import { deliveryMethods, orders, orderItems, products } from '@/lib/db/schema'
-import { assertWritePermission } from '@/lib/session'
+import { assertPermission, assertWritePermission } from '@/lib/session'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { buildInternetDocumentPayload, declaredCost, parcelWeightKg, parseCodMode } from '@/lib/delivery/ttn'
 import {
@@ -82,6 +82,9 @@ export async function createTtnForOrder(
   }
   if (order.trackingNumber) return { ok: false, error: 'ТТН уже створена' }
   if (order.status === 'cancelled') return { ok: false, error: 'Замовлення скасовано — ТТН не створено' }
+  if (order.status === 'pending_payment') {
+    return { ok: false, error: 'Замовлення ще не оплачено. Дочекайтеся оплати або змініть статус оплати вручну' }
+  }
 
   const cfg = await npConfig()
   // Without an amount in the waybill Nova Poshta hands the parcel over for
@@ -489,7 +492,7 @@ export async function createTtnForOrder(
 export async function printTtnForOrder(
   orderId: number,
 ): Promise<{ ok: boolean; printUrl?: string; error?: string }> {
-  const user = await assertWritePermission('orders')
+  const user = await assertPermission('orders')
   // Audit #16: printing proxies the NP label PDF with the merchant key in
   // the upstream URL — cap it per admin (30/min, looser than create: a
   // label re-print is harmless, the key must still not be hammered).
