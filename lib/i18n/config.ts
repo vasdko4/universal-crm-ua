@@ -52,3 +52,11 @@ export function pickLocalized(
   if (locale === 'ru') return ru || uk || ''
   return uk || ru || ''
 }
+
+/**
+ * Meta title/description of a page or article: one field, written for the main
+ * language. A translated page uses its own texts instead of the Ukrainian ones.
+ */
+export function ownMeta(locale: Locale, meta: string | null | undefined, titleRu: string | null | undefined): string | null {
+  return locale === 'ru' && titleRu?.trim() ? null : meta?.trim() || null
+}

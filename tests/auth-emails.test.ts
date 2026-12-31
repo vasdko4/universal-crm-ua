@@ -54,3 +54,12 @@ describe('email verification mail html', () => {
     expect(mail.text).toContain('482910')
   })
 })
+
+describe('logo in service mail', () => {
+  const html = (branding: { siteUrl?: string; logoUrl: string }) =>
+    codeMailHtml({ locale: 'uk', title: 'T', intro: 'I', code: '1', codeHint: 'H', ignoreHint: 'G', branding: { storeName: 'Мій', ...branding } })
+  it('is a full address, or the store name when there is none', () => {
+    expect(html({ siteUrl: 'https://shop.test/', logoUrl: '/uploads/l.webp' })).toContain('src="https://shop.test/uploads/l.webp"')
+    expect(html({ logoUrl: '/uploads/l.webp' })).not.toContain('<img')
+  })
+})

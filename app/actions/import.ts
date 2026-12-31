@@ -23,6 +23,7 @@ export type ImportRow = {
   meta_description_uk?: string
   meta_description_ru?: string
   unit?: string
+  available?: string
 }
 
 export async function getImportTasks() {
@@ -58,6 +59,8 @@ async function updateImportedProduct(
   id: number,
   values: ProductUpdate,
   priceAndStock: ProductUpdate,
+  /** The feed says "in stock" without a number. */
+  available: boolean,
   actor: string,
 ) {
   await withDbClient(async (client) => {
@@ -75,6 +78,9 @@ async function updateImportedProduct(
     if (current.variantsEnabled) {
       await tx.update(products).set(values).where(eq(products.id, id))
       return
+    }
+    if (available && (current.quantity ?? 0) < 1) {
+      priceAndStock = { ...priceAndStock, quantity: 1, stockStatus: 'В наявності', isInStock: true }
     }
     // A label typed by the admin ("Під замовлення") survives while there is
     // stock, the same as when the product is saved from its form.
@@ -192,6 +198,8 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
       // For price-only updates, an empty quantity/old_price cell means
       // "don't touch" — not "set to zero/clear".
       const hasQuantity = quantityRaw !== ''
+      const available = !hasQuantity && row.available === 'true'
+      if (available) quantity = 1
       const hasOldPrice = oldPriceRaw !== ''
 
       if (existing.length > 0) {
@@ -221,7 +229,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
             : {}),
         }
         if (ex.slug) {
-          await updateImportedProduct(ex.id, updateValues, priceAndStock, me.name)
+          await updateImportedProduct(ex.id, updateValues, priceAndStock, available, me.name)
         } else {
           // BUGFIX: legacy imports left slug = NULL → storefront 404 /
           // redirect loop for those products. Self-heal the slug on
@@ -232,7 +240,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
           // retry can never reuse it).
           const firstSlug = await generateUniqueSlug(nameUk || nameRu || sku || 'product', ex.id, ex.id)
           await withSlugRetry(firstSlug, async (slug) => {
-            await updateImportedProduct(ex.id, { ...updateValues, slug }, priceAndStock, me.name)
+            await updateImportedProduct(ex.id, { ...updateValues, slug }, priceAndStock, available, me.name)
           })
         }
       } else {

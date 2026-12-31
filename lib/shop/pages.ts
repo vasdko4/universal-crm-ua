@@ -2,7 +2,7 @@ import 'server-only'
 import { and, asc, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { pages } from '@/lib/db/schema'
-import { pickLocalized, type Locale } from '@/lib/i18n/config'
+import { ownMeta, pickLocalized, type Locale } from '@/lib/i18n/config'
 
 /**
  * RU copy for the Universal Magazine demo pages that were seeded without title_ru /
@@ -52,6 +52,20 @@ export async function getPublishedLegalPages(locale: Locale) {
   return rows.map((r) => ({ slug: r.slug, title: pickLocalized(locale, r.title, r.titleRu) }))
 }
 
+/** Pages with "Show in menu" on. The menu title is a single field, in Ukrainian. */
+export async function getMenuPages(locale: Locale) {
+  const rows = await db
+    .select({ slug: pages.slug, title: pages.title, titleRu: pages.titleRu, menuTitle: pages.menuTitle })
+    .from(pages)
+    .where(and(eq(pages.status, 'published'), eq(pages.showInMenu, true)))
+    .orderBy(asc(pages.sortOrder), asc(pages.id))
+
+  return rows.map((r) => ({
+    slug: r.slug,
+    title: pickLocalized(locale, r.menuTitle?.trim() || r.title, r.titleRu),
+  }))
+}
+
 export async function getPageBySlug(slug: string, locale: Locale) {
   const [row] = await db.select().from(pages).where(eq(pages.slug, slug)).limit(1)
   if (!row || row.status !== 'published') return null
@@ -62,6 +76,8 @@ export async function getPageBySlug(slug: string, locale: Locale) {
     slug: row.slug,
     title: pickLocalized(locale, row.title, titleRu),
     content: pickLocalized(locale, row.content, contentRu),
+    metaTitle: ownMeta(locale, row.metaTitle, titleRu),
+    metaDescription: ownMeta(locale, row.metaDescription, titleRu) || pickLocalized(locale, row.excerpt, row.excerptRu) || null,
     updatedAt: row.updatedAt,
   }
 }

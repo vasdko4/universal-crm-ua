@@ -19,6 +19,46 @@ export type ImportRow = {
   meta_description_uk?: string
   meta_description_ru?: string
   unit?: string
+  /** `available` of a YML offer: stock is known, its quantity is not. */
+  available?: string
+}
+
+/**
+ * Text of an uploaded price list. Excel saves "CSV" for Cyrillic in
+ * windows-1251, and reading that as UTF-8 turned every name into "����".
+ */
+export function decodeFeedFile(bytes: ArrayBuffer): string {
+  const head = new TextDecoder('latin1').decode(bytes.slice(0, 200))
+  const declared = /^\s*<\?xml[^>]*encoding=["']([\w-]+)["']/i.exec(head)?.[1]
+  for (const encoding of [declared, 'utf-8']) {
+    if (!encoding) continue
+    try {
+      return new TextDecoder(encoding, { fatal: true }).decode(bytes)
+    } catch {
+      // Unknown or wrong encoding: try the next one.
+    }
+  }
+  return new TextDecoder('windows-1251').decode(bytes)
+}
+
+/** One product of an XML price list; understands our tags and the YML ones Prom exports. */
+export function feedItemRow(tag: (name: string) => string, attr: (name: string) => string): ImportRow & { prom_id: string } {
+  const first = (...names: string[]) => names.map(tag).find(Boolean) ?? ''
+  const available = attr('available').toLowerCase()
+  const quantity = first('quantity', 'quantity_in_stock', 'stock_quantity')
+  return {
+    name_uk: first('name_uk', 'name_ua', 'name'),
+    name_ru: first('name_ru', 'name'),
+    sku: first('sku', 'vendorCode'),
+    prom_id: first('prom_id', 'promid', 'id'),
+    price: tag('price'),
+    old_price: first('old_price', 'oldprice'),
+    quantity: quantity || (available === 'false' ? '0' : ''),
+    description_uk: first('description_uk', 'description_ua'),
+    description_ru: first('description_ru', 'description'),
+    unit: tag('unit'),
+    available,
+  }
 }
 
 // Header aliases: accepts either the plain English keys documented in the UI
@@ -119,7 +159,8 @@ export function parseCSV(text: string): ImportRow[] {
   return records.slice(1).map((values) => {
     const row: Record<string, string> = {}
     headers.forEach((h, i) => {
-      row[h] = (values[i] ?? "").trim()
+      // Our export puts ' before =, +, -, @ so that Excel does not run them.
+      row[h] = (values[i] ?? "").trim().replace(/^'(?=[=+\-@])/, "")
     })
     return row as ImportRow
   })

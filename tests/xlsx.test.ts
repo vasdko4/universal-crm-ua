@@ -13,4 +13,9 @@ describe('buildXlsx', () => {
     expect(text).toContain('<v>199.5</v>')
     expect(text).toContain('Товари')
   })
+
+  it('cuts a cell at the length Excel accepts', () => {
+    const xml = buildXlsx('S', ['a'], [['ы'.repeat(40_000)]]).toString('utf8')
+    expect(xml.match(/ы/g)).toHaveLength(32_767)
+  })
 })

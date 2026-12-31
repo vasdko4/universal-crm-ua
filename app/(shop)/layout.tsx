@@ -22,7 +22,7 @@ import { getActiveModalAds } from '@/app/actions/modal-ads'
 import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getActivePromotions } from '@/lib/shop/queries'
-import { getPublishedLegalPages } from '@/lib/shop/pages'
+import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
 import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
 import { templateFontCss } from '@/lib/shop/template-fonts'
@@ -47,9 +47,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getGoogleAuthEnabled(),
   ])
   const dict = getDictionary(locale)
-  const [categoriesRaw, legalLinks, modalAdsList, activePromos] = await Promise.all([
+  const [categoriesRaw, legalLinks, menuPages, modalAdsList, activePromos] = await Promise.all([
     getShopCategories(locale).catch(() => []),
     getPublishedLegalPages(locale).catch(() => []),
+    getMenuPages(locale).catch(() => []),
     getActiveModalAds().catch(() => []),
     getActivePromotions().catch(() => []),
   ])
@@ -108,6 +109,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               logoUrl={settings?.logoUrl ?? null}
               faviconUrl={settings?.faviconUrl ?? null}
               categories={categories}
+              menuPages={menuPages}
               googleAuthEnabled={googleAuthEnabled}
               phone={settings?.contact.phones?.[0] ?? null}
               workingHoursShort={

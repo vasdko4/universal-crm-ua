@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1963. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1969. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -55,7 +55,8 @@
 | **normalizeLocale** | 11 | function | 3 |  |
 | **localizedPath** | 23 | function | 76 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
-| **pickLocalized** | 47 | function | 14 | Pick a localized value from bilingual DB fields with fallback. |
+| **pickLocalized** | 47 | function | 15 | Pick a localized value from bilingual DB fields with fallback. |
+| **ownMeta** | 60 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
 
 ### lib/i18n/dictionaries.ts
 
@@ -215,24 +216,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| phoneTakenByOther | 26 | function | 3 | The phone number is the stable customer identifier: it must be unique across accounts. |
-| isGoogleLinked | 39 | function | 8 |  |
-| requireVerifiedCurrentEmail | 62 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
-| **checkPhoneAvailable** | 73 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
-| **finalizeCustomerRole** | 90 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
-| **sendEmailVerification** | 114 | function | 3 |  |
-| **confirmEmailVerification** | 160 | function | 1 |  |
-| **saveCustomerPhone** | 197 | function | 1 | After a Google sign-up the account has no phone yet. |
-| **updateCustomerProfile** | 215 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
-| **getEmailChangeAvailability** | 235 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
-| **requestOldEmailChangeCode** | 250 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
-| **requestEmailChange** | 292 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
-| **confirmEmailChange** | 385 | function | 1 | Step 2: user submits the code — verify and swap the email. |
-| hasCredentialPassword | 460 | function | 4 |  |
-| **getProfileSecurity** | 469 | function | 0 | Google-only accounts cannot change email or password. |
-| **requestPasswordChange** | 483 | function | 1 |  |
-| revokeOtherSessions | 533 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
-| **confirmPasswordChange** | 544 | function | 1 |  |
+| phoneTakenByOther | 27 | function | 3 | The phone number is the stable customer identifier: it must be unique across accounts. |
+| isGoogleLinked | 40 | function | 8 |  |
+| requireVerifiedCurrentEmail | 63 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
+| **checkPhoneAvailable** | 74 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
+| **finalizeCustomerRole** | 91 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
+| **sendEmailVerification** | 115 | function | 3 |  |
+| **confirmEmailVerification** | 161 | function | 1 |  |
+| **saveCustomerPhone** | 198 | function | 1 | After a Google sign-up the account has no phone yet. |
+| **updateCustomerProfile** | 216 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
+| **getEmailChangeAvailability** | 236 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
+| **requestOldEmailChangeCode** | 251 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
+| **requestEmailChange** | 293 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
+| **confirmEmailChange** | 386 | function | 1 | Step 2: user submits the code — verify and swap the email. |
+| hasCredentialPassword | 461 | function | 4 |  |
+| **getProfileSecurity** | 470 | function | 0 | Google-only accounts cannot change email or password. |
+| **requestPasswordChange** | 484 | function | 1 |  |
+| revokeOtherSessions | 534 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
+| **confirmPasswordChange** | 545 | function | 1 |  |
 
 ### app/actions/staff-2fa.ts
 
@@ -382,11 +383,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **trustedAuthProxies** | 30 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
-| readGoogleCreds | 58 | function | 1 |  |
-| buildAuth | 85 | function | 2 |  |
-| **getAuth** | 352 | function | 10 |  |
-| **invalidateAuthCache** | 367 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **trustedAuthProxies** | 31 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
+| readGoogleCreds | 59 | function | 1 |  |
+| buildAuth | 86 | function | 2 |  |
+| **getAuth** | 353 | function | 10 |  |
+| **invalidateAuthCache** | 368 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -432,7 +433,7 @@
 |---|--:|---|--:|---|
 | esc | 16 | function | 1 |  |
 | **codeMailHtml** | 24 | function | 2 |  |
-| **buildPasswordResetMail** | 75 | function | 1 | Password-recovery OTP email (better-auth `forget-password` flow). |
+| **buildPasswordResetMail** | 77 | function | 1 | Password-recovery OTP email (better-auth `forget-password` flow). |
 
 ### lib/shop/auth-shortcuts.ts
 
@@ -675,7 +676,7 @@
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
 | **dbForClient** | 108 | function | 31 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 25 | Run `fn` in a single Postgres transaction on one connection. |
+| **withDbClient** | 117 | function | 26 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -975,12 +976,13 @@
 | **monobankCheckStatus** | 445 | function | 5 |  |
 | **monobankRefund** | 481 | function | 1 |  |
 | **liqpayStatusFromPayment** | 530 | function | 2 | Same rule as wfpStatusFromTransaction, for LiqPay statuses. |
-| liqpayData | 535 | function | 1 |  |
-| liqpayRequest | 547 | function | 3 |  |
-| **liqpayCreateInvoice** | 571 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
-| **liqpayCheckStatus** | 618 | function | 4 |  |
-| **liqpayRefund** | 649 | function | 1 |  |
-| **liqpayVerifyCallback** | 683 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
+| liqpaySignature | 539 | function | 2 | base64(sha1(private_key + data + private_key)). |
+| liqpayData | 545 | function | 1 |  |
+| liqpayRequest | 551 | function | 3 |  |
+| **liqpayCreateInvoice** | 575 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
+| **liqpayCheckStatus** | 622 | function | 4 |  |
+| **liqpayRefund** | 653 | function | 1 |  |
+| **liqpayVerifyCallback** | 687 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
 
 ### lib/payments/expire-pending.ts
 
@@ -1320,13 +1322,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| normName | 61 | function | 1 |  |
-| normSku | 66 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
-| applyCharacteristics | 78 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
-| mapWithConcurrency | 110 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
-| newSyncResult | 145 | function | 1 |  |
-| **syncPromProducts** | 159 | function | 3 |  |
-| runSyncPromProducts | 194 | function | 1 |  |
+| normName | 62 | function | 1 |  |
+| normSku | 67 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
+| applyCharacteristics | 79 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
+| saveStock | 111 | function | 1 | Writes the stock together with its line in the product's stock history. |
+| mapWithConcurrency | 129 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
+| newSyncResult | 164 | function | 1 |  |
+| **syncPromProducts** | 178 | function | 3 |  |
+| runSyncPromProducts | 213 | function | 1 |  |
 
 ### lib/shop/prom-image.ts
 
@@ -1675,7 +1678,7 @@
 | **extractBrand** | 159 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
 | **merchantReturnPolicy** | 174 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 192 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 208 | function | 3 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **getPublicSiteUrl** | 208 | function | 5 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -1704,16 +1707,16 @@
 |---|--:|---|--:|---|
 | toAbsolute | 6 | function | 1 |  |
 | **escapeXml** | 51 | function | 3 |  |
-| **htmlToPlainText** | 68 | function | 3 | Feed descriptions must be plain text — admin copy is rich HTML. |
-| **priceTag** | 76 | function | 3 |  |
-| **formatShippingPrice** | 85 | function | 2 | Google requires `g:shipping > g:price` as `80.00 UAH`. |
-| **formatShippingWeightKg** | 97 | function | 1 |  |
-| **normalizeGtin** | 103 | function | 3 | GTIN/EAN/UPC: 8, 12, 13 or 14 digits after stripping punctuation. |
-| **variantColorSize** | 113 | function | 1 |  |
-| variantLive | 145 | function | 1 |  |
-| **expandFeedOffers** | 150 | function | 1 | One Merchant row per purchasable offer (parent, or each in-stock variant). |
-| **buildItemXml** | 209 | function | 1 |  |
-| **buildMerchantRss** | 279 | function | 1 |  |
+| **htmlToPlainText** | 70 | function | 3 | Feed descriptions must be plain text — admin copy is rich HTML. |
+| **priceTag** | 78 | function | 3 |  |
+| **formatShippingPrice** | 87 | function | 2 | Google requires `g:shipping > g:price` as `80.00 UAH`. |
+| **formatShippingWeightKg** | 99 | function | 1 |  |
+| **normalizeGtin** | 105 | function | 3 | GTIN/EAN/UPC: 8, 12, 13 or 14 digits after stripping punctuation. |
+| **variantColorSize** | 115 | function | 1 |  |
+| variantLive | 147 | function | 1 |  |
+| **expandFeedOffers** | 152 | function | 1 | One Merchant row per purchasable offer (parent, or each in-stock variant). |
+| **buildItemXml** | 211 | function | 1 |  |
+| **buildMerchantRss** | 281 | function | 1 |  |
 
 ## promotions — Акции и промокоды
 
@@ -2068,7 +2071,7 @@
 | **saveAbandonedCart** | 41 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
 | **getAbandonedCarts** | 117 | function | 1 |  |
 | **sendCartReminder** | 154 | function | 1 | Sends a reminder email to the visitor who abandoned the cart. |
-| **dismissAbandonedCarts** | 319 | function | 1 | Removes carts from the list (e.g. |
+| **dismissAbandonedCarts** | 320 | function | 1 | Removes carts from the list (e.g. |
 
 ### app/actions/cart.ts
 
@@ -2422,7 +2425,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **recordStockMovement** | 9 | function | 6 |  |
+| **recordStockMovement** | 9 | function | 7 |  |
 
 ### scripts/recompute-orders-count.mjs
 
@@ -2763,7 +2766,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **generateMetadata** | 13 | function | 0 |  |
-| **InfoPage** | 50 | component | 0 |  |
+| **InfoPage** | 52 | component | 0 |  |
 
 ### app/(shop)/articles/[slug]/page.tsx
 
@@ -2900,7 +2903,7 @@
 | **getPublishedArticleCategories** | 25 | function | 1 | Categories that have at least one published article, with counts. |
 | **getPublishedArticles** | 40 | function | 1 |  |
 | **getArticleBySlug** | 89 | function | 2 | cache(): the page and its metadata share one read, so a visit is one view. |
-| **getRelatedArticles** | 129 | function | 1 |  |
+| **getRelatedArticles** | 131 | function | 1 |  |
 
 ### lib/shop/pages.ts
 
@@ -2908,7 +2911,8 @@
 |---|--:|---|--:|---|
 | demoRu | 33 | function | 1 |  |
 | **getPublishedLegalPages** | 41 | function | 1 |  |
-| **getPageBySlug** | 55 | function | 4 |  |
+| **getMenuPages** | 56 | function | 1 | Pages with "Show in menu" on. |
+| **getPageBySlug** | 69 | function | 4 |  |
 
 ### scripts/seed-articles.mjs
 
@@ -3142,10 +3146,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getImportTasks** | 28 | function | 1 |  |
-| **deleteImportTask** | 37 | function | 1 |  |
-| updateImportedProduct | 57 | function | 1 | Updates one product and journals the stock change. |
-| **runImport** | 93 | function | 1 |  |
+| **getImportTasks** | 29 | function | 1 |  |
+| **deleteImportTask** | 38 | function | 1 |  |
+| updateImportedProduct | 58 | function | 1 | Updates one product and journals the stock change. |
+| **runImport** | 99 | function | 1 |  |
 
 ### app/actions/products.ts
 
@@ -3172,15 +3176,15 @@
 | **permanentlyDeleteProducts** | 887 | function | 1 |  |
 | **getLowStockProducts** | 903 | function | 1 | Business alert: visible products that are running out of stock. |
 | **emptyTrash** | 928 | function | 1 |  |
-| uniqueIds | 937 | function | 9 |  |
-| splitVariantProducts | 944 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 955 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 980 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1042 | function | 1 |  |
-| **bulkSetProductDiscount** | 1075 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1119 | function | 1 |  |
-| **bulkSetProductCategory** | 1186 | function | 1 |  |
-| **getStockMovements** | 1207 | function | 1 |  |
+| uniqueIds | 940 | function | 9 |  |
+| splitVariantProducts | 947 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 958 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 983 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1045 | function | 1 |  |
+| **bulkSetProductDiscount** | 1078 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1122 | function | 1 |  |
+| **bulkSetProductCategory** | 1189 | function | 1 |  |
+| **getStockMovements** | 1210 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3284,9 +3288,9 @@
 |---|--:|---|--:|---|
 | tpl | 38 | function | 2 |  |
 | parseXML | 45 | function | 1 |  |
-| statusConfig | 66 | function | 1 |  |
-| PromImportCard | 85 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| **ImportManager** | 220 | component | 1 |  |
+| statusConfig | 57 | function | 1 |  |
+| PromImportCard | 76 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
+| **ImportManager** | 211 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -3427,8 +3431,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **parseCSV** | 53 | function | 1 |  |
-| **parseFeedNumber** | 132 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
+| **decodeFeedFile** | 30 | function | 1 | Text of an uploaded price list. |
+| **feedItemRow** | 45 | function | 1 | One product of an XML price list; understands our tags and the YML ones Prom exports. |
+| **parseCSV** | 93 | function | 1 |  |
+| **parseFeedNumber** | 173 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
 
 ### lib/product-slug.ts
 
@@ -3526,7 +3532,7 @@
 | zipStore | 24 | function | 1 |  |
 | xmlEscape | 66 | function | 1 |  |
 | columnName | 76 | function | 1 |  |
-| **buildXlsx** | 89 | function | 1 |  |
+| **buildXlsx** | 92 | function | 1 |  |
 
 ### scripts/seed-100-products.mjs
 
@@ -4000,7 +4006,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **HeaderActions** | 36 | component | 2 | Favorites, account and cart buttons of the desktop header. |
-| **SiteHeader** | 106 | component | 1 |  |
+| **SiteHeader** | 108 | component | 1 |  |
 
 ### components/shop/styled-header.tsx
 

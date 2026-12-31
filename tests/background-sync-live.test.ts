@@ -210,6 +210,18 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
     expect(inStock.get(plain)).toBe(false)
   })
 
+  it('Prom stock keeps a label typed by the admin and is written to the stock history', async () => {
+    const { syncPromProducts } = await import('@/lib/prom/sync')
+    const id = await promProduct('LAMP', 100, [])
+    await pool.query(`UPDATE products SET quantity = 5, stock_status = 'Під замовлення' WHERE id = $1`, [id])
+    promList.mockResolvedValue({ items: [promRow(1, 'LAMP', 100, 3)], truncated: false })
+    await syncPromProducts()
+    const { rows } = await pool.query('SELECT quantity, stock_status FROM products WHERE id = $1', [id])
+    expect(rows[0]).toEqual({ quantity: 3, stock_status: 'Під замовлення' })
+    const moves = await pool.query('SELECT delta, quantity_after, actor FROM stock_movements WHERE product_id = $1', [id])
+    expect(moves.rows).toEqual([{ delta: -2, quantity_after: 3, actor: 'Prom' }])
+  })
+
   it('a zero price on Prom never becomes the selling price', async () => {
     const { syncPromProducts } = await import('@/lib/prom/sync')
     const id = await promProduct('LAMP', 100, [])

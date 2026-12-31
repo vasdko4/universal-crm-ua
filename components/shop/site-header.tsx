@@ -94,6 +94,8 @@ export type SiteHeaderProps = {
   logoUrl: string | null
   faviconUrl: string | null
   categories: HeaderCategory[]
+  /** Info pages with "Show in menu" on. */
+  menuPages?: { slug: string; title: string }[]
   googleAuthEnabled?: boolean
   /** First contact phone from settings (layout passes it); null hides the row. */
   phone?: string | null
@@ -108,6 +110,7 @@ export function SiteHeader({
   logoUrl,
   faviconUrl,
   categories,
+  menuPages = [],
   googleAuthEnabled = false,
   phone = null,
   workingHoursShort = null,
@@ -184,7 +187,7 @@ export function SiteHeader({
 
       {/* Desktop primary nav */}
       <nav className="hidden border-t border-border lg:block">
-        <div className="mx-auto flex max-w-7xl items-center gap-1 px-4 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-1 px-4 lg:px-8">
           <Link
             href={lp('/catalog')}
             className="border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
@@ -203,6 +206,15 @@ export function SiteHeader({
           >
             {dict.nav.articles}
           </Link>
+          {menuPages.map((page) => (
+            <Link
+              key={page.slug}
+              href={lp(`/${page.slug}`)}
+              className="border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
+            >
+              {page.title}
+            </Link>
+          ))}
         </div>
       </nav>
 

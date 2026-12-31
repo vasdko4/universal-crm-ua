@@ -34,13 +34,15 @@ export async function generateMetadata({
   const path = `/${slug}`
   const siteUrl = await getCanonicalSiteUrl()
   return {
-    title: page.title,
+    title: page.metaTitle || page.title,
+    description: page.metaDescription || undefined,
     alternates: {
       canonical: await canonicalUrl(localizedPath(path, locale)),
       languages: { uk: path, ru: localizedPath(path, 'ru'), 'x-default': path },
     },
     openGraph: {
-      title: page.title,
+      title: page.metaTitle || page.title,
+      description: page.metaDescription || undefined,
       type: 'website',
       url: `${siteUrl}${localizedPath(path, locale)}`,
     },

@@ -10,6 +10,7 @@ import { authRateLimitStorage } from '@/lib/auth-rate-limit-storage'
 import { decryptSecret } from '@/lib/secrets'
 import { reportError } from '@/lib/server-errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { buildPasswordResetMail } from '@/lib/shop/auth-emails'
 
 /**
@@ -110,7 +111,7 @@ function buildAuth(google: GoogleCreds) {
           const locale = settings?.defaultLocale === 'ru' ? 'ru' : 'uk'
           const mail = buildPasswordResetMail(locale, otp, {
             storeName: settings?.storeName,
-            siteUrl: settings?.seo?.siteUrl,
+            siteUrl: await getPublicSiteUrl(),
             logoUrl: settings?.logoUrl,
             supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
           })

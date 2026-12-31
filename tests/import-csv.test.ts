@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseCSV, parseFeedNumber } from '@/lib/import-csv'
+import { decodeFeedFile, feedItemRow, parseCSV, parseFeedNumber } from '@/lib/import-csv'
 
 describe('parseCSV', () => {
   it('parses a simple ;-delimited file with Russian export headers', () => {
@@ -73,5 +73,38 @@ describe('parseFeedNumber', () => {
       expect(parseFeedNumber(raw), raw).toBe(value)
     }
     for (const raw of ['', '1,299', 'abc', '12 грн', '1e5']) expect(parseFeedNumber(raw), raw).toBeNaN()
+  })
+})
+
+describe('files from other programs', () => {
+  const cp1251 = (text: string) =>
+    Uint8Array.from([...text].map((ch) => {
+      const code = ch.charCodeAt(0)
+      if (code < 128) return code
+      if (ch === 'і') return 0xb3
+      return code - 0x410 + 0xc0
+    })).buffer
+
+  it('reads a CSV that Excel saved in windows-1251', () => {
+    expect(parseCSV(decodeFeedFile(cp1251('name_uk;price\nКабелі;10')))[0].name_uk).toBe('Кабелі')
+    expect(decodeFeedFile(new TextEncoder().encode('Кабелі').buffer)).toBe('Кабелі')
+    expect(decodeFeedFile(cp1251('<?xml version="1.0" encoding="windows-1251"?><n>Чай</n>'))).toContain('Чай')
+    expect(decodeFeedFile(new TextEncoder().encode('<?xml version="1.0" encoding="nope"?>Чай').buffer)).toContain('Чай')
+  })
+
+  it('drops the apostrophe our export puts before a formula sign', () => {
+    const [row] = parseCSV('name_uk;sku;price\n"\'- набір";"\'+A1";5')
+    expect(row).toMatchObject({ name_uk: '- набір', sku: '+A1' })
+    expect(parseCSV("name_uk;price\n'90s;5")[0].name_uk).toBe("'90s")
+  })
+
+  it('understands the YML tags of a Prom export', () => {
+    const offer = (tags: Record<string, string>, attrs: Record<string, string> = {}) =>
+      feedItemRow((n) => tags[n] ?? '', (n) => attrs[n] ?? '')
+    expect(offer({ name: 'Чайник', name_ua: 'Чайнік', vendorCode: 'A', price: '5', quantity_in_stock: '4' })).toMatchObject({
+      name_uk: 'Чайнік', name_ru: 'Чайник', sku: 'A', quantity: '4',
+    })
+    expect(offer({ name: 'x' }, { available: 'false' }).quantity).toBe('0')
+    expect(offer({ name: 'x' }, { available: 'true' })).toMatchObject({ quantity: '', available: 'true' })
   })
 })

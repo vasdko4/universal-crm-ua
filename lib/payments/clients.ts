@@ -532,15 +532,19 @@ export function liqpayStatusFromPayment(status: unknown): string | null {
   return typeof mapped === 'string' ? mapped : null
 }
 
+/**
+ * base64(sha1(private_key + data + private_key)). LiqPay fixes both the formula
+ * and SHA-1 (its official SDKs do the same), so another hash is refused.
+ */
+function liqpaySignature(privateKey: string, data: string): string {
+  // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
+  const hash = crypto.createHash('sha1') // NOSONAR typescript:S4790 — required by the LiqPay protocol
+  return hash.update(privateKey + data + privateKey, 'utf8').digest('base64')
+}
+
 function liqpayData(privateKey: string, params: Record<string, unknown>) {
   const data = Buffer.from(JSON.stringify(params), 'utf8').toString('base64')
-  // LiqPay signature is base64(sha1(private_key + data + private_key)) —
-  // the protocol mandates SHA-1; there is no stronger option.
-  // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
-  const signature = crypto
-    .createHash('sha1')
-    .update(privateKey + data + privateKey, 'utf8')
-    .digest('base64')
+  const signature = liqpaySignature(privateKey, data)
   return { data, signature }
 }
 
@@ -685,11 +689,7 @@ export function liqpayVerifyCallback(
   data: string,
   signature: string,
 ): LiqPayCallback {
-  // nosemgrep: javascript.node-stdlib.cryptography.crypto-weak-algorithm.crypto-weak-algorithm
-  const expected = crypto
-    .createHash('sha1')
-    .update(privateKey + data + privateKey, 'utf8')
-    .digest('base64')
+  const expected = liqpaySignature(privateKey, data)
   const left = Buffer.from(expected)
   const right = Buffer.from(signature)
   const valid = left.length === right.length && crypto.timingSafeEqual(left, right)

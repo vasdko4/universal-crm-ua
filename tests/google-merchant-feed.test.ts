@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  escapeXml,
   normalizeGtin,
   formatShippingPrice,
   formatShippingWeightKg,
@@ -268,5 +269,11 @@ describe('feed hygiene', () => {
     expect(buildItemXml({ ...offer, name: '  ' }, 'https://magazine.store', 'uk', merchant)).toBe('')
     expect(buildItemXml({ ...offer, price: 0 }, 'https://magazine.store', 'uk', merchant)).toBe('')
     expect(buildItemXml({ ...offer, price: -5 }, 'https://magazine.store', 'uk', merchant)).toBe('')
+  })
+})
+
+describe('control characters', () => {
+  it('do not break the XML', () => {
+    expect(escapeXml('a\u0000\u000b\u001fb\tc & d')).toBe('ab\tc &amp; d')
   })
 })

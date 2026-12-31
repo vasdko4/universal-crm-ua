@@ -65,4 +65,16 @@ describe.skipIf(!live.available)('favourites, searches and reports on a live dat
       { name: 'Іван Петренко', phone: '+380501112233', orders: 2, total: 150 },
     ])
   })
+
+  it('a page marked for the menu gets there, and its SEO fields are used in Ukrainian only', async () => {
+    const { getMenuPages, getPageBySlug } = await import('@/lib/shop/pages')
+    await pool.query(`
+      INSERT INTO pages (title, title_ru, slug, status, show_in_menu, menu_title, meta_title, meta_description) VALUES
+      ('Гарантія та повернення', 'Гарантия', 'warranty', 'published', true, 'Гарантія', 'SEO', 'SEO опис'),
+      ('Чернетка', NULL, 'draft-x', 'draft', true, NULL, NULL, NULL)`)
+    expect(await getMenuPages('uk')).toEqual([{ slug: 'warranty', title: 'Гарантія' }])
+    expect(await getMenuPages('ru')).toEqual([{ slug: 'warranty', title: 'Гарантия' }])
+    expect(await getPageBySlug('warranty', 'uk')).toMatchObject({ metaTitle: 'SEO', metaDescription: 'SEO опис' })
+    expect(await getPageBySlug('warranty', 'ru')).toMatchObject({ metaTitle: null, metaDescription: null })
+  })
 })
