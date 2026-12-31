@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Sparkles, Trash2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { loadDemoCatalog, removeDemoCatalog } from '@/app/actions/demo-catalog'

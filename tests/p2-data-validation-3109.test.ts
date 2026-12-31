@@ -68,7 +68,7 @@ describe('#13 orders validation', () => {
     expect(fn).toContain('input.items.length > 100')
     expect(fn).toContain('item.quantity > 999')
     expect(fn).toContain('MONEY_12_2_MAX')
-    expect(fn).toContain('Клієнт не знайдений')
+    expect(fn).toContain('Клієнта не знайдено')
     expect(fn).toContain('Імʼя клієнта занадто довге')
     expect(fn).toContain('Некоректна вартість доставки')
   })
@@ -98,7 +98,7 @@ describe('#13 orders validation', () => {
   it('refundOrder is rate-limited per admin (refundPayment has no limit of its own)', () => {
     const fn = fnSection(src, 'refundOrder')
     expect(fn).toContain("isRateLimited('order-refund'")
-    expect(fn).toContain('Некорректний id замовлення')
+    expect(fn).toContain('Некоректний id замовлення')
   })
 })
 

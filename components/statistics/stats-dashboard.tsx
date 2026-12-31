@@ -490,6 +490,9 @@ export function StatsDashboard({
               <p className="text-2xl font-semibold text-foreground">{money(summary.revenue, locale)}</p>
               <TrendBadge value={summary.trends.revenue} />
             </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t.statistics.cardRevenueReceived.replace('{sum}', money(summary.receivedRevenue, locale))}
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-sm text-muted-foreground">{t.statistics.cardCost}</p>

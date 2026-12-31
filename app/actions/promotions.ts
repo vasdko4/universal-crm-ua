@@ -84,7 +84,7 @@ function validateTargetIds(ids: unknown, label: string): string | null {
 }
 
 function validate(input: PromotionInput): string | null {
-  if (!input || typeof input !== 'object') return 'Некорректні дані акції'
+  if (!input || typeof input !== 'object') return 'Некоректні дані акції'
   // Enum allowlists: a direct action call (not the admin form) used to be
   // able to store an arbitrary type/discountType/targetType, which then
   // broke eligibility evaluation downstream. Reject anything outside the

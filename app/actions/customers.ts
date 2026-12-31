@@ -146,14 +146,14 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 function validate(input: CustomerInput): string | null {
-  if (!input || typeof input !== 'object') return 'Некорректні дані клієнта'
+  if (!input || typeof input !== 'object') return 'Некоректні дані клієнта'
   // typeof guards: a direct action call could pass numbers/objects where
   // strings are expected — `.trim()` on those throws, and a non-string
   // reliabilityScore used to reach the integer column as a 500.
   const badString = (v: unknown): boolean => v != null && typeof v !== 'string'
   if (badString(input.firstName) || badString(input.lastName) || badString(input.phone) ||
       badString(input.email) || badString(input.note)) {
-    return 'Некорректні дані клієнта'
+    return 'Некоректні дані клієнта'
   }
   if (!input.firstName?.trim()) return 'Имя обязательно'
   if (!input.phone?.trim()) return 'Основной телефон обязателен'

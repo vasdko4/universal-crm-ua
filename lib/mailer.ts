@@ -86,10 +86,14 @@ export async function sendMail(payload: MailPayload): Promise<{ sent: boolean; f
     host: String(email.smtpHost),
     port: Number.parseInt(String(email.smtpPort || '587'), 10),
     secure: String(email.smtpPort) === '465',
-    auth: { user: String(email.smtpUser), pass: String(email.smtpPassword || '') },
+    auth: { user: String(email.smtpUser), pass: String(email.smtpPassword || process.env.SMTP_PASSWORD || '') },
     // Never fall back to an unencrypted connection on port 587 (STARTTLS).
     requireTLS: String(email.smtpPort) !== '465',
     ...(dkim ? { dkim } : {}),
+    // Defaults are minutes long, and checkout waits for some of these mails.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   })
 
   // Strip header-injection attempts: raw newlines in user-influenced values

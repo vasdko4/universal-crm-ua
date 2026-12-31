@@ -974,6 +974,7 @@
   ],
   "readBy": [
    "app/actions/orders.ts#getOrder",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
    "lib/payments/settle.ts#flagPaidAfterCancel"
   ],
   "writtenBy": [
@@ -2156,9 +2157,7 @@
    "app/actions/products.ts#getProduct",
    "app/actions/prom-import.ts#runImportBatch",
    "app/api/admin/products/export/route.ts#GET",
-   "lib/shop/queries.ts#_getCatalogProducts",
-   "lib/shop/queries.ts#countCatalogFacets",
-   "lib/shop/queries.ts#_getPriceBounds",
+   "lib/shop/queries.ts#catalogConditions",
    "lib/shop/queries.ts#_getProductByWhere",
    "lib/shop/queries.ts#_getRelatedProducts",
    "lib/shop/queries.ts#_getShopCategories"
@@ -2637,7 +2636,8 @@
    "app/actions/feedback.ts#getPublicApprovedReviews",
    "app/actions/feedback.ts#getReviewsStats",
    "app/actions/orders.ts#getOpsQueue",
-   "lib/shop/queries.ts#getApprovedReviews"
+   "lib/shop/queries.ts#getApprovedReviews",
+   "lib/shop/queries.ts#getReviewSummary"
   ],
   "writtenBy": [
    "app/actions/feedback.ts#createReview",
@@ -2982,6 +2982,7 @@
    "lib/shop/backfill-feed-titles.ts#run",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/queries.ts#catalogConditions",
    "lib/shop/queries.ts#_getCatalogProducts",
    "lib/shop/queries.ts#countCatalogFacets",
    "lib/shop/queries.ts#_getPriceBounds",
@@ -2996,6 +2997,8 @@
    "lib/shop/queries.ts#_getRelatedProducts",
    "lib/shop/queries.ts#_getShopCategories",
    "lib/shop/queries.ts#getSitemapProducts",
+   "lib/shop/queries.ts#getProductPromotionDeadline",
+   "lib/shop/queries.ts#attachPromoBadges",
    "lib/shop/queries.ts#getPromotionProducts",
    "lib/shop/queries.ts#findDealProduct",
    "scripts/seed-100-products.mjs#main",
@@ -3924,6 +3927,7 @@
   "drizzle": "storeSettings",
   "logicalRefs": [],
   "readBy": [
+   "app/actions/analytics.ts#saveCampaignSpend",
    "app/actions/settings-store.ts#writeStoreSettings",
    "lib/auth.ts#readGoogleCreds",
    "lib/net/storage-origin.ts#load",
@@ -4042,7 +4046,6 @@
    "app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage",
    "app/actions/db-config.ts#saveDatabaseConfig",
    "app/actions/setup.ts#isSetupNeeded",
-   "app/actions/shop-auth.ts#phoneTakenByOther",
    "app/actions/shop-auth.ts#requireVerifiedCurrentEmail",
    "app/actions/shop-auth.ts#sendEmailVerification",
    "app/actions/shop-auth.ts#confirmEmailVerification",
@@ -4066,6 +4069,7 @@
    "lib/session.ts#getShopUser",
    "lib/session.ts#mustEnrollTwoFactor",
    "lib/session.ts#staffTwoFactorSatisfied",
+   "lib/shop/phone-owner.ts#phoneTakenByOther",
    "scripts/e2e-bootstrap.mjs#main"
   ],
   "writtenBy": [

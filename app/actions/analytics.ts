@@ -2,7 +2,7 @@
 
 import { pool, withDbClient } from '@/lib/db'
 import { extractProductSlug } from '@/lib/shop/product-path'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { headers } from 'next/headers'
 import { assertPermission, assertWritePermission, getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
@@ -19,12 +19,13 @@ import {
 } from '@/lib/analytics/funnel'
 import { kyivDayBoundary, SHOP_TZ } from '@/lib/shop/promo-dates'
 import {
+  applySpendChanges,
   mergeSpendIntoReport,
-  validateSpendEntries,
+  validateSpendChanges,
   DIRECT_SOURCE_SENTINEL,
   type CampaignReportRow,
 } from '@/lib/analytics/roas'
-import { getStoreSettingsInternal, normalizeAdsSpend } from '@/lib/store-settings'
+import { getStoreSettingsInternal, normalizeAdsSpend, STORE_SETTINGS_TAG } from '@/lib/store-settings'
 import { normDays, normLimit } from '@/lib/api/helpers'
 import { auditLog } from '@/lib/audit-log'
 import {
@@ -33,6 +34,7 @@ import {
   netItemTotal,
   netOrderTotal,
   ORDER_MONEY_RECEIVED,
+  moneyReceivedWhere,
 } from '@/lib/analytics/financial'
 
 async function adminLocale(): Promise<Locale> {
@@ -93,7 +95,7 @@ export async function getBestsellers(limit = 20): Promise<BestsellerRow[]> {
        (array_agg(COALESCE(p.image, oi.image) ORDER BY oi.id DESC))[1] AS image,
        (array_agg(COALESCE(p.price, oi.price) ORDER BY oi.id DESC))[1]::float AS price,
        SUM(oi.quantity)::int AS units_sold,
-       SUM(oi.total)::float AS revenue,
+       SUM(${netItemTotal('oi', 'o')})::float AS revenue,
        COUNT(DISTINCT oi.order_id)::int AS orders_count,
        COALESCE(bool_or(p.is_popular), false) AS is_popular
      FROM order_items oi
@@ -137,6 +139,8 @@ export type StatsSummary = {
   addToCarts: number
   orders: number
   revenue: number
+  /** The part of `revenue` the shop already has (same rule as the dashboard card). */
+  receivedRevenue: number
   /** Total purchase cost of sold items over the period. */
   costTotal: number
   /** Net profit: revenue minus purchase costs (закупка). */
@@ -258,6 +262,7 @@ export async function getStatsSummary(
         -- at total minus refunded_amount; fully-refunded ones are excluded
         -- by the predicate below, so their refunded_amount never lands here.
         COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS revenue,
+        COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')} AND ${moneyReceivedWhere('o')}), 0)::float AS received,
         COUNT(*) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')})::int AS prev_orders,
         COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_revenue,
         -- Refunded sums for the profit query below: profit nets the same
@@ -348,6 +353,7 @@ export async function getStatsSummary(
     addToCarts,
     orders,
     revenue,
+    receivedRevenue: r.received ?? 0,
     costTotal,
     profit,
     // Margin against net revenue: the numerator (profit) is already net of
@@ -832,7 +838,7 @@ export async function getTopProductsPeriod(days = 30, limit = 10): Promise<TopPr
        (array_agg(${productNameExpr(locale)} ORDER BY oi.id DESC))[1] AS name,
        (array_agg(COALESCE(p.image, oi.image) ORDER BY oi.id DESC))[1] AS image,
        SUM(oi.quantity)::int AS units_sold,
-       SUM(oi.total)::float AS revenue,
+       SUM(${netItemTotal('oi', 'o')})::float AS revenue,
        SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity)::float AS profit
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
@@ -870,7 +876,7 @@ export async function getCategorySales(days = 30, limit = 8): Promise<CategorySa
     `SELECT
        ${categoryNameExpr(locale)} AS name,
        SUM(oi.quantity)::int AS units_sold,
-       SUM(oi.total)::float AS revenue
+       SUM(${netItemTotal('oi', 'o')})::float AS revenue
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
      JOIN product_category pc ON pc.product_id = oi.product_id
@@ -899,7 +905,9 @@ export type CustomerInsights = {
 
 export async function getCustomerInsights(days = 30): Promise<CustomerInsights> {
   days = normDays(days)
-  await assertPermission('statistics')
+  const user = await assertPermission('statistics')
+  // Phone numbers belong to the customers section; without it only the name is shown.
+  const showPhones = hasPermission(user.permissions, 'customers')
   const [agg, top] = await Promise.all([
     pool.query(
       `WITH period_orders AS (
@@ -955,7 +963,7 @@ export async function getCustomerInsights(days = 30): Promise<CustomerInsights> 
     avgItemsPerOrder: a.avg_items ?? 0,
     topCustomers: top.rows.map((r) => ({
       name: r.name ?? '—',
-      phone: r.phone ?? '',
+      phone: showPhones ? (r.phone ?? '') : '',
       orders: r.orders,
       total: r.total,
     })),
@@ -1080,7 +1088,7 @@ export async function getProductAnalytics(productId: number, days = 30): Promise
     pool.query(
       `SELECT
         COALESCE(SUM(oi.quantity), 0)::int AS units_sold,
-        COALESCE(SUM(oi.total), 0)::float AS revenue,
+        COALESCE(SUM(${netItemTotal('oi', 'o')}), 0)::float AS revenue,
         COUNT(DISTINCT oi.order_id)::int AS orders_count
        FROM order_items oi
        JOIN orders o ON o.id = oi.order_id
@@ -1199,7 +1207,8 @@ export async function getCampaignReport(
        COALESCE(NULLIF(o.utm_medium, ''), '') AS medium,
        COALESCE(NULLIF(o.utm_campaign, ''), '') AS campaign,
        COUNT(*)::int AS orders,
-       COALESCE(SUM(${netOrderTotal('o', 'p')}), 0)::float AS revenue
+       -- Money the shop really got: an order nobody paid for must not raise ROAS.
+       COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE ${moneyReceivedWhere('o')}), 0)::float AS revenue
      FROM orders o
      ${financialPaymentsJoin('o', 'p')}
      WHERE ${financialOrdersWhere('o')}
@@ -1219,6 +1228,7 @@ export async function getCampaignReport(
       revenue: r.revenue ?? 0,
     })),
     settings.adsSpend?.entries ?? [],
+    { from, to },
   )
   const orders = rows.reduce((s, r) => s + r.orders, 0)
   const revenue = rows.reduce((s, r) => s + r.revenue, 0)
@@ -1228,24 +1238,28 @@ export async function getCampaignReport(
 }
 
 /**
- * Saves the manually-entered ad spend for the ROAS report. The UI posts the
- * full table; entries are validated (see lib/analytics/roas.ts) and the
- * whole ads_spend setting is replaced — one JSON setting, no schema churn
- * per campaign.
+ * Saves the ad spend entered for the shown period. Only the posted campaigns
+ * change, and only inside that period: other months and campaigns that had no
+ * orders in it keep their numbers. `spend: null` removes the amount.
  */
 export async function saveCampaignSpend(
   entries: unknown,
+  fromRaw?: string,
+  toRaw?: string,
 ): Promise<{ success: boolean; saved: number }> {
   await assertWritePermission('statistics')
-  const clean = validateSpendEntries(entries)
-  // Re-normalize so what is stored is exactly what normalizeAdsSpend will
-  // read back (dedup, rounding, clamping) — no drift between write and read.
-  const normalized = normalizeAdsSpend({ entries: clean })
-  await pool.query(`UPDATE store_settings SET ads_spend = $1, updated_at = NOW() WHERE id = 1`, [
-    JSON.stringify(normalized),
-  ])
-  revalidatePath('/admin/analytics')
-  return { success: true, saved: normalized.entries.length }
+  const { from, to } = parseDateRange(fromRaw, toRaw)
+  const changes = validateSpendChanges(entries)
+  await withDbClient(async (client) => {
+    const { rows } = await client.query('SELECT ads_spend FROM store_settings WHERE id = 1 FOR UPDATE')
+    const stored = normalizeAdsSpend(rows[0]?.ads_spend).entries
+    // Re-normalize so what is stored is exactly what will be read back.
+    const next = normalizeAdsSpend({ entries: applySpendChanges(stored, changes, { from, to }) })
+    await client.query(`UPDATE store_settings SET ads_spend = $1, updated_at = NOW() WHERE id = 1`, [JSON.stringify(next)])
+  })
+  revalidateTag(STORE_SETTINGS_TAG, 'max')
+  revalidatePath('/admin/statistics')
+  return { success: true, saved: changes.length }
 }
 
 /* --------------------- Checkout funnel (admin) --------------------- */

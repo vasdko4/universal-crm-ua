@@ -273,7 +273,7 @@ export async function updateStoreSettings(data: Partial<StoreSettingsData>) {
   try {
     validateStoreSettingsInput(data)
   } catch (e) {
-    return { success: false as const, error: e instanceof Error ? e.message : 'Некорректні налаштування' }
+    return { success: false as const, error: e instanceof Error ? e.message : 'Некоректні налаштування' }
   }
   // The settings UI keeps one big object in state and always submits it in
   // full on save, so `Object.keys(data)` lists every field regardless of

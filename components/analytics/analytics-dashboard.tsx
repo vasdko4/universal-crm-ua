@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Save, Info } from 'lucide-react'
 import {
   saveCampaignSpend,
@@ -102,7 +102,7 @@ export function AnalyticsDashboard({
         campaign: r.campaign,
         spend: spend[`${r.source}\u0000${r.medium}\u0000${r.campaign}`] ?? '',
       }))
-      const res = await saveCampaignSpend(entries)
+      const res = await saveCampaignSpend(entries, report.from, report.to)
       if (res.success) {
         toast.success(t.spendSaved)
         router.refresh()

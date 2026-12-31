@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Store,
   Share2,
@@ -35,6 +35,7 @@ import {
 import { TEMPLATES } from '@/lib/shop/templates'
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { useClientOrigin } from '@/lib/hooks/use-client-only'
 import { Button } from '@/components/ui/button'
@@ -147,6 +148,7 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
                 onChange={(ev) => set({ telegramBotToken: ev.target.value })}
               />
               <p className="text-xs text-muted-foreground">{t.telegramTokenHint}</p>
+              <SecretClear value={n.telegramBotToken} onChange={(telegramBotToken) => set({ telegramBotToken })} disabled={!canEdit} />
             </div>
             <div className="flex flex-col gap-2">
               <Label>{t.telegramChatIdLabel}</Label>
@@ -156,6 +158,7 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
                 onChange={(ev) => set({ telegramChatId: ev.target.value })}
               />
               <p className="text-xs text-muted-foreground">{t.telegramChatIdHint}</p>
+              <SecretClear value={n.telegramChatId} onChange={(telegramChatId) => set({ telegramChatId })} disabled={!canEdit} />
             </div>
             <Button
               type="button"

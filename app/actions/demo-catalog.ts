@@ -4,7 +4,7 @@ import { pool } from '@/lib/db'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { revalidatePath } from 'next/cache'
-import { DEMO_CATEGORIES, DEMO_PRODUCTS, demoProductSlug } from '@/lib/demo-catalog'
+import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SLUGS, demoProductSlug } from '@/lib/demo-catalog'
 
 type ActionResult = { ok: boolean; message: string }
 
@@ -73,7 +73,6 @@ export async function loadDemoCatalog(): Promise<ActionResult> {
 
 /** Rows created by loadDemoCatalog: a shop may use its own DEMO-* SKUs. */
 const DEMO_SKUS = DEMO_PRODUCTS.map((p) => p.sku)
-const DEMO_SLUGS = DEMO_PRODUCTS.map((p) => demoProductSlug(p.sku))
 const IS_DEMO = `sku = ANY($1::text[]) AND slug = ANY($2::text[])`
 
 export async function countDemoProducts(): Promise<number> {

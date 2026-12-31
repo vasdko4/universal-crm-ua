@@ -189,9 +189,9 @@ async function getAdminUserInner(): Promise<AdminUser | null> {
 
   if (u.is_active === false) return null
 
-  const roleCode = u.role ?? 'manager'
-  // Storefront customers must never gain access to the admin center.
-  if (roleCode === 'customer') return null
+  // No role, or a storefront customer: never the admin center.
+  const roleCode = u.role
+  if (!roleCode || roleCode === 'customer') return null
   const [roleRow] = await db.select().from(roles).where(eq(roles.code, roleCode)).limit(1)
   const permissions = (roleRow?.permissions as string[]) ?? []
 
@@ -268,16 +268,17 @@ export const getShopUser = cache(async function getShopUser(): Promise<ShopUser 
   try {
     const { rows } = await pool.query<{
       name: string | null
+      email: string | null
       phone: string | null
       is_active: boolean | null
     }>(
-      `SELECT name, phone, is_active FROM "user" WHERE id = $1 LIMIT 1`,
+      `SELECT name, email, phone, is_active FROM "user" WHERE id = $1 LIMIT 1`,
       [u.id],
     )
     const row = rows[0]
     if (row) {
       if (row.is_active === false) return null
-      return { id: u.id, name: row.name ?? u.name, email: u.email, phone: row.phone ?? null }
+      return { id: u.id, name: row.name ?? u.name, email: row.email ?? u.email, phone: row.phone ?? null }
     }
   } catch {
     // Fall back to session values if the lookup fails.

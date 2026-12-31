@@ -5,7 +5,7 @@ import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   softDeleteProducts,
   setProductsVisibility,

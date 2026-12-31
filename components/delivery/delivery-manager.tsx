@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { updateDeliveryMethod } from '@/app/actions/settings'
 import { loadNovaPoshtaSender } from '@/app/actions/nova-poshta'
 import type { DeliveryMethod } from '@/lib/db/schema'
@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Save, Truck, PackageCheck, Lock } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from '@/components/settings/secret-clear'
 
 function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const router = useRouter()
@@ -130,6 +131,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           <p className="text-xs text-muted-foreground">
             {apiKey.trim() || hasStoredApiKey ? t.delivery.npApiKeyHintReal : t.delivery.npApiKeyHintDemo}
           </p>
+          {hasStoredApiKey && <SecretClear value={apiKey} onChange={setApiKey} disabled={!canEdit} />}
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">

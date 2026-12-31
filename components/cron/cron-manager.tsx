@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Loader2, Play } from 'lucide-react'
 import {
   getCronJobsAdmin,

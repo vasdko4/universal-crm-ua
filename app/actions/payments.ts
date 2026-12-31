@@ -642,7 +642,7 @@ async function runRefund(
               ok: true,
               status: 'refunded',
               refundedAmount: pendingAmount,
-              message: 'Возврат підтверджено звіркою зі шлюзом після перерваної спроби',
+              message: 'Повернення підтверджено звіркою зі шлюзом після перерваної спроби',
               raw: reconciled.check.raw,
             },
             pendingAmount,

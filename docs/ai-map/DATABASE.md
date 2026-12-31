@@ -79,7 +79,7 @@ flowchart LR
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 5 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 7 |
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
-| [order_history](#order_history) | orderHistory | 6 | 2 | 15 |
+| [order_history](#order_history) | orderHistory | 6 | 3 | 15 |
 | [order_items](#order_items) | orderItems | 13 | 21 | 4 |
 | [orders](#orders) | orders | 47 | 60 | 24 |
 | [pages](#pages) | pages | 20 | 9 | 5 |
@@ -87,15 +87,15 @@ flowchart LR
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
 | [payment_methods](#payment_methods) | paymentMethods | 8 | 8 | 1 |
 | [payments](#payments) | payments | 19 | 18 | 10 |
-| [product_category](#product_category) | productCategory | 4 | 13 | 8 |
+| [product_category](#product_category) | productCategory | 4 | 11 | 8 |
 | [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
-| [product_reviews](#product_reviews) | productReviews | 15 | 5 | 6 |
+| [product_reviews](#product_reviews) | productReviews | 15 | 6 | 6 |
 | [product_variants](#product_variants) | productVariants | 11 | 16 | 9 |
-| [products](#products) | products | 48 | 68 | 32 |
+| [products](#products) | products | 48 | 71 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 13 | 12 |
@@ -105,7 +105,7 @@ flowchart LR
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
-| [store_settings](#store_settings) | storeSettings | 29 | 8 | 7 |
+| [store_settings](#store_settings) | storeSettings | 29 | 9 | 7 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 28 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
@@ -306,7 +306,7 @@ flowchart LR
 - Логические связи: order_id → orders.id
 - Индексы: `idx_order_history_order_id` (order_id)
 - Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#cancelRefundedUnshipped` и ещё 3
-- Читают: `app/actions/orders.ts#getOrder`, `lib/payments/settle.ts#flagPaidAfterCancel`
+- Читают: `app/actions/orders.ts#getOrder`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/settle.ts#flagPaidAfterCancel`
 
 ### order_items
 
@@ -382,7 +382,7 @@ flowchart LR
 - Логические связи: product_id → products.id, category_id → categories.id
 - Индексы: `product_category_product_id_category_id_key` UNIQUE (product_id, category_id); `idx_product_category_category_id` (category_id)
 - Пишут: `app/actions/categories.ts#deleteCategory`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/products.ts#bulkSetProductCategory`, `app/actions/prom-import.ts#runImportBatch`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/shop/queries.ts#_getCatalogProducts` и ещё 5
+- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/shop/queries.ts#catalogConditions` и ещё 3
 
 ### product_characteristics
 
@@ -438,7 +438,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_reviews_product_status` (product_id, status); `idx_product_reviews_status_created` (status, created_at DESC)
 - Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `lib/shop/queries.ts#getApprovedReviews`
+- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `lib/shop/queries.ts#getApprovedReviews`, `lib/shop/queries.ts#getReviewSummary`
 
 ### product_variants
 
@@ -458,7 +458,7 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics` и ещё 20
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#countDemoProducts` и ещё 60
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#countDemoProducts` и ещё 63
 
 ### promotion_reservations
 
@@ -545,7 +545,7 @@ flowchart LR
 
 - Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean
 - Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
-- Читают: `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow`, `scripts/encrypt-secrets.mjs#main`
+- Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow` и ещё 1
 
 ### ttn_attempts
 
@@ -564,7 +564,7 @@ flowchart LR
 - Колонки: `id` text, `name` text, `email` text, `emailVerified` boolean, `image` text?, `role` text, `is_active` boolean, `createdAt` timestamptz, `updatedAt` timestamptz, `phone` varchar(50)?, `locale` varchar(5), `two_factor_secret` varchar(255)?, `two_factor_enabled` boolean, `two_factor_pending_secret` varchar(255)?, `two_factor_last_step` bigint?, `two_factor_recovery_codes` jsonb
 - Индексы: `user_email_key` UNIQUE (email)
 - Пишут: `app/actions/admin-locale.ts#setAdminLocale`, `app/actions/setup.ts#runSetup`, `app/actions/shop-auth.ts#finalizeCustomerRole`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#saveCustomerPhone`, `app/actions/shop-auth.ts#updateCustomerProfile`, `app/actions/shop-auth.ts#confirmEmailChange`, `app/actions/staff-2fa.ts#consumeCode`, `app/actions/staff-2fa.ts#beginStaffTwoFactor`, `app/actions/staff-2fa.ts#confirmStaffTwoFactor`, `app/actions/staff-2fa.ts#disableStaffTwoFactor` и ещё 7
-- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#phoneTakenByOther`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange` и ещё 20
+- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange` и ещё 20
 
 ### user_addresses
 

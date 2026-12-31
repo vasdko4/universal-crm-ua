@@ -41,7 +41,7 @@ describe('audit P1 (3.4.96): refunded money is not revenue', () => {
     })
 
     it('order-level sums use netOrderTotal and join payments', () => {
-      expect(analytics.match(/netOrderTotal\('o', 'p'\)/g)).toHaveLength(9)
+      expect(analytics.match(/netOrderTotal\('o', 'p'\)/g)).toHaveLength(10)
       expect(analytics.match(/financialPaymentsJoin\('o', 'p'\)/g)).toHaveLength(8)
     })
 

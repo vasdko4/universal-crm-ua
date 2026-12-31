@@ -111,6 +111,19 @@ describe.skipIf(!live.available)('storefront and payment reads on a live databas
     await pool.query('DELETE FROM promotions')
   })
 
+  it('the ad feed skips demo goods, and sold-out ones do not use up its limit', async () => {
+    const { getFeedProducts } = await import('@/lib/shop/queries')
+    const { DEMO_SLUGS } = await import('@/lib/demo-catalog')
+    await pool.query(
+      `INSERT INTO products (id, name_uk, slug, price, quantity, is_in_stock, is_visible) VALUES (30, 'Демо', $1, 5, 5, true, true)`,
+      [DEMO_SLUGS[0]],
+    )
+    expect((await getFeedProducts('uk')).map((p) => p.id)).not.toContain(30)
+    const [first] = await getFeedProducts('uk', 1)
+    expect(first.inStock).toBe(true)
+    await pool.query('DELETE FROM products WHERE id = 30')
+  })
+
   it('payment totals cover every page', async () => {
     const { getPayments } = await import('@/app/actions/payments')
     await pool.query(`

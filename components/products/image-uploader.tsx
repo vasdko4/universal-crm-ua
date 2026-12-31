@@ -5,18 +5,20 @@ import Image from 'next/image'
 import { Upload, X, Loader2, ImageIcon, Star, ArrowLeft, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { serverMessage } from '@/lib/i18n/server-messages'
+import type { Locale } from '@/lib/i18n/config'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { MediaPickerButton } from '@/components/media/media-picker'
 
 // Removing a photo from a form only drops the link: the form may not be saved
 // and other products may use the file. Files are deleted in the media library,
 // which checks that nothing uses them.
-async function uploadToBlob(file: File, fallbackError: string): Promise<string> {
+async function uploadToBlob(file: File, fallbackError: string, locale: Locale): Promise<string> {
   const fd = new FormData()
   fd.append('file', file)
   const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
   const data = (await res.json()) as { url?: string; error?: string }
-  if (!res.ok || !data.url) throw new Error(data.error || fallbackError)
+  if (!res.ok || !data.url) throw new Error(data.error ? serverMessage(data.error, locale) : fallbackError)
   return data.url
 }
 
@@ -35,7 +37,7 @@ export function ImageUploader({
   className?: string
   size?: 'sm' | 'md'
 }) {
-  const { dict } = useAdminI18n()
+  const { dict, locale } = useAdminI18n()
   const t = dict.productForm
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -48,7 +50,7 @@ export function ImageUploader({
       setBusy(true)
       setError(null)
       try {
-        const url = await uploadToBlob(file, t.toastSaveError)
+        const url = await uploadToBlob(file, t.toastSaveError, locale)
         onChange(url)
       } catch (e) {
         setError(e instanceof Error ? e.message : t.toastSaveError)
@@ -58,7 +60,7 @@ export function ImageUploader({
         if (inputRef.current) inputRef.current.value = ''
       }
     },
-    [onChange, t],
+    [onChange, t, locale],
   )
 
   const box = size === 'sm' ? 'size-16' : 'size-28'
@@ -142,7 +144,7 @@ export function ImageGalleryUploader({
   /** An updater: photos may be moved or removed while others upload. */
   onChange: (update: (prev: string[]) => string[]) => void
 }) {
-  const { dict } = useAdminI18n()
+  const { dict, locale } = useAdminI18n()
   const t = dict.productForm
   const inputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -161,7 +163,7 @@ export function ImageGalleryUploader({
       try {
         // One by one: a failed file must not lose those before it.
         for (const file of Array.from(files)) {
-          const url = await uploadToBlob(file, t.toastSaveError)
+          const url = await uploadToBlob(file, t.toastSaveError, locale)
           onChange((prev) => [...prev, url])
         }
       } catch (e) {
@@ -171,7 +173,7 @@ export function ImageGalleryUploader({
         if (inputRef.current) inputRef.current.value = ''
       }
     },
-    [onChange, t],
+    [onChange, t, locale],
   )
 
   function removeAt(index: number) {

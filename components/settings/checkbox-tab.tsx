@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Loader2, PlugZap, Receipt } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch'
 import type { StoreSettingsData } from '@/app/actions/settings-store'
 import { checkboxShift, testCheckbox } from '@/app/actions/checkbox'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { SectionProps } from './settings-types'
 
 export function CheckboxSection({ data, setData, t }: SectionProps) {
@@ -87,6 +88,7 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
           autoComplete="new-password"
         />
         <p className="text-xs text-muted-foreground">{t.checkboxSecretHint}</p>
+        <SecretClear value={c.licenseKey} onChange={(licenseKey) => set({ licenseKey })} disabled={!canEdit} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -99,6 +101,7 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
           autoComplete="new-password"
         />
         <p className="text-xs text-muted-foreground">{t.checkboxSecretHint}</p>
+        <SecretClear value={c.pinCode} onChange={(pinCode) => set({ pinCode })} disabled={!canEdit} />
       </div>
 
       <div className="flex items-start justify-between gap-4">

@@ -1,5 +1,6 @@
 import { pool } from '@/lib/db'
 import { getAdminUserWithPermission } from '@/lib/session'
+import { canWrite } from '@/lib/permissions'
 import { csvCell } from '@/lib/csv'
 import { buildXlsx } from '@/lib/xlsx'
 import { isRateLimited } from '@/lib/api/rate-limit'
@@ -16,6 +17,7 @@ export async function GET(request: Request) {
     return new Response('Too many requests', { status: 429 })
   }
 
+  const showCost = canWrite(user.permissions, 'products')
   const { rows } = await pool.query(`
     SELECT
       p.id,
@@ -99,7 +101,8 @@ export async function GET(request: Request) {
         r.sku,
         r.price,
         r.old_price,
-        r.cost_price,
+        // Margins are for those who set prices, not for a read-only role.
+        showCost ? r.cost_price : null,
         r.currency,
         r.quantity,
         r.stock_status,

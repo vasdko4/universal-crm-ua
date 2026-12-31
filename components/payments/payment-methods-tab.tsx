@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { updatePaymentMethod } from '@/app/actions/settings'
 import type { PaymentMethod, PaymentGateway } from '@/lib/db/schema'
 import { Button } from '@/components/ui/button'

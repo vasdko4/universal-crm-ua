@@ -34,14 +34,14 @@ function parseListParams(req: NextRequest): { page: number; perPage: number } | 
   const pageRaw = sp.get('page')
   if (pageRaw != null && pageRaw !== '') {
     const parsed = parsePositiveInt(pageRaw)
-    if (parsed == null) return { error: 'Некорректний page' }
+    if (parsed == null) return { error: 'Некоректний page' }
     page = parsed
   }
   let perPage = DEFAULT_PER_PAGE
   const perPageRaw = sp.get('perPage')
   if (perPageRaw != null && perPageRaw !== '') {
     const parsed = parsePositiveInt(perPageRaw)
-    if (parsed == null || parsed > MAX_PER_PAGE) return { error: 'Некорректний perPage' }
+    if (parsed == null || parsed > MAX_PER_PAGE) return { error: 'Некоректний perPage' }
     perPage = parsed
   }
   return { page, perPage }
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
   const body = await readJson<Record<string, unknown>>(req)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return fail('Некорректний JSON', 400)
+    return fail('Некоректний JSON', 400)
   }
 
   const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : ''

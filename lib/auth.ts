@@ -12,6 +12,8 @@ import { reportError } from '@/lib/server-errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getPublicSiteUrl } from '@/lib/seo'
 import { buildPasswordResetMail } from '@/lib/shop/auth-emails'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+import { phoneTakenByOther } from '@/lib/shop/phone-owner'
 
 /**
  * Proxies Better Auth may trust when resolving the client IP from forwarded
@@ -170,6 +172,11 @@ function buildAuth(google: GoogleCreds) {
     // and are exempt from this rule.
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // The phone identifies the customer: it is changed only by the shop's
+        // own actions, which check that nobody else has it.
+        if (ctx.path === '/update-user' && ctx.request && (ctx.body as { phone?: unknown } | undefined)?.phone !== undefined) {
+          throw new APIError('BAD_REQUEST', { message: 'Phone cannot be changed here' })
+        }
         if (ctx.path === '/sign-up/email' && ctx.request) {
           const email = String((ctx.body as { email?: string })?.email ?? '')
           if (!isAllowedEmailDomain(email)) {
@@ -222,7 +229,9 @@ function buildAuth(google: GoogleCreds) {
       },
     },
     trustedOrigins: [
-      'http://localhost:3000',
+      // Local development only: a live shop has no business trusting a page
+      // opened from the visitor's own computer.
+      ...(process.env.NODE_ENV !== 'production' || !process.env.BETTER_AUTH_URL ? ['http://localhost:3000'] : []),
       // Preview/platform origins only when actually running there. A
       // self-hosted store must not accept CSRF from arbitrary *.vercel.app
       // / *.v0.dev sites.
@@ -281,7 +290,11 @@ function buildAuth(google: GoogleCreds) {
           // ctx.request and is correctly exempt from this rule.
           before: async (user, ctx) => {
             if (ctx?.request) {
-              return { data: { ...user, role: 'customer' } }
+              // A direct sign-up request skips the form's phone check. A number
+              // that is wrong or taken is dropped; the shop then asks for one.
+              const phone = normalizeUaPhone(String((user as { phone?: unknown }).phone ?? ''))
+              const free = phone && !(await phoneTakenByOther(phone))
+              return { data: { ...user, role: 'customer', phone: free ? phone : null } }
             }
             return { data: user }
           },

@@ -21,6 +21,7 @@ import { runImport, deleteImportTask, type ImportRow } from "@/app/actions/impor
 import { decodeFeedFile, feedItemRow, parseCSV } from "@/lib/import-csv"
 import { startPromImport, continuePromImport } from "@/app/actions/prom-import"
 import { useAdminI18n } from "@/lib/i18n/admin/context"
+import { serverMessage } from "@/lib/i18n/server-messages"
 import type { AdminDictionary } from "@/lib/i18n/admin/dictionaries"
 
 type ImportTask = {
@@ -74,7 +75,7 @@ function statusConfig(
  * navigating away — an unfinished job just shows a "Продолжить" button.
  */
 function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; fileName: string; totalItems: number | null; processedItems: number | null }[] }) {
-  const { dict: t, canWrite } = useAdminI18n()
+  const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('import')
   const router = useRouter()
   const [url, setUrl] = useState("")
@@ -128,7 +129,7 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
     try {
       const res = await startPromImport(url.trim(), skipExisting)
       if (!res.success) {
-        setError(res.error)
+        setError(res.error && serverMessage(res.error, locale))
         setRunning(false)
         return
       }

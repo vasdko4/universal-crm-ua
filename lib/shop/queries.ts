@@ -6,6 +6,7 @@ import type { Locale } from '@/lib/i18n/config'
 import { sanitizeSearch } from '@/lib/api/helpers'
 import { searchTokens, type CharFilter, type CatalogFacet, type CatalogFacetValue } from '@/lib/shop/catalog-search'
 import { REVIEWS_SHOWN } from '@/lib/shop/review-summary'
+import { DEMO_SLUGS } from '@/lib/demo-catalog'
 import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
 import { db } from '@/lib/db'
 import {
@@ -948,7 +949,9 @@ export async function getFeedProducts(locale: Locale = 'uk', limit = 20_000): Pr
   const rows = await db
     .select(productSelect)
     .from(products)
-    .where(baseWhere)
+    // Sold-out products are left out here, or they would use up the limit.
+    // Demo products are not real goods and must not reach ad platforms.
+    .where(and(homeWhere, or(isNull(products.slug), notInArray(products.slug, DEMO_SLUGS))))
     .orderBy(asc(products.id))
     .limit(limit)
   // Google Ads/Merchant Center must never see out-of-stock or "coming soon"
@@ -1286,7 +1289,7 @@ export function getAnsweredQuestions(productId: number) {
       db
         .select()
         .from(productQuestions)
-        .where(and(eq(productQuestions.productId, productId), eq(productQuestions.status, 'approved')))
+        .where(and(eq(productQuestions.productId, productId), eq(productQuestions.status, 'answered')))
         .orderBy(desc(productQuestions.createdAt))
         .limit(100),
   )

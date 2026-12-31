@@ -7,6 +7,7 @@ import { db, pool } from '@/lib/db'
 import { roles } from '@/lib/db/schema'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
 import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { GRANTABLE_PERMISSIONS, readPermission, writePermission } from '@/lib/permissions'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { getLocale } from '@/lib/i18n/server'
 import type { Locale } from '@/lib/i18n/config'
@@ -250,13 +251,18 @@ export async function saveRole(input: {
   const dict = getAdminDictionary(me.locale).users
   const name = typeof input.name === 'string' ? input.name.trim() : ''
   if (!name) return { success: false as const, error: dict.roleNameRequired }
+  // Only keys the editor offers: owner-only sections and '*' cannot be granted.
+  const grantable = new Set(GRANTABLE_PERMISSIONS.flatMap((p) => [p.key, readPermission(p.key), writePermission(p.key)]))
+  const permissions = Array.isArray(input.permissions)
+    ? [...new Set(input.permissions.filter((p) => typeof p === 'string' && grantable.has(p)))]
+    : []
   try {
   if (input.id) {
     const [existing] = await db.select().from(roles).where(eq(roles.id, input.id)).limit(1)
     // BUGFIX: reported success even when the role id didn't exist.
     if (!existing) return { success: false as const, error: dict.unknownRole }
     // Same guard as updateUserRole: do not lock yourself out through the role.
-    if (existing.code === me.role && existing.code !== 'admin' && !input.permissions.includes('*')) {
+    if (existing.code === me.role && existing.code !== 'admin') {
       return { success: false as const, error: dict.cannotDemoteSelf }
     }
     const updated = await db
@@ -268,7 +274,7 @@ export async function saveRole(input: {
           : {
               name,
               description: input.description,
-              permissions: input.permissions,
+              permissions,
               updatedAt: new Date(),
             },
       )
@@ -284,13 +290,13 @@ export async function saveRole(input: {
       code,
       name,
       description: input.description,
-      permissions: input.permissions,
+      permissions,
       isSystem: false,
     })
   }
   void auditBy(me, { action: 'security', entity: 'role', entityId: input.id ?? input.code }, 'roleSaved', {
     name,
-    permissions: input.permissions.join(', ') || '—',
+    permissions: permissions.join(', ') || '—',
   })
   revalidatePath('/admin/users')
   return { success: true as const, error: undefined as string | undefined }

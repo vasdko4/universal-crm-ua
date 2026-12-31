@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { updateGateway } from '@/app/actions/payments'
 import { useClientOrigin } from '@/lib/hooks/use-client-only'
 import type { PaymentGateway } from '@/lib/db/schema'
@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Save, CreditCard, Copy, Check, Link2 } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from '@/components/settings/secret-clear'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
 type FieldDef = { key: string; label: string; secret?: boolean; hint?: string; optional?: boolean }
@@ -216,8 +217,17 @@ function GatewayCard({ gateway }: { gateway: GatewayView }) {
                 onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))}
                 disabled={!canEdit}
               />
-              {f.secret && storedSecret[f.key] && !(config[f.key] ?? '').trim() && (
-                <p className="text-xs text-muted-foreground">{t.payments.secretStoredHint}</p>
+              {f.secret && storedSecret[f.key] && (
+                <>
+                  {!(config[f.key] ?? '').trim() && (
+                    <p className="text-xs text-muted-foreground">{t.payments.secretStoredHint}</p>
+                  )}
+                  <SecretClear
+                    value={config[f.key] ?? ''}
+                    onChange={(value) => setConfig((c) => ({ ...c, [f.key]: value }))}
+                    disabled={!canEdit}
+                  />
+                </>
               )}
               {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
             </div>

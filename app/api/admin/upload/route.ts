@@ -1,6 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
-import { canWrite } from '@/lib/permissions'
+import { getAdminUserWithWritePermission } from '@/lib/session'
 import { detectImageKind, extForImageKind, mimeForImageKind } from '@/lib/api/image-kind'
 import { csrfCheck } from '@/lib/api/csrf'
 import { isRateLimited } from '@/lib/api/rate-limit'
@@ -25,12 +24,9 @@ export async function POST(request: NextRequest) {
   // CSRF first (audit #5): cookie-authenticated admin handler.
   const csrf = csrfCheck(request)
   if (csrf) return csrf
-  const admin = await getAdminUser()
-  if (
-    !admin ||
-    !(await staffTwoFactorSatisfied(admin.id)) ||
-    !(canWrite(admin.permissions, 'products') || canWrite(admin.permissions, 'settings'))
-  ) {
+  const admin =
+    (await getAdminUserWithWritePermission('products')) ?? (await getAdminUserWithWritePermission('settings'))
+  if (!admin) {
     return NextResponse.json({ error: 'Доступ запрещён' }, { status: 403 })
   }
   if (await isRateLimited('admin-upload', admin.id, 30, 60_000)) {

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { ImageIcon, Loader2, Upload, X } from 'lucide-react'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { useAdminI18n } from '@/lib/i18n/admin/context'

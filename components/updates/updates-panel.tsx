@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, Rocket } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { isNewerVersion } from '@/lib/version'

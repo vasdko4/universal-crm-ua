@@ -1,11 +1,22 @@
 'use client'
 
+import { readConsentCookie } from '@/lib/shop/consent'
+
 // Lightweight client-side analytics sender. Fire-and-forget: failures are
 // silently ignored so tracking never breaks the storefront UX.
 
 const SESSION_KEY = 'techno-analytics-session'
 
 export function getAnalyticsSessionId(): string {
+  // Declined cookies: the visit is counted, the visitor is not recognised.
+  if (readConsentCookie() === 'denied') {
+    try {
+      localStorage.removeItem(SESSION_KEY)
+    } catch {
+      // nothing was stored
+    }
+    return 'anonymous'
+  }
   try {
     let id = localStorage.getItem(SESSION_KEY)
     if (!id) {

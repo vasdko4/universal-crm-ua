@@ -81,3 +81,5 @@ export const DEMO_PRODUCTS = [
 export function demoProductSlug(sku: string): string {
   return `demo-${sku.replace(/^DEMO-/i, '').toLowerCase()}`
 }
+
+export const DEMO_SLUGS = DEMO_PRODUCTS.map((p) => demoProductSlug(p.sku))

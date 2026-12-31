@@ -701,6 +701,42 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     })
   })
 
+  describe('fixes of the map audit', () => {
+    it('counts only received money as campaign and dashboard revenue', async () => {
+      await pool.query('TRUNCATE orders, payments CASCADE')
+      await pool.query(
+        `INSERT INTO orders (order_number, status, payment_status, payment_method, total, utm_source, customer_phone) VALUES
+         ('M1', 'new', 'paid', 'online', 100, 'ads', '1'), ('M2', 'new', 'unpaid', 'requisites', 1000, 'ads', '2'),
+         ('M3', 'done', 'unpaid', 'cod', 30, 'ads', '3')`,
+      )
+      const { getCampaignReport, getStatsSummary, getCustomerInsights } = await import('@/app/actions/analytics')
+      const { getOrderStats } = await import('@/app/actions/orders')
+      expect((await getCampaignReport()).totals).toMatchObject({ orders: 3, revenue: 130 })
+      expect(await getStatsSummary(30)).toMatchObject({ revenue: 1130, receivedRevenue: 130 })
+      expect((await getOrderStats()).revenue).toBe(130)
+
+      expect((await getCustomerInsights(30)).topCustomers[0].phone).toBe('2')
+      session.user.permissions = ['statistics']
+      expect((await getCustomerInsights(30)).topCustomers.map((c) => c.phone)).toEqual(['', '', ''])
+      session.user.permissions = ['*']
+    })
+
+    it('a role gets only the permissions the editor offers', async () => {
+      const { saveRole } = await import('@/app/actions/users')
+      expect(await saveRole({ code: 'sneaky', name: 'S', permissions: ['*', 'users', 'orders:read', 'nonsense'] })).toMatchObject({ success: true })
+      const { rows } = await pool.query(`SELECT permissions FROM roles WHERE code = 'sneaky'`)
+      expect(rows[0].permissions).toEqual(['orders:read'])
+    })
+
+    it('refuses an order for a deleted product or without any price', async () => {
+      const { createOrder } = await import('@/app/actions/orders')
+      const base = { customerName: 'A', customerPhone: '0671112233' }
+      const item = { name: 'X', price: 10, quantity: 1 }
+      expect((await createOrder({ ...base, items: [{ ...item, productId: 999999 }] } as never)).success).toBe(false)
+      expect((await createOrder({ ...base, items: [{ ...item, productId: null, price: 0 }] } as never)).success).toBe(false)
+    })
+  })
+
   describe('owner-only actions', () => {
     it('refuses staff even when their role has the technical permissions', async () => {
       session.user.permissions = ['logs', 'system_cron', 'system_updates']

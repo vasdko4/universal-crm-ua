@@ -14,6 +14,9 @@ import type { Locale } from '@/lib/i18n/config'
  */
 export type AdminDictionary = {
   common: {
+    secretClear: string
+    secretKeep: string
+    secretWillClear: string
     save: string
     cancel: string
     delete: string
@@ -1219,6 +1222,7 @@ export type AdminDictionary = {
     cardAddToCart: string
     cardOrders: string
     cardRevenuePeriod: string
+    cardRevenueReceived: string
     cardCost: string
     cardNetProfit: string
     marginLabel: string
@@ -2200,6 +2204,9 @@ export type AdminDictionary = {
 
 const uk: AdminDictionary = {
   common: {
+    secretClear: 'Стерти збережене значення',
+    secretKeep: 'Скасувати',
+    secretWillClear: 'Буде стерто після збереження.',
     save: 'Зберегти',
     cancel: 'Скасувати',
     delete: 'Видалити',
@@ -3293,7 +3300,7 @@ const uk: AdminDictionary = {
     optionalLabel: '(необов\'язково)',
     copiedToast: 'Скопійовано',
     copyFailedToast: 'Не вдалося скопіювати',
-    secretStoredHint: 'Секрет збережено. Залиште порожнім, щоб не змінювати, або введіть __CLEAR__, щоб стерти.',
+    secretStoredHint: 'Секрет збережено. Залиште порожнім, щоб не змінювати.',
     copyAria: 'Скопіювати',
     serviceUrlLabel: 'Service URL (сповіщення про платежі)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (повернення клієнта)',
@@ -3474,6 +3481,7 @@ const uk: AdminDictionary = {
     cardAddToCart: 'У кошик',
     cardOrders: 'Замовлення',
     cardRevenuePeriod: 'Виручка за період',
+    cardRevenueReceived: 'з них отримано: {sum}',
     cardCost: 'Закупівля (собівартість)',
     cardNetProfit: 'Чистий прибуток',
     marginLabel: 'Маржа',
@@ -3562,7 +3570,7 @@ const uk: AdminDictionary = {
     applyButton: 'Застосувати',
     roasTitle: 'Кампанії → замовлення → ROAS',
     roasHint:
-      'Виручка — з оплачуваних замовлень (скасовані та неоплачені онлайн-замовлення не враховуються). Витрати вводяться вручну — автоматичного джерела витрат немає.',
+      'Виручка — лише отримані гроші: оплачені замовлення та виконані з післяплатою. Витрати вводяться вручну за вибраний період і рівномірно діляться на його дні.',
     colSource: 'Джерело',
     colMedium: 'Канал',
     colCampaign: 'Кампанія',
@@ -4465,6 +4473,9 @@ const uk: AdminDictionary = {
 
 const ru: AdminDictionary = {
   common: {
+    secretClear: 'Стереть сохранённое значение',
+    secretKeep: 'Отменить',
+    secretWillClear: 'Будет стёрто после сохранения.',
     save: 'Сохранить',
     cancel: 'Отменить',
     delete: 'Удалить',
@@ -5558,7 +5569,7 @@ const ru: AdminDictionary = {
     optionalLabel: '(необязательно)',
     copiedToast: 'Скопировано',
     copyFailedToast: 'Не удалось скопировать',
-    secretStoredHint: 'Секрет сохранён. Оставьте пустым, чтобы не менять, или введите __CLEAR__, чтобы стереть.',
+    secretStoredHint: 'Секрет сохранён. Оставьте пустым, чтобы не менять.',
     copyAria: 'Скопировать',
     serviceUrlLabel: 'Service URL (уведомления о платежах)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (возврат клиента)',
@@ -5739,6 +5750,7 @@ const ru: AdminDictionary = {
     cardAddToCart: 'В корзину',
     cardOrders: 'Заказы',
     cardRevenuePeriod: 'Выручка за период',
+    cardRevenueReceived: 'из них получено: {sum}',
     cardCost: 'Закупка (себестоимость)',
     cardNetProfit: 'Чистая прибыль',
     marginLabel: 'Маржа',
@@ -5827,7 +5839,7 @@ const ru: AdminDictionary = {
     applyButton: 'Применить',
     roasTitle: 'Кампании → заказы → ROAS',
     roasHint:
-      'Выручка — из оплачиваемых заказов (отменённые и неоплаченные онлайн-заказы не учитываются). Расходы вводятся вручную — автоматического источника расходов нет.',
+      'Выручка — только полученные деньги: оплаченные заказы и выполненные с наложенным платежом. Расходы вводятся вручную за выбранный период и равномерно делятся на его дни.',
     colSource: 'Источник',
     colMedium: 'Канал',
     colCampaign: 'Кампания',

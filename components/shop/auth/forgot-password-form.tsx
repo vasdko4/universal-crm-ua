@@ -28,7 +28,7 @@ export function ForgotPasswordForm() {
     const { error } = await authClient.forgetPassword.emailOtp({ email: email.trim().toLowerCase() })
     setLoading(false)
     if (error) {
-      setError(error.message ?? t.auth.couldNotSendCode)
+      setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.couldNotSendCode)
       return
     }
     setInfo(t.auth.codeSent)
@@ -48,7 +48,7 @@ export function ForgotPasswordForm() {
     })
     setLoading(false)
     if (error) {
-      setError(error.message ?? t.auth.invalidOrExpiredCode)
+      setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidOrExpiredCode)
       return
     }
     router.push(localizedPath('/account/login', locale))

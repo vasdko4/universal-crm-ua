@@ -88,6 +88,7 @@ export function startPromScheduler(): void {
   if (started) return
   started = true
   if (process.env.VITEST) return // no background ticks under unit tests
+  if (process.env.VERCEL) return // vercel.json Cron calls /api/cron/prom-sync there
   try {
     const timer = setInterval(() => {
       tick().catch((e) => console.error('[prom-scheduler] tick failed:', (e as Error).message))

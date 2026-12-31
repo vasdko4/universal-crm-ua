@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Store,
   Share2,
@@ -35,6 +35,7 @@ import {
 import { TEMPLATES } from '@/lib/shop/templates'
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { useClientOrigin } from '@/lib/hooks/use-client-only'
 import { Button } from '@/components/ui/button'
@@ -145,6 +146,7 @@ export function GoogleAuthSection({ data, setData, t }: SectionProps) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t.secretHint}</p>
+        {secretSaved && <SecretClear value={g.clientSecret} onChange={(clientSecret) => set({ clientSecret })} disabled={!canEdit} />}
         {secretSaved && !g.clientSecret.trim() && (
           <p className="text-xs text-muted-foreground">{t.secretSavedHint}</p>
         )}

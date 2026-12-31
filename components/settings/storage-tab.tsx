@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Eye, EyeOff, HardDrive, Loader2, PlugZap, UploadCloud } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,6 +23,7 @@ import {
   testStorageConnection,
 } from '@/app/actions/storage'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { SectionProps } from './settings-types'
 
 function formatBytes(bytes: number): string {
@@ -232,6 +233,7 @@ export function StorageSection({ data, setData, t }: SectionProps) {
               </button>
             </div>
             <p className="text-xs text-muted-foreground">{t.storageSecretHint}</p>
+            <SecretClear value={s.secretAccessKey} onChange={(secretAccessKey) => set({ secretAccessKey })} disabled={!canEdit} />
           </div>
 
           <div className="flex flex-col gap-2">

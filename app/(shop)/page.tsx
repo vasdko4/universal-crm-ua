@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -24,7 +25,7 @@ import {
 } from '@/lib/shop/queries'
 import { formatPrice } from '@/lib/shop/format'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
-import { getServerDictionary } from '@/lib/i18n/server'
+import { getLocale, getServerDictionary } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
 import { getCanonicalSiteUrl, toAbsolute } from '@/lib/seo'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
@@ -99,6 +100,17 @@ const HOME_CONTENT = {
     ],
   },
 } as const
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Set here, not in the root layout: every page without its own canonical
+  // would inherit it and be dropped from search as a copy of the home page.
+  return {
+    alternates: {
+      canonical: localizedPath('/', await getLocale()),
+      languages: { uk: '/', ru: '/ru', 'x-default': '/' },
+    },
+  }
+}
 
 export default async function HomePage() {
   const { locale, dict } = await getServerDictionary()

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { deletePage, togglePageStatus, type PageInput } from '@/app/actions/pages'
 import type { Page } from '@/lib/db/schema'
 import { PageEditorDialog } from './page-editor-dialog'
