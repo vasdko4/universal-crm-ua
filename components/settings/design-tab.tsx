@@ -32,6 +32,7 @@ import {
   LayoutTemplate,
 } from 'lucide-react'
 import { TEMPLATES, type TemplatePreset } from '@/lib/shop/templates'
+import { TemplatePreview } from '@/components/shop/template-preview'
 import { ADMIN_THEMES } from '@/lib/admin/admin-themes'
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
@@ -243,53 +244,7 @@ function TemplateGroup({
                   {premiumBadge}
                 </span>
               )}
-              {/* Mini storefront preview */}
-              <div
-                className="flex flex-col gap-2 rounded-lg p-3"
-                style={{ backgroundColor: tpl.swatches.bg, borderRadius: tpl.radius }}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="h-2 w-14 rounded-full"
-                    style={{ backgroundColor: tpl.swatches.primary }}
-                  />
-                  <span
-                    className="h-2 w-6 rounded-full"
-                    style={{ backgroundColor: tpl.swatches.accent }}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {[0, 1].map((i) => (
-                    <div
-                      key={i}
-                      className="flex flex-col gap-1.5 p-2"
-                      style={{
-                        backgroundColor: tpl.swatches.card,
-                        borderRadius: `calc(${tpl.radius} * 0.6)`,
-                      }}
-                    >
-                      <span
-                        className="h-6 w-full"
-                        style={{
-                          backgroundColor: tpl.swatches.accent,
-                          borderRadius: `calc(${tpl.radius} * 0.4)`,
-                        }}
-                      />
-                      <span
-                        className="h-1.5 w-3/4 rounded-full"
-                        style={{ backgroundColor: tpl.swatches.primary, opacity: 0.7 }}
-                      />
-                      <span
-                        className="h-4 w-full"
-                        style={{
-                          backgroundColor: tpl.swatches.primary,
-                          borderRadius: `calc(${tpl.radius} * 0.4)`,
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <TemplatePreview template={tpl} />
               <div>
                 <p className="text-sm font-medium text-foreground">
                   {locale === 'ru' ? tpl.nameRu : tpl.name}

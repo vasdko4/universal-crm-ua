@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, BadgePercent, ChevronRight, Flame, LayoutGrid, Truck, ShieldCheck, CreditCard, Headphones } from 'lucide-react'
@@ -6,6 +7,8 @@ import { PromoTimer } from '@/components/shop/promo-timer'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { getTemplate } from '@/lib/shop/templates'
+import { templateHeroCopy } from '@/lib/shop/template-copy'
+import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
@@ -33,7 +36,7 @@ const HOME_CONTENT = {
     heroText:
       'Нова Пошта по Україні, наложка або за реквізитами, підтримка по кожному замовленню.',
     toCatalog: 'До каталогу',
-    heroAlt: 'Каталог товарів',
+    spotlight: 'У центрі уваги',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
     pageHeading: 'інтернет-магазин електроніки та аксесуарів з доставкою по Україні',
@@ -66,7 +69,7 @@ const HOME_CONTENT = {
     heroText:
       'Новая Почта по Украине, наложенный платёж или по реквизитам, поддержка по каждому заказу.',
     toCatalog: 'В каталог',
-    heroAlt: 'Каталог товаров',
+    spotlight: 'В центре внимания',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
     pageHeading: 'интернет-магазин электроники и аксессуаров с доставкой по Украине',
@@ -104,7 +107,10 @@ export default async function HomePage() {
   // discounted + 24 "all products" cards (~48 cards, ~75 images, ~543 KB of
   // HTML) before a shopper scrolled anywhere. Each block now ships one short
   // row and the rest arrives through "Показати ще" (server pagination).
-  const HOME_ROW_SIZE = 8
+  const settings = await getStoreSettingsInternal().catch(() => null)
+  const template = getTemplate(settings?.activeTemplate ?? 'classic')
+  const isClassic = template.style === 'classic'
+  const HOME_ROW_SIZE = homeRowSize(template.style)
   const HOME_CATALOG_PAGE_SIZE = 12
   const allProductsParams = {
     sort: 'popular' as const,
@@ -113,11 +119,10 @@ export default async function HomePage() {
     locale,
     hideOutOfStock: true as const,
   }
-  const [popular, discounted, categories, settings, allProducts, campaign, deal] = await Promise.all([
+  const [popular, discounted, categories, allProducts, campaign, deal] = await Promise.all([
     getPopularProducts(HOME_ROW_SIZE, locale),
     getDiscountedProducts(HOME_ROW_SIZE, locale),
     getShopCategories(locale),
-    getStoreSettingsInternal().catch(() => null),
     getCatalogProducts(allProductsParams),
     // Live campaign banner (3.4.103): the soonest-ending active automatic
     // discount, if any — never a fabricated promotion.
@@ -125,7 +130,6 @@ export default async function HomePage() {
     getDealOfTheDay(locale),
   ])
   const topCategories = categories.filter((cat) => !cat.parentId).slice(0, 12)
-  const template = getTemplate(settings?.activeTemplate ?? 'classic')
 
   // Admin-configured hero content (Настройки → Главная страница) overrides
   // the built-in defaults per field; empty values fall back to HOME_CONTENT.
@@ -145,12 +149,13 @@ export default async function HomePage() {
     }
     return v
   }
+  const niche = templateHeroCopy(template.id, locale)
   const hero = {
-    badge: pickHero(heroOverride?.badge, c.badge),
-    heroTitle: pickHero(heroOverride?.title, c.heroTitle),
-    heroText: pickHero(heroOverride?.text, c.heroText),
+    badge: pickHero(heroOverride?.badge, niche?.badge ?? c.badge),
+    heroTitle: pickHero(heroOverride?.title, niche?.title ?? c.heroTitle),
+    heroText: pickHero(heroOverride?.text, niche?.text ?? c.heroText),
     toCatalog: pickHero(heroOverride?.buttonText, c.toCatalog),
-    heroAlt: c.heroAlt,
+    toDiscounts: discounted.length > 0 ? c.discounts : null,
   }
   const rawHeroImage = settings?.homeHero?.imageUrl?.trim() || ''
   const heroImageUrl =
@@ -174,6 +179,16 @@ export default async function HomePage() {
   const popularCards = popular.map(toListingCard)
   const discountedCards = discounted.map(toListingCard)
   const allProductCards = allProducts.items.map(toListingCard)
+
+  // Photos for the first screen come from the shop's own best products.
+  const withPhoto = [...popular, ...discounted, ...allProducts.items].filter(
+    (p, i, list) => p.image && list.findIndex((x) => x.id === p.id) === i,
+  )
+  const heroProducts = withPhoto.slice(0, 3)
+  const spotlight = withPhoto.find((p) => !heroProducts.includes(p) && p.id !== deal?.product.id) ?? null
+  const hasCustomSlides = (settings?.homeHero?.slides ?? []).some((s) =>
+    [s.image, s.href, ...Object.values(s.uk ?? {}), ...Object.values(s.ru ?? {})].some((v) => v?.trim()),
+  )
 
   const storeName = settings?.storeName || 'Інтернет-магазин'
   const lp = (path: string) => localizedPath(path, locale)
@@ -236,85 +251,38 @@ export default async function HomePage() {
     },
   ]
 
-  return (
-    <div>
-      <JsonLd data={structuredData} />
-      {/* The homepage's only h1: what this shop is and what it offers. Hero
-          slides and section titles are h2 (they used to each render an h1,
-          which left the page with several competing top-level headings).
-          Visually hidden (sr-only) per store owner request — kept in the DOM
-          for SEO and screen readers. */}
-      <h1 className="sr-only">
-        {storeName} — {c.pageHeading}
-      </h1>
-      {/* Live campaign banner (3.4.103): only when a real automatic discount
-          is active right now; otherwise the page starts with the hero as before. */}
-      {campaign && (
-        <div className="border-b border-border bg-card">
-          <Link
-            href={lp('/promotions')}
-            className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 sm:px-4 lg:px-8"
-          >
-            <span className="rounded bg-destructive px-2 py-1 text-xs font-bold text-destructive-foreground">
-              {campaign.discountType === 'percentage'
-                ? `−${campaign.discountValue}%`
-                : `−${formatPrice(campaign.discountValue, 'UAH', locale)}`}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground hover:text-primary">
-              {campaign.name}
-            </span>
-            {campaign.endsAt && (
-              <PromoTimer endsAt={campaign.endsAt} label={dict.product.promoTimerLabel} locale={locale} />
-            )}
-            <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
-              {c.campaignCta} <ArrowRight className="size-4" />
-            </span>
-          </Link>
-        </div>
-      )}
-      {/* Hero — layout depends on the active storefront template */}
-      <HomeHero
-        layout={template.layout}
-        content={hero}
-        imageUrl={heroImageUrl}
-        slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
-        categories={topCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-          slug: cat.slug,
-          image: cat.image,
-        }))}
-        locale={locale}
-      />
-
-      {/* Categories — Prom-style tiles, top-level categories only */}
-      {topCategories.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-          <div className="mb-4 flex items-center justify-between lg:mb-5">
+  const sections: Record<HomeSectionId, ReactNode> = {
+    // Categories — Prom-style tiles, top-level categories only
+    categories: topCategories.length > 0 && (
+        <section className="tpl-section tpl-section-categories mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+          <div className="tpl-head mb-4 flex items-center justify-between lg:mb-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
+              <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <LayoutGrid className="size-4 lg:size-5" />
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.categories}</h2>
             </div>
-            <Link href={lp('/catalog')} aria-label={c.viewAllCategories} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <Link href={lp('/catalog')} aria-label={c.viewAllCategories} className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               {c.viewAll} <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <div
+          className="tpl-cats grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
+          style={isClassic ? undefined : ({ '--cols': balancedColumns(topCategories.length, CATEGORY_COLUMNS[template.style] ?? [3, 4, 5, 6]) } as CSSProperties)}
+        >
             {topCategories.map((cat) => (
               <Link
                 key={cat.id}
                 href={lp(cat.slug ? `/category/${cat.slug}` : '/catalog')}
-                className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+                className="tpl-cat group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-primary/10">
+                <div className="tpl-cat-media relative aspect-[4/3] overflow-hidden bg-primary/10">
                   {cat.image ? (
                     <Image
                       src={cat.image}
                       alt=""
                       fill
-                      sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw"
+                      sizes={isClassic ? '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw' : '(max-width: 1024px) 50vw, 320px'}
                       unoptimized={isProxiedMedia(cat.image)}
                       className="object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
@@ -324,7 +292,7 @@ export default async function HomePage() {
                     </span>
                   )}
                 </div>
-                <div className="flex items-start justify-between gap-1 px-3 py-2.5">
+                <div className="tpl-cat-label flex items-start justify-between gap-1 px-3 py-2.5">
                   <span className="min-w-0 line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-primary">
                     {cat.name}
                   </span>
@@ -334,14 +302,14 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
-      )}
-
-      {/* Benefits — one compact row on mobile, 4-col grid on desktop */}
-      <section className="mx-auto max-w-7xl px-3 py-3 sm:px-4 lg:px-8 lg:py-10">
-        <div className="-mx-3 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+      ),
+    // Benefits — one compact row on mobile, 4-col grid on desktop
+    benefits: (
+      <section className="tpl-section tpl-section-benefits mx-auto max-w-7xl px-3 py-3 sm:px-4 lg:px-8 lg:py-10">
+        <div className="tpl-benefits -mx-3 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
           {benefits.map((b) => (
-            <div key={b.title} className="flex min-w-[210px] shrink-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)] sm:min-w-0 sm:items-start sm:gap-3 sm:p-4">
-              <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary sm:size-12">
+            <div key={b.title} className="tpl-benefit flex min-w-[210px] shrink-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)] sm:min-w-0 sm:items-start sm:gap-3 sm:p-4">
+              <div className="tpl-benefit-icon flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary sm:size-12">
                 {b.iconUrl ? (
                   <Image src={b.iconUrl} alt={b.title} width={48} height={48} unoptimized={isProxiedMedia(b.iconUrl)} className="size-full object-cover" />
                 ) : (
@@ -356,13 +324,13 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* Popular */}
-      {popularCards.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-          <div className="mb-4 flex items-center justify-between lg:mb-5">
+    ),
+    // Popular
+    popular: popularCards.length > 0 && (
+        <section className="tpl-section tpl-section-popular mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+          <div className="tpl-head mb-4 flex items-center justify-between lg:mb-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
+              <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <Flame className="size-4 lg:size-5" />
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">
@@ -371,7 +339,7 @@ export default async function HomePage() {
                 </Link>
               </h2>
             </div>
-            <Link href={lp('/catalog?popular=1')} aria-label={c.viewAllPopular} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <Link href={lp('/catalog?popular=1')} aria-label={c.viewAllPopular} className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               {c.viewAll} <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -385,19 +353,18 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
-      )}
-
-      {/* Discounts */}
-      {discountedCards.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-          <div className="mb-4 flex items-center justify-between lg:mb-5">
+      ),
+    // Discounts
+    discounts: discountedCards.length > 0 && (
+        <section className="tpl-section tpl-section-discounts mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+          <div className="tpl-head mb-4 flex items-center justify-between lg:mb-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
+              <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <BadgePercent className="size-4 lg:size-5" />
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.discounts}</h2>
             </div>
-            <Link href={lp('/catalog?discount=1')} aria-label={c.viewAllDiscounts} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <Link href={lp('/catalog?discount=1')} aria-label={c.viewAllDiscounts} className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               {c.viewAll} <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -407,18 +374,17 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
-      )}
-
-      {/* Deal of the day (3.4.103): one product under the biggest active
-          discount with a real deadline. Hidden entirely when no such deal
-          exists — never a fabricated "deal". The discount is applied at
-          checkout, so the block shows the real price plus the promo badge,
-          timer and the checkout hint. */}
-      {deal && (
-        <section className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-          <div className="mb-4 flex items-center justify-between lg:mb-5">
+      ),
+    // Deal of the day (3.4.103): one product under the biggest active
+    // discount with a real deadline. Hidden entirely when no such deal
+    // exists — never a fabricated "deal". The discount is applied at
+    // checkout, so the block shows the real price plus the promo badge,
+    // timer and the checkout hint.
+    deal: deal && (
+        <section className="tpl-section tpl-section-deal mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+          <div className="tpl-head mb-4 flex items-center justify-between lg:mb-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
+              <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <Flame className="size-4 lg:size-5" />
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">
@@ -428,12 +394,12 @@ export default async function HomePage() {
             <Link
               href={lp('/promotions')}
               aria-label={c.viewPromotions}
-              className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline"
             >
               {c.viewAll} <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:gap-6 sm:p-6">
+          <div className="tpl-deal flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:gap-6 sm:p-6">
             <Link
               href={lp(`/product/${deal.product.slug}`)}
               className="relative mx-auto block aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-muted sm:mx-0 sm:w-64"
@@ -497,13 +463,48 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
-      )}
-
-      {/* All products — infinite scroll */}
-      {allProductCards.length > 0 && (
-        <section className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-          <div className="mb-4 flex items-center gap-2.5 lg:mb-5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
+      ),
+    // One product shown large between the grids. Not part of the classic page.
+    spotlight: spotlight && (
+      <section className="tpl-section tpl-section-spotlight mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+        <div className="tpl-spotlight">
+          <Link href={lp(`/product/${spotlight.slug}`)} className="tpl-spotlight-media group">
+            <Image
+              src={spotlight.image || '/placeholder.svg'}
+              alt={spotlight.name}
+              fill
+              sizes="(max-width: 1024px) 100vw, 640px"
+              unoptimized={isProxiedMedia(spotlight.image)}
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            />
+          </Link>
+          <div className="tpl-spotlight-body">
+            <p className="tpl-eyebrow">{c.spotlight}</p>
+            <h2 className="tpl-spotlight-title">
+              <Link href={lp(`/product/${spotlight.slug}`)}>{spotlight.name}</Link>
+            </h2>
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <span className="text-2xl font-bold lg:text-3xl">
+                {formatPrice(spotlight.price, spotlight.currency, locale)}
+              </span>
+              {spotlight.oldPrice && spotlight.oldPrice > spotlight.price && (
+                <span className="text-base line-through opacity-70">
+                  {formatPrice(spotlight.oldPrice, spotlight.currency, locale)}
+                </span>
+              )}
+            </p>
+            <Link href={lp(`/product/${spotlight.slug}`)} className="tpl-btn tpl-btn-main mt-3">
+              {c.dealCta} <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    ),
+    // All products — infinite scroll
+    all: allProductCards.length > 0 && (
+        <section className="tpl-section tpl-section-all mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+          <div className="tpl-head mb-4 flex items-center gap-2.5 lg:mb-5">
+            <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
               <LayoutGrid className="size-4 lg:size-5" />
             </span>
             <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.allProducts}</h2>
@@ -516,7 +517,66 @@ export default async function HomePage() {
             priorityInitialImages={false}
           />
         </section>
+      ),
+  }
+
+  return (
+    <div>
+      <JsonLd data={structuredData} />
+      {/* The homepage's only h1: what this shop is and what it offers. Hero
+          slides and section titles are h2 (they used to each render an h1,
+          which left the page with several competing top-level headings).
+          Visually hidden (sr-only) per store owner request — kept in the DOM
+          for SEO and screen readers. */}
+      <h1 className="sr-only">
+        {storeName} — {c.pageHeading}
+      </h1>
+      {/* Live campaign banner (3.4.103): only when a real automatic discount
+          is active right now; otherwise the page starts with the hero as before. */}
+      {campaign && (
+        <div className="tpl-campaign border-b border-border bg-card">
+          <Link
+            href={lp('/promotions')}
+            className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3 sm:px-4 lg:px-8"
+          >
+            <span className="rounded bg-destructive px-2 py-1 text-xs font-bold text-destructive-foreground">
+              {campaign.discountType === 'percentage'
+                ? `−${campaign.discountValue}%`
+                : `−${formatPrice(campaign.discountValue, 'UAH', locale)}`}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground hover:text-primary">
+              {campaign.name}
+            </span>
+            {campaign.endsAt && (
+              <PromoTimer endsAt={campaign.endsAt} label={dict.product.promoTimerLabel} locale={locale} />
+            )}
+            <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
+              {c.campaignCta} <ArrowRight className="size-4" />
+            </span>
+          </Link>
+        </div>
       )}
+      {/* Hero — layout depends on the active storefront template */}
+      <HomeHero
+        style={template.style}
+        content={hero}
+        imageUrl={heroImageUrl}
+        slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
+        hasCustomSlides={hasCustomSlides}
+        products={heroProducts}
+        categories={topCategories.map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+          slug: cat.slug,
+          image: cat.image,
+        }))}
+        ticker={benefits.map((b) => b.title)}
+        locale={locale}
+      />
+
+      {HOME_SECTION_ORDER[template.style].map((id) => (
+        <Fragment key={id}>{sections[id]}</Fragment>
+      ))}
     </div>
   )
 }

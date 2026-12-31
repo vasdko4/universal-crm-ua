@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
 import { runSetup } from '@/app/actions/setup'
 import { TEMPLATES, type TemplateId } from '@/lib/shop/templates'
+import { TemplatePreview } from '@/components/shop/template-preview'
 import { getDatabaseStatus, type DatabaseStatus } from '@/app/actions/db-config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -338,24 +339,7 @@ export function SetupWizard() {
                           <Check className="size-3" />
                         </span>
                       )}
-                      <div
-                        className="flex flex-col gap-1.5 p-2"
-                        style={{ backgroundColor: tmpl.swatches.bg, borderRadius: tmpl.radius }}
-                      >
-                        <span className="h-1.5 w-10 rounded-full" style={{ backgroundColor: tmpl.swatches.primary }} />
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {[0, 1].map((i) => (
-                            <div
-                              key={i}
-                              className="flex flex-col gap-1 p-1.5"
-                              style={{ backgroundColor: tmpl.swatches.card, borderRadius: tmpl.radius }}
-                            >
-                              <span className="h-1 w-full rounded-full" style={{ backgroundColor: tmpl.swatches.accent }} />
-                              <span className="h-1 w-2/3 rounded-full" style={{ backgroundColor: tmpl.swatches.primary }} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                      <TemplatePreview template={tmpl} />
                       <span className="text-xs font-medium text-foreground">
                         {t.templates[tmpl.id] ?? tmpl.name}
                       </span>

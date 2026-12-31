@@ -108,7 +108,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                 <span className="text-muted-foreground">{t.total}:</span>
                 <span className="text-xl font-extrabold">{formatPrice(total, 'UAH', locale)}</span>
               </div>
-              <Button asChild size="lg" className="h-12 w-full rounded-full" onClick={() => setDrawerOpen(false)}>
+              <Button asChild size="lg" className="tpl-cta h-12 w-full rounded-full" onClick={() => setDrawerOpen(false)}>
                 <Link href={lp('/checkout')}>{t.checkout}</Link>
               </Button>
               <Button variant="outline" className="w-full" onClick={() => setDrawerOpen(false)}>

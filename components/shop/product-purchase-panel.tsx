@@ -289,7 +289,7 @@ export function ProductPurchasePanel({
 
             <div className="flex flex-col gap-2.5">
               <div className="flex items-stretch gap-2 sm:gap-3">
-                <Button size="lg" className="h-11 min-w-0 flex-1 rounded-full text-base" data-testid="add-to-cart" onClick={addToCart}>
+                <Button size="lg" className="tpl-cta h-11 min-w-0 flex-1 rounded-full text-base" data-testid="add-to-cart" onClick={addToCart}>
                   <ShoppingCart className="mr-1 size-5" /> {product.isPreorder ? tp.preorderCta : tp.addToCart}
                 </Button>
                 <FavoriteButton productId={product.id} size="lg" className="h-11 shrink-0" />
@@ -297,7 +297,7 @@ export function ProductPurchasePanel({
               <OneClickBuyButton
                 product={product}
                 variantId={selectedVariant?.id}
-                className="h-11 w-full rounded-full border-primary/40 bg-primary/5 text-base text-primary hover:bg-primary/10 hover:text-primary"
+                className="tpl-cta h-11 w-full rounded-full border-primary/40 bg-primary/5 text-base text-primary hover:bg-primary/10 hover:text-primary"
               />
             </div>
           </div>

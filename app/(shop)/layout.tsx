@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { CartProvider } from '@/lib/shop/cart-context'
 import { FavoritesProvider } from '@/lib/shop/favorites-context'
 import { SiteHeader, type HeaderCategory } from '@/components/shop/site-header'
+import { StyledHeader } from '@/components/shop/styled-header'
 import { SiteFooter, formatWorkingHours } from '@/components/shop/site-footer'
 import { ContactWidgetButton } from '@/components/shop/contact-widget'
 import { MobileBottomNav } from '@/components/shop/mobile-bottom-nav'
@@ -22,10 +23,13 @@ import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getActivePromotions } from '@/lib/shop/queries'
 import { getPublishedLegalPages } from '@/lib/shop/pages'
+import { getTemplate } from '@/lib/shop/templates'
+import { templateFontCss } from '@/lib/shop/template-fonts'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
 import { ensureProductSizesBackfill } from '@/lib/shop/backfill-product-sizes'
 import { ensureFeedTitlesBackfill } from '@/lib/shop/backfill-feed-titles'
+import './shop-styles.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +58,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'
-  const template = settings?.activeTemplate ?? 'classic'
+  const template = getTemplate(settings?.activeTemplate ?? 'classic')
+  const fontCss = templateFontCss(template)
+  const Header = template.style === 'classic' ? SiteHeader : StyledHeader
   const categories: HeaderCategory[] = categoriesRaw.map((c) => ({
     id: c.id,
     name: c.name,
@@ -83,7 +89,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       >
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
-          <div data-template={template} className="flex min-h-screen flex-col bg-background text-foreground">
+          {fontCss && <style>{fontCss}</style>}
+          <div data-template={template.id} data-style={template.style} className="flex min-h-screen flex-col bg-background text-foreground">
             <AnalyticsTracker gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined} />
             <GoogleTag
               adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
@@ -93,7 +100,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <GoogleAnalyticsPageview
               gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
             />
-            <SiteHeader
+            <Header
+              style={template.style}
               storeName={storeName}
               logoUrl={settings?.logoUrl ?? null}
               faviconUrl={settings?.faviconUrl ?? null}

@@ -1,0 +1,92 @@
+import {
+  Bitter,
+  Comfortaa,
+  Cormorant,
+  Golos_Text,
+  Jost,
+  Literata,
+  Lora,
+  Manrope,
+  Nunito,
+  Onest,
+  Oswald,
+  Playfair_Display,
+  Rubik,
+  Russo_One,
+  Tenor_Sans,
+  Unbounded,
+} from 'next/font/google'
+import type { TemplateFont, TemplatePreset } from '@/lib/shop/templates'
+
+// Every family here covers Ukrainian (і ї є ґ). preload is off on purpose: the
+// @font-face rules ship with the storefront, but the browser downloads only
+// the families the active template really uses.
+const bitter = Bitter({ preload: false, display: 'swap' })
+const comfortaa = Comfortaa({ preload: false, display: 'swap' })
+const cormorant = Cormorant({ preload: false, display: 'swap' })
+const golos = Golos_Text({ preload: false, display: 'swap' })
+const jost = Jost({ preload: false, display: 'swap' })
+const literata = Literata({ preload: false, display: 'swap' })
+const lora = Lora({ preload: false, display: 'swap' })
+const manrope = Manrope({ preload: false, display: 'swap' })
+const nunito = Nunito({ preload: false, display: 'swap' })
+const onest = Onest({ preload: false, display: 'swap' })
+const oswald = Oswald({ preload: false, display: 'swap' })
+const playfair = Playfair_Display({ preload: false, display: 'swap' })
+const rubik = Rubik({ preload: false, display: 'swap' })
+const russo = Russo_One({ weight: '400', preload: false, display: 'swap' })
+const tenor = Tenor_Sans({ weight: '400', preload: false, display: 'swap' })
+const unbounded = Unbounded({ preload: false, display: 'swap' })
+
+const FAMILIES: Record<TemplateFont, string> = {
+  bitter: bitter.style.fontFamily,
+  comfortaa: comfortaa.style.fontFamily,
+  cormorant: cormorant.style.fontFamily,
+  golos: golos.style.fontFamily,
+  jost: jost.style.fontFamily,
+  literata: literata.style.fontFamily,
+  lora: lora.style.fontFamily,
+  manrope: manrope.style.fontFamily,
+  nunito: nunito.style.fontFamily,
+  onest: onest.style.fontFamily,
+  oswald: oswald.style.fontFamily,
+  playfair: playfair.style.fontFamily,
+  rubik: rubik.style.fontFamily,
+  russo: russo.style.fontFamily,
+  tenor: tenor.style.fontFamily,
+  unbounded: unbounded.style.fontFamily,
+}
+
+/**
+ * Headline tuning per family: the same px size looks very different in a wide
+ * Unbounded and a narrow Oswald, so size, weight and tracking travel with it.
+ */
+const LOOK: Partial<Record<TemplateFont, { scale?: number; weight?: number; tracking?: string }>> = {
+  comfortaa: { scale: 0.9, weight: 700, tracking: '-0.03em' },
+  cormorant: { scale: 1.18, weight: 500, tracking: '-0.015em' },
+  jost: { weight: 500, tracking: '-0.03em' },
+  literata: { scale: 0.94, weight: 500, tracking: '-0.025em' },
+  lora: { weight: 500 },
+  manrope: { weight: 700, tracking: '-0.035em' },
+  nunito: { weight: 800 },
+  oswald: { scale: 1.12, weight: 600, tracking: '-0.005em' },
+  playfair: { weight: 500, tracking: '-0.015em' },
+  russo: { scale: 0.88, weight: 400, tracking: '0' },
+  tenor: { weight: 400, tracking: '-0.01em' },
+  unbounded: { scale: 0.74, weight: 600, tracking: '-0.03em' },
+}
+
+/**
+ * CSS that hands the template fonts to <body>, so dialogs, the cart drawer and
+ * the mobile bar (portals outside the shop wrapper) use them too.
+ */
+export function templateFontCss(template: TemplatePreset): string | null {
+  if (!template.fonts) return null
+  const { display, text } = template.fonts
+  const { scale = 1, weight = 700, tracking = '-0.02em' } = LOOK[display] ?? {}
+  return (
+    `body:has([data-template='${template.id}']){` +
+    `--font-display:${FAMILIES[display]};--font-text:${FAMILIES[text]};` +
+    `--display-scale:${scale};--display-weight:${weight};--display-tracking:${tracking}}`
+  )
+}

@@ -81,7 +81,7 @@ export function ProductStickyBuyBar({
           {oldPrice && <span className="text-sm text-muted-foreground line-through">{oldPrice}</span>}
           <span className="text-lg font-extrabold text-foreground">{price}</span>
         </span>
-        <Button onClick={onBuy} disabled={!canBuy} className="h-10 shrink-0 rounded-full px-5">
+        <Button onClick={onBuy} disabled={!canBuy} className="tpl-cta h-10 shrink-0 rounded-full px-5">
           <ShoppingCart className="mr-1.5 size-4" /> {buyLabel}
         </Button>
       </div>
