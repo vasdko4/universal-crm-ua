@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1918. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1923. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -518,7 +518,7 @@
 | **allowedImageOrigin** | 14 | function | 2 | Map a hostname onto a server-controlled https origin. |
 | **isAllowedImageHost** | 53 | function | 0 |  |
 | sanitizeImagePath | 63 | function | 1 |  |
-| **buildAllowedImageUrl** | 88 | function | 3 | Rebuilds `?src=` as `literalOrigin + sanitizedPath + search`. |
+| **buildAllowedImageUrl** | 88 | function | 4 | Rebuilds `?src=` as `literalOrigin + sanitizedPath + search`. |
 | **parseAllowedImageUrl** | 113 | function | 0 | Parses `?src=` for the image proxy. |
 
 ### lib/cron-auth.ts
@@ -557,6 +557,14 @@
 | **isIpInCidr** | 150 | function | 1 | True when `ip` lies in `cidr` ("192.0.2.0/24", "2001:db8::/32"). |
 | **isIpInCidrs** | 177 | function | 2 | True when `ip` lies in any of the given CIDR ranges. |
 
+### lib/net/storage-origin.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **originForCsp** | 11 | function | 1 | `https://host` of the bucket address, or '' when it is empty or not https. |
+| load | 21 | function | 1 |  |
+| **storageImageOrigin** | 39 | function | 1 | Photo bucket origin for the CSP header. |
+
 ### lib/safe-url.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -594,12 +602,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 9 | function | 1 |  |
-| hasSessionCookie | 20 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 36 | function | 1 |  |
-| contentSecurityPolicy | 42 | function | 2 |  |
-| withSecurityHeaders | 77 | function | 1 |  |
-| **proxy** | 86 | function | 0 |  |
+| isProtectedAccountPath | 10 | function | 1 |  |
+| hasSessionCookie | 21 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 37 | function | 1 |  |
+| contentSecurityPolicy | 43 | function | 1 |  |
+| withSecurityHeaders | 79 | function | 1 |  |
+| **proxy** | 88 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -640,7 +648,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **tryAdvisoryLock** | 21 | function | 5 |  |
+| **tryAdvisoryLock** | 21 | function | 6 |  |
 
 ### lib/db/config.ts
 
@@ -1159,20 +1167,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **startPromImport** | 71 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
-| ensureCategoryLevel | 139 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
-| ensureCategoryPath | 179 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
-| guessColorHex | 236 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
-| isJunkChoice | 253 | function | 3 |  |
-| splitAttrValues | 257 | function | 2 |  |
-| sizesFromOptions | 265 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
-| variantsFromSizeAttribute | 272 | function | 1 |  |
-| buildVariants | 297 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
-| sizeHintFromListing | 378 | function | 1 |  |
-| stripSizeSuffix | 382 | function | 1 |  |
-| mergeSizeIntoProduct | 399 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
-| **continuePromImport** | 465 | function | 1 | Processes the next small batch of a Prom.ua import job. |
-| **getUnfinishedPromImports** | 932 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
+| **startPromImport** | 91 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
+| ensureCategoryLevel | 159 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
+| ensureCategoryPath | 199 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
+| guessColorHex | 256 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
+| isJunkChoice | 273 | function | 3 |  |
+| splitAttrValues | 277 | function | 2 |  |
+| sizesFromOptions | 285 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
+| variantsFromSizeAttribute | 292 | function | 1 |  |
+| buildVariants | 317 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
+| sizeHintFromListing | 398 | function | 1 |  |
+| stripSizeSuffix | 402 | function | 1 |  |
+| saveVariants | 413 | function | 1 | Writes the variants of an imported product. |
+| mergeSizeIntoProduct | 454 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
+| **continuePromImport** | 521 | function | 1 | Processes the next small batch of a Prom.ua import job. |
+| runImportBatch | 548 | function | 1 |  |
+| **getUnfinishedPromImports** | 1017 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
 
 ### app/actions/prom.ts
 
@@ -1251,24 +1261,24 @@
 | **readCappedText** | 53 | function | 1 | Reads a fetch Response body as text with a hard byte cap. |
 | **sanitizePromUrl** | 94 | function | 2 | Rebuild a Prom.ua URL from host *literals* (never interpolate the parsed hostname). |
 | **isAllowedPromUrl** | 122 | function | 1 |  |
-| fetchHtml | 166 | function | 2 | Fetch a Prom.ua URL as a signed-out browser, validating every redirect. |
-| extractApolloState | 210 | function | 2 | Extracts the `window.ApolloCacheState = {...}` object embedded in a Prom.ua page. |
-| fastCache | 242 | function | 3 |  |
-| **fetchListingPage** | 247 | function | 1 | Reads one page of a shop's catalog listing (CompanyListingQuery). |
-| **withPage** | 275 | function | 1 | Builds the next page URL for a shop catalog page (Prom.ua uses `?page=N`, 1-based). |
-| getProductCard | 281 | function | 1 |  |
-| getVariationItems | 293 | function | 1 | Reads the size/color siblings from `window.ApolloCacheState`'s ProductVariationQuery, embedded on every product page that has a choice (e.g. |
-| parseProductCard | 316 | function | 1 |  |
-| **toSafePrice** | 352 | function | 1 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
-| **honestOldPrice** | 362 | function | 1 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
-| cutPromCta | 371 | function | 1 | Drop Prom.ua marketplace leftovers from &lt;title> / meta description. |
-| splitTitleParts | 380 | function | 1 |  |
-| **stripPromMarketplaceCopy** | 398 | function | 2 |  |
-| extractHeadMeta | 420 | function | 1 | Pulls the rendered `&lt;title>` and `&lt;meta name="description">` out of a fetched product page. |
-| **productPath** | 430 | function | 1 | Product path as used on listing pages, e.g. |
-| **fetchProduct** | 442 | function | 0 |  |
-| **fetchProductDetailed** | 450 | function | 2 | Same as fetchProduct but returns the failure reason for logging. |
-| **slugify** | 510 | function | 1 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
+| fetchHtml | 168 | function | 2 | Fetch a Prom.ua URL as a signed-out browser, validating every redirect. |
+| extractApolloState | 212 | function | 2 | Extracts the `window.ApolloCacheState = {...}` object embedded in a Prom.ua page. |
+| fastCache | 244 | function | 3 |  |
+| **fetchListingPage** | 249 | function | 1 | Reads one page of a shop's catalog listing (CompanyListingQuery). |
+| **withPage** | 277 | function | 1 | Builds the next page URL for a shop catalog page (Prom.ua uses `?page=N`, 1-based). |
+| getProductCard | 283 | function | 1 |  |
+| getVariationItems | 295 | function | 1 | Reads the size/color siblings from `window.ApolloCacheState`'s ProductVariationQuery, embedded on every product page that has a choice (e.g. |
+| parseProductCard | 318 | function | 1 |  |
+| **toSafePrice** | 354 | function | 1 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
+| **honestOldPrice** | 364 | function | 1 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
+| cutPromCta | 373 | function | 1 | Drop Prom.ua marketplace leftovers from &lt;title> / meta description. |
+| splitTitleParts | 382 | function | 1 |  |
+| **stripPromMarketplaceCopy** | 400 | function | 2 |  |
+| extractHeadMeta | 422 | function | 1 | Pulls the rendered `&lt;title>` and `&lt;meta name="description">` out of a fetched product page. |
+| **productPath** | 432 | function | 1 | Product path as used on listing pages, e.g. |
+| **fetchProduct** | 444 | function | 0 |  |
+| **fetchProductDetailed** | 452 | function | 2 | Same as fetchProduct but returns the failure reason for logging. |
+| **slugify** | 513 | function | 1 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
 
 ### lib/prom-import/size-families.ts
 
@@ -1961,12 +1971,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 24 | function | 1 |  |
-| esc | 31 | function | 1 |  |
-| safeUrl | 41 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
-| **isValidOrderMessageKind** | 54 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
-| **isValidOrderMessageChannel** | 65 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
-| **buildOrderMessage** | 82 | function | 4 |  |
+| money | 25 | function | 1 |  |
+| esc | 32 | function | 1 |  |
+| safeUrl | 42 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
+| **isValidOrderMessageKind** | 55 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
+| **isValidOrderMessageChannel** | 66 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
+| **buildOrderMessage** | 83 | function | 4 |  |
 
 ## cron — Планировщик
 
@@ -2112,10 +2122,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| matchVariant | 24 | function | 1 |  |
-| variantLabel | 31 | function | 1 |  |
-| **OneClickBuyButton** | 53 | component | 2 | "Купити в 1 клік" trigger + modal. |
-| OneClickModal | 106 | component | 1 |  |
+| matchVariant | 25 | function | 1 |  |
+| variantLabel | 32 | function | 1 |  |
+| **OneClickBuyButton** | 54 | component | 2 | "Купити в 1 клік" trigger + modal. |
+| OneClickModal | 107 | component | 1 |  |
 
 ### lib/shop/cart-context.tsx
 
@@ -2801,7 +2811,7 @@
 | **createPage** | 138 | function | 2 |  |
 | **updatePage** | 171 | function | 2 |  |
 | **togglePageStatus** | 215 | function | 1 |  |
-| **deletePage** | 227 | function | 2 |  |
+| **deletePage** | 232 | function | 2 |  |
 
 ### app/admin/articles/page.tsx
 
@@ -2953,13 +2963,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **MediaManager** | 14 | component | 1 |  |
+| **MediaManager** | 15 | component | 1 |  |
 
 ### components/media/media-picker.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **MediaPickerButton** | 19 | component | 2 | "From library" button + picker dialog; calls onPick with the photo URL. |
+| **MediaPickerButton** | 20 | component | 2 | "From library" button + picker dialog; calls onPick with the photo URL. |
 
 ### lib/api/blob-url.ts
 
@@ -2997,13 +3007,13 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 19 | function | 23 | True when `&lt;Image>` must skip the optimizer (query string on `/api/media`). |
-| **storefrontMediaUrl** | 27 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
-| **promMediaPath** | 43 | function | 3 | Listing/gallery `&lt;Image>` src. |
-| **promMediaPathList** | 49 | function | 1 |  |
-| **galleryMediaPath** | 54 | function | 5 | Product page gallery — 1000px Prom derivative, same-origin proxy. |
-| **galleryMediaPathList** | 60 | function | 2 |  |
-| **rewritePromHtmlImages** | 70 | function | 1 | Prom import leaves raw `&lt;img src="https://images.prom.ua/...">` in product HTML. |
+| **isProxiedMedia** | 26 | function | 30 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **storefrontMediaUrl** | 41 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
+| **promMediaPath** | 57 | function | 3 | Listing/gallery `&lt;Image>` src. |
+| **promMediaPathList** | 63 | function | 1 |  |
+| **galleryMediaPath** | 68 | function | 5 | Product page gallery — 1000px Prom derivative, same-origin proxy. |
+| **galleryMediaPathList** | 74 | function | 2 |  |
+| **rewritePromHtmlImages** | 84 | function | 1 | Prom import leaves raw `&lt;img src="https://images.prom.ua/...">` in product HTML. |
 
 ### lib/storage.ts
 
@@ -3124,37 +3134,36 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getProducts** | 53 | function | 1 |  |
-| **getProduct** | 126 | function | 2 |  |
-| validateProduct | 213 | function | 2 |  |
-| cleanOptions | 280 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
-| cleanVariants | 296 | function | 3 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
-| toProductRow | 315 | function | 3 |  |
-| matchVariants | 383 | function | 2 | For each incoming variant, the stored row it updates: by options, then by SKU, each row once. |
-| resolveStock | 415 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
-| syncRelations | 462 | function | 3 |  |
-| **createProduct** | 563 | function | 1 |  |
-| **updateProduct** | 607 | function | 1 |  |
-| **softDeleteProducts** | 679 | function | 1 |  |
-| **setProductsVisibility** | 699 | function | 1 |  |
-| **bulkSetProductCharacteristics** | 718 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
-| withSuffix | 780 | function | 1 | Appends a suffix without exceeding the column length. |
-| **duplicateProduct** | 784 | function | 1 |  |
-| **getTrashedProducts** | 871 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 880 | function | 1 |  |
-| deleteTrashed | 892 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 910 | function | 1 |  |
-| **getLowStockProducts** | 926 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 951 | function | 1 |  |
-| uniqueIds | 960 | function | 9 |  |
-| splitVariantProducts | 967 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 978 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 1003 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1065 | function | 1 |  |
-| **bulkSetProductDiscount** | 1098 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1142 | function | 1 |  |
-| **bulkSetProductCategory** | 1209 | function | 1 |  |
-| **getStockMovements** | 1230 | function | 1 |  |
+| **getProducts** | 54 | function | 1 |  |
+| **getProduct** | 127 | function | 2 |  |
+| validateProduct | 214 | function | 2 |  |
+| cleanOptions | 281 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
+| cleanVariants | 297 | function | 3 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
+| toProductRow | 316 | function | 3 |  |
+| resolveStock | 392 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
+| syncRelations | 439 | function | 3 |  |
+| **createProduct** | 540 | function | 1 |  |
+| **updateProduct** | 584 | function | 1 |  |
+| **softDeleteProducts** | 656 | function | 1 |  |
+| **setProductsVisibility** | 676 | function | 1 |  |
+| **bulkSetProductCharacteristics** | 695 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
+| withSuffix | 757 | function | 1 | Appends a suffix without exceeding the column length. |
+| **duplicateProduct** | 761 | function | 1 |  |
+| **getTrashedProducts** | 848 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 857 | function | 1 |  |
+| deleteTrashed | 869 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 887 | function | 1 |  |
+| **getLowStockProducts** | 903 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 928 | function | 1 |  |
+| uniqueIds | 937 | function | 9 |  |
+| splitVariantProducts | 944 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 955 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 980 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1042 | function | 1 |  |
+| **bulkSetProductDiscount** | 1075 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1119 | function | 1 |  |
+| **bulkSetProductCategory** | 1186 | function | 1 |  |
+| **getStockMovements** | 1207 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3417,6 +3426,12 @@
 |---|--:|---|--:|---|
 | **normalizeBulkCharacteristics** | 26 | function | 1 | Normalize raw drawer input into a clean upsert list. |
 | **planCharacteristicUpserts** | 52 | function | 1 | Plan per-product upserts: match updates against existing characteristics case-insensitively by name. |
+
+### lib/products/match-variants.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **matchVariants** | 4 | function | 3 | For each incoming variant, the stored row it updates: by options, then by SKU, each row once. |
 
 ### lib/shop/backfill-product-sizes.ts
 
@@ -3861,15 +3876,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **calcBundleTotal** | 13 | function | 1 | Pure helper — total price of the selected bundle items. |
-| needsChoice | 22 | function | 1 |  |
-| **FrequentlyBoughtTogether** | 34 | component | 1 | "Frequently bought together" bundle builder (Amazon-style): the current product plus real co-purchase add-ons, each toggleable. |
+| **calcBundleTotal** | 14 | function | 1 | Pure helper — total price of the selected bundle items. |
+| needsChoice | 23 | function | 1 |  |
+| **FrequentlyBoughtTogether** | 35 | component | 1 | "Frequently bought together" bundle builder (Amazon-style): the current product plus real co-purchase add-ons, each toggleable. |
 
 ### components/shop/home-hero-carousel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHeroCarousel** | 11 | component | 2 |  |
+| **HomeHeroCarousel** | 12 | component | 2 |  |
 
 ### components/shop/home-hero.tsx
 
@@ -3944,14 +3959,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HeaderActions** | 35 | component | 2 | Favorites, account and cart buttons of the desktop header. |
-| **SiteHeader** | 105 | component | 1 |  |
+| **HeaderActions** | 36 | component | 2 | Favorites, account and cart buttons of the desktop header. |
+| **SiteHeader** | 106 | component | 1 |  |
 
 ### components/shop/styled-header.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StyledHeader** | 29 | component | 1 | Storefront header of every template except classic (see SiteHeader). |
+| **StyledHeader** | 30 | component | 1 | Storefront header of every template except classic (see SiteHeader). |
 
 ### lib/shop/cache.ts
 

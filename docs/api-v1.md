@@ -53,7 +53,10 @@
 
 - Відповідь: `{ id, slug, name, description, price, oldPrice, currency, sku,
   brand, image, images[], characteristics: [{ name, value }], category?,
-  inStock, isPreorder, gtin? }`.
+  inStock, isPreorder, variants: [{ id, options, price, oldPrice, image,
+  inStock }], gtin? }`.
+  `variants` — розміри/кольори; порожній масив, коли вибору немає. Якщо він не
+  порожній, у замовленні обовʼязково передавайте `variantId` (= `id` варіанта).
   `description` — чистий текст (без HTML), обрізаний до 500 символів, `null`
   коли порожній. `gtin` — тільки коли є штрих-код. Невідомий slug → 404.
 

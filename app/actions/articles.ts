@@ -290,7 +290,8 @@ export async function toggleArticleFeatured(id: number, isFeatured: boolean) {
 
 export async function deleteArticle(id: number) {
   const user = await assertWritePermission('articles')
-  await db.delete(articles).where(eq(articles.id, id))
+  const deleted = await db.delete(articles).where(eq(articles.id, id)).returning({ id: articles.id })
+  if (deleted.length === 0) return { success: false, error: 'Статья не найдена' }
   void auditBy(user, { action: 'delete', entity: 'article', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/articles')
   return { success: true }

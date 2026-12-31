@@ -16,6 +16,7 @@ import { and, asc, desc, eq, inArray, isNull, isNotNull, ne, or, sql, type SQL }
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
+import { matchVariants } from '@/lib/products/match-variants'
 import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
@@ -377,30 +378,6 @@ function toProductRow(input: ProductInput) {
     feedTitleRu: input.feedTitleRu || null,
     updatedAt: new Date(),
   }
-}
-
-/** For each incoming variant, the stored row it updates: by options, then by SKU, each row once. */
-function matchVariants<T extends { id: number; options: unknown; sku: string | null }>(
-  existing: T[],
-  variants: VariantInput[],
-): (T | undefined)[] {
-  const variantKey = (options: VariantOptions): string =>
-    JSON.stringify(
-      Object.keys(options)
-        .sort((a, b) => a.localeCompare(b))
-        .map((k) => [k, options[k]]),
-    )
-  const byOptions = new Map(existing.map((v) => [variantKey(v.options as VariantOptions), v]))
-  const bySku = new Map(
-    existing.filter((v) => v.sku?.trim()).map((v) => [v.sku!.trim(), v]),
-  )
-  const used = new Set<number>()
-  return variants.map((v) => {
-    const target = byOptions.get(variantKey(v.options)) ?? (v.sku?.trim() ? bySku.get(v.sku.trim()) : undefined)
-    if (!target || used.has(target.id)) return undefined
-    used.add(target.id)
-    return target
-  })
 }
 
 type StockChange = { variantId: number | null; delta: number; quantityAfter: number }

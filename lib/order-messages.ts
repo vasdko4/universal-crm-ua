@@ -1,4 +1,5 @@
 import type { Order, OrderItem } from '@/lib/db/schema'
+import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
 import { getDeliveryMethodLabel } from '@/lib/order-status'
 import { noteLooksLikeRequisites, requisitesBody } from '@/lib/payments/public-requisites'
 
@@ -252,6 +253,8 @@ ${L.footer}`
     const abs = src.startsWith('http') ? src : siteUrl ? `${siteUrl}${src}` : ''
     if (!abs || !siteUrl) return abs
     if (/\.blob\.vercel-storage\.com\//.test(abs) || abs.startsWith(siteUrl)) return abs
+    // The proxy refuses other hosts; a photo in the shop's own bucket needs none.
+    if (!buildAllowedImageUrl(abs)) return abs
     return `${siteUrl}/api/email-image?src=${encodeURIComponent(abs)}`
   }
 

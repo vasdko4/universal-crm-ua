@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { useRouter } from 'next/navigation'
 import { CheckCircle2, Phone, User, Wallet, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -281,6 +282,7 @@ function OneClickModal({
               {thumb ? (
                 <Image
                   src={thumb}
+                  unoptimized={isProxiedMedia(thumb)}
                   alt=""
                   width={64}
                   height={64}

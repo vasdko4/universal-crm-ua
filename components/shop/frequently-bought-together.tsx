@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import Link from 'next/link'
 import { Check, Plus } from 'lucide-react'
 import { useCart, formatPrice } from '@/lib/shop/cart-context'
@@ -107,7 +108,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
                   } ${isMain ? 'cursor-default' : 'cursor-pointer'}`}
                 >
                   {p.image ? (
-                    <Image src={p.image} alt={p.name} fill sizes="96px" className="object-contain p-1" />
+                    <Image src={p.image} alt={p.name} fill sizes="96px" unoptimized={isProxiedMedia(p.image)} className="object-contain p-1" />
                   ) : (
                     <span className="flex h-full items-center justify-center text-xs text-muted-foreground">—</span>
                   )}

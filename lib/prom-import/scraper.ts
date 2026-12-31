@@ -160,6 +160,8 @@ export type PromProduct = {
   metaTitleRu: string
   metaDescriptionUk: string
   metaDescriptionRu: string
+  /** False when the Russian page was not read: the *Ru fields are then Ukrainian copies. */
+  hasRu: boolean
 }
 
 /** Fetch a Prom.ua URL as a signed-out browser, validating every redirect. */
@@ -502,6 +504,7 @@ export async function fetchProductDetailed(origin: string, item: PromListItem, s
     metaTitleRu: metaRu.title || metaUk.title,
     metaDescriptionUk: metaUk.description,
     metaDescriptionRu: metaRu.description || metaUk.description,
+    hasRu: pRu !== null,
     },
   }
 }

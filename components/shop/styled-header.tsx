@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { Clock, Phone, Truck } from 'lucide-react'
 import { SearchBox } from '@/components/shop/search-box'
 import { CategoryMegaMenu } from '@/components/shop/category-mega-menu'
@@ -43,7 +44,7 @@ export function StyledHeader({
   const logo = (
     <Link href={lp('/')} className="tpl-logo flex min-w-0 items-center">
       {logoUrl ? (
-        <Image src={logoUrl} alt={storeName} width={180} height={44} className="h-9 w-auto object-contain lg:h-11" />
+        <Image src={logoUrl} alt={storeName} unoptimized={isProxiedMedia(logoUrl)} width={180} height={44} className="h-9 w-auto object-contain lg:h-11" />
       ) : (
         <span className="truncate">{storeName}</span>
       )}

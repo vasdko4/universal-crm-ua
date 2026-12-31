@@ -15,9 +15,23 @@ function proxyPromPath(src: string): string {
   }
 }
 
-/** True when `<Image>` must skip the optimizer (query string on `/api/media`). */
+/** Hosts the image optimizer may fetch; mirrors `remotePatterns` in next.config.mjs. */
+const OPTIMIZED_HOSTS = /(^images\.unsplash\.com|\.blob\.vercel-storage\.com|\.prom\.ua|\.prom\.st)$/i
+
+/**
+ * True when `<Image>` must skip the optimizer: a query string on `/api/media`,
+ * or a host it does not know. The S3 bucket is set in the admin panel after the
+ * build, so its photos are loaded straight from the bucket.
+ */
 export function isProxiedMedia(src: string | null | undefined): boolean {
-  return typeof src === 'string' && src.startsWith('/api/media')
+  if (typeof src !== 'string') return false
+  if (src.startsWith('/api/media')) return true
+  if (!/^https?:\/\//i.test(src)) return false
+  try {
+    return !OPTIMIZED_HOSTS.test(new URL(src).hostname)
+  } catch {
+    return true
+  }
 }
 
 /**

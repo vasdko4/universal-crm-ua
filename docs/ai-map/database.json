@@ -2144,7 +2144,7 @@
    "app/actions/demo-catalog.ts#removeDemoCatalog",
    "app/actions/products.ts#getProducts",
    "app/actions/products.ts#getProduct",
-   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "app/api/admin/products/export/route.ts#GET",
    "lib/shop/queries.ts#_getCatalogProducts",
    "lib/shop/queries.ts#_getCatalogFacets",
@@ -2160,7 +2160,7 @@
    "app/actions/products.ts#syncRelations",
    "app/actions/products.ts#deleteTrashed",
    "app/actions/products.ts#bulkSetProductCategory",
-   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "scripts/seed-100-products.mjs#main"
   ]
  },
@@ -2237,7 +2237,7 @@
    "app/actions/products.ts#syncRelations",
    "app/actions/products.ts#bulkSetProductCharacteristics",
    "app/actions/products.ts#deleteTrashed",
-   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "lib/prom/sync.ts#applyCharacteristics",
    "scripts/seed-100-products.mjs#main"
   ]
@@ -2947,7 +2947,7 @@
    "app/actions/products.ts#updateProductStock",
    "app/actions/products.ts#bulkAdjustProductStock",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
-   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "app/actions/promotions.ts#validateTargets",
    "app/actions/promotions.ts#getTargetOptions",
    "app/actions/promotions.ts#searchTargetProducts",
@@ -3005,8 +3005,9 @@
    "app/actions/products.ts#bulkSetProductPrice",
    "app/actions/products.ts#bulkSetProductDiscount",
    "app/actions/products.ts#bulkAdjustProductStock",
+   "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
-   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/backfill-feed-titles.ts#run",
@@ -3100,6 +3101,7 @@
    "app/actions/products.ts#getProduct",
    "app/actions/products.ts#resolveStock",
    "app/actions/products.ts#syncRelations",
+   "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
@@ -3113,8 +3115,8 @@
   "writtenBy": [
    "app/actions/products.ts#syncRelations",
    "app/actions/products.ts#deleteTrashed",
+   "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
-   "app/actions/prom-import.ts#continuePromImport",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
@@ -3905,6 +3907,7 @@
   "readBy": [
    "app/actions/settings-store.ts#writeStoreSettings",
    "lib/auth.ts#readGoogleCreds",
+   "lib/net/storage-origin.ts#load",
    "lib/prom/scheduler.ts#readSchedule",
    "lib/session.ts#validateSessionBinding",
    "lib/session.ts#staffTwoFactorRequired",
@@ -4209,13 +4212,14 @@
    "app/actions/import.ts#deleteImportTask",
    "app/actions/import.ts#runImport",
    "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#runImportBatch",
    "app/actions/prom-import.ts#getUnfinishedPromImports"
   ],
   "writtenBy": [
    "app/actions/import.ts#deleteImportTask",
    "app/actions/import.ts#runImport",
    "app/actions/prom-import.ts#startPromImport",
-   "app/actions/prom-import.ts#continuePromImport"
+   "app/actions/prom-import.ts#runImportBatch"
   ]
  },
  "rate_limits": {

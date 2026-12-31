@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import Link from 'next/link'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -88,6 +89,7 @@ export function HomeHeroCarousel({
               >
                 <Image
                   src={slide.image}
+                  unoptimized={isProxiedMedia(slide.image)}
                   // Promo slides carry meaning (delivery / payment / warranty),
                   // so they get a real description instead of an empty alt.
                   // Admins can override it per slide; the headline is the

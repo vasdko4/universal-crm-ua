@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 import Image from 'next/image'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { toast } from 'sonner'
 import { Copy, Images, Loader2, Search, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -141,7 +142,7 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
             return (
               <div key={item.id} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
                 <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                  <Image src={item.url} alt={alt.uk || alt.ru} fill className="object-cover" sizes="300px" />
+                  <Image src={item.url} alt={alt.uk || alt.ru} fill className="object-cover" sizes="300px" unoptimized={isProxiedMedia(item.url)} />
                 </div>
                 <p className="truncate text-xs text-muted-foreground" title={item.url}>
                   {item.url.split('/').pop()}

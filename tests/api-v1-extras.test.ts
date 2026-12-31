@@ -356,6 +356,13 @@ describe('GET /api/v1/orders/[number]/payment', () => {
     })
   })
 
+  it('reports an order the admin marked paid while the gateway row is pending', async () => {
+    mocks.orderRow = { ...ORDER_ROW, paymentStatus: 'paid' }
+    mocks.paymentRow = { ...PAID_ROW, status: 'pending' }
+    const data = await json(await getPayment(new Request(url('+380671112233')) as never, params))
+    expect(data.data).toMatchObject({ paid: true, paymentStatus: 'paid' })
+  })
+
   it('falls back to the order paymentStatus when there is no payment row (COD)', async () => {
     mocks.orderRow = { ...ORDER_ROW }
     mocks.paymentRow = null

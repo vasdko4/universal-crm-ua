@@ -297,7 +297,7 @@
 | createPage | `assertWritePermission('pages')` | pages | [actions/pages.ts:138](../../app/actions/pages.ts#L138) |
 | updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:171](../../app/actions/pages.ts#L171) |
 | togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:215](../../app/actions/pages.ts#L215) |
-| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:227](../../app/actions/pages.ts#L227) |
+| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:232](../../app/actions/pages.ts#L232) |
 | getGateways | `assertPermission('payments')` | — | [actions/payments.ts:45](../../app/actions/payments.ts#L45) |
 | updateGateway | `assertWritePermission('payments')` | payment_gateways | [actions/payments.ts:74](../../app/actions/payments.ts#L74) |
 | getPayments | `assertPermission('payments')` | — | [actions/payments.ts:183](../../app/actions/payments.ts#L183) |
@@ -306,29 +306,29 @@
 | refreshPaymentStatus | `assertWritePermission('payments')`, `isRateLimited('payment-status')` | — | [actions/payments.ts:348](../../app/actions/payments.ts#L348) |
 | refundPayment | `assertWritePermission('payments')`, `isRateLimited('refund-payment')` | — | [actions/payments.ts:528](../../app/actions/payments.ts#L528) |
 | markPaymentPaid | `assertWritePermission('payments')` | — | [actions/payments.ts:796](../../app/actions/payments.ts#L796) |
-| getProducts | `assertPermission('products')` | — | [actions/products.ts:53](../../app/actions/products.ts#L53) |
-| getProduct | `assertPermission('products')` | — | [actions/products.ts:126](../../app/actions/products.ts#L126) |
-| createProduct | `assertWritePermission('products')` | products | [actions/products.ts:563](../../app/actions/products.ts#L563) |
-| updateProduct | `assertWritePermission('products')` | products | [actions/products.ts:607](../../app/actions/products.ts#L607) |
-| softDeleteProducts | `assertWritePermission('products')` | products | [actions/products.ts:679](../../app/actions/products.ts#L679) |
-| setProductsVisibility | `assertWritePermission('products')` | products | [actions/products.ts:699](../../app/actions/products.ts#L699) |
-| bulkSetProductCharacteristics | `assertWritePermission('products')` | product_characteristics, products | [actions/products.ts:718](../../app/actions/products.ts#L718) |
-| duplicateProduct | `assertPermission('products')`, `assertWritePermission('products')` | products | [actions/products.ts:784](../../app/actions/products.ts#L784) |
-| getTrashedProducts | `assertPermission('trash')` | — | [actions/products.ts:871](../../app/actions/products.ts#L871) |
-| restoreProducts | `assertWritePermission('trash')` | products | [actions/products.ts:880](../../app/actions/products.ts#L880) |
-| permanentlyDeleteProducts | `assertWritePermission('trash')` | — | [actions/products.ts:910](../../app/actions/products.ts#L910) |
-| getLowStockProducts | `assertPermission('dashboard')` | — | [actions/products.ts:926](../../app/actions/products.ts#L926) |
-| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:951](../../app/actions/products.ts#L951) |
-| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:978](../../app/actions/products.ts#L978) |
-| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1003](../../app/actions/products.ts#L1003) |
-| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:1065](../../app/actions/products.ts#L1065) |
-| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:1098](../../app/actions/products.ts#L1098) |
-| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1142](../../app/actions/products.ts#L1142) |
-| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1209](../../app/actions/products.ts#L1209) |
-| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1230](../../app/actions/products.ts#L1230) |
-| startPromImport | `assertWritePermission('import')`, `isRateLimited('prom-import-start')` | import_tasks | [actions/prom-import.ts:71](../../app/actions/prom-import.ts#L71) |
-| continuePromImport | `assertWritePermission('import')` | import_tasks, product_category, product_characteristics, product_variants, products | [actions/prom-import.ts:465](../../app/actions/prom-import.ts#L465) |
-| getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:932](../../app/actions/prom-import.ts#L932) |
+| getProducts | `assertPermission('products')` | — | [actions/products.ts:54](../../app/actions/products.ts#L54) |
+| getProduct | `assertPermission('products')` | — | [actions/products.ts:127](../../app/actions/products.ts#L127) |
+| createProduct | `assertWritePermission('products')` | products | [actions/products.ts:540](../../app/actions/products.ts#L540) |
+| updateProduct | `assertWritePermission('products')` | products | [actions/products.ts:584](../../app/actions/products.ts#L584) |
+| softDeleteProducts | `assertWritePermission('products')` | products | [actions/products.ts:656](../../app/actions/products.ts#L656) |
+| setProductsVisibility | `assertWritePermission('products')` | products | [actions/products.ts:676](../../app/actions/products.ts#L676) |
+| bulkSetProductCharacteristics | `assertWritePermission('products')` | product_characteristics, products | [actions/products.ts:695](../../app/actions/products.ts#L695) |
+| duplicateProduct | `assertPermission('products')`, `assertWritePermission('products')` | products | [actions/products.ts:761](../../app/actions/products.ts#L761) |
+| getTrashedProducts | `assertPermission('trash')` | — | [actions/products.ts:848](../../app/actions/products.ts#L848) |
+| restoreProducts | `assertWritePermission('trash')` | products | [actions/products.ts:857](../../app/actions/products.ts#L857) |
+| permanentlyDeleteProducts | `assertWritePermission('trash')` | — | [actions/products.ts:887](../../app/actions/products.ts#L887) |
+| getLowStockProducts | `assertPermission('dashboard')` | — | [actions/products.ts:903](../../app/actions/products.ts#L903) |
+| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:928](../../app/actions/products.ts#L928) |
+| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:955](../../app/actions/products.ts#L955) |
+| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:980](../../app/actions/products.ts#L980) |
+| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:1042](../../app/actions/products.ts#L1042) |
+| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:1075](../../app/actions/products.ts#L1075) |
+| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1119](../../app/actions/products.ts#L1119) |
+| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1186](../../app/actions/products.ts#L1186) |
+| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1207](../../app/actions/products.ts#L1207) |
+| startPromImport | `assertWritePermission('import')`, `isRateLimited('prom-import-start')` | import_tasks | [actions/prom-import.ts:91](../../app/actions/prom-import.ts#L91) |
+| continuePromImport | `assertWritePermission('import')` | — | [actions/prom-import.ts:521](../../app/actions/prom-import.ts#L521) |
+| getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:1017](../../app/actions/prom-import.ts#L1017) |
 | triggerPromSync | `assertWritePermission('products')`, `isRateLimited('prom-sync-manual')` | — | [actions/prom.ts:12](../../app/actions/prom.ts#L12) |
 | generatePromoCode | `assertWritePermission('promotions')` | — | [actions/promotions.ts:192](../../app/actions/promotions.ts#L192) |
 | getPromotions | `assertPermission('promotions')` | — | [actions/promotions.ts:200](../../app/actions/promotions.ts#L200) |
