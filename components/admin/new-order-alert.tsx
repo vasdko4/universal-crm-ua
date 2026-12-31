@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/lib/admin-toast'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
-import { latestOrderId } from '@/app/actions/admin-search'
+import { countActiveOrders } from '@/app/actions/admin-search'
 
 function beep() {
   try {
@@ -33,15 +33,15 @@ function beep() {
 export function NewOrderAlert() {
   const router = useRouter()
   const { dict } = useAdminI18n()
-  const lastId = useRef<number | null>(null)
+  const lastCount = useRef<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
     async function check() {
       try {
-        const id = await latestOrderId()
+        const count = await countActiveOrders()
         if (cancelled) return
-        if (lastId.current !== null && id > lastId.current) {
+        if (lastCount.current !== null && count > lastCount.current) {
           beep()
           toast.success(dict.orders.newOrderToast, {
             action: {
@@ -51,7 +51,7 @@ export function NewOrderAlert() {
           })
           router.refresh()
         }
-        lastId.current = id
+        lastCount.current = count
       } catch {
         /* transient poll failure: try again next tick */
       }

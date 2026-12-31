@@ -142,6 +142,7 @@ describe('normPageParams', () => {
     expect(normPageParams(1, 10)).toEqual({ page: 1, pageSize: 10 })
     expect(normPageParams(-3, 10)).toEqual({ page: 1, pageSize: 10 })
     expect(normPageParams(2, 1e9)).toEqual({ page: 2, pageSize: 100 })
+    expect(normPageParams(250, 10)).toEqual({ page: 250, pageSize: 10 })
     expect(normPageParams(0, 0)).toEqual({ page: 1, pageSize: 1 })
     expect(normPageParams(NaN, NaN)).toEqual({ page: 1, pageSize: 10 })
     expect(normPageParams('2' as unknown as number, 8, 8)).toEqual({ page: 1, pageSize: 8 })

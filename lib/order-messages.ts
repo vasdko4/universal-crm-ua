@@ -1,26 +1,7 @@
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
-import { getDeliveryMethodLabel } from '@/lib/order-status'
+import { getDeliveryMethodLabel, getOrderStatusLabel } from '@/lib/order-status'
 import { noteLooksLikeRequisites, requisitesBody } from '@/lib/payments/public-requisites'
-
-const STATUS_LABELS = {
-  uk: {
-    new: 'Новий',
-    accepted: 'Прийнято',
-    processing: 'В обробці',
-    shipped: 'Відправлено',
-    done: 'Виконано',
-    cancelled: 'Скасовано',
-  },
-  ru: {
-    new: 'Новый',
-    accepted: 'Принят',
-    processing: 'В обработке',
-    shipped: 'Отправлен',
-    done: 'Выполнен',
-    cancelled: 'Отменён',
-  },
-} as const
 
 function money(v: string | number, currency = 'UAH', locale: string = 'uk') {
   const n = typeof v === 'string' ? Number.parseFloat(v) : v
@@ -227,7 +208,7 @@ export function buildOrderMessage(
 
   const discount = Number(order.discountTotal) > 0 ? `−${money(order.discountTotal, order.currency, loc)}` : ''
 
-  const statusLabel = (STATUS_LABELS[loc] as Record<string, string>)[order.status] ?? order.status
+  const statusLabel = getOrderStatusLabel(order.status, loc)
 
   const text = `${L.hello}, ${order.customerName ?? L.client}!
 

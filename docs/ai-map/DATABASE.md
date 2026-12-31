@@ -94,7 +94,7 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 15 | 6 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 16 | 9 |
+| [product_variants](#product_variants) | productVariants | 11 | 18 | 9 |
 | [products](#products) | products | 48 | 71 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
@@ -326,7 +326,7 @@ flowchart LR
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 12
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#latestOrderId`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#countActiveOrders`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
 
 ### pages
 
@@ -448,7 +448,7 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/cart.ts#getFreshCartLines`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct` и ещё 8
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#saveVariants` и ещё 10
 
 ### products
 

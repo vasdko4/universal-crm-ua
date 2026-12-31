@@ -72,7 +72,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       logoUrl: storeSettings.logoUrl,
       phone: storeSettings.contact?.phones?.find(Boolean) ?? null,
       supportEmail: (storeSettings.emailSettings?.fromEmail as string) || null,
-      locale: storeSettings.defaultLocale === 'ru' ? 'ru' : 'uk',
+      locale: (order.locale ?? storeSettings.defaultLocale) === 'ru' ? 'ru' : 'uk',
     },
     productSlugs,
   )

@@ -737,6 +737,63 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     })
   })
 
+  describe('search, copies and the new-order sound', () => {
+    it('finds a product by the SKU of its variant', async () => {
+      const id = await product({ name_uk: 'Футболка', sku: 'TS', variants_enabled: true })
+      await pool.query(
+        `INSERT INTO product_variants (product_id, options, sku, price, quantity) VALUES
+         ($1, '{"Розмір":"S"}', 'TS_9-S', 10, 1), ($1, '{"Розмір":"M"}', 'TS_9-M', 10, 1)`,
+        [id],
+      )
+      const { getProducts } = await import('@/app/actions/products')
+      const { searchTargetProducts } = await import('@/app/actions/promotions')
+      const { searchProductsForOrder } = await import('@/app/actions/orders')
+      const { adminSearch } = await import('@/app/actions/admin-search')
+      expect((await getProducts({ search: 'ts_9-m' })).items.map((p) => p.id)).toEqual([id])
+      expect((await searchTargetProducts('TS_9-M')).map((p) => p.id)).toEqual([id])
+      expect((await adminSearch('TS_9-M')).products.map((p) => p.id)).toEqual([id])
+      expect((await searchProductsForOrder('ts_9-m')).map((p) => p.variantLabel)).toEqual(['M'])
+      expect(await searchProductsForOrder('TS_9')).toHaveLength(2)
+      // "_" is a character of the SKU, not a wildcard.
+      expect(await searchProductsForOrder('TS-9')).toHaveLength(0)
+    })
+
+    it('opens the list past the hundredth page', async () => {
+      await pool.query(`INSERT INTO products (name_uk, slug, price) SELECT 'Довгий список', 'long-' || g, 1 FROM generate_series(1, 105) g`)
+      const { getProducts } = await import('@/app/actions/products')
+      const page = (n: number) => getProducts({ search: 'Довгий список', page: n, perPage: 1 })
+      expect((await page(101)).items[0].id).not.toBe((await page(100)).items[0].id)
+    })
+
+    it('a copy does not take the barcode', async () => {
+      const id = await product({ name_uk: 'Зі штрихкодом', barcode: '4820000000017' })
+      const { duplicateProduct } = await import('@/app/actions/products')
+      const res = await duplicateProduct(id)
+      expect((await one('SELECT barcode FROM products WHERE id = $1', [res.id])).barcode).toBeNull()
+    })
+
+    it('finds a customer by the full name in any order, recent ones first', async () => {
+      await pool.query(
+        `INSERT INTO customers (first_name, last_name, phone, created_at, last_order_date) VALUES
+         ('Олена', 'Коваль', '+380670000901', NOW() - INTERVAL '3 years', NULL),
+         ('Олена', 'Коваль', '+380670000902', NOW() - INTERVAL '4 years', NOW())`,
+      )
+      const { getCustomers } = await import('@/app/actions/customers')
+      const phones = async (search: string) => (await getCustomers({ search })).items.map((c) => c.phone)
+      expect(await phones('Олена Коваль')).toEqual(['+380670000902', '+380670000901'])
+      expect(await phones('коваль ол')).toHaveLength(2)
+    })
+
+    it('an online order counts for the sound once it is paid', async () => {
+      const { countActiveOrders } = await import('@/app/actions/admin-search')
+      const before = await countActiveOrders()
+      const { id } = await order({ status: 'pending_payment' })
+      expect(await countActiveOrders()).toBe(before)
+      await pool.query(`UPDATE orders SET status = 'new', payment_status = 'paid' WHERE id = $1`, [id])
+      expect(await countActiveOrders()).toBe(before + 1)
+    })
+  })
+
   describe('owner-only actions', () => {
     it('refuses staff even when their role has the technical permissions', async () => {
       session.user.permissions = ['logs', 'system_cron', 'system_updates']

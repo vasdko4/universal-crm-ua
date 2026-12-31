@@ -1483,8 +1483,7 @@ export async function getMyOrders(page = 1) {
 /**
  * Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real
  * order count and lifetime spend. Cancelled and fully-refunded orders don't
- * count as spend — the money came back. (Partial refunds keep the order total;
- * per-line refund amounts aren't tracked.)
+ * count as spend — the money came back; a partial refund is subtracted.
  */
 export async function getMyOrderSummary(): Promise<{ ordersCount: number; totalSpent: number }> {
   const user = await getShopUser()
@@ -1493,7 +1492,7 @@ export async function getMyOrderSummary(): Promise<{ ordersCount: number; totalS
   const [row] = await db
     .select({
       count: sql<number>`count(*)`,
-      total: sql<string | null>`sum(case when ${orders.status} <> 'cancelled' and ${orders.paymentStatus} <> 'refunded' then ${orders.total} else 0 end)`,
+      total: sql<string | null>`sum(case when ${orders.status} <> 'cancelled' and ${orders.paymentStatus} <> 'refunded' then ${orders.total} - coalesce((select sum(p.refunded_amount) from payments p where p.order_reference = ${orders.orderNumber}), 0) else 0 end)`,
     })
     .from(orders)
     .where(and(ownership, ne(orders.status, 'pending_payment')))

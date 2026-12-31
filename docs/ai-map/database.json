@@ -1423,7 +1423,7 @@
   ],
   "readBy": [
    "app/actions/admin-search.ts#adminSearch",
-   "app/actions/admin-search.ts#latestOrderId",
+   "app/actions/admin-search.ts#countActiveOrders",
    "app/actions/analytics.ts#getBestsellers",
    "app/actions/analytics.ts#getStatsSummary",
    "app/actions/analytics.ts#getTimeseries",
@@ -3117,6 +3117,7 @@
   "drizzle": "productVariants",
   "logicalRefs": [],
   "readBy": [
+   "app/actions/admin-search.ts#adminSearch",
    "app/actions/cart.ts#getFreshCartLines",
    "app/actions/orders.ts#searchProductsForOrder",
    "app/actions/orders.ts#createOrder",
@@ -3127,6 +3128,7 @@
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
+   "lib/products/variant-sku-match.ts#variantSkuMatches",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",

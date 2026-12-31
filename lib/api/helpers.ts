@@ -78,7 +78,9 @@ export function phoneMatches(column: SQLWrapper, search: string): SQL | undefine
 /**
  * Normalize page/pageSize for list actions. BUGFIX: unvalidated pagination
  * (page = -3, pageSize = 1e9) produced negative OFFSETs / huge payloads and
- * 500s on direct server-action calls. Clamps to page 1..100, 1..100 per page.
+ * 500s on direct server-action calls. Clamps to 1..100 per page. The page has
+ * the same ceiling as parsePage: with 100, products past the first thousand
+ * could not be opened in the admin list.
  */
 export function normPageParams(
   page: unknown,
@@ -87,7 +89,7 @@ export function normPageParams(
 ): { page: number; pageSize: number } {
   const p = typeof page === 'number' && Number.isFinite(page) ? Math.floor(page) : 1
   const ps = typeof pageSize === 'number' && Number.isFinite(pageSize) ? Math.floor(pageSize) : defaultSize
-  return { page: Math.min(100, Math.max(1, p)), pageSize: Math.min(100, Math.max(1, ps)) }
+  return { page: Math.min(1_000_000, Math.max(1, p)), pageSize: Math.min(100, Math.max(1, ps)) }
 }
 
 const MAX_PAGE_SIZE = 100

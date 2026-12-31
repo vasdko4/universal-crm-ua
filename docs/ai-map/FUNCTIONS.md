@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2027. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2028. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1226,30 +1226,30 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| assertUniquePromoCode | 46 | function | 2 |  |
-| validateTargetIds | 75 | function | 1 |  |
-| validate | 86 | function | 2 |  |
-| validateTargets | 163 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
-| **generatePromoCode** | 189 | function | 1 |  |
-| **getPromotions** | 197 | function | 1 |  |
-| **getPromotionsCount** | 226 | function | 1 |  |
-| **getPromotionById** | 232 | function | 1 |  |
-| **getTargetOptions** | 244 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
-| **searchTargetProducts** | 268 | function | 1 | Product search for the promotion form (name in either language or SKU). |
-| promotionValues | 287 | function | 2 | Shared insert/update payload for promotions. |
-| **createPromotion** | 307 | function | 1 |  |
-| **updatePromotion** | 331 | function | 1 |  |
-| **togglePromotionActive** | 359 | function | 1 |  |
-| **deletePromotion** | 374 | function | 1 |  |
-| loadGroupMemberships | 419 | function | 2 |  |
-| groupEligibleBase | 428 | function | 1 |  |
-| isWholesaleLine | 438 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
-| withSalesTypes | 442 | function | 2 |  |
-| computePromoDiscount | 453 | function | 2 |  |
-| **evaluatePromoCode** | 497 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
-| **validatePromoCode** | 554 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
-| **findBestAutomaticDiscount** | 569 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
-| **previewAutomaticDiscount** | 611 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
+| assertUniquePromoCode | 47 | function | 2 |  |
+| validateTargetIds | 76 | function | 1 |  |
+| validate | 87 | function | 2 |  |
+| validateTargets | 164 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
+| **generatePromoCode** | 190 | function | 1 |  |
+| **getPromotions** | 198 | function | 1 |  |
+| **getPromotionsCount** | 227 | function | 1 |  |
+| **getPromotionById** | 233 | function | 1 |  |
+| **getTargetOptions** | 245 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
+| **searchTargetProducts** | 269 | function | 1 | Product search for the promotion form (name in either language or SKU). |
+| promotionValues | 288 | function | 2 | Shared insert/update payload for promotions. |
+| **createPromotion** | 308 | function | 1 |  |
+| **updatePromotion** | 332 | function | 1 |  |
+| **togglePromotionActive** | 360 | function | 1 |  |
+| **deletePromotion** | 375 | function | 1 |  |
+| loadGroupMemberships | 420 | function | 2 |  |
+| groupEligibleBase | 429 | function | 1 |  |
+| isWholesaleLine | 439 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
+| withSalesTypes | 443 | function | 2 |  |
+| computePromoDiscount | 454 | function | 2 |  |
+| **evaluatePromoCode** | 498 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
+| **validatePromoCode** | 555 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
+| **findBestAutomaticDiscount** | 570 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
+| **previewAutomaticDiscount** | 612 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
 
 ### app/api/cron/prom-sync/route.ts
 
@@ -2016,12 +2016,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 25 | function | 1 |  |
-| esc | 32 | function | 1 |  |
-| safeUrl | 42 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
-| **isValidOrderMessageKind** | 55 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
-| **isValidOrderMessageChannel** | 66 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
-| **buildOrderMessage** | 83 | function | 4 |  |
+| money | 6 | function | 1 |  |
+| esc | 13 | function | 1 |  |
+| safeUrl | 23 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
+| **isValidOrderMessageKind** | 36 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
+| **isValidOrderMessageChannel** | 47 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
+| **buildOrderMessage** | 64 | function | 4 |  |
 
 ## cron — Планировщик
 
@@ -2233,19 +2233,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **listOrders** | 33 | function | 4 |  |
-| **getOrderStats** | 125 | function | 2 |  |
-| **getOrder** | 138 | function | 2 |  |
-| **searchProductsForOrder** | 168 | function | 1 | Product search for the order builder. |
-| addHistory | 227 | function | 3 |  |
-| **getOpsQueue** | 237 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 293 | function | 1 |  |
-| **refundOrder** | 322 | function | 1 |  |
-| **createOrder** | 353 | function | 2 |  |
-| **updateOrderStatus** | 593 | function | 3 |  |
-| **updateOrderPayment** | 745 | function | 1 |  |
-| **updateOrderDelivery** | 885 | function | 2 |  |
-| **updateOrderNote** | 971 | function | 1 |  |
+| **listOrders** | 34 | function | 4 |  |
+| **getOrderStats** | 126 | function | 2 |  |
+| **getOrder** | 139 | function | 2 |  |
+| **searchProductsForOrder** | 169 | function | 1 | Product search for the order builder. |
+| addHistory | 232 | function | 3 |  |
+| **getOpsQueue** | 242 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 298 | function | 1 |  |
+| **refundOrder** | 327 | function | 1 |  |
+| **createOrder** | 358 | function | 2 |  |
+| **updateOrderStatus** | 598 | function | 3 |  |
+| **updateOrderPayment** | 750 | function | 1 |  |
+| **updateOrderDelivery** | 890 | function | 2 |  |
+| **updateOrderNote** | 976 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -2273,12 +2273,12 @@
 | **checkOrderPaymentStatus** | 1336 | function | 1 | Storefront "check payment status" button on the pay/return page. |
 | orderOwnership | 1431 | function | 3 | Order history is keyed by the account only. |
 | **getMyOrders** | 1435 | function | 4 |  |
-| **getMyOrderSummary** | 1489 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1506 | function | 2 |  |
-| resolveFeedbackProductId | 1534 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1551 | function | 2 |  |
-| **submitQuestion** | 1591 | function | 2 |  |
-| isFeedbackRateLimited | 1622 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| **getMyOrderSummary** | 1488 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1505 | function | 2 |  |
+| resolveFeedbackProductId | 1533 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1550 | function | 2 |  |
+| **submitQuestion** | 1590 | function | 2 |  |
+| isFeedbackRateLimited | 1621 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/orders/[id]/page.tsx
 
@@ -2416,7 +2416,7 @@
 | **PAYMENT_STATUS_LABELS_UK** | 43 | function | 1 | @deprecated Use PAYMENT_STATUSES[].label (uk). |
 | **isOrderStatusTransitionAllowed** | 69 | function | 1 |  |
 | **isPaymentStatusTransitionAllowed** | 90 | function | 1 |  |
-| **getOrderStatusLabel** | 97 | function | 5 | Admin-panel order status label. |
+| **getOrderStatusLabel** | 97 | function | 6 | Admin-panel order status label. |
 | **getOrderStatusOptions** | 102 | function | 2 |  |
 | **getPaymentStatusLabel** | 106 | function | 4 |  |
 | **getPaymentStatusOptions** | 111 | function | 2 |  |
@@ -2561,15 +2561,15 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCustomers** | 46 | function | 1 |  |
-| correctedSales | 128 | function | 1 | orders_count / total_turnover only ever grow: a cancelled or refunded order stays in them. |
-| isUniqueViolation | 139 | function | 2 |  |
-| validate | 148 | function | 2 |  |
-| cleanContacts | 203 | function | 2 |  |
-| **createCustomer** | 210 | function | 1 |  |
-| **updateCustomer** | 248 | function | 1 |  |
-| **deleteCustomer** | 302 | function | 1 |  |
-| **addCustomerTag** | 314 | function | 1 |  |
-| **removeCustomerTag** | 337 | function | 1 |  |
+| correctedSales | 130 | function | 1 | orders_count / total_turnover only ever grow: a cancelled or refunded order stays in them. |
+| isUniqueViolation | 141 | function | 2 |  |
+| validate | 150 | function | 2 |  |
+| cleanContacts | 205 | function | 2 |  |
+| **createCustomer** | 212 | function | 1 |  |
+| **updateCustomer** | 250 | function | 1 |  |
+| **deleteCustomer** | 304 | function | 1 |  |
+| **addCustomerTag** | 316 | function | 1 |  |
+| **removeCustomerTag** | 339 | function | 1 |  |
 
 ### app/actions/favorites.ts
 
@@ -3148,7 +3148,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **adminSearch** | 14 | function | 1 | Ctrl+K global search: products by name/SKU, orders by number/customer. |
-| **latestOrderId** | 50 | function | 1 | Latest order id, for the new-order sound alert in the open admin. |
+| **countActiveOrders** | 55 | function | 1 | Number of orders staff can work on, for the new-order sound in the open admin. |
 
 ### app/actions/catalog.ts
 
@@ -3199,36 +3199,36 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getProducts** | 54 | function | 1 |  |
-| **getProduct** | 127 | function | 2 |  |
-| validateProduct | 214 | function | 2 |  |
-| cleanOptions | 283 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
-| cleanVariants | 299 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
-| toProductRow | 318 | function | 3 |  |
-| resolveStock | 394 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
-| syncRelations | 441 | function | 3 |  |
-| **createProduct** | 542 | function | 1 |  |
-| **updateProduct** | 586 | function | 1 |  |
-| **softDeleteProducts** | 658 | function | 1 |  |
-| **setProductsVisibility** | 678 | function | 1 |  |
-| **bulkSetProductCharacteristics** | 697 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
-| withSuffix | 759 | function | 1 | Appends a suffix without exceeding the column length. |
-| **duplicateProduct** | 763 | function | 1 |  |
-| **getTrashedProducts** | 850 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 859 | function | 1 |  |
-| deleteTrashed | 871 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 889 | function | 1 |  |
-| **getLowStockProducts** | 905 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 930 | function | 1 |  |
-| uniqueIds | 942 | function | 9 |  |
-| splitVariantProducts | 949 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 960 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 985 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1047 | function | 1 |  |
-| **bulkSetProductDiscount** | 1080 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1124 | function | 1 |  |
-| **bulkSetProductCategory** | 1191 | function | 1 |  |
-| **getStockMovements** | 1212 | function | 1 |  |
+| **getProducts** | 55 | function | 1 |  |
+| **getProduct** | 129 | function | 2 |  |
+| validateProduct | 216 | function | 2 |  |
+| cleanOptions | 285 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
+| cleanVariants | 301 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
+| toProductRow | 320 | function | 3 |  |
+| resolveStock | 396 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
+| syncRelations | 443 | function | 3 |  |
+| **createProduct** | 544 | function | 1 |  |
+| **updateProduct** | 588 | function | 1 |  |
+| **softDeleteProducts** | 660 | function | 1 |  |
+| **setProductsVisibility** | 680 | function | 1 |  |
+| **bulkSetProductCharacteristics** | 699 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
+| withSuffix | 761 | function | 1 | Appends a suffix without exceeding the column length. |
+| **duplicateProduct** | 765 | function | 1 |  |
+| **getTrashedProducts** | 854 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 863 | function | 1 |  |
+| deleteTrashed | 875 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 893 | function | 1 |  |
+| **getLowStockProducts** | 909 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 934 | function | 1 |  |
+| uniqueIds | 946 | function | 9 |  |
+| splitVariantProducts | 953 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 964 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 989 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1051 | function | 1 |  |
+| **bulkSetProductDiscount** | 1084 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1128 | function | 1 |  |
+| **bulkSetProductCategory** | 1195 | function | 1 |  |
+| **getStockMovements** | 1216 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3507,6 +3507,12 @@
 | overlaps | 21 | function | 1 | Agrees on every axis both have, and they have at least one in common. |
 | **generateVariants** | 31 | function | 1 | Rebuilds the matrix after the axes changed, keeping what was typed. |
 | **variantProblem** | 58 | function | 1 | Why saving would silently lose variants: the server drops such rows. |
+
+### lib/products/variant-sku-match.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **variantSkuMatches** | 9 | function | 5 | The product has a variant whose SKU matches the ILIKE pattern (escaped with escapeLikeWildcards). |
 
 ### lib/shop/backfill-product-sizes.ts
 
@@ -4144,87 +4150,87 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cachedQuery | 51 | function | 20 |  |
-| likePattern | 63 | function | 3 | LIKE pattern; `%`/`_` in the query are treated as literals. |
-| tsQueryText | 78 | function | 2 | Strip websearch_to_tsquery operators from the query. |
-| **prefixTsQuery** | 88 | function | 2 | to_tsquery text that matches words by their beginning, so results appear while the shopper is still typing ("крос" finds "Кросівки"). |
-| legacyProductSearchCondition | 103 | function | 1 | Name, SKU, barcode, option JSON, and Prom characteristics — the legacy ILIKE matcher, kept verbatim for short queries (&lt;3 chars) where full… |
-| **productSearchCondition** | 132 | function | 1 | Product search: full-text over products.search_vector (websearch_to_tsquery('simple', q), ranked with ts_rank() — see searchRelevanceOrder)… |
-| characteristicFilterCondition | 164 | function | 1 |  |
-| **searchRelevanceOrder** | 196 | function | 1 | Relevance ordering for search results. |
-| **isChoiceAxis** | 321 | function | 5 |  |
-| sizesFromOptions | 325 | function | 1 |  |
-| sizesFromCharacteristics | 330 | function | 1 |  |
-| sizesFromVariantRows | 342 | function | 1 |  |
-| uniqueSizes | 354 | function | 1 |  |
-| purchasableVariants | 369 | function | 1 | A preorder product sells every variant at zero stock, as checkout does. |
-| applySizeFallbacks | 375 | function | 2 | Listing cards only look at `sizes` / `variantsEnabled`. |
-| withListingSizes | 395 | function | 8 |  |
-| toStringArray | 424 | function | 1 |  |
-| toOptions | 437 | function | 1 |  |
-| toShopProduct | 457 | function | 10 |  |
-| **listingNeedsSizeChoice** | 524 | function | 1 | Slims a product down to what a listing card actually renders. |
-| **toListingCard** | 532 | function | 4 |  |
-| buildProductSelect | 546 | function | 10 |  |
-| **getCatalogProducts** | 633 | function | 6 |  |
-| catalogConditions | 638 | function | 3 | Everything the shopper filtered by; null conditions mean nothing can match. |
-| _getCatalogProducts | 712 | function | 1 |  |
-| filterParams | 781 | function | 2 | Min/max price across the products the price filter actually applies to (same visibility + category scope as getCatalogProducts, minus the p… |
-| **getPriceBounds** | 785 | function | 2 |  |
-| **getCatalogFacets** | 792 | function | 2 |  |
-| _getCatalogFacets | 801 | function | 1 | A facet with a chosen value is counted without its own filter: with it, only the chosen value was left in the list and a second one could n… |
-| countCatalogFacets | 818 | function | 1 |  |
-| _getPriceBounds | 860 | function | 1 |  |
-| **getPopularProducts** | 874 | function | 1 |  |
-| _getPopularProducts | 878 | function | 1 |  |
-| **getProductsByIds** | 900 | function | 2 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
-| hasChoiceOptions | 919 | function | 2 | True when a variant still has at least one purchasable choice axis. |
-| mapVariantRow | 923 | function | 3 |  |
-| **getFeedProducts** | 946 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
-| **getDiscountedProducts** | 1003 | function | 1 |  |
-| _getDiscountedProducts | 1011 | function | 1 |  |
-| **getProductById** | 1034 | function | 0 |  |
-| **getProductBySlug** | 1044 | function | 8 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
-| **getProductSlugById** | 1055 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
-| **getProductSlugMap** | 1071 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
-| _getProductByWhere | 1085 | function | 2 |  |
-| **getRelatedProducts** | 1123 | function | 1 |  |
-| **getFrequentlyBoughtTogether** | 1145 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
-| _getFrequentlyBoughtTogether | 1153 | function | 1 |  |
-| _getRelatedProducts | 1190 | function | 1 |  |
-| **getApprovedReviews** | 1257 | function | 2 |  |
-| **getReviewSummary** | 1274 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
-| **getAnsweredQuestions** | 1284 | function | 1 |  |
-| **getShopCategories** | 1298 | function | 5 |  |
-| _getShopCategories | 1302 | function | 1 |  |
-| **getCategoryAndDescendantIds** | 1425 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
-| _getCategoryAndDescendantIds | 1433 | function | 1 |  |
-| **getCategoryById** | 1460 | function | 1 |  |
-| **getCategoryBySlug** | 1481 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
-| **getCategoryBySlugOrId** | 1505 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
-| **getSitemapProducts** | 1516 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
-| **getSitemapCategories** | 1527 | function | 1 | Minimal visible category rows for the sitemap. |
-| **getSitemapArticles** | 1536 | function | 1 | Published article slugs for the sitemap. |
-| **getSitemapPages** | 1545 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1553 | function | 6 |  |
-| **getActivePaymentMethods** | 1566 | function | 7 |  |
-| **getActiveGateways** | 1579 | function | 5 |  |
-| **getProductPromotionDeadline** | 1602 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
-| toActivePromotion | 1696 | function | 2 |  |
-| activeAutoDiscountWhere | 1718 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
-| _getActiveAutoDiscounts | 1730 | function | 6 |  |
-| **isPromotionLiveNow** | 1743 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
-| **filterLivePromotions** | 1750 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
-| **getActivePromotions** | 1755 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
-| **getSoonestEndingPromotion** | 1763 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
-| resolvePromoTargetProductIds | 1778 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
-| **attachPromoBadges** | 1802 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
-| wholesaleRule | 1853 | function | 2 |  |
-| **getPromotionToAnnounce** | 1858 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
-| **getPromotionProducts** | 1870 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
-| **getDealOfTheDay** | 1903 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
-| _getDealOfTheDay | 1907 | function | 1 |  |
-| findDealProduct | 1925 | function | 1 |  |
+| cachedQuery | 52 | function | 20 |  |
+| likePattern | 64 | function | 3 | LIKE pattern; `%`/`_` in the query are treated as literals. |
+| tsQueryText | 79 | function | 2 | Strip websearch_to_tsquery operators from the query. |
+| **prefixTsQuery** | 89 | function | 2 | to_tsquery text that matches words by their beginning, so results appear while the shopper is still typing ("крос" finds "Кросівки"). |
+| legacyProductSearchCondition | 104 | function | 1 | Name, SKU, barcode, option JSON, and Prom characteristics — the legacy ILIKE matcher, kept verbatim for short queries (&lt;3 chars) where full… |
+| **productSearchCondition** | 134 | function | 1 | Product search: full-text over products.search_vector (websearch_to_tsquery('simple', q), ranked with ts_rank() — see searchRelevanceOrder)… |
+| characteristicFilterCondition | 167 | function | 1 |  |
+| **searchRelevanceOrder** | 199 | function | 1 | Relevance ordering for search results. |
+| **isChoiceAxis** | 324 | function | 5 |  |
+| sizesFromOptions | 328 | function | 1 |  |
+| sizesFromCharacteristics | 333 | function | 1 |  |
+| sizesFromVariantRows | 345 | function | 1 |  |
+| uniqueSizes | 357 | function | 1 |  |
+| purchasableVariants | 372 | function | 1 | A preorder product sells every variant at zero stock, as checkout does. |
+| applySizeFallbacks | 378 | function | 2 | Listing cards only look at `sizes` / `variantsEnabled`. |
+| withListingSizes | 398 | function | 8 |  |
+| toStringArray | 427 | function | 1 |  |
+| toOptions | 440 | function | 1 |  |
+| toShopProduct | 460 | function | 10 |  |
+| **listingNeedsSizeChoice** | 527 | function | 1 | Slims a product down to what a listing card actually renders. |
+| **toListingCard** | 535 | function | 4 |  |
+| buildProductSelect | 549 | function | 10 |  |
+| **getCatalogProducts** | 636 | function | 6 |  |
+| catalogConditions | 641 | function | 3 | Everything the shopper filtered by; null conditions mean nothing can match. |
+| _getCatalogProducts | 715 | function | 1 |  |
+| filterParams | 784 | function | 2 | Min/max price across the products the price filter actually applies to (same visibility + category scope as getCatalogProducts, minus the p… |
+| **getPriceBounds** | 788 | function | 2 |  |
+| **getCatalogFacets** | 795 | function | 2 |  |
+| _getCatalogFacets | 804 | function | 1 | A facet with a chosen value is counted without its own filter: with it, only the chosen value was left in the list and a second one could n… |
+| countCatalogFacets | 821 | function | 1 |  |
+| _getPriceBounds | 863 | function | 1 |  |
+| **getPopularProducts** | 877 | function | 1 |  |
+| _getPopularProducts | 881 | function | 1 |  |
+| **getProductsByIds** | 903 | function | 2 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
+| hasChoiceOptions | 922 | function | 2 | True when a variant still has at least one purchasable choice axis. |
+| mapVariantRow | 926 | function | 3 |  |
+| **getFeedProducts** | 949 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
+| **getDiscountedProducts** | 1006 | function | 1 |  |
+| _getDiscountedProducts | 1014 | function | 1 |  |
+| **getProductById** | 1037 | function | 0 |  |
+| **getProductBySlug** | 1047 | function | 8 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
+| **getProductSlugById** | 1058 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
+| **getProductSlugMap** | 1074 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
+| _getProductByWhere | 1088 | function | 2 |  |
+| **getRelatedProducts** | 1126 | function | 1 |  |
+| **getFrequentlyBoughtTogether** | 1148 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
+| _getFrequentlyBoughtTogether | 1156 | function | 1 |  |
+| _getRelatedProducts | 1193 | function | 1 |  |
+| **getApprovedReviews** | 1260 | function | 2 |  |
+| **getReviewSummary** | 1277 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
+| **getAnsweredQuestions** | 1287 | function | 1 |  |
+| **getShopCategories** | 1301 | function | 5 |  |
+| _getShopCategories | 1305 | function | 1 |  |
+| **getCategoryAndDescendantIds** | 1428 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
+| _getCategoryAndDescendantIds | 1436 | function | 1 |  |
+| **getCategoryById** | 1463 | function | 1 |  |
+| **getCategoryBySlug** | 1484 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
+| **getCategoryBySlugOrId** | 1508 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
+| **getSitemapProducts** | 1519 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
+| **getSitemapCategories** | 1530 | function | 1 | Minimal visible category rows for the sitemap. |
+| **getSitemapArticles** | 1539 | function | 1 | Published article slugs for the sitemap. |
+| **getSitemapPages** | 1548 | function | 1 | Published static page slugs for the sitemap. |
+| **getActiveDeliveryMethods** | 1556 | function | 6 |  |
+| **getActivePaymentMethods** | 1569 | function | 7 |  |
+| **getActiveGateways** | 1582 | function | 5 |  |
+| **getProductPromotionDeadline** | 1605 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
+| toActivePromotion | 1699 | function | 2 |  |
+| activeAutoDiscountWhere | 1721 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
+| _getActiveAutoDiscounts | 1733 | function | 6 |  |
+| **isPromotionLiveNow** | 1746 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
+| **filterLivePromotions** | 1753 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
+| **getActivePromotions** | 1758 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
+| **getSoonestEndingPromotion** | 1766 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
+| resolvePromoTargetProductIds | 1781 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
+| **attachPromoBadges** | 1805 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
+| wholesaleRule | 1856 | function | 2 |  |
+| **getPromotionToAnnounce** | 1861 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
+| **getPromotionProducts** | 1873 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
+| **getDealOfTheDay** | 1906 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
+| _getDealOfTheDay | 1910 | function | 1 |  |
+| findDealProduct | 1928 | function | 1 |  |
 
 ### lib/shop/storefront-ttl.ts
 
@@ -4644,10 +4650,10 @@
 | **escapeLikeWildcards** | 55 | function | 12 | Escape LIKE wildcards so a literal `%` or `_` in the search term can't turn into "match everything". |
 | **ilikeEscaped** | 63 | function | 9 | ILIKE with an explicit ESCAPE clause — pair with escapeLikeWildcards() so user-typed `%`/`_` stay literal. |
 | **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
-| **normPageParams** | 83 | function | 11 | Normalize page/pageSize for list actions. |
-| **parseListParams** | 96 | function | 4 |  |
-| **readJson** | 132 | function | 17 | Parse a JSON body without using Request.json(). |
-| concatBytes | 174 | function | 1 |  |
+| **normPageParams** | 85 | function | 11 | Normalize page/pageSize for list actions. |
+| **parseListParams** | 98 | function | 4 |  |
+| **readJson** | 134 | function | 17 | Parse a JSON body without using Request.json(). |
+| concatBytes | 176 | function | 1 |  |
 
 ### lib/api/last-page.ts
 

@@ -7,6 +7,7 @@ import { sanitizeSearch } from '@/lib/api/helpers'
 import { searchTokens, type CharFilter, type CatalogFacet, type CatalogFacetValue } from '@/lib/shop/catalog-search'
 import { REVIEWS_SHOWN } from '@/lib/shop/review-summary'
 import { DEMO_SLUGS } from '@/lib/demo-catalog'
+import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
 import { db } from '@/lib/db'
 import {
@@ -110,6 +111,7 @@ function legacyProductSearchCondition(search: string): SQL | undefined {
       ilike(products.nameUk, s),
       ilike(products.sku, s),
       ilike(products.barcode, s),
+      variantSkuMatches(s),
       sql`CAST(${products.options} AS text) ILIKE ${s}`,
       sql`EXISTS (
         SELECT 1 FROM product_characteristics pc
@@ -151,6 +153,7 @@ export function productSearchCondition(search: string): SQL | undefined {
     ilike(products.sku, like),
     // Barcode / options JSON / characteristics: legacy ILIKE matching.
     ilike(products.barcode, like),
+    variantSkuMatches(like),
     sql`CAST(${products.options} AS text) ILIKE ${like}`,
     sql`EXISTS (
       SELECT 1 FROM product_characteristics pc

@@ -53,8 +53,9 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
   if (search) {
     conditions.push(
       or(
-        ilikeEscaped(customers.firstName, `%${escapeLikeWildcards(search)}%`),
-        ilikeEscaped(customers.lastName, `%${escapeLikeWildcards(search)}%`),
+        // Both orders: "Олена Коваль" and "Коваль Олена".
+        ilikeEscaped(sql`concat_ws(' ', ${customers.firstName}, ${customers.lastName})`, `%${escapeLikeWildcards(search)}%`),
+        ilikeEscaped(sql`concat_ws(' ', ${customers.lastName}, ${customers.firstName})`, `%${escapeLikeWildcards(search)}%`),
         ilikeEscaped(customers.phone, `%${escapeLikeWildcards(search)}%`),
         ilikeEscaped(customers.email, `%${escapeLikeWildcards(search)}%`),
         phoneMatches(customers.phone, search),
@@ -71,7 +72,8 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
       .select()
       .from(customers)
       .where(where)
-      .orderBy(desc(customers.lastOrderDate), desc(customers.id))
+      // Without an order the row counts from its creation; plain DESC put all of them above real buyers.
+      .orderBy(desc(sql`COALESCE(${customers.lastOrderDate}, ${customers.createdAt})`), desc(customers.id))
       .limit(PAGE_SIZE)
       .offset((page - 1) * PAGE_SIZE),
     db.select({ count: sql<number>`count(*)::int` }).from(customers).where(where),
