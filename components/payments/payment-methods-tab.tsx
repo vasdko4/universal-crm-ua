@@ -272,7 +272,7 @@ export function PaymentMethodsTab({
   const cod = methods.find((m) => m.code === 'cod')
   const online = methods.find((m) => m.code === 'online')
   const requisites = methods.find((m) => m.code === 'requisites')
-  const activeGateways = gateways.filter((g) => g.isActive)
+  const activeGateways = gateways.filter((g) => g.isActive && !g.isTestMode)
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">

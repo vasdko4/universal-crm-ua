@@ -84,7 +84,7 @@ export type BestsellerRow = {
 // product record so we can show image, price and the "top sale" flag.
 export async function getBestsellers(limit = 20): Promise<BestsellerRow[]> {
   limit = normLimit(limit, 20)
-  await assertPermission('bestsellers')
+  await assertPermission('statistics')
   const locale = await adminLocale()
   const res = await pool.query(
     `SELECT
@@ -123,7 +123,7 @@ export async function getBestsellers(limit = 20): Promise<BestsellerRow[]> {
 }
 
 export async function toggleProductPopular(productId: number, value: boolean) {
-  await assertWritePermission('bestsellers')
+  await assertWritePermission('products')
   await pool.query(`UPDATE products SET is_popular = $1 WHERE id = $2`, [value, productId])
   revalidatePath('/admin/bestsellers')
   revalidatePath('/admin/products')

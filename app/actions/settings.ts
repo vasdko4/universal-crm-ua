@@ -1,7 +1,8 @@
 'use server'
 
 import { db } from '@/lib/db'
-import { deliveryMethods, paymentMethods } from '@/lib/db/schema'
+import { deliveryMethods, paymentGateways, paymentMethods } from '@/lib/db/schema'
+import { isGatewayConfigured } from '@/lib/payments/clients'
 import { asc, eq } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/lib/shop/queries'
@@ -187,6 +188,16 @@ export async function getPaymentMethods() {
   return db.select().from(paymentMethods).orderBy(asc(paymentMethods.sortOrder))
 }
 
+/** Methods a shopper can really pick: online payment needs a live gateway. */
+async function getActivePaymentMethodCodes(except: string): Promise<string[]> {
+  const rows = await db.select().from(paymentMethods).where(eq(paymentMethods.isActive, true))
+  const codes = rows.map((m) => m.code).filter((c) => c !== except)
+  if (!codes.includes('online')) return codes
+  const gateways = await db.select().from(paymentGateways).where(eq(paymentGateways.isActive, true))
+  const live = gateways.some((g) => !g.isTestMode && isGatewayConfigured(g.code, g.config))
+  return live ? codes : codes.filter((c) => c !== 'online')
+}
+
 export async function updatePaymentMethod(
   code: string,
   data: { isActive: boolean; config: Record<string, string> },
@@ -200,6 +211,12 @@ export async function updatePaymentMethod(
       .from(paymentMethods)
       .where(eq(paymentMethods.code, code))
     if (!method) return { ok: false, message: 'Метод оплаты не найден' }
+    if (method.isActive && !data.isActive) {
+      const others = await getActivePaymentMethodCodes(code)
+      if (others.length === 0) {
+        return { ok: false, message: 'Це останній спосіб оплати: без нього оформити замовлення неможливо. Спершу увімкніть інший.' }
+      }
+    }
     // BUGFIX: used to REPLACE config wholesale — the isActive toggle in
     // payment-methods-tab sends config: {}, wiping saved IBAN/card holder/
     // requisites. Merge incoming fields over the stored config instead.

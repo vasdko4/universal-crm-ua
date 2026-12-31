@@ -67,8 +67,8 @@ describe('analytics beacon fallback', () => {
 describe('favorites id cap', () => {
   it('bounds both public id lists', () => {
     const fav = source('app/actions/favorites.ts')
-    expect(fav).toContain('MAX_FAVORITE_IDS = 100')
-    expect(fav.match(/\.slice\(0, MAX_FAVORITE_IDS\)/g)).toHaveLength(2)
+    expect(fav).toContain('MAX_FAVORITE_IDS = 1000')
+    expect(fav.match(/\.slice\(0, MAX_FAVORITE_IDS\)/g)).toHaveLength(3)
   })
 })
 

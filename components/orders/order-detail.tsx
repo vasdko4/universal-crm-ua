@@ -143,6 +143,7 @@ export function OrderDetail({
           return
         }
         toast.success(t.toastStatusUpdated)
+        if ('refundDue' in res && res.refundDue) toast.warning(t.toastRefundDue)
         router.refresh()
       } catch {
         toast.error(t.toastError)
@@ -169,7 +170,8 @@ export function OrderDetail({
 
   function pickStatus(status: string) {
     if (status !== 'cancelled') return changeStatus(status)
-    setConfirmChange({ text: t.changeConfirmCancelled, apply: () => changeStatus(status) })
+    const paid = order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded'
+    setConfirmChange({ text: paid ? `${t.changeConfirmCancelled} ${t.toastRefundDue}` : t.changeConfirmCancelled, apply: () => changeStatus(status) })
   }
 
   function pickPayment(status: string) {

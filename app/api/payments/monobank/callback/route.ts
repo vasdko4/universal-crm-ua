@@ -76,6 +76,8 @@ export async function POST(req: Request) {
     eventType: 'webhook',
     message: `Monobank: ${status.message ?? status.status}`,
     amount: status.amount,
+    currency: status.currency,
+    refundedAmount: status.refundedAmount,
     raw: status.raw,
   })
   return NextResponse.json({ ok: true })

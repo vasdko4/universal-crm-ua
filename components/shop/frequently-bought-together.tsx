@@ -47,8 +47,8 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
     [items],
   )
   // The size of the main product is picked in its own form above, so with a
-  // size to choose only the add-ons go to the cart from here.
-  const mainAddable = !needsChoice(main)
+  // size to choose, or with none in stock, only the add-ons go to the cart.
+  const mainAddable = main.inStock && !needsChoice(main)
   // Add-ons start checked.
   const [selected, setSelected] = useState<number[]>(() => addable.map((p) => p.id))
 
@@ -63,7 +63,6 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
 
   const handleAddAll = () => {
     for (const p of bundle) {
-      if (!p.inStock) continue
       add(
         {
           id: p.id,

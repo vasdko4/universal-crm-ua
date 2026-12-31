@@ -322,6 +322,8 @@ export type Dictionary = {
     courierAddressPlaceholder: string
     errCourierAddress: string
     errPayment: string
+    noPaymentMethods: string
+    cityManual: string
     errGeneric: string
     secureCheckout: string
     trustFreeShipping: string
@@ -950,6 +952,8 @@ const uk: Dictionary = {
     courierAddressPlaceholder: 'Місто, вулиця, будинок, квартира',
     errCourierAddress: 'Введіть адресу для кур’єра',
     errPayment: 'Оберіть спосіб оплати',
+    noPaymentMethods: 'Для цього способу доставки зараз немає способу оплати. Оберіть іншу доставку або зв’яжіться з нами.',
+    cityManual: 'Немає у списку? Вказати «{{city}}»',
     errGeneric: 'Не вдалося оформити замовлення',
     secureCheckout: 'Безпечне оформлення',
     trustFreeShipping: 'Доставка Новою Поштою 1–3 дні',
@@ -1581,6 +1585,8 @@ const ru: Dictionary = {
     courierAddressPlaceholder: 'Город, улица, дом, квартира',
     errCourierAddress: 'Введите адрес для курьера',
     errPayment: 'Выберите способ оплаты',
+    noPaymentMethods: 'Для этого способа доставки сейчас нет способа оплаты. Выберите другую доставку или свяжитесь с нами.',
+    cityManual: 'Нет в списке? Указать «{{city}}»',
     errGeneric: 'Не удалось оформить заказ',
     secureCheckout: 'Безопасное оформление',
     trustFreeShipping: 'Доставка Новой Почтой 1–3 дня',

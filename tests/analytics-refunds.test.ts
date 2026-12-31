@@ -75,7 +75,7 @@ describe('audit P1 (3.4.96): refunded money is not revenue', () => {
         orders.indexOf('export async function updateOrderPayment') + 9000,
       )
       expect(fn).toContain("if (paymentStatus === 'refunded')")
-      expect(fn).toContain('.set({ refundedAmount: payment.amount, updatedAt: new Date() })')
+      expect(fn).toContain('.set({ refundedAmount: payment.amount, updatedAt: new Date(), status: paymentStatus })')
       expect(fn).toContain('eq(payments.orderReference, current.orderNumber)')
     })
 

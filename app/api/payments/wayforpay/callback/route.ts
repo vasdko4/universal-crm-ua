@@ -132,6 +132,8 @@ export async function POST(req: Request) {
     eventType: 'webhook',
     message: `WayForPay: ${result.transactionStatus ?? result.status}`,
     amount: result.amount,
+    currency: result.currency,
+    refundedAmount: result.refundedAmount,
     raw: result.raw,
   })
 

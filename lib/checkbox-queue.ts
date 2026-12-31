@@ -16,9 +16,16 @@ const BACKOFF_MINUTES = [5, 15, 30, 60, 180, 360, 720]
 /** One receipt may take ~25s, so stop starting new ones well before maxDuration. */
 const RETRY_BUDGET_MS = 25_000
 
+async function isCheckboxOn(): Promise<boolean> {
+  const settings = (await getStoreSettingsInternal()).checkbox
+  return Boolean(settings.enabled && isCheckboxConfigured(settings))
+}
+
 /** Issue the receipt and schedule (or cancel) the next attempt. Never throws. */
 export async function runFiscalReceipt(orderId: number): Promise<void> {
   try {
+    // Switched off meanwhile: keep the receipt queued for when it is on again.
+    if (!(await isCheckboxOn())) return
     const result = await fiscalizeOrder(orderId)
     if (result.status === 'done' || result.status === 'skipped' || result.final) {
       await pool.query('UPDATE orders SET fiscal_retry_at = NULL WHERE id = $1', [orderId])
@@ -124,6 +131,7 @@ export async function queueRefundReceipts(orderId: number): Promise<void> {
 
 /** Issue one return receipt and schedule (or cancel) the next attempt. Never throws. */
 export async function runRefundReceipt(refundId: number): Promise<FiscalizeResult> {
+  if (!(await isCheckboxOn())) return { ok: false, status: 'skipped', error: 'Checkbox вимкнено в налаштуваннях' }
   const result = await fiscalizeRefund(refundId)
   try {
     const settled = result.status === 'done' || result.status === 'skipped' || result.final
@@ -154,6 +162,7 @@ export async function runRefundReceipt(refundId: number): Promise<FiscalizeResul
 
 /** Retry due receipts. Called by the expire-pending cron. */
 export async function retryDueFiscalReceipts(now = Date.now): Promise<{ receiptsRetried: number }> {
+  if (!(await isCheckboxOn())) return { receiptsRetried: 0 }
   const deadline = now() + RETRY_BUDGET_MS
   let receiptsRetried = 0
   while (now() < deadline) {

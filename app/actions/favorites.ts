@@ -8,7 +8,7 @@ import { INT32_MAX } from '@/lib/shop/checkout-validation'
 
 // Bound the public id list: without a cap a single call can hand the query
 // an arbitrarily large array (recently-viewed caps at 12 the same way).
-const MAX_FAVORITE_IDS = 100
+const MAX_FAVORITE_IDS = 1000
 
 const isProductId = (n: number) => Number.isInteger(n) && n > 0 && n <= INT32_MAX
 
@@ -60,6 +60,18 @@ export async function removeFavorite(productId: number): Promise<{ success: bool
     productId,
   ])
   return { success: true }
+}
+
+/** Guest favorites the list will not show: hidden or deleted since they were added. */
+export async function getUnavailableFavoriteIds(ids: number[]): Promise<number[]> {
+  const clean = Array.from(new Set((ids || []).map((n) => Number(n)).filter(isProductId))).slice(0, MAX_FAVORITE_IDS)
+  if (clean.length === 0) return []
+  const { rows } = await pool.query<{ id: number }>(
+    `SELECT id FROM products WHERE id = ANY($1::int[]) AND deleted_at IS NULL AND is_visible`,
+    [clean],
+  )
+  const visible = new Set(rows.map((r) => Number(r.id)))
+  return clean.filter((id) => !visible.has(id))
 }
 
 // Merge guest favorites (kept in localStorage) into the account on login.

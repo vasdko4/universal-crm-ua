@@ -1,7 +1,7 @@
 import { db, pool } from '@/lib/db'
 import { payments, paymentEvents, orders, orderHistory } from '@/lib/db/schema'
 import { desc, eq } from 'drizzle-orm'
-import { finalizePaidOrder, restoreStockOnce } from '@/lib/shop/order-fulfillment'
+import { cancelRefundedUnshipped, finalizePaidOrder, restoreStockOnce } from '@/lib/shop/order-fulfillment'
 import { reportError } from '@/lib/server-errors'
 import { extractGatewayReceiptUrl } from '@/lib/payments/receipt'
 import { classifyWebhookRefund } from '@/lib/payments/refund'
@@ -16,11 +16,13 @@ import { classifyWebhookRefund } from '@/lib/payments/refund'
  */
 export async function settlePayment(
   orderReference: string,
-  status: string,
+  reportedStatus: string,
   opts: {
     eventType?: string
     message?: string
     amount?: number
+    /** ISO code the gateway charged in; not checked when it is not reported. */
+    currency?: string
     refundedAmount?: number
     raw?: unknown
   } = {},
@@ -37,6 +39,30 @@ export async function settlePayment(
     .from(orders)
     .where(eq(orders.orderNumber, orderReference))
     .limit(1)
+
+  // Both the payment and a partial refund of it were missed: record them in order.
+  if (
+    reportedStatus === 'refunded' &&
+    order?.paymentStatus === 'unpaid' &&
+    order.status !== 'cancelled' &&
+    opts.refundedAmount != null &&
+    classifyWebhookRefund(Number(order.total), opts.refundedAmount) === 'partially_refunded'
+  ) {
+    await settlePayment(orderReference, 'paid', { ...opts, refundedAmount: undefined })
+    const [paid] = await db.select({ s: orders.paymentStatus }).from(orders).where(eq(orders.id, order.id))
+    if (paid?.s === 'unpaid') return { ok: true, matchedPayment: Boolean(payment), matchedOrder: true }
+    return settlePayment(orderReference, 'refunded', opts)
+  }
+
+  // The invoice was voided before the shop ever saw it paid: nothing was sold,
+  // so there is no stock to return. Close the order like any unpaid one.
+  const voidedUnpaid =
+    reportedStatus === 'refunded' &&
+    order?.status === 'pending_payment' &&
+    order.paymentStatus === 'unpaid' &&
+    payment?.status !== 'paid' &&
+    classifyWebhookRefund(Number(order.total), opts.refundedAmount ?? opts.amount) === 'refunded'
+  const status = voidedUnpaid ? 'expired' : reportedStatus
 
   // A late Approved after the merchant already refunded must not flip the
   // order back to paid or run fulfillment (WayForPay retries Service URL).
@@ -81,6 +107,32 @@ export async function settlePayment(
     // The shopper's money arrived for an order nobody will ship: tell the
     // staff. An order paid BEFORE the cancel is a known case, not news.
     if (order.paymentStatus !== 'paid') await flagPaidAfterCancel(order.id, opts.amount)
+    return { ok: true, matchedPayment: Boolean(payment), matchedOrder: Boolean(order) }
+  }
+
+  // 100 USD must not close a 100 UAH order.
+  const expectedCurrency = payment?.currency ?? order?.currency ?? 'UAH'
+  if (status === 'paid' && opts.currency && opts.currency !== expectedCurrency) {
+    const message = `Оплата отклонена: валюта шлюза ${opts.currency}, ожидалась ${expectedCurrency}`
+    if (payment) {
+      await db
+        .insert(paymentEvents)
+        .values({
+          paymentId: payment.id,
+          type: opts.eventType ?? 'webhook',
+          status: 'currency_mismatch',
+          amount: opts.amount != null ? opts.amount.toFixed(2) : null,
+          message,
+          payload: (opts.raw as object) ?? null,
+        })
+        .catch(() => {})
+    }
+    if (order) {
+      await db
+        .insert(orderHistory)
+        .values({ orderId: order.id, type: 'payment', message, actor: 'Платёжный шлюз' })
+        .catch(() => {})
+    }
     return { ok: true, matchedPayment: Boolean(payment), matchedOrder: Boolean(order) }
   }
 
@@ -188,13 +240,21 @@ export async function settlePayment(
     })
   }
 
+  // LiqPay test keys answer `sandbox`: the order goes through, but no money
+  // came, so no fiscal receipt and no conversions.
+  const isSandbox = (opts.raw as { status?: unknown } | undefined)?.status === 'sandbox'
+
+  const refundKind =
+    status === 'refunded'
+      ? classifyWebhookRefund(Number(payment?.amount ?? order?.total), opts.refundedAmount ?? opts.amount)
+      : null
+  if (payment && refundKind) {
+    await recordGatewayRefund(payment.id, refundKind, Number(opts.refundedAmount ?? opts.amount))
+  }
+
   let matchedOrder = false
   if (order) {
     matchedOrder = true
-    const refundKind =
-      status === 'refunded'
-        ? classifyWebhookRefund(Number(payment?.amount ?? order.total), opts.refundedAmount ?? opts.amount)
-        : null
     const paymentStatus =
       status === 'paid'
         ? 'paid'
@@ -217,11 +277,22 @@ export async function settlePayment(
       if (status === 'paid') {
         const claimed = await pool.query(
           `UPDATE orders SET payment_status = 'paid', updated_at = NOW()
-            WHERE id = $1 AND payment_status = 'unpaid'
+            WHERE id = $1 AND payment_status = 'unpaid' AND status <> 'cancelled'
             RETURNING id`,
           [order.id],
         )
         claimedPaidTransition = (claimed.rowCount ?? 0) > 0
+        if (!claimedPaidTransition) {
+          // Cancelled between our read and this write.
+          const { rows } = await pool.query(
+            `SELECT 1 FROM orders WHERE id = $1 AND status = 'cancelled' AND payment_status = 'unpaid'`,
+            [order.id],
+          )
+          if (rows.length > 0) {
+            await flagPaidAfterCancel(order.id, opts.amount)
+            return { ok: true, matchedPayment, matchedOrder }
+          }
+        }
       } else {
         await db
           .update(orders)
@@ -234,7 +305,9 @@ export async function settlePayment(
           type: 'payment',
           message:
             status === 'paid'
-              ? 'Оплата получена (онлайн-шлюз)'
+              ? isSandbox
+                ? '⚠ Тестовая оплата LiqPay (ключи sandbox): реальных денег нет'
+                : 'Оплата получена (онлайн-шлюз)'
               : refundKind === 'partially_refunded'
                 ? 'Частичный возврат (онлайн-шлюз) — склад не восстановлен'
                 : status === 'refunded'
@@ -257,7 +330,7 @@ export async function settlePayment(
     if (status === 'paid') {
       try {
         const promoted = (await finalizePaidOrder(orderReference)) != null
-        firePaidEffects = promoted || (claimedPaidTransition && order.status !== 'pending_payment')
+        firePaidEffects = !isSandbox && (promoted || (claimedPaidTransition && order.status !== 'pending_payment'))
       } catch (e) {
         // The payment is already recorded as paid above; a finalize failure
         // leaves the order stuck in pending_payment, so alert the admin —
@@ -309,7 +382,7 @@ export async function settlePayment(
     if ((status === 'failed' || status === 'expired') && order.status === 'pending_payment') {
       const cancelled = await pool.query(
         `UPDATE orders SET status = 'cancelled', updated_at = NOW()
-          WHERE id = $1 AND status = 'pending_payment'`,
+          WHERE id = $1 AND status = 'pending_payment' AND payment_status = 'unpaid'`,
         [order.id],
       )
       // 3.4.109: a failed/expired invoice voids the unpaid order — free
@@ -329,26 +402,6 @@ export async function settlePayment(
     if (status === 'refunded') {
       const releaseGoods = order.status !== 'cancelled'
       if (payment) {
-        if (refundKind === 'partially_refunded') {
-          const reported = Number(opts.refundedAmount ?? opts.amount)
-          await pool.query(
-            `UPDATE payments
-                SET refunded_amount = GREATEST(refunded_amount, $2),
-                    status = 'partially_refunded',
-                    updated_at = NOW()
-              WHERE id = $1 AND status IN ('paid', 'partially_refunded')`,
-            [payment.id, reported.toFixed(2)],
-          )
-        } else {
-          await pool.query(
-            `UPDATE payments
-                SET refunded_amount = amount,
-                    status = 'refunded',
-                    updated_at = NOW()
-              WHERE id = $1 AND refunded_amount < amount`,
-            [payment.id],
-          )
-        }
         if (refundKind !== 'partially_refunded' && releaseGoods) {
           await restoreStockOnce(order.id)
           // BUGFIX: a full refund from the gateway cabinet voids the sale —
@@ -370,12 +423,43 @@ export async function settlePayment(
       } else if (releaseGoods) {
         await restoreStockOnce(order.id)
       }
+      if (refundKind !== 'partially_refunded') await cancelRefundedUnshipped(order.id, 'Платёжный шлюз')
       const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
       await queueRefundReceipts(order.id)
     }
   }
 
   return { ok: matchedPayment || matchedOrder, matchedPayment, matchedOrder }
+}
+
+/** Ledger side of a refund the gateway reported; also covers invoices without an order. */
+async function recordGatewayRefund(
+  paymentId: number,
+  kind: 'refunded' | 'partially_refunded',
+  reported: number,
+): Promise<void> {
+  if (kind === 'partially_refunded') {
+    await pool.query(
+      `UPDATE payments
+          SET refunded_amount = GREATEST(refunded_amount, $2),
+              status = 'partially_refunded',
+              updated_at = NOW()
+        WHERE id = $1 AND status IN ('paid', 'partially_refunded')`,
+      [paymentId, reported.toFixed(2)],
+    )
+    return
+  }
+  // The whole sum is back, so a reserve waiting for confirmation is settled too.
+  await pool.query(
+    `UPDATE payments
+        SET refunded_amount = amount,
+            status = 'refunded',
+            pending_refund_amount = 0,
+            pending_refund_at = NULL,
+            updated_at = NOW()
+      WHERE id = $1 AND refunded_amount < amount`,
+    [paymentId],
+  )
 }
 
 /**

@@ -378,8 +378,13 @@ function applySizeFallbacks(
   // Switched-off variants stay in the table but are not for sale: checkout
   // charges the product price, so the storefront must not show theirs.
   const active = product.variantsEnabled ? purchasableVariants(product, variants) : []
+  // products.price is the cheapest variant of all; promise one that can be bought.
+  const cheapest = active
+    .filter((v) => v.inStock && v.price > 0)
+    .reduce<ProductVariant | null>((best, v) => (best && best.price <= v.price ? best : v), null)
   return {
     ...product,
+    ...(cheapest && cheapest.price !== product.price ? { price: cheapest.price, oldPrice: cheapest.oldPrice } : {}),
     sizes: uniqueSizes(product.sizes, sizesFromCharacteristics(chars), sizesFromVariantRows(active)),
     variants: product.variants.length > 0 ? product.variants : active,
   }
@@ -1320,7 +1325,7 @@ async function _getShopCategories(locale: Locale = 'uk') {
     locale === 'ru'
       ? sql<string>`COALESCE(NULLIF(${categories.nameRu}, ''), ${categories.nameUk})`
       : sql<string>`COALESCE(NULLIF(${categories.nameUk}, ''), ${categories.nameRu})`
-  const rows = await db
+  const allRows = await db
     .select({
       id: categories.id,
       name,
@@ -1329,10 +1334,28 @@ async function _getShopCategories(locale: Locale = 'uk') {
       slug: categories.slug,
       parentId: categories.parentId,
       image: categories.image,
+      isVisible: categories.isVisible,
     })
     .from(categories)
-    .where(eq(categories.isVisible, true))
     .orderBy(asc(categories.sortOrder), asc(name))
+  const byId = new Map(allRows.map((r) => [r.id, r]))
+  // A visible category under a hidden parent moves up to the nearest visible
+  // one, otherwise nothing in the navigation would lead to it.
+  const visibleParent = (parentId: number | null): number | null => {
+    const seen = new Set<number>()
+    let current = parentId
+    while (current != null && !seen.has(current)) {
+      seen.add(current)
+      const parent = byId.get(current)
+      if (!parent) return null
+      if (parent.isVisible) return parent.id
+      current = parent.parentId
+    }
+    return null
+  }
+  const rows = allRows
+    .filter((r) => r.isVisible)
+    .map(({ isVisible: _visible, ...r }) => ({ ...r, parentId: visibleParent(r.parentId) }))
   const childrenOf = new Map<number, number[]>()
   for (const row of rows) {
     if (row.parentId == null) continue

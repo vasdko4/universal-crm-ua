@@ -6,7 +6,7 @@ import { Loader2, Package, Search, ShoppingCart } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
-import { NAV_SECTIONS, hasPermission } from '@/lib/permissions'
+import { NAV_SECTIONS, hasPermission, isOwner } from '@/lib/permissions'
 import { adminSearch, type AdminSearchResults } from '@/app/actions/admin-search'
 
 /** Ctrl+K (Cmd+K) search across admin sections, products and orders. */
@@ -64,7 +64,7 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
   }
 
   const sections = NAV_SECTIONS.flatMap((section) => section.items)
-    .filter((item) => hasPermission(permissions, item.permission))
+    .filter((item) => hasPermission(permissions, item.permission) && (!item.ownerOnly || isOwner(permissions)))
     .map((item) => ({ href: item.href, label: (item.labelKey && nav[item.labelKey]) || item.label }))
     .filter((item) => !query.trim() || item.label.toLowerCase().includes(query.trim().toLowerCase()))
 

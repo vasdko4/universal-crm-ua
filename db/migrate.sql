@@ -937,3 +937,7 @@ BEGIN
      WHERE o.fiscal_receipt_id IS NOT NULL AND r.amount > 0;
   END IF;
 END $$;
+
+-- Язык, на котором покупатель оформил заказ: письма о заказе уходят на нём.
+-- NULL у старых и ручных заказов — тогда берётся язык магазина по умолчанию.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS locale varchar(5);

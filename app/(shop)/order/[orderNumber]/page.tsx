@@ -16,7 +16,7 @@ import { GoogleAdsPurchase } from '@/components/shop/google-ads'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
-import { localizeRequisitesBody, publicRequisitesFromConfig, requisitesBody } from '@/lib/payments/public-requisites'
+import { localizeRequisitesBody, parseRequisitesBody, publicRequisitesFromConfig, requisitesBody } from '@/lib/payments/public-requisites'
 import { ibanQrDataUrl } from '@/lib/payments/iban-qr'
 import { pool } from '@/lib/db'
 
@@ -87,7 +87,9 @@ export default async function OrderConfirmationPage({
       const { rows } = await pool.query(
         "SELECT config FROM payment_methods WHERE code = 'requisites' LIMIT 1",
       )
-      const requisites = publicRequisitesFromConfig(rows[0]?.config)
+      // The text above was frozen at checkout; the QR must lead to the same account.
+      const placed = parseRequisitesBody(requisitesBody(order.note))
+      const requisites = placed.iban || requisitesBody(order.note) ? placed : publicRequisitesFromConfig(rows[0]?.config)
       if (requisites?.iban && requisites.recipientName) {
         qrDataUrl = await ibanQrDataUrl({
           recipientName: requisites.recipientName,

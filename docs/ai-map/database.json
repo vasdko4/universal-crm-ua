@@ -988,6 +988,7 @@
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
    "lib/payments/settle.ts#flagPaidAfterCancel",
+   "lib/shop/order-fulfillment.ts#cancelRefundedUnshipped",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/promo-usage.ts#recordPromoUsageForOrder",
    "scripts/seed-demo-content.mjs#main"
@@ -1321,6 +1322,11 @@
     "notNull": false
    },
    {
+    "name": "locale",
+    "type": "varchar(5)",
+    "notNull": false
+   },
+   {
     "name": "guest_access_token_hash",
     "type": "varchar(64)",
     "notNull": false
@@ -1498,6 +1504,7 @@
    "lib/payments/settle.ts#settlePayment",
    "lib/shop/order-fulfillment.ts#claimStockRestore",
    "lib/shop/order-fulfillment.ts#claimStockRededuct",
+   "lib/shop/order-fulfillment.ts#cancelRefundedUnshipped",
    "lib/shop/order-fulfillment.ts#claimAndFulfillPaidOrder",
    "scripts/seed-demo-content.mjs#main"
   ]
@@ -1855,6 +1862,7 @@
    "app/actions/payments.ts#getGateways",
    "app/actions/payments.ts#getGateway",
    "app/actions/payments.ts#updateGateway",
+   "app/actions/settings.ts#getActivePaymentMethodCodes",
    "app/actions/shop.ts#pickLiveGateway",
    "app/actions/shop.ts#checkOrderPaymentStatus",
    "app/api/payments/liqpay/callback/route.ts#POST",
@@ -1927,6 +1935,7 @@
   "readBy": [
    "app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage",
    "app/actions/settings.ts#getPaymentMethods",
+   "app/actions/settings.ts#getActivePaymentMethodCodes",
    "app/actions/settings.ts#updatePaymentMethod",
    "app/actions/shop.ts#buildIdempotentCheckoutResult",
    "app/actions/shop.ts#createStorefrontOrder",
@@ -2086,7 +2095,8 @@
    "app/actions/shop.ts#createStorefrontOrder",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/expire-pending.ts#postpone",
-   "lib/payments/settle.ts#settlePayment"
+   "lib/payments/settle.ts#settlePayment",
+   "lib/payments/settle.ts#recordGatewayRefund"
   ]
  },
  "product_category": {
@@ -2930,9 +2940,11 @@
    "app/actions/cart.ts#getFreshCartLines",
    "app/actions/categories.ts#getCategories",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/demo-catalog.ts#countDemoProducts",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
    "app/actions/favorites.ts#getFavoriteIds",
    "app/actions/favorites.ts#addFavorite",
+   "app/actions/favorites.ts#getUnavailableFavoriteIds",
    "app/actions/favorites.ts#mergeFavorites",
    "app/actions/feedback.ts#attachProductNames",
    "app/actions/feedback.ts#requireExistingProduct",
@@ -4596,7 +4608,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 886,
+  "line": 887,
   "columns": [
    {
     "name": "id",
@@ -4658,7 +4670,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 896,
+  "line": 897,
   "columns": [
    {
     "name": "id",
@@ -4745,7 +4757,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 911,
+  "line": 912,
   "columns": [
    {
     "name": "ip_hash",
@@ -4788,7 +4800,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 918,
+  "line": 919,
   "columns": [
    {
     "name": "id",
@@ -4839,7 +4851,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 926,
+  "line": 927,
   "columns": [
    {
     "name": "id",
@@ -4920,7 +4932,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 940,
+  "line": 941,
   "columns": [
    {
     "name": "id",
@@ -5010,7 +5022,7 @@
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 955,
+  "line": 956,
   "columns": [
    {
     "name": "id",
@@ -5062,7 +5074,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 997,
+  "line": 998,
   "columns": [
    {
     "name": "id",

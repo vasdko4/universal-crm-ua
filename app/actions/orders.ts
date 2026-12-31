@@ -28,7 +28,7 @@ import { isUniqueViolation } from '@/lib/db/errors'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import { createGuestAccessToken } from '@/lib/orders/guest-token'
 import { getProductSlugMap } from '@/lib/shop/queries'
-import { restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
+import { cancelRefundedUnshipped, restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 
 export async function listOrders(params: OrderListParams = {}) {
   await assertPermission('orders')
@@ -301,18 +301,22 @@ export async function bulkUpdateOrderStatus(ids: number[], status: string) {
   // not silently abort the rest either: every failure is collected into
   // failedIds so the admin sees exactly what did not update.
   let updated = 0
+  let refundDue = 0
   const failedIds: BulkStatusFailure[] = []
   for (const id of unique) {
     try {
       const res = await updateOrderStatus(id, status)
-      if (res.success) updated += 1
+      if (res.success) {
+        updated += 1
+        if ('refundDue' in res && res.refundDue) refundDue += 1
+      }
       else failedIds.push({ id, error: res.error ?? 'Unknown error' })
     } catch (e) {
       failedIds.push({ id, error: e instanceof Error ? e.message : 'Unknown error' })
     }
   }
   revalidatePath('/admin/orders')
-  return { success: true, updated, failed: failedIds.length, failedIds }
+  return { success: true, updated, refundDue, failed: failedIds.length, failedIds }
 }
 
 export async function refundOrder(orderId: number, amount?: number) {
@@ -335,7 +339,6 @@ export async function refundOrder(orderId: number, amount?: number) {
     .select()
     .from(payments)
     .where(eq(payments.orderReference, order.orderNumber))
-    .orderBy(desc(payments.createdAt))
     .limit(1)
   if (!payment) return { ok: false, message: 'Онлайн-платіж не знайдено — змініть статус вручну' }
   const { refundPayment } = await import('@/app/actions/payments')
@@ -600,7 +603,8 @@ export async function updateOrderStatus(id: number, status: string) {
       discount_total: string | null
       total: string | null
       customer_name: string | null
-    }>(`SELECT id, status, tracking_number, order_number, promo_code, auto_discount_id,
+      payment_status: string | null
+    }>(`SELECT id, status, payment_status, tracking_number, order_number, promo_code, auto_discount_id,
               auto_discount_amount, discount_total, total, customer_name
          FROM orders WHERE id = $1 FOR UPDATE`, [id])
     const current = locked.rows[0]
@@ -694,6 +698,9 @@ export async function updateOrderStatus(id: number, status: string) {
       prev: current.status,
       trackingNumber: current.tracking_number,
       orderNumber: current.order_number,
+      refundDue:
+        status === 'cancelled' &&
+        (current.payment_status === 'paid' || current.payment_status === 'partially_refunded'),
     }
   })
   if (!result.success) return result
@@ -701,6 +708,9 @@ export async function updateOrderStatus(id: number, status: string) {
 
   if (promoReleased.length > 0) {
     await addHistory(id, 'note', `Использование промокода освобождено (отмена заказа): ${promoReleased.join(', ')}`)
+  }
+  if (result.refundDue) {
+    await addHistory(id, 'payment', '⚠ Отменён оплаченный заказ: деньги покупателю ещё не возвращены')
   }
   const label = getOrderStatusLabel(status, user.locale)
   const t = getAdminDictionary(user.locale).auditLog
@@ -717,7 +727,7 @@ export async function updateOrderStatus(id: number, status: string) {
   })
   revalidatePath('/admin/orders')
   revalidatePath(`/admin/orders/${id}`)
-  return { success: true }
+  return { success: true, refundDue: Boolean(result.refundDue) }
 }
 
 export async function updateOrderPayment(id: number, paymentStatus: string): Promise<{ success: boolean; error?: string }> {
@@ -794,6 +804,7 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
       if (current.status !== 'cancelled') {
         await restoreStockOnce(id, client)
       }
+      await cancelRefundedUnshipped(id, user.name, client)
       // BUGFIX (audit P1, 3.4.96): stamp the refunded amount on the payment
       // row, like the gateway/admin refund paths do (finalizeRefundReserve).
       // Analytics nets order revenue by payments.refunded_amount — without
@@ -810,8 +821,13 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
       if (payment) {
         await tx
           .update(payments)
-          .set({ refundedAmount: payment.amount, updatedAt: new Date() })
-          .where(eq(payments.orderReference, current.orderNumber))
+          .set({ refundedAmount: payment.amount, updatedAt: new Date(), status: paymentStatus })
+          .where(
+            and(
+              eq(payments.orderReference, current.orderNumber),
+              inArray(payments.status, ['paid', 'partially_refunded']),
+            ),
+          )
       }
     }
     return {

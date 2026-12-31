@@ -16,6 +16,7 @@ import {
   removeFavorite,
   mergeFavorites,
   getFavoriteIds,
+  getUnavailableFavoriteIds,
 } from '@/app/actions/favorites'
 
 type FavoritesContextValue = {
@@ -46,6 +47,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const isAuthed = !!session?.user
   const [ids, setIds] = useState<number[]>([])
   const [isReady, setIsReady] = useState(false)
+  // Kept in the guest list in case the product comes back, but not counted.
+  const [unavailable, setUnavailable] = useState<number[]>([])
   // Tracks whether we've already merged the guest list for this login, so we
   // don't repeatedly push localStorage ids to the server on every render.
   const mergedRef = useRef(false)
@@ -73,7 +76,15 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
         }
       } else {
         mergedRef.current = false
-        if (!cancelled) setIds(readGuestIds())
+        const guestIds = readGuestIds()
+        if (!cancelled) setIds(guestIds)
+        if (guestIds.length > 0) {
+          getUnavailableFavoriteIds(guestIds)
+            .then((gone) => {
+              if (!cancelled) setUnavailable(gone)
+            })
+            .catch(() => {})
+        }
       }
       if (!cancelled) setIsReady(true)
     }
@@ -118,12 +129,12 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const value = useMemo<FavoritesContextValue>(
     () => ({
       ids,
-      count: ids.length,
+      count: ids.filter((id) => !unavailable.includes(id)).length,
       isReady,
       isFavorite: (productId: number) => ids.includes(productId),
       toggle,
     }),
-    [ids, isReady, toggle],
+    [ids, unavailable, isReady, toggle],
   )
 
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>

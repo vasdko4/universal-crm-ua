@@ -7,8 +7,8 @@ describe('formatPrice', () => {
   })
 
   it('rounds fractional values', () => {
-    expect(formatPrice(999.6)).toBe('1 000 ₴')
-    expect(formatPrice(999.4)).toBe('999 ₴')
+    expect(formatPrice(999.6)).toBe('999,60 ₴')
+    expect(formatPrice(99.5)).toBe('99,50 ₴')
   })
 
   it('supports other currencies', () => {

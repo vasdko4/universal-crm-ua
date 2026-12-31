@@ -36,7 +36,6 @@ export type PermissionKey =
   | 'promotions'
   | 'modal_ads'
   | 'abandoned_carts'
-  | 'bestsellers'
   | 'customers'
   | 'pages'
   | 'articles'
@@ -124,7 +123,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Система',
     items: [
-      { href: '/admin/users', label: 'Користувачі', icon: Shield, permission: 'users' },
+      { href: '/admin/users', label: 'Користувачі', icon: Shield, permission: 'users', ownerOnly: true },
       { href: '/admin/logs', label: 'Логи', icon: ScrollText, permission: 'logs', ownerOnly: true },
       {
         href: '/admin/error-logs',
@@ -157,6 +156,11 @@ export const ALL_PERMISSIONS: { key: PermissionKey; label: string; group: string
       group: section.label,
     })),
   )
+
+/** What the role editor offers: owner-only screens refuse staff whatever the role says. */
+export const GRANTABLE_PERMISSIONS = ALL_PERMISSIONS.filter(
+  (p) => !NAV_SECTIONS.some((s) => s.items.some((i) => i.permission === p.key && i.ownerOnly)),
+)
 
 export function isOwner(permissions: string[] | undefined | null): boolean {
   return Boolean(permissions?.includes('*'))

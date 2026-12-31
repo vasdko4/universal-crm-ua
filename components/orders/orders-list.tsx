@@ -135,6 +135,7 @@ export function OrdersList({
       const res = await updateOrderStatus(orderId, newStatus)
       if (res.success) {
         toast.success(t.toastStatusUpdated)
+        if (res.refundDue) toast.warning(t.toastRefundDue)
         router.refresh()
       } else {
         toast.error(res.error ?? t.toastError)
@@ -149,6 +150,7 @@ export function OrdersList({
       const res = await bulkUpdateOrderStatus(ids, bulkStatus)
       if (res.success) {
         toast.success(t.toastStatusUpdated)
+        if (res.refundDue) toast.warning(t.toastRefundDue)
         if (res.failedIds && res.failedIds.length > 0) {
           toast.warning(
             `${t.toastBulkPartial}: ${res.failedIds.map((f) => `#${f.id}`).join(', ')}`,

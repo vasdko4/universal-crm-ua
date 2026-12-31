@@ -87,10 +87,10 @@ export function AnalyticsDashboard({
     const data = new FormData(form)
     const from = String(data.get('from') ?? '')
     const to = String(data.get('to') ?? '')
-    const params = new URLSearchParams()
+    const params = new URLSearchParams({ tab: 'campaigns' })
     if (from) params.set('from', from)
     if (to) params.set('to', to)
-    router.push(`/admin/analytics?${params.toString()}`)
+    router.push(`/admin/statistics?${params.toString()}`)
   }
 
   const saveSpend = async () => {

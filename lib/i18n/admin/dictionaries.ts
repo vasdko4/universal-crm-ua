@@ -201,6 +201,7 @@ export type AdminDictionary = {
     changeConfirmAction: string
     changeConfirmKeep: string
     changeConfirmCancelled: string
+    toastRefundDue: string
     changeConfirmRefunded: string
     changeConfirmPartial: string
     refundConfirmTitle: string
@@ -1659,6 +1660,7 @@ export type AdminDictionary = {
     demoLoadedHint: string
     demoLoad: string
     demoRemove: string
+    demoRemoveConfirm: string
     onboardingSubtitle: string
     onboardingPayment: string
     onboardingDelivery: string
@@ -2420,6 +2422,7 @@ const uk: AdminDictionary = {
     changeConfirmAction: 'Так, змінити',
     changeConfirmKeep: 'Ні, залишити',
     changeConfirmCancelled: 'Замовлення буде скасовано, а товар повернеться на склад.',
+    toastRefundDue: 'Замовлення оплачене: гроші самі не повернуться, зробіть повернення в картці замовлення.',
     changeConfirmRefunded:
       'Програма лише запише повернення: гроші покупцеві ви повертаєте самі, товар повернеться на склад. Змінити статус назад не можна.',
     changeConfirmPartial:
@@ -3911,6 +3914,7 @@ const uk: AdminDictionary = {
     demoLoadedHint: 'Демо-товари завантажено. Видаліть їх, коли додасте свої.',
     demoLoad: 'Завантажити демо',
     demoRemove: 'Видалити демо',
+    demoRemoveConfirm: 'Буде видалено назавжди демо-товарів: {{count}}. Ваші власні товари не зміняться.',
     onboardingSubtitle: 'Кілька кроків, щоб магазин був готовий до продажів',
     onboardingPayment: 'Підключіть оплату (WayForPay або Monobank)',
     onboardingDelivery: 'Налаштуйте доставку (Нова Пошта)',
@@ -4678,6 +4682,7 @@ const ru: AdminDictionary = {
     changeConfirmAction: 'Да, изменить',
     changeConfirmKeep: 'Нет, оставить',
     changeConfirmCancelled: 'Заказ будет отменён, а товар вернётся на склад.',
+    toastRefundDue: 'Заказ оплачен: деньги сами не вернутся, сделайте возврат в карточке заказа.',
     changeConfirmRefunded:
       'Программа только запишет возврат: деньги покупателю вы возвращаете сами, товар вернётся на склад. Изменить статус обратно нельзя.',
     changeConfirmPartial:
@@ -6169,6 +6174,7 @@ const ru: AdminDictionary = {
     demoLoadedHint: 'Демо-товары загружены. Удалите их, когда добавите свои.',
     demoLoad: 'Загрузить демо',
     demoRemove: 'Удалить демо',
+    demoRemoveConfirm: 'Будет удалено навсегда демо-товаров: {{count}}. Ваши собственные товары не изменятся.',
     onboardingSubtitle: 'Несколько шагов, чтобы магазин был готов к продажам',
     onboardingPayment: 'Подключите оплату (WayForPay или Monobank)',
     onboardingDelivery: 'Настройте доставку (Новая Почта)',

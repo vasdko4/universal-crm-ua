@@ -38,6 +38,7 @@ import {
   verifyGuestAccessToken,
 } from '@/lib/orders/guest-token'
 import { normalizeUaPhone } from '@/lib/shop/phone'
+import { combineDiscounts } from '@/lib/shop/combine-discounts'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
@@ -609,37 +610,11 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   }
   const autoPromo = await findBestAutomaticDiscount(promoLines)
 
-  let discount = 0
-  let appliedPromoCode: string | null = null
-  let autoDiscountId: number | null = null
-  let autoDiscountAmount = 0
-
-  if (manualPromo?.ok && autoPromo.ok) {
-    // Either side can veto combining discounts — if so, only the larger of
-    // the two applies (never both, and never silently the smaller one).
-    if (manualPromo.noStacking || autoPromo.noStacking) {
-      if (manualPromo.discount >= autoPromo.discount) {
-        discount = manualPromo.discount
-        appliedPromoCode = manualPromo.code
-      } else {
-        discount = autoPromo.discount
-        autoDiscountId = autoPromo.promotionId
-        autoDiscountAmount = autoPromo.discount
-      }
-    } else {
-      appliedPromoCode = manualPromo.code
-      autoDiscountId = autoPromo.promotionId
-      autoDiscountAmount = autoPromo.discount
-      discount = Math.min(manualPromo.discount + autoPromo.discount, itemsTotal)
-    }
-  } else if (manualPromo?.ok) {
-    discount = manualPromo.discount
-    appliedPromoCode = manualPromo.code
-  } else if (autoPromo.ok) {
-    discount = autoPromo.discount
-    autoDiscountId = autoPromo.promotionId
-    autoDiscountAmount = autoPromo.discount
-  }
+  const combined = combineDiscounts(itemsTotal, manualPromo?.ok ? manualPromo : null, autoPromo.ok ? autoPromo : null)
+  const discount = combined.total
+  const appliedPromoCode = manualPromo?.ok && combined.manual > 0 ? manualPromo.code : null
+  const autoDiscountId = autoPromo.ok && combined.auto > 0 ? autoPromo.promotionId : null
+  const autoDiscountAmount = combined.auto
 
   const { total } = computeOrderTotals({ itemsTotal, discount, deliveryCost: 0 })
   const itemsCount = lineItems.reduce((s, i) => s + i.quantity, 0)
@@ -697,6 +672,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
         .insert(orders)
         .values({
           orderNumber,
+          locale,
           idempotencyKey: idempotencyKey ?? null,
           status: isOnline ? 'pending_payment' : 'new',
           ...utm,
@@ -1169,6 +1145,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
         .insert(orders)
         .values({
           orderNumber,
+          locale,
           status: 'new',
           ...utm,
           customerId,
@@ -1369,46 +1346,31 @@ export async function checkOrderPaymentStatus(
     GATEWAY_CONFIG_SECRET_KEYS,
   )
 
-  let status = payment.status
-  let amount: number | undefined
-  let refreshed = false
-  if (payment.gatewayCode === 'wayforpay') {
-    const r = await wayforpayCheckStatus(cfg, orderNumber)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else if (payment.gatewayCode === 'monobank' && payment.invoiceId) {
-    const r = await monobankCheckStatus(cfg, payment.invoiceId)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else if (payment.gatewayCode === 'liqpay') {
-    const r = await liqpayCheckStatus(cfg, orderNumber)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else {
-    return { ok: true, status: payment.status }
-  }
+  const result =
+    payment.gatewayCode === 'wayforpay'
+      ? await wayforpayCheckStatus(cfg, orderNumber)
+      : payment.gatewayCode === 'monobank' && payment.invoiceId
+        ? await monobankCheckStatus(cfg, payment.invoiceId)
+        : payment.gatewayCode === 'liqpay'
+          ? await liqpayCheckStatus(cfg, orderNumber)
+          : null
+  if (!result) return { ok: true, status: payment.status }
 
   // A failed re-fetch must not re-settle the order with the stale status —
   // report the failure and leave the order untouched.
-  if (!refreshed) {
+  if (!result.ok || !result.status) {
     return { ok: false, status: payment.status, message: 'Не удалось проверить статус у шлюза, попробуйте позже' }
   }
 
-  await settlePayment(orderNumber, status, {
+  await settlePayment(orderNumber, result.status, {
     eventType: 'status',
-    message: `Проверка статуса: ${status}`,
-    amount,
+    message: `Проверка статуса: ${result.status}`,
+    amount: result.amount,
+    currency: result.currency,
+    refundedAmount: result.refundedAmount,
+    raw: result.raw,
   })
-  return { ok: true, status }
+  return { ok: true, status: result.status }
 }
 
 const myOrderColumns = {

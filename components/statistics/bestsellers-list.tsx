@@ -10,7 +10,7 @@ import { toggleProductPopular, type BestsellerRow } from '@/app/actions/analytic
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
-  const { dict, locale } = useAdminI18n()
+  const { dict, locale, canWrite } = useAdminI18n()
   const t = dict.bestsellers
   const numberLocale = locale === 'ru' ? 'ru-RU' : 'uk-UA'
   const [items, setItems] = useState(rows)
@@ -115,7 +115,7 @@ export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
                     <div className="flex justify-center">
                       <Switch
                         checked={r.isPopular}
-                        disabled={isPending || !r.productId}
+                        disabled={isPending || !r.productId || !canWrite('products')}
                         onCheckedChange={(v) => togglePopular(r.productId, v)}
                         aria-label={t.topAria}
                       />

@@ -25,6 +25,9 @@ export type GatewayResult = {
   paymentUrl?: string
   amount?: number
   refundedAmount?: number
+  currency?: string
+  /** The gateway accepted the refund but has not carried it out yet. */
+  processing?: boolean
   message?: string
   raw?: unknown
 }
@@ -95,6 +98,28 @@ export function monoStatusFromInvoice(status: unknown): string | null {
   return typeof mapped === 'string' ? mapped : null
 }
 
+const CURRENCY_BY_NUMBER: Record<string, string> = { '980': 'UAH', '840': 'USD', '978': 'EUR' }
+
+/** ISO letters from a gateway's currency field (Monobank sends the number). */
+function currencyCode(value: unknown): string | undefined {
+  if (value == null || value === '') return undefined
+  return CURRENCY_BY_NUMBER[String(value)] ?? String(value).toUpperCase()
+}
+
+function positiveAmount(value: unknown): number | undefined {
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
+/** Sum of the refunds Monobank has carried out on an invoice. Pure. */
+export function monoRefundedAmount(cancelList: unknown): number | undefined {
+  if (!Array.isArray(cancelList)) return undefined
+  const cents = cancelList
+    .filter((c) => c?.status === 'success')
+    .reduce((sum: number, c) => sum + (Number(c.amount) || 0), 0)
+  return positiveAmount(cents / 100)
+}
+
 export type PendingRefundDecision =
   | { outcome: 'finalized' }
   | { outcome: 'cleared' }
@@ -120,8 +145,15 @@ export function reconcilePendingRefund(input: {
   pendingAmount: number
   alreadyRefunded: number
   total: number
+  /** Total refunded so far, for gateways that report it. */
+  gatewayRefunded?: number
 }): PendingRefundDecision {
-  const { gatewayStatus, pendingAmount, alreadyRefunded, total } = input
+  const { gatewayStatus, pendingAmount, alreadyRefunded, total, gatewayRefunded } = input
+  if (gatewayRefunded != null) {
+    const expected = Number(alreadyRefunded) + Number(pendingAmount)
+    if (gatewayRefunded >= expected - 0.001) return { outcome: 'finalized' }
+    return gatewayRefunded <= Number(alreadyRefunded) + 0.001 ? { outcome: 'cleared' } : { outcome: 'unknown' }
+  }
   if (gatewayStatus === 'refunded') return { outcome: 'finalized' }
   if (gatewayStatus === 'paid') {
     const pendingTotal = Number(alreadyRefunded) + Number(pendingAmount)
@@ -270,6 +302,8 @@ export async function wayforpayCheckStatus(
       message: data?.transactionStatus,
       raw: data,
       amount: data?.amount != null ? Number(data.amount) : undefined,
+      currency: currencyCode(data?.currency),
+      refundedAmount: positiveAmount(data?.refundAmount),
     }
   } catch (e) {
     return { ok: false, message: (e as Error).message }
@@ -309,6 +343,7 @@ export async function wayforpayRefund(
         status: 'refunded',
         refundedAmount: amount,
         message: data?.reason || 'Возврат выполнен',
+        processing: data?.reasonCode === 4014,
         raw: data,
       }
     }
@@ -325,6 +360,7 @@ export type WayForPayCallback = {
   transactionStatus?: string
   amount?: number
   currency?: string
+  refundedAmount?: number
   raw: Record<string, unknown>
 }
 
@@ -358,6 +394,7 @@ export function wayforpayVerifyCallback(
     status: wfpStatusFromTransaction(s('transactionStatus')) ?? undefined,
     amount: body.amount != null ? Number(body.amount) : undefined,
     currency: s('currency') || undefined,
+    refundedAmount: positiveAmount(body.refundAmount),
     raw: body,
   }
 }
@@ -466,12 +503,16 @@ export async function monobankCheckStatus(
         raw: data,
       }
     }
+    const refunded = monoRefundedAmount(data?.cancelList)
     return {
       ok: true,
-      status,
+      // A partial refund leaves the invoice `success`; only cancelList shows it.
+      status: status === 'paid' && refunded != null ? 'refunded' : status,
       message: data?.status,
       raw: data,
       amount: data?.amount != null ? Number(data.amount) / 100 : undefined,
+      currency: currencyCode(data?.ccy),
+      refundedAmount: refunded,
     }
   } catch (e) {
     return { ok: false, message: (e as Error).message }
@@ -494,6 +535,7 @@ export async function monobankRefund(
         ok: true,
         status: 'refunded',
         refundedAmount: params.amount,
+        processing: data?.status === 'processing',
         message: data?.status,
         raw: data,
       }
@@ -644,6 +686,8 @@ export async function liqpayCheckStatus(
       message: data?.status,
       raw: data,
       amount: data?.amount != null ? Number(data.amount) : undefined,
+      currency: currencyCode(data?.currency),
+      refundedAmount: status === 'refunded' ? positiveAmount(data?.refund_amount) : undefined,
     }
   } catch (e) {
     return { ok: false, message: (e as Error).message }
@@ -679,6 +723,7 @@ export type LiqPayCallback = {
   status?: string
   amount?: number
   currency?: string
+  refundedAmount?: number
   raw: Record<string, unknown>
 }
 
@@ -705,6 +750,7 @@ export function liqpayVerifyCallback(
     status: liqpayStatusFromPayment(raw.status) ?? undefined,
     amount: raw.amount != null ? Number(raw.amount) : undefined,
     currency: typeof raw.currency === 'string' ? raw.currency : undefined,
+    refundedAmount: positiveAmount(raw.refund_amount),
     raw,
   }
 }

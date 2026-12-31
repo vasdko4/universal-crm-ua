@@ -1,3 +1,4 @@
+import { countDemoProducts } from '@/app/actions/demo-catalog'
 import Link from 'next/link'
 import {
   ShoppingCart,
@@ -130,10 +131,7 @@ export default async function DashboardPage() {
   const onboardingPending = onboarding.some((step) => !step.done)
 
   // Demo catalog card: offered while onboarding is pending or demo rows exist.
-  const demoCount = await pool
-    .query("SELECT COUNT(*)::int AS n FROM products WHERE sku LIKE 'DEMO-%'")
-    .then((r) => Number(r.rows[0]?.n ?? 0))
-    .catch(() => 0)
+  const demoCount = await countDemoProducts().catch(() => 0)
 
   const cards = [
     { label: t.statOrdersTotal, value: dash(statsFailed, stats.total), icon: ShoppingCart, tone: 'text-primary' },

@@ -45,6 +45,7 @@ import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { combineDiscounts } from '@/lib/shop/combine-discounts'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
 import { formatRequisitesPreview } from '@/lib/payments/public-requisites'
@@ -176,12 +177,12 @@ export function CheckoutFlow({
   const [promoInput, setPromoInput] = useState('')
   const [promoChecking, setPromoChecking] = useState(false)
   const [promoError, setPromoError] = useState<string | null>(null)
-  const [applied, setApplied] = useState<{ code: string; name: string; discount: number; noStacking: boolean } | null>(null)
+  const [applied, setApplied] = useState<{ code: string; name: string; discount: number; discountType: 'percentage' | 'fixed'; noStacking: boolean } | null>(null)
 
   // Automatic ("type: discount") promotion — applies with no code needed, so
   // it's looked up/previewed automatically whenever the cart changes rather
   // than via a user action like the promo code above.
-  const [autoDiscount, setAutoDiscount] = useState<{ name: string; discount: number; noStacking: boolean } | null>(null)
+  const [autoDiscount, setAutoDiscount] = useState<{ name: string; discount: number; discountType: 'percentage' | 'fixed'; noStacking: boolean } | null>(null)
 
   const promoLines = useMemo(
     () => items.map((i) => ({ productId: i.id, price: i.price, quantity: i.quantity })),
@@ -193,7 +194,7 @@ export function CheckoutFlow({
     previewAutomaticDiscount(promoLines)
       .then((res) => {
         if (cancelled) return
-        setAutoDiscount(res.ok ? { name: res.name, discount: res.discount, noStacking: res.noStacking } : null)
+        setAutoDiscount(res.ok ? { name: res.name, discount: res.discount, discountType: res.discountType, noStacking: res.noStacking } : null)
       })
       .catch(() => {
         // Preview only — the authoritative discount is computed at order
@@ -210,18 +211,8 @@ export function CheckoutFlow({
   // silently the smaller one) — this must mirror createStorefrontOrder's
   // authoritative combination logic exactly so the preview never overstates
   // the total the customer will actually pay.
-  const manualAmount = applied ? applied.discount : 0
-  const autoAmount = autoDiscount ? autoDiscount.discount : 0
-  const noStack = (applied?.noStacking ?? false) || (autoDiscount?.noStacking ?? false)
-  const combinedDiscount =
-    manualAmount > 0 && autoAmount > 0
-      ? noStack
-        ? Math.max(manualAmount, autoAmount)
-        : manualAmount + autoAmount
-      : manualAmount + autoAmount
-
-  // Discount is capped at the subtotal; total never goes below zero.
-  const discount = Math.min(combinedDiscount, subtotal)
+  const combined = combineDiscounts(subtotal, applied, autoDiscount)
+  const discount = combined.total
   const total = Math.max(0, subtotal - discount)
 
   async function applyPromo() {
@@ -236,7 +227,7 @@ export function CheckoutFlow({
         setPromoError(res.error)
         return
       }
-      setApplied({ code: res.code, name: res.name, discount: res.discount, noStacking: res.noStacking })
+      setApplied({ code: res.code, name: res.name, discount: res.discount, discountType: res.discountType, noStacking: res.noStacking })
     } catch {
       setPromoError(dict.account.genericError)
     } finally {
@@ -262,7 +253,7 @@ export function CheckoutFlow({
           setApplied(null)
           setPromoError(res.error)
         } else {
-          setApplied({ code: res.code, name: res.name, discount: res.discount, noStacking: res.noStacking })
+          setApplied({ code: res.code, name: res.name, discount: res.discount, discountType: res.discountType, noStacking: res.noStacking })
         }
       })
       .catch(() => {
@@ -309,6 +300,8 @@ export function CheckoutFlow({
   const [warehouses, setWarehouses] = useState<NpWarehouse[]>([])
   const [warehouse, setWarehouse] = useState<NpWarehouse | null>(null)
   const [loadingCities, setLoadingCities] = useState(false)
+  /** The text the search found nothing for (or could not run): it can be used as typed. */
+  const [unknownCity, setUnknownCity] = useState('')
   const [loadingWh, setLoadingWh] = useState(false)
   // Nova Poshta point type + free-text branch/postomat field with suggestions.
   const [branchType, setBranchType] = useState<'branch' | 'postomat'>('branch')
@@ -413,6 +406,7 @@ export function CheckoutFlow({
   // Pick a sane default payment, and clear an invalid one when rules change.
   // Adjusted during render (idempotent: only fires when the current value is
   // actually invalid) rather than in an effect.
+  if (payment && availablePayments.length === 0) setPayment('')
   if (availablePayments.length > 0 && (!payment || !availablePayments.some((m) => m.code === payment))) {
     setPayment(availablePayments[0].code)
   }
@@ -479,9 +473,14 @@ export function CheckoutFlow({
     let stale = false
     cityTimer.current = setTimeout(async () => {
       setLoadingCities(true)
+      const typed = cityQuery.trim()
       try {
-        const res = await searchCities(cityQuery.trim())
-        if (!stale) setCities(res)
+        const res = await searchCities(typed)
+        if (stale) return
+        setCities(res)
+        setUnknownCity(res.length === 0 ? typed : '')
+      } catch {
+        if (!stale) setUnknownCity(typed)
       } finally {
         if (!stale) setLoadingCities(false)
       }
@@ -657,7 +656,8 @@ export function CheckoutFlow({
     }
     if (!payment) {
       errors.payment = t.errPayment
-      firstError ??= t.errPayment
+      firstError ??= availablePayments.length === 0 ? t.noPaymentMethods : t.errPayment
+      firstErrorField ??= availablePayments.length === 0 ? 'no-payment' : null
     }
     setFieldErrors(errors)
 
@@ -1071,6 +1071,18 @@ export function CheckoutFlow({
                       </ul>
                     )}
                   </div>
+                  {!city && !loadingCities && unknownCity && unknownCity === cityQuery.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        selectCity({ ref: '', name: unknownCity, area: unknownCity, deliveryCityRef: '' })
+                        clearFieldError('city')
+                      }}
+                      className="mt-2 text-left text-sm font-medium text-primary underline underline-offset-2"
+                    >
+                      {t.cityManual.replace('{{city}}', unknownCity)}
+                    </button>
+                  )}
                 </Field>
 
                 {city && (
@@ -1211,6 +1223,11 @@ export function CheckoutFlow({
         <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
           <SectionHeader icon={CreditCard} step={3} title={t.payment} stepLabel={t.step} />
           <div className="mt-4 flex flex-col gap-3">
+            {availablePayments.length === 0 && (
+              <p id="no-payment" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-foreground">
+                {t.noPaymentMethods}
+              </p>
+            )}
             {availablePayments.map((m) => (
               <OptionCard
                 key={m.code}
@@ -1401,7 +1418,7 @@ export function CheckoutFlow({
             <div className="mt-2 flex justify-between text-sm">
               <span className="text-muted-foreground">
                 {t.discount}
-                {!noStack && autoAmount > 0 && autoDiscount ? ` (${autoDiscount.name})` : ''}
+                {combined.auto > 0 && autoDiscount ? ` (${autoDiscount.name})` : ''}
               </span>
               <span className="font-medium text-primary">−{formatPrice(discount, 'UAH', locale)}</span>
             </div>

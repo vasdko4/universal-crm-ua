@@ -26,7 +26,7 @@ import {
 import { refundPlan } from '@/lib/payments/refund'
 import { settlePayment } from '@/lib/payments/settle'
 import { normalizePaymentPage, totalPages, type PaymentPageParams } from '@/lib/payments/pagination'
-import { restoreStockOnce } from '@/lib/shop/order-fulfillment'
+import { cancelRefundedUnshipped, restoreStockOnce } from '@/lib/shop/order-fulfillment'
 import { decryptConfigSecrets, encryptConfigSecrets } from '@/lib/secrets'
 
 type ActionResult = { ok: boolean; message: string; paymentUrl?: string; ambiguous?: boolean }
@@ -398,6 +398,8 @@ export async function refreshPaymentStatus(paymentId: number): Promise<ActionRes
       await settlePayment(payment.orderReference, result.status, {
         eventType: 'status',
         amount: result.amount,
+        currency: result.currency,
+        refundedAmount: result.refundedAmount,
         raw: result.raw,
         message: result.message,
       })
@@ -497,6 +499,7 @@ async function completeRefundOrderSideEffects(
       })
     }
   }
+  if (planStatus === 'refunded') await cancelRefundedUnshipped(linked.id, actor)
   const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
   await queueRefundReceipts(linked.id)
 }
@@ -532,6 +535,7 @@ async function reconcilePendingRefundAtGateway(
     pendingAmount,
     alreadyRefunded: Number(payment.refundedAmount),
     total: Number(payment.amount),
+    gatewayRefunded: check.refundedAmount,
   })
   if (decision.outcome === 'finalized') {
     const plan = refundPlan(Number(payment.amount), Number(payment.refundedAmount), pendingAmount)
@@ -803,7 +807,9 @@ async function runRefund(
   await completeRefundOrderSideEffects(payment, refundAmount, plan.status, me.name)
   return {
     ok: true,
-    message: `Возврат ${refundAmount.toFixed(2)} ${payment.currency} выполнен`,
+    message: result.processing
+      ? `Возврат ${refundAmount.toFixed(2)} ${payment.currency} принят шлюзом, деньги ещё в пути. Проверьте результат в кабинете шлюза.`
+      : `Возврат ${refundAmount.toFixed(2)} ${payment.currency} выполнен`,
   }
 }
 
@@ -816,6 +822,10 @@ export async function markPaymentPaid(paymentId: number): Promise<ActionResult> 
   const gateway = await getGateway(payment.gatewayCode)
   if (!gateway?.isTestMode) {
     return { ok: false, message: 'Ручная отметка доступна только в тестовом режиме' }
+  }
+  // A real invoice issued before the switch to test mode was not paid by it.
+  if (!payment.invoiceId?.startsWith('TEST-')) {
+    return { ok: false, message: 'Это реальный счёт, а не тестовый: дождитесь оплаты или проверьте статус у шлюза' }
   }
   // BUGFIX: used to stamp payments.status='paid' directly — the linked
   // storefront order stayed pending_payment (no stock deduction, no promo
