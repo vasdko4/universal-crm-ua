@@ -270,8 +270,9 @@ export function ModalAdsManager({
       frequency: form.frequency,
       frequencyDays: Number(form.frequencyDays) || 7,
       size: form.size,
-      startsAt: form.startsAt || new Date().toISOString(),
-      endsAt: form.endsAt || null,
+      // The inputs hold the admin's local time; send the exact moment.
+      startsAt: (form.startsAt ? new Date(form.startsAt) : new Date()).toISOString(),
+      endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
       isActive: form.isActive,
     }
     const res = editingId ? await updateModalAd(editingId, input) : await createModalAd(input)

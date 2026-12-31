@@ -719,6 +719,7 @@
    "app/actions/orders.ts#createOrder",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
+   "lib/customers/link.ts#findOrCreateCustomerByPhone",
    "scripts/seed-demo-content.mjs#main"
   ],
   "writtenBy": [
@@ -729,6 +730,7 @@
    "app/actions/customers.ts#removeCustomerTag",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
+   "lib/customers/link.ts#findOrCreateCustomerByPhone",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "scripts/seed-demo-content.mjs#main"
   ]
@@ -1461,6 +1463,7 @@
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
    "lib/checkbox.ts#fiscalizeOrder",
+   "lib/customers/sales.ts#getCustomerSales",
    "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
    "lib/notifications.ts#loadOrderNotificationContext",
    "lib/orders/order-number.ts#generateUniqueOrderNumber",
@@ -1718,7 +1721,8 @@
    "app/actions/pages.ts#createPage",
    "app/actions/pages.ts#updatePage",
    "app/actions/pages.ts#togglePageStatus",
-   "app/actions/pages.ts#deletePage"
+   "app/actions/pages.ts#deletePage",
+   "app/actions/storage.ts#migrateLocalPhotosToS3"
   ]
  },
  "payment_events": {
@@ -2064,6 +2068,7 @@
    "app/api/payments/monobank/callback/route.ts#POST",
    "app/api/v1/orders/[number]/payment/route.ts#GET",
    "lib/analytics/financial.ts#financialPaymentsJoin",
+   "lib/customers/sales.ts#getCustomerSales",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
    "lib/receipts/build-receipt.ts#buildOrderReceipt"
@@ -2148,7 +2153,7 @@
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
    "app/actions/products.ts#syncRelations",
-   "app/actions/products.ts#permanentlyDeleteProducts",
+   "app/actions/products.ts#deleteTrashed",
    "app/actions/products.ts#bulkSetProductCategory",
    "app/actions/prom-import.ts#continuePromImport",
    "scripts/seed-100-products.mjs#main"
@@ -2226,7 +2231,7 @@
   "writtenBy": [
    "app/actions/products.ts#syncRelations",
    "app/actions/products.ts#bulkSetProductCharacteristics",
-   "app/actions/products.ts#permanentlyDeleteProducts",
+   "app/actions/products.ts#deleteTrashed",
    "app/actions/prom-import.ts#continuePromImport",
    "lib/prom/sync.ts#applyCharacteristics",
    "scripts/seed-100-products.mjs#main"
@@ -2293,7 +2298,7 @@
   "writtenBy": [
    "app/actions/groups.ts#deleteGroup",
    "app/actions/products.ts#syncRelations",
-   "app/actions/products.ts#permanentlyDeleteProducts"
+   "app/actions/products.ts#deleteTrashed"
   ]
  },
  "product_groups": {
@@ -2923,6 +2928,7 @@
    "app/actions/demo-catalog.ts#removeDemoCatalog",
    "app/actions/feedback.ts#attachProductNames",
    "app/actions/feedback.ts#requireExistingProduct",
+   "app/actions/import.ts#updateImportedProduct",
    "app/actions/import.ts#runImport",
    "app/actions/orders.ts#searchProductsForOrder",
    "app/actions/orders.ts#createOrder",
@@ -2930,8 +2936,8 @@
    "app/actions/products.ts#getProduct",
    "app/actions/products.ts#updateProduct",
    "app/actions/products.ts#getTrashedProducts",
+   "app/actions/products.ts#deleteTrashed",
    "app/actions/products.ts#getLowStockProducts",
-   "app/actions/products.ts#emptyTrash",
    "app/actions/products.ts#splitVariantProducts",
    "app/actions/products.ts#updateProductStock",
    "app/actions/products.ts#bulkAdjustProductStock",
@@ -2939,6 +2945,7 @@
    "app/actions/prom-import.ts#continuePromImport",
    "app/actions/promotions.ts#validateTargets",
    "app/actions/promotions.ts#getTargetOptions",
+   "app/actions/promotions.ts#searchTargetProducts",
    "app/actions/promotions.ts#withSalesTypes",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
@@ -2978,6 +2985,7 @@
    "app/actions/analytics.ts#resetAnalyticsTraffic",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/import.ts#updateImportedProduct",
    "app/actions/import.ts#runImport",
    "app/actions/products.ts#createProduct",
    "app/actions/products.ts#updateProduct",
@@ -2986,7 +2994,7 @@
    "app/actions/products.ts#bulkSetProductCharacteristics",
    "app/actions/products.ts#duplicateProduct",
    "app/actions/products.ts#restoreProducts",
-   "app/actions/products.ts#permanentlyDeleteProducts",
+   "app/actions/products.ts#deleteTrashed",
    "app/actions/products.ts#updateProductPrice",
    "app/actions/products.ts#updateProductStock",
    "app/actions/products.ts#bulkSetProductPrice",
@@ -3084,6 +3092,7 @@
    "app/actions/orders.ts#searchProductsForOrder",
    "app/actions/orders.ts#createOrder",
    "app/actions/products.ts#getProduct",
+   "app/actions/products.ts#resolveStock",
    "app/actions/products.ts#syncRelations",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/shop.ts#createStorefrontOrder",
@@ -3098,6 +3107,7 @@
    "app/actions/products.ts#syncRelations",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "scripts/seed-100-products.mjs#main"
@@ -5005,6 +5015,7 @@
   "writtenBy": [
    "app/actions/media.ts#updateMediaAlt",
    "app/actions/media.ts#deleteMedia",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/media.ts#registerMedia",
    "lib/media.ts#backfillMedia"
   ]

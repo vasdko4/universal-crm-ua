@@ -17,6 +17,8 @@ import { escapeLikeWildcards, ilikeEscaped } from '@/lib/api/helpers'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { CHECKOUT_DELIVERY_METHODS, CHECKOUT_PAYMENT_METHODS, MONEY_12_2_MAX } from '@/lib/shop/checkout-validation'
 import { ORDER_STATUSES, PAYMENT_STATUSES, getOrderStatusLabel, getPaymentStatusLabel, isOrderStatusTransitionAllowed, isPaymentStatusTransitionAllowed } from '@/lib/order-status'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
 import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
@@ -66,7 +68,8 @@ export async function listOrders(params: OrderListParams = {}) {
   }
   if (params.missingTtn) {
     conditions.push(
-      sql`${orders.deliveryMethod} = 'nova_poshta' AND (${orders.trackingNumber} IS NULL OR ${orders.trackingNumber} = '')`,
+      sql`${orders.deliveryMethod} = 'nova_poshta' AND (${orders.trackingNumber} IS NULL OR ${orders.trackingNumber} = '')
+          AND ${orders.status} NOT IN ('cancelled', 'done', 'pending_payment')`,
     )
   }
   // Invalid dates are ignored (a garbage `from`/`to` used to reach the
@@ -156,7 +159,7 @@ export async function searchProductsForOrder(query: string) {
   await assertPermission('orders')
   const cleaned = query.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, 200)
   if (!cleaned.trim()) return []
-  const s = `%${cleaned}%`
+  const s = `%${escapeLikeWildcards(cleaned.trim())}%`
   const rows = await db
     .select({
       id: products.id,
@@ -165,6 +168,7 @@ export async function searchProductsForOrder(query: string) {
       price: products.price,
       image: products.image,
       quantity: products.quantity,
+      variantsEnabled: products.variantsEnabled,
     })
     .from(products)
     .where(
@@ -179,7 +183,7 @@ export async function searchProductsForOrder(query: string) {
     )
     .limit(15)
 
-  const productIds = rows.map((r) => r.id)
+  const productIds = rows.filter((r) => r.variantsEnabled).map((r) => r.id)
   const variants = productIds.length
     ? await db
         .select()
@@ -193,7 +197,7 @@ export async function searchProductsForOrder(query: string) {
     byProduct.set(v.productId, list)
   }
 
-  return rows.flatMap((r) => {
+  return rows.flatMap(({ variantsEnabled: _variantsEnabled, ...r }) => {
     const vs = byProduct.get(r.id) ?? []
     if (!vs.length) return [{ ...r, variantId: null as number | null, variantLabel: null as string | null }]
     return vs.map((v) => ({
@@ -354,7 +358,7 @@ export async function createOrder(input: {
   // checkout (enums, caps, money bounds) — a direct action call used to
   // store arbitrary delivery/payment methods, unbounded strings (DB
   // overflow → 500), unknown customer ids and any number of lines.
-  if (!Array.isArray(input.items)) {
+  if (!Array.isArray(input.items) || input.items.length === 0) {
     return { success: false, error: 'Позиції замовлення обовʼязкові' }
   }
   if (input.items.length > 100) {
@@ -440,20 +444,32 @@ export async function createOrder(input: {
   })
   const itemsCount = input.items.reduce((sum, i) => sum + i.quantity, 0)
   const orderNumber = await generateUniqueOrderNumber()
+  const customerPhone = input.customerPhone
+    ? normalizeUaPhone(input.customerPhone) ?? input.customerPhone.trim()
+    : undefined
 
   let order
   try {
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
+      // Like the checkout: without the link the order is missing from the
+      // customer's order count and turnover.
+      const customerId =
+        input.customerId ??
+        (await findOrCreateCustomerByPhone(tx, {
+          phone: customerPhone,
+          name: input.customerName,
+          email: input.customerEmail,
+        }))
       const [created] = await tx
         .insert(orders)
         .values({
           orderNumber,
           guestAccessTokenHash: guestAccess.tokenHash,
           status: 'new',
-          customerId: input.customerId,
+          customerId,
           customerName: input.customerName,
-          customerPhone: input.customerPhone,
+          customerPhone,
           customerEmail: input.customerEmail,
           deliveryMethod: input.deliveryMethod,
           deliveryCity: input.deliveryCity,

@@ -7,6 +7,8 @@ import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { escapeLikeWildcards, ilikeEscaped, parsePage, sanitizeSearch } from '@/lib/api/helpers'
 import { looksLikeEmail } from '@/lib/text'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+import { getCustomerSales, type CustomerSales } from '@/lib/customers/sales'
 
 export type ContactInput = {
   type: string
@@ -76,6 +78,8 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
   const total = totalRes[0]?.count ?? 0
   const ids = rows.map((r) => r.id)
 
+  const sales = await getCustomerSales(ids)
+
   const contactRows = ids.length
     ? await db
         .select()
@@ -98,8 +102,7 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
     phone: r.phone,
     email: r.email,
     reliabilityScore: r.reliabilityScore,
-    ordersCount: r.ordersCount,
-    totalTurnover: r.totalTurnover,
+    ...correctedSales(r, sales.get(r.id)),
     lastOrderDate: r.lastOrderDate,
     tags: (r.tags as string[]) ?? [],
     note: r.note,
@@ -112,6 +115,22 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
     page,
     pageSize: PAGE_SIZE,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+  }
+}
+
+/**
+ * orders_count / total_turnover only ever grow: a cancelled or refunded order
+ * stays in them. Take those back out, but never go below the customer's real
+ * linked orders. Customers without linked orders keep the stored numbers.
+ */
+function correctedSales(
+  stored: { ordersCount: number; totalTurnover: string },
+  sales: CustomerSales | undefined,
+): { ordersCount: number; totalTurnover: string } {
+  if (!sales) return { ordersCount: stored.ordersCount, totalTurnover: stored.totalTurnover }
+  return {
+    ordersCount: Math.max(stored.ordersCount - sales.voidedCount, sales.count),
+    totalTurnover: Math.max(Number(stored.totalTurnover) - sales.voidedTotal, sales.total).toFixed(2),
   }
 }
 
@@ -191,6 +210,8 @@ export async function createCustomer(input: CustomerInput) {
   const error = validate(input)
   if (error) return { success: false, error }
 
+  // Same format as the checkout, which looks customers up by phone.
+  const phone = normalizeUaPhone(input.phone) ?? input.phone.trim()
   let id: number
   const contacts = cleanContacts(input.contacts)
   try {
@@ -202,7 +223,7 @@ export async function createCustomer(input: CustomerInput) {
         .values({
           firstName: input.firstName.trim(),
           lastName: input.lastName?.trim() || null,
-          phone: input.phone.trim(),
+          phone,
           email: input.email?.trim() || null,
           reliabilityScore: input.reliabilityScore ?? 100,
           note: input.note?.trim() || null,
@@ -227,6 +248,9 @@ export async function updateCustomer(id: number, input: CustomerInput) {
   const error = validate(input)
   if (error) return { success: false, error }
 
+  const typedPhone = input.phone.trim()
+  const phone = normalizeUaPhone(typedPhone) ?? typedPhone
+
   // BUGFIX: the UPDATE + DELETE + INSERT below used to run as three separate
   // statements. If the INSERT failed, the customer's contacts were already
   // deleted — unrecoverable data loss. Run atomically in one transaction.
@@ -242,7 +266,8 @@ export async function updateCustomer(id: number, input: CustomerInput) {
         .set({
           firstName: input.firstName.trim(),
           lastName: input.lastName?.trim() || null,
-          phone: input.phone.trim(),
+          // An untouched phone in an old format stays as is.
+          phone: sql`CASE WHEN ${customers.phone} = ${typedPhone} THEN ${customers.phone} ELSE ${phone} END`,
           email: input.email?.trim() || null,
           reliabilityScore: input.reliabilityScore ?? 100,
           note: input.note?.trim() || null,
@@ -285,8 +310,9 @@ export async function deleteCustomer(id: number) {
 
 export async function addCustomerTag(id: number, tag: string) {
   await assertWritePermission('customers')
-  const clean = tag.trim()
+  const clean = typeof tag === 'string' ? tag.trim() : ''
   if (!clean) return { success: false, error: 'Пустой тег' }
+  if (clean.length > 100) return { success: false, error: 'Тег не должен превышать 100 символов' }
 
   const [row] = await db
     .select({ tags: customers.tags })

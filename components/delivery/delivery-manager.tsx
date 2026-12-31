@@ -78,7 +78,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <Truck className="size-5" />
@@ -185,7 +185,7 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-warning/15 text-warning">
             <Truck className="size-5" />
@@ -239,7 +239,7 @@ export function DeliveryManager({ methods }: { methods: DeliveryMethod[] }) {
         </div>
         <p className="text-sm text-muted-foreground">{t.delivery.pageSubtitle}</p>
       </header>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {novaPoshta && <NovaPoshtaCard method={novaPoshta} />}
         {ukrPoshta && <UkrPoshtaCard method={ukrPoshta} />}
       </div>

@@ -379,6 +379,15 @@ export async function getAdminUserWithWritePermission(key: PermissionKey): Promi
   return user
 }
 
+/** Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. */
+export async function assertOwner(): Promise<AdminUser> {
+  const user = await getAdminUser()
+  if (!user) throw new Error('Не авторизовано')
+  if (!(await staffTwoFactorSatisfied(user.id))) throw new Error('Потрібен код 2FA')
+  if (!user.permissions.includes('*')) throw new Error('Доступно лише власнику')
+  return user
+}
+
 export async function assertWritePermission(key: PermissionKey): Promise<AdminUser> {
   const user = await assertPermission(key)
   if (!canWrite(user.permissions, key)) throw new Error('Немає прав на зміну: ' + key)

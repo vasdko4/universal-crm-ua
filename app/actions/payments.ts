@@ -7,6 +7,7 @@ import { desc, eq, count } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import {
   wayforpayCreateInvoice,
@@ -259,8 +260,11 @@ export async function createPayment(input: {
   // used to pass the ciphertext (enc:v1:...) straight to the provider, so
   // manual invoice creation broke with an auth error after any settings save.
   const config = decryptConfigSecrets((gateway.config ?? {}) as Record<string, string>, GATEWAY_SECRET_KEYS)
-  const origin = process.env.V0_RUNTIME_URL || process.env.VERCEL_URL || ''
-  const baseUrl = origin.startsWith('http') ? origin : origin ? `https://${origin}` : ''
+  // A manual invoice has no order page, so the payer returns to the home page.
+  // The callback is what marks the invoice as paid.
+  const baseUrl = await getPublicSiteUrl()
+  const callbackUrl = baseUrl ? `${baseUrl}/api/payments/${gateway.code}/callback` : undefined
+  const returnUrl = baseUrl ? `${baseUrl}/` : undefined
 
   let result: GatewayResult
   if (gateway.isTestMode) {
@@ -280,6 +284,7 @@ export async function createPayment(input: {
       productName: input.description || 'Оплата заказа',
       clientEmail: input.customerEmail,
       clientPhone: input.customerPhone,
+      serviceUrl: callbackUrl,
     })
   } else if (input.gatewayCode === 'monobank') {
     result = await monobankCreateInvoice(config, {
@@ -287,7 +292,8 @@ export async function createPayment(input: {
       amount: input.amount,
       currency: input.currency,
       description: input.description || 'Оплата заказа',
-      redirectUrl: baseUrl ? `${baseUrl}/payments` : undefined,
+      redirectUrl: returnUrl,
+      webHookUrl: callbackUrl,
     })
   } else if (input.gatewayCode === 'liqpay') {
     result = await liqpayCreateInvoice(config, {
@@ -296,8 +302,8 @@ export async function createPayment(input: {
       currency: input.currency,
       description: input.description || 'Оплата заказа',
       clientEmail: input.customerEmail,
-      serverUrl: baseUrl ? `${baseUrl}/api/payments/liqpay/callback` : undefined,
-      resultUrl: baseUrl ? `${baseUrl}/payments` : undefined,
+      serverUrl: callbackUrl,
+      resultUrl: returnUrl,
     })
   } else {
     return { ok: false, message: 'Неизвестный шлюз' }

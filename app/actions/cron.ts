@@ -1,6 +1,6 @@
 'use server'
 
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { getCronJobStates, setCronJobEnabled } from '@/lib/cron/store'
 import { CRON_JOBS } from '@/lib/cron/registry'
@@ -18,7 +18,7 @@ export type CronJobAdminRow = {
 }
 
 export async function getCronJobsAdmin(): Promise<CronJobAdminRow[]> {
-  await assertPermission('system_cron')
+  await assertOwner()
   const states = await getCronJobStates()
   const byId = new Map(states.map((s) => [s.id, s]))
   return CRON_JOBS.map((j) => {
@@ -41,7 +41,7 @@ export async function setCronJobEnabledAction(
   enabled: boolean,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    await assertWritePermission('system_cron')
+    await assertOwner()
     if (!CRON_JOBS.some((j) => j.id === id)) {
       return { ok: false, error: 'unknown job' }
     }
@@ -62,7 +62,7 @@ export async function runCronJobNow(
   id: string,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const me = await assertWritePermission('system_cron')
+    const me = await assertOwner()
     // Manual triggers hit the live job endpoint — 10/min per admin.
     if (await isRateLimited('cron-run-now', me.id, 10, 60_000)) {
       return { ok: false, error: 'rate_limited' }

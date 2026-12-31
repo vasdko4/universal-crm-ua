@@ -1,7 +1,7 @@
 'use server'
 
 import { pool } from '@/lib/db'
-import { requirePermission, assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
 import type { AdminLog } from '@/lib/db/schema'
 import { escapeLikeWildcards, parsePage, sanitizeSearch } from '@/lib/api/helpers'
 
@@ -22,9 +22,9 @@ export type LogsResult = {
 
 const PAGE_SIZE = 50
 
-// Read the audit log (admin "Логи" tab). Guarded by the logs permission.
+// Read the audit log (admin "Логи" tab). Owner only, like its page.
 export async function getAdminLogs(filter: LogsFilter = {}): Promise<LogsResult> {
-  await requirePermission('logs')
+  await assertOwner()
 
   const page = parsePage(filter.page)
   const where: string[] = []
@@ -81,8 +81,8 @@ export async function getAdminLogs(filter: LogsFilter = {}): Promise<LogsResult>
 
 // Clear logs older than N days (or all when days = 0). Audit-worthy itself.
 export async function clearAdminLogs(days: number): Promise<{ ok: boolean; removed: number }> {
-  const user = await assertWritePermission('logs')
-  // days = 0 still nukes the whole trail (intentional, logs:write). Reject
+  const user = await assertOwner()
+  // days = 0 still nukes the whole trail (intentional, owner only). Reject
   // NaN / Infinity / negatives so a bad client cannot 500 the action.
   if (!Number.isInteger(days) || days < 0 || days > 36500) {
     return { ok: false, removed: 0 }

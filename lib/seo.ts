@@ -200,3 +200,12 @@ export function shippingDetails() {
     },
   }
 }
+
+/**
+ * Canonical origin for links that leave the shop (emails, payment gateways),
+ * or '' when no real domain is configured — a localhost link is useless there.
+ */
+export async function getPublicSiteUrl(): Promise<string> {
+  const url = await getCanonicalSiteUrl()
+  return /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/i.test(url) ? '' : url
+}

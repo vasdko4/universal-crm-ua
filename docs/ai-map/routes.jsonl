@@ -20,7 +20,7 @@
 {"url":"/admin/bestsellers","type":"page","method":"GET","file":"app/admin/bestsellers/page.tsx","line":6}
 {"url":"/admin/categories","type":"page","method":"GET","file":"app/admin/categories/page.tsx","line":7,"guards":["requirePermission('categories')"],"reads":["categories","product_category"]}
 {"url":"/admin/cron","type":"page","method":"GET","file":"app/admin/cron/page.tsx","line":8,"guards":["requireOwner('system_cron')"],"reads":["cron_jobs"],"writes":["cron_jobs"]}
-{"url":"/admin/customers","type":"page","method":"GET","file":"app/admin/customers/page.tsx","line":8,"guards":["requirePermission('customers')"],"reads":["customer_contacts","customers"]}
+{"url":"/admin/customers","type":"page","method":"GET","file":"app/admin/customers/page.tsx","line":8,"guards":["requirePermission('customers')"],"reads":["customer_contacts","customers","orders","payments"]}
 {"url":"/admin/delivery","type":"page","method":"GET","file":"app/admin/delivery/page.tsx","line":7,"guards":["requirePermission('delivery')"],"reads":["delivery_methods"]}
 {"url":"/admin/error-logs","type":"page","method":"GET","file":"app/admin/error-logs/page.tsx","line":8,"guards":["requireOwner('logs')"],"reads":["error_logs"]}
 {"url":"/admin/groups","type":"page","method":"GET","file":"app/admin/groups/page.tsx","line":7,"guards":["requirePermission('groups')"],"reads":["product_group_items","product_groups"]}

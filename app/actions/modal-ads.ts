@@ -10,6 +10,7 @@ import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { escapeLikeWildcards, ilikeEscaped, normPageParams, sanitizeSearch } from '@/lib/api/helpers'
+import { kyivDayBoundary } from '@/lib/shop/promo-dates'
 import { normalizeModalAdTheme, type ModalAdTheme } from '@/lib/shop/modal-ad-themes'
 
 export type ModalAdTargetPage = 'all' | 'home' | 'catalog' | 'product' | 'cart'
@@ -44,6 +45,22 @@ export type ModalAdListParams = {
   pageSize?: number
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const DATE_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/
+
+/**
+ * The form sends an exact moment (ISO with a zone); a plain date means the
+ * whole day in the shop timezone. Anything else is null.
+ */
+function parseAdDate(value: unknown, endOfDay: boolean): Date | null {
+  if (typeof value !== 'string') return null
+  const raw = value.trim()
+  if (!DATE_RE.test(raw) && !DATE_TIME_RE.test(raw)) return null
+  const date = new Date(raw)
+  if (Number.isNaN(date.getTime())) return null
+  return DATE_RE.test(raw) ? kyivDayBoundary(raw, endOfDay) : date
+}
+
 function validate(input: ModalAdInput): string | null {
   if (!input.name?.trim()) return 'Название кампании обязательно'
   if (!input.title?.trim()) return 'Заголовок баннера обязателен'
@@ -75,12 +92,11 @@ function validate(input: ModalAdInput): string | null {
   // BUGFIX: dates and enum-ish fields were trusted from the client — a bad
   // date string produced `Invalid Date` and a 500 on insert; unknown
   // trigger/frequency/size values slipped into the DB on direct calls.
-  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-  if (!input.startsAt?.trim() || !DATE_RE.test(input.startsAt.trim())) return 'Некорректная дата начала'
-  if (input.endsAt?.trim() && !DATE_RE.test(input.endsAt.trim())) return 'Некорректная дата окончания'
-  if (input.endsAt?.trim() && input.endsAt.trim() < input.startsAt.trim()) {
-    return 'Дата окончания раньше даты начала'
-  }
+  const startsAt = parseAdDate(input.startsAt, false)
+  if (!startsAt) return 'Некорректная дата начала'
+  const endsAt = input.endsAt ? parseAdDate(input.endsAt, true) : null
+  if (input.endsAt && !endsAt) return 'Некорректная дата окончания'
+  if (endsAt && endsAt < startsAt) return 'Дата окончания раньше даты начала'
   if (!['delay', 'scroll', 'exit'].includes(input.triggerType)) return 'Некорректный тип триггера'
   if (!['every', 'session', 'days'].includes(input.frequency)) return 'Некорректная частота показа'
   if (!['small', 'medium', 'large'].includes(input.size)) return 'Некорректный размер'
@@ -97,8 +113,8 @@ function validate(input: ModalAdInput): string | null {
   if (input.buttonUrl?.trim() && !input.buttonText?.trim()) {
     return 'Укажите текст кнопки для ссылки'
   }
-  if (input.buttonUrl?.trim() && !/^(https?:|mailto:|tel:)/i.test(input.buttonUrl.trim())) {
-    return 'Ссылка кнопки должна начинаться с http(s):, mailto: или tel:'
+  if (input.buttonUrl?.trim() && !/^(https?:|mailto:|tel:|\/(?![/\\]))/i.test(input.buttonUrl.trim())) {
+    return 'Ссылка кнопки должна начинаться с /, http(s):, mailto: или tel:'
   }
   if (input.buttonColor?.trim() && !/^#[0-9a-fA-F]{6}$/.test(input.buttonColor.trim())) {
     return 'Цвет кнопки должен быть в формате #RRGGBB'
@@ -122,8 +138,8 @@ function toValues(input: ModalAdInput) {
     frequency: input.frequency,
     frequencyDays: Math.max(1, Math.round(input.frequencyDays ?? 7)),
     size: input.size,
-    startsAt: new Date(input.startsAt),
-    endsAt: input.endsAt ? new Date(input.endsAt) : null,
+    startsAt: parseAdDate(input.startsAt, false) ?? new Date(),
+    endsAt: input.endsAt ? parseAdDate(input.endsAt, true) : null,
     isActive: input.isActive ?? false,
   }
 }

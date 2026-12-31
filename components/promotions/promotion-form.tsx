@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
   createPromotion,
   updatePromotion,
   generatePromoCode,
+  searchTargetProducts,
   type PromotionInput,
 } from '@/app/actions/promotions'
 import type { Promotion } from '@/lib/db/schema'
@@ -239,10 +240,10 @@ export function PromotionForm({
       <form
         id="promo-form"
         onSubmit={handleSubmit}
-        className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[1fr_340px]"
+        className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_340px]"
       >
         {/* Левая колонка */}
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {/* Основная информация */}
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
@@ -386,8 +387,8 @@ export function PromotionForm({
               />
             )}
             {targetType === 'products' && (
-              <ChipSelect
-                options={products}
+              <ProductPicker
+                initial={products}
                 selected={productIds}
                 onToggle={(id) => toggleId(productIds, id, setProductIds)}
                 empty={t.promotions.noProducts}
@@ -533,7 +534,7 @@ export function PromotionForm({
               <ListChecks className="size-4 text-violet-600" />
               {t.promotions.sectionSummary}
             </h2>
-            <ul className="grid gap-2.5">
+            <ul className="grid grid-cols-1 gap-2.5">
               {summary.map((row) => (
                 <li key={row.label} className="flex items-start gap-2 text-sm">
                   <span
@@ -543,7 +544,7 @@ export function PromotionForm({
                   >
                     {row.done && <Check className="size-3" />}
                   </span>
-                  <span className="flex-1 text-slate-500">{row.label}</span>
+                  <span className="min-w-0 flex-1 text-slate-500">{row.label}</span>
                   <span className="max-w-[55%] truncate text-right font-medium text-slate-900">
                     {row.value}
                   </span>
@@ -670,6 +671,64 @@ function CheckRow({
       </label>
       {children}
     </div>
+  )
+}
+
+/** Chips with a server search: the catalog may be far larger than the first options. */
+function ProductPicker({
+  initial,
+  selected,
+  onToggle,
+  empty,
+}: {
+  initial: Option[]
+  selected: number[]
+  onToggle: (id: number) => void
+  empty: string
+}) {
+  const { dict: t } = useAdminI18n()
+  const [query, setQuery] = useState('')
+  const [known, setKnown] = useState(initial)
+  const [found, setFound] = useState<Option[] | null>(null)
+
+  useEffect(() => {
+    const q = query.trim()
+    if (!q) return
+    let stale = false
+    const timer = setTimeout(() => {
+      searchTargetProducts(q)
+        .then((rows) => {
+          if (stale) return
+          setFound(rows)
+          setKnown((prev) => [...prev, ...rows.filter((r) => !prev.some((p) => p.id === r.id))])
+        })
+        .catch(() => {})
+    }, 300)
+    return () => {
+      stale = true
+      clearTimeout(timer)
+    }
+  }, [query])
+
+  const chosen = known.filter((o) => selected.includes(o.id))
+  const listed = query.trim() && found ? found : initial
+  return (
+    <>
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t.common.search}
+        aria-label={t.common.search}
+        className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-violet-400"
+      />
+      <ChipSelect
+        options={[...chosen, ...listed.filter((o) => !selected.includes(o.id))]}
+        selected={selected}
+        onToggle={onToggle}
+        empty={empty}
+      />
+    </>
   )
 }
 
