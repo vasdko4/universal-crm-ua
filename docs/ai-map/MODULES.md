@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 13 | 9546 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 13 | 9564 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4761 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 4 |
 | [security](#security) | 14 | 1617 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
@@ -24,14 +24,14 @@
 | [customers](#customers) | 28 | 2852 | 64 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 5 |
 | [reviews](#reviews) | 14 | 1797 | 50 | product_questions, product_reviews | ui, security, shared, auth, storefront, orders и ещё 3 |
 | [content](#content) | 20 | 3316 | 56 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
-| [media](#media) | 18 | 1486 | 53 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
+| [media](#media) | 18 | 1612 | 59 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
 | [catalog](#catalog) | 61 | 11480 | 167 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
-| [settings](#settings) | 23 | 4406 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
+| [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1680 | 37 | admin_logs, error_logs | ui, i18n, db, shared, auth, security и ещё 2 |
 | [storefront](#storefront) | 37 | 10935 | 146 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1709 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 52 | 15655 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 52 | 15656 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 10 | 497 | 33 | customers | db, storefront, analytics, i18n |
 
 ## i18n
@@ -49,7 +49,7 @@
 | [actions/locale.ts](../../app/actions/locale.ts) | 60 | 3 |  |
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6645 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6663 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 54 | 5 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1912 | 2 |  |
@@ -618,7 +618,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/media.ts](../../app/actions/media.ts) | 56 | 4 |  |
-| [actions/storage.ts](../../app/actions/storage.ts) | 115 | 3 |  |
+| [actions/storage.ts](../../app/actions/storage.ts) | 230 | 8 |  |
 | [media/page.tsx](../../app/admin/media/page.tsx) | 11 | 1 |  |
 | [upload/route.ts](../../app/api/admin/upload/route.ts) | 132 | 2 |  |
 | [media/route.ts](../../app/api/media/route.ts) | 13 | 1 |  |
@@ -631,7 +631,7 @@
 | [api/proxy-image.ts](../../lib/api/proxy-image.ts) | 119 | 2 |  |
 | [lib/media.ts](../../lib/media.ts) | 91 | 4 | Media library registry: every uploaded photo gets a row with alt texts, |
 | [shop/own-image-url.ts](../../lib/shop/own-image-url.ts) | 94 | 9 |  |
-| [lib/storage.ts](../../lib/storage.ts) | 276 | 16 | Product-photo storage driver. |
+| [lib/storage.ts](../../lib/storage.ts) | 287 | 17 | Product-photo storage driver. |
 | [scripts/migrate-images-to-blob.mjs](../../scripts/migrate-images-to-blob.mjs) | 85 | 2 | One-off migration: download every external (images.prom.ua) product image, upload it to Vercel Blob and rewrite the URLs in `products.images` and `order_items.image`. |
 | [imports/sample_products.csv](../../uploads/imports/sample_products.csv) | 6 | 0 |  |
 | [imports/sample_products.xml](../../uploads/imports/sample_products.xml) | 59 | 0 |  |
@@ -738,7 +738,7 @@
 | [settings/settings-manager.tsx](../../components/settings/settings-manager.tsx) | 239 | 2 |  |
 | [settings/settings-types.ts](../../components/settings/settings-types.ts) | 41 | 2 |  |
 | [settings/social-tab.tsx](../../components/settings/social-tab.tsx) | 98 | 1 |  |
-| [settings/storage-tab.tsx](../../components/settings/storage-tab.tsx) | 216 | 2 |  |
+| [settings/storage-tab.tsx](../../components/settings/storage-tab.tsx) | 300 | 2 |  |
 | [settings/system-tab.tsx](../../components/settings/system-tab.tsx) | 97 | 1 |  |
 | [settings/widget-tab.tsx](../../components/settings/widget-tab.tsx) | 126 | 1 |  |
 | [lib/store-settings-normalize.ts](../../lib/store-settings-normalize.ts) | 778 | 15 | Pure helpers for store_settings rows. |
@@ -905,7 +905,7 @@
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 256 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
-| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 201 | 0 | Аудит проекта, 2026-12-30 |
+| [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
 | [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 131 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |

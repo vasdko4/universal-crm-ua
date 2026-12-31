@@ -43,7 +43,7 @@ export function StorageSection({ data, setData, t }: SectionProps) {
   const [migrating, startMigrate] = useAdminTransition()
   const [localInfo, setLocalInfo] = useState<{ count: number; bytes: number } | null>(null)
   const [unusedInfo, setUnusedInfo] = useState<{ used: number; unused: number; unusedBytes: number } | null>(null)
-  const [cleaning, startCleanup] = useTransition()
+  const [cleaning, startCleanup] = useAdminTransition()
   const [cleanupProgress, setCleanupProgress] = useState<{ done: number; total: number } | null>(null)
 
   useEffect(() => {
@@ -116,25 +116,19 @@ export function StorageSection({ data, setData, t }: SectionProps) {
       .replace('{{size}}', formatBytes(unusedInfo.unusedBytes))
     if (!window.confirm(question)) return
     startCleanup(async () => {
-      let offset = 0
+      let skip = 0
       let deleted = 0
       try {
         for (;;) {
-          const res = await deleteUnusedLocalPhotos(offset)
-          if (!res.ok) {
-            toast.error(res.error || t.storageCleanupError)
-            return
-          }
-          deleted += res.deleted ?? 0
-          offset = res.nextOffset ?? offset
-          setCleanupProgress({ done: offset, total: res.total ?? offset })
-          if (res.done) {
-            toast.success(t.storageCleanupDone.replace('{{count}}', String(deleted)), { duration: 8000 })
-            setUnusedInfo((info) => (info ? { ...info, unused: 0, unusedBytes: 0 } : info))
-            setLocalInfo((info) => (info ? { ...info, count: Math.max(0, info.count - deleted) } : info))
-            return
-          }
+          const res = await deleteUnusedLocalPhotos(skip)
+          deleted += res.deleted
+          skip = res.skip
+          setCleanupProgress({ done: deleted, total: deleted + skip + res.remaining })
+          if (res.remaining === 0) break
         }
+        toast.success(t.storageCleanupDone.replace('{{count}}', String(deleted)), { duration: 8000 })
+        setUnusedInfo(await getUnusedLocalPhotosInfo())
+        setLocalInfo(await getLocalPhotosInfo())
       } catch {
         toast.error(t.storageCleanupError)
       } finally {

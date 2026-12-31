@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1927. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1933. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -37,7 +37,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6643 | function | 48 |  |
+| **getAdminDictionary** | 6661 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -424,7 +424,7 @@
 | **getAdminUserWithPermission** | 408 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 417 | function | 12 |  |
 | **assertOwner** | 424 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 433 | function | 94 |  |
+| **assertWritePermission** | 433 | function | 96 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -2924,9 +2924,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **testStorageConnection** | 23 | function | 1 | Test the S3 settings currently in the form (before saving). |
-| **getLocalPhotosInfo** | 35 | function | 1 |  |
-| **migrateLocalPhotosToS3** | 48 | function | 1 | Copy every photo from the local disk into the configured S3 bucket (same file names under products/) and rewrite stored URLs from /uploads/… |
+| **testStorageConnection** | 24 | function | 1 | Test the S3 settings currently in the form (before saving). |
+| **getLocalPhotosInfo** | 36 | function | 1 |  |
+| **migrateLocalPhotosToS3** | 59 | function | 1 | One chunk of the photo migration. |
+| referencedPhotoNames | 152 | function | 1 | File names mentioned anywhere in the database, in any column of any table: photos also live inside descriptions, article texts and old orde… |
+| unusedLocalPhotos | 176 | function | 2 |  |
+| isUsedPhoto | 185 | function | 1 |  |
+| **getUnusedLocalPhotosInfo** | 192 | function | 1 |  |
+| **deleteUnusedLocalPhotos** | 213 | function | 1 | Delete local photo files that nothing in the database references, one chunk per call. |
 
 ### app/admin/media/page.tsx
 
@@ -3031,11 +3036,12 @@
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
 | **deleteImage** | 117 | function | 1 | Delete an image previously stored by putImage(). |
 | **testS3Connection** | 144 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
-| **listLocalPhotos** | 163 | function | 3 | Photo files currently on the local disk (for the migration tool). |
-| **copyLocalPhotoToS3** | 179 | function | 1 | Upload one local file to the configured S3 bucket under the same name. |
-| backupBucket | 206 | function | 1 | Off-site copies go to their own bucket (BACKUP_S3_BUCKET) with the photo storage credentials. |
-| listKeys | 218 | function | 1 |  |
-| **uploadBackupOffsite** | 236 | function | 1 | Uploads the finished dump and any local photo the bucket does not have yet, then removes the dumps `staleDumps` picks. |
+| **listLocalPhotos** | 163 | function | 4 | Photo files currently on the local disk (for the migration tool). |
+| **deleteLocalPhoto** | 179 | function | 1 | Delete one photo file from the local disk by bare file name. |
+| **copyLocalPhotoToS3** | 190 | function | 1 | Upload one local file to the configured S3 bucket under the same name. |
+| backupBucket | 217 | function | 1 | Off-site copies go to their own bucket (BACKUP_S3_BUCKET) with the photo storage credentials. |
+| listKeys | 229 | function | 1 |  |
+| **uploadBackupOffsite** | 247 | function | 1 | Uploads the finished dump and any local photo the bucket does not have yet, then removes the dumps `staleDumps` picks. |
 
 ### scripts/migrate-images-to-blob.mjs
 
@@ -3652,8 +3658,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatBytes | 22 | function | 1 |  |
-| **StorageSection** | 29 | component | 1 |  |
+| formatBytes | 28 | function | 1 |  |
+| **StorageSection** | 35 | component | 1 |  |
 
 ### components/settings/system-tab.tsx
 
@@ -3782,7 +3788,7 @@
 | **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
 | **auditLog** | 37 | function | 23 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 41 | function | 1 |  |
-| **auditBy** | 75 | function | 31 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **auditBy** | 75 | function | 32 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
