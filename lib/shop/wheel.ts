@@ -141,7 +141,7 @@ export function labelLines(label: string): string[] {
   if (label.length <= 10) return [label]
   const spaces = [...label.matchAll(/\s/g)].map((m) => m.index)
   if (!spaces.length) return [label]
-  const at = spaces.reduce((a, b) => (Math.abs(b - label.length / 2) < Math.abs(a - label.length / 2) ? b : a))
+  const at = spaces.reduce((a, b) => (Math.abs(b - label.length / 2) < Math.abs(a - label.length / 2) ? b : a), spaces[0])
   return [label.slice(0, at), label.slice(at + 1)]
 }
 
