@@ -20,15 +20,11 @@ describe('stripToPlainText (lib/shop/sanitize, shared by the delegates)', () => 
     expect(stripToPlainText('<img src=x onerror=alert(1)>hi')).toBe('hi')
   })
 
-  it('decodes entities a single pass: &lt;b&gt; stays inert text, never a tag', () => {
-    const out = stripToPlainText('a &lt;b&gt; c')
-    expect(out).not.toContain('<b>')
-    expect(out).toContain('a')
-    expect(out).toContain('c')
-  })
-
-  it('keeps a literal ampersand as text', () => {
-    expect(stripToPlainText('a &amp; b')).toBe('a &amp; b')
+  // Stored as text and escaped by React on the page: an entity here would be
+  // shown to shoppers as "&amp;".
+  it('keeps & < > as the shopper typed them', () => {
+    expect(stripToPlainText('H&M: 5 < 6 > 4')).toBe('H&M: 5 < 6 > 4')
+    expect(stripToPlainText('a &amp; b')).toBe('a & b')
   })
 
   it('markup-only input strips to empty', () => {

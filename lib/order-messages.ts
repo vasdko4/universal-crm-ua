@@ -101,6 +101,7 @@ export function buildOrderMessage(
         discount: 'Скидка',
         deliveryCost: 'Доставка',
         carrierTariff: 'по тарифам перевозчика',
+        freeDelivery: 'бесплатно',
         total: 'Итого',
         status: 'Статус',
         statusOrder: 'Статус заказа',
@@ -138,6 +139,7 @@ export function buildOrderMessage(
         discount: 'Знижка',
         deliveryCost: 'Доставка',
         carrierTariff: 'за тарифами перевізника',
+        freeDelivery: 'безкоштовно',
         total: 'Разом',
         status: 'Статус',
         statusOrder: 'Статус замовлення',
@@ -203,6 +205,10 @@ export function buildOrderMessage(
 
   const discount = Number(order.discountTotal) > 0 ? `−${money(order.discountTotal, order.currency, loc)}` : ''
 
+  const unpricedDelivery = order.deliveryFree ? L.freeDelivery : L.carrierTariff
+  const deliveryPrice =
+    Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, loc) : unpricedDelivery
+
   const statusLabel = getOrderStatusLabel(order.status, loc)
 
   const text = `${L.hello}, ${order.customerName ?? L.client}!
@@ -213,7 +219,7 @@ ${L.items}:
 ${itemLines}
 
 ${L.itemsSum}: ${money(order.itemsTotal, order.currency, loc)}${discount ? `\n${L.discount}: ${discount}` : ''}
-${L.deliveryCost}: ${Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, loc) : L.carrierTariff}
+${L.deliveryCost}: ${deliveryPrice}
 ${L.total}: ${money(order.total, order.currency, loc)}
 ${L.status}: ${statusLabel}${deliveryLine ? `\n${deliveryLine}` : ''}${trackingLine ? `\n${trackingLine}` : ''}${requisitesText ? `\n\n${requisitesText}` : ''}
 
@@ -309,7 +315,7 @@ ${L.footer}`
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#4a4a47">
       <tr><td style="padding:4px 0">${esc(L.itemsSum)}</td><td style="padding:4px 0;text-align:right">${money(order.itemsTotal, order.currency, loc)}</td></tr>
       ${discount ? `<tr><td style="padding:4px 0">${esc(L.discount)}</td><td style="padding:4px 0;text-align:right">${discount}</td></tr>` : ''}
-      <tr><td style="padding:4px 0">${esc(L.deliveryCost)}</td><td style="padding:4px 0;text-align:right">${Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, loc) : L.carrierTariff}</td></tr>
+      <tr><td style="padding:4px 0">${esc(L.deliveryCost)}</td><td style="padding:4px 0;text-align:right">${deliveryPrice}</td></tr>
       <tr><td style="padding:10px 0 0;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${esc(L.total)}</td><td style="padding:10px 0 0;text-align:right;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${money(order.total, order.currency, loc)}</td></tr>
     </table>
     <div style="margin-top:14px;font-size:13px;color:#6b6b68">

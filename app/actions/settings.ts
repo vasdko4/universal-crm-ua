@@ -1,5 +1,6 @@
 'use server'
 
+import { parseMoneyField } from '@/lib/shop/delivery-price'
 import { db } from '@/lib/db'
 import { deliveryMethods, paymentGateways, paymentMethods } from '@/lib/db/schema'
 import { isGatewayConfigured } from '@/lib/payments/clients'
@@ -91,6 +92,12 @@ export async function updateDeliveryMethod(
     // (including its '__CLEAR__' sentinel for deliberately clearing a key).
     const stored = (method.config as Record<string, string> | null) ?? {}
     const incoming = { ...data.config }
+    for (const key of ['price', 'freeFrom']) {
+      if (!(key in incoming)) continue
+      const amount = parseMoneyField(incoming[key])
+      if (amount === undefined) return { ok: false, message: 'Некорректная стоимость доставки' }
+      incoming[key] = amount === null ? '' : String(amount)
+    }
     for (const key of DELIVERY_CONFIG_SECRET_KEYS) {
       if (String(incoming[key] ?? '').trim() === '__CLEAR__') incoming[key] = ''
       else if (!String(incoming[key] ?? '').trim()) incoming[key] = stored[key] ?? ''

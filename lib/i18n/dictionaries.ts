@@ -217,6 +217,8 @@ export type Dictionary = {
     itemsCount: string
     delivery: string
     deliveryByCarrier: string
+    deliveryFree: string
+    deliveryAtCheckout: string
     toPay: string
     minOrderPrefix: string
     minOrderAddMore: string
@@ -267,6 +269,8 @@ export type Dictionary = {
     yourOrder: string
     itemsCount: string
     deliveryByCarrier: string
+    deliveryFree: string
+    deliveryAtCheckout: string
     toPay: string
     minOrderPrefix: string
     minOrderAddMore: string
@@ -855,6 +859,8 @@ const uk: Dictionary = {
     itemsCount: 'Товари',
     delivery: 'Доставка',
     deliveryByCarrier: 'за тарифами перевізника',
+    deliveryFree: 'безкоштовно',
+    deliveryAtCheckout: 'розрахуємо при оформленні',
     toPay: 'До сплати',
     minOrderPrefix: 'Мінімальна сума замовлення —',
     minOrderAddMore: 'Додайте товарів ще на',
@@ -905,6 +911,8 @@ const uk: Dictionary = {
     yourOrder: 'Ваше замовлення',
     itemsCount: 'Товари',
     deliveryByCarrier: 'за тарифами перевізника',
+    deliveryFree: 'безкоштовно',
+    deliveryAtCheckout: 'розрахуємо при оформленні',
     toPay: 'До сплати',
     minOrderPrefix: 'Мінімальна сума замовлення —',
     minOrderAddMore: 'Додайте товарів ще на',
@@ -1491,6 +1499,8 @@ const ru: Dictionary = {
     itemsCount: 'Товары',
     delivery: 'Доставка',
     deliveryByCarrier: 'по тарифам перевозчика',
+    deliveryFree: 'бесплатно',
+    deliveryAtCheckout: 'рассчитаем при оформлении',
     toPay: 'К оплате',
     minOrderPrefix: 'Минимальная сумма заказа —',
     minOrderAddMore: 'Добавьте товаров ещё на',
@@ -1541,6 +1551,8 @@ const ru: Dictionary = {
     yourOrder: 'Ваш заказ',
     itemsCount: 'Товары',
     deliveryByCarrier: 'по тарифам перевозчика',
+    deliveryFree: 'бесплатно',
+    deliveryAtCheckout: 'рассчитаем при оформлении',
     toPay: 'К оплате',
     minOrderPrefix: 'Минимальная сумма заказа —',
     minOrderAddMore: 'Добавьте товаров ещё на',

@@ -45,6 +45,7 @@ import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { quoteDelivery, type DeliveryPrice } from '@/lib/shop/delivery-price'
 import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
 import { combineDiscounts } from '@/lib/shop/combine-discounts'
@@ -69,7 +70,12 @@ function isRetryableCheckoutResult(
 // No `config` here on purpose — that column holds admin secrets (Nova Poshta
 // apiKey, bank IBAN/EDRPOU). See app/(shop)/checkout/page.tsx for why it must
 // never cross the Server->Client Component boundary on this page.
-type Method = { code: string; name: string; requisites?: import('@/lib/payments/public-requisites').PublicRequisites | null }
+type Method = {
+  code: string
+  name: string
+  requisites?: import('@/lib/payments/public-requisites').PublicRequisites | null
+  deliveryPrice?: DeliveryPrice
+}
 
 type NpCity = { ref: string; name: string; area: string; deliveryCityRef: string }
 type NpWarehouse = { ref: string; name: string; number: string }
@@ -217,7 +223,12 @@ export function CheckoutFlow({
   // the total the customer will actually pay.
   const combined = combineDiscounts(subtotal, applied, autoDiscount)
   const discount = combined.total
-  const total = Math.max(0, subtotal - discount)
+  const [delivery, setDelivery] = useState<string>(deliveryMethods[0]?.code ?? '')
+  const deliveryQuote = quoteDelivery(
+    deliveryMethods.find((m) => m.code === delivery)?.deliveryPrice ?? { price: null, freeFrom: null },
+    subtotal - discount,
+  )
+  const total = Math.max(0, subtotal - discount) + deliveryQuote.cost
 
   async function applyPromo() {
     const code = promoInput.trim()
@@ -296,7 +307,6 @@ export function CheckoutFlow({
     setEmail(session.user.email)
   }
 
-  const [delivery, setDelivery] = useState<string>(deliveryMethods[0]?.code ?? '')
   const [payment, setPayment] = useState<string>('')
 
   // Nova Poshta city/warehouse selection
@@ -1446,7 +1456,13 @@ export function CheckoutFlow({
           )}
           <div className="mt-2 flex justify-between text-sm text-muted-foreground">
             <span>{t.delivery}</span>
-            <span>{t.deliveryByCarrier}</span>
+            <span className={deliveryQuote.kind === 'fixed' ? 'text-foreground' : undefined}>
+              {deliveryQuote.kind === 'fixed'
+                ? formatPrice(deliveryQuote.cost, 'UAH', locale)
+                : deliveryQuote.kind === 'free'
+                  ? t.deliveryFree
+                  : t.deliveryByCarrier}
+            </span>
           </div>
           <div className="mt-4 flex justify-between border-t border-border pt-4">
             <span className="font-semibold text-foreground">{t.toPay}</span>
@@ -1697,20 +1713,28 @@ function OrderSuccess({
                 <span className="text-right text-foreground">{snapshot.deliveryPlace}</span>
               )}
             </div>
-            {result.discount > 0 && (
+            {(result.discount > 0 || result.total > result.itemsTotal - result.discount) && (
               <div className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>{t.itemsCount}</span>
                   <span>{formatPrice(result.itemsTotal, 'UAH', locale)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <Tag className="size-3.5 text-primary" />
-                    {t.discount}
-                    {result.promoCode ? ` (${result.promoCode})` : ''}
-                  </span>
-                  <span className="font-medium text-primary">−{formatPrice(result.discount, 'UAH', locale)}</span>
-                </div>
+                {result.discount > 0 && (
+                  <div className="flex justify-between">
+                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <Tag className="size-3.5 text-primary" />
+                      {t.discount}
+                      {result.promoCode ? ` (${result.promoCode})` : ''}
+                    </span>
+                    <span className="font-medium text-primary">−{formatPrice(result.discount, 'UAH', locale)}</span>
+                  </div>
+                )}
+                {result.total > result.itemsTotal - result.discount && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>{t.delivery}</span>
+                    <span>{formatPrice(result.total - result.itemsTotal + result.discount, 'UAH', locale)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between font-semibold text-foreground">
                   <span>{t.toPay}</span>
                   <span>{formatPrice(result.total, 'UAH', locale)}</span>

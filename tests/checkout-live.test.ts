@@ -69,7 +69,27 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     })
   }
 
-  // First: the figure covers every order in the table.
+  it('adds the delivery price set by the shop, and drops it from the free amount up', async () => {
+    const price = (config: object) =>
+      pool.query(`UPDATE delivery_methods SET config = $1 WHERE code = 'nova_poshta'`, [config])
+    const id = await product()
+    const order = async (quantity: number) => {
+      const res = await buy(id, { items: [{ productId: id, quantity }] })
+      if (!res.success) throw new Error('order failed')
+      const { rows } = await pool.query(
+        `SELECT total::float, delivery_cost::float AS cost, delivery_free AS free FROM orders WHERE id = $1`, [res.orderId],
+      )
+      await pool.query(`DELETE FROM orders WHERE id = $1`, [res.orderId])
+      return { ...rows[0], shown: res.total }
+    }
+    await price({ price: '80.5', freeFrom: '200' })
+    expect(await order(1)).toEqual({ total: 180.5, cost: 80.5, free: false, shown: 180.5 })
+    expect(await order(2)).toEqual({ total: 200, cost: 0, free: true, shown: 200 })
+    await price({})
+    expect(await order(1)).toEqual({ total: 100, cost: 0, free: false, shown: 100 })
+  })
+
+  // Before other orders are added: the figure covers every order in the table.
   it('counts refunds and cancelled orders out of the revenue tile', async () => {
     await pool.query(
       `INSERT INTO orders (order_number, status, payment_status, total)

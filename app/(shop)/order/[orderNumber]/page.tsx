@@ -271,6 +271,12 @@ export default async function OrderConfirmationPage({
             <span className="font-medium text-primary">−{formatPrice(Number(order.discountTotal), 'UAH', locale)}</span>
           </div>
         ) : null}
+        {Number(order.deliveryCost) > 0 ? (
+          <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
+            <span className="text-muted-foreground">{t.delivery}</span>
+            <span className="text-foreground">{formatPrice(Number(order.deliveryCost), 'UAH', locale)}</span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between border-t border-border px-5 py-4">
           <span className="font-semibold text-card-foreground">
             {cancelled || order.paymentStatus !== 'unpaid' ? t.total : t.toPay}

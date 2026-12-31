@@ -1,7 +1,7 @@
 /**
  * Single formula for order money so the admin builder and the storefront
- * checkout cannot drift (H7). Delivery is 0 on the storefront until carrier
- * quotes exist; the admin path still records a typed delivery cost.
+ * checkout cannot drift (H7). The storefront delivery cost comes from
+ * lib/shop/delivery-price.ts, the admin builder records a typed one.
  */
 export function computeOrderTotals(input: {
   itemsTotal: number

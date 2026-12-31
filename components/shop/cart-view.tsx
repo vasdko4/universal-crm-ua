@@ -9,7 +9,10 @@ import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
 
-export function CartView({ minOrder }: { minOrder?: { enabled: boolean; amount: number } } = {}) {
+export function CartView({
+  minOrder,
+  ownDeliveryPrice = false,
+}: { minOrder?: { enabled: boolean; amount: number }; ownDeliveryPrice?: boolean } = {}) {
   const { items, setQuantity, remove, total, count } = useCart()
   const { locale, dict } = useI18n()
   const t = dict.cart
@@ -129,7 +132,7 @@ export function CartView({ minOrder }: { minOrder?: { enabled: boolean; amount: 
           </div>
           <div className="mt-2 flex justify-between text-sm text-muted-foreground">
             <span>{t.delivery}</span>
-            <span>{t.deliveryByCarrier}</span>
+            <span>{ownDeliveryPrice ? t.deliveryAtCheckout : t.deliveryByCarrier}</span>
           </div>
           <div className="mt-4 flex justify-between border-t border-border pt-4">
             <span className="font-semibold text-foreground">{t.toPay}</span>

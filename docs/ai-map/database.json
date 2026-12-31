@@ -1221,6 +1221,11 @@
     "notNull": true
    },
    {
+    "name": "delivery_free",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
     "name": "discount_total",
     "type": "numeric(12,2)",
     "notNull": true
@@ -1510,7 +1515,7 @@
  },
  "stock_movements": {
   "file": "db/schema.sql",
-  "line": 246,
+  "line": 247,
   "columns": [
    {
     "name": "id",
@@ -1603,7 +1608,7 @@
  },
  "pages": {
   "file": "db/schema.sql",
-  "line": 262,
+  "line": 263,
   "columns": [
    {
     "name": "id",
@@ -1736,7 +1741,7 @@
  },
  "payment_events": {
   "file": "db/schema.sql",
-  "line": 287,
+  "line": 288,
   "columns": [
    {
     "name": "id",
@@ -1798,7 +1803,7 @@
  },
  "payment_gateways": {
   "file": "db/schema.sql",
-  "line": 300,
+  "line": 301,
   "columns": [
    {
     "name": "id",
@@ -1877,7 +1882,7 @@
  },
  "payment_methods": {
   "file": "db/schema.sql",
-  "line": 315,
+  "line": 316,
   "columns": [
    {
     "name": "id",
@@ -1946,7 +1951,7 @@
  },
  "payments": {
   "file": "db/schema.sql",
-  "line": 329,
+  "line": 330,
   "columns": [
    {
     "name": "id",
@@ -2099,7 +2104,7 @@
  },
  "product_category": {
   "file": "db/schema.sql",
-  "line": 351,
+  "line": 352,
   "columns": [
    {
     "name": "id",
@@ -2172,7 +2177,7 @@
  },
  "product_characteristics": {
   "file": "db/schema.sql",
-  "line": 361,
+  "line": 362,
   "columns": [
    {
     "name": "id",
@@ -2250,7 +2255,7 @@
  },
  "product_group_items": {
   "file": "db/schema.sql",
-  "line": 373,
+  "line": 374,
   "columns": [
    {
     "name": "id",
@@ -2314,7 +2319,7 @@
  },
  "product_groups": {
   "file": "db/schema.sql",
-  "line": 384,
+  "line": 385,
   "columns": [
    {
     "name": "id",
@@ -2394,7 +2399,7 @@
  },
  "product_images": {
   "file": "db/schema.sql",
-  "line": 399,
+  "line": 400,
   "columns": [
    {
     "name": "id",
@@ -2441,7 +2446,7 @@
  },
  "product_questions": {
   "file": "db/schema.sql",
-  "line": 410,
+  "line": 411,
   "columns": [
    {
     "name": "id",
@@ -2530,7 +2535,7 @@
  },
  "product_reviews": {
   "file": "db/schema.sql",
-  "line": 425,
+  "line": 426,
   "columns": [
    {
     "name": "id",
@@ -2647,7 +2652,7 @@
  },
  "products": {
   "file": "db/schema.sql",
-  "line": 445,
+  "line": 446,
   "columns": [
    {
     "name": "id",
@@ -2974,6 +2979,7 @@
    "app/api/admin/products/export/route.ts#GET",
    "lib/media.ts#backfillMedia",
    "lib/product-slug.ts#generateUniqueSlug",
+   "lib/products/sku-conflict.ts#findSkuConflict",
    "lib/prom/sync.ts#saveStock",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/backfill-feed-titles.ts#run",
@@ -3038,7 +3044,7 @@
  },
  "product_variants": {
   "file": "db/schema.sql",
-  "line": 503,
+  "line": 504,
   "columns": [
    {
     "name": "id",
@@ -3145,7 +3151,7 @@
  },
  "admin_logs": {
   "file": "db/schema.sql",
-  "line": 520,
+  "line": 521,
   "columns": [
    {
     "name": "id",
@@ -3229,7 +3235,7 @@
  },
  "modal_ads": {
   "file": "db/schema.sql",
-  "line": 537,
+  "line": 538,
   "columns": [
    {
     "name": "id",
@@ -3366,7 +3372,7 @@
  },
  "promotion_usages": {
   "file": "db/schema.sql",
-  "line": 564,
+  "line": 565,
   "columns": [
    {
     "name": "id",
@@ -3429,7 +3435,7 @@
  },
  "promotions": {
   "file": "db/schema.sql",
-  "line": 575,
+  "line": 576,
   "columns": [
    {
     "name": "id",
@@ -3570,16 +3576,14 @@
    "lib/shop/promo-usage.ts#claimPromoSlotTx",
    "lib/shop/promo-usage.ts#recordPromoLedgerTx",
    "lib/shop/promo-usage.ts#reapExpiredReservationsTx",
-   "lib/shop/promo-usage.ts#reserveLegTx",
-   "lib/shop/promo-usage.ts#releaseStaleReservationsTx",
-   "lib/shop/promo-usage.ts#releaseReservationsTx",
+   "lib/shop/promo-usage.ts#freePromoSlotTx",
    "lib/shop/promo-usage.ts#releaseWith",
    "scripts/seed-demo-content.mjs#main"
   ]
  },
  "roles": {
   "file": "db/schema.sql",
-  "line": 604,
+  "line": 605,
   "columns": [
    {
     "name": "id",
@@ -3647,7 +3651,7 @@
  },
  "session": {
   "file": "db/schema.sql",
-  "line": 618,
+  "line": 619,
   "columns": [
    {
     "name": "id",
@@ -3716,7 +3720,7 @@
  },
  "site_groups": {
   "file": "db/schema.sql",
-  "line": 632,
+  "line": 633,
   "columns": [
    {
     "name": "id",
@@ -3770,7 +3774,7 @@
  },
  "store_settings": {
   "file": "db/schema.sql",
-  "line": 645,
+  "line": 646,
   "columns": [
    {
     "name": "id",
@@ -3944,7 +3948,7 @@
  },
  "user": {
   "file": "db/schema.sql",
-  "line": 673,
+  "line": 674,
   "columns": [
    {
     "name": "id",
@@ -4091,7 +4095,7 @@
  },
  "verification": {
   "file": "db/schema.sql",
-  "line": 693,
+  "line": 694,
   "columns": [
    {
     "name": "id",
@@ -4143,7 +4147,7 @@
  },
  "import_tasks": {
   "file": "db/schema.sql",
-  "line": 704,
+  "line": 705,
   "columns": [
    {
     "name": "id",
@@ -4242,7 +4246,7 @@
  },
  "rate_limits": {
   "file": "db/schema.sql",
-  "line": 723,
+  "line": 724,
   "columns": [
    {
     "name": "key",
@@ -4272,7 +4276,7 @@
  },
  "user_favorites": {
   "file": "db/schema.sql",
-  "line": 732,
+  "line": 733,
   "columns": [
    {
     "name": "id",
@@ -4333,7 +4337,7 @@
  },
  "user_addresses": {
   "file": "db/schema.sql",
-  "line": 747,
+  "line": 748,
   "columns": [
    {
     "name": "id",
@@ -4445,7 +4449,7 @@
  },
  "abandoned_carts": {
   "file": "db/schema.sql",
-  "line": 807,
+  "line": 808,
   "columns": [
    {
     "name": "id",
@@ -4543,7 +4547,7 @@
  },
  "locale_by_ip": {
   "file": "db/schema.sql",
-  "line": 839,
+  "line": 840,
   "columns": [
    {
     "name": "ip",
@@ -4574,7 +4578,7 @@
  },
  "schema_migrations": {
   "file": "db/schema.sql",
-  "line": 845,
+  "line": 846,
   "columns": [
    {
     "name": "id",
@@ -4607,7 +4611,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 887,
+  "line": 888,
   "columns": [
    {
     "name": "id",
@@ -4669,7 +4673,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 897,
+  "line": 898,
   "columns": [
    {
     "name": "id",
@@ -4756,7 +4760,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 912,
+  "line": 913,
   "columns": [
    {
     "name": "ip_hash",
@@ -4799,7 +4803,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 919,
+  "line": 920,
   "columns": [
    {
     "name": "id",
@@ -4851,7 +4855,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 927,
+  "line": 928,
   "columns": [
    {
     "name": "id",
@@ -4932,7 +4936,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 941,
+  "line": 942,
   "columns": [
    {
     "name": "id",
@@ -5014,15 +5018,14 @@
   ],
   "writtenBy": [
    "lib/shop/promo-usage.ts#reapExpiredReservationsTx",
+   "lib/shop/promo-usage.ts#closeHoldTx",
    "lib/shop/promo-usage.ts#reserveLegTx",
-   "lib/shop/promo-usage.ts#consumePromoReservationsTx",
-   "lib/shop/promo-usage.ts#releaseStaleReservationsTx",
-   "lib/shop/promo-usage.ts#releaseReservationsTx"
+   "lib/shop/promo-usage.ts#consumePromoReservationsTx"
   ]
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 956,
+  "line": 957,
   "columns": [
    {
     "name": "id",
@@ -5073,7 +5076,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 998,
+  "line": 999,
   "columns": [
    {
     "name": "id",

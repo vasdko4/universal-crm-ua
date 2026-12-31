@@ -358,7 +358,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
     pool.query(
       `SELECT id, order_number, customer_name, customer_phone, customer_email,
               delivery_method, delivery_city, delivery_branch, delivery_address,
-              delivery_cost, delivery_status, tracking_number, payment_method,
+              delivery_cost, delivery_free, delivery_status, tracking_number, payment_method,
               payment_status, items_total, discount_total, promo_code, total, currency, status, note, locale, created_at
          FROM orders WHERE id = $1`,
       [orderId],
@@ -609,6 +609,7 @@ function normalizeOrder(r: Record<string, unknown>): Order {
     deliveryBranch: r.delivery_branch,
     deliveryAddress: r.delivery_address,
     deliveryCost: r.delivery_cost,
+    deliveryFree: r.delivery_free,
     deliveryStatus: r.delivery_status,
     trackingNumber: r.tracking_number,
     paymentMethod: r.payment_method,

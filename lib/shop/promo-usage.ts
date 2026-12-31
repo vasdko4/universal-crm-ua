@@ -289,6 +289,25 @@ export async function sweepExpiredReservations(client?: PoolClient): Promise<{ s
   return db.transaction(run)
 }
 
+async function freePromoSlotTx(tx: PromoTx, promotionId: number): Promise<{ promoCode: string | null } | undefined> {
+  const [promo] = await tx
+    .update(promotions)
+    .set({ usedCount: sql`GREATEST(${promotions.usedCount} - 1, 0)`, updatedAt: new Date() })
+    .where(eq(promotions.id, promotionId))
+    .returning({ promoCode: promotions.promoCode })
+  return promo
+}
+
+/** Closes a hold; false when a parallel cancel or expiry already did, so its slot is freed once. */
+async function closeHoldTx(tx: PromoTx, id: number): Promise<boolean> {
+  const closed = await tx
+    .update(promotionReservations)
+    .set({ status: 'released', releasedAt: new Date() })
+    .where(and(eq(promotionReservations.id, id), eq(promotionReservations.status, 'active')))
+    .returning({ id: promotionReservations.id })
+  return closed.length > 0
+}
+
 async function reserveLegTx(
   tx: PromoTx,
   order: OrderPromoFields,
@@ -322,31 +341,23 @@ async function reserveLegTx(
     if (strict) throw new Error('promo-limit')
     return 'missed'
   }
-  try {
-    // Slot only: no discount/order amounts are snapshotted here (design
-    // §2.1) — at consume time the order's current promo fields win.
-    await tx.insert(promotionReservations).values({
+  // Slot only: no discount/order amounts are snapshotted here (design
+  // §2.1) — at consume time the order's current promo fields win.
+  const [held] = await tx
+    .insert(promotionReservations)
+    .values({
       promotionId: leg.promotionId,
       orderId: order.orderId,
       orderNumber: order.orderNumber,
       status: 'active',
       expiresAt: new Date(Date.now() + PROMO_RESERVATION_TTL_MINUTES * 60_000),
     })
-  } catch (e) {
-    // A concurrent reserve for the same (promotion, order) won the partial
-    // unique index: give back the slot this claim just took and reuse theirs.
-    if ((e as { code?: string })?.code === '23505') {
-      await tx
-        .update(promotions)
-        .set({
-          usedCount: sql`GREATEST(${promotions.usedCount} - 1, 0)`,
-          updatedAt: new Date(),
-        })
-        .where(eq(promotions.id, leg.promotionId))
-      return 'reserved'
-    }
-    throw e
-  }
+    .onConflictDoNothing()
+    .returning({ id: promotionReservations.id })
+  // A concurrent reserve for the same (promotion, order) won the unique index:
+  // give back the slot this claim just took and reuse theirs. (Catching 23505
+  // here would not work: a failed statement aborts the whole transaction.)
+  if (!held) await freePromoSlotTx(tx, leg.promotionId)
   return 'reserved'
 }
 
@@ -474,17 +485,7 @@ async function releaseStaleReservationsTx(
     )
   for (const row of stale) {
     if (keepPromotionIds.has(row.promotionId)) continue
-    await tx
-      .update(promotionReservations)
-      .set({ status: 'released', releasedAt: new Date() })
-      .where(eq(promotionReservations.id, row.id))
-    await tx
-      .update(promotions)
-      .set({
-        usedCount: sql`GREATEST(${promotions.usedCount} - 1, 0)`,
-        updatedAt: new Date(),
-      })
-      .where(eq(promotions.id, row.promotionId))
+    if (await closeHoldTx(tx, row.id)) await freePromoSlotTx(tx, row.promotionId)
   }
 }
 
@@ -607,18 +608,8 @@ async function releaseReservationsTx(
     )
   const released: Array<{ promotionId: number; promoCode: string | null }> = []
   for (const row of active) {
-    await tx
-      .update(promotionReservations)
-      .set({ status: 'released', releasedAt: new Date() })
-      .where(eq(promotionReservations.id, row.id))
-    const [promo] = await tx
-      .update(promotions)
-      .set({
-        usedCount: sql`GREATEST(${promotions.usedCount} - 1, 0)`,
-        updatedAt: new Date(),
-      })
-      .where(eq(promotions.id, row.promotionId))
-      .returning({ promoCode: promotions.promoCode })
+    if (!(await closeHoldTx(tx, row.id))) continue
+    const promo = await freePromoSlotTx(tx, row.promotionId)
     released.push({ promotionId: row.promotionId, promoCode: promo?.promoCode ?? null })
   }
   return released

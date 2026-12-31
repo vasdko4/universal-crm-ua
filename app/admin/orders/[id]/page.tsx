@@ -12,7 +12,8 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
   const { id } = await props.params
   const idNum = parsePositiveInt(id)
   if (idNum == null) notFound()
-  const [data, defaultPayer] = await Promise.all([getOrder(idNum), getDefaultTtnPayer()])
+  const data = await getOrder(idNum)
+  const defaultPayer = await getDefaultTtnPayer(data?.order)
   if (!data) notFound()
   return (
     <OrderDetail

@@ -29,7 +29,7 @@ vi.mock('@/lib/prom/client', async (original) => ({
   fetchAllPromProducts: promList,
 }))
 vi.mock('@/lib/session', () => ({
-  assertWritePermission: async () => ({ id: 'a', name: 'A', email: 'a@example.com', locale: 'uk' }),
+  assertPermission: async () => ({ id: 'a', name: 'A' }), assertWritePermission: async () => ({ id: 'a', name: 'A', email: 'a@example.com', locale: 'uk' }),
   getAdminUser: async () => ({ id: 'a', name: 'A', email: 'a@example.com', locale: 'uk' }),
 }))
 vi.mock('@/lib/api/rate-limit', async (original) => ({
@@ -204,6 +204,14 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
     it('is paid for by the side chosen in the order, or by the one in the settings', async () => {
       expect((await codOrder('transfer', { payer: 'Recipient' })).ok).toBe(true)
       expect(saveTtn.mock.calls[0][1].PayerType).toBe('Recipient')
+    })
+
+    it('is on the shop when the buyer has already paid for delivery', async () => {
+      const { getDefaultTtnPayer } = await import('@/app/actions/ttn')
+      await pool.query(`INSERT INTO delivery_methods (code, name, config) VALUES ('nova_poshta', 'NP', '{"payerType":"Recipient"}')`)
+      expect(await getDefaultTtnPayer({ deliveryCost: '80.00', deliveryFree: false })).toBe('Sender')
+      expect(await getDefaultTtnPayer({ deliveryCost: '0.00', deliveryFree: true })).toBe('Sender')
+      expect(await getDefaultTtnPayer({ deliveryCost: '0.00', deliveryFree: false })).toBe('Recipient')
     })
 
     it('is not created for a cancelled order', async () => {

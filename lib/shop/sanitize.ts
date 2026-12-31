@@ -25,10 +25,9 @@ export function sanitizeContent(html: string): string {
 
 /**
  * Strip user-submitted review/question text down to plain text (3.4.109,
- * #7). No tags survive — `allowedTags: []` — and entities are decoded a
- * single pass by the parser, so `&lt;script&gt;` stays inert text instead
- * of becoming a tag on a later render. The stored value is rendered as
- * plain React text downstream, never as HTML.
+ * #7). No tags survive — `allowedTags: []`. The result is text, not HTML:
+ * a typed `&lt;b&gt;` or `a < b` comes back with real angle brackets, so it
+ * must only ever be rendered as plain React text, as it is now.
  *
  * This is the ONE shared implementation for the server-action delegates
  * (app/actions/shop.ts submitReview/submitQuestion, app/actions/feedback.ts
@@ -37,7 +36,12 @@ export function sanitizeContent(html: string): string {
  * route source — so do not refactor the routes to import this.
  */
 export function stripToPlainText(raw: string): string {
-  return sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} }).trim()
+  // The parser escapes & < > in what is left; React escapes them again on the page.
+  return sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} })
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+    .trim()
 }
 
 /** Strict 1..5 integer rating (3.4.109, #7). NaN, floats and out-of-range
