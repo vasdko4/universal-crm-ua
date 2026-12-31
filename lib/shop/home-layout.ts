@@ -44,5 +44,5 @@ export function balancedColumns(count: number, options: number[]): number {
   if (count <= sorted[0]) return Math.max(count, 1)
   const even = sorted.find((cols) => count % cols === 0)
   if (even) return even
-  return sorted.reduce((best, cols) => ((count % cols) / cols > (count % best) / best ? cols : best))
+  return sorted.reduce((best, cols) => ((count % cols) / cols > (count % best) / best ? cols : best), sorted[0])
 }
