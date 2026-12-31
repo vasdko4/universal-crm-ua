@@ -835,4 +835,20 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect((await runCronJobNow('expire-pending')).ok).toBe(false)
     })
   })
+
+  it('never gives a page the address of a shop section', async () => {
+    const { createPage, updatePage } = await import('@/app/actions/pages')
+    expect(await createPage({ title: 'Catalog', slug: 'catalog' })).toEqual({ success: true })
+    const { id, slug } = (await pool.query("SELECT id, slug FROM pages WHERE title = 'Catalog'")).rows[0]
+    expect(slug).toBe('catalog-1')
+    // A page that already has such an address keeps it until it is edited.
+    await pool.query("UPDATE pages SET slug = 'cart' WHERE id = $1", [id])
+    const slugAfter = async (wanted: string) => {
+      await updatePage(id, { title: 'Catalog', slug: wanted })
+      return (await pool.query('SELECT slug FROM pages WHERE id = $1', [id])).rows[0].slug
+    }
+    expect(await slugAfter('cart')).toBe('cart')
+    expect(await slugAfter('admin')).toBe('admin-1')
+    expect(await slugAfter('about-us')).toBe('about-us')
+  })
 })

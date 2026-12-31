@@ -34,16 +34,6 @@ export const PAYMENT_STATUS_LABELS_RU: Record<string, string> = {
   refunded: 'Возврат',
 }
 
-/** @deprecated Use ORDER_STATUSES[].label (uk). Kept for storefront callers that still import the name. */
-export const ORDER_STATUS_LABELS_UK: Record<string, string> = Object.fromEntries(
-  ORDER_STATUSES.map((s) => [s.value, s.label]),
-)
-
-/** @deprecated Use PAYMENT_STATUSES[].label (uk). */
-export const PAYMENT_STATUS_LABELS_UK: Record<string, string> = Object.fromEntries(
-  PAYMENT_STATUSES.map((s) => [s.value, s.label]),
-)
-
 export type OrderStatus = (typeof ORDER_STATUSES)[number]['value']
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]['value']
 

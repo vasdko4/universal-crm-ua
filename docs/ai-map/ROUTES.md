@@ -83,7 +83,7 @@
 
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
-| / | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 4 | [(shop)/page.tsx:115](../../app/%28shop%29/page.tsx#L115) |
+| / | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 4 | [(shop)/page.tsx:116](../../app/%28shop%29/page.tsx#L116) |
 | /[slug] | **нет** | categories, order_items, orders, pages, product_category, product_characteristics и ещё 3 | [[slug]/page.tsx:52](../../app/%28shop%29/%5Bslug%5D/page.tsx#L52) |
 | /account | `getShopUser` | order_items, orders, products, promotions | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
 | /account/addresses | **нет** | user_addresses | [addresses/page.tsx:14](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L14) |
@@ -135,11 +135,11 @@
 | /articles/[slug] | **нет** | article_categories, articles, store_settings | [[slug]/page.tsx:48](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx#L48) |
 | /cart | **нет** | store_settings | [cart/page.tsx:18](../../app/%28shop%29/cart/page.tsx#L18) |
 | /catalog | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 4 | [catalog/page.tsx:77](../../app/%28shop%29/catalog/page.tsx#L77) |
-| /category/[slug] | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 3 | [[slug]/page.tsx:65](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L65) |
+| /category/[slug] | **нет** | categories, order_items, orders, product_category, product_characteristics, product_group_items и ещё 3 | [[slug]/page.tsx:68](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L68) |
 | /checkout | `getShopUser` | delivery_methods, payment_gateways, payment_methods, store_settings, user_addresses | [checkout/page.tsx:27](../../app/%28shop%29/checkout/page.tsx#L27) |
 | /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products | [[orderNumber]/page.tsx:25](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L25) |
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
-| /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:67](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L67) |
+| /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:74](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L74) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
 | /product/[slug] | **нет** | categories, delivery_methods, order_items, orders, payment_gateways, payment_methods и ещё 9 | [[slug]/page.tsx:137](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L137) |
 | /promotions | **нет** | order_items, orders, product_characteristics, product_group_items, product_variants, products и ещё 2 | [promotions/page.tsx:59](../../app/%28shop%29/promotions/page.tsx#L59) |
@@ -292,14 +292,14 @@
 | updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:750](../../app/actions/orders.ts#L750) |
 | updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:890](../../app/actions/orders.ts#L890) |
 | updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:976](../../app/actions/orders.ts#L976) |
-| getPages | `assertPermission('pages')` | — | [actions/pages.ts:49](../../app/actions/pages.ts#L49) |
-| getPageById | `assertPermission('pages')` | — | [actions/pages.ts:67](../../app/actions/pages.ts#L67) |
-| getPublicPublishedPages | **нет** | — | [actions/pages.ts:75](../../app/actions/pages.ts#L75) |
-| getPublicPublishedPageById | **нет** | — | [actions/pages.ts:95](../../app/actions/pages.ts#L95) |
-| createPage | `assertWritePermission('pages')` | pages | [actions/pages.ts:143](../../app/actions/pages.ts#L143) |
-| updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:176](../../app/actions/pages.ts#L176) |
-| togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:220](../../app/actions/pages.ts#L220) |
-| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:237](../../app/actions/pages.ts#L237) |
+| getPages | `assertPermission('pages')` | — | [actions/pages.ts:50](../../app/actions/pages.ts#L50) |
+| getPageById | `assertPermission('pages')` | — | [actions/pages.ts:68](../../app/actions/pages.ts#L68) |
+| getPublicPublishedPages | **нет** | — | [actions/pages.ts:76](../../app/actions/pages.ts#L76) |
+| getPublicPublishedPageById | **нет** | — | [actions/pages.ts:96](../../app/actions/pages.ts#L96) |
+| createPage | `assertWritePermission('pages')` | pages | [actions/pages.ts:146](../../app/actions/pages.ts#L146) |
+| updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:179](../../app/actions/pages.ts#L179) |
+| togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:224](../../app/actions/pages.ts#L224) |
+| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:241](../../app/actions/pages.ts#L241) |
 | getGateways | `assertPermission('payments')` | — | [actions/payments.ts:45](../../app/actions/payments.ts#L45) |
 | updateGateway | `assertWritePermission('payments')` | payment_gateways | [actions/payments.ts:74](../../app/actions/payments.ts#L74) |
 | getPayments | `assertPermission('payments')` | — | [actions/payments.ts:183](../../app/actions/payments.ts#L183) |

@@ -290,7 +290,7 @@ export function FeedbackManager({
               </div>
 
               {r.title && <p className="mt-3 font-medium text-foreground">{r.title}</p>}
-              <p className="mt-1 text-sm text-foreground/90">{r.body}</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{r.body}</p>
               <div className="mt-2 flex flex-wrap gap-4 text-sm">
                 {r.pros && (
                   <p className="text-success">

@@ -109,6 +109,15 @@ function safeUrl(raw: string): string {
   return ''
 }
 
+/** The discount that explains why the lines add up to more than the total. */
+function orderDiscount(order: Order): { label: string; value: string } | null {
+  if (!(Number(order.discountTotal) > 0)) return null
+  return {
+    label: `Знижка${order.promoCode ? ` (${order.promoCode})` : ''}`,
+    value: `−${money(order.discountTotal, order.currency, 'uk')}`,
+  }
+}
+
 /** Plain-text version for the admin alert email. */
 function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string): string {
   const lines = items
@@ -125,6 +134,7 @@ function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string):
   const paid = order.paymentStatus === 'paid' ? 'Оплачено' : 'Не оплачено'
   const link = siteUrl ? `\n\n${siteUrl}/admin/orders/${order.id}` : ''
   const comment = splitOrderNote(order.note).comment
+  const discount = orderDiscount(order)
   return `Нове замовлення №${order.orderNumber}
 
 Покупець: ${order.customerName ?? '—'}
@@ -132,7 +142,7 @@ function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string):
 
 Товари:
 ${lines}
-
+${discount ? `\n${discount.label}: ${discount.value}` : ''}
 Разом: ${money(order.total, order.currency, 'uk')}
 Оплата: ${PAYMENT_LABELS[order.paymentMethod ?? ''] ?? order.paymentMethod ?? '—'} (${paid})${delivery ? `\nДоставка: ${delivery}` : ''}${comment ? `\nКоментар: ${comment}` : ''}${link}`
 }
@@ -160,8 +170,8 @@ export function buildAdminOrderHtml(
         : `<div style="width:56px;height:56px;border-radius:8px;background:#f4f4f2"></div>`
       const name = `${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''}`
       const productUrl =
-        siteUrl && i.productId
-          ? safeUrl(`${siteUrl}/product/${productSlugs[i.productId] ?? i.productId}`)
+        siteUrl && i.productId && productSlugs[i.productId]
+          ? safeUrl(`${siteUrl}/product/${productSlugs[i.productId]}`)
           : ''
       const nameHtml = productUrl
         ? `<a href="${escHtml(productUrl)}" style="color:#1a1a1a;text-decoration:none;font-weight:600">${escHtml(name)}</a>`
@@ -188,6 +198,7 @@ export function buildAdminOrderHtml(
   const paid = order.paymentStatus === 'paid'
   const paidBadge = paid ? '✅ Оплачено' : '⏳ Не оплачено'
   const comment = splitOrderNote(order.note).comment
+  const discount = orderDiscount(order)
   const adminUrl = siteUrl ? safeUrl(`${siteUrl}/admin/orders/${order.id}`) : ''
   // tel: digits (and a leading +) only; render a link only when it looks dialable.
   const telDigits = (order.customerPhone ?? '').replace(/[^+\d]/g, '')
@@ -227,6 +238,7 @@ export function buildAdminOrderHtml(
   </td></tr>
   <tr><td style="padding:12px 28px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
+      ${discount ? `<tr><td style="padding:0 0 10px;color:#6b6b68">${escHtml(discount.label)}</td><td style="padding:0 0 10px;text-align:right">${discount.value}</td></tr>` : ''}
       <tr><td style="padding:10px 0 0;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">Разом</td><td style="padding:10px 0 0;text-align:right;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${money(order.total, order.currency, 'uk')}</td></tr>
     </table>
     ${adminUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="border-radius:8px;background:#1a1a1a"><a href="${escHtml(adminUrl)}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">Відкрити замовлення в адмінці</a></td></tr></table>` : ''}
@@ -253,8 +265,8 @@ export function buildAdminOrderTelegramHtml(
     .map((i) => {
       const name = escHtml(`${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''}`)
       const label =
-        siteUrl && i.productId
-          ? `<a href="${escHtml(`${siteUrl}/product/${productSlugs[i.productId] ?? i.productId}`)}">${name}</a>`
+        siteUrl && i.productId && productSlugs[i.productId]
+          ? `<a href="${escHtml(`${siteUrl}/product/${productSlugs[i.productId]}`)}">${name}</a>`
           : `<b>${name}</b>`
       return `▪️ ${label}\n      ${i.quantity} шт. × ${money(i.price, order.currency, 'uk')}`
     })
@@ -278,6 +290,8 @@ export function buildAdminOrderTelegramHtml(
   ]
   if (order.customerEmail) parts.push(`✉️ ${escHtml(order.customerEmail)}`)
   parts.push('', `📦 <b>Товари (${items.length}):</b>`, lines, ...(hidden ? [`… та ще ${hidden}`] : []), '')
+  const discount = orderDiscount(order)
+  if (discount) parts.push(`🏷 ${escHtml(discount.label)}: ${discount.value}`)
   parts.push(`💰 <b>Разом: ${money(order.total, order.currency, 'uk')}</b>`)
   parts.push(`💳 ${escHtml(payLabel)} — ${paidBadge}`)
   if (delivery) parts.push(`🚚 ${escHtml(delivery)}`)
@@ -345,7 +359,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
       `SELECT id, order_number, customer_name, customer_phone, customer_email,
               delivery_method, delivery_city, delivery_branch, delivery_address,
               delivery_cost, delivery_status, tracking_number, payment_method,
-              payment_status, items_total, discount_total, total, currency, status, note, locale, created_at
+              payment_status, items_total, discount_total, promo_code, total, currency, status, note, locale, created_at
          FROM orders WHERE id = $1`,
       [orderId],
     ),
@@ -601,6 +615,7 @@ function normalizeOrder(r: Record<string, unknown>): Order {
     paymentStatus: r.payment_status,
     itemsTotal: r.items_total,
     discountTotal: r.discount_total,
+    promoCode: r.promo_code,
     createdAt: r.created_at,
   } as Order
 }

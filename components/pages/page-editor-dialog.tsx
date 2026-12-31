@@ -289,17 +289,19 @@ export function PageEditorDialog({
               </div>
               <Switch checked={form.showInFooter} onCheckedChange={(c) => set('showInFooter', c)} />
             </div>
-            {form.showInMenu && (
+            {(form.showInMenu || form.showInFooter) && (
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="page-menu-title">{t.menuTitleLabel}</Label>
-                  <Input
-                    id="page-menu-title"
-                    value={form.menuTitle ?? ''}
-                    onChange={(e) => set('menuTitle', e.target.value)}
-                    placeholder={form.title}
-                  />
-                </div>
+                {form.showInMenu && (
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="page-menu-title">{t.menuTitleLabel}</Label>
+                    <Input
+                      id="page-menu-title"
+                      value={form.menuTitle ?? ''}
+                      onChange={(e) => set('menuTitle', e.target.value)}
+                      placeholder={form.title}
+                    />
+                  </div>
+                )}
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="page-sort">{t.sortOrderLabel}</Label>
                   <Input

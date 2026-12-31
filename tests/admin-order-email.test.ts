@@ -69,6 +69,26 @@ describe('buildAdminOrderHtml', () => {
   })
 })
 
+describe('admin alert totals and links', () => {
+  const build = [buildAdminOrderHtml, buildAdminOrderTelegramHtml]
+
+  it('shows the discount with its code, and only when there is one', () => {
+    const discounted = { ...(order as object), discountTotal: '150', promoCode: 'A<B' } as never
+    for (const f of build) {
+      expect(f(discounted, items, '')).toContain('Знижка (A&lt;B)')
+      expect(f(discounted, items, '')).toContain('−150 ₴')
+      expect(f(order, items, '')).not.toContain('Знижка')
+    }
+  })
+
+  it('does not link a deleted product', () => {
+    for (const f of build) {
+      expect(f(order, items, 'https://shop.test', { 7: 'krosivky' })).toContain('/product/krosivky')
+      expect(f(order, items, 'https://shop.test', {})).not.toContain('/product/')
+    }
+  })
+})
+
 describe('buildAdminOrderTelegramHtml', () => {
   it('fits a big order into one Telegram message', () => {
     const many = Array.from({ length: 90 }, () => ({ ...(items as object[])[0], name: 'Н'.repeat(200) })) as never

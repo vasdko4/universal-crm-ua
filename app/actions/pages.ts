@@ -8,6 +8,7 @@ import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { escapeLikeWildcards, ilikeEscaped, normPageParams, sanitizeSearch } from '@/lib/api/helpers'
 import { ensureUniqueSlug, validateTitle } from '@/lib/unique-slug'
+import { isReservedPageSlug } from '@/lib/shop/reserved-slugs'
 import { withSlugRetry } from '@/lib/product-slug'
 
 export type PageInput = {
@@ -103,6 +104,8 @@ export async function getPublicPublishedPageById(id: number) {
 
 async function ensureSlug(desired: string, excludeId?: number): Promise<string> {
   return ensureUniqueSlug(desired, 'page', async (slug) => {
+    // 0 is nobody's id: the name counts as taken and gets a suffix.
+    if (isReservedPageSlug(slug)) return 0
     const rows = await db.select({ id: pages.id }).from(pages).where(eq(pages.slug, slug)).limit(1)
     return rows[0]?.id ?? null
   }, excludeId)
@@ -182,8 +185,9 @@ export async function updatePage(id: number, input: PageInput) {
   // Slugs are set once at creation and kept stable across renames — the
   // same rule as products. Only an explicit slug in the form changes it;
   // a missing one is self-healed from the title.
-  const firstSlug = input.slug?.trim()
-    ? await ensureSlug(input.slug.trim(), id)
+  const wanted = input.slug?.trim()
+  const firstSlug = wanted && wanted !== current.slug
+    ? await ensureSlug(wanted, id)
     : current.slug || (await ensureSlug(input.title, id))
   const isPublished = input.status === 'published'
   // Same 23505 retry as createPage: a concurrent save can take the slug

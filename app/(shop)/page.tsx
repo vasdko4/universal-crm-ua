@@ -7,6 +7,7 @@ import { ProductCard } from '@/components/shop/product-card'
 import { PromoTimer } from '@/components/shop/promo-timer'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
+import { socialHrefs } from '@/lib/shop/contact-links'
 import { getTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
@@ -213,12 +214,8 @@ export default async function HomePage() {
   // Build Organization with trust signals: contact point, social profiles,
   // and address help Google verify the business (E-E-A-T).
   const phones = (settings?.contact?.phones || []).filter((p: string) => p?.trim())
-  const socialLinks = [
-    settings?.social?.instagram?.url,
-    settings?.social?.telegram?.url,
-    settings?.social?.viber?.url,
-    settings?.social?.tiktok?.url,
-  ].filter((u): u is string => !!u?.trim())
+  // sameAs takes web pages only, not viber:// chats.
+  const socialLinks = Object.values(socialHrefs(settings?.social)).filter((u) => u.startsWith('http'))
   // Prefer the monitored contact-widget email over the transactional sender
   // (noreply@) — same preference as the footer in layout.tsx. Google Merchant
   // Center treats a noreply address as "no way to contact the business".

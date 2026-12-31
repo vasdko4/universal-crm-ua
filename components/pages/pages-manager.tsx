@@ -212,10 +212,19 @@ export function PagesManager({ initialData }: { initialData: ListData }) {
                   )}
                 </TableCell>
                 <TableCell>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
-                    /{p.slug}
-                    <ExternalLink className="size-3" />
-                  </span>
+                  {p.status === 'published' ? (
+                    <a
+                      href={`/${p.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-primary"
+                    >
+                      /{p.slug}
+                      <ExternalLink className="size-3" />
+                    </a>
+                  ) : (
+                    <span className="font-mono text-xs text-muted-foreground">/{p.slug}</span>
+                  )}
                 </TableCell>
                 <TableCell>
                   {p.status === 'published' ? (
