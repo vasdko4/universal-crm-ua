@@ -14,7 +14,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import type { StoreSettingsData } from '@/app/actions/settings-store'
-import { getLocalPhotosInfo, migrateLocalPhotosToS3, testStorageConnection } from '@/app/actions/storage'
+import {
+  deleteUnusedLocalPhotos,
+  getLocalPhotosInfo,
+  getUnusedLocalPhotosInfo,
+  migrateLocalPhotosToS3,
+  testStorageConnection,
+} from '@/app/actions/storage'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { SectionProps } from './settings-types'
 
@@ -35,12 +41,20 @@ export function StorageSection({ data, setData, t }: SectionProps) {
   const [testing, startTest] = useTransition()
   const [migrating, startMigrate] = useTransition()
   const [localInfo, setLocalInfo] = useState<{ count: number; bytes: number } | null>(null)
+  const [unusedInfo, setUnusedInfo] = useState<{ used: number; unused: number; unusedBytes: number } | null>(null)
+  const [cleaning, startCleanup] = useTransition()
+  const [cleanupProgress, setCleanupProgress] = useState<{ done: number; total: number } | null>(null)
 
   useEffect(() => {
     let cancelled = false
     getLocalPhotosInfo()
       .then((info) => {
         if (!cancelled) setLocalInfo(info)
+      })
+      .catch(() => {})
+    getUnusedLocalPhotosInfo()
+      .then((info) => {
+        if (!cancelled) setUnusedInfo(info)
       })
       .catch(() => {})
     return () => {
@@ -60,22 +74,70 @@ export function StorageSection({ data, setData, t }: SectionProps) {
     })
   }
 
+  const [migrateProgress, setMigrateProgress] = useState<{ done: number; total: number } | null>(null)
+
   function migrate() {
     startMigrate(async () => {
+      let offset = 0
+      let copied = 0
       try {
-        const res = await migrateLocalPhotosToS3()
-        if (res.ok) {
-          toast.success(
-            t.storageMigrateDone
-              .replace('{{copied}}', String(res.copied ?? 0))
-              .replace('{{rewritten}}', String(res.rewritten ?? 0)),
-            { duration: 8000 },
-          )
-        } else {
-          toast.error(res.error || t.storageMigrateError)
+        for (;;) {
+          const res = await migrateLocalPhotosToS3(offset)
+          if (!res.ok) {
+            toast.error(res.error || t.storageMigrateError)
+            return
+          }
+          copied += res.copied ?? 0
+          offset = res.nextOffset ?? offset
+          setMigrateProgress({ done: offset, total: res.total ?? offset })
+          if (res.done) {
+            toast.success(
+              t.storageMigrateDone
+                .replace('{{copied}}', String(copied))
+                .replace('{{rewritten}}', String(res.rewritten ?? 0)),
+              { duration: 8000 },
+            )
+            return
+          }
         }
       } catch {
         toast.error(t.storageMigrateError)
+      } finally {
+        setMigrateProgress(null)
+      }
+    })
+  }
+
+  function cleanup() {
+    if (!unusedInfo || unusedInfo.unused === 0) return
+    const question = t.storageCleanupConfirm
+      .replace('{{count}}', String(unusedInfo.unused))
+      .replace('{{size}}', formatBytes(unusedInfo.unusedBytes))
+    if (!window.confirm(question)) return
+    startCleanup(async () => {
+      let offset = 0
+      let deleted = 0
+      try {
+        for (;;) {
+          const res = await deleteUnusedLocalPhotos(offset)
+          if (!res.ok) {
+            toast.error(res.error || t.storageCleanupError)
+            return
+          }
+          deleted += res.deleted ?? 0
+          offset = res.nextOffset ?? offset
+          setCleanupProgress({ done: offset, total: res.total ?? offset })
+          if (res.done) {
+            toast.success(t.storageCleanupDone.replace('{{count}}', String(deleted)), { duration: 8000 })
+            setUnusedInfo((info) => (info ? { ...info, unused: 0, unusedBytes: 0 } : info))
+            setLocalInfo((info) => (info ? { ...info, count: Math.max(0, info.count - deleted) } : info))
+            return
+          }
+        }
+      } catch {
+        toast.error(t.storageCleanupError)
+      } finally {
+        setCleanupProgress(null)
       }
     })
   }
@@ -196,7 +258,11 @@ export function StorageSection({ data, setData, t }: SectionProps) {
             </Button>
             <Button type="button" variant="outline" onClick={migrate} disabled={migrating || !canEdit}>
               {migrating ? <Loader2 className="size-4 animate-spin" /> : <UploadCloud className="size-4" />}
-              {migrating ? t.storageMigrating : t.storageMigrateButton}
+              {migrating
+                ? migrateProgress
+                  ? `${t.storageMigrating} ${migrateProgress.done}/${migrateProgress.total}`
+                  : t.storageMigrating
+                : t.storageMigrateButton}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">{t.storageSaveFirstHint}</p>
@@ -209,6 +275,30 @@ export function StorageSection({ data, setData, t }: SectionProps) {
             .replace('{{count}}', String(localInfo.count))
             .replace('{{size}}', formatBytes(localInfo.bytes))}
         </p>
+      )}
+
+      {unusedInfo && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm text-muted-foreground">
+            {t.storageCleanupInfo
+              .replace('{{count}}', String(unusedInfo.unused))
+              .replace('{{size}}', formatBytes(unusedInfo.unusedBytes))
+              .replace('{{used}}', String(unusedInfo.used))}
+          </p>
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={cleanup}
+              disabled={cleaning || !canEdit || unusedInfo.unused === 0}
+            >
+              {cleaning ? <Loader2 className="size-4 animate-spin" /> : <HardDrive className="size-4" />}
+              {cleaning && cleanupProgress
+                ? `${t.storageCleanupButton} ${cleanupProgress.done}/${cleanupProgress.total}`
+                : t.storageCleanupButton}
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   )

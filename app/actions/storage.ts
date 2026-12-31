@@ -9,6 +9,7 @@ import { getStoreSettingsInternal, STORE_SETTINGS_TAG } from '@/lib/store-settin
 import type { StorageSettings } from '@/lib/store-settings-normalize'
 import {
   copyLocalPhotoToS3,
+  deleteLocalPhoto,
   isS3Configured,
   listLocalPhotos,
   storagePublicBase,
@@ -45,10 +46,25 @@ export async function getLocalPhotosInfo(): Promise<{ count: number; bytes: numb
  * kept — deleting them is a separate, deliberate step. Idempotent: running
  * it again re-copies and finds no local URLs left to rewrite.
  */
-export async function migrateLocalPhotosToS3(): Promise<{
+const MIGRATION_CHUNK = 200
+const MIGRATION_CONCURRENCY = 8
+
+/**
+ * One chunk of the photo migration. Copying thousands of files in a single
+ * request times out behind the proxy, so the UI calls this repeatedly with
+ * the returned nextOffset until done; the final chunk rewrites stored URLs.
+ * Files are sorted by name so offsets are stable across calls. Idempotent:
+ * re-copying a chunk overwrites the same keys.
+ */
+export async function migrateLocalPhotosToS3(
+  offset = 0,
+): Promise<{
   ok: boolean
   copied?: number
   rewritten?: number
+  total?: number
+  nextOffset?: number
+  done?: boolean
   error?: string
 }> {
   const user = await assertWritePermission('settings')
@@ -61,14 +77,23 @@ export async function migrateLocalPhotosToS3(): Promise<{
     return { ok: false, error: 'Некоректний публічний URL сховища' }
   }
 
-  const files = await listLocalPhotos()
+  const all = (await listLocalPhotos()).sort((a, b) => a.fileName.localeCompare(b.fileName))
+  const start = Math.max(0, Math.min(Math.floor(offset) || 0, all.length))
+  const files = all.slice(start, start + MIGRATION_CHUNK)
+  const nextOffset = start + files.length
+  const done = nextOffset >= all.length
   try {
-    for (const file of files) {
-      await copyLocalPhotoToS3(s, file.fileName)
+    for (let i = 0; i < files.length; i += MIGRATION_CONCURRENCY) {
+      await Promise.all(
+        files.slice(i, i + MIGRATION_CONCURRENCY).map((file) => copyLocalPhotoToS3(s, file.fileName)),
+      )
     }
   } catch (error) {
     console.error('[storage] migration copy failed:', error)
-    return { ok: false, error: 'Не вдалося скопіювати файли в бакет. URL не змінено.' }
+    return { ok: false, error: 'Не вдалося скопіювати файли в бакет. URL не змінено.', total: all.length, nextOffset: start, done: false }
+  }
+  if (!done) {
+    return { ok: true, copied: files.length, total: all.length, nextOffset, done: false }
   }
 
   const from = '/uploads/products/'
@@ -109,7 +134,105 @@ export async function migrateLocalPhotosToS3(): Promise<{
 
   revalidateTag(STORE_SETTINGS_TAG, 'max')
   revalidateStorefront()
-  void auditBy(user, { action: 'update', entity: 'media' }, 'photosMigrated', { count: files.length })
+  void auditBy(user, { action: 'update', entity: 'media' }, 'photosMigrated', { count: all.length })
   revalidatePath('/', 'layout')
-  return { ok: true, copied: files.length, rewritten }
+  return { ok: true, copied: files.length, rewritten, total: all.length, nextOffset, done: true }
+}
+
+/**
+ * File names referenced anywhere in the database: product/variant images,
+ * media library, pages, categories, ads, articles, logo/favicon and any
+ * /uploads/products/ mention inside store_settings JSON. Thumbnails
+ * (<name>-thumb.webp) count as used when their original is used.
+ */
+async function referencedPhotoNames(): Promise<Set<string>> {
+  const queries = [
+    `SELECT image AS v FROM products WHERE image LIKE '%/uploads/products/%'`,
+    `SELECT images::text AS v FROM products WHERE images::text LIKE '%/uploads/products/%'`,
+    `SELECT image AS v FROM product_variants WHERE image LIKE '%/uploads/products/%'`,
+    `SELECT url AS v FROM media_library WHERE url LIKE '%/uploads/products/%'`,
+    `SELECT cover_image AS v FROM pages WHERE cover_image LIKE '%/uploads/products/%'`,
+    `SELECT image AS v FROM categories WHERE image LIKE '%/uploads/products/%'`,
+    `SELECT image_url AS v FROM modal_ads WHERE image_url LIKE '%/uploads/products/%'`,
+    `SELECT cover_image AS v FROM articles WHERE cover_image LIKE '%/uploads/products/%'`,
+    `SELECT logo_url AS v FROM store_settings WHERE logo_url LIKE '%/uploads/products/%'`,
+    `SELECT favicon_url AS v FROM store_settings WHERE favicon_url LIKE '%/uploads/products/%'`,
+    `SELECT to_jsonb(store_settings)::text AS v FROM store_settings`,
+  ]
+  const names = new Set<string>()
+  for (const sql of queries) {
+    try {
+      const res = await pool.query(sql)
+      for (const row of res.rows as { v: string | null }[]) {
+        if (!row.v) continue
+        for (const match of row.v.matchAll(/\/uploads\/products\/([^\s"'\\]+)/g)) {
+          names.add(decodeURIComponent(match[1]))
+        }
+      }
+    } catch (error) {
+      console.error('[storage] reference scan skipped:', (error as Error).message)
+    }
+  }
+  return names
+}
+
+function isUsedPhoto(fileName: string, referenced: Set<string>): boolean {
+  if (referenced.has(fileName)) return true
+  const thumb = fileName.match(/^(.*)-thumb(\.[^.]+)$/)
+  if (thumb && referenced.has(`${thumb[1]}${thumb[2]}`)) return true
+  return false
+}
+
+export async function getUnusedLocalPhotosInfo(): Promise<{
+  total: number
+  used: number
+  unused: number
+  unusedBytes: number
+}> {
+  await assertWritePermission('settings')
+  const [files, referenced] = await Promise.all([listLocalPhotos(), referencedPhotoNames()])
+  const unused = files.filter((f) => !isUsedPhoto(f.fileName, referenced))
+  return {
+    total: files.length,
+    used: files.length - unused.length,
+    unused: unused.length,
+    unusedBytes: unused.reduce((sum, f) => sum + f.bytes, 0),
+  }
+}
+
+/**
+ * Delete local photo files that nothing in the database references.
+ * Chunked like the migration so thousands of files never time out;
+ * the UI repeats with nextOffset until done. Referenced files and
+ * thumbnails of referenced originals are never touched.
+ */
+export async function deleteUnusedLocalPhotos(
+  offset = 0,
+): Promise<{
+  ok: boolean
+  deleted?: number
+  total?: number
+  nextOffset?: number
+  done?: boolean
+  error?: string
+}> {
+  const user = await assertWritePermission('settings')
+  const [all, referenced] = await Promise.all([listLocalPhotos(), referencedPhotoNames()])
+  const unused = all
+    .filter((f) => !isUsedPhoto(f.fileName, referenced))
+    .sort((a, b) => a.fileName.localeCompare(b.fileName))
+  const start = Math.max(0, Math.min(Math.floor(offset) || 0, unused.length))
+  const chunk = unused.slice(start, start + MIGRATION_CHUNK)
+  let deleted = 0
+  for (const file of chunk) {
+    if (await deleteLocalPhoto(file.fileName)) deleted++
+  }
+  const nextOffset = start + chunk.length
+  const done = nextOffset >= unused.length
+  if (done && unused.length > 0) {
+    void auditBy(user, { action: 'delete', entity: 'media' }, 'unusedPhotosDeleted', {
+      count: unused.length,
+    })
+  }
+  return { ok: true, deleted, total: unused.length, nextOffset, done }
 }
