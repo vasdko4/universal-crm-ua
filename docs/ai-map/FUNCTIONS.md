@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1973. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1975. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -25,6 +25,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **LocaleSwitcher** | 11 | component | 2 |  |
+
+### lib/i18n/account-errors.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **accountError** | 46 | function | 4 | The message in the shopper's language; an unknown text is returned as is. |
 
 ### lib/i18n/admin/context.tsx
 
@@ -81,7 +87,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getLocale** | 18 | function | 51 | Resolves the active locale for the current request (server components / actions / route handlers). |
+| **getLocale** | 18 | function | 52 | Resolves the active locale for the current request (server components / actions / route handlers). |
 | **hasLocaleCookie** | 27 | function | 1 | Whether the visitor has explicitly chosen a locale (drives the first-visit modal). |
 | **getServerDictionary** | 32 | function | 23 |  |
 
@@ -228,12 +234,12 @@
 | **getEmailChangeAvailability** | 236 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
 | **requestOldEmailChangeCode** | 251 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
 | **requestEmailChange** | 293 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
-| **confirmEmailChange** | 386 | function | 1 | Step 2: user submits the code — verify and swap the email. |
-| hasCredentialPassword | 461 | function | 4 |  |
-| **getProfileSecurity** | 470 | function | 0 | Google-only accounts cannot change email or password. |
-| **requestPasswordChange** | 484 | function | 1 |  |
-| revokeOtherSessions | 534 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
-| **confirmPasswordChange** | 545 | function | 1 |  |
+| **confirmEmailChange** | 389 | function | 1 | Step 2: user submits the code — verify and swap the email. |
+| hasCredentialPassword | 464 | function | 4 |  |
+| **getProfileSecurity** | 473 | function | 0 | Google-only accounts cannot change email or password. |
+| **requestPasswordChange** | 487 | function | 1 |  |
+| revokeOtherSessions | 537 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
+| **confirmPasswordChange** | 548 | function | 1 |  |
 
 ### app/actions/staff-2fa.ts
 
@@ -349,19 +355,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhoneRequiredDialog** | 17 | component | 1 | Blocking dialog shown to customers without a phone number (e.g. |
+| **PhoneRequiredDialog** | 18 | component | 1 | Blocking dialog shown to customers without a phone number (e.g. |
 
 ### components/shop/auth/register-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **RegisterForm** | 15 | component | 2 |  |
+| **RegisterForm** | 16 | component | 2 |  |
 
 ### components/shop/auth/verify-email-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **VerifyEmailForm** | 12 | component | 1 |  |
+| **VerifyEmailForm** | 13 | component | 1 |  |
 
 ### components/staff-2fa-card.tsx
 
@@ -936,24 +942,25 @@
 | **checkboxApiBase** | 24 | function | 2 |  |
 | **isCheckboxConfigured** | 28 | function | 6 |  |
 | kopiyky | 54 | function | 2 |  |
-| **buildReceiptPayload** | 62 | function | 1 | Build a Checkbox sell-receipt payload. |
-| **buildRefundReceiptPayload** | 122 | function | 1 | Turn a sell payload into the return receipt for it. |
-| checkboxFetch | 151 | function | 2 |  |
-| cashierToken | 192 | function | 2 |  |
-| asCashier | 204 | function | 5 |  |
-| **getShiftState** | 225 | function | 5 |  |
-| ensureShiftOpen | 236 | function | 2 |  |
-| **openShift** | 248 | function | 1 |  |
-| **closeShift** | 253 | function | 1 |  |
-| **testCheckboxConnection** | 258 | function | 1 |  |
-| readReceipt | 286 | function | 2 |  |
-| sendReceipt | 301 | function | 2 | Send a receipt and wait briefly for the signature. |
-| loadOrder | 321 | function | 3 |  |
-| sellPayload | 332 | function | 2 |  |
-| receiptNote | 359 | function | 2 |  |
-| saveSaleDone | 369 | function | 2 |  |
-| **fiscalizeOrder** | 383 | function | 2 | Issue (or re-read) the fiscal receipt for an order. |
-| **fiscalizeRefund** | 440 | function | 1 | Issue (or re-read) one return receipt from fiscal_refunds. |
+| shareDiscount | 57 | function | 1 | Checkbox rejects a receipt whose discount is bigger than the line it is on. |
+| **buildReceiptPayload** | 80 | function | 1 | Build a Checkbox sell-receipt payload. |
+| **buildRefundReceiptPayload** | 137 | function | 1 | Turn a sell payload into the return receipt for it. |
+| checkboxFetch | 166 | function | 2 |  |
+| cashierToken | 207 | function | 2 |  |
+| asCashier | 219 | function | 5 |  |
+| **getShiftState** | 240 | function | 5 |  |
+| ensureShiftOpen | 251 | function | 2 |  |
+| **openShift** | 263 | function | 1 |  |
+| **closeShift** | 268 | function | 1 |  |
+| **testCheckboxConnection** | 273 | function | 1 |  |
+| readReceipt | 301 | function | 2 |  |
+| sendReceipt | 316 | function | 2 | Send a receipt and wait briefly for the signature. |
+| loadOrder | 336 | function | 3 |  |
+| sellPayload | 347 | function | 2 |  |
+| receiptNote | 374 | function | 2 |  |
+| saveSaleDone | 384 | function | 2 |  |
+| **fiscalizeOrder** | 398 | function | 2 | Issue (or re-read) the fiscal receipt for an order. |
+| **fiscalizeRefund** | 460 | function | 1 | Issue (or re-read) one return receipt from fiscal_refunds. |
 
 ### lib/payments/clients.ts
 
@@ -2230,18 +2237,18 @@
 | waitForInvoicePaymentUrl | 288 | function | 1 |  |
 | buildIdempotentCheckoutResult | 329 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
 | **createStorefrontOrder** | 383 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1034 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1378 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1388 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1406 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1516 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1520 | function | 4 |  |
-| **getMyOrderSummary** | 1574 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1591 | function | 2 |  |
-| resolveFeedbackProductId | 1619 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1636 | function | 2 |  |
-| **submitQuestion** | 1676 | function | 2 |  |
-| isFeedbackRateLimited | 1707 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| **createOneClickOrder** | 1002 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1314 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1324 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1342 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1452 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1456 | function | 4 |  |
+| **getMyOrderSummary** | 1510 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1527 | function | 2 |  |
+| resolveFeedbackProductId | 1555 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1572 | function | 2 |  |
+| **submitQuestion** | 1612 | function | 2 |  |
+| isFeedbackRateLimited | 1643 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/orders/[id]/page.tsx
 
@@ -3980,12 +3987,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProfileForm** | 32 | component | 1 |  |
-| SectionHead | 468 | component | 1 |  |
-| Field | 495 | component | 1 |  |
-| StepLabel | 515 | component | 1 |  |
-| LockedNote | 523 | component | 1 |  |
-| Banner | 532 | component | 1 |  |
+| **ProfileForm** | 33 | component | 1 |  |
+| SectionHead | 469 | component | 1 |  |
+| Field | 496 | component | 1 |  |
+| StepLabel | 516 | component | 1 |  |
+| LockedNote | 524 | component | 1 |  |
+| Banner | 533 | component | 1 |  |
 
 ### components/shop/session-expired-redirect.tsx
 
@@ -4561,7 +4568,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **findOrCreateCustomerByPhone** | 11 | function | 1 | The customer with this phone, created when there is none. |
+| **findOrCreateCustomerByPhone** | 11 | function | 3 | The customer with this phone, created when there is none. |
 
 ### lib/customers/sales.ts
 

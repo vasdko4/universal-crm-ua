@@ -5,6 +5,7 @@ import { Loader2, Phone } from 'lucide-react'
 import { saveCustomerPhone } from '@/app/actions/shop-auth'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { useI18n } from '@/lib/i18n/client'
+import { accountError } from '@/lib/i18n/account-errors'
 import { signOut } from '@/lib/auth-client'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
@@ -30,7 +31,7 @@ export function PhoneRequiredDialog() {
     setLoading(true)
     const res = await saveCustomerPhone(norm)
     setLoading(false)
-    if (!res.success) return setError(res.error ?? t.phoneSaveError)
+    if (!res.success) return setError(accountError(res.error, locale) ?? t.phoneSaveError)
     setDone(true)
     // Refresh so server components pick up the saved phone.
     window.location.reload()

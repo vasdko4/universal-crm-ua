@@ -7,6 +7,7 @@ import { finalizeCustomerRole, checkPhoneAvailable, sendEmailVerification } from
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { isAllowedEmailDomain } from '@/lib/shop/email-domains'
 import { useI18n } from '@/lib/i18n/client'
+import { accountError } from '@/lib/i18n/account-errors'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,7 +39,7 @@ export function RegisterForm() {
     const phoneCheck = await checkPhoneAvailable(normPhone)
     if (!phoneCheck.available) {
       setLoading(false)
-      return setError(phoneCheck.error ?? t.auth.phoneAlreadyRegistered)
+      return setError(accountError(phoneCheck.error, locale) ?? t.auth.phoneAlreadyRegistered)
     }
 
     const { error } = await authClient.signUp.email({

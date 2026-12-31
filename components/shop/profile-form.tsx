@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useI18n } from '@/lib/i18n/client'
+import { accountError } from '@/lib/i18n/account-errors'
 import { fillTemplate } from '@/lib/i18n/dictionaries'
 import { cn } from '@/lib/utils'
 
@@ -47,7 +48,7 @@ export function ProfileForm({
   // sent to the CURRENT email. Google accounts never reach this form.
   hasPassword?: boolean
 }) {
-  const { dict } = useI18n()
+  const { dict, locale } = useI18n()
   const t = dict.profile
   const router = useRouter()
   const [name, setName] = useState(initialName)
@@ -87,7 +88,7 @@ export function ProfileForm({
     setLoading(true)
     const res = await updateCustomerProfile({ name: name.trim() })
     setLoading(false)
-    if (!res.success) return setError(res.error ?? t.saveError)
+    if (!res.success) return setError(accountError(res.error, locale) ?? t.saveError)
     setSaved(true)
     router.refresh()
     setTimeout(() => setSaved(false), 2500)
@@ -99,7 +100,7 @@ export function ProfileForm({
     setOldCodeLoading(true)
     const res = await requestOldEmailChangeCode()
     setOldCodeLoading(false)
-    if (!res.success) return setEmailError(res.error ?? t.sendCodeError)
+    if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.sendCodeError)
     setOldCodeSent(true)
     setEmailInfo(fillTemplate(t.passwordCodeSentTo, { email }))
   }
@@ -117,7 +118,7 @@ export function ProfileForm({
       ? await requestEmailChange(newEmail, { currentPassword })
       : await requestEmailChange(newEmail, { oldEmailCode })
     setEmailLoading(false)
-    if (!res.success) return setEmailError(res.error ?? t.sendCodeError)
+    if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.sendCodeError)
     setEmailStep('code')
     setEmailInfo(fillTemplate(t.codeSentTo, { email: newEmail.trim() }))
   }
@@ -129,7 +130,7 @@ export function ProfileForm({
     setEmailLoading(true)
     const res = await confirmEmailChange(code)
     setEmailLoading(false)
-    if (!res.success) return setEmailError(res.error ?? t.invalidCode)
+    if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.invalidCode)
     setEmailStep('idle')
     setEmailOpen(false)
     setNewEmail('')
@@ -159,7 +160,7 @@ export function ProfileForm({
     setPasswordLoading(true)
     const res = await requestPasswordChange()
     setPasswordLoading(false)
-    if (!res.success) return setPasswordError(res.error ?? t.sendCodeError)
+    if (!res.success) return setPasswordError(accountError(res.error, locale) ?? t.sendCodeError)
     setPasswordStep('code')
     setPasswordInfo(fillTemplate(t.passwordCodeSentTo, { email }))
   }
@@ -173,7 +174,7 @@ export function ProfileForm({
     setPasswordLoading(true)
     const res = await confirmPasswordChange(passwordCode, newPassword)
     setPasswordLoading(false)
-    if (!res.success) return setPasswordError(res.error ?? t.invalidCode)
+    if (!res.success) return setPasswordError(accountError(res.error, locale) ?? t.invalidCode)
     setPasswordStep('idle')
     setPasswordCode('')
     setNewPassword('')

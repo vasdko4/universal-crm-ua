@@ -135,7 +135,12 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     )
     expect(await buy(id)).toMatchObject({ success: true })
     const { createOneClickOrder } = await import('@/app/actions/shop')
+    // The same customer, saved by an import in another phone format.
+    await pool.query(`DELETE FROM customers WHERE phone LIKE '%671112233'`)
+    const old = (await pool.query(`INSERT INTO customers (first_name, phone) VALUES ('Старий', '380671112233') RETURNING id`)).rows[0].id
     expect(await createOneClickOrder({ productId: id, name: 'І', phone: '+380671112233' })).toMatchObject({ success: true })
+    const linked = await pool.query('SELECT customer_id FROM orders ORDER BY id DESC LIMIT 1')
+    expect(linked.rows[0].customer_id).toBe(old)
     const { rows } = await pool.query('SELECT quantity FROM product_variants WHERE product_id = $1', [id])
     expect(rows[0].quantity).toBe(0)
   })

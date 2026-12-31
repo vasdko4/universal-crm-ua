@@ -67,7 +67,7 @@ flowchart LR
 | [categories](#categories) | categories | 13 | 19 | 8 |
 | [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 3 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
-| [customers](#customers) | customers | 14 | 8 | 10 |
+| [customers](#customers) | customers | 14 | 6 | 8 |
 | [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 11 | 5 |
 | [discounts](#discounts) | — (сырой SQL) | 10 | 0 | 0 |
 | [error_logs](#error_logs) | — (сырой SQL) | 9 | 3 | 3 |
@@ -202,8 +202,8 @@ flowchart LR
 
 - Колонки: `id` serial, `first_name` varchar(150), `last_name` varchar(150)?, `phone` varchar(50), `email` varchar(255)?, `reliability_score` integer, `orders_count` integer, `total_turnover` numeric(12,2), `last_order_date` timestamptz?, `tags` jsonb, `note` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `deleted_at` timestamptz?
 - Индексы: `customers_phone_live_unique` UNIQUE (phone) WHERE deleted_at IS NULL
-- Пишут: `app/actions/customers.ts#createCustomer`, `app/actions/customers.ts#updateCustomer`, `app/actions/customers.ts#deleteCustomer`, `app/actions/customers.ts#addCustomerTag`, `app/actions/customers.ts#removeCustomerTag`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `lib/customers/link.ts#findOrCreateCustomerByPhone`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/customers.ts#getCustomers`, `app/actions/customers.ts#addCustomerTag`, `app/actions/customers.ts#removeCustomerTag`, `app/actions/orders.ts#createOrder`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `lib/customers/link.ts#findOrCreateCustomerByPhone`, `scripts/seed-demo-content.mjs#main`
+- Пишут: `app/actions/customers.ts#createCustomer`, `app/actions/customers.ts#updateCustomer`, `app/actions/customers.ts#deleteCustomer`, `app/actions/customers.ts#addCustomerTag`, `app/actions/customers.ts#removeCustomerTag`, `lib/customers/link.ts#findOrCreateCustomerByPhone`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-demo-content.mjs#main`
+- Читают: `app/actions/customers.ts#getCustomers`, `app/actions/customers.ts#addCustomerTag`, `app/actions/customers.ts#removeCustomerTag`, `app/actions/orders.ts#createOrder`, `lib/customers/link.ts#findOrCreateCustomerByPhone`, `scripts/seed-demo-content.mjs#main`
 
 ### delivery_methods
 

@@ -6,12 +6,12 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 13 | 9572 | 29 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 14 | 9621 | 30 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
-| [auth](#auth) | 36 | 4765 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
+| [auth](#auth) | 36 | 4771 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
 | [security](#security) | 14 | 1617 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 47 | 5862 | 72 | schema_migrations | system, cron, auth, security, media, shared |
-| [payments](#payments) | 28 | 5435 | 130 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
+| [payments](#payments) | 28 | 5455 | 131 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
 | [delivery](#delivery) | 13 | 2255 | 50 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, auth, settings и ещё 4 |
 | [prom](#prom) | 19 | 4436 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 11 |
 | [analytics](#analytics) | 25 | 5265 | 133 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, shared, db и ещё 8 |
@@ -20,7 +20,7 @@
 | [notifications](#notifications) | 7 | 1497 | 36 | notification_outbox, order_history | security, db, settings, system, orders, shared и ещё 6 |
 | [cron](#cron) | 8 | 766 | 19 | cron_jobs | db, ui, i18n, auth, security, system и ещё 3 |
 | [cart](#cart) | 15 | 4087 | 58 | abandoned_carts | i18n, ui, storefront, shared, db, settings и ещё 14 |
-| [orders](#orders) | 29 | 6958 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, storefront, security и ещё 12 |
+| [orders](#orders) | 29 | 6894 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, storefront, security и ещё 12 |
 | [customers](#customers) | 28 | 2861 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
 | [reviews](#reviews) | 14 | 1894 | 50 | product_questions, product_reviews | ui, security, shared, storefront, auth, orders и ещё 3 |
 | [content](#content) | 20 | 3348 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
@@ -28,10 +28,10 @@
 | [catalog](#catalog) | 62 | 11600 | 170 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1680 | 37 | admin_logs, error_logs | ui, i18n, db, shared, auth, security и ещё 2 |
-| [storefront](#storefront) | 38 | 11808 | 165 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
+| [storefront](#storefront) | 38 | 11809 | 165 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1709 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 52 | 15710 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 52 | 15718 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 10 | 508 | 34 | customers | db, storefront, analytics, i18n |
 
 ## i18n
@@ -48,6 +48,7 @@
 | [actions/admin-locale.ts](../../app/actions/admin-locale.ts) | 23 | 1 |  |
 | [actions/locale.ts](../../app/actions/locale.ts) | 60 | 3 |  |
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
+| [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 49 | 1 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
 | [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6663 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
@@ -96,7 +97,7 @@
 | [forgot-password/page.tsx](../../app/%28shop%29/account/forgot-password/page.tsx) | 30 | 2 |  |
 | [login/page.tsx](../../app/%28shop%29/account/login/page.tsx) | 41 | 2 |  |
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
-| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 597 | 18 |  |
+| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 600 | 18 |  |
 | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 324 | 12 |  |
 | [actions/users.ts](../../app/actions/users.ts) | 320 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
@@ -111,9 +112,9 @@
 | [auth/google-sign-in-button.tsx](../../components/shop/auth/google-sign-in-button.tsx) | 92 | 2 |  |
 | [auth/login-form.tsx](../../components/shop/auth/login-form.tsx) | 88 | 1 |  |
 | [auth/phone-guard.tsx](../../components/shop/auth/phone-guard.tsx) | 30 | 1 |  |
-| [auth/phone-required-dialog.tsx](../../components/shop/auth/phone-required-dialog.tsx) | 88 | 1 |  |
-| [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 118 | 1 |  |
-| [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 88 | 1 |  |
+| [auth/phone-required-dialog.tsx](../../components/shop/auth/phone-required-dialog.tsx) | 89 | 1 |  |
+| [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 119 | 1 |  |
+| [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 89 | 1 |  |
 | [components/staff-2fa-card.tsx](../../components/staff-2fa-card.tsx) | 238 | 1 |  |
 | [users/users-manager.tsx](../../components/users/users-manager.tsx) | 636 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
@@ -243,7 +244,7 @@
 | [shop/payment-delivery-badges.tsx](../../components/shop/payment-delivery-badges.tsx) | 58 | 2 |  |
 | [ui/checkbox.tsx](../../components/ui/checkbox.tsx) | 30 | 1 |  |
 | [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 194 | 5 | Background issuing and automatic retry of Checkbox receipts. |
-| [lib/checkbox.ts](../../lib/checkbox.ts) | 519 | 21 | Checkbox ПРРО (програмний РРО) fiscalization. |
+| [lib/checkbox.ts](../../lib/checkbox.ts) | 539 | 22 | Checkbox ПРРО (програмний РРО) fiscalization. |
 | [payments/clients.ts](../../lib/payments/clients.ts) | 710 | 24 |  |
 | [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 147 | 2 |  |
 | [payments/iban-qr.ts](../../lib/payments/iban-qr.ts) | 45 | 2 |  |
@@ -480,7 +481,7 @@
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 258 | 2 |  |
 | [actions/orders.ts](../../app/actions/orders.ts) | 954 | 13 |  |
-| [actions/shop.ts](../../app/actions/shop.ts) | 1709 | 28 |  |
+| [actions/shop.ts](../../app/actions/shop.ts) | 1645 | 28 |  |
 | [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 26 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 9 | 1 |  |
 | [orders/page.tsx](../../app/admin/orders/page.tsx) | 39 | 1 |  |
@@ -802,7 +803,7 @@
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 119 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 186 | 1 |  |
-| [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 551 | 6 |  |
+| [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 552 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 312 | 6 |  |
 | [shop/site-header.tsx](../../components/shop/site-header.tsx) | 223 | 2 |  |
@@ -909,7 +910,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 181 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 189 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
