@@ -99,6 +99,16 @@ export function ProductPurchasePanel({
     product.images.length > 0 ? product.images : [product.image].filter((v): v is string => Boolean(v)),
   )
 
+  // Only the ways to pay that are switched on in the settings.
+  const has = (code: string) => paymentMethods.some((m) => m.code === code)
+  const ru = locale === 'ru'
+  const offlinePayment = has('cod')
+    ? (ru ? 'Наложенный платёж' : 'Накладений платіж') +
+      (has('requisites') ? (ru ? ' или по реквизитам' : ' або за реквізитами') : '')
+    : has('requisites')
+      ? ru ? 'Оплата по реквизитам' : 'Оплата за реквізитами'
+      : null
+
   function handleSelect(optionName: string, value: string) {
     setSelected((prev) => ({ ...prev, [optionName]: value }))
     setQty(1)
@@ -212,7 +222,7 @@ export function ProductPurchasePanel({
               </span>
             )}
             <span className="text-[28px] font-bold leading-none text-foreground lg:text-3xl">
-              {!selectedVariant && product.variants.length > 1 ? `${tp.priceFrom} ` : ''}
+              {hasVariants && !selectedVariant && product.variants.length > 1 ? `${tp.priceFrom} ` : ''}
               {formatPrice(displayPrice, product.currency, locale)}
             </span>
             {discount > 0 && (
@@ -308,14 +318,17 @@ export function ProductPurchasePanel({
         )}
 
         <div className="space-y-2 border-t border-border pt-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Truck className="size-4 shrink-0 text-primary" />
-            {locale === 'ru' ? 'Нова Пошта по всей Украине' : 'Нова Пошта по всій Україні'}
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CreditCard className="size-4 shrink-0 text-primary" />
-            {locale === 'ru' ? 'Наложенный платёж или по реквизитам' : 'Накладений платіж або за реквізитами'}
-          </div>
+          {deliveryMethods.some((m) => m.code === 'nova_poshta') && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Truck className="size-4 shrink-0 text-primary" />
+              {locale === 'ru' ? 'Нова Пошта по всей Украине' : 'Нова Пошта по всій Україні'}
+            </div>
+          )}
+          {offlinePayment && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CreditCard className="size-4 shrink-0 text-primary" /> {offlinePayment}
+            </div>
+          )}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0 text-primary" /> {tp.officialWarranty}
           </div>

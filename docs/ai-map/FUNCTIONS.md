@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1977. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1979. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -2131,10 +2131,10 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 60 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 74 | component | 1 |  |
-| SectionHeader | 1461 | component | 1 |  |
-| Field | 1485 | component | 1 |  |
-| OptionCard | 1510 | component | 1 |  |
-| OrderSuccess | 1551 | component | 1 |  |
+| SectionHeader | 1474 | component | 1 |  |
+| Field | 1498 | component | 1 |  |
+| OptionCard | 1523 | component | 1 |  |
+| OrderSuccess | 1564 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2149,18 +2149,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cartKey** | 28 | function | 2 |  |
-| clampQty | 55 | function | 2 |  |
+| **cartKey** | 28 | function | 3 |  |
+| clampQty | 55 | function | 3 |  |
 | **withFreshPrices** | 62 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
 | emitCart | 77 | function | 1 |  |
 | subscribeCart | 81 | function | 1 |  |
 | parseCart | 93 | function | 1 |  |
-| getCartSnapshot | 107 | function | 1 |  |
+| getCartSnapshot | 107 | function | 2 |  |
 | getServerCartSnapshot | 124 | function | 1 |  |
-| persistCart | 128 | function | 1 |  |
-| readBuyNow | 140 | function | 1 |  |
-| **CartProvider** | 149 | component | 1 |  |
-| **useCart** | 276 | hook | 9 |  |
+| persistCart | 128 | function | 2 |  |
+| **addCartLine** | 144 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
+| readBuyNow | 164 | function | 1 |  |
+| **CartProvider** | 173 | component | 1 |  |
+| **useCart** | 288 | hook | 9 |  |
 
 ### lib/shop/checkout-stock.ts
 
@@ -4058,10 +4059,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **normalizeUaPhone** | 2 | function | 20 | Ukrainian phone normalization to +380XXXXXXXXX. |
-| uaNationalDigits | 12 | function | 1 | National 9-digit subscriber number, if the input looks like a UA number in progress. |
-| **formatUaPhoneInput** | 24 | function | 5 | Live input mask for Ukrainian mobiles: +380 XX XXX XX XX. |
-| **formatUaPhoneDisplay** | 34 | function | 0 |  |
+| nationalPart | 5 | function | 1 | The 9 digits after +380. They never start with 0: that is the 0 of the local form (067…) typed after the prefix, or a number that is not co… |
+| **normalizeUaPhone** | 11 | function | 20 | Ukrainian phone normalization to +380XXXXXXXXX. |
+| uaNationalDigits | 21 | function | 1 | National 9-digit subscriber number, if the input looks like a UA number in progress. |
+| **formatUaPhoneInput** | 36 | function | 5 | Live input mask for Ukrainian mobiles: +380 XX XXX XX XX. |
+| **formatUaPhoneDisplay** | 46 | function | 0 |  |
 
 ### lib/shop/queries.ts
 
