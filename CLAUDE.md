@@ -119,6 +119,9 @@ A template = palette + fonts + texts on top of one of 7 art directions
   a prize may ask for more of them. Settings are rows of
   `festive_settings`; prizes go through `lib/shop/prize-draw.ts`, shared with the
   wheel. Effects never show on checkout or account pages.
+- Every storefront window has the class `tpl-pop`: entrance and exit per art direction
+  are in `app/(shop)/popup-motion.css`, off with "reduce motion". A window must stay
+  mounted while it closes (`open` state, not `return null`), or the exit is lost.
 - Popups take `themed` and must use palette variables for every template except
   `classic`. `[data-palette='id']` gives a box in the admin the same palette.
 

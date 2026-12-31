@@ -86,7 +86,7 @@ export function PromoPopupHost({ promo, themed }: { promo: ActivePromotion; them
       <DialogContent
         data-testid="promo-popup"
         className={cn(
-          'max-w-[calc(100vw-2rem)] overflow-hidden p-0 sm:max-w-md',
+          'tpl-pop tpl-pop-ad max-w-[calc(100vw-2rem)] overflow-hidden p-0 sm:max-w-md',
           themed && '[&>button]:text-primary-foreground',
         )}
       >
@@ -107,7 +107,7 @@ export function PromoPopupHost({ promo, themed }: { promo: ActivePromotion; them
           </p>
           <p
             className={cn(
-              'mt-2 inline-block rounded-full px-3 py-1 text-lg font-bold',
+              'tpl-pop-badge mt-2 inline-block rounded-full px-3 py-1 text-lg font-bold',
               themed ? 'bg-(--pop) text-(--pop-foreground)' : 'bg-white/15',
             )}
           >
@@ -126,7 +126,7 @@ export function PromoPopupHost({ promo, themed }: { promo: ActivePromotion; them
             href={localizedPath('/promotions', locale)}
             onClick={() => setOpen(false)}
             className={cn(
-              'block px-4 py-3 text-center text-base font-semibold transition',
+              'tpl-pop-cta block px-4 py-3 text-center text-base font-semibold transition',
               themed
                 ? 'rounded-(--btn-radius,var(--radius)) bg-primary text-primary-foreground hover:bg-primary/90'
                 : 'rounded-xl bg-[#EA580C] text-white hover:bg-[#c2410c]',

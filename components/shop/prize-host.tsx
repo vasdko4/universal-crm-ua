@@ -86,7 +86,7 @@ export function PrizeHost({ game, adId, showing, style, icon, labels, testId, ch
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="tpl-wheel-dialog focus:outline-none"
+          className="tpl-pop tpl-wheel-dialog focus:outline-none"
           data-testid={testId}
           data-wheel-style={style}
           // The window itself, not its closing cross: what is inside loads a moment later.

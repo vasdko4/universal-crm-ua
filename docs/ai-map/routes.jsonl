@@ -29,8 +29,8 @@
 {"url":"/admin/logs","type":"page","method":"GET","file":"app/admin/logs/page.tsx","line":7,"guards":["requireOwner('logs')"],"reads":["admin_logs","store_settings","user"]}
 {"url":"/admin/media","type":"page","method":"GET","file":"app/admin/media/page.tsx","line":7,"guards":["requirePermission('products')"],"reads":["media_library"]}
 {"url":"/admin/modal-ads","type":"page","method":"GET","file":"app/admin/modal-ads/page.tsx","line":9,"guards":["requirePermission('modal_ads')"],"reads":["modal_ads","store_settings"]}
-{"url":"/admin/modal-ads/festive","type":"page","method":"GET","file":"app/admin/modal-ads/festive/page.tsx","line":11,"guards":["requirePermission('modal_ads')"],"reads":["festive_settings","promotions","store_settings","wheel_spins"]}
-{"url":"/admin/modal-ads/wheel","type":"page","method":"GET","file":"app/admin/modal-ads/wheel/page.tsx","line":8,"guards":["requirePermission('modal_ads')"],"reads":["discount_wheel","promotions","store_settings","wheel_spins"]}
+{"url":"/admin/modal-ads/festive","type":"page","method":"GET","file":"app/admin/modal-ads/festive/page.tsx","line":12,"guards":["requirePermission('modal_ads')"],"reads":["festive_settings","promotions","store_settings","wheel_spins"]}
+{"url":"/admin/modal-ads/wheel","type":"page","method":"GET","file":"app/admin/modal-ads/wheel/page.tsx","line":9,"guards":["requirePermission('modal_ads')"],"reads":["discount_wheel","promotions","store_settings","wheel_spins"]}
 {"url":"/admin/orders","type":"page","method":"GET","file":"app/admin/orders/page.tsx","line":8,"guards":["requirePermission('orders')"],"reads":["orders","payments"]}
 {"url":"/admin/orders/[id]","type":"page","method":"GET","file":"app/admin/orders/[id]/page.tsx","line":10,"guards":["requirePermission('orders')"],"reads":["delivery_methods","fiscal_refunds","order_history","order_items","orders","payments","products","store_settings"]}
 {"url":"/admin/orders/new","type":"page","method":"GET","file":"app/admin/orders/new/page.tsx","line":7,"guards":["requireWritePermission('orders')"],"reads":["delivery_methods"]}

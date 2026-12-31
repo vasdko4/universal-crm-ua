@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy } from 'lucide-react'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { PrizeBurst } from '@/components/shop/prize-burst'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { formatPrice } from '@/lib/shop/format'
 import type { WheelPrize } from '@/lib/shop/wheel'
@@ -90,6 +91,7 @@ export function PrizeResult({ prize, locale, repeated, onLeave }: {
       <Link href={localizedPath('/catalog', locale)} onClick={onLeave} className="tpl-wheel-spin">
         {t.shop}
       </Link>
+      {isPrize && !repeated && <PrizeBurst />}
     </div>
   )
 }

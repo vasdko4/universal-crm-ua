@@ -1,0 +1,227 @@
+/*
+ * How the storefront windows appear, live and leave: ads, promotion, wheel,
+ * games, sign-in, language, one-click order. `tpl-pop` is the class of the
+ * window; the entrance comes from the art direction of the active template.
+ * The dialog is centred with `translate`, so `transform` is free here.
+ * With "reduce motion" on, only the plain fade of ui/dialog.tsx remains.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    --pop-in: tpl-pop-rise;
+    --pop-out: tpl-pop-sink;
+    --pop-time: 0.42s;
+    --pop-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  body:has([data-style='soft']) {
+    --pop-in: tpl-pop-bounce;
+    --pop-out: tpl-pop-shrink;
+    --pop-time: 0.55s;
+    --pop-ease: cubic-bezier(0.34, 1.45, 0.5, 1);
+  }
+  body:has([data-style='tech']) {
+    --pop-in: tpl-pop-screen;
+    --pop-out: tpl-pop-screen-off;
+  }
+  body:has([data-style='editorial']) {
+    --pop-in: tpl-pop-curtain;
+    --pop-time: 0.7s;
+  }
+  body:has([data-style='market']) {
+    --pop-in: tpl-pop-drop;
+    --pop-out: tpl-pop-lift;
+    --pop-time: 0.6s;
+    --pop-ease: cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  body:has([data-style='natural']) {
+    --pop-in: tpl-pop-sway;
+    --pop-time: 0.7s;
+  }
+  body:has([data-style='bold']) {
+    --pop-in: tpl-pop-stamp;
+    --pop-out: tpl-pop-shrink;
+    --pop-time: 0.34s;
+    --pop-ease: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  body:has([data-style='minimal']) {
+    --pop-in: tpl-pop-slide;
+    --pop-out: tpl-pop-slide-out;
+  }
+
+  .tpl-pop[data-state='open'] {
+    animation: var(--pop-in) var(--pop-time) var(--pop-ease) backwards;
+  }
+  .tpl-pop[data-state='closed'] {
+    animation: var(--pop-out) 0.2s ease-in forwards;
+  }
+
+  /* What is inside comes one after another. */
+  .tpl-wheel-dialog .tpl-wheel-copy > *,
+  .tpl-pop-ad :is(h2, p, .tpl-pop-badge, .tpl-pop-cta) {
+    animation: tpl-pop-item 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+  }
+  .tpl-wheel-dialog .tpl-wheel-copy > :nth-child(2),
+  .tpl-pop-ad h2 {
+    animation-delay: 0.19s;
+  }
+  .tpl-wheel-dialog .tpl-wheel-copy > :nth-child(3),
+  .tpl-pop-ad p {
+    animation-delay: 0.26s;
+  }
+  .tpl-wheel-dialog .tpl-wheel-copy > :nth-child(n + 4),
+  .tpl-pop-ad .tpl-pop-cta {
+    animation-delay: 0.33s;
+  }
+  .tpl-pop-ad img {
+    animation: tpl-pop-photo 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .tpl-wheel-dialog .tpl-wheel-disc {
+    animation: tpl-pop-roll 0.95s cubic-bezier(0.2, 0.9, 0.3, 1.08) backwards;
+  }
+  .tpl-wheel-dialog .tpl-game-cover {
+    animation:
+      tpl-pop-roll 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards,
+      tpl-pop-float 3.6s ease-in-out 0.7s infinite;
+  }
+
+  /* A light runs over the main button now and then. */
+  .tpl-pop-cta,
+  .tpl-wheel-dialog .tpl-wheel-spin {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.38) 50%, transparent 62%);
+      transform: translateX(-110%);
+      animation: tpl-pop-shine 4.5s ease-in-out 1.2s infinite;
+      pointer-events: none;
+    }
+    &:disabled::after {
+      content: none;
+    }
+  }
+
+  .tpl-wheel-button {
+    animation: tpl-pop-item 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .tpl-wheel-button-disc > * {
+    animation: tpl-pop-nudge 7s ease-in-out 3s infinite;
+  }
+
+  .tpl-wheel-dialog .tpl-wheel-prize {
+    animation: tpl-pop-prize 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s backwards;
+  }
+}
+
+/* Paper pieces over a new prize; not drawn at all with "reduce motion". */
+.tpl-pop-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+
+  & i {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 0.5rem;
+    height: 0.875rem;
+    border-radius: 0.125rem;
+    background: var(--primary);
+    opacity: 0;
+    animation: tpl-pop-paper 1.7s cubic-bezier(0.15, 0.7, 0.4, 1) var(--wait) both;
+  }
+  & i:nth-child(3n) {
+    background: var(--pop, #f59e0b);
+  }
+  & i:nth-child(3n + 1) {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: #f7c325;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tpl-pop-burst {
+    display: block;
+  }
+}
+
+@keyframes tpl-pop-rise {
+  from { opacity: 0; transform: translateY(2.5rem) scale(0.95); }
+}
+@keyframes tpl-pop-sink {
+  to { opacity: 0; transform: translateY(1.25rem) scale(0.97); }
+}
+@keyframes tpl-pop-bounce {
+  from { opacity: 0; transform: scale(0.72); }
+}
+@keyframes tpl-pop-shrink {
+  to { opacity: 0; transform: scale(0.86); }
+}
+@keyframes tpl-pop-screen {
+  from { opacity: 0.4; clip-path: inset(49.5% 0); filter: brightness(1.8); }
+  to { clip-path: inset(0); }
+}
+@keyframes tpl-pop-screen-off {
+  from { clip-path: inset(0); }
+  to { opacity: 0.4; clip-path: inset(49.5% 0); filter: brightness(1.8); }
+}
+@keyframes tpl-pop-curtain {
+  from { opacity: 0; clip-path: inset(0 0 100%); transform: translateY(-1.25rem); }
+  to { clip-path: inset(0); }
+}
+@keyframes tpl-pop-drop {
+  from { opacity: 0; transform: translateY(-5rem) rotate(-2.5deg); }
+}
+@keyframes tpl-pop-lift {
+  to { opacity: 0; transform: translateY(-2.5rem); }
+}
+@keyframes tpl-pop-sway {
+  from { opacity: 0; transform: translateY(3rem) rotate(3deg); }
+  55% { opacity: 1; transform: translateY(-0.25rem) rotate(-0.8deg); }
+}
+@keyframes tpl-pop-stamp {
+  from { opacity: 0; transform: scale(1.28) rotate(2deg); }
+}
+@keyframes tpl-pop-slide {
+  from { opacity: 0; transform: translateX(3rem); }
+}
+@keyframes tpl-pop-slide-out {
+  to { opacity: 0; transform: translateX(1.5rem); }
+}
+@keyframes tpl-pop-item {
+  from { opacity: 0; transform: translateY(0.875rem); }
+}
+@keyframes tpl-pop-photo {
+  from { transform: scale(1.12); }
+}
+@keyframes tpl-pop-roll {
+  from { opacity: 0; transform: rotate(-150deg) scale(0.55); }
+}
+@keyframes tpl-pop-float {
+  50% { transform: translateY(-0.5rem) rotate(2deg); }
+}
+@keyframes tpl-pop-shine {
+  28%, 100% { transform: translateX(110%); }
+}
+@keyframes tpl-pop-nudge {
+  0%, 12%, 100% { transform: none; }
+  3% { transform: rotate(-16deg) scale(1.12); }
+  6% { transform: rotate(14deg) scale(1.12); }
+  9% { transform: rotate(-8deg); }
+}
+@keyframes tpl-pop-prize {
+  from { opacity: 0; transform: scale(0.4); }
+}
+@keyframes tpl-pop-paper {
+  from { opacity: 1; transform: rotate(0deg) scale(0.4); }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+}

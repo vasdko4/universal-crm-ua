@@ -46,7 +46,7 @@ export function PhoneRequiredDialog() {
   return (
     <Dialog open={!done}>
       <DialogContent
-        className="sm:max-w-md [&>button]:hidden"
+        className="tpl-pop sm:max-w-md [&>button]:hidden"
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >

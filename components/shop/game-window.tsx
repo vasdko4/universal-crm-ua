@@ -142,7 +142,8 @@ export function GameWindow({ game, style, locale, saved, trial = false, onPrize,
       {phase === 'done' && result ? (
         <PrizeResult prize={result.prize} repeated={result.repeated} locale={locale} onLeave={onClose} />
       ) : (
-        <div className="tpl-wheel-copy">
+        // A new step is a new block, so its lines come in again.
+        <div key={phase} className="tpl-wheel-copy">
           <DialogTitle className="tpl-wheel-title">{heading.title}</DialogTitle>
           <DialogDescription className="tpl-wheel-text" role={error ? 'alert' : undefined}>
             {heading.text}

@@ -114,8 +114,8 @@
 | /admin/logs | `requireOwner('logs')` | admin_logs, store_settings, user | [logs/page.tsx:7](../../app/admin/logs/page.tsx#L7) |
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
 | /admin/modal-ads | `requirePermission('modal_ads')` | modal_ads, store_settings | [modal-ads/page.tsx:9](../../app/admin/modal-ads/page.tsx#L9) |
-| /admin/modal-ads/festive | `requirePermission('modal_ads')` | festive_settings, promotions, store_settings, wheel_spins | [festive/page.tsx:11](../../app/admin/modal-ads/festive/page.tsx#L11) |
-| /admin/modal-ads/wheel | `requirePermission('modal_ads')` | discount_wheel, promotions, store_settings, wheel_spins | [wheel/page.tsx:8](../../app/admin/modal-ads/wheel/page.tsx#L8) |
+| /admin/modal-ads/festive | `requirePermission('modal_ads')` | festive_settings, promotions, store_settings, wheel_spins | [festive/page.tsx:12](../../app/admin/modal-ads/festive/page.tsx#L12) |
+| /admin/modal-ads/wheel | `requirePermission('modal_ads')` | discount_wheel, promotions, store_settings, wheel_spins | [wheel/page.tsx:9](../../app/admin/modal-ads/wheel/page.tsx#L9) |
 | /admin/orders | `requirePermission('orders')` | orders, payments | [orders/page.tsx:8](../../app/admin/orders/page.tsx#L8) |
 | /admin/orders/[id] | `requirePermission('orders')` | delivery_methods, fiscal_refunds, order_history, order_items, orders, payments и ещё 2 | [[id]/page.tsx:10](../../app/admin/orders/%5Bid%5D/page.tsx#L10) |
 | /admin/orders/new | `requireWritePermission('orders')` | delivery_methods | [new/page.tsx:7](../../app/admin/orders/new/page.tsx#L7) |

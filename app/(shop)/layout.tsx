@@ -41,6 +41,7 @@ import './shop-styles.css'
 import './wheel.css'
 import './festive.css'
 import './games.css'
+import './popup-motion.css'
 
 export const dynamic = 'force-dynamic'
 

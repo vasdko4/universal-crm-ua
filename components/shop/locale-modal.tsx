@@ -94,7 +94,7 @@ export function LocaleModal({
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-sm [&>button]:hidden" onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="tpl-pop max-w-sm [&>button]:hidden" onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader className="items-center text-center">
           <DialogTitle className="text-xl">{dict.header.chooseLanguage}</DialogTitle>
           <DialogDescription>{dict.header.chooseLanguageDesc}</DialogDescription>

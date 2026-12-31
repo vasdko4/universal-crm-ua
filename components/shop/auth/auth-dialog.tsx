@@ -53,7 +53,7 @@ export function AuthDialogProvider({
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-md"
+          className="tpl-pop max-h-[90vh] gap-0 overflow-y-auto p-0 sm:max-w-md"
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}

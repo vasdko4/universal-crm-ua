@@ -4,6 +4,7 @@ import { requirePermission } from '@/lib/session'
 import { getTemplate } from '@/lib/shop/templates'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import '@/app/(shop)/wheel.css'
+import '@/app/(shop)/popup-motion.css'
 
 export default async function WheelPage() {
   await requirePermission('modal_ads')
