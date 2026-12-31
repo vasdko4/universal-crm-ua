@@ -1,6 +1,7 @@
 import { getPublicApprovedReviews, createReview } from '@/app/actions/feedback'
 import { ok, fail, parseListParams, readJson, parsePositiveInt } from '@/lib/api/helpers'
 import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
+import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { csrfCheck } from '@/lib/api/csrf'
 
 export async function GET(req: Request) {
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
     if (parsed == null) return fail('Некорректный productId', 400)
     productId = parsed
   }
-  const result = await getPublicApprovedReviews({ page, pageSize, productId })
+  const result = await getPublicApprovedReviews({ page, pageSize, productId, locale: localeFromRequest(req) })
   return ok(result.items, {
     total: result.total,
     page: result.page,

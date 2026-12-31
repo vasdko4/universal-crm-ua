@@ -22,7 +22,7 @@ import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
  * price is ever computed here; the app shows the promo as a checkout discount.
  *
  * Response: [{ id, name, type: "percent" | "fixed", value, startsAt, endsAt,
- *   products: [{ id, name, price, oldPrice, image }] }] — soonest-ending
+ *   products: [{ id, slug, name, price, oldPrice, image }] }] — soonest-ending
  * first (dated promos before open-ended, same order as the web page/banner),
  * empty array when no live promos.
  */
@@ -33,12 +33,15 @@ export async function GET(request: Request) {
 
   const locale = localeFromRequest(request)
   const promotions = await getActivePromotions()
-  const withProducts = await Promise.all(
-    promotions.map(async (promo) => ({
-      promo,
-      products: await getPromotionProducts(promo, 8, locale),
-    })),
-  )
+  // Like the web page: a campaign with nothing to show is left out.
+  const withProducts = (
+    await Promise.all(
+      promotions.map(async (promo) => ({
+        promo,
+        products: await getPromotionProducts(promo, 8, locale),
+      })),
+    )
+  ).filter(({ products }) => products.length > 0)
 
   return ok(
     withProducts.map(({ promo, products }) => ({
@@ -50,6 +53,7 @@ export async function GET(request: Request) {
       endsAt: promo.endsAt,
       products: products.map((p) => ({
         id: p.id,
+        slug: p.slug,
         name: p.name,
         price: p.price,
         oldPrice: p.oldPrice,

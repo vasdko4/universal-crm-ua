@@ -2936,6 +2936,7 @@
    "app/actions/favorites.ts#mergeFavorites",
    "app/actions/feedback.ts#attachProductNames",
    "app/actions/feedback.ts#requireExistingProduct",
+   "app/actions/groups.ts#getGroups",
    "app/actions/import.ts#updateImportedProduct",
    "app/actions/import.ts#runImport",
    "app/actions/orders.ts#searchProductsForOrder",

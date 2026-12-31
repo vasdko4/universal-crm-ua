@@ -12,10 +12,10 @@
 | GET | /api/admin/products/export | `getAdminUserWithPermission('products')`, `isRateLimited('admin-products-export')` | — | [export/route.ts:9](../../app/api/admin/products/export/route.ts#L9) |
 | POST | /api/admin/upload | `csrfCheck`, `getAdminUser`, `isRateLimited('admin-upload')`, `staffTwoFactorSatisfied` | media_library | [upload/route.ts:24](../../app/api/admin/upload/route.ts#L24) |
 | GET | /api/articles | **нет** | — | [articles/route.ts:9](../../app/api/articles/route.ts#L9) |
-| POST | /api/articles | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [articles/route.ts:48](../../app/api/articles/route.ts#L48) |
-| DELETE | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | admin_logs, articles | [[id]/route.ts:32](../../app/api/articles/%5Bid%5D/route.ts#L32) |
-| GET | /api/articles/[id] | **нет** | — | [[id]/route.ts:6](../../app/api/articles/%5Bid%5D/route.ts#L6) |
-| PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:15](../../app/api/articles/%5Bid%5D/route.ts#L15) |
+| POST | /api/articles | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [articles/route.ts:44](../../app/api/articles/route.ts#L44) |
+| DELETE | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | admin_logs, articles | [[id]/route.ts:35](../../app/api/articles/%5Bid%5D/route.ts#L35) |
+| GET | /api/articles/[id] | **нет** | — | [[id]/route.ts:8](../../app/api/articles/%5Bid%5D/route.ts#L8) |
+| PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:18](../../app/api/articles/%5Bid%5D/route.ts#L18) |
 | GET | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
 | POST | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
 | GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:56](../../app/api/cron/analytics-retention/route.ts#L56) |
@@ -30,24 +30,24 @@
 | GET | /api/media | **нет** | — | [media/route.ts:11](../../app/api/media/route.ts#L11) |
 | GET | /api/orders | `getAdminUserWithPermission('orders')` | — | [orders/route.ts:12](../../app/api/orders/route.ts#L12) |
 | POST | /api/orders | `csrfCheck`, `getAdminUserWithWritePermission('orders')` | analytics_events, customers, order_history, order_items, orders, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [orders/route.ts:50](../../app/api/orders/route.ts#L50) |
-| POST | /api/orders/[id]/message | `csrfCheck`, `getAdminUserWithWritePermission('orders')`, `isRateLimited('order-message')` | error_logs, order_history | [message/route.ts:19](../../app/api/orders/%5Bid%5D/message/route.ts#L19) |
+| POST | /api/orders/[id]/message | `csrfCheck`, `getAdminUserWithWritePermission('orders')`, `isRateLimited('order-message')` | error_logs, order_history | [message/route.ts:20](../../app/api/orders/%5Bid%5D/message/route.ts#L20) |
 | GET | /api/pages | **нет** | — | [pages/route.ts:8](../../app/api/pages/route.ts#L8) |
-| POST | /api/pages | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [pages/route.ts:38](../../app/api/pages/route.ts#L38) |
-| DELETE | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | admin_logs, pages | [[id]/route.ts:41](../../app/api/pages/%5Bid%5D/route.ts#L41) |
+| POST | /api/pages | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [pages/route.ts:30](../../app/api/pages/route.ts#L30) |
+| DELETE | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | admin_logs, pages | [[id]/route.ts:35](../../app/api/pages/%5Bid%5D/route.ts#L35) |
 | GET | /api/pages/[id] | **нет** | — | [[id]/route.ts:8](../../app/api/pages/%5Bid%5D/route.ts#L8) |
-| PUT | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [[id]/route.ts:24](../../app/api/pages/%5Bid%5D/route.ts#L24) |
+| PUT | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [[id]/route.ts:18](../../app/api/pages/%5Bid%5D/route.ts#L18) |
 | GET | /api/payments/liqpay/callback | **нет** | — | [callback/route.ts:16](../../app/api/payments/liqpay/callback/route.ts#L16) |
 | POST | /api/payments/liqpay/callback | `isRateLimited('liqpay-webhook-ip')`, `liqpayVerifyCallback` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:27](../../app/api/payments/liqpay/callback/route.ts#L27) |
 | GET | /api/payments/monobank/callback | **нет** | — | [callback/route.ts:17](../../app/api/payments/monobank/callback/route.ts#L17) |
 | POST | /api/payments/monobank/callback | `isRateLimited('mono-webhook')`, `isRateLimited('mono-webhook-ip')` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:28](../../app/api/payments/monobank/callback/route.ts#L28) |
 | GET | /api/payments/wayforpay/callback | **нет** | — | [callback/route.ts:18](../../app/api/payments/wayforpay/callback/route.ts#L18) |
 | POST | /api/payments/wayforpay/callback | `isRateLimited('wfp-webhook-ip')`, `wayforpayVerifyCallback` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:43](../../app/api/payments/wayforpay/callback/route.ts#L43) |
-| GET | /api/questions | **нет** | — | [questions/route.ts:6](../../app/api/questions/route.ts#L6) |
-| POST | /api/questions | `csrfCheck`, `isRateLimited('questions')` | product_questions | [questions/route.ts:25](../../app/api/questions/route.ts#L25) |
+| GET | /api/questions | **нет** | — | [questions/route.ts:7](../../app/api/questions/route.ts#L7) |
+| POST | /api/questions | `csrfCheck`, `isRateLimited('questions')` | product_questions | [questions/route.ts:26](../../app/api/questions/route.ts#L26) |
 | DELETE | /api/questions/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | admin_logs, product_questions | [[id]/route.ts:25](../../app/api/questions/%5Bid%5D/route.ts#L25) |
 | PATCH | /api/questions/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | product_questions | [[id]/route.ts:8](../../app/api/questions/%5Bid%5D/route.ts#L8) |
-| GET | /api/reviews | **нет** | — | [reviews/route.ts:6](../../app/api/reviews/route.ts#L6) |
-| POST | /api/reviews | `csrfCheck`, `isRateLimited('reviews')` | product_reviews | [reviews/route.ts:25](../../app/api/reviews/route.ts#L25) |
+| GET | /api/reviews | **нет** | — | [reviews/route.ts:7](../../app/api/reviews/route.ts#L7) |
+| POST | /api/reviews | `csrfCheck`, `isRateLimited('reviews')` | product_reviews | [reviews/route.ts:26](../../app/api/reviews/route.ts#L26) |
 | DELETE | /api/reviews/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | admin_logs, product_reviews | [[id]/route.ts:29](../../app/api/reviews/%5Bid%5D/route.ts#L29) |
 | PATCH | /api/reviews/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | product_reviews | [[id]/route.ts:8](../../app/api/reviews/%5Bid%5D/route.ts#L8) |
 | GET | /api/search | `isRateLimited('search')` | — | [search/route.ts:7](../../app/api/search/route.ts#L7) |
@@ -57,7 +57,7 @@
 | GET | /api/v1/delivery/nova-poshta/warehouses | `isRateLimited('v1-np-warehouses')` | — | [warehouses/route.ts:17](../../app/api/v1/delivery/nova-poshta/warehouses/route.ts#L17) |
 | GET | /api/v1/me/orders | `getShopUser`, `isRateLimited('api-v1-me-orders')` | — | [orders/route.ts:25](../../app/api/v1/me/orders/route.ts#L25) |
 | GET | /api/v1/me/orders/[id] | `getShopUser`, `isRateLimited('api-v1-me-order')` | — | [[id]/route.ts:23](../../app/api/v1/me/orders/%5Bid%5D/route.ts#L23) |
-| POST | /api/v1/orders | `csrfCheck`, `isRateLimited` | abandoned_carts, analytics_events, customers, notification_outbox, order_history, order_items, orders, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [orders/route.ts:179](../../app/api/v1/orders/route.ts#L179) |
+| POST | /api/v1/orders | `csrfCheck`, `isRateLimited` | abandoned_carts, analytics_events, customers, notification_outbox, order_history, order_items, orders, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [orders/route.ts:185](../../app/api/v1/orders/route.ts#L185) |
 | GET | /api/v1/orders/[number] | `isRateLimited('api-v1-order-lookup')` | — | [[number]/route.ts:33](../../app/api/v1/orders/%5Bnumber%5D/route.ts#L33) |
 | GET | /api/v1/orders/[number]/payment | `isRateLimited('api-v1-order-payment')` | — | [payment/route.ts:35](../../app/api/v1/orders/%5Bnumber%5D/payment/route.ts#L35) |
 | POST | /api/v1/orders/lookup | `isRateLimited('api-v1-order-lookup')` | — | [lookup/route.ts:29](../../app/api/v1/orders/lookup/route.ts#L29) |
@@ -108,7 +108,7 @@
 | /admin/customers | `requirePermission('customers')` | customer_contacts, customers, orders, payments | [customers/page.tsx:8](../../app/admin/customers/page.tsx#L8) |
 | /admin/delivery | `requirePermission('delivery')` | delivery_methods | [delivery/page.tsx:7](../../app/admin/delivery/page.tsx#L7) |
 | /admin/error-logs | `requireOwner('logs')` | error_logs, store_settings, user | [error-logs/page.tsx:8](../../app/admin/error-logs/page.tsx#L8) |
-| /admin/groups | `requirePermission('groups')` | product_group_items, product_groups | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
+| /admin/groups | `requirePermission('groups')` | product_group_items, product_groups, products | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
 | /admin/import | `requirePermission('import')` | import_tasks | [import/page.tsx:8](../../app/admin/import/page.tsx#L8) |
 | /admin/logs | `requireOwner('logs')` | admin_logs, store_settings, user | [logs/page.tsx:7](../../app/admin/logs/page.tsx#L7) |
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
@@ -237,26 +237,26 @@
 | addFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:42](../../app/actions/favorites.ts#L42) |
 | removeFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:55](../../app/actions/favorites.ts#L55) |
 | mergeFavorites | `getShopUser` | user_favorites | [actions/favorites.ts:67](../../app/actions/favorites.ts#L67) |
-| getReviews | `assertPermission('reviews')` | — | [actions/feedback.ts:36](../../app/actions/feedback.ts#L36) |
-| getPublicApprovedReviews | **нет** | — | [actions/feedback.ts:56](../../app/actions/feedback.ts#L56) |
-| getReviewsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:88](../../app/actions/feedback.ts#L88) |
-| createReview | `isRateLimited('feedback-create')` | product_reviews | [actions/feedback.ts:117](../../app/actions/feedback.ts#L117) |
-| setReviewStatus | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:157](../../app/actions/feedback.ts#L157) |
-| replyToReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:167](../../app/actions/feedback.ts#L167) |
-| deleteReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:177](../../app/actions/feedback.ts#L177) |
-| getQuestions | `assertPermission('reviews')` | — | [actions/feedback.ts:194](../../app/actions/feedback.ts#L194) |
-| getPublicAnsweredQuestions | **нет** | — | [actions/feedback.ts:212](../../app/actions/feedback.ts#L212) |
-| getQuestionsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:241](../../app/actions/feedback.ts#L241) |
-| createQuestion | `isRateLimited('feedback-create')` | product_questions | [actions/feedback.ts:255](../../app/actions/feedback.ts#L255) |
-| answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:283](../../app/actions/feedback.ts#L283) |
-| deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:297](../../app/actions/feedback.ts#L297) |
-| getGroups | `assertPermission('groups')` | — | [actions/groups.ts:24](../../app/actions/groups.ts#L24) |
-| getSiteGroups | `assertPermission('groups')` | — | [actions/groups.ts:40](../../app/actions/groups.ts#L40) |
-| getMarketplaceCategories | `assertPermission('groups')` | — | [actions/groups.ts:45](../../app/actions/groups.ts#L45) |
-| createGroup | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:101](../../app/actions/groups.ts#L101) |
-| updateGroup | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:122](../../app/actions/groups.ts#L122) |
-| deleteGroup | `assertWritePermission('groups')` | product_group_items, product_groups | [actions/groups.ts:167](../../app/actions/groups.ts#L167) |
-| toggleGroupActive | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:204](../../app/actions/groups.ts#L204) |
+| getReviews | `assertPermission('reviews')` | — | [actions/feedback.ts:39](../../app/actions/feedback.ts#L39) |
+| getPublicApprovedReviews | **нет** | — | [actions/feedback.ts:59](../../app/actions/feedback.ts#L59) |
+| getReviewsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:91](../../app/actions/feedback.ts#L91) |
+| createReview | `isRateLimited('feedback-create')` | product_reviews | [actions/feedback.ts:120](../../app/actions/feedback.ts#L120) |
+| setReviewStatus | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:160](../../app/actions/feedback.ts#L160) |
+| replyToReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:170](../../app/actions/feedback.ts#L170) |
+| deleteReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:180](../../app/actions/feedback.ts#L180) |
+| getQuestions | `assertPermission('reviews')` | — | [actions/feedback.ts:197](../../app/actions/feedback.ts#L197) |
+| getPublicAnsweredQuestions | **нет** | — | [actions/feedback.ts:215](../../app/actions/feedback.ts#L215) |
+| getQuestionsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:244](../../app/actions/feedback.ts#L244) |
+| createQuestion | `isRateLimited('feedback-create')` | product_questions | [actions/feedback.ts:258](../../app/actions/feedback.ts#L258) |
+| answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:286](../../app/actions/feedback.ts#L286) |
+| deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:300](../../app/actions/feedback.ts#L300) |
+| getGroups | `assertPermission('groups')` | — | [actions/groups.ts:25](../../app/actions/groups.ts#L25) |
+| getSiteGroups | `assertPermission('groups')` | — | [actions/groups.ts:42](../../app/actions/groups.ts#L42) |
+| getMarketplaceCategories | `assertPermission('groups')` | — | [actions/groups.ts:47](../../app/actions/groups.ts#L47) |
+| createGroup | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:103](../../app/actions/groups.ts#L103) |
+| updateGroup | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:124](../../app/actions/groups.ts#L124) |
+| deleteGroup | `assertWritePermission('groups')` | product_group_items, product_groups | [actions/groups.ts:169](../../app/actions/groups.ts#L169) |
+| toggleGroupActive | `assertWritePermission('groups')` | product_groups | [actions/groups.ts:206](../../app/actions/groups.ts#L206) |
 | getImportTasks | `assertPermission('import')` | — | [actions/import.ts:29](../../app/actions/import.ts#L29) |
 | deleteImportTask | `assertWritePermission('import')` | import_tasks | [actions/import.ts:38](../../app/actions/import.ts#L38) |
 | runImport | `assertWritePermission('import')` | import_tasks, products | [actions/import.ts:99](../../app/actions/import.ts#L99) |

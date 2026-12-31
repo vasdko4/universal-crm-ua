@@ -60,11 +60,11 @@ function validBody(): Record<string, unknown> {
   }
 }
 
-function post(body: unknown) {
+function post(body: unknown, headers: Record<string, string> = {}) {
   return POST(
     new Request('http://localhost/api/v1/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify(body),
     }) as never,
   )
@@ -262,12 +262,22 @@ describe('POST /api/v1/orders — guest checkout', () => {
     })
   })
 
+  it('answers in the language of the request, Ukrainian by default', async () => {
+    const { getDictionary } = await import('@/lib/i18n/dictionaries')
+    const body = validBody()
+    body.customer = { firstName: 'Іван', phone: '123' }
+    const uk = (await (await post(body)).json()) as { error?: string }
+    expect(uk.error).toBe(getDictionary('uk').serverErrors.invalidPhone)
+    const ru = (await (await post(body, { 'x-locale': 'ru' })).json()) as { error?: string }
+    expect(ru.error).toBe(getDictionary('ru').serverErrors.invalidPhone)
+  })
+
   it('returns a generic 500 without leaking internals when the checkout throws', async () => {
     mockedCreate.mockRejectedValueOnce(new Error('ECONNREFUSED db.internal:5432 secret'))
     const res = await post(validBody())
     expect(res.status).toBe(500)
     const json = (await res.json()) as { error?: string }
-    expect(json.error).toBe('Не удалось создать заказ')
+    expect(json.error).toBe('Не вдалося створити замовлення')
     expect(json.error).not.toContain('ECONNREFUSED')
     expect(json.error).not.toContain('secret')
   })

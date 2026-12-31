@@ -5,6 +5,9 @@ import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { getActiveDeliveryMethods, getActivePaymentMethods } from '@/lib/shop/queries'
 import { normalizeUaPhone } from '@/lib/shop/phone'
+import type { Locale } from '@/lib/i18n/config'
+import { getDictionary } from '@/lib/i18n/dictionaries'
+import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { looksLikeEmail } from '@/lib/text'
 
 export const dynamic = 'force-dynamic'
@@ -81,25 +84,28 @@ function validateV1OrderBody(
   body: Record<string, unknown>,
   deliveryCodes: Set<string>,
   paymentCodes: Set<string>,
+  locale: Locale,
 ): ValidationResult {
+  const t = getDictionary(locale).serverErrors
+  const allowed = locale === 'ru' ? 'Допустимые' : 'Допустимі'
   // --- items ---
   if (!Array.isArray(body.items) || body.items.length === 0) {
-    return { ok: false, error: 'Заказ должен содержать хотя бы один товар' }
+    return { ok: false, error: t.cartEmpty }
   }
   if (body.items.length > MAX_ITEMS) {
-    return { ok: false, error: `Слишком много позиций в заказе (максимум ${MAX_ITEMS})` }
+    return { ok: false, error: t.tooManyItems.replace('{{max}}', String(MAX_ITEMS)) }
   }
   const items: CheckoutInput['items'] = []
   for (const raw of body.items as unknown[]) {
-    if (!isRecord(raw)) return { ok: false, error: 'Некорректная позиция заказа' }
+    if (!isRecord(raw)) return { ok: false, error: t.invalidCartItem }
     const productId = toPositiveInt(raw.productId, MAX_PRODUCT_ID)
-    if (productId == null) return { ok: false, error: 'Некорректный товар в заказе' }
+    if (productId == null) return { ok: false, error: t.invalidCartItem }
     const quantity = toPositiveInt(raw.quantity, MAX_QUANTITY_PER_LINE)
-    if (quantity == null) return { ok: false, error: 'Некорректное количество товара' }
+    if (quantity == null) return { ok: false, error: t.invalidQuantity }
     const variantId =
       raw.variantId == null ? undefined : toPositiveInt(raw.variantId, MAX_PRODUCT_ID)
     if (raw.variantId != null && variantId == null) {
-      return { ok: false, error: 'Некорректный вариант товара' }
+      return { ok: false, error: t.invalidVariant }
     }
     items.push(
       variantId != null ? { productId, quantity, variantId } : { productId, quantity },
@@ -107,35 +113,35 @@ function validateV1OrderBody(
   }
 
   // --- customer ---
-  if (!isRecord(body.customer)) return { ok: false, error: 'Не указаны данные покупателя' }
+  if (!isRecord(body.customer)) return { ok: false, error: t.nameAndPhoneRequired }
   const firstName = cap(body.customer.firstName, MAX_NAME)
-  if (!firstName) return { ok: false, error: 'Укажите имя и телефон' }
+  if (!firstName) return { ok: false, error: t.nameAndPhoneRequired }
   const lastName = cap(body.customer.lastName, MAX_NAME)
   const phoneRaw = cap(body.customer.phone, MAX_PHONE)
   // UA normalization (same as one-click checkout): anything that is not a
   // plausible Ukrainian number is rejected here, never stored raw.
   const phone = phoneRaw ? normalizeUaPhone(phoneRaw) : null
-  if (!phone) return { ok: false, error: 'Некорректный номер телефона' }
+  if (!phone) return { ok: false, error: t.invalidPhone }
   const email = cap(body.customer.email, MAX_EMAIL)
-  if (email && !looksLikeEmail(email)) return { ok: false, error: 'Некорректный email' }
+  if (email && !looksLikeEmail(email)) return { ok: false, error: t.invalidEmail }
 
   // --- delivery / payment ---
-  if (!isRecord(body.delivery)) return { ok: false, error: 'Не указан способ доставки' }
+  if (!isRecord(body.delivery)) return { ok: false, error: t.deliveryMethodRequired }
   const deliveryMethod = cap(body.delivery.method, 50)
-  if (!deliveryMethod) return { ok: false, error: 'Не указан способ доставки' }
+  if (!deliveryMethod) return { ok: false, error: t.deliveryMethodRequired }
   if (!deliveryCodes.has(deliveryMethod)) {
     return {
       ok: false,
-      error: `Неизвестный способ доставки. Допустимые: ${[...deliveryCodes].join(', ') || 'нет'}`,
+      error: `${t.invalidDeliveryMethod}. ${allowed}: ${[...deliveryCodes].join(', ') || '—'}`,
     }
   }
-  if (!isRecord(body.payment)) return { ok: false, error: 'Не указан способ оплаты' }
+  if (!isRecord(body.payment)) return { ok: false, error: t.paymentMethodRequired }
   const paymentMethod = cap(body.payment.method, 50)
-  if (!paymentMethod) return { ok: false, error: 'Не указан способ оплаты' }
+  if (!paymentMethod) return { ok: false, error: t.paymentMethodRequired }
   if (!paymentCodes.has(paymentMethod)) {
     return {
       ok: false,
-      error: `Неизвестный способ оплаты. Допустимые: ${[...paymentCodes].join(', ') || 'нет'}`,
+      error: `${t.invalidPaymentMethod}. ${allowed}: ${[...paymentCodes].join(', ') || '—'}`,
     }
   }
 
@@ -182,9 +188,10 @@ export async function POST(req: NextRequest) {
   // Android app sends no Origin and is unaffected.
   const csrf = csrfCheck(req)
   if (csrf) return csrf
+  const locale = localeFromRequest(req)
   const ip = clientIp(req)
   if (await isRateLimited(RATE_LIMIT_SCOPE, ip, RATE_LIMIT_MAX_PER_MIN)) {
-    return fail('Слишком много заказов. Попробуйте позже.', 429)
+    return fail(getDictionary(locale).serverErrors.rateLimitOrders, 429)
   }
 
   const body = await readJson<unknown>(req)
@@ -202,7 +209,7 @@ export async function POST(req: NextRequest) {
     const deliveryCodes = new Set(deliveryRows.map((m) => m.code))
     const paymentCodes = new Set(paymentRows.map((m) => m.code))
 
-    const validated = validateV1OrderBody(body, deliveryCodes, paymentCodes)
+    const validated = validateV1OrderBody(body, deliveryCodes, paymentCodes, locale)
     if (!validated.ok) return fail(validated.error, 400)
 
     const result = await createStorefrontOrder(validated.value)
@@ -228,7 +235,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Заказ уже создаётся, повторите запрос с тем же ключом идемпотентности',
+          error:
+            locale === 'ru'
+              ? 'Заказ уже создаётся, повторите запрос через несколько секунд'
+              : 'Замовлення вже створюється, повторіть запит за кілька секунд',
           retryable: true,
           orderNumber: result.orderNumber,
         },
@@ -240,6 +250,6 @@ export async function POST(req: NextRequest) {
     return fail(result.error, 400)
   } catch (e) {
     console.error('[api/v1/orders] unexpected:', (e as Error).message)
-    return fail('Не удалось создать заказ', 500)
+    return fail(locale === 'ru' ? 'Не удалось создать заказ' : 'Не вдалося створити замовлення', 500)
   }
 }

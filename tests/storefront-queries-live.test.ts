@@ -68,6 +68,18 @@ describe.skipIf(!live.available)('storefront and payment reads on a live databas
     expect(await getProductPromotionDeadline(1)).toBeNull()
   })
 
+  it('a promotion over many products shows the ones on sale first', async () => {
+    const { getPromotionProducts } = await import('@/lib/shop/queries')
+    await pool.query(`
+      INSERT INTO products (id, name_uk, slug, price, quantity, is_in_stock, is_visible)
+      SELECT i, 'Акційний ' || i, 'promo' || i, 100, CASE WHEN i = 400 THEN 5 ELSE 0 END, i = 400, true
+      FROM generate_series(101, 400) i`)
+    const promo = { targetType: 'products', targetProductIds: Array.from({ length: 300 }, (_, i) => 101 + i) }
+    const shown = await getPromotionProducts(promo as never, 8)
+    expect(shown[0]?.id).toBe(400)
+    await pool.query(`DELETE FROM products WHERE id > 100`)
+  })
+
   it('payment totals cover every page', async () => {
     const { getPayments } = await import('@/app/actions/payments')
     await pool.query(`

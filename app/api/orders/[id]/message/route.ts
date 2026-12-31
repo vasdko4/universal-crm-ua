@@ -14,6 +14,7 @@ import { db } from '@/lib/db'
 import { orderHistory } from '@/lib/db/schema'
 import { getPublicSiteUrl } from '@/lib/seo'
 import { getProductSlugMap } from '@/lib/shop/queries'
+import { digitsPhone } from '@/lib/delivery/ttn'
 import { readJson, parsePositiveInt } from '@/lib/api/helpers'
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -29,11 +30,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   // That let a staff account with e.g. only the 'articles'/'pages' role
   // trigger arbitrary order emails/messenger links for any order.
   const me = await getAdminUserWithWritePermission('orders')
-  if (!me) return NextResponse.json({ error: 'Не авторизован' }, { status: 403 })
+  if (!me) return NextResponse.json({ error: 'Не авторизовано' }, { status: 403 })
 
   const { id } = await params
   const orderId = parsePositiveInt(id)
-  if (orderId == null) return NextResponse.json({ error: 'Некорректный id' }, { status: 400 })
+  if (orderId == null) return NextResponse.json({ error: 'Некоректний id' }, { status: 400 })
   const body = (await readJson<{ channel?: string; kind?: string }>(req)) ?? {}
   // Audit #10: kind/channel arrive unchecked — an unknown kind used to fall
   // through to the 'status' template and an unknown channel to
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const data = await getOrder(orderId)
-  if (!data) return NextResponse.json({ error: 'Заказ не найден' }, { status: 404 })
+  if (!data) return NextResponse.json({ error: 'Замовлення не знайдено' }, { status: 404 })
 
   const { order, items } = data
   const [storeSettings, productSlugs] = await Promise.all([
@@ -78,7 +79,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   // Messenger channels: return a deep link the client can open.
   if (channel !== 'email') {
-    const phone = (order.customerPhone ?? '').replace(/[^0-9]/g, '')
+    // Messengers need the full 380… number, orders may hold 067….
+    const phone = digitsPhone(order.customerPhone ?? '')
+    if (!phone) return NextResponse.json({ error: 'У замовленні немає телефону покупця' }, { status: 400 })
     const encoded = encodeURIComponent(msg.text)
     const links: Record<string, string> = {
       viber: `viber://chat?number=%2B${phone}`,
@@ -89,7 +92,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await db.insert(orderHistory).values({
       orderId,
       type: 'message',
-      message: `Сообщение (${channel}) подготовлено для отправки`,
+      message: `Повідомлення (${channel}) підготовлено до відправки`,
       actor: me.name,
     })
     return NextResponse.json({ success: true, link: links[channel] ?? null, text: msg.text })
@@ -97,7 +100,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   // Email channel.
   if (!order.customerEmail) {
-    return NextResponse.json({ error: 'У заказа нет email покупателя' }, { status: 400 })
+    return NextResponse.json({ error: 'У замовленні немає email покупця' }, { status: 400 })
   }
 
   const settings = storeSettings
@@ -105,7 +108,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   if (!email.enabled || !email.smtpHost || !email.smtpUser) {
     return NextResponse.json(
-      { error: 'Email не настроен. Откройте Настройки → Почта и подключите отправку.' },
+      { error: 'Email не налаштовано. Відкрийте Налаштування → Пошта і підключіть відправку.' },
       { status: 400 },
     )
   }
@@ -122,7 +125,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await db.insert(orderHistory).values({
       orderId,
       type: 'message',
-      message: `Письмо «${msg.subject}» отправлено на ${order.customerEmail}`,
+      message: `Лист «${msg.subject}» надіслано на ${order.customerEmail}`,
       actor: me.name,
     })
     return NextResponse.json({ success: true })

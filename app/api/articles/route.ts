@@ -3,7 +3,7 @@ import { ok, fail, parseListParams, readJson, parsePositiveInt } from '@/lib/api
 import { getAdminUserWithWritePermission } from '@/lib/session'
 import { csrfCheck } from '@/lib/api/csrf'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
-import { pickLocalized } from '@/lib/i18n/config'
+import { localizeContent } from '@/lib/i18n/config'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 
 export async function GET(req: Request) {
@@ -25,12 +25,8 @@ export async function GET(req: Request) {
     categoryId,
   })
   const items = result.items.map((a) => {
-    const { titleRu, excerptRu, contentRu, ...rest } = a
     return {
-      ...rest,
-      title: pickLocalized(locale, a.title, titleRu),
-      excerpt: pickLocalized(locale, a.excerpt, excerptRu) || a.excerpt,
-      content: pickLocalized(locale, a.content, contentRu) || a.content,
+      ...localizeContent(a, locale),
       categoryName: a.categorySlug
         ? (dict.articles.categoryNames[a.categorySlug] ?? a.categoryName)
         : a.categoryName,

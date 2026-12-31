@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
+import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { safeInternalPath } from '@/lib/safe-url'
 import { storageImageOrigin } from '@/lib/net/storage-origin'
 
@@ -169,7 +170,10 @@ export async function proxy(request: NextRequest) {
   const csp = contentSecurityPolicy(nonce, await storageImageOrigin())
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-pathname', innerPathname)
-  requestHeaders.set('x-locale', locale)
+  // API URLs carry no language: keep the one the client asked for (the app
+  // sends ?locale= or x-locale, a shop page is known by its Referer).
+  const isApi = innerPathname === '/api' || innerPathname.startsWith('/api/')
+  requestHeaders.set('x-locale', isApi ? localeFromRequest(request) : locale)
   requestHeaders.set('x-nonce', nonce)
   requestHeaders.set('Content-Security-Policy', csp)
 

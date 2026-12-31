@@ -3,7 +3,7 @@ import { ok, fail, parseListParams, readJson } from '@/lib/api/helpers'
 import { getAdminUserWithWritePermission } from '@/lib/session'
 import { csrfCheck } from '@/lib/api/csrf'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
-import { pickLocalized } from '@/lib/i18n/config'
+import { localizeContent } from '@/lib/i18n/config'
 
 export async function GET(req: Request) {
   const { page, pageSize, search, error } = parseListParams(req.url)
@@ -17,15 +17,7 @@ export async function GET(req: Request) {
     pageSize,
     search,
   })
-  const items = result.items.map((p) => {
-    const { titleRu, excerptRu, contentRu, ...rest } = p
-    return {
-      ...rest,
-      title: pickLocalized(locale, p.title, titleRu),
-      excerpt: pickLocalized(locale, p.excerpt, excerptRu) || p.excerpt,
-      content: pickLocalized(locale, p.content, contentRu) || p.content,
-    }
-  })
+  const items = result.items.map((p) => localizeContent(p, locale))
   return ok(items, {
     total: result.total,
     page: result.page,

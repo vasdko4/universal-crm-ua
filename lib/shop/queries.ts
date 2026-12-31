@@ -1851,8 +1851,8 @@ export async function getPromotionProducts(
   const rows = await db
     .select(productSelect)
     .from(products)
-    .where(and(baseWhere, inArray(products.id, [...ids].slice(0, 200))))
-    .orderBy(...orderByPopularity)
+    .where(and(baseWhere, inArray(products.id, [...ids])))
+    .orderBy(desc(sql`${products.quantity} > 0`), ...orderByPopularity)
     .limit(limit)
   return attachPromoBadges(await withListingSizes(rows.map((r) => toShopProduct(r as Record<string, unknown>))))
 }

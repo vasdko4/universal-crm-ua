@@ -153,17 +153,19 @@ export async function runAnomalyCheck(now: Date = new Date()): Promise<AnomalyCh
         [String(zeroOrderLookbackHours(now, config))],
       ),
       pool.query(
+        // By the last change, not by the order date: an order placed last
+        // week and cancelled today belongs to today.
         `SELECT COUNT(*)::int AS c FROM orders
           WHERE (status = 'cancelled' OR payment_status = 'refunded')
-            AND created_at >= NOW() - interval '24 hours'`,
+            AND updated_at >= NOW() - interval '24 hours'`,
         [],
       ),
       pool.query(
         // Divided by all 7 days: a day without cancellations counts as zero.
         `SELECT COUNT(*)::float / 7 AS avg FROM orders
           WHERE (status = 'cancelled' OR payment_status = 'refunded')
-            AND created_at >= NOW() - interval '8 days'
-            AND created_at < NOW() - interval '1 day'`,
+            AND updated_at >= NOW() - interval '8 days'
+            AND updated_at < NOW() - interval '1 day'`,
         [],
       ),
     ])

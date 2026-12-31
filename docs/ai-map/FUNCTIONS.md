@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1976. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1977. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -59,17 +59,18 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
-| **normalizeLocale** | 11 | function | 3 |  |
+| **normalizeLocale** | 11 | function | 7 |  |
 | **localizedPath** | 23 | function | 76 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
-| **pickLocalized** | 47 | function | 15 | Pick a localized value from bilingual DB fields with fallback. |
-| **ownMeta** | 60 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
+| **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
+| **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
+| **ownMeta** | 76 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
 
 ### lib/i18n/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 1900 | function | 39 |  |
+| **getDictionary** | 1900 | function | 41 |  |
 | **fillTemplate** | 1910 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
@@ -82,7 +83,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **localeFromRequest** | 10 | function | 8 | Locale for public API routes. |
+| **localeFromRequest** | 10 | function | 13 | Locale for public API routes. |
 
 ### lib/i18n/server.ts
 
@@ -610,12 +611,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 10 | function | 1 |  |
-| hasSessionCookie | 21 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 37 | function | 1 |  |
-| contentSecurityPolicy | 43 | function | 1 |  |
-| withSecurityHeaders | 79 | function | 1 |  |
-| **proxy** | 88 | function | 0 |  |
+| isProtectedAccountPath | 11 | function | 1 |  |
+| hasSessionCookie | 22 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 38 | function | 1 |  |
+| contentSecurityPolicy | 44 | function | 1 |  |
+| withSecurityHeaders | 80 | function | 1 |  |
+| **proxy** | 89 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -1161,7 +1162,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **parseCodMode** | 35 | function | 2 |  |
-| **digitsPhone** | 42 | function | 3 |  |
+| **digitsPhone** | 42 | function | 4 |  |
 | **declaredCost** | 57 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
 | todayUa | 61 | function | 1 |  |
 | **buildInternetDocumentPayload** | 74 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
@@ -1556,13 +1557,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | numEnv | 43 | function | 1 |  |
-| **readAnomalyConfig** | 48 | function | 1 |  |
+| **readAnomalyConfig** | 48 | function | 2 |  |
 | **kyivHour** | 59 | function | 2 | Current hour (0-23) in the shop timezone. |
-| **isDaytime** | 70 | function | 1 |  |
+| **isDaytime** | 70 | function | 2 |  |
 | **zeroOrderLookbackHours** | 80 | function | 1 | How far back "no orders" has to look so that it covers `zeroOrderHours` of daytime. |
 | **evaluateAnomalies** | 102 | function | 1 |  |
 | **runAnomalyCheck** | 145 | function | 1 | Runs both anomaly checks against the DB and pings the admin Telegram chat when something fires. |
-| escapeHtml | 198 | function | 1 |  |
+| escapeHtml | 200 | function | 1 |  |
 
 ### lib/analytics/financial.ts
 
@@ -1946,7 +1947,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **POST** | 19 | route-handler | 0 |  |
+| **POST** | 20 | route-handler | 0 |  |
 
 ### lib/mailer.ts
 
@@ -2029,16 +2030,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CRON_JOB_IDS** | 71 | function | 0 |  |
+| **CRON_JOB_IDS** | 74 | function | 0 |  |
 
 ### lib/cron/scheduler.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| baseUrl | 47 | function | 1 |  |
-| runJob | 52 | function | 1 |  |
-| tick | 99 | function | 1 |  |
-| **startCronScheduler** | 140 | function | 1 | Start the minute-tick. Idempotent; never throws. |
+| baseUrl | 48 | function | 1 |  |
+| **runJob** | 53 | function | 1 |  |
+| **tick** | 101 | function | 1 |  |
+| **startCronScheduler** | 142 | function | 1 | Start the minute-tick. Idempotent; never throws. |
 
 ### lib/cron/store.ts
 
@@ -2310,11 +2311,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cap | 58 | function | 1 |  |
-| toPositiveInt | 64 | function | 1 |  |
-| isRecord | 70 | function | 2 |  |
-| validateV1OrderBody | 80 | function | 1 | Structural validation of the API body + mapping onto CheckoutInput. |
-| **POST** | 179 | route-handler | 0 |  |
+| cap | 61 | function | 1 |  |
+| toPositiveInt | 67 | function | 1 |  |
+| isRecord | 73 | function | 2 |  |
+| validateV1OrderBody | 83 | function | 1 | Structural validation of the API body + mapping onto CheckoutInput. |
+| **POST** | 185 | route-handler | 0 |  |
 
 ### components/orders/order-builder.tsx
 
@@ -2654,22 +2655,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| attachProductNames | 25 | function | 4 |  |
-| **getReviews** | 36 | function | 1 |  |
-| **getPublicApprovedReviews** | 56 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
-| **getReviewsStats** | 88 | function | 1 |  |
-| requireExistingProduct | 103 | function | 2 |  |
-| parseRating | 112 | function | 1 |  |
-| **createReview** | 117 | function | 1 |  |
-| **setReviewStatus** | 157 | function | 2 |  |
-| **replyToReview** | 167 | function | 2 |  |
-| **deleteReview** | 177 | function | 2 |  |
-| **getQuestions** | 194 | function | 1 |  |
-| **getPublicAnsweredQuestions** | 212 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
-| **getQuestionsStats** | 241 | function | 1 |  |
-| **createQuestion** | 255 | function | 1 |  |
-| **answerQuestion** | 283 | function | 2 |  |
-| **deleteQuestion** | 297 | function | 2 |  |
+| attachProductNames | 26 | function | 4 |  |
+| **getReviews** | 39 | function | 1 |  |
+| **getPublicApprovedReviews** | 59 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
+| **getReviewsStats** | 91 | function | 1 |  |
+| requireExistingProduct | 106 | function | 2 |  |
+| parseRating | 115 | function | 1 |  |
+| **createReview** | 120 | function | 1 |  |
+| **setReviewStatus** | 160 | function | 2 |  |
+| **replyToReview** | 170 | function | 2 |  |
+| **deleteReview** | 180 | function | 2 |  |
+| **getQuestions** | 197 | function | 1 |  |
+| **getPublicAnsweredQuestions** | 215 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
+| **getQuestionsStats** | 244 | function | 1 |  |
+| **createQuestion** | 258 | function | 1 |  |
+| **answerQuestion** | 286 | function | 2 |  |
+| **deleteQuestion** | 300 | function | 2 |  |
 
 ### app/admin/reviews/page.tsx
 
@@ -2688,8 +2689,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 6 | route-handler | 0 |  |
-| **POST** | 25 | route-handler | 0 |  |
+| **GET** | 7 | route-handler | 0 |  |
+| **POST** | 26 | route-handler | 0 |  |
 
 ### app/api/reviews/[id]/route.ts
 
@@ -2702,8 +2703,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 6 | route-handler | 0 |  |
-| **POST** | 25 | route-handler | 0 |  |
+| **GET** | 7 | route-handler | 0 |  |
+| **POST** | 26 | route-handler | 0 |  |
 
 ### app/api/v1/products/[slug]/questions/route.ts
 
@@ -2851,31 +2852,31 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 6 | route-handler | 0 |  |
-| **PUT** | 15 | route-handler | 0 |  |
-| **DELETE** | 32 | route-handler | 0 |  |
+| **GET** | 8 | route-handler | 0 |  |
+| **PUT** | 18 | route-handler | 0 |  |
+| **DELETE** | 35 | route-handler | 0 |  |
 
 ### app/api/articles/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 9 | route-handler | 0 |  |
-| **POST** | 48 | route-handler | 0 |  |
+| **POST** | 44 | route-handler | 0 |  |
 
 ### app/api/pages/[id]/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 8 | route-handler | 0 |  |
-| **PUT** | 24 | route-handler | 0 |  |
-| **DELETE** | 41 | route-handler | 0 |  |
+| **PUT** | 18 | route-handler | 0 |  |
+| **DELETE** | 35 | route-handler | 0 |  |
 
 ### app/api/pages/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 8 | route-handler | 0 |  |
-| **POST** | 38 | route-handler | 0 |  |
+| **POST** | 30 | route-handler | 0 |  |
 
 ### components/articles/article-editor-dialog.tsx
 
@@ -3143,15 +3144,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getGroups** | 24 | function | 3 | SECURITY: these three reads had no permission check — reachable directly as server actions regardless of which page imports them. |
-| **getSiteGroups** | 40 | function | 2 |  |
-| **getMarketplaceCategories** | 45 | function | 2 |  |
-| validate | 59 | function | 2 |  |
-| generateUniqueGroupSlug | 79 | function | 2 | Unique group slug (fix 3): the old bare `slugify` let two groups share one slug. |
-| **createGroup** | 101 | function | 1 |  |
-| **updateGroup** | 122 | function | 1 |  |
-| **deleteGroup** | 167 | function | 1 |  |
-| **toggleGroupActive** | 204 | function | 1 |  |
+| **getGroups** | 25 | function | 3 | SECURITY: these three reads had no permission check — reachable directly as server actions regardless of which page imports them. |
+| **getSiteGroups** | 42 | function | 2 |  |
+| **getMarketplaceCategories** | 47 | function | 2 |  |
+| validate | 61 | function | 2 |  |
+| generateUniqueGroupSlug | 81 | function | 2 | Unique group slug (fix 3): the old bare `slugify` let two groups share one slug. |
+| **createGroup** | 103 | function | 1 |  |
+| **updateGroup** | 124 | function | 1 |  |
+| **deleteGroup** | 169 | function | 1 |  |
+| **toggleGroupActive** | 206 | function | 1 |  |
 
 ### app/actions/import.ts
 
