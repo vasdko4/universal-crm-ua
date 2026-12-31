@@ -47,3 +47,12 @@ export function financialPaymentsJoin(orderAlias: string, paymentAlias: string):
 export function netOrderTotal(orderAlias: string, paymentAlias: string): string {
   return `(${orderAlias}.total - COALESCE(${paymentAlias}.refunded_amount, 0))`
 }
+
+/**
+ * Line amount after the order's discount (promo code, automatic promotion),
+ * spread over the lines by their price. Line totals are stored before the
+ * discount, so a profit counted from them was higher than the money received.
+ */
+export function netItemTotal(itemAlias: string, orderAlias: string): string {
+  return `(${itemAlias}.total * (1 - CASE WHEN ${orderAlias}.items_total > 0 THEN LEAST(COALESCE(${orderAlias}.discount_total, 0) / ${orderAlias}.items_total, 1) ELSE 0 END))`
+}

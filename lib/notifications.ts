@@ -244,7 +244,12 @@ export function buildAdminOrderTelegramHtml(
   siteUrl: string,
   productSlugs: Record<number, string> = {},
 ): string {
-  const lines = items
+  // Telegram refuses messages over 4096 characters: a big order would never
+  // be reported at all, so its tail is only counted.
+  let room = 2800
+  const shown = items.filter((i) => (room -= i.name.length + (i.variantLabel?.length ?? 0) + 40) > 0)
+  const hidden = items.length - shown.length
+  const lines = shown
     .map((i) => {
       const name = escHtml(`${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''}`)
       const label =
@@ -272,12 +277,12 @@ export function buildAdminOrderTelegramHtml(
     `📞 ${escHtml(order.customerPhone ?? '—')}`,
   ]
   if (order.customerEmail) parts.push(`✉️ ${escHtml(order.customerEmail)}`)
-  parts.push('', `📦 <b>Товари (${items.length}):</b>`, lines, '')
+  parts.push('', `📦 <b>Товари (${items.length}):</b>`, lines, ...(hidden ? [`… та ще ${hidden}`] : []), '')
   parts.push(`💰 <b>Разом: ${money(order.total, order.currency, 'uk')}</b>`)
   parts.push(`💳 ${escHtml(payLabel)} — ${paidBadge}`)
   if (delivery) parts.push(`🚚 ${escHtml(delivery)}`)
   const comment = splitOrderNote(order.note).comment
-  if (comment) parts.push(`💬 ${escHtml(comment)}`)
+  if (comment) parts.push(`💬 ${escHtml(comment.length > 500 ? `${comment.slice(0, 500)}…` : comment)}`)
   if (siteUrl) parts.push('', `🔗 <a href="${escHtml(`${siteUrl}/admin/orders/${order.id}`)}">Відкрити замовлення в адмінці</a>`)
   return parts.join('\n')
 }
@@ -340,7 +345,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
       `SELECT id, order_number, customer_name, customer_phone, customer_email,
               delivery_method, delivery_city, delivery_branch, delivery_address,
               delivery_cost, delivery_status, tracking_number, payment_method,
-              payment_status, items_total, total, currency, status, note, created_at
+              payment_status, items_total, discount_total, total, currency, status, note, created_at
          FROM orders WHERE id = $1`,
       [orderId],
     ),
@@ -595,6 +600,7 @@ function normalizeOrder(r: Record<string, unknown>): Order {
     paymentMethod: r.payment_method,
     paymentStatus: r.payment_status,
     itemsTotal: r.items_total,
+    discountTotal: r.discount_total,
     createdAt: r.created_at,
   } as Order
 }

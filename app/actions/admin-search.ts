@@ -13,9 +13,12 @@ export type AdminSearchResults = {
 /** Ctrl+K global search: products by name/SKU, orders by number/customer. */
 export async function adminSearch(query: string): Promise<AdminSearchResults> {
   const user = await assertPermission('dashboard')
-  const q = sanitizeSearch(String(query ?? '')).trim()
+  const q = sanitizeSearch(String(query ?? '')).trim().replace(/^[№#]\s*/, '')
   if (q.length < 2) return { products: [], orders: [] }
   const like = `%${escapeLikeWildcards(q)}%`
+  // "050 123-45-67" finds +380501234567; other texts match no phone this way.
+  const digits = /^[+\d\s().-]+$/.test(q) ? q.replace(/\D/g, '') : ''
+  const phone = digits.length >= 5 ? `%${digits}%` : ''
   const none = { rows: [] }
   // Same rights as the sections the results open.
   const [products, orders] = await Promise.all([
@@ -28,8 +31,9 @@ export async function adminSearch(query: string): Promise<AdminSearchResults> {
     !hasPermission(user.permissions, 'orders') ? none : pool.query(
       `SELECT id, order_number, customer_name FROM orders
         WHERE order_number ILIKE $1 ESCAPE '\\' OR customer_name ILIKE $1 ESCAPE '\\' OR customer_phone ILIKE $1 ESCAPE '\\'
+           OR regexp_replace(customer_phone, '\\D', '', 'g') LIKE $2
         ORDER BY id DESC LIMIT 8`,
-      [like],
+      [like, phone],
     ),
   ])
   return {

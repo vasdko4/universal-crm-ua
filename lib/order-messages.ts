@@ -115,6 +115,7 @@ export function buildOrderMessage(
         delivery: 'Доставка',
         items: 'Состав заказа',
         itemsSum: 'Сумма товаров',
+        discount: 'Скидка',
         deliveryCost: 'Доставка',
         carrierTariff: 'по тарифам перевозчика',
         total: 'Итого',
@@ -151,6 +152,7 @@ export function buildOrderMessage(
         delivery: 'Доставка',
         items: 'Склад замовлення',
         itemsSum: 'Сума товарів',
+        discount: 'Знижка',
         deliveryCost: 'Доставка',
         carrierTariff: 'за тарифами перевізника',
         total: 'Разом',
@@ -223,6 +225,8 @@ export function buildOrderMessage(
     )
     .join('\n')
 
+  const discount = Number(order.discountTotal) > 0 ? `−${money(order.discountTotal, order.currency, loc)}` : ''
+
   const statusLabel = (STATUS_LABELS[loc] as Record<string, string>)[order.status] ?? order.status
 
   const text = `${L.hello}, ${order.customerName ?? L.client}!
@@ -232,7 +236,7 @@ ${heading}. ${intro}
 ${L.items}:
 ${itemLines}
 
-${L.itemsSum}: ${money(order.itemsTotal, order.currency, loc)}
+${L.itemsSum}: ${money(order.itemsTotal, order.currency, loc)}${discount ? `\n${L.discount}: ${discount}` : ''}
 ${L.deliveryCost}: ${Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, loc) : L.carrierTariff}
 ${L.total}: ${money(order.total, order.currency, loc)}
 ${L.status}: ${statusLabel}${deliveryLine ? `\n${deliveryLine}` : ''}${trackingLine ? `\n${trackingLine}` : ''}${requisitesText ? `\n\n${requisitesText}` : ''}
@@ -277,7 +281,7 @@ ${L.footer}`
           ${i.variantLabel ? `<div style="font-size:13px;color:#6b6b68;margin-top:2px">${esc(i.variantLabel)}</div>` : ''}
           <div style="font-size:13px;color:#6b6b68;margin-top:4px">${i.quantity} ${L.qty} × ${money(i.price, order.currency, loc)}</div>
         </td>
-        <td style="padding:12px 0;border-bottom:1px solid #ececea;text-align:right;vertical-align:top;white-space:nowrap;font-weight:600">${money(i.total ?? Number(i.price) * i.quantity, order.currency)}</td>
+        <td style="padding:12px 0;border-bottom:1px solid #ececea;text-align:right;vertical-align:top;white-space:nowrap;font-weight:600">${money(i.total ?? Number(i.price) * i.quantity, order.currency, loc)}</td>
       </tr>`
     })
     .join('')
@@ -328,6 +332,7 @@ ${L.footer}`
   <tr><td style="padding:12px 28px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#4a4a47">
       <tr><td style="padding:4px 0">${esc(L.itemsSum)}</td><td style="padding:4px 0;text-align:right">${money(order.itemsTotal, order.currency, loc)}</td></tr>
+      ${discount ? `<tr><td style="padding:4px 0">${esc(L.discount)}</td><td style="padding:4px 0;text-align:right">${discount}</td></tr>` : ''}
       <tr><td style="padding:4px 0">${esc(L.deliveryCost)}</td><td style="padding:4px 0;text-align:right">${Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, loc) : L.carrierTariff}</td></tr>
       <tr><td style="padding:10px 0 0;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${esc(L.total)}</td><td style="padding:10px 0 0;text-align:right;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${money(order.total, order.currency, loc)}</td></tr>
     </table>

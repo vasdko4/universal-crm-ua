@@ -13,26 +13,26 @@
 | [db](#db) | 47 | 5862 | 72 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5435 | 130 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
 | [delivery](#delivery) | 13 | 2255 | 50 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, auth, settings и ещё 4 |
-| [prom](#prom) | 19 | 4439 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 11 |
-| [analytics](#analytics) | 25 | 5255 | 132 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, shared, db и ещё 8 |
+| [prom](#prom) | 19 | 4436 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 11 |
+| [analytics](#analytics) | 25 | 5265 | 133 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, shared, db и ещё 8 |
 | [feeds](#feeds) | 10 | 886 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 20 | 4680 | 93 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, shared, storefront, auth и ещё 7 |
-| [notifications](#notifications) | 7 | 1486 | 36 | notification_outbox, order_history | security, db, settings, system, orders, shared и ещё 6 |
+| [notifications](#notifications) | 7 | 1497 | 36 | notification_outbox, order_history | security, db, settings, system, orders, shared и ещё 6 |
 | [cron](#cron) | 8 | 766 | 19 | cron_jobs | db, ui, i18n, auth, security, system и ещё 3 |
 | [cart](#cart) | 15 | 4087 | 58 | abandoned_carts | i18n, ui, storefront, shared, db, settings и ещё 14 |
-| [orders](#orders) | 29 | 6897 | 106 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, storefront, security и ещё 12 |
-| [customers](#customers) | 28 | 2860 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
+| [orders](#orders) | 29 | 6958 | 108 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, storefront, security и ещё 12 |
+| [customers](#customers) | 28 | 2861 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
 | [reviews](#reviews) | 14 | 1894 | 50 | product_questions, product_reviews | ui, security, shared, storefront, auth, orders и ещё 3 |
 | [content](#content) | 20 | 3348 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1664 | 62 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
-| [catalog](#catalog) | 62 | 11596 | 170 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
+| [catalog](#catalog) | 62 | 11600 | 170 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1680 | 37 | admin_logs, error_logs | ui, i18n, db, shared, auth, security и ещё 2 |
 | [storefront](#storefront) | 38 | 11808 | 165 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1709 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 52 | 15698 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 10 | 497 | 33 | customers | db, storefront, analytics, i18n |
+| [devops](#devops) | 52 | 15710 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [shared](#shared) | 10 | 508 | 34 | customers | db, storefront, analytics, i18n |
 
 ## i18n
 
@@ -292,7 +292,7 @@
 |---|--:|--:|---|
 | [actions/prom-import.ts](../../app/actions/prom-import.ts) | 1121 | 17 |  |
 | [actions/prom.ts](../../app/actions/prom.ts) | 27 | 1 |  |
-| [actions/promotions.ts](../../app/actions/promotions.ts) | 628 | 24 |  |
+| [actions/promotions.ts](../../app/actions/promotions.ts) | 625 | 24 |  |
 | [prom-sync/route.ts](../../app/api/cron/prom-sync/route.ts) | 60 | 1 |  |
 | [settings/prom-tab.tsx](../../components/settings/prom-tab.tsx) | 213 | 1 |  |
 | [prom-import/category-lock.ts](../../lib/prom-import/category-lock.ts) | 14 | 1 | Advisory-lock identity for Prom-import category creation. |
@@ -321,7 +321,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/analytics.ts](../../app/actions/analytics.ts) | 1304 | 33 |  |
+| [actions/analytics.ts](../../app/actions/analytics.ts) | 1305 | 33 |  |
 | [analytics/page.tsx](../../app/admin/analytics/page.tsx) | 8 | 1 |  |
 | [bestsellers/page.tsx](../../app/admin/bestsellers/page.tsx) | 8 | 1 |  |
 | [statistics/page.tsx](../../app/admin/statistics/page.tsx) | 161 | 4 |  |
@@ -337,7 +337,7 @@
 | [statistics/stats-dashboard.tsx](../../components/statistics/stats-dashboard.tsx) | 1219 | 12 |  |
 | [ads/offline-conversions.ts](../../lib/ads/offline-conversions.ts) | 266 | 10 | Server-side Google Ads offline conversion uploads. |
 | [analytics/anomaly.ts](../../lib/analytics/anomaly.ts) | 200 | 8 | Anomaly detection for the admin Telegram alerts (see app/api/cron/anomaly-alert/route.ts). |
-| [analytics/financial.ts](../../lib/analytics/financial.ts) | 49 | 3 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded money stayed in revenue, profit and sales). |
+| [analytics/financial.ts](../../lib/analytics/financial.ts) | 58 | 4 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded money stayed in revenue, profit and sales). |
 | [analytics/funnel.ts](../../lib/analytics/funnel.ts) | 182 | 4 | Sales funnel math. The dashboard used to divide every step by the *first* step (or by whatever step came before it, regardless of unit), which produced nonsense like "1176 product views / 151 visitor… |
 | [analytics/ga4.ts](../../lib/analytics/ga4.ts) | 131 | 3 | Server-side GA4 `purchase` via the Measurement Protocol. |
 | [analytics/roas.ts](../../lib/analytics/roas.ts) | 88 | 4 | ROAS report math: campaign (source/medium/campaign, last-touch from orders.utm_*) -> orders -> revenue -> ROAS. |
@@ -417,8 +417,8 @@
 | [email-image/route.ts](../../app/api/email-image/route.ts) | 17 | 1 |  |
 | [message/route.ts](../../app/api/orders/%5Bid%5D/message/route.ts) | 135 | 1 |  |
 | [lib/mailer.ts](../../lib/mailer.ts) | 122 | 1 |  |
-| [lib/notifications.ts](../../lib/notifications.ts) | 765 | 25 |  |
-| [lib/order-messages.ts](../../lib/order-messages.ts) | 354 | 6 |  |
+| [lib/notifications.ts](../../lib/notifications.ts) | 771 | 25 |  |
+| [lib/order-messages.ts](../../lib/order-messages.ts) | 359 | 6 |  |
 
 ## cron
 
@@ -471,7 +471,7 @@
 
 **Заказы.** Создание, статусы, состав, история, склад при заказе, публичная страница заказа.
 
-- Читает: customers, fiscal_refunds, order_history, order_items, orders, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
+- Читает: analytics_events, customers, fiscal_refunds, order_history, order_items, orders, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
 - Пишет: abandoned_carts, analytics_events, customers, order_history, order_items, orders, payments, product_questions, product_reviews, product_variants, products, stock_movements
 - Зависит от: ui, i18n, db, shared, storefront, security, payments, auth, analytics, system, notifications, cart, promotions, customers, admin, settings, delivery, prom
 - Используется в: customers, cart, catalog, payments, reviews, notifications, delivery, prom, admin
@@ -479,7 +479,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 258 | 2 |  |
-| [actions/orders.ts](../../app/actions/orders.ts) | 945 | 13 |  |
+| [actions/orders.ts](../../app/actions/orders.ts) | 954 | 13 |  |
 | [actions/shop.ts](../../app/actions/shop.ts) | 1709 | 28 |  |
 | [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 26 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 9 | 1 |  |
@@ -491,7 +491,7 @@
 | [[number]/route.ts](../../app/api/v1/orders/%5Bnumber%5D/route.ts) | 43 | 1 |  |
 | [lookup/route.ts](../../app/api/v1/orders/lookup/route.ts) | 40 | 1 |  |
 | [orders/route.ts](../../app/api/v1/orders/route.ts) | 245 | 5 |  |
-| [orders/order-builder.tsx](../../components/orders/order-builder.tsx) | 457 | 2 |  |
+| [orders/order-builder.tsx](../../components/orders/order-builder.tsx) | 460 | 2 |  |
 | [orders/order-detail.tsx](../../components/orders/order-detail.tsx) | 878 | 3 |  |
 | [orders/order-receipt-section.tsx](../../components/orders/order-receipt-section.tsx) | 78 | 1 |  |
 | [orders/order-receipt.tsx](../../components/orders/order-receipt.tsx) | 141 | 1 |  |
@@ -503,7 +503,7 @@
 | [lib/order-status.ts](../../lib/order-status.ts) | 178 | 10 |  |
 | [orders/guest-token.ts](../../lib/orders/guest-token.ts) | 59 | 4 |  |
 | [orders/order-number.ts](../../lib/orders/order-number.ts) | 35 | 2 |  |
-| [shop/order-fulfillment.ts](../../lib/shop/order-fulfillment.ts) | 566 | 9 |  |
+| [shop/order-fulfillment.ts](../../lib/shop/order-fulfillment.ts) | 615 | 11 |  |
 | [shop/order-totals.ts](../../lib/shop/order-totals.ts) | 26 | 1 | Single formula for order money so the admin builder and the storefront checkout cannot drift (H7). |
 | [shop/stock-ledger.ts](../../lib/shop/stock-ledger.ts) | 52 | 1 |  |
 | [scripts/recompute-orders-count.mjs](../../scripts/recompute-orders-count.mjs) | 127 | 3 | One-off re-sync of the denormalized `products.orders_count` with real orders (honest purchase counter, fix #1). |
@@ -530,7 +530,7 @@
 | [favorites/page.tsx](../../app/%28shop%29/favorites/page.tsx) | 25 | 2 |  |
 | [wishlist/page.tsx](../../app/%28shop%29/wishlist/page.tsx) | 8 | 1 |  |
 | [actions/addresses.ts](../../app/actions/addresses.ts) | 241 | 5 |  |
-| [actions/customers.ts](../../app/actions/customers.ts) | 351 | 10 |  |
+| [actions/customers.ts](../../app/actions/customers.ts) | 352 | 10 |  |
 | [actions/favorites.ts](../../app/actions/favorites.ts) | 84 | 6 |  |
 | [actions/recently-viewed.ts](../../app/actions/recently-viewed.ts) | 18 | 1 |  |
 | [customers/page.tsx](../../app/admin/customers/page.tsx) | 20 | 1 |  |
@@ -651,7 +651,7 @@
 | [catalog/page.tsx](../../app/%28shop%29/catalog/page.tsx) | 189 | 3 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/category/%5Bslug%5D/page.tsx) | 179 | 3 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/product/%5Bslug%5D/page.tsx) | 364 | 6 |  |
-| [actions/admin-search.ts](../../app/actions/admin-search.ts) | 50 | 2 |  |
+| [actions/admin-search.ts](../../app/actions/admin-search.ts) | 54 | 2 |  |
 | [actions/catalog.ts](../../app/actions/catalog.ts) | 18 | 1 |  |
 | [actions/categories.ts](../../app/actions/categories.ts) | 248 | 10 |  |
 | [actions/groups.ts](../../app/actions/groups.ts) | 214 | 9 |  |
@@ -909,7 +909,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 169 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 181 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
@@ -950,7 +950,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [api/helpers.ts](../../lib/api/helpers.ts) | 171 | 13 |  |
+| [api/helpers.ts](../../lib/api/helpers.ts) | 182 | 14 |  |
 | [cache/single-flight.ts](../../lib/cache/single-flight.ts) | 18 | 1 | Single-flight: coalesce concurrent identical async recomputations. |
 | [customers/link.ts](../../lib/customers/link.ts) | 48 | 1 |  |
 | [customers/sales.ts](../../lib/customers/sales.ts) | 43 | 1 |  |

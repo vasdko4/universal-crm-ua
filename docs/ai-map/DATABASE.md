@@ -61,7 +61,7 @@ flowchart LR
 | [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 3 | 5 |
 | [account](#account) | — (сырой SQL) | 13 | 7 | 3 |
 | [admin_logs](#admin_logs) | adminLogs | 10 | 1 | 3 |
-| [analytics_events](#analytics_events) | analyticsEvents | 14 | 11 | 5 |
+| [analytics_events](#analytics_events) | analyticsEvents | 14 | 12 | 5 |
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 9 |
 | [categories](#categories) | categories | 13 | 19 | 8 |
@@ -81,7 +81,7 @@ flowchart LR
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
 | [order_history](#order_history) | orderHistory | 6 | 2 | 14 |
 | [order_items](#order_items) | orderItems | 13 | 21 | 4 |
-| [orders](#orders) | orders | 46 | 59 | 23 |
+| [orders](#orders) | orders | 46 | 60 | 23 |
 | [pages](#pages) | pages | 20 | 9 | 5 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 11 | 2 |
@@ -104,7 +104,7 @@ flowchart LR
 | [schema_migrations](#schema_migrations) | schemaMigrations | 3 | 2 | 2 |
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
-| [stock_movements](#stock_movements) | stockMovements | 10 | 2 | 2 |
+| [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
 | [store_settings](#store_settings) | storeSettings | 29 | 8 | 7 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 28 | 19 |
@@ -148,7 +148,7 @@ flowchart LR
 - Логические связи: product_id → products.id, order_id → orders.id
 - Индексы: `idx_analytics_events_created_at` (created_at); `idx_analytics_events_type_created` (type, created_at); `idx_ae_product_type_created` (product_id, type, created_at); `idx_ae_type_created` (type, created_at); `idx_analytics_events_is_bot` (is_bot); `idx_analytics_events_country` (country); `idx_analytics_events_region` (region)
 - Пишут: `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/api/cron/analytics-retention/route.ts#GET`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTopReferrers`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getVisitorSplit`, `app/actions/analytics.ts#getTopBots`, `app/actions/analytics.ts#getGeoStats`, `app/actions/analytics.ts#getProductAnalytics` и ещё 3
+- Читают: `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTopReferrers`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getVisitorSplit`, `app/actions/analytics.ts#getTopBots`, `app/actions/analytics.ts#getGeoStats`, `app/actions/analytics.ts#getProductAnalytics` и ещё 4
 
 ### article_categories
 
@@ -326,7 +326,7 @@ flowchart LR
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 11
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#latestOrderId`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 51
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#latestOrderId`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
 
 ### pages
 
@@ -537,7 +537,7 @@ flowchart LR
 - Логические связи: product_id → products.id, variant_id → product_variants.id, order_id → orders.id
 - Индексы: `idx_stock_movements_product` (product_id, created_at DESC); `idx_stock_movements_order` (order_id)
 - Пишут: `lib/shop/stock-ledger.ts#recordStockMovement`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/products.ts#getStockMovements`, `lib/shop/order-fulfillment.ts#adjustStockForOrder`
+- Читают: `app/actions/products.ts#getStockMovements`, `lib/shop/order-fulfillment.ts#adjustStockForOrder`, `lib/shop/order-fulfillment.ts#neverFulfilled`
 
 ### store_settings
 

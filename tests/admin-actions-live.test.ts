@@ -368,6 +368,79 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     })
   })
 
+  describe('orders by hand', () => {
+    const line = (orderId: number, productId: number, quantity: number, total = 100) =>
+      pool.query(
+        `INSERT INTO order_items (order_id, product_id, name, price, cost_price, quantity, total) VALUES ($1, $2, 'X', 100, 40, $3, $4)`,
+        [orderId, productId, quantity, total],
+      )
+    const stock = (id: number) => one(`SELECT quantity, is_in_stock FROM products WHERE id = $1`, [id])
+
+    it('writes off stock when an unpaid online order is confirmed or reopened by hand, once', async () => {
+      const { updateOrderStatus } = await import('@/app/actions/orders')
+      const id = await product({ quantity: 5 })
+      const a = await order({ status: 'pending_payment', payment_method: 'online' })
+      await line(a.id, id, 2)
+      expect(await updateOrderStatus(a.id, 'new')).toMatchObject({ success: true })
+      expect((await stock(id)).quantity).toBe(3)
+      await updateOrderStatus(a.id, 'cancelled')
+      expect((await stock(id)).quantity).toBe(5)
+      await updateOrderStatus(a.id, 'new')
+      expect((await stock(id)).quantity).toBe(3)
+      const b = await order({ status: 'pending_payment', payment_method: 'online' })
+      await line(b.id, id, 1)
+      await updateOrderStatus(b.id, 'cancelled')
+      expect((await stock(id)).quantity).toBe(3)
+      await updateOrderStatus(b.id, 'new')
+      expect((await stock(id)).quantity).toBe(2)
+    })
+
+    it('a preorder product loses the pieces it has and gives back only those', async () => {
+      const { createOrder, updateOrderStatus } = await import('@/app/actions/orders')
+      const id = await product({ quantity: 2, availability_mode: 'preorder' })
+      const res = await createOrder({ items: [{ productId: id, name: 'X', price: 10, quantity: 3 }] })
+      if (!res.success || !('id' in res)) throw new Error('order must go through')
+      expect(await stock(id)).toEqual({ quantity: 0, is_in_stock: false })
+      await updateOrderStatus(Number(res.id), 'cancelled')
+      expect(await stock(id)).toEqual({ quantity: 2, is_in_stock: true })
+    })
+
+    it('finds an order by a phone typed with spaces and by its number with №', async () => {
+      const { listOrders } = await import('@/app/actions/orders')
+      const o = await order({ customer_phone: '+380509998877' })
+      const found = async (search: string) => (await listOrders({ search })).items.map((r) => r.id)
+      expect(await found(' 050 999-88-77 ')).toEqual([o.id])
+      const { n } = await one(`SELECT order_number AS n FROM orders WHERE id = $1`, [o.id])
+      expect(await found(`№${n}`)).toContain(o.id)
+      const { adminSearch } = await import('@/app/actions/admin-search')
+      expect((await adminSearch('(050) 999 88 77')).orders.map((r) => r.id)).toEqual([o.id])
+      expect((await adminSearch('немає такого')).orders).toEqual([])
+    })
+
+    it('counts profit from the money received, after the discount', async () => {
+      const { getTopProductsPeriod } = await import('@/app/actions/analytics')
+      const id = await product({ name_uk: 'Знижка' })
+      const o = await order({ status: 'done', items_total: 100, discount_total: 20, total: 80 })
+      await line(o.id, id, 1)
+      expect((await getTopProductsPeriod(30, 100)).find((r) => r.productId === id)?.profit).toBe(40)
+    })
+
+    it('a promotion can be edited after one of its products was deleted', async () => {
+      const { createPromotion, updatePromotion } = await import('@/app/actions/promotions')
+      const [live, gone] = [await product(), await product()]
+      const input = {
+        type: 'discount' as const, name: 'Ціль', discountType: 'percentage' as const, discountValue: 5,
+        targetType: 'products' as const, targetProductIds: [live, gone], startsAt: '2026-01-01',
+      }
+      expect((await createPromotion(input)).success).toBe(true)
+      await pool.query('UPDATE products SET deleted_at = NOW() WHERE id = $1', [gone])
+      const saved = await one(`SELECT id FROM promotions WHERE name = 'Ціль'`)
+      expect((await updatePromotion(saved.id, { ...input, targetProductIds: [live, gone] })).success).toBe(true)
+      expect((await one(`SELECT target_product_ids AS t FROM promotions WHERE id = $1`, [saved.id])).t).toEqual([live])
+      expect((await updatePromotion(saved.id, { ...input, targetProductIds: [gone] })).success).toBe(false)
+    })
+  })
+
   describe('reports', () => {
     it('shows one bestseller row per product even when it sold at different prices', async () => {
       const { getBestsellers, getTopProductsPeriod } = await import('@/app/actions/analytics')

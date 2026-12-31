@@ -77,4 +77,12 @@ describe.skipIf(!live.available)('favourites, searches and reports on a live dat
     expect(await getPageBySlug('warranty', 'uk')).toMatchObject({ metaTitle: 'SEO', metaDescription: 'SEO опис' })
     expect(await getPageBySlug('warranty', 'ru')).toMatchObject({ metaTitle: null, metaDescription: null })
   })
+
+  it('the account total leaves out refunded and cancelled orders', async () => {
+    const { getMyOrderSummary } = await import('@/app/actions/shop')
+    await pool.query(`
+      INSERT INTO orders (order_number, user_id, total, status, payment_status) VALUES
+      ('S1', 'u1', 100, 'done', 'paid'), ('S2', 'u1', 50, 'done', 'refunded'), ('S3', 'u1', 30, 'cancelled', 'unpaid')`)
+    expect(await getMyOrderSummary()).toEqual({ ordersCount: 3, totalSpent: 100 })
+  })
 })
