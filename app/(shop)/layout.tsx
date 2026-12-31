@@ -16,22 +16,26 @@ import { CookieConsentModal } from '@/components/shop/cookie-consent-modal'
 import { LocaleModal } from '@/components/shop/locale-modal'
 import { ModalAdHost } from '@/components/shop/modal-ad'
 import { PromoPopupHost } from '@/components/shop/promo-popup'
+import { WheelHost } from '@/components/shop/wheel-host'
 import { LocaleProvider } from '@/lib/i18n/client'
 import { getGoogleAuthEnabled } from '@/app/actions/settings-store'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getActiveModalAds } from '@/app/actions/modal-ads'
+import { getPublicWheel } from '@/app/actions/wheel'
 import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getPromotionToAnnounce } from '@/lib/shop/queries'
 import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
 import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
+import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 import { templateFontCss } from '@/lib/shop/template-fonts'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
 import { ensureProductSizesBackfill } from '@/lib/shop/backfill-product-sizes'
 import { ensureFeedTitlesBackfill } from '@/lib/shop/backfill-feed-titles'
 import './shop-styles.css'
+import './wheel.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,12 +52,13 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getGoogleAuthEnabled(),
   ])
   const dict = getDictionary(locale)
-  const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup] = await Promise.all([
+  const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup, wheel] = await Promise.all([
     getShopCategories(locale).catch(() => []),
     getPublishedLegalPages(locale).catch(() => []),
     getMenuPages(locale).catch(() => []),
     getActiveModalAds().catch(() => []),
     getPromotionToAnnounce().catch(() => null),
+    getPublicWheel(locale).catch(() => null),
   ])
 
   const nonce = (await headers()).get('x-nonce')
@@ -136,9 +141,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               mode={settings?.localePromptMode === 'modal' ? 'modal' : 'browser'}
             />
           )}
-          {chosenLocale && modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} />}
+          {chosenLocale && modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} themed={template.style !== 'classic'} />}
+          {chosenLocale && wheel && <WheelHost wheel={wheel} look={WHEEL_LOOKS[template.id]} style={template.style} />}
           {chosenLocale && process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
-            <PromoPopupHost promo={promoPopup} />
+            <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
           )}
           {((settings?.googleAds.enabled && settings.googleAds.conversionId) ||
             (settings?.googleAds.gaEnabled && settings.googleAds.gaMeasurementId)) && (

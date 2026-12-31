@@ -107,6 +107,13 @@ A template = palette + fonts + texts on top of one of 7 art directions
   (admin settings win).
 - `tests/templates.test.ts` enforces AA contrast for every palette.
 
+- Discount wheel (`/admin/modal-ads/wheel`): look per template in
+  `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
+  direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server
+  draws the prize (`app/actions/wheel.ts`); prizes are existing promo codes.
+- Popups take `themed` and must use palette variables for every template except
+  `classic`. `[data-palette='id']` gives a box in the admin the same palette.
+
 ## Google Ads
 
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in

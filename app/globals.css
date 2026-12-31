@@ -130,6 +130,7 @@
 
 /* Warm — тёплая палитра, крупные скругления */
 [data-template='warm'],
+[data-palette='warm'],
 body:has([data-template='warm']) {
   --background: oklch(0.985 0.014 80);
   --foreground: oklch(0.29 0.035 50);
@@ -160,6 +161,7 @@ body:has([data-template='warm']) {
 
 /* Dark Tech — тёмная тема, синий акцент, острые углы */
 [data-template='dark-tech'],
+[data-palette='dark-tech'],
 body:has([data-template='dark-tech']) {
   color-scheme: dark;
   --background: oklch(0.17 0.02 262);
@@ -191,6 +193,7 @@ body:has([data-template='dark-tech']) {
 
 /* Elegant — монохром с золотым акцентом, тонкие линии, премиальный вид */
 [data-template='elegant'],
+[data-palette='elegant'],
 body:has([data-template='elegant']) {
   --background: oklch(0.975 0.006 85);
   --foreground: oklch(0.23 0.012 60);
@@ -221,6 +224,7 @@ body:has([data-template='elegant']) {
 
 /* Marketplace — плотная витрина в стиле Prom: синий + оранжевый акцент */
 [data-template='marketplace'],
+[data-palette='marketplace'],
 body:has([data-template='marketplace']) {
   --background: oklch(0.968 0.005 265);
   --foreground: oklch(0.22 0.02 265);
@@ -251,6 +255,7 @@ body:has([data-template='marketplace']) {
 
 /* Boutique — editorial, глубокий зелёный с кремовым */
 [data-template='boutique'],
+[data-palette='boutique'],
 body:has([data-template='boutique']) {
   --background: oklch(0.965 0.012 95);
   --foreground: oklch(0.26 0.03 160);
@@ -281,6 +286,7 @@ body:has([data-template='boutique']) {
 
 /* Nordic — чёрно-белый минимализм без скруглений */
 [data-template='nordic'],
+[data-palette='nordic'],
 body:has([data-template='nordic']) {
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.16 0 0);
@@ -311,6 +317,7 @@ body:has([data-template='nordic']) {
 
 /* Berry — ягідно-рожевий акцент, м'які скругления, дружелюбный вид */
 [data-template='berry'],
+[data-palette='berry'],
 body:has([data-template='berry']) {
   --background: oklch(0.982 0.008 345);
   --foreground: oklch(0.26 0.04 340);
@@ -341,6 +348,7 @@ body:has([data-template='berry']) {
 
 /* Ocean — синьо-бірюзовий акцент, щільна вітрина маркетплейсу */
 [data-template='ocean'],
+[data-palette='ocean'],
 body:has([data-template='ocean']) {
   --background: oklch(0.972 0.009 215);
   --foreground: oklch(0.23 0.03 230);
@@ -371,6 +379,7 @@ body:has([data-template='ocean']) {
 
 /* Forest — тёмная смарагдово-зелёная тема, editorial-баннер */
 [data-template='forest'],
+[data-palette='forest'],
 body:has([data-template='forest']) {
   color-scheme: dark;
   --background: oklch(0.2 0.022 155);
@@ -402,6 +411,7 @@ body:has([data-template='forest']) {
 
 /* Mint — свежий мятный фон с коралловым акцентом, крупная типографика */
 [data-template='mint'],
+[data-palette='mint'],
 body:has([data-template='mint']) {
   --background: oklch(0.985 0.01 170);
   --foreground: oklch(0.27 0.03 180);
@@ -441,6 +451,7 @@ body:has([data-template='mint']) {
 
 /* Cosmetics — ніжна рожево-кремова, editorial-банер */
 [data-template='cosmetics'],
+[data-palette='cosmetics'],
 body:has([data-template='cosmetics']) {
   --background: oklch(0.98 0.01 25);
   --foreground: oklch(0.3 0.035 15);
@@ -471,6 +482,7 @@ body:has([data-template='cosmetics']) {
 
 /* Fashion — шикарний монохром з теракотовим акцентом */
 [data-template='fashion'],
+[data-palette='fashion'],
 body:has([data-template='fashion']) {
   --background: oklch(0.985 0.003 70);
   --foreground: oklch(0.19 0.008 50);
@@ -501,6 +513,7 @@ body:has([data-template='fashion']) {
 
 /* Electronics — темна техно з неоново-бірюзовим акцентом */
 [data-template='electronics'],
+[data-palette='electronics'],
 body:has([data-template='electronics']) {
   color-scheme: dark;
   --background: oklch(0.165 0.018 240);
@@ -532,6 +545,7 @@ body:has([data-template='electronics']) {
 
 /* Autoparts — індустріальна графітово-помаранчева, щільна вітрина */
 [data-template='autoparts'],
+[data-palette='autoparts'],
 body:has([data-template='autoparts']) {
   --background: oklch(0.955 0.003 250);
   --foreground: oklch(0.21 0.012 250);
@@ -562,6 +576,7 @@ body:has([data-template='autoparts']) {
 
 /* Food — апетитна кремово-томатна з зеленим акцентом */
 [data-template='food'],
+[data-palette='food'],
 body:has([data-template='food']) {
   --background: oklch(0.98 0.012 110);
   --foreground: oklch(0.25 0.035 145);
@@ -592,6 +607,7 @@ body:has([data-template='food']) {
 
 /* Sneakers — зухвалий стрітстайл: чорний + вольтовий лайм */
 [data-template='sneakers'],
+[data-palette='sneakers'],
 body:has([data-template='sneakers']) {
   --background: oklch(0.965 0.003 100);
   --foreground: oklch(0.17 0.005 100);
@@ -622,6 +638,7 @@ body:has([data-template='sneakers']) {
 
 /* Pharmacy — чиста медична: білий з бірюзовим акцентом */
 [data-template='pharmacy'],
+[data-palette='pharmacy'],
 body:has([data-template='pharmacy']) {
   --background: oklch(0.985 0.005 180);
   --foreground: oklch(0.25 0.03 195);
@@ -652,6 +669,7 @@ body:has([data-template='pharmacy']) {
 
 /* Sport — енергійна темна з червоно-помаранчевим акцентом */
 [data-template='sport'],
+[data-palette='sport'],
 body:has([data-template='sport']) {
   color-scheme: dark;
   --background: oklch(0.16 0.008 20);
@@ -683,6 +701,7 @@ body:has([data-template='sport']) {
 
 /* Toys — грайлива небесно-коралова, великі скруглення */
 [data-template='toys'],
+[data-palette='toys'],
 body:has([data-template='toys']) {
   --background: oklch(0.985 0.012 230);
   --foreground: oklch(0.29 0.06 265);
@@ -713,6 +732,7 @@ body:has([data-template='toys']) {
 
 /* Autochem — глибока нафтово-синя з лаймовим акцентом */
 [data-template='autochem'],
+[data-palette='autochem'],
 body:has([data-template='autochem']) {
   color-scheme: dark;
   --background: oklch(0.185 0.025 245);
@@ -744,6 +764,7 @@ body:has([data-template='autochem']) {
 
 /* Tea — дзен: теплий папір, матча та глина */
 [data-template='tea'],
+[data-palette='tea'],
 body:has([data-template='tea']) {
   --background: oklch(0.965 0.016 95);
   --foreground: oklch(0.28 0.03 100);
@@ -774,6 +795,7 @@ body:has([data-template='tea']) {
 
 /* Books — затишна бібліотечна: пергамент, чорнило, бордо */
 [data-template='books'],
+[data-palette='books'],
 body:has([data-template='books']) {
   --background: oklch(0.968 0.014 85);
   --foreground: oklch(0.24 0.025 50);
@@ -804,6 +826,7 @@ body:has([data-template='books']) {
 
 /* Plumbing — чиста водно-блакитна з глибоким синім акцентом */
 [data-template='plumbing'],
+[data-palette='plumbing'],
 body:has([data-template='plumbing']) {
   --background: oklch(0.972 0.006 235);
   --foreground: oklch(0.23 0.03 245);
@@ -834,6 +857,7 @@ body:has([data-template='plumbing']) {
 
 /* Home — тепла затишна: крем, теракот та шавлія */
 [data-template='home'],
+[data-palette='home'],
 body:has([data-template='home']) {
   --background: oklch(0.973 0.01 70);
   --foreground: oklch(0.28 0.025 50);
@@ -864,6 +888,7 @@ body:has([data-template='home']) {
 
 /* Furniture — благородні деревні тони з латунним акцентом */
 [data-template='furniture'],
+[data-palette='furniture'],
 body:has([data-template='furniture']) {
   --background: oklch(0.955 0.012 75);
   --foreground: oklch(0.24 0.022 55);
@@ -894,6 +919,7 @@ body:has([data-template='furniture']) {
 
 /* Tools — брутальна чорно-жовта, щільна вітрина */
 [data-template='tools'],
+[data-palette='tools'],
 body:has([data-template='tools']) {
   --background: oklch(0.96 0.004 95);
   --foreground: oklch(0.2 0.006 90);
@@ -924,6 +950,7 @@ body:has([data-template='tools']) {
 
 /* Pets — тепла грайлива: помаранчевий з бірюзовим акцентом */
 [data-template='pets'],
+[data-palette='pets'],
 body:has([data-template='pets']) {
   --background: oklch(0.985 0.012 75);
   --foreground: oklch(0.28 0.035 55);
@@ -954,6 +981,7 @@ body:has([data-template='pets']) {
 
 /* Flowers — ніжна квітково-рожева із зеленим акцентом */
 [data-template='flowers'],
+[data-palette='flowers'],
 body:has([data-template='flowers']) {
   --background: oklch(0.982 0.008 340);
   --foreground: oklch(0.28 0.04 350);
@@ -984,6 +1012,7 @@ body:has([data-template='flowers']) {
 
 /* Jewelry — розкішна темна із золотим акцентом */
 [data-template='jewelry'],
+[data-palette='jewelry'],
 body:has([data-template='jewelry']) {
   color-scheme: dark;
   --background: oklch(0.17 0.012 60);
@@ -1015,6 +1044,7 @@ body:has([data-template='jewelry']) {
 
 /* Gifts — святкова червоно-золота */
 [data-template='gifts'],
+[data-palette='gifts'],
 body:has([data-template='gifts']) {
   --background: oklch(0.985 0.01 20);
   --foreground: oklch(0.28 0.05 15);
@@ -1045,6 +1075,7 @@ body:has([data-template='gifts']) {
 
 /* Garden — свіжа зелена з земляним акцентом */
 [data-template='garden'],
+[data-palette='garden'],
 body:has([data-template='garden']) {
   --background: oklch(0.972 0.014 120);
   --foreground: oklch(0.26 0.035 145);
@@ -1075,6 +1106,7 @@ body:has([data-template='garden']) {
 
 /* Gaming — темна неонова: фіолет з ціановим акцентом */
 [data-template='gaming'],
+[data-palette='gaming'],
 body:has([data-template='gaming']) {
   color-scheme: dark;
   --background: oklch(0.15 0.025 292);
@@ -1106,6 +1138,7 @@ body:has([data-template='gaming']) {
 
 /* Stationery — паперово-біла з чорнильним акцентом */
 [data-template='stationery'],
+[data-palette='stationery'],
 body:has([data-template='stationery']) {
   --background: oklch(0.988 0.003 95);
   --foreground: oklch(0.23 0.04 268);
@@ -1136,6 +1169,7 @@ body:has([data-template='stationery']) {
 
 /* Hobby — яскрава креативна: лаванда з помаранчевим акцентом */
 [data-template='hobby'],
+[data-palette='hobby'],
 body:has([data-template='hobby']) {
   --background: oklch(0.985 0.009 300);
   --foreground: oklch(0.27 0.05 295);
@@ -1166,6 +1200,7 @@ body:has([data-template='hobby']) {
 
 /* Appliances — чиста сталево-блакитна, щільна вітрина */
 [data-template='appliances'],
+[data-palette='appliances'],
 body:has([data-template='appliances']) {
   --background: oklch(0.972 0.003 240);
   --foreground: oklch(0.22 0.015 250);
@@ -1196,6 +1231,7 @@ body:has([data-template='appliances']) {
 
 /* Moto — темна з вогняно-помаранчевим акцентом */
 [data-template='moto'],
+[data-palette='moto'],
 body:has([data-template='moto']) {
   color-scheme: dark;
   --background: oklch(0.18 0.006 250);
@@ -1227,6 +1263,7 @@ body:has([data-template='moto']) {
 
 /* Bikes — енергійна: темна хвоя з лаймовим акцентом */
 [data-template='bikes'],
+[data-palette='bikes'],
 body:has([data-template='bikes']) {
   --background: oklch(0.972 0.008 125);
   --foreground: oklch(0.23 0.035 150);
@@ -1257,6 +1294,7 @@ body:has([data-template='bikes']) {
 
 /* Music — атмосферна темна сцена з бурштиновим акцентом */
 [data-template='music'],
+[data-palette='music'],
 body:has([data-template='music']) {
   color-scheme: dark;
   --background: oklch(0.16 0.01 50);
@@ -1288,6 +1326,7 @@ body:has([data-template='music']) {
 
 /* Optics — мінімалістична біла з лінзово-синім акцентом */
 [data-template='optics'],
+[data-palette='optics'],
 body:has([data-template='optics']) {
   --background: oklch(0.985 0.002 240);
   --foreground: oklch(0.2 0.012 245);
@@ -1318,6 +1357,7 @@ body:has([data-template='optics']) {
 
 /* Fishing — природна: глибока хвоя з річковим акцентом */
 [data-template='fishing'],
+[data-palette='fishing'],
 body:has([data-template='fishing']) {
   --background: oklch(0.955 0.014 125);
   --foreground: oklch(0.25 0.03 170);

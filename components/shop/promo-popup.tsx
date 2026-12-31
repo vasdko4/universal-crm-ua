@@ -8,6 +8,7 @@ import { PromoTimer } from '@/components/shop/promo-timer'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath, stripLocalePrefix, type Locale } from '@/lib/i18n/config'
 import { formatPrice } from '@/lib/shop/format'
+import { cn } from '@/lib/utils'
 import type { ActivePromotion } from '@/lib/shop/queries'
 
 const SESSION_KEY = 'promo-popup-shown'
@@ -61,7 +62,7 @@ export function promoDiscountLabel(promo: ActivePromotion, locale: Locale): stri
 // entry. Dismissible via X / backdrop click / Escape (Radix Dialog). Content
 // is real data only, from getActivePromotions — no invented discounts, and
 // the discount applies at checkout, never to a struck-through price.
-export function PromoPopupHost({ promo }: { promo: ActivePromotion }) {
+export function PromoPopupHost({ promo, themed }: { promo: ActivePromotion; themed: boolean }) {
   const pathname = usePathname()
   const { locale } = useI18n()
   const [open, setOpen] = useState(false)
@@ -84,12 +85,32 @@ export function PromoPopupHost({ promo }: { promo: ActivePromotion }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         data-testid="promo-popup"
-        className="max-w-[calc(100vw-2rem)] overflow-hidden p-0 sm:max-w-md"
+        className={cn(
+          'max-w-[calc(100vw-2rem)] overflow-hidden p-0 sm:max-w-md',
+          themed && '[&>button]:text-primary-foreground',
+        )}
       >
-        <div className="bg-gradient-to-br from-[#0F766E] to-[#115e59] px-6 pb-5 pt-6 text-white">
+        <div
+          className={cn(
+            'px-6 pb-5 pt-6',
+            themed ? 'bg-primary text-primary-foreground' : 'bg-gradient-to-br from-[#0F766E] to-[#115e59] text-white',
+          )}
+        >
           <DialogTitle className="text-lg font-bold leading-snug">{t.title}</DialogTitle>
-          <p className="mt-1 text-xl font-extrabold leading-tight">{promo.name}</p>
-          <p className="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-lg font-bold">
+          <p
+            className={cn(
+              'mt-1 text-xl font-extrabold leading-tight',
+              themed && 'font-[family-name:var(--font-display,inherit)] [font-weight:var(--display-weight,700)]',
+            )}
+          >
+            {promo.name}
+          </p>
+          <p
+            className={cn(
+              'mt-2 inline-block rounded-full px-3 py-1 text-lg font-bold',
+              themed ? 'bg-(--pop) text-(--pop-foreground)' : 'bg-white/15',
+            )}
+          >
             {promoDiscountLabel(promo, locale)}
             {promo.minOrderAmount ? ` ${t.from} ${formatPrice(promo.minOrderAmount, 'UAH', locale)}` : ''}
           </p>
@@ -104,7 +125,12 @@ export function PromoPopupHost({ promo }: { promo: ActivePromotion }) {
           <Link
             href={localizedPath('/promotions', locale)}
             onClick={() => setOpen(false)}
-            className="block rounded-xl bg-[#EA580C] px-4 py-3 text-center text-base font-semibold text-white transition hover:bg-[#c2410c]"
+            className={cn(
+              'block px-4 py-3 text-center text-base font-semibold transition',
+              themed
+                ? 'rounded-(--btn-radius,var(--radius)) bg-primary text-primary-foreground hover:bg-primary/90'
+                : 'rounded-xl bg-[#EA580C] text-white hover:bg-[#c2410c]',
+            )}
           >
             {t.cta}
           </Link>

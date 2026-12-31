@@ -366,6 +366,33 @@ export const promotions = pgTable('promotions', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 
+/** Рулетка скидок, одна строка (id = 1). Правила — lib/shop/wheel.ts. */
+export const discountWheel = pgTable('discount_wheel', {
+  id: integer('id').primaryKey().default(1),
+  isActive: boolean('is_active').notNull().default(false),
+  titleUk: varchar('title_uk', { length: 120 }).notNull().default(''),
+  titleRu: varchar('title_ru', { length: 120 }).notNull().default(''),
+  textUk: varchar('text_uk', { length: 300 }).notNull().default(''),
+  textRu: varchar('text_ru', { length: 300 }).notNull().default(''),
+  segments: jsonb('segments').notNull().default([]),
+  targetPages: jsonb('target_pages').notNull().default(['all']),
+  autoOpen: boolean('auto_open').notNull().default(true),
+  delaySeconds: integer('delay_seconds').notNull().default(15),
+  /** Days before the same visitor may spin again; 0 = never. */
+  repeatDays: integer('repeat_days').notNull().default(30),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const wheelSpins = pgTable('wheel_spins', {
+  id: serial('id').primaryKey(),
+  /** SHA-256 of the visitor cookie. */
+  visitorHash: varchar('visitor_hash', { length: 64 }).notNull(),
+  segmentId: varchar('segment_id', { length: 32 }).notNull(),
+  label: varchar('label', { length: 60 }).notNull(),
+  promotionId: integer('promotion_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 // Модальная реклама (попапы) на витрине: баннер с настройками показа,
 // таргетингом по страницам и встроенной аналитикой (показы/клики/закрытия).
 export const modalAds = pgTable('modal_ads', {
