@@ -1,16 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CheckCircle2, Package, Truck, CreditCard } from 'lucide-react'
+import { CheckCircle2, CreditCard, Package, Truck, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getOrderByNumber } from '@/app/actions/shop'
 import { formatPrice } from '@/lib/shop/format'
-import {
-  ORDER_STATUSES,
-  PAYMENT_STATUSES,
-  ORDER_STATUS_LABELS_UK,
-  PAYMENT_STATUS_LABELS_UK,
-} from '@/lib/order-status'
+import { getOrderStatusLabel, getPaymentStatusLabel } from '@/lib/order-status'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
 import { GoogleAdsPurchase } from '@/components/shop/google-ads'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
@@ -23,8 +18,14 @@ import { pool } from '@/lib/db'
 const T = {
   uk: {
     title: 'Замовлення №{n} оформлено',
-    thanks:
-      "Дякуємо за покупку! Ми надіслали деталі на вашу пошту. Менеджер зв'яжеться з вами для підтвердження.",
+    titleCancelled: 'Замовлення №{n} скасовано',
+    titleUnpaid: 'Замовлення №{n} очікує оплати',
+    thanks: "Дякуємо за покупку! Менеджер зв'яжеться з вами для підтвердження.",
+    mailed: 'Деталі надіслали на вашу пошту.',
+    unpaid: 'Ми почнемо збирати замовлення, щойно надійде оплата.',
+    pay: 'Оплатити',
+    discount: 'Знижка',
+    total: 'Разом',
     status: 'Статус',
     payment: 'Оплата',
     delivery: 'Доставка',
@@ -37,8 +38,14 @@ const T = {
   },
   ru: {
     title: 'Заказ №{n} оформлен',
-    thanks:
-      'Спасибо за покупку! Мы отправили детали на вашу почту. Менеджер свяжется с вами для подтверждения.',
+    titleCancelled: 'Заказ №{n} отменён',
+    titleUnpaid: 'Заказ №{n} ожидает оплаты',
+    thanks: 'Спасибо за покупку! Менеджер свяжется с вами для подтверждения.',
+    mailed: 'Детали отправили на вашу почту.',
+    unpaid: 'Мы начнём собирать заказ, как только поступит оплата.',
+    pay: 'Оплатить',
+    discount: 'Скидка',
+    total: 'Итого',
     status: 'Статус',
     payment: 'Оплата',
     delivery: 'Доставка',
@@ -79,10 +86,13 @@ export default async function OrderConfirmationPage({
   const { order, items, productSlugs } = data
   const gads = settings?.googleAds
   const t = locale === 'ru' ? T.ru : T.uk
+  const cancelled = order.status === 'cancelled'
+  const awaitsPayment = order.status === 'pending_payment' && order.paymentMethod === 'online'
+  const mailed = Boolean(order.customerEmail && settings?.emailSettings.enabled)
 
   // QR for IBAN payment (NBU format) when the order is paid by requisites.
   let qrDataUrl: string | null = null
-  if (order.paymentMethod === 'requisites' && order.paymentStatus !== 'paid') {
+  if (order.paymentMethod === 'requisites' && order.paymentStatus === 'unpaid' && !cancelled) {
     try {
       const { rows } = await pool.query(
         "SELECT config FROM payment_methods WHERE code = 'requisites' LIMIT 1",
@@ -106,17 +116,23 @@ export default async function OrderConfirmationPage({
 
   // An online order counts as a sale once it is paid, a cancelled one never.
   const countsAsPurchase =
-    order.status !== 'cancelled' && (order.paymentMethod !== 'online' || order.paymentStatus === 'paid')
+    !cancelled && (order.paymentMethod !== 'online' || order.paymentStatus === 'paid')
 
-  const statusLabel =
-    locale === 'ru'
-      ? (ORDER_STATUSES.find((s) => s.value === order.status)?.label ?? order.status)
-      : (ORDER_STATUS_LABELS_UK[order.status] ?? order.status)
-  const payLabel =
-    locale === 'ru'
-      ? (PAYMENT_STATUSES.find((s) => s.value === order.paymentStatus)?.label ??
-        order.paymentStatus)
-      : (PAYMENT_STATUS_LABELS_UK[order.paymentStatus] ?? order.paymentStatus)
+  const statusLabel = getOrderStatusLabel(order.status, locale)
+  const payLabel = getPaymentStatusLabel(order.paymentStatus, locale)
+
+  let title = t.title
+  let note: string | null = mailed ? `${t.thanks} ${t.mailed}` : t.thanks
+  let HeadIcon = CheckCircle2
+  if (cancelled) {
+    title = t.titleCancelled
+    note = null
+    HeadIcon = XCircle
+  } else if (awaitsPayment) {
+    title = t.titleUnpaid
+    note = t.unpaid
+    HeadIcon = CreditCard
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -143,12 +159,17 @@ export default async function OrderConfirmationPage({
       ) : null}
       <div className="flex flex-col items-center text-center">
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
-          <CheckCircle2 className="size-9 text-primary" />
+          <HeadIcon className="size-9 text-primary" />
         </div>
         <h1 className="mt-4 text-2xl font-bold text-balance sm:text-3xl">
-          {t.title.replace('{n}', order.orderNumber)}
+          {title.replace('{n}', order.orderNumber)}
         </h1>
-        <p className="mt-2 max-w-md text-pretty text-muted-foreground">{t.thanks}</p>
+        {note ? <p className="mt-2 max-w-md text-pretty text-muted-foreground">{note}</p> : null}
+        {awaitsPayment ? (
+          <Button asChild size="lg" className="mt-4">
+            <Link href={localizedPath(`/checkout/pay/${encodeURIComponent(order.orderNumber)}`, locale)}>{t.pay}</Link>
+          </Button>
+        ) : null}
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -175,7 +196,7 @@ export default async function OrderConfirmationPage({
         </div>
       ) : null}
 
-      {order.paymentMethod === 'requisites' && requisitesBody(order.note) ? (
+      {order.paymentMethod === 'requisites' && !cancelled && requisitesBody(order.note) ? (
         <CopyRequisites
           className="mt-4"
           text={localizeRequisitesBody(requisitesBody(order.note), locale === 'ru' ? 'ru' : 'uk')}
@@ -227,9 +248,9 @@ export default async function OrderConfirmationPage({
             )
             return (
               <li key={it.id}>
-                {it.productId ? (
+                {it.productId && productSlugs[it.productId] ? (
                   <Link
-                    href={localizedPath(`/product/${productSlugs[it.productId] ?? it.productId}`, locale)}
+                    href={localizedPath(`/product/${productSlugs[it.productId]}`, locale)}
                     className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/50"
                   >
                     {content}
@@ -241,8 +262,19 @@ export default async function OrderConfirmationPage({
             )
           })}
         </ul>
+        {Number(order.discountTotal) > 0 ? (
+          <div className="flex items-center justify-between border-t border-border px-5 py-3 text-sm">
+            <span className="text-muted-foreground">
+              {t.discount}
+              {order.promoCode ? ` (${order.promoCode})` : ''}
+            </span>
+            <span className="font-medium text-primary">−{formatPrice(Number(order.discountTotal), 'UAH', locale)}</span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between border-t border-border px-5 py-4">
-          <span className="font-semibold text-card-foreground">{t.toPay}</span>
+          <span className="font-semibold text-card-foreground">
+            {cancelled || order.paymentStatus !== 'unpaid' ? t.total : t.toPay}
+          </span>
           <span className="text-lg font-bold text-primary">{formatPrice(Number(order.total), 'UAH', locale)}</span>
         </div>
       </div>

@@ -534,19 +534,16 @@ export function ModalAdHost({ ads }: { ads: PublicModalAd[] }) {
     setCurrent(null)
   }
 
-  const clickLink = () => {
-    void trackModalAdEvent(current.id, 'click')
-  }
-
-  const clickButton = () => {
+  // Closed by hand: a link to the same page or to another tab does not change the path.
+  const clickAction = () => {
     void trackModalAdEvent(current.id, 'click')
     setCurrent(null)
   }
 
   const action: VisualAction = current.buttonText
     ? current.buttonUrl
-      ? { kind: 'link', href: localizeHref(current.buttonUrl, locale), onClick: clickLink }
-      : { kind: 'button', onClick: clickButton }
+      ? { kind: 'link', href: localizeHref(current.buttonUrl, locale), onClick: clickAction }
+      : { kind: 'button', onClick: clickAction }
     : null
 
   return (

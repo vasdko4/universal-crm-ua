@@ -42,6 +42,11 @@ function formatDate(value: string | null, locale: string): string {
   })
 }
 
+function scheduleLabel(intervalMs: number, t: CronDict): string {
+  if (intervalMs >= 86_400_000) return t.everyDay
+  return intervalMs >= 3_600_000 ? t.everyHour : t.everyMinutes.replace('{n}', String(Math.round(intervalMs / 60_000)))
+}
+
 function StatusBadge({ job, t }: { job: CronJobAdminRow; t: CronDict }) {
   if (!job.enabled) {
     return (
@@ -159,7 +164,7 @@ export function CronManager({ initial, t }: { initial: CronJobAdminRow[]; t: Cro
                       <div className="text-xs text-muted-foreground">{desc || ''}</div>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
-                      {job.intervalMs >= 86_400_000 ? t.everyDay : t.everyHour}
+                      {scheduleLabel(job.intervalMs, t)}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">
                       {job.lastRunAt ? formatDate(job.lastRunAt, locale) : t.neverRun}

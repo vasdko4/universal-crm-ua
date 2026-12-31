@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2039. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2042. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6745 | function | 48 |  |
+| **getAdminDictionary** | 6748 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -1988,31 +1988,32 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 13 | function | 4 |  |
+| money | 13 | function | 5 |  |
 | **sendTelegramMessage** | 24 | function | 4 | Sends a Telegram message via the Bot API. |
 | **sendTelegramPhoto** | 53 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
 | escHtml | 91 | function | 2 |  |
 | safeUrl | 105 | function | 1 | URL sanitizer for href/src attributes. |
-| buildAdminOrderText | 113 | function | 1 | Plain-text version for the admin alert email. |
-| **buildAdminOrderHtml** | 144 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
-| **buildAdminOrderTelegramHtml** | 241 | function | 1 |  |
-| **nextAttemptDelayMs** | 300 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 314 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 342 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
-| sendNewOrderCustomerEmail | 408 | function | 2 | One channel of the new-order notification. |
-| sendNewOrderAdminEmail | 443 | function | 2 |  |
-| sendNewOrderTelegram | 468 | function | 2 |  |
-| sendShippedOrderEmail | 488 | function | 2 |  |
-| sendDeliveryStatusEmail | 522 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 557 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| sendNewOrderNotifications | 561 | function | 1 |  |
-| normalizeOrder | 586 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 608 | function | 1 |  |
-| **notifyShippedOrder** | 613 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 617 | function | 1 |  |
-| sendOutboxRow | 633 | function | 1 |  |
-| reapStaleOutboxClaims | 675 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 708 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| orderDiscount | 113 | function | 3 | The discount that explains why the lines add up to more than the total. |
+| buildAdminOrderText | 122 | function | 1 | Plain-text version for the admin alert email. |
+| **buildAdminOrderHtml** | 154 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
+| **buildAdminOrderTelegramHtml** | 253 | function | 1 |  |
+| **nextAttemptDelayMs** | 314 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 328 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 356 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| sendNewOrderCustomerEmail | 422 | function | 2 | One channel of the new-order notification. |
+| sendNewOrderAdminEmail | 457 | function | 2 |  |
+| sendNewOrderTelegram | 482 | function | 2 |  |
+| sendShippedOrderEmail | 502 | function | 2 |  |
+| sendDeliveryStatusEmail | 536 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 571 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 575 | function | 1 |  |
+| normalizeOrder | 600 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 623 | function | 1 |  |
+| **notifyShippedOrder** | 628 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 632 | function | 1 |  |
+| sendOutboxRow | 648 | function | 1 |  |
+| reapStaleOutboxClaims | 690 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 723 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -2046,8 +2047,9 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | formatDate | 32 | function | 1 |  |
-| StatusBadge | 45 | component | 1 |  |
-| **CronManager** | 74 | component | 1 |  |
+| scheduleLabel | 45 | function | 1 |  |
+| StatusBadge | 50 | component | 1 |  |
+| **CronManager** | 79 | component | 1 |  |
 
 ### instrumentation.ts
 
@@ -2228,8 +2230,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 56 | function | 0 |  |
-| **OrderConfirmationPage** | 67 | component | 0 |  |
+| **generateMetadata** | 63 | function | 0 |  |
+| **OrderConfirmationPage** | 74 | component | 0 |  |
 
 ### app/actions/orders.ts
 
@@ -2414,16 +2416,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ORDER_STATUS_LABELS_UK** | 38 | function | 1 | @deprecated Use ORDER_STATUSES[].label (uk). |
-| **PAYMENT_STATUS_LABELS_UK** | 43 | function | 1 | @deprecated Use PAYMENT_STATUSES[].label (uk). |
-| **isOrderStatusTransitionAllowed** | 69 | function | 1 |  |
-| **isPaymentStatusTransitionAllowed** | 90 | function | 1 |  |
-| **getOrderStatusLabel** | 97 | function | 6 | Admin-panel order status label. |
-| **getOrderStatusOptions** | 102 | function | 2 |  |
-| **getPaymentStatusLabel** | 106 | function | 4 |  |
-| **getPaymentStatusOptions** | 111 | function | 2 |  |
-| **getPaymentMethodLabel** | 131 | function | 2 |  |
-| **getDeliveryMethodLabel** | 151 | function | 8 |  |
+| **isOrderStatusTransitionAllowed** | 59 | function | 1 |  |
+| **isPaymentStatusTransitionAllowed** | 80 | function | 1 |  |
+| **getOrderStatusLabel** | 87 | function | 7 | Admin-panel order status label. |
+| **getOrderStatusOptions** | 92 | function | 2 |  |
+| **getPaymentStatusLabel** | 96 | function | 5 |  |
+| **getPaymentStatusOptions** | 101 | function | 2 |  |
+| **getPaymentMethodLabel** | 121 | function | 2 |  |
+| **getDeliveryMethodLabel** | 141 | function | 8 |  |
 
 ### lib/orders/guest-token.ts
 
@@ -2857,17 +2857,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| titleMatches | 39 | function | 2 |  |
-| **getPages** | 49 | function | 1 | SECURITY: this admin listing (default status 'all') had no permission check, even though it's directly reachable as a server action regardl… |
-| **getPageById** | 67 | function | 1 |  |
-| **getPublicPublishedPages** | 75 | function | 1 | Public, unauthenticated equivalents for /api/pages — always published-only, never draft content. |
-| **getPublicPublishedPageById** | 95 | function | 1 |  |
-| ensureSlug | 104 | function | 2 |  |
-| validate | 111 | function | 2 |  |
-| **createPage** | 143 | function | 2 |  |
-| **updatePage** | 176 | function | 2 |  |
-| **togglePageStatus** | 220 | function | 1 |  |
-| **deletePage** | 237 | function | 2 |  |
+| titleMatches | 40 | function | 2 |  |
+| **getPages** | 50 | function | 1 | SECURITY: this admin listing (default status 'all') had no permission check, even though it's directly reachable as a server action regardl… |
+| **getPageById** | 68 | function | 1 |  |
+| **getPublicPublishedPages** | 76 | function | 1 | Public, unauthenticated equivalents for /api/pages — always published-only, never draft content. |
+| **getPublicPublishedPageById** | 96 | function | 1 |  |
+| ensureSlug | 105 | function | 2 |  |
+| validate | 114 | function | 2 |  |
+| **createPage** | 146 | function | 2 |  |
+| **updatePage** | 179 | function | 2 |  |
+| **togglePageStatus** | 224 | function | 1 |  |
+| **deletePage** | 241 | function | 2 |  |
 
 ### app/admin/articles/page.tsx
 
@@ -3132,7 +3132,7 @@
 |---|--:|---|--:|---|
 | loadCategory | 17 | function | 2 |  |
 | **generateMetadata** | 19 | function | 0 |  |
-| **CategoryPage** | 65 | component | 0 |  |
+| **CategoryPage** | 68 | component | 0 |  |
 
 ### app/(shop)/product/[slug]/page.tsx
 
@@ -3908,14 +3908,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 37 | component | 0 |  |
+| **ShopLayout** | 38 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 104 | function | 0 |  |
-| **HomePage** | 115 | component | 0 |  |
+| **generateMetadata** | 105 | function | 0 |  |
+| **HomePage** | 116 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -4108,11 +4108,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isUrl | 3 | function | 3 |  |
+| isUrl | 3 | function | 4 |  |
 | internationalDigits | 6 | function | 3 | Digits with the country code: messengers do not open the local form (067…). |
 | **whatsappHref** | 10 | function | 1 |  |
-| **viberHref** | 17 | function | 1 |  |
-| **telegramHref** | 24 | function | 1 |  |
+| **viberHref** | 17 | function | 2 |  |
+| **telegramHref** | 24 | function | 2 |  |
+| profileHref | 34 | function | 1 |  |
+| **socialHrefs** | 50 | function | 2 | Working links of the social networks that are switched on and filled in. |
 
 ### lib/shop/format.ts
 
@@ -4250,6 +4252,12 @@
 | **getDealOfTheDay** | 1906 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
 | _getDealOfTheDay | 1910 | function | 1 |  |
 | findDealProduct | 1928 | function | 1 |  |
+
+### lib/shop/reserved-slugs.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isReservedPageSlug** | 18 | function | 1 |  |
 
 ### lib/shop/storefront-ttl.ts
 

@@ -1,6 +1,7 @@
 import type React from 'react'
 import { redirect } from 'next/navigation'
 import { CartProvider } from '@/lib/shop/cart-context'
+import { socialHrefs } from '@/lib/shop/contact-links'
 import { FavoritesProvider } from '@/lib/shop/favorites-context'
 import { SiteHeader, type HeaderCategory } from '@/components/shop/site-header'
 import { StyledHeader } from '@/components/shop/styled-header'
@@ -68,12 +69,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     parentId: c.parentId ?? null,
     image: c.image ?? null,
   }))
-  const social = {
-    instagram: settings?.social.instagram.enabled ? settings.social.instagram.url : undefined,
-    telegram: settings?.social.telegram.enabled ? settings.social.telegram.url : undefined,
-    viber: settings?.social.viber.enabled ? settings.social.viber.url : undefined,
-    tiktok: settings?.social.tiktok.enabled ? settings.social.tiktok.url : undefined,
-  }
+  const social = socialHrefs(settings?.social)
   // Prefer the public support email from the contact widget; fall back to the
   // transactional sender address when email notifications are enabled.
   const widgetEmail = settings?.contact.widget.channels.email

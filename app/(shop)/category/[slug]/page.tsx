@@ -37,7 +37,10 @@ export async function generateMetadata({
     get('sort') != null || get('inStock') != null || get('discount') != null ||
     get('minPrice') != null || get('maxPrice') != null || get('chars') != null
   const description =
-    category.description || `${category.name} — більший вибір з доставкою по всій Україні і гарантією.`
+    category.description ||
+    (locale === 'ru'
+      ? `${category.name} — большой выбор с доставкой по всей Украине и гарантией.`
+      : `${category.name} — великий вибір з доставкою по всій Україні і гарантією.`)
   const path = `/category/${category.slug}`
   const canonical = localizedPath(path, locale)
   const siteUrl = await getCanonicalSiteUrl()

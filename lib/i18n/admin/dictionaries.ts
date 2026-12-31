@@ -1509,6 +1509,7 @@ export type AdminDictionary = {
     statusDisabled: string
     everyDay: string
     everyHour: string
+    everyMinutes: string
     enabledLabel: string
     disabledLabel: string
     runNowTitle: string
@@ -3771,6 +3772,7 @@ const uk: AdminDictionary = {
     statusDisabled: 'Вимкнено',
     everyDay: 'Щодня',
     everyHour: 'Щогодини',
+    everyMinutes: 'Кожні {n} хв',
     enabledLabel: 'Увімкнено',
     disabledLabel: 'Вимкнено',
     runNowTitle: 'Запустити завдання вручну?',
@@ -6040,6 +6042,7 @@ const ru: AdminDictionary = {
     statusDisabled: 'Выключено',
     everyDay: 'Ежедневно',
     everyHour: 'Каждый час',
+    everyMinutes: 'Каждые {n} мин',
     enabledLabel: 'Включено',
     disabledLabel: 'Выключено',
     runNowTitle: 'Запустить задачу вручную?',

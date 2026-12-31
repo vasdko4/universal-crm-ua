@@ -60,6 +60,8 @@ export default async function MyOrderDetailPage({
   const deliveryLabel = getDeliveryMethodLabel(order.deliveryMethod, locale)
   const trackingUrl = order.trackingNumber && carrierTrackingUrl(order.deliveryMethod, order.trackingNumber)
 
+  const awaitsParcel = order.deliveryMethod !== 'pickup' && status !== 'cancelled' && status !== 'done'
+
   return (
     <div className="space-y-5">
       <Link
@@ -108,13 +110,13 @@ export default async function MyOrderDetailPage({
                 )
               }
             />
-          ) : (
+          ) : awaitsParcel ? (
             <InfoRow
               icon={Package}
               label={t.trackingNumber}
               value={<span className="text-muted-foreground">{t.notShippedYet}</span>}
             />
-          )}
+          ) : null}
 
           {order.customerName ? (
             <InfoRow icon={User} label={t.recipientName} value={order.customerName} />
@@ -170,7 +172,7 @@ export default async function MyOrderDetailPage({
         </div>
       </div>
 
-      {order.paymentMethod === 'requisites' && requisitesBody(order.note) ? (
+      {order.paymentMethod === 'requisites' && status !== 'cancelled' && requisitesBody(order.note) ? (
         <CopyRequisites
           className="w-full text-left"
           text={localizeRequisitesBody(requisitesBody(order.note), locale === 'ru' ? 'ru' : 'uk')}
@@ -210,9 +212,9 @@ export default async function MyOrderDetailPage({
             )
             return (
               <li key={it.id}>
-                {it.productId ? (
+                {it.productId && productSlugs[it.productId] ? (
                   <Link
-                    href={localizedPath(`/product/${productSlugs[it.productId] ?? it.productId}`, locale)}
+                    href={localizedPath(`/product/${productSlugs[it.productId]}`, locale)}
                     className="group flex items-center gap-3 px-4 py-3 sm:px-5"
                   >
                     {body}

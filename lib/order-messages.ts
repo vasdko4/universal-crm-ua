@@ -69,7 +69,8 @@ export function buildOrderMessage(
   store: StoreEmailContext = {},
   // productId → human-readable slug, so email links use the same pretty
   // `/product/<slug>` URL as everywhere else instead of a bare id. Callers
-  // build this with getProductSlugMap() before invoking buildOrderMessage.
+  // build this with getProductSlugMap() before invoking buildOrderMessage; a
+  // deleted product is not in the map and gets no link.
   productSlugs: Record<number, string> = {},
 ): { subject: string; text: string; html: string } {
   if (!isValidOrderMessageKind(kind)) {
@@ -243,7 +244,7 @@ ${L.footer}`
         ? `<img src="${emailImg(i.image)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f2" />`
         : `<div style="width:64px;height:64px;border-radius:8px;background:#f4f4f2"></div>`
       const productUrl =
-        siteUrl && i.productId ? `${siteUrl}/product/${productSlugs[i.productId] ?? i.productId}` : ''
+        siteUrl && i.productId && productSlugs[i.productId] ? `${siteUrl}/product/${productSlugs[i.productId]}` : ''
       // Shorten long product names for email readability (max ~60 chars)
       const shortName = i.name.length > 60 ? i.name.slice(0, 57) + '…' : i.name
       const nameHtml = productUrl
