@@ -7,8 +7,10 @@ import { PromoTimer } from '@/components/shop/promo-timer'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { getTemplate } from '@/lib/shop/templates'
+import { templateLayout } from '@/lib/shop/template-layouts'
+import { pickHeroProducts } from '@/lib/shop/hero-products'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
-import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
+import { CATEGORY_COLUMNS, homeSectionOrder, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
@@ -109,6 +111,7 @@ export default async function HomePage() {
   // row and the rest arrives through "Показати ще" (server pagination).
   const settings = await getStoreSettingsInternal().catch(() => null)
   const template = getTemplate(settings?.activeTemplate ?? 'classic')
+  const layout = templateLayout(template)
   const isClassic = template.style === 'classic'
   const HOME_ROW_SIZE = homeRowSize(template.style)
   const HOME_CATALOG_PAGE_SIZE = 12
@@ -184,8 +187,9 @@ export default async function HomePage() {
   const withPhoto = [...popular, ...discounted, ...allProducts.items].filter(
     (p, i, list) => p.image && list.findIndex((x) => x.id === p.id) === i,
   )
-  const heroProducts = withPhoto.slice(0, 3)
-  const spotlight = withPhoto.find((p) => !heroProducts.includes(p) && p.id !== deal?.product.id) ?? null
+  const heroProducts = pickHeroProducts(withPhoto, 4)
+  const heroPhotos = new Set(heroProducts.map((p) => p.image))
+  const spotlight = withPhoto.find((p) => !heroPhotos.has(p.image) && p.id !== deal?.product.id) ?? null
   const hasCustomSlides = (settings?.homeHero?.slides ?? []).some((s) =>
     [s.image, s.href, ...Object.values(s.uk ?? {}), ...Object.values(s.ru ?? {})].some((v) => v?.trim()),
   )
@@ -559,6 +563,7 @@ export default async function HomePage() {
       {/* Hero — layout depends on the active storefront template */}
       <HomeHero
         style={template.style}
+        layout={layout?.hero ?? null}
         content={hero}
         imageUrl={heroImageUrl}
         slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
@@ -574,7 +579,7 @@ export default async function HomePage() {
         locale={locale}
       />
 
-      {HOME_SECTION_ORDER[template.style].map((id) => (
+      {homeSectionOrder(template.style, layout?.hero).map((id) => (
         <Fragment key={id}>{sections[id]}</Fragment>
       ))}
     </div>

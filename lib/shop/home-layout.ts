@@ -1,4 +1,5 @@
 import type { TemplateStyle } from '@/lib/shop/templates'
+import type { HeroLayout } from '@/lib/shop/template-layouts'
 
 export type HomeSectionId =
   | 'categories'
@@ -19,6 +20,17 @@ export const HOME_SECTION_ORDER: Record<TemplateStyle, HomeSectionId[]> = {
   market: ['benefits', 'categories', 'deal', 'popular', 'discounts', 'all'],
   natural: ['benefits', 'categories', 'popular', 'spotlight', 'deal', 'discounts', 'all'],
   minimal: ['popular', 'categories', 'spotlight', 'deal', 'discounts', 'benefits', 'all'],
+}
+
+/** First screens that already list the categories: the tiles move below the products. */
+const LISTS_CATEGORIES: HeroLayout[] = ['index', 'finder']
+
+export function homeSectionOrder(style: TemplateStyle, hero?: HeroLayout): HomeSectionId[] {
+  const order = HOME_SECTION_ORDER[style]
+  if (!hero || !LISTS_CATEGORIES.includes(hero)) return order
+  const rest = order.filter((id) => id !== 'categories')
+  const at = rest.indexOf('popular') + 1
+  return [...rest.slice(0, at), 'categories', ...rest.slice(at)]
 }
 
 /** Cards per product row block: always a multiple of the grid columns. */

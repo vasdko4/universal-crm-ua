@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
-import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize } from '@/lib/shop/home-layout'
+import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, homeSectionOrder } from '@/lib/shop/home-layout'
+import { templateLayout } from '@/lib/shop/template-layouts'
+import { pickHeroProducts } from '@/lib/shop/hero-products'
 
 const NICHE_IDS = [
   'cosmetics', 'fashion', 'electronics', 'autoparts', 'food', 'sneakers',
@@ -183,11 +185,47 @@ describe('template art directions', () => {
     }
   })
 
-  it('sets the sticky offset for every style except classic', () => {
-    const css = readFileSync(join(process.cwd(), 'app/(shop)/shop-styles.css'), 'utf8')
-    const offsets = css.slice(css.indexOf('Desktop header height'))
-    for (const style of new Set(TEMPLATES.map((t) => t.style))) {
-      expect(offsets.includes(`[data-style='${style}']`), style).toBe(style !== 'classic')
+  it('sets the sticky offset for every header', () => {
+    const offsets = styles.slice(styles.indexOf('Desktop header height'))
+    for (const t of redesigned) {
+      expect(offsets, t.id).toContain(`[data-header='${templateLayout(t)!.header}']`)
     }
+  })
+
+  it('never repeats a layout: templates differ beyond colour', () => {
+    expect(templateLayout(getTemplate('classic'))).toBeNull()
+    const firstScreens = redesigned.map((t) => `${t.style}/${templateLayout(t)!.hero}`)
+    expect(firstScreens.filter((x, i) => firstScreens.indexOf(x) !== i)).toEqual([])
+    const combos = redesigned.map((t) => Object.values(templateLayout(t)!).join('/'))
+    expect(combos.filter((x, i) => combos.indexOf(x) !== i)).toEqual([])
+  })
+
+  it('styles every product card layout', () => {
+    for (const t of redesigned) {
+      const { card } = templateLayout(t)!
+      if (card !== 'base') expect(styles, t.id).toContain(`[data-card='${card}'] {`)
+    }
+  })
+
+  it('moves the category tiles down when the first screen lists categories', () => {
+    expect(homeSectionOrder('soft', 'panel')).toEqual(HOME_SECTION_ORDER.soft)
+    const order = homeSectionOrder('soft', 'index')
+    expect(order.indexOf('categories')).toBe(order.indexOf('popular') + 1)
+    expect([...order].sort()).toEqual([...HOME_SECTION_ORDER.soft].sort())
+  })
+})
+
+describe('first screen products', () => {
+  const p = (id: number, name: string, image: string | null) => ({ id, name, image })
+
+  it('never shows one photo twice', () => {
+    const list = [p(1, 'Кабель USB', 'a.jpg'), p(2, 'Чохол', 'a.jpg'), p(3, 'Плівка', null), p(4, 'Лампа', 'b.jpg')]
+    expect(pickHeroProducts(list, 4).map((x) => x.id)).toEqual([1, 4])
+  })
+
+  it('prefers different kinds of goods and fills up with similar ones', () => {
+    const list = [p(1, 'Кабель USB-C', 'a'), p(2, 'Кабелі Lightning', 'b'), p(3, 'кабель HDMI', 'c'), p(4, 'Навушники', 'd')]
+    expect(pickHeroProducts(list, 2).map((x) => x.id)).toEqual([1, 4])
+    expect(pickHeroProducts(list, 4).map((x) => x.id)).toEqual([1, 4, 2, 3])
   })
 })

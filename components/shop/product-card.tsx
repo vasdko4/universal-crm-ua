@@ -235,7 +235,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           </span>
         ) : null}
 
-        <div className="mt-auto flex flex-col items-stretch gap-2 pt-1">
+        <div className="tpl-card-foot mt-auto flex flex-col items-stretch gap-2 pt-1">
           <div className="tpl-card-prices flex min-h-[2.5rem] w-full flex-col items-start justify-center">
             {product.oldPrice && product.oldPrice > product.price ? (
               <span className="block truncate text-sm leading-none text-muted-foreground line-through">

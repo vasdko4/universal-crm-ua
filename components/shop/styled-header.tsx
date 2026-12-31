@@ -10,25 +10,15 @@ import { LocaleSwitcher } from '@/components/shop/locale-switcher'
 import { HeaderActions, UTILITY_DELIVERY, type SiteHeaderProps } from '@/components/shop/site-header'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
-import type { TemplateStyle } from '@/lib/shop/templates'
+import { cn } from '@/lib/utils'
 
-/**
- * Header arrangement per art direction:
- *  - center: logo in the middle, search on the left, menu row below
- *  - inline: logo, menu, search and icons in one row
- *  - stack: catalog button and a wide search, category row below
- */
-const ARRANGEMENT: Partial<Record<TemplateStyle, 'center' | 'inline' | 'stack'>> = {
-  editorial: 'center',
-  natural: 'center',
-  soft: 'inline',
-  bold: 'inline',
-  minimal: 'inline',
-}
+/** One line of links: those that do not fit drop out whole instead of being cut. */
+const ROW = 'mx-auto flex h-11 max-w-7xl flex-wrap content-start gap-x-6 overflow-hidden px-8 *:leading-[2.75rem]'
 
-/** Storefront header of every template except classic (see SiteHeader). */
+/** Storefront header of every template except classic (see SiteHeader);
+ *  the arrangements are described in lib/shop/template-layouts.ts. */
 export function StyledHeader({
-  style = 'market',
+  layout = 'stack',
   storeName,
   logoUrl,
   categories,
@@ -38,7 +28,6 @@ export function StyledHeader({
 }: SiteHeaderProps) {
   const { dict, locale } = useI18n()
   const lp = (p: string) => localizedPath(p, locale)
-  const arrangement = ARRANGEMENT[style] ?? 'stack'
   const tel = phone?.trim() ? `tel:${phone.replace(/\s/g, '')}` : null
 
   const logo = (
@@ -46,7 +35,7 @@ export function StyledHeader({
       {logoUrl ? (
         <Image src={logoUrl} alt={storeName} unoptimized={isProxiedMedia(logoUrl)} width={180} height={44} className="h-9 w-auto object-contain lg:h-11" />
       ) : (
-        <span className="truncate">{storeName}</span>
+        <span className="line-clamp-2 leading-tight lg:line-clamp-1">{storeName}</span>
       )}
     </Link>
   )
@@ -58,7 +47,7 @@ export function StyledHeader({
   ]
   const categoryLinks = categories
     .filter((c) => !c.parentId && c.slug)
-    .slice(0, 6)
+    .slice(0, 9)
     .map((c) => ({ href: `/category/${c.slug}`, label: c.name, accent: false }))
   const links = (items: { href: string; label: string; accent?: boolean }[]) =>
     items.map((item) => (
@@ -67,6 +56,7 @@ export function StyledHeader({
       </Link>
     ))
 
+  const catalog = <CategoryMegaMenu categories={categories} />
   const actions = (
     <div className="flex shrink-0 items-center gap-1">
       <HeaderActions googleAuthEnabled={googleAuthEnabled} />
@@ -118,49 +108,83 @@ export function StyledHeader({
           <SearchBox />
         </div>
 
-        {arrangement === 'center' && (
-          <div className="mx-auto hidden max-w-7xl px-8 lg:block">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-6 py-4">
-              <div className="max-w-xs">
-                <SearchBox />
+        {layout === 'center' && (
+          <div className="hidden lg:block">
+            <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                {catalog}
+                <div className="min-w-0 max-w-64 flex-1">
+                  <SearchBox />
+                </div>
               </div>
               {logo}
               <div className="flex justify-end">{actions}</div>
             </div>
-            <nav className="flex items-center justify-center gap-7 pb-3">
-              <CategoryMegaMenu categories={categories} />
-              {links([...menu, ...categoryLinks.slice(0, 3)])}
+            <nav className="tpl-nav-row">
+              <div className={cn(ROW, 'justify-center')}>{links([...menu, ...categoryLinks.slice(0, 5)])}</div>
             </nav>
           </div>
         )}
 
-        {arrangement === 'inline' && (
-          <div className="mx-auto hidden max-w-7xl items-center gap-5 px-8 py-3 lg:flex">
+        {layout === 'split' && (
+          <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8 py-3 lg:grid">
+            <div className="flex min-w-0 items-center gap-5">
+              {catalog}
+              <nav className={cn(ROW, 'mx-0 min-w-0 flex-1 gap-x-5 px-0')}>{links(menu)}</nav>
+            </div>
             {logo}
-            <CategoryMegaMenu categories={categories} />
-            <nav className="flex shrink-0 items-center gap-5">{links(menu)}</nav>
-            <div className="ml-auto min-w-0 max-w-sm flex-1">
+            <div className="flex min-w-0 items-center justify-end gap-3">
+              <div className="min-w-0 max-w-60 flex-1">
+                <SearchBox />
+              </div>
+              {actions}
+            </div>
+          </div>
+        )}
+
+        {(layout === 'inline' || layout === 'float') && (
+          <div className="tpl-header-row mx-auto hidden max-w-7xl items-center gap-5 px-8 py-3 lg:flex">
+            {logo}
+            {catalog}
+            <nav className={cn(ROW, 'mx-0 min-w-0 gap-x-5 px-0')}>{links(menu)}</nav>
+            <div className="ml-auto min-w-44 max-w-sm flex-1">
               <SearchBox />
             </div>
             {actions}
           </div>
         )}
 
-        {arrangement === 'stack' && (
+        {layout === 'stack' && (
           <div className="hidden lg:block">
             <div className="mx-auto flex max-w-7xl items-center gap-5 px-8 py-3">
               {logo}
-              <CategoryMegaMenu categories={categories} />
+              {catalog}
               <div className="min-w-0 flex-1">
                 <SearchBox />
               </div>
               {actions}
             </div>
             <nav className="tpl-nav-row">
-              <div className="mx-auto flex max-w-7xl items-center gap-6 overflow-hidden px-8 py-2.5">
-                {links([...menu, ...categoryLinks])}
-              </div>
+              <div className={ROW}>{links([...menu, ...categoryLinks])}</div>
             </nav>
+          </div>
+        )}
+
+        {layout === 'band' && (
+          <div className="hidden lg:block">
+            <div className="mx-auto flex max-w-7xl items-center gap-8 px-8 py-3">
+              {logo}
+              <div className="min-w-0 flex-1">
+                <SearchBox />
+              </div>
+              {actions}
+            </div>
+            <div className="tpl-nav-band">
+              <div className="mx-auto flex max-w-7xl items-center gap-6 px-8">
+                {catalog}
+                <nav className={cn(ROW, 'mx-0 flex-1 px-0')}>{links([...menu, ...categoryLinks])}</nav>
+              </div>
+            </div>
           </div>
         )}
       </header>
