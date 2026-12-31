@@ -17,6 +17,7 @@
 
 import { pool } from '@/lib/db'
 import { tryAdvisoryLock } from '@/lib/db/advisory-lock'
+import { isDaytime, readAnomalyConfig } from '@/lib/analytics/anomaly'
 import { CRON_JOBS } from './registry'
 import { isCronJobEnabled, recordCronRun } from './store'
 
@@ -49,7 +50,7 @@ function baseUrl(): string {
   return `http://127.0.0.1:${port}`
 }
 
-async function runJob(id: string): Promise<void> {
+export async function runJob(id: string): Promise<void> {
   if (runningJobs.has(id)) return
   // Distributed lock: another instance may already be running this job.
   // A lock failure (DB down) skips this tick; the next minute retries.
@@ -76,7 +77,8 @@ async function runJob(id: string): Promise<void> {
         signal: ctrl.signal,
       })
       if (res.ok) {
-        await recordCronRun(id, 'ok')
+        // The route has recorded its own result, which can be an error even
+        // with a 200 (a backup whose off-site copy failed): do not overwrite it.
         console.log(`[cron-scheduler] ${id}: ok`)
       } else {
         const text = (await res.text()).slice(0, 200)
@@ -96,10 +98,9 @@ async function runJob(id: string): Promise<void> {
   }
 }
 
-async function tick(): Promise<void> {
+export async function tick(now = Date.now()): Promise<void> {
   // On Vercel, vercel.json Cron handles scheduling — don't double-run.
   if (process.env.VERCEL) return
-  const now = Date.now()
   let states: Map<string, string | null>
   try {
     const { rows } = await pool.query(`SELECT id, last_run_at FROM cron_jobs`)
@@ -128,6 +129,7 @@ async function tick(): Promise<void> {
         continue
       }
       if (now - last < job.intervalMs) continue
+      if (job.daytimeOnly && !isDaytime(new Date(now), readAnomalyConfig())) continue
       // Fire and forget — runJob tracks its own in-flight set.
       void runJob(job.id)
     } catch (e) {

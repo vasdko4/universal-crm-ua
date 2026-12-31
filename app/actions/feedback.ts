@@ -10,6 +10,7 @@ import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { normPageParams } from '@/lib/api/helpers'
+import { normalizeLocale, type Locale } from '@/lib/i18n/config'
 import { stripToPlainText } from '@/lib/shop/sanitize'
 
 type Status = 'pending' | 'approved' | 'rejected'
@@ -22,11 +23,13 @@ export type ReviewListParams = {
   pageSize?: number
 }
 
-async function attachProductNames<T extends { productId: number }>(rows: T[]) {
+async function attachProductNames<T extends { productId: number }>(rows: T[], locale: Locale) {
   const ids = [...new Set(rows.map((r) => r.productId))]
   if (!ids.length) return rows.map((r) => ({ ...r, productName: null as string | null }))
   const prods = await db
-    .select({ id: products.id, name: sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})` })
+    .select({ id: products.id, name: locale === 'ru'
+      ? sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})`
+      : sql<string | null>`COALESCE(NULLIF(${products.nameUk}, ''), ${products.nameRu})` })
     .from(products)
     .where(inArray(products.id, ids))
   const map = new Map(prods.map((p) => [p.id, p.name]))
@@ -34,7 +37,7 @@ async function attachProductNames<T extends { productId: number }>(rows: T[]) {
 }
 
 export async function getReviews(params: ReviewListParams = {}) {
-  await assertPermission('reviews')
+  const user = await assertPermission('reviews')
   const { status = 'all', page: rawPage = 1, pageSize: rawPageSize = 10 } = params
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const where = status !== 'all' ? eq(productReviews.status, status) : undefined
@@ -42,7 +45,7 @@ export async function getReviews(params: ReviewListParams = {}) {
     db.select().from(productReviews).where(where).orderBy(desc(productReviews.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productReviews).where(where),
   ])
-  const items = await attachProductNames(rows)
+  const items = await attachProductNames(rows, normalizeLocale(user.locale))
   const total = totalRows[0]?.value ?? 0
   return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
 }
@@ -53,8 +56,8 @@ export async function getReviews(params: ReviewListParams = {}) {
 // 'reviews' permission) instead of that function forcing safe defaults
 // itself, so a direct call to the admin action can never accidentally leak
 // pending/rejected reviews or emails regardless of what a caller requests.
-export async function getPublicApprovedReviews(params: { page?: number; pageSize?: number; productId?: number } = {}) {
-  const { page: rawPage = 1, pageSize: rawPageSize = 10, productId } = params
+export async function getPublicApprovedReviews(params: { page?: number; pageSize?: number; productId?: number; locale?: Locale } = {}) {
+  const { page: rawPage = 1, pageSize: rawPageSize = 10, productId, locale = 'uk' } = params
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = [eq(productReviews.status, 'approved')]
   if (productId != null) conditions.push(eq(productReviews.productId, productId))
@@ -80,7 +83,7 @@ export async function getPublicApprovedReviews(params: { page?: number; pageSize
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productReviews).where(where),
   ])
-  const items = await attachProductNames(rows)
+  const items = await attachProductNames(rows, normalizeLocale(locale))
   const total = totalRows[0]?.value ?? 0
   return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
 }
@@ -192,7 +195,7 @@ export type QuestionListParams = {
 }
 
 export async function getQuestions(params: QuestionListParams = {}) {
-  await assertPermission('reviews')
+  const user = await assertPermission('reviews')
   const { status = 'all', page: rawPage = 1, pageSize: rawPageSize = 10 } = params
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const where = status !== 'all' ? eq(productQuestions.status, status) : undefined
@@ -200,7 +203,7 @@ export async function getQuestions(params: QuestionListParams = {}) {
     db.select().from(productQuestions).where(where).orderBy(desc(productQuestions.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productQuestions).where(where),
   ])
-  const items = await attachProductNames(rows)
+  const items = await attachProductNames(rows, normalizeLocale(user.locale))
   const total = totalRows[0]?.value ?? 0
   return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
 }
@@ -209,8 +212,8 @@ export async function getQuestions(params: QuestionListParams = {}) {
 // and never includes the asker's email. See getPublicApprovedReviews above
 // for why this is a separate function rather than a safe default baked into
 // the now permission-gated getQuestions().
-export async function getPublicAnsweredQuestions(params: { page?: number; pageSize?: number; productId?: number } = {}) {
-  const { page: rawPage = 1, pageSize: rawPageSize = 10, productId } = params
+export async function getPublicAnsweredQuestions(params: { page?: number; pageSize?: number; productId?: number; locale?: Locale } = {}) {
+  const { page: rawPage = 1, pageSize: rawPageSize = 10, productId, locale = 'uk' } = params
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = [eq(productQuestions.status, 'answered')]
   if (productId != null) conditions.push(eq(productQuestions.productId, productId))
@@ -233,7 +236,7 @@ export async function getPublicAnsweredQuestions(params: { page?: number; pageSi
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productQuestions).where(where),
   ])
-  const items = await attachProductNames(rows)
+  const items = await attachProductNames(rows, normalizeLocale(locale))
   const total = totalRows[0]?.value ?? 0
   return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) }
 }

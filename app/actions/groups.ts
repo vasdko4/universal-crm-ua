@@ -4,11 +4,12 @@ import { db, dbForClient, withDbClient } from '@/lib/db'
 import {
   productGroups,
   productGroupItems,
+  products,
   promotions,
   siteGroups,
   marketplaceCategories,
 } from '@/lib/db/schema'
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -31,6 +32,7 @@ export async function getGroups() {
         count: sql<number>`count(*)::int`,
       })
       .from(productGroupItems)
+      .innerJoin(products, and(eq(products.id, productGroupItems.productId), isNull(products.deletedAt)))
       .groupBy(productGroupItems.groupId),
   ])
   const countMap = new Map(counts.map((c) => [c.groupId, c.count]))

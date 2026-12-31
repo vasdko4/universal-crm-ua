@@ -16,6 +16,8 @@ export type CronJobDef = {
   id: string
   /** How often the job should run. */
   intervalMs: number
+  /** Wait for the shop's working hours: the check is pointless at night. */
+  daytimeOnly?: boolean
   /** i18n keys under admin.cronJobs.<id> */
   nameKey: string
   descKey: string
@@ -57,6 +59,7 @@ export const CRON_JOBS: CronJobDef[] = [
   {
     id: 'anomaly-alert',
     intervalMs: DAY,
+    daytimeOnly: true,
     nameKey: 'anomalyAlertName',
     descKey: 'anomalyAlertDesc',
   },
