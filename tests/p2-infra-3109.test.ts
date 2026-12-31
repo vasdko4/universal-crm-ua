@@ -223,7 +223,7 @@ describe('order lookup oracle contract (audit #17)', () => {
     ]) {
       const src = source(file)
       expect(src).toContain("NOT_FOUND = 'Замовлення не знайдено'")
-      expect(src).toContain('fail(NOT_FOUND, 404)')
+      expect(src).toMatch(/failFor\(req, NOT_FOUND, 404\)/)
     }
     expect(source('lib/api/order-lookup.ts')).toContain(
       'Every failure mode — missing/invalid phone, unknown number,',

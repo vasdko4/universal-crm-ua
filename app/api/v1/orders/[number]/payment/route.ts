@@ -2,7 +2,8 @@ import { desc, eq } from 'drizzle-orm'
 import { type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { orders, payments } from '@/lib/db/schema'
-import { fail, ok } from '@/lib/api/helpers'
+import { ok } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { normalizeUaPhone } from '@/lib/shop/phone'
 
@@ -35,16 +36,16 @@ const NOT_FOUND = 'Замовлення не знайдено'
 export async function GET(req: NextRequest, { params }: { params: Promise<{ number: string }> }) {
   const ip = clientIp(req)
   if (await isRateLimited('api-v1-order-payment', ip, MAX_PER_MIN, 60_000)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(req, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const { number } = await params
   const phone = normalizeUaPhone(new URL(req.url).searchParams.get('phone') ?? '')
-  if (!phone) return fail(NOT_FOUND, 404)
+  if (!phone) return failFor(req, NOT_FOUND, 404)
 
   const [order] = await db.select().from(orders).where(eq(orders.orderNumber, number)).limit(1)
-  if (!order) return fail(NOT_FOUND, 404)
+  if (!order) return failFor(req, NOT_FOUND, 404)
   const orderPhone = order.customerPhone ? normalizeUaPhone(order.customerPhone) : null
-  if (!orderPhone || orderPhone !== phone) return fail(NOT_FOUND, 404)
+  if (!orderPhone || orderPhone !== phone) return failFor(req, NOT_FOUND, 404)
 
   const [payment] = await db
     .select()

@@ -94,12 +94,23 @@ sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'" | 
   || sudo -u postgres psql -c "CREATE ROLE ${DB_USER} LOGIN PASSWORD '${DB_PASS}'" >/dev/null
 sudo -u postgres psql -c "ALTER ROLE ${DB_USER} PASSWORD '${DB_PASS}'" >/dev/null
 
+# Records which db/migrate.sql is applied, like scripts/db-setup.mjs; without it
+# the admin keeps offering a migration that is already there.
+apply_migrations() {
+  sudo -u postgres psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -f db/migrate.sql >/dev/null || return 1
+  local hash
+  hash="$(sed 's/\r$//' db/migrate.sql | sha256sum | cut -d' ' -f1)"
+  sudo -u postgres psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -c "
+    INSERT INTO public.schema_migrations (id, migrate_sql_sha256, applied_at) VALUES (1, '${hash}', now())
+    ON CONFLICT (id) DO UPDATE SET migrate_sql_sha256 = EXCLUDED.migrate_sql_sha256, applied_at = now();" >/dev/null
+}
+
 if ! sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'" | grep -q 1; then
   sudo -u postgres createdb -O "$DB_USER" "$DB_NAME"
   ok "Database ${DB_NAME} created"
   say "Applying database schema (db/schema.sql)"
   sudo -u postgres psql -d "$DB_NAME" -q -f db/schema.sql >/dev/null
-  [[ -f db/migrate.sql ]] && sudo -u postgres psql -d "$DB_NAME" -q -f db/migrate.sql >/dev/null
+  apply_migrations
   sudo -u postgres psql -d "$DB_NAME" -q -c "
     GRANT ALL ON ALL TABLES IN SCHEMA public TO ${DB_USER};
     GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ${DB_USER};
@@ -108,7 +119,7 @@ if ! sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='${DB_NA
   ok "Schema applied — the store is configured via the web setup wizard on first visit"
 else
   ok "Database ${DB_NAME} already exists — keeping data"
-  [[ -f db/migrate.sql ]] && sudo -u postgres psql -d "$DB_NAME" -q -f db/migrate.sql >/dev/null || true
+  apply_migrations || echo "  ! db/migrate.sql did not apply — run it in admin → Updates" >&2
 fi
 
 # The app applies later migrations itself (admin → Updates) and only the owner

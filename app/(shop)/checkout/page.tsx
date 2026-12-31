@@ -97,6 +97,7 @@ export default async function CheckoutPage({
         conversionId={conversionId}
         conversionLabel={conversionLabel}
         enhancedConversions={enhancedConversions}
+        reviewsMerchantId={gads?.reviewsMerchantId}
         minOrder={settings?.minOrder}
         initialPhone={shopUser?.phone ?? undefined}
         initialName={shopUser?.name ?? undefined}

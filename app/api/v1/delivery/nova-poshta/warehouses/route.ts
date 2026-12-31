@@ -1,4 +1,5 @@
 import { ok, fail, sanitizeSearch } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
 import { searchWarehouses } from '@/app/actions/nova-poshta'
 
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const cityRef = (searchParams.get('cityRef') ?? '').trim()
   if (!CITY_REF_RE.test(cityRef)) {
-    return fail('Невірний cityRef', 400)
+    return failFor(request, 'Невірний cityRef', 400)
   }
   const q = sanitizeSearch(searchParams.get('q') ?? '').trim().slice(0, 50)
   const items = await searchWarehouses(cityRef, q)

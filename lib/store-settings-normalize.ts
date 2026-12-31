@@ -197,6 +197,8 @@ export type StoreSettingsData = {
     gaEnabled: boolean
     gaMeasurementId: string
     enhancedConversionsEnabled: boolean
+    /** Merchant Center account for the Google Customer Reviews survey; empty = off. */
+    reviewsMerchantId: string
   }
   merchantFeed: {
     googleProductCategory: string
@@ -294,6 +296,7 @@ export const DEFAULTS: StoreSettingsData = {
     gaEnabled: false,
     gaMeasurementId: '',
     enhancedConversionsEnabled: false,
+    reviewsMerchantId: '',
   },
   merchantFeed: { googleProductCategory: '', shippingPrice: '', shippingCountry: 'UA' },
   emailSettings: {
@@ -660,6 +663,7 @@ export function projectPublicStoreSettings(s: StoreSettingsData): PublicStoreSet
       gaEnabled: s.googleAds.gaEnabled,
       gaMeasurementId: s.googleAds.gaMeasurementId,
       enhancedConversionsEnabled: s.googleAds.enhancedConversionsEnabled,
+      reviewsMerchantId: s.googleAds.reviewsMerchantId,
     },
     emailSettings: {
       enabled: s.emailSettings.enabled,

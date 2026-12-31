@@ -1,6 +1,7 @@
 import { getCatalogProducts, getCategoryBySlugOrId } from '@/lib/shop/queries'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { fail, ok, parsePositiveInt, sanitizeSearch } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 
 const ALLOWED_SORTS = ['new', 'price_asc', 'price_desc', 'popular'] as const
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
   let sort: Sort | undefined
   if (sortRaw != null && sortRaw !== '') {
     if (!(ALLOWED_SORTS as readonly string[]).includes(sortRaw)) {
-      return fail(`Некорректный sort. Допустимые: ${ALLOWED_SORTS.join(', ')}`, 400)
+      return failFor(request, `Некорректный sort. Допустимые: ${ALLOWED_SORTS.join(', ')}`, 400)
     }
     sort = sortRaw as Sort
   }
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
   let page = 1
   if (pageRaw != null && pageRaw !== '') {
     const parsed = parsePositiveInt(pageRaw)
-    if (parsed == null) return fail('Некорректный page', 400)
+    if (parsed == null) return failFor(request, 'Некорректный page', 400)
     page = parsed
   }
 
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
   let perPage = DEFAULT_PER_PAGE
   if (perPageRaw != null && perPageRaw !== '') {
     const parsed = parsePositiveInt(perPageRaw)
-    if (parsed == null || parsed > MAX_PER_PAGE) return fail('Некорректный perPage', 400)
+    if (parsed == null || parsed > MAX_PER_PAGE) return failFor(request, 'Некорректный perPage', 400)
     perPage = parsed
   }
 
@@ -64,7 +65,7 @@ export async function GET(request: Request) {
   const categoryRaw = searchParams.get('category')
   if (categoryRaw != null && categoryRaw !== '') {
     const resolved = await getCategoryBySlugOrId(categoryRaw, locale)
-    if (!resolved) return fail('Категорія не знайдена', 400)
+    if (!resolved) return failFor(request, 'Категорія не знайдена', 400)
     categoryId = resolved.id
     category = { id: resolved.id, slug: resolved.slug, name: resolved.name }
   }

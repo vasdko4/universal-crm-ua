@@ -441,7 +441,6 @@
    "app/actions/articles.ts#toggleArticleStatus",
    "app/actions/articles.ts#toggleArticleFeatured",
    "app/actions/articles.ts#deleteArticle",
-   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/shop/articles.ts#getArticleBySlug",
    "scripts/seed-articles.mjs#main",
    "scripts/seed-demo-content.mjs#main"
@@ -565,8 +564,7 @@
    "app/actions/categories.ts#toggleCategoryVisibility",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
-   "app/actions/prom-import.ts#ensureCategoryLevel",
-   "app/actions/storage.ts#migrateLocalPhotosToS3"
+   "app/actions/prom-import.ts#ensureCategoryLevel"
   ]
  },
  "customer_contacts": {
@@ -1733,8 +1731,7 @@
    "app/actions/pages.ts#createPage",
    "app/actions/pages.ts#updatePage",
    "app/actions/pages.ts#togglePageStatus",
-   "app/actions/pages.ts#deletePage",
-   "app/actions/storage.ts#migrateLocalPhotosToS3"
+   "app/actions/pages.ts#deletePage"
   ]
  },
  "payment_events": {
@@ -3029,7 +3026,6 @@
    "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/prom-import.ts#runImportBatch",
-   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#saveStock",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/backfill-feed-titles.ts#run",
@@ -3141,7 +3137,6 @@
    "app/actions/products.ts#deleteTrashed",
    "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
-   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
@@ -3366,8 +3361,7 @@
    "app/actions/modal-ads.ts#toggleModalAdActive",
    "app/actions/modal-ads.ts#deleteModalAd",
    "app/actions/modal-ads.ts#resetModalAdStats",
-   "app/actions/modal-ads.ts#trackModalAdEvent",
-   "app/actions/storage.ts#migrateLocalPhotosToS3"
+   "app/actions/modal-ads.ts#trackModalAdEvent"
   ]
  },
  "promotion_usages": {
@@ -3944,7 +3938,6 @@
    "app/actions/settings-store.ts#writeStoreSettings",
    "app/actions/setup.ts#runSetup",
    "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
-   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#runSyncPromProducts",
    "scripts/encrypt-secrets.mjs#main"
   ]
@@ -5074,7 +5067,6 @@
   "writtenBy": [
    "app/actions/media.ts#updateMediaAlt",
    "app/actions/media.ts#deleteMedia",
-   "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/media.ts#registerMedia",
    "lib/media.ts#backfillMedia"
   ]

@@ -962,3 +962,10 @@ END $$;
 -- Язык, на котором покупатель оформил заказ: письма о заказе уходят на нём.
 -- NULL у старых и ручных заказов — тогда берётся язык магазина по умолчанию.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS locale varchar(5);
+
+-- Номер Google Merchant для отзывов покупателей был вписан в код. Теперь он в
+-- Настройки → Google Ads; магазину, для которого он был вписан, номер остаётся.
+UPDATE store_settings s
+   SET google_ads = COALESCE(google_ads, '{}'::jsonb) || '{"reviewsMerchantId":"5871800327"}'::jsonb
+ WHERE NOT (COALESCE(google_ads, '{}'::jsonb) ? 'reviewsMerchantId')
+   AND s::text ILIKE '%powerfox.shop%';

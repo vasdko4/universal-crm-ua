@@ -680,25 +680,28 @@ async function sendOutboxRow(
  * Attempts are preserved: the send may never have happened, so penalizing
  * the row would be wrong.
  *
- * The NOT EXISTS guard keeps the pending-only unique index intact: a second
- * enqueue for the same (kind, channel, order_id) can land while a row is
- * 'sending' (the partial index only sees 'pending' rows), and resetting the
- * stale row to 'pending' underneath it would violate the index. When a
- * pending twin exists, the twin carries the retry and the stale row is left
- * alone — it is reclaimed on a later run once the twin is gone.
+ * A second enqueue for the same (kind, channel, order_id) can land while a row
+ * is 'sending' (the unique index only sees 'pending' rows). The newer twin then
+ * carries the retry and the older row is closed: two pending rows would break
+ * the index, and reclaiming it later would send the message twice.
  */
 async function reapStaleOutboxClaims(): Promise<void> {
   try {
     const reaped = await pool.query<{ id: number }>(
-      `UPDATE notification_outbox o SET status = 'pending', updated_at = NOW()
-        WHERE o.status = 'sending'
-          AND o.updated_at < NOW() - ($1 || ' minutes')::interval
-          AND NOT EXISTS (
-            SELECT 1 FROM notification_outbox d
-             WHERE d.kind = o.kind AND d.channel = o.channel AND d.order_id = o.order_id
-               AND d.status = 'pending'
-          )
-        RETURNING id`,
+      `UPDATE notification_outbox o
+          SET status = CASE WHEN twin THEN 'dead' ELSE 'pending' END,
+              last_error = CASE WHEN twin THEN 'superseded' ELSE last_error END, updated_at = NOW()
+         FROM (
+           SELECT s.id, EXISTS (
+             SELECT 1 FROM notification_outbox d
+              WHERE d.kind = s.kind AND d.channel = s.channel AND d.order_id = s.order_id
+                AND (d.status = 'pending' OR (d.status = 'sending' AND d.id > s.id))
+           ) AS twin
+             FROM notification_outbox s
+            WHERE s.status = 'sending' AND s.updated_at < NOW() - ($1 || ' minutes')::interval
+         ) stale
+        WHERE o.id = stale.id AND o.status = 'sending'
+        RETURNING o.id`,
       [String(STALE_OUTBOX_CLAIM_MINUTES)],
     )
     if ((reaped.rowCount ?? 0) > 0) {
@@ -776,7 +779,13 @@ export async function processNotificationOutbox(
       } else {
         const delayMin = nextAttemptDelayMs(attempts) / 60_000
         await pool.query(
-          `UPDATE notification_outbox SET status = 'pending', attempts = $2, next_attempt_at = NOW() + ($3 || ' minutes')::interval, updated_at = NOW() WHERE id = $1`,
+          // A twin queued while this one was being sent carries the retry.
+          `UPDATE notification_outbox o SET attempts = $2, next_attempt_at = NOW() + ($3 || ' minutes')::interval, updated_at = NOW(),
+                  status = CASE WHEN EXISTS (
+                    SELECT 1 FROM notification_outbox d
+                     WHERE d.kind = o.kind AND d.channel = o.channel AND d.order_id = o.order_id AND d.status = 'pending'
+                  ) THEN 'dead' ELSE 'pending' END
+            WHERE id = $1`,
           [row.id, attempts, String(delayMin)],
         )
       }

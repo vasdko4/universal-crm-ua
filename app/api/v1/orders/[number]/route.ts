@@ -1,5 +1,6 @@
 import { type NextRequest } from 'next/server'
-import { fail, ok } from '@/lib/api/helpers'
+import { ok } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { lookupOrderByNumberAndPhone } from '@/lib/api/order-lookup'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 
@@ -33,11 +34,11 @@ const NOT_FOUND = 'Замовлення не знайдено'
 export async function GET(req: NextRequest, { params }: { params: Promise<{ number: string }> }) {
   const ip = clientIp(req)
   if (await isRateLimited('api-v1-order-lookup', ip, MAX_PER_MIN, 60_000)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(req, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const { number } = await params
   const phone = new URL(req.url).searchParams.get('phone') ?? ''
   const data = await lookupOrderByNumberAndPhone(number, phone)
-  if (!data) return fail(NOT_FOUND, 404)
+  if (!data) return failFor(req, NOT_FOUND, 404)
   return ok(data)
 }

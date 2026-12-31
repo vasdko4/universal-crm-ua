@@ -135,6 +135,16 @@ export function AdsSection({ data, setData, t }: SectionProps) {
         <MerchantFeedUrl siteUrl={data.seo.siteUrl} t={t} />
         <p className="mt-2 text-xs text-muted-foreground">{t.merchantLocaleNote}</p>
         <MerchantFeedFields data={data} setData={setData} t={t} />
+        <div className="mt-4 flex flex-col gap-2">
+          <Label htmlFor="reviews-merchant-id">{t.reviewsMerchantIdLabel}</Label>
+          <Input
+            id="reviews-merchant-id"
+            inputMode="numeric"
+            value={g.reviewsMerchantId}
+            onChange={(e) => set({ reviewsMerchantId: e.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">{t.reviewsMerchantIdHint}</p>
+        </div>
       </div>
     </div>
   )

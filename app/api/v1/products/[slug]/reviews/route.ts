@@ -1,7 +1,8 @@
 import { type NextRequest } from 'next/server'
 import sanitizeHtml from 'sanitize-html'
 import { submitReview } from '@/app/actions/shop'
-import { fail, ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
+import { ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { REVIEWS_SHOWN, summarizeReviews } from '@/lib/shop/review-summary'
@@ -62,13 +63,13 @@ function parseListParams(req: NextRequest): { page: number; perPage: number } | 
 export async function GET(req: NextRequest, { params }: RouteParams) {
   const ip = clientIp(req)
   if (await isRateLimited('api-v1-reviews-list', ip, LIST_MAX_PER_MIN, 60_000)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(req, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const parsed = parseListParams(req)
-  if ('error' in parsed) return fail(parsed.error, 400)
+  if ('error' in parsed) return failFor(req, parsed.error, 400)
   const { slug } = await params
   const found = await getProductBySlug(slug)
-  if (!found) return fail('Товар не знайдено', 404)
+  if (!found) return failFor(req, 'Товар не знайдено', 404)
   const productId = found.product.id
 
   const all = await getApprovedReviews(productId)
@@ -108,34 +109,34 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
   const ip = clientIp(req)
   // Strict ceiling, no relaxUnknown — a public write endpoint.
   if (await isRateLimited('api-v1-reviews-submit', ip, SUBMIT_MAX_PER_MIN)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(req, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const { slug } = await params
   const found = await getProductBySlug(slug)
-  if (!found) return fail('Товар не знайдено', 404)
+  if (!found) return failFor(req, 'Товар не знайдено', 404)
   const productId = found.product.id
 
   const body = await readJson<Record<string, unknown>>(req)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return fail('Некоректний JSON', 400)
+    return failFor(req, 'Некоректний JSON', 400)
   }
 
   const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : ''
-  if (!authorName) return fail("Ім'я автора обовʼязкове", 400)
-  if (authorName.length > MAX_NAME_LENGTH) return fail("Ім'я автора занадто довге", 400)
+  if (!authorName) return failFor(req, "Ім'я автора обовʼязкове", 400)
+  if (authorName.length > MAX_NAME_LENGTH) return failFor(req, "Ім'я автора занадто довге", 400)
 
   const rating = body.rating
   if (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return fail('Оцінка має бути цілим числом від 1 до 5', 400)
+    return failFor(req, 'Оцінка має бути цілим числом від 1 до 5', 400)
   }
 
   const rawText = typeof body.text === 'string' ? body.text : ''
-  if (!rawText.trim()) return fail('Текст відгуку обовʼязковий', 400)
-  if (rawText.length > MAX_TEXT_LENGTH) return fail('Текст відгуку занадто довгий', 400)
+  if (!rawText.trim()) return failFor(req, 'Текст відгуку обовʼязковий', 400)
+  if (rawText.length > MAX_TEXT_LENGTH) return failFor(req, 'Текст відгуку занадто довгий', 400)
   const text = stripToPlainText(rawText)
-  if (!text) return fail('Текст відгуку обовʼязковий', 400)
+  if (!text) return failFor(req, 'Текст відгуку обовʼязковий', 400)
 
   const res = await submitReview({ productId, rating, body: text, authorName })
-  if (!res.success) return fail(res.error ?? 'Не вдалося надіслати відгук', 400)
+  if (!res.success) return failFor(req, res.error ?? 'Не вдалося надіслати відгук', 400)
   return ok({ success: true })
 }

@@ -92,14 +92,14 @@ describe('notification outbox: stale-claim reaper (second code review)', () => {
     const start = src.indexOf('async function reapStaleOutboxClaims')
     expect(start).toBeGreaterThan(-1)
     const reaper = src.slice(start, src.indexOf('\n}\n', start))
-    expect(reaper).toContain("SET status = 'pending'")
+    expect(reaper).toContain("CASE WHEN twin THEN 'dead' ELSE 'pending' END")
     expect(reaper).toContain("o.status = 'sending'")
     expect(reaper).toContain("($1 || ' minutes')::interval")
     // Attempts are preserved — the send may never have happened.
     expect(reaper).not.toContain('attempts')
     // The pending-only unique index must survive the reset: a second enqueue
-    // can land while a row is 'sending'.
-    expect(reaper).toContain('NOT EXISTS')
+    // can land while a row is 'sending' (run for real in small-fixes-live).
+    expect(reaper).toContain('EXISTS')
     // Reclaimed rows are reported, and a reaper failure never breaks the run.
     expect(reaper).toContain("reportError('notify.outbox-reaped'")
     expect(reaper).toContain("reportError('notify.outbox-reaper'")

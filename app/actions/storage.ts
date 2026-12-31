@@ -73,7 +73,7 @@ export async function migrateLocalPhotosToS3(
     return { ok: false, error: 'Спочатку збережіть налаштування S3 і виберіть драйвер S3' }
   }
   const base = storagePublicBase(s)
-  if (!/^https?:\/\/[^\s'"]+$/.test(base)) {
+  if (!/^https?:\/\/[^\s'"\\]+$/.test(base)) {
     return { ok: false, error: 'Некоректний публічний URL сховища' }
   }
 
@@ -96,47 +96,45 @@ export async function migrateLocalPhotosToS3(
     return { ok: true, copied: files.length, total: all.length, nextOffset, done: false }
   }
 
-  const from = '/uploads/products/'
-  const to = `${base}/products/`
-  let rewritten = 0
-  const updates: [string, string][] = [
-    ['products', `UPDATE products SET image = replace(image, $1, $2) WHERE image LIKE $3`],
-    // Inside the JSON array every URL starts with a quote.
-    [
-      'products.images',
-      `UPDATE products SET images = replace(images::text, '"' || $1, '"' || $2)::jsonb WHERE images::text LIKE '%"' || $3`,
-    ],
-    ['product_variants', `UPDATE product_variants SET image = replace(image, $1, $2) WHERE image LIKE $3`],
-    ['media_library', `UPDATE media_library SET url = replace(url, $1, $2) WHERE url LIKE $3`],
-    ['pages', `UPDATE pages SET cover_image = replace(cover_image, $1, $2) WHERE cover_image LIKE $3`],
-    ['categories', `UPDATE categories SET image = replace(image, $1, $2) WHERE image LIKE $3`],
-    ['modal_ads', `UPDATE modal_ads SET image_url = replace(image_url, $1, $2) WHERE image_url LIKE $3`],
-    ['articles', `UPDATE articles SET cover_image = replace(cover_image, $1, $2) WHERE cover_image LIKE $3`],
-    [
-      'store_settings.logo',
-      `UPDATE store_settings SET logo_url = replace(logo_url, $1, $2) WHERE logo_url LIKE $3`,
-    ],
-    [
-      'store_settings.favicon',
-      `UPDATE store_settings SET favicon_url = replace(favicon_url, $1, $2) WHERE favicon_url LIKE $3`,
-    ],
-  ]
-  for (const [label, sql] of updates) {
-    try {
-      const res = await pool.query(sql, [from, to, `${from}%`])
-      rewritten += res.rowCount ?? 0
-    } catch (error) {
-      // A missing optional table/column on an older DB must not abort the
-      // whole migration after files are already copied.
-      console.error(`[storage] URL rewrite skipped for ${label}:`, (error as Error).message)
-    }
-  }
+  const rewritten = await rewritePhotoUrls(`${base}/products/`)
 
   revalidateTag(STORE_SETTINGS_TAG, 'max')
   revalidateStorefront()
   void auditBy(user, { action: 'update', entity: 'media' }, 'photosMigrated', { count: all.length })
   revalidatePath('/', 'layout')
   return { ok: true, copied: files.length, rewritten, total: all.length, nextOffset, done: true }
+}
+
+/**
+ * Points every stored photo address at the bucket, in any text or JSON column:
+ * photos also live inside descriptions, article texts and old orders. Only
+ * addresses that start with /uploads are changed, not https://…/uploads/….
+ */
+async function rewritePhotoUrls(to: string): Promise<number> {
+  const { rows: columns } = await pool.query<{ tbl: string; col: string; type: string }>(
+    `SELECT quote_ident(c.table_name) AS tbl, quote_ident(c.column_name) AS col, c.data_type AS type
+       FROM information_schema.columns c
+       JOIN information_schema.tables t USING (table_schema, table_name)
+      WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'
+        AND c.data_type IN ('text', 'character varying', 'json', 'jsonb')
+        AND c.table_name NOT IN ('admin_logs', 'error_logs')`,
+  )
+  let rewritten = 0
+  for (const { tbl, col, type } of columns) {
+    try {
+      const res = await pool.query(
+        `UPDATE ${tbl} SET ${col} = regexp_replace(${col}::text, $1, '\\1' || $2, 'g')::${type}
+          WHERE ${col}::text LIKE '%/uploads/products/%' AND ${col}::text ~ $1`,
+        [`(^|[^A-Za-z0-9._:/-])/uploads/products/`, to],
+      )
+      rewritten += res.rowCount ?? 0
+    } catch (error) {
+      // One column that refuses the longer address must not stop the others:
+      // the files stay on the disk, so its photos keep working.
+      console.error(`[storage] URL rewrite skipped for ${tbl}.${col}:`, (error as Error).message)
+    }
+  }
+  return rewritten
 }
 
 /** Files newer than this may belong to a form that is not saved yet. */

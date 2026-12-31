@@ -45,6 +45,7 @@ import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
 import { combineDiscounts } from '@/lib/shop/combine-discounts'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
@@ -82,6 +83,7 @@ export function CheckoutFlow({
   conversionId,
   conversionLabel,
   enhancedConversions = false,
+  reviewsMerchantId,
   minOrder,
   initialPhone,
   initialName,
@@ -95,6 +97,7 @@ export function CheckoutFlow({
   conversionId?: string
   conversionLabel?: string
   enhancedConversions?: boolean
+  reviewsMerchantId?: string
   minOrder?: { enabled: boolean; amount: number }
   initialPhone?: string
   initialName?: string
@@ -732,6 +735,7 @@ export function CheckoutFlow({
       while (isRetryableCheckoutResult(res) && retryCount < RETRYABLE_CHECKOUT_ATTEMPTS) {
         retryCount++
         setPaymentLinkPending({ orderNumber: res.orderNumber })
+        savePendingOrder({ orderNumber: res.orderNumber, buyNow })
         await new Promise((r) => setTimeout(r, RETRYABLE_CHECKOUT_DELAY_MS))
         res = await submitOnce()
       }
@@ -774,6 +778,7 @@ export function CheckoutFlow({
       // gateway confirms it, so pressing Back returns here with the cart intact.
       if (res.paymentMethod === 'online' && res.paymentUrl) {
         const url = res.paymentUrl
+        savePendingOrder({ orderNumber: res.orderNumber, buyNow })
         if (/^https?:\/\//.test(url)) window.location.href = url
         else router.push(url)
         return
@@ -829,6 +834,7 @@ export function CheckoutFlow({
         conversionLabel={conversionLabel}
         gaId={gaId}
         enhancedConversions={enhancedConversions}
+        reviewsMerchantId={reviewsMerchantId}
       />
     )
   }
@@ -1602,6 +1608,7 @@ function OrderSuccess({
   conversionLabel,
   gaId,
   enhancedConversions = false,
+  reviewsMerchantId,
 }: {
   result: CheckoutResult & { success: true }
   snapshot: {
@@ -1615,6 +1622,7 @@ function OrderSuccess({
   conversionLabel?: string
   gaId?: string
   enhancedConversions?: boolean
+  reviewsMerchantId?: string
 }) {
   const router = useRouter()
   const { dict, locale } = useI18n()
@@ -1750,7 +1758,7 @@ function OrderSuccess({
       </div>
       {/* Google Customer Reviews opt-in: offers the buyer a review survey.
           Renders nothing visible; skipped when the order has no email. */}
-      <GoogleReviewsOptIn orderId={result.orderNumber} email={email} />
+      <GoogleReviewsOptIn merchantId={reviewsMerchantId} orderId={result.orderNumber} email={email} />
     </div>
   )
 }

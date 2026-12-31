@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Check, Loader2, ShieldCheck, ExternalLink, RefreshCw, Clock, ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatPrice, useCart } from '@/lib/shop/cart-context'
+import { takePendingOrder } from '@/lib/shop/pending-order'
 import { checkOrderPaymentStatus } from '@/app/actions/shop'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
@@ -41,12 +42,12 @@ export function PayForm({
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // The cart is intentionally preserved through the whole payment step so a
-  // shopper who backs out can retry. Clear it only once payment has succeeded.
+  // shopper who backs out can retry. Clear only what the paid order was made from.
   useEffect(() => {
-    if (success) {
-      clear()
-      clearBuyNow()
-    }
+    if (!success) return
+    const source = takePendingOrder(orderNumber)
+    if (source === 'buyNow') clearBuyNow()
+    else if (source === 'cart') clear()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [success])
 

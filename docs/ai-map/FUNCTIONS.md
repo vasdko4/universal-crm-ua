@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2047. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2054. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6748 | function | 48 |  |
+| **getAdminDictionary** | 6760 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -83,16 +83,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **localeFromRequest** | 10 | function | 13 | Locale for public API routes. |
+| **localeFromRequest** | 10 | function | 14 | Locale for public API routes. |
 
 ### lib/i18n/server-messages.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 255 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 259 | function | 1 |  |
-| PAIRS | 262 | function | 1 |  |
-| **serverMessage** | 270 | function | 3 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 271 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 275 | function | 1 |  |
+| PAIRS | 278 | function | 1 |  |
+| **serverMessage** | 286 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -441,7 +441,7 @@
 | **requirePermission** | 375 | function | 21 | Guard a page by permission. |
 | **requireOwner** | 383 | function | 5 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 399 | function | 67 | Guard a server action or API route by permission. |
+| **assertPermission** | 399 | function | 68 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 418 | function | 13 |  |
 | **assertOwner** | 425 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
@@ -926,7 +926,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PayForm** | 15 | component | 1 |  |
+| **PayForm** | 16 | component | 1 |  |
 
 ### components/shop/payment-delivery-badges.tsx
 
@@ -1092,10 +1092,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| npConfig | 45 | function | 2 |  |
+| npConfig | 45 | function | 3 |  |
 | persistSenderRefs | 54 | function | 1 |  |
-| **createTtnForOrder** | 71 | function | 1 |  |
-| **printTtnForOrder** | 514 | function | 1 |  |
+| **getDefaultTtnPayer** | 72 | function | 1 | Who pays Nova Poshta unless the order card says otherwise (Доставка → Нова Пошта). |
+| **createTtnForOrder** | 77 | function | 1 |  |
+| **printTtnForOrder** | 520 | function | 1 |  |
 
 ### app/admin/delivery/page.tsx
 
@@ -1125,7 +1126,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 17 | route-handler | 0 | GET /api/v1/delivery/nova-poshta/warehouses?cityRef=&q= — branch list for a city, for the app's checkout. |
+| **GET** | 18 | route-handler | 0 | GET /api/v1/delivery/nova-poshta/warehouses?cityRef=&q= — branch list for a city, for the app's checkout. |
 
 ### components/delivery/delivery-manager.tsx
 
@@ -1831,12 +1832,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 85 | function | 1 |  |
-| toLocalInput | 91 | function | 2 |  |
-| ctr | 98 | function | 1 |  |
-| emptyForm | 123 | function | 1 |  |
-| fromAd | 143 | function | 1 |  |
-| **ModalAdsManager** | 163 | component | 1 |  |
+| formatDate | 86 | function | 1 |  |
+| toLocalInput | 92 | function | 2 |  |
+| ctr | 99 | function | 1 |  |
+| emptyForm | 124 | function | 1 |  |
+| fromAd | 144 | function | 1 |  |
+| **ModalAdsManager** | 164 | component | 1 |  |
 | StatCard | 874 | component | 1 |  |
 | AdStat | 888 | component | 1 |  |
 | ThemeSwatch | 898 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
@@ -1861,11 +1862,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| statusTabs | 57 | function | 1 |  |
-| numberTag | 65 | function | 2 |  |
-| formatMoney | 69 | function | 1 |  |
-| formatDate | 73 | function | 1 |  |
-| **PromotionsList** | 83 | component | 1 |  |
+| statusTabs | 58 | function | 1 |  |
+| numberTag | 66 | function | 2 |  |
+| formatMoney | 70 | function | 1 |  |
+| formatDate | 74 | function | 1 |  |
+| **PromotionsList** | 84 | component | 1 |  |
 | Hero | 273 | component | 1 |  |
 | PromotionCard | 316 | component | 1 |  |
 
@@ -2014,8 +2015,8 @@
 | **notifyShippedOrder** | 628 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
 | sendShippedNotification | 632 | function | 1 |  |
 | sendOutboxRow | 648 | function | 1 |  |
-| reapStaleOutboxClaims | 690 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 723 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| reapStaleOutboxClaims | 688 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 726 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -2134,8 +2135,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| toPositiveInt | 9 | function | 1 | Positive integer that never lets NaN/Infinity/floats through. |
-| **POST** | 35 | route-handler | 0 | Public one-click ("Купити в 1 клік") order for the store REST API v1 (Android shop app). |
+| toPositiveInt | 10 | function | 1 | Positive integer that never lets NaN/Infinity/floats through. |
+| **POST** | 36 | route-handler | 0 | Public one-click ("Купити в 1 клік") order for the store REST API v1 (Android shop app). |
 
 ### components/abandoned-carts/abandoned-carts-manager.tsx
 
@@ -2164,12 +2165,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 62 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 76 | component | 1 |  |
-| SectionHeader | 1506 | component | 1 |  |
-| Field | 1530 | component | 1 |  |
-| OptionCard | 1555 | component | 1 |  |
-| OrderSuccess | 1596 | component | 1 |  |
+| isRetryableCheckoutResult | 63 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 77 | component | 1 |  |
+| SectionHeader | 1512 | component | 1 |  |
+| Field | 1536 | component | 1 |  |
+| OptionCard | 1561 | component | 1 |  |
+| OrderSuccess | 1602 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2292,7 +2293,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **OrderDetailPage** | 9 | component | 0 |  |
+| **OrderDetailPage** | 10 | component | 0 |  |
 
 ### app/admin/orders/new/page.tsx
 
@@ -2317,41 +2318,41 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 23 | route-handler | 0 | Logged-in customer's order detail for the store REST API v1 (Android shop app). |
+| **GET** | 24 | route-handler | 0 | Logged-in customer's order detail for the store REST API v1 (Android shop app). |
 
 ### app/api/v1/me/orders/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 25 | route-handler | 0 | Logged-in customer's order history for the store REST API v1 (Android shop app). |
+| **GET** | 26 | route-handler | 0 | Logged-in customer's order history for the store REST API v1 (Android shop app). |
 
 ### app/api/v1/orders/[number]/payment/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 35 | route-handler | 0 | Public payment-status check (REST API v1, Android shop app) — the app calls this after a WayForPay/Monobank redirect to learn whether the p… |
+| **GET** | 36 | route-handler | 0 | Public payment-status check (REST API v1, Android shop app) — the app calls this after a WayForPay/Monobank redirect to learn whether the p… |
 
 ### app/api/v1/orders/[number]/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 33 | route-handler | 0 | Public order-status lookup (REST API v1, Android shop app). |
+| **GET** | 34 | route-handler | 0 | Public order-status lookup (REST API v1, Android shop app). |
 
 ### app/api/v1/orders/lookup/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **POST** | 29 | route-handler | 0 | Public order-status lookup (REST API v1, Android shop app). |
+| **POST** | 30 | route-handler | 0 | Public order-status lookup (REST API v1, Android shop app). |
 
 ### app/api/v1/orders/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cap | 61 | function | 1 |  |
-| toPositiveInt | 67 | function | 1 |  |
-| isRecord | 73 | function | 2 |  |
-| validateV1OrderBody | 83 | function | 1 | Structural validation of the API body + mapping onto CheckoutInput. |
-| **POST** | 185 | route-handler | 0 |  |
+| cap | 63 | function | 1 |  |
+| toPositiveInt | 69 | function | 1 |  |
+| isRecord | 75 | function | 2 |  |
+| validateV1OrderBody | 85 | function | 1 | Structural validation of the API body + mapping onto CheckoutInput. |
+| **POST** | 187 | route-handler | 0 |  |
 
 ### components/orders/order-builder.tsx
 
@@ -2746,18 +2747,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| stripToPlainText | 22 | function | 1 | Local plain-text stripper for question text (3.4.109, #7). |
-| **GET** | 44 | route-handler | 0 | Public product Q&A for the store REST API v1 (Android shop app). |
-| **POST** | 90 | route-handler | 0 |  |
+| stripToPlainText | 23 | function | 1 | Local plain-text stripper for question text (3.4.109, #7). |
+| **GET** | 45 | route-handler | 0 | Public product Q&A for the store REST API v1 (Android shop app). |
+| **POST** | 91 | route-handler | 0 |  |
 
 ### app/api/v1/products/[slug]/reviews/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| stripToPlainText | 27 | function | 1 | Local plain-text stripper for review bodies (3.4.109, #7). |
-| parseListParams | 31 | function | 1 |  |
-| **GET** | 62 | route-handler | 0 | Public review list (REST API v1, Android shop app). |
-| **POST** | 105 | route-handler | 0 | Submit a review (REST API v1, Android shop app). |
+| stripToPlainText | 28 | function | 1 | Local plain-text stripper for review bodies (3.4.109, #7). |
+| parseListParams | 32 | function | 1 |  |
+| **GET** | 63 | route-handler | 0 | Public review list (REST API v1, Android shop app). |
+| **POST** | 106 | route-handler | 0 | Submit a review (REST API v1, Android shop app). |
 
 ### components/feedback/feedback-manager.tsx
 
@@ -2777,8 +2778,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| estimatedDeliveryDate | 27 | function | 1 |  |
-| **GoogleReviewsOptIn** | 38 | component | 1 | Renders the Google Customer Reviews opt-in on the order confirmation screen. |
+| estimatedDeliveryDate | 24 | function | 1 |  |
+| **GoogleReviewsOptIn** | 35 | component | 1 | Renders the Google Customer Reviews opt-in on the order confirmation screen. |
 
 ### components/shop/product-questions.tsx
 
@@ -2987,11 +2988,12 @@
 | **testStorageConnection** | 24 | function | 1 | Test the S3 settings currently in the form (before saving). |
 | **getLocalPhotosInfo** | 36 | function | 1 |  |
 | **migrateLocalPhotosToS3** | 59 | function | 1 | One chunk of the photo migration. |
-| referencedPhotoNames | 152 | function | 1 | File names mentioned anywhere in the database, in any column of any table: photos also live inside descriptions, article texts and old orde… |
-| unusedLocalPhotos | 176 | function | 2 |  |
-| isUsedPhoto | 185 | function | 1 |  |
-| **getUnusedLocalPhotosInfo** | 192 | function | 1 |  |
-| **deleteUnusedLocalPhotos** | 213 | function | 1 | Delete local photo files that nothing in the database references, one chunk per call. |
+| rewritePhotoUrls | 113 | function | 1 | Points every stored photo address at the bucket, in any text or JSON column: photos also live inside descriptions, article texts and old or… |
+| referencedPhotoNames | 150 | function | 1 | File names mentioned anywhere in the database, in any column of any table: photos also live inside descriptions, article texts and old orde… |
+| unusedLocalPhotos | 174 | function | 2 |  |
+| isUsedPhoto | 183 | function | 1 |  |
+| **getUnusedLocalPhotosInfo** | 190 | function | 1 |  |
+| **deleteUnusedLocalPhotos** | 211 | function | 1 | Delete local photo files that nothing in the database references, one chunk per call. |
 
 ### app/admin/media/page.tsx
 
@@ -3300,13 +3302,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 17 | route-handler | 0 | Public product detail for the store REST API v1 (Android shop app). |
+| **GET** | 18 | route-handler | 0 | Public product detail for the store REST API v1 (Android shop app). |
 
 ### app/api/v1/products/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 25 | route-handler | 0 | Public catalog list for the store REST API v1 (Android shop app). |
+| **GET** | 26 | route-handler | 0 | Public catalog list for the store REST API v1 (Android shop app). |
 
 ### components/admin/demo-catalog-card.tsx
 
@@ -3620,11 +3622,11 @@
 | **getPublicStoreSettings** | 73 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
 | keepSecret | 82 | function | 1 |  |
 | writeStoreSettings | 87 | function | 1 |  |
-| validateStoreSettingsInput | 252 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
-| **updateStoreSettings** | 289 | function | 1 |  |
-| **clearSiteCache** | 339 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
-| **getGoogleAuthEnabled** | 361 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
-| **sendTestEmail** | 373 | function | 1 | Sends a test email using the current SMTP settings. |
+| validateStoreSettingsInput | 253 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
+| **updateStoreSettings** | 290 | function | 1 |  |
+| **clearSiteCache** | 340 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
+| **getGoogleAuthEnabled** | 362 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
+| **sendTestEmail** | 374 | function | 1 | Sends a test email using the current SMTP settings. |
 
 ### app/actions/settings.ts
 
@@ -3657,8 +3659,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdsSection** | 64 | component | 1 |  |
-| MerchantFeedFields | 143 | component | 1 |  |
-| MerchantFeedUrl | 181 | component | 1 |  |
+| MerchantFeedFields | 153 | component | 1 |  |
+| MerchantFeedUrl | 191 | component | 1 |  |
 
 ### components/settings/branding-tab.tsx
 
@@ -3772,21 +3774,21 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| asRecord | 398 | function | 7 |  |
-| asString | 405 | function | 5 |  |
-| asStringOrNull | 409 | function | 1 |  |
-| asBool | 415 | function | 3 |  |
-| col | 420 | function | 1 |  |
-| mergeObject | 426 | function | 1 |  |
-| emptySlide | 446 | function | 1 |  |
-| **mergeHomeHero** | 455 | function | 1 |  |
-| **mergeHomeBenefits** | 480 | function | 1 |  |
-| **mergeContact** | 496 | function | 1 |  |
-| **normalizeAdsSpend** | 535 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
-| mergeSocial | 561 | function | 1 |  |
-| **stripSecrets** | 577 | function | 3 |  |
-| **projectPublicStoreSettings** | 608 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
-| **normalizeStoreSettingsRow** | 711 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
+| asRecord | 401 | function | 7 |  |
+| asString | 408 | function | 5 |  |
+| asStringOrNull | 412 | function | 1 |  |
+| asBool | 418 | function | 3 |  |
+| col | 423 | function | 1 |  |
+| mergeObject | 429 | function | 1 |  |
+| emptySlide | 449 | function | 1 |  |
+| **mergeHomeHero** | 458 | function | 1 |  |
+| **mergeHomeBenefits** | 483 | function | 1 |  |
+| **mergeContact** | 499 | function | 1 |  |
+| **normalizeAdsSpend** | 538 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
+| mergeSocial | 564 | function | 1 |  |
+| **stripSecrets** | 580 | function | 3 |  |
+| **projectPublicStoreSettings** | 611 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
+| **normalizeStoreSettingsRow** | 715 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
 
 ### lib/store-settings.ts
 
@@ -4155,6 +4157,13 @@
 | **readLastSubmit** | 5 | function | 1 |  |
 | **saveLastSubmit** | 13 | function | 2 |  |
 
+### lib/shop/pending-order.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **savePendingOrder** | 9 | function | 1 |  |
+| **takePendingOrder** | 18 | function | 1 | What the paid order was made from, once; null for any other order. |
+
 ### lib/shop/phone-owner.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4377,6 +4386,13 @@
 |---|--:|---|--:|---|
 | beep | 9 | function | 1 |  |
 | **NewOrderAlert** | 33 | component | 1 | Polls for new orders while the admin is open; on a new order plays a short sound and shows a toast linking to the orders list. |
+
+### components/admin/page-numbers.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **visiblePages** | 4 | function | 1 | Pages for a pager: the first, the last and those around the current one. |
+| **PageNumbers** | 11 | component | 2 | Page buttons with "…" in place of the skipped ones. |
 
 ### components/admin/use-admin-hotkeys.ts
 
@@ -4678,7 +4694,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **ok** | 4 | function | 38 |  |
-| **fail** | 8 | function | 38 |  |
+| **fail** | 8 | function | 30 |  |
 | **parsePositiveInt** | 13 | function | 26 | Positive integer path/query id. |
 | **parsePage** | 22 | function | 11 | Safe list page. Infinity / NaN / negatives become fallback (default 1). |
 | **normDays** | 34 | function | 18 | Clamp a dashboard `days` window. |
@@ -4697,6 +4713,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **redirectPastLastPage** | 8 | function | 9 | Sends an admin list opened past its end to its last page. |
+
+### lib/api/localized.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **failFor** | 6 | function | 14 | fail() with the message in the language the app asked for (?locale= or x-locale). |
 
 ### lib/cache/single-flight.ts
 

@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createStorefrontOrder, type CheckoutInput } from '@/app/actions/shop'
 import { ok, fail, readJson } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
+import { serverMessage } from '@/lib/i18n/server-messages'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { getActiveDeliveryMethods, getActivePaymentMethods } from '@/lib/shop/queries'
@@ -151,7 +153,7 @@ function validateV1OrderBody(
   // A malformed key is rejected (one-click does the same) instead of being
   // silently dropped — the app would otherwise lose retry protection.
   if (idempotencyKeyRaw != null && !UUID_RE.test(idempotencyKeyRaw)) {
-    return { ok: false, error: 'Некорректный idempotencyKey' }
+    return { ok: false, error: serverMessage('Некоректний idempotencyKey', locale) }
   }
 
   const deliveryCity = cap(body.delivery.city, MAX_CITY)
@@ -196,7 +198,7 @@ export async function POST(req: NextRequest) {
 
   const body = await readJson<unknown>(req)
   if (!isRecord(body)) {
-    return fail('Некорректный JSON', 400)
+    return failFor(req, 'Некорректный JSON', 400)
   }
 
   try {

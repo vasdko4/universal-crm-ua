@@ -3,6 +3,7 @@ import { extractBrand } from '@/lib/seo'
 import { htmlToPlainText, normalizeGtin } from '@/lib/shop/google-merchant-feed'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { fail, ok } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 
 /**
@@ -19,10 +20,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     return fail('rate_limited', 429)
   }
   const { slug } = await params
-  if (!slug) return fail('Товар не знайдено', 404)
+  if (!slug) return failFor(request, 'Товар не знайдено', 404)
   const locale = localeFromRequest(request)
   const found = await getProductBySlug(slug, locale)
-  if (!found) return fail('Товар не знайдено', 404)
+  if (!found) return failFor(request, 'Товар не знайдено', 404)
   const { product, characteristics, categories } = found
   const gtin = normalizeGtin(product.barcode)
   const brand = extractBrand(characteristics)
