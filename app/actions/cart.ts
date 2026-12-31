@@ -12,13 +12,13 @@ export type FreshCartLine = { id: number; variantId: number | null; price: numbe
 /**
  * Current price and stock for cart lines: the cart lives in the browser and can
  * be weeks old, while checkout always charges the price from the database.
- * Lines that are no longer for sale are left out; checkout explains those.
+ * Lines that are no longer for sale are left out. Null: too many requests, nothing is known.
  */
 export async function getFreshCartLines(
   lines: { id: number; variantId?: number | null }[],
-): Promise<FreshCartLine[]> {
+): Promise<FreshCartLine[] | null> {
   if (!Array.isArray(lines)) return []
-  if (await isRateLimited('cart-refresh', clientIpFromHeaders(await headers()), 60)) return []
+  if (await isRateLimited('cart-refresh', clientIpFromHeaders(await headers()), 60)) return null
   const wanted = lines.slice(0, CHECKOUT_LIMITS.maxItems).flatMap((l) => {
     const id = toIntInRange(l?.id, 1, 2_147_483_647)
     return id == null ? [] : [{ id, variantId: toIntInRange(l.variantId, 1, 2_147_483_647) }]
@@ -31,6 +31,8 @@ export async function getFreshCartLines(
         id: products.id,
         price: products.price,
         quantity: products.quantity,
+        isInStock: products.isInStock,
+        availabilityMode: products.availabilityMode,
         variantsEnabled: products.variantsEnabled,
       })
       .from(products)
@@ -48,6 +50,7 @@ export async function getFreshCartLines(
             productId: productVariants.productId,
             price: productVariants.price,
             quantity: productVariants.quantity,
+            isInStock: productVariants.isInStock,
           })
           .from(productVariants)
           .where(inArray(productVariants.id, variantIds))
@@ -57,6 +60,10 @@ export async function getFreshCartLines(
     const p = rows.find((r) => r.id === id)
     // Checkout ignores the variant of a product whose variants are switched off.
     const v = p?.variantsEnabled && variantId != null ? variants.find((r) => r.id === variantId && r.productId === id) : p
-    return v ? [{ id, variantId, price: Number(v.price), maxQuantity: v.quantity }] : []
+    if (!p || !v) return []
+    // Preorder sells beyond the stock, as checkout does.
+    const maxQuantity =
+      p.availabilityMode === 'preorder' ? CHECKOUT_LIMITS.maxQuantityPerLine : v.isInStock ? v.quantity : 0
+    return [{ id, variantId, price: Number(v.price), maxQuantity }]
   })
 }

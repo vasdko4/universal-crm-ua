@@ -1,3 +1,6 @@
+/** How many of the newest approved reviews the product page lists. */
+export const REVIEWS_SHOWN = 100
+
 /**
  * Review summary derived from the approved-reviews list.
  *

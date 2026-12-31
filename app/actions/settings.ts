@@ -126,7 +126,7 @@ async function getNovaPoshtaKey(): Promise<string> {
     .from(deliveryMethods)
     .where(eq(deliveryMethods.code, 'nova_poshta'))
   const config = (np?.config ?? {}) as Record<string, string>
-  return decryptSecret(config.apiKey).trim()
+  return (decryptSecret(config.apiKey) || process.env.NOVA_POSHTA_API_KEY || '').trim()
 }
 
 export async function npSearchCities(

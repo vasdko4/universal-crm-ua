@@ -5,6 +5,7 @@ import { and, asc, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, not
 import type { Locale } from '@/lib/i18n/config'
 import { sanitizeSearch } from '@/lib/api/helpers'
 import { searchTokens, type CharFilter, type CatalogFacet, type CatalogFacetValue } from '@/lib/shop/catalog-search'
+import { REVIEWS_SHOWN } from '@/lib/shop/review-summary'
 import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
 import { db } from '@/lib/db'
 import {
@@ -480,10 +481,7 @@ function toShopProduct(r: Record<string, unknown>): ShopProduct {
     description: (r.description as string) ?? null,
     feedTitle: ((r.feed_title as string) || '').trim() || null,
     price,
-    oldPrice:
-      oldPrice && oldPrice > price && !(oldPrice / price >= 1.95 && oldPrice / price <= 2.05)
-        ? oldPrice
-        : null,
+    oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
     currency: (r.currency as string) ?? 'UAH',
     quantity,
     // Pre-order products stay purchasable even at zero quantity; "coming
@@ -635,14 +633,9 @@ export function getCatalogProducts(params: CatalogParams = {}) {
   return cachedQuery(['catalog', JSON.stringify(params)], [CACHE_TAGS.catalog], () => _getCatalogProducts(params))
 }
 
-async function _getCatalogProducts(params: CatalogParams = {}) {
-  // The old Math.min(50, page) silently made every product past page 50
-  // unreachable — requesting page 51 returned page 50's items again
-  // (duplicates in "load more"). The ceiling is now 100, far above the real
-  // page count, and normalizeCatalogPaging also rejects NaN/Infinity.
-  const { page, perPage } = normalizeCatalogPaging(params.page, params.perPage)
-  const productSelect = buildProductSelect(params.locale ?? 'uk')
-  const conditions = [params.hideOutOfStock ? homeWhere : baseWhere]
+/** Everything the shopper filtered by; null conditions mean nothing can match. */
+async function catalogConditions(params: CatalogParams): Promise<{ conditions: (SQL | undefined)[] | null; popularFallback: boolean }> {
+  const conditions: (SQL | undefined)[] = [params.hideOutOfStock ? homeWhere : baseWhere]
 
   const search = sanitizeSearch(params.search ?? '')
   const searchWhere = productSearchCondition(search)
@@ -709,10 +702,22 @@ async function _getCatalogProducts(params: CatalogParams = {}) {
       .from(productCategory)
       .where(inArray(productCategory.categoryId, categoryIds))
     idFilter = rows.map((r) => r.pid)
-    if (idFilter.length === 0) return { items: [], total: 0, page, perPage }
+    if (idFilter.length === 0) return { conditions: null, popularFallback }
     conditions.push(inArray(products.id, idFilter))
   }
+  return { conditions, popularFallback }
+}
 
+async function _getCatalogProducts(params: CatalogParams = {}) {
+  // The old Math.min(50, page) silently made every product past page 50
+  // unreachable — requesting page 51 returned page 50's items again
+  // (duplicates in "load more"). The ceiling is now 100, far above the real
+  // page count, and normalizeCatalogPaging also rejects NaN/Infinity.
+  const { page, perPage } = normalizeCatalogPaging(params.page, params.perPage)
+  const productSelect = buildProductSelect(params.locale ?? 'uk')
+  const { conditions, popularFallback } = await catalogConditions(params)
+  if (!conditions) return { items: [], total: 0, page, perPage }
+  const search = sanitizeSearch(params.search ?? '')
   const where = and(...conditions)
   // Plain out-of-stock items always sink to the bottom of the results,
   // whatever sort the shopper picked — "if you search, they're at the very
@@ -771,37 +776,28 @@ async function _getCatalogProducts(params: CatalogParams = {}) {
  * filter itself), so the "від"/"до" filter can show real, currently
  * available bounds instead of empty placeholders.
  */
-export function getPriceBounds(params: { categoryId?: number; search?: string; charFilters?: CharFilter[] } = {}) {
-  return cachedQuery(
-    ['catalog-price-bounds', JSON.stringify(params)],
-    [CACHE_TAGS.catalog],
-    () => _getPriceBounds(params),
-  )
+/** Only what filters the list, so that sorting and paging share one cache entry. */
+function filterParams({ categoryId, search, charFilters, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }: CatalogParams): CatalogParams {
+  return { categoryId, search, charFilters, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }
+}
+
+export function getPriceBounds(params: CatalogParams = {}) {
+  const own = filterParams({ ...params, minPrice: undefined, maxPrice: undefined })
+  return cachedQuery(['price-bounds', JSON.stringify(own)], [CACHE_TAGS.catalog], () => _getPriceBounds(own))
 }
 
 export type { CatalogFacet, CatalogFacetValue }
 
-export function getCatalogFacets(params: {
-  categoryId?: number
-  search?: string
-  charFilters?: CharFilter[]
-} = {}) {
-  return cachedQuery(
-    ['catalog-facets', JSON.stringify(params)],
-    [CACHE_TAGS.catalog],
-    () => _getCatalogFacets(params),
-  )
+export function getCatalogFacets(params: CatalogParams = {}) {
+  const own = filterParams(params)
+  return cachedQuery(['catalog-facets', JSON.stringify(own)], [CACHE_TAGS.catalog], () => _getCatalogFacets(own))
 }
 
 /**
  * A facet with a chosen value is counted without its own filter: with it, only
  * the chosen value was left in the list and a second one could not be added.
  */
-async function _getCatalogFacets(params: {
-  categoryId?: number
-  search?: string
-  charFilters?: CharFilter[]
-} = {}): Promise<CatalogFacet[]> {
+async function _getCatalogFacets(params: CatalogParams = {}): Promise<CatalogFacet[]> {
   const filters = params.charFilters ?? []
   const key = (name: string) => name.trim().toLowerCase()
   const chosen = [...new Set(filters.map((f) => key(f.name)))]
@@ -818,32 +814,15 @@ async function _getCatalogFacets(params: {
   )
 }
 
-async function countCatalogFacets(params: {
-  categoryId?: number
-  search?: string
-  charFilters?: CharFilter[]
-}): Promise<CatalogFacet[]> {
-  const conditions = [baseWhere]
-  const searchWhere = productSearchCondition(sanitizeSearch(params.search ?? ''))
-  if (searchWhere) conditions.push(searchWhere)
-  const charWhere = characteristicFilterCondition(params.charFilters)
-  if (charWhere) conditions.push(charWhere)
-  if (params.categoryId) {
-    const categoryIds = await getCategoryAndDescendantIds(params.categoryId)
-    const rows = await db
-      .select({ pid: productCategory.productId })
-      .from(productCategory)
-      .where(inArray(productCategory.categoryId, categoryIds))
-    const idFilter = rows.map((r) => r.pid)
-    if (idFilter.length === 0) return []
-    conditions.push(inArray(products.id, idFilter))
-  }
+async function countCatalogFacets(params: CatalogParams): Promise<CatalogFacet[]> {
+  const { conditions } = await catalogConditions(params)
+  if (!conditions) return []
   const where = and(...conditions)
   const rows = await db
     .select({
       name: productCharacteristics.name,
       value: productCharacteristics.value,
-      c: sql<number>`count(*)::int`,
+      c: sql<number>`count(DISTINCT ${products.id})::int`,
     })
     .from(productCharacteristics)
     .innerJoin(products, eq(products.id, productCharacteristics.productId))
@@ -862,8 +841,8 @@ async function countCatalogFacets(params: {
       ),
     )
     .groupBy(productCharacteristics.name, productCharacteristics.value)
-    .having(sql`count(*) >= 2`)
-    .orderBy(productCharacteristics.name, desc(sql`count(*)`), productCharacteristics.value)
+    .having(sql`count(DISTINCT ${products.id}) >= 2`)
+    .orderBy(productCharacteristics.name, desc(sql`count(DISTINCT ${products.id})`), productCharacteristics.value)
     .limit(80)
   const grouped = new Map<string, CatalogFacetValue[]>()
   for (const row of rows) {
@@ -877,23 +856,9 @@ async function countCatalogFacets(params: {
   return [...grouped.entries()].map(([name, values]) => ({ name, values: values.slice(0, 12) }))
 }
 
-async function _getPriceBounds(params: { categoryId?: number; search?: string; charFilters?: CharFilter[] } = {}) {
-  const conditions = [baseWhere]
-  const search = sanitizeSearch(params.search ?? '')
-  const searchWhere = productSearchCondition(search)
-  if (searchWhere) conditions.push(searchWhere)
-  const charWhere = characteristicFilterCondition(params.charFilters)
-  if (charWhere) conditions.push(charWhere)
-  if (params.categoryId) {
-    const categoryIds = await getCategoryAndDescendantIds(params.categoryId)
-    const rows = await db
-      .select({ pid: productCategory.productId })
-      .from(productCategory)
-      .where(inArray(productCategory.categoryId, categoryIds))
-    const idFilter = rows.map((r) => r.pid)
-    if (idFilter.length === 0) return { min: 0, max: 0 }
-    conditions.push(inArray(products.id, idFilter))
-  }
+async function _getPriceBounds(params: CatalogParams = {}) {
+  const { conditions } = await catalogConditions(params)
+  if (!conditions) return { min: 0, max: 0 }
   const where = and(...conditions)
   const [row] = await db
     .select({
@@ -1216,7 +1181,7 @@ async function _getFrequentlyBoughtTogether(id: number, limit = 4, locale: Local
     .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
     .slice(0, limit)
   // With the variants: the bundle button must skip products that need a size.
-  return (await withListingSizes(cards)).map(toListingCard)
+  return (await attachPromoBadges(await withListingSizes(cards))).map(toListingCard)
 }
 
 async function _getRelatedProducts(
@@ -1283,7 +1248,7 @@ async function _getRelatedProducts(
       .map((r) => toShopProduct(r as Record<string, unknown>))
       .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)),
   )
-  return listed.slice(0, limit)
+  return attachPromoBadges(listed.slice(0, limit))
 }
 
 export function getApprovedReviews(productId: number) {
@@ -1298,8 +1263,19 @@ export function getApprovedReviews(productId: number) {
         .orderBy(desc(productReviews.createdAt))
         // Unbounded before: a popular product's review list grew linearly.
         // 100 is far above what the page renders; cache invalidation is unchanged.
-        .limit(100),
+        .limit(REVIEWS_SHOWN),
   )
+}
+
+/** Rating over every approved review; the list above holds only the newest ones. */
+export function getReviewSummary(productId: number) {
+  return cachedQuery(['review-summary', String(productId)], [CACHE_TAGS.reviews], async () => {
+    const [row] = await db
+      .select({ count: sql<number>`count(*)::int`, avg: sql<number>`COALESCE(avg(${productReviews.rating}), 0)::float` })
+      .from(productReviews)
+      .where(and(eq(productReviews.productId, productId), eq(productReviews.status, 'approved')))
+    return { count: row?.count ?? 0, avg: row?.avg ?? 0 }
+  })
 }
 
 export function getAnsweredQuestions(productId: number) {
@@ -1638,6 +1614,8 @@ export async function getProductPromotionDeadline(
           ),
           eq(promotions.targetType, 'groups'),
         ),
+        sql`(NOT ${promotions.excludeWholesale} OR NOT EXISTS (
+          SELECT 1 FROM products w WHERE w.id = ${productId} AND w.sales_type = 'wholesale'))`,
       ),
     )
   if (candidates.length === 0) return null
@@ -1707,6 +1685,9 @@ export type ActivePromotion = {
   targetProductIds: number[]
   startsAt: string
   endsAt: string | null
+  /** The cart must reach this sum; null: no condition. */
+  minOrderAmount: number | null
+  excludeWholesale: boolean
 }
 
 function toActivePromotion(row: typeof promotions.$inferSelect): ActivePromotion {
@@ -1720,6 +1701,8 @@ function toActivePromotion(row: typeof promotions.$inferSelect): ActivePromotion
     targetProductIds: (row.targetProductIds as number[]) ?? [],
     startsAt: new Date(row.startsAt).toISOString(),
     endsAt: row.endsAt ? new Date(row.endsAt).toISOString() : null,
+    minOrderAmount: Number(row.minOrderAmount) > 0 ? Number(row.minOrderAmount) : null,
+    excludeWholesale: Boolean(row.excludeWholesale),
   }
 }
 
@@ -1828,7 +1811,18 @@ export async function attachPromoBadges(items: ShopProduct[]): Promise<ShopProdu
     set.add(row.groupId)
     memberships.set(row.productId, set)
   }
+  const wholesale = promos.some((p) => p.excludeWholesale)
+    ? new Set(
+        (
+          await db
+            .select({ id: products.id })
+            .from(products)
+            .where(and(inArray(products.id, ids), eq(products.salesType, 'wholesale')))
+        ).map((r) => r.id),
+      )
+    : new Set<number>()
   const targets = (promo: ActivePromotion, productId: number): boolean => {
+    if (promo.excludeWholesale && wholesale.has(productId)) return false
     if (promo.targetType === 'all') return true
     if (promo.targetType === 'products') return promo.targetProductIds.includes(productId)
     if (promo.targetType === 'groups') {
@@ -1842,7 +1836,8 @@ export async function attachPromoBadges(items: ShopProduct[]): Promise<ShopProdu
     let fixed = false
     for (const promo of promos) {
       if (!targets(promo, item.id)) continue
-      if (promo.discountType === 'percentage') {
+      // A percent the product alone does not reach is only an «Акція» mark.
+      if (promo.discountType === 'percentage' && item.price >= (promo.minOrderAmount ?? 0)) {
         pct = pct == null ? promo.discountValue : Math.max(pct, promo.discountValue)
       } else {
         fixed = true
@@ -1850,6 +1845,22 @@ export async function attachPromoBadges(items: ShopProduct[]): Promise<ShopProdu
     }
     return { ...item, promoDiscountPct: pct, promoFixed: fixed }
   })
+}
+
+function wholesaleRule(promo: ActivePromotion) {
+  return promo.excludeWholesale ? sql`${products.salesType} IS DISTINCT FROM 'wholesale'` : undefined
+}
+
+/** The campaign to announce: the soonest-ending one that has something to buy. */
+export async function getPromotionToAnnounce(): Promise<ActivePromotion | null> {
+  const promo = await cachedQuery(['promotion-to-announce'], [CACHE_TAGS.catalog], async () => {
+    for (const candidate of await _getActiveAutoDiscounts()) {
+      const [first] = await getPromotionProducts(candidate, 1)
+      if (first?.inStock) return candidate
+    }
+    return null
+  })
+  return promo && isPromotionLiveNow(promo, new Date()) ? promo : null
 }
 
 /** Up to `limit` visible products under one promotion (for the /promotions page). */
@@ -1864,7 +1875,7 @@ export async function getPromotionProducts(
     const rows = await db
       .select(productSelect)
       .from(products)
-      .where(and(baseWhere, sql`${products.quantity} > 0`))
+      .where(and(baseWhere, sql`${products.quantity} > 0`, wholesaleRule(promo)))
       .orderBy(...orderByPopularity)
       .limit(limit)
     return attachPromoBadges(await withListingSizes(rows.map((r) => toShopProduct(r as Record<string, unknown>))))
@@ -1874,7 +1885,7 @@ export async function getPromotionProducts(
   const rows = await db
     .select(productSelect)
     .from(products)
-    .where(and(baseWhere, inArray(products.id, [...ids])))
+    .where(and(baseWhere, inArray(products.id, [...ids]), wholesaleRule(promo)))
     .orderBy(desc(sql`${products.quantity} > 0`), ...orderByPopularity)
     .limit(limit)
   return attachPromoBadges(await withListingSizes(rows.map((r) => toShopProduct(r as Record<string, unknown>))))
@@ -1921,7 +1932,7 @@ async function findDealProduct(promo: ActivePromotion, locale: Locale): Promise<
     candidateIds = [...new Set(memberRows.map((r) => r.productId))]
   }
   // 'all' (candidateIds null) → any visible in-stock product, most popular first.
-  const conditions = [baseWhere, sql`${products.quantity} > 0`]
+  const conditions = [baseWhere, sql`${products.quantity} > 0`, wholesaleRule(promo)]
   if (candidateIds) {
     if (candidateIds.length === 0) return null
     conditions.push(inArray(products.id, candidateIds))

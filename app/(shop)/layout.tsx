@@ -21,7 +21,7 @@ import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getActiveModalAds } from '@/app/actions/modal-ads'
 import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
-import { getActivePromotions } from '@/lib/shop/queries'
+import { getPromotionToAnnounce } from '@/lib/shop/queries'
 import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
 import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
@@ -47,16 +47,13 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getGoogleAuthEnabled(),
   ])
   const dict = getDictionary(locale)
-  const [categoriesRaw, legalLinks, menuPages, modalAdsList, activePromos] = await Promise.all([
+  const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup] = await Promise.all([
     getShopCategories(locale).catch(() => []),
     getPublishedLegalPages(locale).catch(() => []),
     getMenuPages(locale).catch(() => []),
     getActiveModalAds().catch(() => []),
-    getActivePromotions().catch(() => []),
+    getPromotionToAnnounce().catch(() => null),
   ])
-  // Soonest-ending active campaign first (getActivePromotions orders that
-  // way); open-ended campaigns sort last, so [0] is the one to announce.
-  const promoPopup = activePromos.length > 0 ? activePromos[0] : null
 
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'

@@ -80,6 +80,37 @@ describe.skipIf(!live.available)('storefront and payment reads on a live databas
     await pool.query(`DELETE FROM products WHERE id > 100`)
   })
 
+  it('filter counts follow the price and stock filters, like the list', async () => {
+    const { getCatalogFacets, getCatalogProducts, getPriceBounds } = await import('@/lib/shop/queries')
+    const before = (await pool.query('SELECT price FROM products WHERE id = 5')).rows[0].price
+    await pool.query('UPDATE products SET price = 777 WHERE id IN (5, 6)')
+    const params = { categoryId: 1, minPrice: 700 }
+    expect((await getCatalogProducts(params)).total).toBe(2)
+    expect((await getCatalogFacets(params)).flatMap((f) => f.values)).toEqual([
+      { value: 'Синій', count: 2 },
+      { value: 'S', count: 2 },
+    ])
+    expect((await getPriceBounds(params)).min).toBeLessThan(700)
+    await pool.query('UPDATE products SET price = $1 WHERE id IN (5, 6)', [before])
+  })
+
+  it('a promotion badge promises only what the product alone gets', async () => {
+    const { attachPromoBadges, getProductsByIds } = await import('@/lib/shop/queries')
+    await pool.query('DELETE FROM promotions')
+    await pool.query(`
+      INSERT INTO promotions (name, type, discount_type, discount_value, target_type, starts_at, is_active, min_order_amount, exclude_wholesale)
+      VALUES ('Від тисячі', 'discount', 'percentage', 10, 'all', NOW() - INTERVAL '1 day', true, 1000, true)`)
+    await pool.query(`UPDATE products SET price = CASE WHEN id = 5 THEN 500 ELSE 1500 END,
+                             sales_type = CASE WHEN id = 7 THEN 'wholesale' ELSE 'retail' END WHERE id IN (5, 6, 7)`)
+    const items = await attachPromoBadges(await getProductsByIds([5, 6, 7]))
+    expect(items.map((p) => [p.id, p.promoDiscountPct, p.promoFixed])).toEqual([
+      [5, null, true],
+      [6, 10, false],
+      [7, null, false],
+    ])
+    await pool.query('DELETE FROM promotions')
+  })
+
   it('payment totals cover every page', async () => {
     const { getPayments } = await import('@/app/actions/payments')
     await pool.query(`

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { combineDiscounts } from '@/lib/shop/combine-discounts'
+import { withFreshPrices, type CartItem } from '@/lib/shop/cart-context'
+import { buildInternetDocumentPayload, parcelBoxCm } from '@/lib/delivery/ttn'
 import { parseRequisitesBody, publicRequisitesFromConfig, formatRequisitesPreview } from '@/lib/payments/public-requisites'
 
 const pct = (discount: number, noStacking = false) => ({ discount, discountType: 'percentage' as const, noStacking })
@@ -33,5 +35,34 @@ describe('requisites shown to the shopper', () => {
     const text = formatRequisitesPreview({ ...saved, mode: 'requisites' } as never, { amount: 5, locale: 'ru', orderNumber: '1' })
     expect(text).not.toContain('4444')
     expect(parseRequisitesBody(text)).toEqual({ recipientName: 'ФОП', edrpou: '123', iban: 'UA1' })
+  })
+})
+
+describe('cart lines after the stock changed', () => {
+  const line = { key: '1::', id: 1, name: 'A', price: 10, image: null, quantity: 2, maxQuantity: 5 } as CartItem
+  it('marks what can no longer be bought and clears the mark when it is back', () => {
+    const [gone] = withFreshPrices([line], [])
+    expect(gone.unavailable).toBe(true)
+    expect(withFreshPrices([line], [{ id: 1, variantId: null, price: 10, maxQuantity: 0 }])[0].unavailable).toBe(true)
+    expect(withFreshPrices([gone], [{ id: 1, variantId: null, price: 10, maxQuantity: 5 }])[0].unavailable).toBeUndefined()
+  })
+})
+
+describe('parcel for a locker', () => {
+  it('stacks the items by their smallest side', () => {
+    expect(parcelBoxCm([{ width: 10, length: 30, height: 5, quantity: 2 }, { width: 20, length: 20, height: 3.5, quantity: 1 }])).toEqual({
+      width: 20, length: 30, height: 14,
+    })
+    expect(parcelBoxCm([{ width: 10, length: null, height: 5, quantity: 1 }])).toBeNull()
+  })
+  it('sends the size and who pays', () => {
+    const props = buildInternetDocumentPayload({
+      sender: { cityRef: 'c', senderRef: 's', senderAddressRef: 'a', contactSenderRef: 'p', phone: '0670000000' },
+      recipient: { name: 'I', phone: '0670000000', cityName: 'Київ', warehouseRef: 'w' },
+      cargo: { description: '', cost: 1, weightKg: 1, seats: 1, box: { width: 1, length: 2, height: 3 } },
+      payerType: 'Recipient',
+    })
+    expect(props.PayerType).toBe('Recipient')
+    expect(props.OptionsSeat).toEqual([{ volumetricWidth: '1', volumetricLength: '2', volumetricHeight: '3', weight: '1' }])
   })
 })

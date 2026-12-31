@@ -26,6 +26,8 @@ const UNFINISHED_DAYS = 7
 export async function expirePendingPayments(opts?: {
   maxAgeMinutes?: number
   limit?: number
+  /** Only this order, whatever its age: the shopper replaced it with another one. */
+  orderNumber?: string
 }): Promise<{ probed: number; settled: number; cancelled: number }> {
   const maxAgeMinutes = opts?.maxAgeMinutes ?? DEFAULT_MAX_AGE_MINUTES
   const limit = opts?.limit ?? DEFAULT_LIMIT
@@ -42,10 +44,11 @@ export async function expirePendingPayments(opts?: {
        FROM orders o
        LEFT JOIN payments p ON p.order_reference = o.order_number
       WHERE o.status = 'pending_payment' AND o.payment_status = 'unpaid'
-        AND o.created_at < NOW() - ($1::text || ' minutes')::interval
+        AND CASE WHEN $3::text IS NULL THEN o.created_at < NOW() - ($1::text || ' minutes')::interval
+                 ELSE o.order_number = $3 END
       ORDER BY COALESCE(p.updated_at, o.created_at) ASC, o.id ASC
       LIMIT $2`,
-    [String(maxAgeMinutes), limit],
+    [String(maxAgeMinutes), limit, opts?.orderNumber ?? null],
   )
 
   let settled = 0
@@ -96,7 +99,7 @@ export async function expirePendingPayments(opts?: {
           canCancel = true
         } else {
           // pending / hold / InProcessing — invoice is still payable.
-          canCancel = row.age_days > UNFINISHED_DAYS
+          canCancel = Boolean(opts?.orderNumber) || row.age_days > UNFINISHED_DAYS
         }
       }
 

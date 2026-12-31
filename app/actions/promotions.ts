@@ -401,7 +401,7 @@ export async function deletePromotion(id: number) {
 export type PromoCartLine = { productId: number; price: number; quantity: number; salesType?: string | null }
 
 export type PromoEvaluation =
-  | { ok: false; error: string }
+  | { ok: false; error: string; rateLimited?: boolean }
   | {
       ok: true
       promotionId: number
@@ -501,7 +501,7 @@ export async function evaluatePromoCode(rawCode: string, lines: PromoCartLine[])
   const t = getDictionary(await getLocale()).serverErrors
   const ip = clientIpFromHeaders(await headers())
   if (await isRateLimited('promo-eval', ip, 15)) {
-    return { ok: false, error: t.rateLimitGeneric }
+    return { ok: false, error: t.rateLimitGeneric, rateLimited: true }
   }
   const code = rawCode.trim().toUpperCase().slice(0, 64)
   if (!code) return { ok: false, error: t.promoCodeRequired }
@@ -613,7 +613,7 @@ export async function previewAutomaticDiscount(lines: PromoCartLine[]): Promise<
   // with no rate limit, unlike evaluatePromoCode right below.
   const ip = clientIpFromHeaders(await headers())
   if (await isRateLimited('promo-preview', ip, 30)) {
-    return { ok: false, error: '' }
+    return { ok: false, error: '', rateLimited: true }
   }
   const safeLines = (lines ?? []).map((l) => ({
     productId: l.productId,

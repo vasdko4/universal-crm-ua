@@ -3,7 +3,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { deliveryMethods, orders } from '@/lib/db/schema'
 import { getAdminUserWithPermission } from '@/lib/session'
-import { novaPoshtaPrintUrlMany } from '@/lib/delivery/ttn'
+import { NP_LABELS_PER_PDF, novaPoshtaPrintUrlMany } from '@/lib/delivery/ttn'
 import { parsePositiveInt } from '@/lib/api/helpers'
 import { decryptSecret } from '@/lib/secrets'
 import { isRateLimited } from '@/lib/api/rate-limit'
@@ -26,11 +26,11 @@ export async function GET(req: NextRequest) {
         .split(',')
         .map((part) => parsePositiveInt(part.trim()))
         .filter((id): id is number => id != null)
-        .slice(0, 50)
     : [parsePositiveInt(req.nextUrl.searchParams.get('orderId') ?? '')].filter(
         (id): id is number => id != null,
       )
   if (ids.length === 0) return new NextResponse('Bad orderId', { status: 400 })
+  if (ids.length > NP_LABELS_PER_PDF) return new NextResponse(`Max ${NP_LABELS_PER_PDF} labels per file`, { status: 400 })
 
   const rows = await db.select().from(orders).where(inArray(orders.id, ids))
   const byId = new Map(rows.map((row) => [row.id, row]))

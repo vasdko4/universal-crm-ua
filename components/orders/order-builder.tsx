@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/dialog'
 import { createOrder, searchProductsForOrder } from '@/app/actions/orders'
 import Link from 'next/link'
-import { getPaymentMethodLabel } from '@/lib/order-status'
+import { getDeliveryMethodLabel, getPaymentMethodLabel } from '@/lib/order-status'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 type CartItem = {
@@ -63,7 +63,7 @@ function money(n: number, locale: string = 'uk') {
   return new Intl.NumberFormat(tag, { maximumFractionDigits: 2 }).format(n) + ' ₴'
 }
 
-export function OrderBuilder() {
+export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
   const router = useRouter()
   const { dict, locale } = useAdminI18n()
   const t = dict.orders
@@ -324,10 +324,11 @@ export function OrderBuilder() {
                     <SelectValue placeholder={t.notSelectedOption} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="nova_poshta">{dict.deliveryMethods.nova_poshta}</SelectItem>
-                    <SelectItem value="ukrposhta">{dict.deliveryMethods.ukrposhta}</SelectItem>
-                    <SelectItem value="courier">{dict.deliveryMethods.courier}</SelectItem>
-                    <SelectItem value="pickup">{dict.deliveryMethods.pickup}</SelectItem>
+                    {deliveryCodes.map((code) => (
+                      <SelectItem key={code} value={code}>
+                        {getDeliveryMethodLabel(code, locale)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 {deliveryMethod && (

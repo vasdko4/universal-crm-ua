@@ -182,9 +182,10 @@ export function OrderDetail({
     })
   }
 
-  function onTtnCreated(res: { ttn?: string; printUrl?: string }) {
+  function onTtnCreated(res: { ttn?: string; printUrl?: string; warning?: string }) {
     if (res.ttn) setTracking(res.ttn)
     toast.success(t.toastTtnCreated)
+    if (res.warning) toast.warning(res.warning)
     const printUrl = safeOpenUrl(res.printUrl)
     if (printUrl) window.open(printUrl, '_blank', 'noopener,noreferrer')
     router.refresh()

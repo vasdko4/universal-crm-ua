@@ -45,6 +45,7 @@ import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
 import { combineDiscounts } from '@/lib/shop/combine-discounts'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
@@ -193,7 +194,7 @@ export function CheckoutFlow({
     let cancelled = false
     previewAutomaticDiscount(promoLines)
       .then((res) => {
-        if (cancelled) return
+        if (cancelled || (!res.ok && res.rateLimited)) return
         setAutoDiscount(res.ok ? { name: res.name, discount: res.discount, discountType: res.discountType, noStacking: res.noStacking } : null)
       })
       .catch(() => {
@@ -250,6 +251,8 @@ export function CheckoutFlow({
       .then((res) => {
         if (cancelled) return
         if (!res.ok) {
+          // Too many checks says nothing about the code: the order re-checks it.
+          if (res.rateLimited) return
           setApplied(null)
           setPromoError(res.error)
         } else {
@@ -560,7 +563,6 @@ export function CheckoutFlow({
   // stable across retries (double-tap, lost response) so a retried submit
   // returns the already-created order instead of a duplicate.
   const idempotencyKeyRef = useRef<string>('')
-  const submittedRef = useRef<string>('')
   useEffect(() => {
     if (idempotencyKeyRef.current) return
     idempotencyKeyRef.current = crypto.randomUUID()
@@ -654,6 +656,7 @@ export function CheckoutFlow({
       firstError ??= t.errCourierAddress
       firstErrorField ??= 'courier-address'
     }
+    if (items.some((i) => i.unavailable)) firstError ??= dict.cart.removeUnavailable
     if (!payment) {
       errors.payment = t.errPayment
       firstError ??= availablePayments.length === 0 ? t.noPaymentMethods : t.errPayment
@@ -708,13 +711,15 @@ export function CheckoutFlow({
       // The key protects a repeat of the SAME order. After Back from the
       // payment page the shopper may change the cart, delivery or payment:
       // with the old key they would get the old order back.
+      // The last try is kept for the tab: Back from the gateway reloads the page.
       const fingerprint = JSON.stringify(order)
-      if (submittedRef.current && submittedRef.current !== fingerprint) {
-        idempotencyKeyRef.current = crypto.randomUUID()
-      }
-      submittedRef.current = fingerprint
+      const last = readLastSubmit()
+      const replacesKey = last && last.fingerprint !== fingerprint ? last.key : undefined
+      if (last && !replacesKey) idempotencyKeyRef.current = last.key
+      else if (idempotencyKeyRef.current === last?.key) idempotencyKeyRef.current = crypto.randomUUID()
+      saveLastSubmit({ key: idempotencyKeyRef.current, fingerprint })
       const submitOnce = () =>
-        createStorefrontOrder({ ...order, idempotencyKey: idempotencyKeyRef.current || undefined })
+        createStorefrontOrder({ ...order, idempotencyKey: idempotencyKeyRef.current || undefined, replacesKey })
       let res = await submitOnce()
       // A3: the order may already exist but its gateway invoice is still
       // being created by a parallel request (retryable). Wait for it
@@ -740,6 +745,7 @@ export function CheckoutFlow({
           setPaymentLinkPending({ orderNumber: finalRes.orderNumber })
           return
         }
+        setPaymentLinkPending(null)
         setError(finalRes.error)
         return
       }
@@ -805,6 +811,7 @@ export function CheckoutFlow({
     } catch (e) {
       // The browser's own message is technical and always in English.
       console.error('[checkout]', e)
+      setPaymentLinkPending(null)
       setError(t.errGeneric)
     } finally {
       setSubmitting(false)
@@ -848,6 +855,11 @@ export function CheckoutFlow({
           >
             {t.goToPaymentPage}
           </Button>
+          {!submitting && (
+            <Button variant="ghost" className="mt-2 w-full" onClick={() => setPaymentLinkPending(null)}>
+              {dict.pay.backToCheckout}
+            </Button>
+          )}
         </div>
       </div>
     )
@@ -1303,6 +1315,9 @@ export function CheckoutFlow({
                         {i.variantLabel ? (
                           <span className="block text-[11px] text-muted-foreground">{i.variantLabel}</span>
                         ) : null}
+                        {i.unavailable && (
+                          <span className="block text-[11px] font-medium text-destructive">{dict.cart.unavailable}</span>
+                        )}
                       </div>
                       <button
                         type="button"

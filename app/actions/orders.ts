@@ -437,6 +437,18 @@ export async function createOrder(input: {
       return { success: false, error: `Некоректна ціна для позиції «${item.name ?? '?'}` }
     }
   }
+  if (input.items.every((i) => i.price === 0)) {
+    return { success: false, error: 'Вкажіть ціну хоча б для однієї позиції' }
+  }
+  const productIds = [...new Set(input.items.map((i) => i.productId).filter((id): id is number => id != null))]
+  if (productIds.length > 0) {
+    const known = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(and(inArray(products.id, productIds), sql`${products.deletedAt} IS NULL`))
+    const missing = input.items.find((i) => i.productId != null && !known.some((k) => k.id === i.productId))
+    if (missing) return { success: false, error: `Товар «${missing.name}» видалено або не існує` }
+  }
   // BUGFIX: a variantId from another product used to pass through — stock was
   // then deducted from the wrong variant row. Mirror the storefront check.
   const variantIds = input.items

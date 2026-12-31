@@ -187,6 +187,7 @@ export type AdminDictionary = {
     toastTrackingSaved: string
     toastNoteSaved: string
     toastTtnCreated: string
+    ttnUnpaidWarning: string
     toastRefunded: string
     createTtn: string
     ttnForceCreateTitle: string
@@ -933,6 +934,10 @@ export type AdminDictionary = {
     npSenderPhoneLabel: string
     npDefaultWeightLabel: string
     npCodLabel: string
+    npPayerLabel: string
+    npPayerSender: string
+    npPayerRecipient: string
+    npPayerHint: string
     npCodUnset: string
     npCodTransfer: string
     npCodControl: string
@@ -2408,6 +2413,7 @@ const uk: AdminDictionary = {
     toastTrackingSaved: 'Накладну збережено',
     toastNoteSaved: 'Примітку збережено',
     toastTtnCreated: 'ТТН створено',
+    ttnUnpaidWarning: 'Замовлення не оплачено, і в ТТН немає суми до сплати: посилку віддадуть без грошей.',
     toastRefunded: 'Повернення виконано',
     createTtn: 'Створити ТТН',
     ttnForceCreateTitle: 'Створити нову ТТН?',
@@ -3180,6 +3186,10 @@ const uk: AdminDictionary = {
     npSenderPhoneLabel: 'Телефон відправника',
     npDefaultWeightLabel: 'Вага за замовч. (кг)',
     npCodLabel: 'Післяплата в ТТН',
+    npPayerLabel: 'Хто платить за доставку',
+    npPayerSender: 'Магазин',
+    npPayerRecipient: 'Покупець при отриманні',
+    npPayerHint: 'Покупцеві на сайті показано «за тарифами перевізника». Якщо доставку оплачує він, виберіть «Покупець при отриманні».',
     npCodUnset: 'Не вибрано',
     npCodTransfer: 'Грошовий переказ',
     npCodControl: 'Контроль оплати (за договором з НП)',
@@ -4668,6 +4678,7 @@ const ru: AdminDictionary = {
     toastTrackingSaved: 'Накладная сохранена',
     toastNoteSaved: 'Примечание сохранено',
     toastTtnCreated: 'ТТН создана',
+    ttnUnpaidWarning: 'Заказ не оплачен, и в ТТН нет суммы к оплате: посылку отдадут без денег.',
     toastRefunded: 'Возврат выполнен',
     createTtn: 'Создать ТТН',
     ttnForceCreateTitle: 'Создать новую ТТН?',
@@ -5440,6 +5451,10 @@ const ru: AdminDictionary = {
     npSenderPhoneLabel: 'Телефон отправителя',
     npDefaultWeightLabel: 'Вес по умолч. (кг)',
     npCodLabel: 'Наложенный платёж в ТТН',
+    npPayerLabel: 'Кто платит за доставку',
+    npPayerSender: 'Магазин',
+    npPayerRecipient: 'Покупатель при получении',
+    npPayerHint: 'Покупателю на сайте показано «по тарифам перевозчика». Если доставку оплачивает он, выберите «Покупатель при получении».',
     npCodUnset: 'Не выбрано',
     npCodTransfer: 'Денежный перевод',
     npCodControl: 'Контроль оплаты (по договору с НП)',

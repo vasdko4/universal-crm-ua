@@ -59,6 +59,7 @@ export type SanitizedCheckout = {
   cartToken: string | null
   /** Client-generated UUID (one per checkout attempt) — retried submits return the existing order. */
   idempotencyKey: string | null
+  replacesKey: string | null
   items: { productId: number; quantity: number; variantId?: number }[]
 }
 
@@ -169,6 +170,7 @@ export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru
       cartToken: cartTokenRaw && /^[a-z0-9-]{16,64}$/i.test(cartTokenRaw) ? cartTokenRaw : null,
       // Non-UUID keys are dropped (not an error) — older clients send none.
       idempotencyKey: toUuid(cap(input.idempotencyKey, L.idempotencyKey)),
+      replacesKey: toUuid(cap(input.replacesKey, L.idempotencyKey)),
       items,
     },
   }

@@ -6,7 +6,7 @@ import { db, pool } from '@/lib/db'
 import { deliveryMethods, orders, orderItems, products } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { buildInternetDocumentPayload, declaredCost, parcelWeightKg, parseCodMode, parseWeightKg } from '@/lib/delivery/ttn'
+import { buildInternetDocumentPayload, declaredCost, parcelBoxCm, parcelWeightKg, parseCodMode, parseWeightKg } from '@/lib/delivery/ttn'
 import {
   fetchSenderProfile,
   findRecentDocumentsByPhone,
@@ -36,7 +36,11 @@ type NpConfig = {
   senderPhone?: string
   defaultWeight?: string
   codMode?: string
+  payerType?: string
 }
+
+/** Money already came in (even if part of it went back): nothing to collect on delivery. */
+const RECEIVED_PAYMENT = new Set(['paid', 'partially_refunded', 'refunded'])
 
 async function npConfig(): Promise<NpConfig> {
   const [row] = await db
@@ -67,7 +71,7 @@ async function persistSenderRefs(cfg: NpConfig, sender: NpSenderRefs) {
 export async function createTtnForOrder(
   orderId: number,
   opts: { weightKg?: number; seats?: number; description?: string; forceCreate?: boolean } = {},
-): Promise<{ ok: boolean; ttn?: string; printUrl?: string; error?: string; needsConfirm?: boolean }> {
+): Promise<{ ok: boolean; ttn?: string; printUrl?: string; error?: string; needsConfirm?: boolean; warning?: string }> {
   const user = await assertWritePermission('orders')
   // Audit #16: creating a TTN calls Nova Poshta with the merchant key — cap
   // it per admin so a compromised/shared admin session cannot burn quota or
@@ -82,6 +86,13 @@ export async function createTtnForOrder(
   }
   if (order.trackingNumber) return { ok: false, error: 'ТТН уже створена' }
   if (order.status === 'cancelled') return { ok: false, error: 'Замовлення скасовано — ТТН не створено' }
+  if (order.status === 'done') return { ok: false, error: 'Замовлення вже виконано — ТТН не створено' }
+  const hasPlace =
+    order.deliveryWarehouseRef ||
+    (order.deliveryCity?.trim() && (order.deliveryBranch?.trim() || order.deliveryAddress?.trim()))
+  if (!hasPlace) {
+    return { ok: false, error: 'У замовленні немає міста та відділення для доставки' }
+  }
   if (order.status === 'pending_payment') {
     return { ok: false, error: 'Замовлення ще не оплачено. Дочекайтеся оплати або змініть статус оплати вручну' }
   }
@@ -89,7 +100,11 @@ export async function createTtnForOrder(
   const cfg = await npConfig()
   // Without an amount in the waybill Nova Poshta hands the parcel over for
   // free, so an unpaid cash-on-delivery order needs an explicit choice.
-  const collectCash = order.paymentMethod === 'cod' && order.paymentStatus !== 'paid'
+  const collectCash = order.paymentMethod === 'cod' && !RECEIVED_PAYMENT.has(order.paymentStatus)
+  const warning =
+    order.paymentMethod !== 'cod' && !RECEIVED_PAYMENT.has(order.paymentStatus)
+      ? getAdminDictionary(user.locale).orders.ttnUnpaidWarning
+      : undefined
   const codMode = parseCodMode(cfg.codMode)
   if (collectCash && !codMode) {
     return { ok: false, error: getAdminDictionary(user.locale).delivery.npCodRequired }
@@ -137,7 +152,7 @@ export async function createTtnForOrder(
   const productIds = [...new Set(items.map((i) => i.productId).filter((id): id is number => typeof id === 'number'))]
   const productRows =
     productIds.length > 0
-      ? await db.select({ id: products.id, weight: products.weight }).from(products).where(inArray(products.id, productIds))
+      ? await db.select({ id: products.id, weight: products.weight, width: products.width, height: products.height, length: products.length }).from(products).where(inArray(products.id, productIds))
       : []
   const weightByProduct = new Map(productRows.map((p) => [p.id, p.weight]))
   const weight =
@@ -150,6 +165,11 @@ export async function createTtnForOrder(
       parseWeightKg(cfg.defaultWeight) ?? 0.5,
     )
   const seats = opts.seats ?? 1
+  // Only lockers require the size; for branches it could raise the price of the parcel.
+  const sizeByProduct = new Map(productRows.map((p) => [p.id, p]))
+  const box = /поштомат|почтомат/i.test(order.deliveryBranch ?? '')
+    ? parcelBoxCm(items.map((i) => ({ ...(i.productId != null ? sizeByProduct.get(i.productId) : {}), quantity: i.quantity })))
+    : null
 
   const resolved = order.deliveryWarehouseRef
     ? null
@@ -180,7 +200,9 @@ export async function createTtnForOrder(
       cost: Number(order.total) || 1,
       weightKg: weight,
       seats,
+      box: box ?? undefined,
     },
+    payerType: cfg.payerType === 'Recipient' ? 'Recipient' : 'Sender',
     cod: collectCash && codMode ? { mode: codMode, amount: Number(order.total) } : undefined,
   })
 
@@ -486,7 +508,7 @@ export async function createTtnForOrder(
   // order to the `shipped` status (updateOrderStatus).
   revalidatePath(`/admin/orders/${orderId}`)
   revalidatePath('/admin/orders')
-  return { ok: true, ttn: saved.ttn, printUrl: `/api/admin/np-label?orderId=${orderId}` }
+  return { ok: true, ttn: saved.ttn, printUrl: `/api/admin/np-label?orderId=${orderId}`, warning }
 }
 
 export async function printTtnForOrder(

@@ -202,6 +202,8 @@ export type Dictionary = {
   }
   cart: {
     title: string
+    unavailable: string
+    removeUnavailable: string
     empty: string
     emptyDesc: string
     continueShopping: string
@@ -343,6 +345,7 @@ export type Dictionary = {
     gatewayNote: string
     demoNote: string
     statusFailed: string
+    statusFailedRetry: string
     statusPending: string
     autoChecking: string
     orderDetails: string
@@ -784,7 +787,7 @@ const uk: Dictionary = {
     addedToCart: 'Товар додано в кошик',
     addedToCartVariant: 'Додано в кошик',
     deliveryUkraine: 'Доставка по всій Україні',
-    officialWarranty: 'Офіційна гарантія',
+    officialWarranty: 'Повернення протягом 14 днів',
     recentlyViewed: 'Недавно переглянуті товари',
     promoTimerLabel: 'Акція діє ще:',
     promoCheckoutHint: 'Знижка за акцією — при оформленні замовлення',
@@ -818,7 +821,7 @@ const uk: Dictionary = {
     namePlaceholder: "Ваше ім'я",
     phoneLabel: 'Телефон',
     phonePlaceholder: '+380 __ ___ __ __',
-    paymentNote: 'Оплата: накладений платіж або за дзвінком менеджера. Деталі доставки уточнить менеджер.',
+    paymentNote: 'Спосіб оплати та доставку уточнить менеджер.',
     submit: 'Замовити',
     submitting: 'Оформлення...',
     invalidName: "Вкажіть ім'я",
@@ -837,6 +840,8 @@ const uk: Dictionary = {
   },
   cart: {
     title: 'Кошик',
+    unavailable: 'Немає в наявності',
+    removeUnavailable: 'Приберіть товари, яких немає в наявності, щоб оформити замовлення.',
     empty: 'Ваш кошик порожній',
     emptyDesc: 'Додайте товари, щоб оформити замовлення',
     continueShopping: 'Продовжити покупки',
@@ -979,6 +984,7 @@ const uk: Dictionary = {
       'Після оплати статус замовлення оновиться автоматично. Замовлення буде оформлено лише після успішної оплати.',
     demoNote: 'Демо-режим платіжного шлюзу. Замовлення оформиться після оплати.',
     statusFailed: 'Оплата не пройшла. Спробуйте сплатити ще раз.',
+    statusFailedRetry: 'Оплата не пройшла або посилання застаріло. Поверніться до оформлення: кошик збережено.',
     statusPending: 'Оплата ще не надійшла. Якщо ви вже сплатили — зачекайте хвилину та перевірте знову.',
     autoChecking: 'Перевіряємо статус оплати…',
     orderDetails: 'Деталі замовлення',
@@ -1417,7 +1423,7 @@ const ru: Dictionary = {
     addedToCart: 'Товар добавлен в корзину',
     addedToCartVariant: 'Добавлено в корзину',
     deliveryUkraine: 'Доставка по всей Украине',
-    officialWarranty: 'Официальная гарантия',
+    officialWarranty: 'Возврат в течение 14 дней',
     recentlyViewed: 'Недавно просмотренные товары',
     promoTimerLabel: 'Акция действует ещё:',
     promoCheckoutHint: 'Скидка по акции — при оформлении заказа',
@@ -1451,7 +1457,7 @@ const ru: Dictionary = {
     namePlaceholder: 'Ваше имя',
     phoneLabel: 'Телефон',
     phonePlaceholder: '+380 __ ___ __ __',
-    paymentNote: 'Оплата: наложенный платёж или по звонку менеджера. Детали доставки уточнит менеджер.',
+    paymentNote: 'Способ оплаты и доставку уточнит менеджер.',
     submit: 'Заказать',
     submitting: 'Оформление...',
     invalidName: 'Укажите имя',
@@ -1470,6 +1476,8 @@ const ru: Dictionary = {
   },
   cart: {
     title: 'Корзина',
+    unavailable: 'Нет в наличии',
+    removeUnavailable: 'Уберите товары, которых нет в наличии, чтобы оформить заказ.',
     empty: 'Ваша корзина пуста',
     emptyDesc: 'Добавьте товары, чтобы оформить заказ',
     continueShopping: 'Продолжить покупки',
@@ -1612,6 +1620,7 @@ const ru: Dictionary = {
       'После оплаты статус заказа обновится автоматически. Заказ будет оформлен только после успешной оплаты.',
     demoNote: 'Демо-режим платёжного шлюза. Заказ оформится после оплаты.',
     statusFailed: 'Оплата не прошла. Попробуйте оплатить ещё раз.',
+    statusFailedRetry: 'Оплата не прошла или ссылка устарела. Вернитесь к оформлению: корзина сохранена.',
     statusPending: 'Оплата ещё не поступила. Если вы уже оплатили — подождите минуту и проверьте снова.',
     autoChecking: 'Проверяем статус оплаты…',
     orderDetails: 'Детали заказа',

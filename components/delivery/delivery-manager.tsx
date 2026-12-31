@@ -35,6 +35,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const [contactSenderRef, setContactSenderRef] = useState(initialConfig.contactSenderRef ?? '')
   const [senderPhone, setSenderPhone] = useState(initialConfig.senderPhone ?? '')
   const [defaultWeight, setDefaultWeight] = useState(initialConfig.defaultWeight ?? '0.5')
+  const [payerType, setPayerType] = useState(initialConfig.payerType === 'Recipient' ? 'Recipient' : 'Sender')
   const [codMode, setCodMode] = useState<CodMode | null>(parseCodMode(initialConfig.codMode))
 
   const codLabels: Record<CodMode, string> = {
@@ -81,6 +82,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           senderPhone,
           defaultWeight: weight === null ? '' : String(weight),
           codMode: codMode ?? '',
+          payerType,
         },
       })
       if (result.ok) {
@@ -169,6 +171,19 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">{t.delivery.npCodHint}</p>
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor="np-payer">{t.delivery.npPayerLabel}</Label>
+            <Select value={payerType} onValueChange={setPayerType} disabled={!canEdit}>
+              <SelectTrigger id="np-payer" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Sender">{t.delivery.npPayerSender}</SelectItem>
+                <SelectItem value="Recipient">{t.delivery.npPayerRecipient}</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{t.delivery.npPayerHint}</p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">{t.delivery.npPullHint}</p>

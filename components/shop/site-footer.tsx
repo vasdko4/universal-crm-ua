@@ -4,7 +4,7 @@ import { FooterSection } from '@/components/shop/footer-section'
 import type { HeaderCategory } from '@/components/shop/site-header'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { ContactData } from '@/app/actions/settings-store'
-import { getActivePaymentMethods } from '@/lib/shop/queries'
+import { getActiveGateways, getActivePaymentMethods } from '@/lib/shop/queries'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { looksLikeEmail } from '@/lib/text'
 
@@ -84,15 +84,15 @@ export function formatWorkingHours(
 const FOOTER_TRUST: Record<Locale, { title: string; text: string; Icon: LucideIcon }[]> = {
   uk: [
     { title: 'Швидка доставка', text: 'Нова Пошта по всій Україні', Icon: Truck },
-    { title: 'Гарантія якості', text: 'Офіційна гарантія на всі товари', Icon: ShieldCheck },
+    { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів', Icon: ShieldCheck },
     { title: 'Зручна оплата', text: 'Накладений платіж або за реквізитами', Icon: CreditCard },
-    { title: 'Підтримка 24/7', text: "Завжди на зв'язку та готові допомогти", Icon: Headphones },
+    { title: 'Підтримка', text: "Допоможемо з вибором і замовленням", Icon: Headphones },
   ],
   ru: [
     { title: 'Быстрая доставка', text: 'Нова Пошта по всей Украине', Icon: Truck },
-    { title: 'Гарантия качества', text: 'Официальная гарантия на все товары', Icon: ShieldCheck },
+    { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней', Icon: ShieldCheck },
     { title: 'Удобная оплата', text: 'Наложенный платёж или по реквизитам', Icon: CreditCard },
-    { title: 'Поддержка 24/7', text: 'Всегда на связи и готовы помочь', Icon: Headphones },
+    { title: 'Поддержка', text: 'Поможем с выбором и заказом', Icon: Headphones },
   ],
 }
 
@@ -131,7 +131,8 @@ export async function SiteFooter({
   ].filter((s) => s.url)
   // Real payment methods from the same DB source as checkout
   // (getActivePaymentMethods), labelled exactly as checkout shows them.
-  const paymentRows = await getActivePaymentMethods()
+  const [methods, gateways] = await Promise.all([getActivePaymentMethods(), getActiveGateways()])
+  const paymentRows = methods.filter((m) => m.code !== 'online' || gateways.length > 0)
   const paymentLabels = paymentRows.map((m) => {
     if (m.code === 'cod') return dict.checkout.mCod
     if (m.code === 'online') return dict.checkout.mOnline

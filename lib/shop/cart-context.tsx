@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useSyncExterna
 import { usePathname } from 'next/navigation'
 import { sendAnalyticsEvent } from '@/lib/shop/track'
 import { trackAddToCart } from '@/components/shop/google-ads'
+import { saveLastSubmit } from '@/lib/shop/last-submit'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 import { getFreshCartLines, type FreshCartLine } from '@/app/actions/cart'
 
@@ -23,6 +24,8 @@ export type CartItem = {
   variantId?: number | null
   // Human-readable variant, e.g. "42" or "Blue / 256 ГБ".
   variantLabel?: string | null
+  /** Sold out or taken off sale since it was added. */
+  unavailable?: boolean
 }
 
 export function cartKey(id: number, variantId?: number | null): string {
@@ -63,11 +66,15 @@ export function withFreshPrices(items: CartItem[], fresh: FreshCartLine[]): Cart
   let changed = false
   const next = items.map((i) => {
     const f = fresh.find((l) => l.id === i.id && l.variantId === (i.variantId ?? null))
-    if (!f || !(f.price > 0) || (f.price === i.price && f.maxQuantity === i.maxQuantity)) return i
+    if (!f || !(f.price > 0) || f.maxQuantity <= 0) {
+      if (i.unavailable) return i
+      changed = true
+      return { ...i, unavailable: true }
+    }
+    if (!i.unavailable && f.price === i.price && f.maxQuantity === i.maxQuantity) return i
     changed = true
-    // A smaller quantity only when there is stock: preorder items have none.
-    const quantity = f.maxQuantity > 0 ? clampQty(i.quantity, f.maxQuantity) : i.quantity
-    return { ...i, price: f.price, maxQuantity: f.maxQuantity, quantity }
+    const quantity = clampQty(i.quantity, f.maxQuantity)
+    return { ...i, price: f.price, maxQuantity: f.maxQuantity, quantity, unavailable: undefined }
   })
   return changed ? next : items
 }
@@ -153,7 +160,7 @@ export function addCartLine(item: Omit<CartItem, 'quantity' | 'key'>, quantity: 
           i.key === key
             // Refresh the line's price and stock cap from the fresh
             // product data — a re-add must not keep a stale price.
-            ? { ...i, price: item.price, maxQuantity: item.maxQuantity, quantity: nextQty }
+            ? { ...i, price: item.price, maxQuantity: item.maxQuantity, quantity: nextQty, unavailable: undefined }
             : i,
         )
       : [...current, { ...item, key, quantity: nextQty }],
@@ -203,7 +210,7 @@ export function CartProvider({
     let stale = false
     getFreshCartLines(lines.map((i) => ({ id: i.id, variantId: i.variantId ?? null })))
       .then((fresh) => {
-        if (stale) return
+        if (stale || !fresh) return
         // Read again: the cart may have changed while the request was running.
         const current = getCartSnapshot()
         const next = withFreshPrices(current, fresh)
@@ -241,7 +248,11 @@ export function CartProvider({
         persistCart(
           getCartSnapshot().map((i) => (i.key === key ? { ...i, quantity: clampQty(quantity, i.maxQuantity) } : i)),
         ),
-      clear: () => persistCart([]),
+      clear: () => {
+        persistCart([])
+        // The order is placed: the same cart later is a new order.
+        saveLastSubmit(null)
+      },
       drawerOpen,
       setDrawerOpen,
       buyNowItem,
@@ -268,6 +279,7 @@ export function CartProvider({
         }),
       clearBuyNow: () => {
         setBuyNowItem(null)
+        saveLastSubmit(null)
         try {
           sessionStorage.removeItem(BUYNOW_KEY)
         } catch {

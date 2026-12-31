@@ -35,6 +35,8 @@ export function PayForm({
   const [checking, setChecking] = useState(false)
   const [success, setSuccess] = useState(paid || paymentStatus === 'paid')
 
+  const [failed, setFailed] = useState(paymentStatus === 'failed' || paymentStatus === 'expired')
+
   const [autoChecking, setAutoChecking] = useState(!paid && paymentStatus !== 'paid')
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -69,6 +71,7 @@ export function PayForm({
         if (r.status === 'failed' || r.status === 'expired' || attempts >= maxAttempts) {
           if (pollRef.current) clearInterval(pollRef.current)
           setAutoChecking(false)
+          if (r.status === 'failed' || r.status === 'expired') setFailed(true)
         }
       } catch {
         /* transient network error — keep polling */
@@ -89,6 +92,7 @@ export function PayForm({
       if (r.status === 'paid') {
         setSuccess(true)
       } else if (r.status === 'failed' || r.status === 'expired') {
+        setFailed(true)
         toast.error(t.statusFailed)
       } else {
         toast.info(t.statusPending)
@@ -140,14 +144,20 @@ export function PayForm({
         <span className="text-xl font-bold text-foreground">{formatPrice(total, 'UAH', locale)}</span>
       </div>
 
-      {autoChecking && (
+      {failed && (
+        <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {t.statusFailedRetry}
+        </p>
+      )}
+
+      {autoChecking && !failed && (
         <div className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
           {t.autoChecking}
         </div>
       )}
 
-      {gatewayPaymentUrl && (
+      {gatewayPaymentUrl && !failed && (
         <Button asChild size="lg" className="mt-5 w-full gap-2">
           <a href={gatewayPaymentUrl}>
             <ExternalLink className="size-4" /> {t.goToPayment}
@@ -167,9 +177,9 @@ export function PayForm({
       </Button>
 
       <Button
-        variant="ghost"
+        variant={failed ? 'default' : 'ghost'}
         size="lg"
-        className="mt-2 w-full gap-2 text-muted-foreground"
+        className={failed ? 'mt-2 w-full gap-2' : 'mt-2 w-full gap-2 text-muted-foreground'}
         onClick={() => router.push(lp('/checkout'))}
       >
         <ArrowLeft className="size-4" /> {t.backToCheckout}

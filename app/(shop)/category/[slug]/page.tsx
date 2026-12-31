@@ -109,8 +109,8 @@ export default async function CategoryPage({
   }
   const [{ items, total, page, perPage }, priceBounds, facets, categories] = await Promise.all([
     getCatalogProducts(catalogParams),
-    getPriceBounds({ categoryId, charFilters: catalogParams.charFilters }),
-    getCatalogFacets({ categoryId, charFilters: catalogParams.charFilters }),
+    getPriceBounds(catalogParams),
+    getCatalogFacets(catalogParams),
     getShopCategories(locale),
   ])
   const childCategories = categories.filter((c) => c.parentId === categoryId)

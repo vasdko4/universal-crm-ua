@@ -239,6 +239,8 @@ export type CheckoutInput = {
   /** Abandoned-cart token so a completed order marks the cart as recovered. */
   cartToken?: string
   /** Client-generated UUID (one per checkout attempt) — retried submits return the existing order. */
+  /** Key of the unpaid order this one replaces (the cart changed after Back from the gateway). */
+  replacesKey?: string
   idempotencyKey?: string
 }
 
@@ -435,6 +437,20 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
       // released from the cancelled row inside the creation transaction.
       const r = await buildIdempotentCheckoutResult(existing, locale)
       if (r) return r
+    }
+  }
+
+  // Back from the payment page with a changed cart: the unpaid order it
+  // replaces must not stay around (nor keep a limited promo code busy).
+  if (input.replacesKey && input.replacesKey !== input.idempotencyKey) {
+    const [old] = await db
+      .select({ orderNumber: orders.orderNumber, customerPhone: orders.customerPhone })
+      .from(orders)
+      .where(and(eq(orders.idempotencyKey, input.replacesKey), eq(orders.status, 'pending_payment')))
+      .limit(1)
+    if (old && isSameShopper(old, input.phone)) {
+      const { expirePendingPayments } = await import('@/lib/payments/expire-pending')
+      await expirePendingPayments({ orderNumber: old.orderNumber }).catch((e) => reportError('checkout.replace-order', e))
     }
   }
 
@@ -1155,7 +1171,8 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
           // Delivery details are confirmed by the manager on the call-back,
           // so no delivery method is chosen up front.
           deliveryMethod: null,
-          paymentMethod: 'cod',
+          // The manager agrees on the payment; cash on delivery may be switched off.
+          paymentMethod: (await getActivePaymentMethods()).some((m) => m.code === 'cod') ? 'cod' : null,
           paymentStatus: 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
           deliveryCost: '0',

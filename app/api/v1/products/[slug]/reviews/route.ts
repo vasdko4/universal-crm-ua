@@ -4,8 +4,8 @@ import { submitReview } from '@/app/actions/shop'
 import { fail, ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
-import { summarizeReviews } from '@/lib/shop/review-summary'
-import { getApprovedReviews, getProductBySlug } from '@/lib/shop/queries'
+import { REVIEWS_SHOWN, summarizeReviews } from '@/lib/shop/review-summary'
+import { getApprovedReviews, getProductBySlug, getReviewSummary } from '@/lib/shop/queries'
 
 const LIST_MAX_PER_MIN = 60
 const SUBMIT_MAX_PER_MIN = 5
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   const productId = found.product.id
 
   const all = await getApprovedReviews(productId)
-  const aggregate = summarizeReviews(all)
+  const aggregate = all.length < REVIEWS_SHOWN ? summarizeReviews(all) : await getReviewSummary(productId)
   const total = all.length
   const items = all
     .slice((parsed.page - 1) * parsed.perPage, parsed.page * parsed.perPage)

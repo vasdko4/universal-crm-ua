@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import Link from 'next/link'
 import { Check, Plus } from 'lucide-react'
+import { purchaseLimit } from '@/lib/shop/purchase-limit'
 import { useCart, formatPrice } from '@/lib/shop/cart-context'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
@@ -70,7 +71,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
           name: p.name,
           price: p.price,
           image: p.image,
-          maxQuantity: p.quantity,
+          maxQuantity: purchaseLimit(p, p.quantity),
         },
         1,
       )
