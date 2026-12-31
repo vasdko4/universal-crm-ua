@@ -113,6 +113,7 @@
 | /admin/logs | `requireOwner('logs')` | admin_logs, store_settings, user | [logs/page.tsx:7](../../app/admin/logs/page.tsx#L7) |
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
 | /admin/modal-ads | `requirePermission('modal_ads')` | modal_ads, store_settings | [modal-ads/page.tsx:9](../../app/admin/modal-ads/page.tsx#L9) |
+| /admin/modal-ads/festive | `requirePermission('modal_ads')` | festive_settings, promotions, store_settings, wheel_spins | [festive/page.tsx:11](../../app/admin/modal-ads/festive/page.tsx#L11) |
 | /admin/modal-ads/wheel | `requirePermission('modal_ads')` | discount_wheel, promotions, store_settings, wheel_spins | [wheel/page.tsx:8](../../app/admin/modal-ads/wheel/page.tsx#L8) |
 | /admin/orders | `requirePermission('orders')` | orders, payments | [orders/page.tsx:8](../../app/admin/orders/page.tsx#L8) |
 | /admin/orders/[id] | `requirePermission('orders')` | delivery_methods, fiscal_refunds, order_history, order_items, orders, payments и ещё 2 | [[id]/page.tsx:10](../../app/admin/orders/%5Bid%5D/page.tsx#L10) |
@@ -253,6 +254,11 @@
 | createQuestion | `isRateLimited('feedback-create')` | product_questions | [actions/feedback.ts:260](../../app/actions/feedback.ts#L260) |
 | answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:288](../../app/actions/feedback.ts#L288) |
 | deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:302](../../app/actions/feedback.ts#L302) |
+| getPublicFestive | **нет** | — | [actions/festive.ts:28](../../app/actions/festive.ts#L28) |
+| playGame | **нет** | — | [actions/festive.ts:55](../../app/actions/festive.ts#L55) |
+| getFestiveAdmin | `assertPermission('modal_ads')` | — | [actions/festive.ts:72](../../app/actions/festive.ts#L72) |
+| saveEffects | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:97](../../app/actions/festive.ts#L97) |
+| saveGame | `assertWritePermission('modal_ads')` | — | [actions/festive.ts:110](../../app/actions/festive.ts#L110) |
 | getGroups | `assertPermission('groups')` | — | [actions/groups.ts:25](../../app/actions/groups.ts#L25) |
 | getSiteGroups | `assertPermission('groups')` | — | [actions/groups.ts:42](../../app/actions/groups.ts#L42) |
 | getMarketplaceCategories | `assertPermission('groups')` | — | [actions/groups.ts:47](../../app/actions/groups.ts#L47) |
@@ -411,10 +417,10 @@
 | listRoles | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:234](../../app/actions/users.ts#L234) |
 | saveRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:243](../../app/actions/users.ts#L243) |
 | deleteRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:309](../../app/actions/users.ts#L309) |
-| getPublicWheel | **нет** | — | [actions/wheel.ts:69](../../app/actions/wheel.ts#L69) |
-| spinWheel | `isRateLimited('wheel-spin')` | wheel_spins | [actions/wheel.ts:97](../../app/actions/wheel.ts#L97) |
-| getWheelAdmin | `assertPermission('modal_ads')` | — | [actions/wheel.ts:173](../../app/actions/wheel.ts#L173) |
-| saveWheel | `assertWritePermission('modal_ads')` | discount_wheel | [actions/wheel.ts:195](../../app/actions/wheel.ts#L195) |
+| getPublicWheel | **нет** | — | [actions/wheel.ts:20](../../app/actions/wheel.ts#L20) |
+| spinWheel | **нет** | — | [actions/wheel.ts:41](../../app/actions/wheel.ts#L41) |
+| getWheelAdmin | `assertPermission('modal_ads')` | — | [actions/wheel.ts:52](../../app/actions/wheel.ts#L52) |
+| saveWheel | `assertWritePermission('modal_ads')` | discount_wheel | [actions/wheel.ts:66](../../app/actions/wheel.ts#L66) |
 
 ## Переменные окружения
 
@@ -448,7 +454,7 @@
 | `LIVE_SHOP_URL` | **нет** | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) |
 | `NEXT_PUBLIC_SITE_URL` | да | [actions/shop.ts](../../app/actions/shop.ts), [lib/notifications.ts](../../lib/notifications.ts), [lib/seo.ts](../../lib/seo.ts) |
 | `NEXT_RUNTIME` | **нет** | [instrumentation.ts](../../instrumentation.ts) |
-| `NODE_ENV` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [actions/wheel.ts](../../app/actions/wheel.ts), [app/layout.tsx](../../app/layout.tsx) и ещё 5 |
+| `NODE_ENV` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [app/layout.tsx](../../app/layout.tsx), [setup/page.tsx](../../app/setup/page.tsx) и ещё 5 |
 | `NOVA_POSHTA_API_KEY` | да | [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts), [actions/settings.ts](../../app/actions/settings.ts), [actions/ttn.ts](../../app/actions/ttn.ts), [admin/page.tsx](../../app/admin/page.tsx) и ещё 2 |
 | `PGSSLROOTCERT` | **нет** | [db/config.ts](../../lib/db/config.ts) |
 | `PLAYWRIGHT_BASE_URL` | **нет** | [playwright.config.ts](../../playwright.config.ts) |

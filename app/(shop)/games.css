@@ -1,0 +1,253 @@
+/* Holiday games: the board. The window around it is the wheel's (wheel.css). */
+
+.tpl-game-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 23rem, 46dvh);
+}
+
+.tpl-game-cover {
+  width: min(62%, 13rem);
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.2));
+}
+
+.tpl-game-hud {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-right: 1.75rem;
+  color: var(--stage-fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  & [data-low='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+@media (min-width: 640px) {
+  .tpl-game-hud {
+    padding-right: 0;
+  }
+}
+
+/* On the board the text of the rules steps back, so the game fits a phone. */
+@media (max-width: 639.98px) {
+  .tpl-game[data-phase='play'] .tpl-wheel-copy {
+    gap: 0.25rem;
+    padding-block: 0.75rem 1rem;
+
+    & .tpl-wheel-title {
+      font-size: 1.125rem;
+    }
+    & .tpl-wheel-text {
+      font-size: 0.875rem;
+    }
+  }
+}
+
+.tpl-game-board {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: min(var(--radius), 1.25rem);
+  background: var(--scene, #dff0fb);
+  color: #1d2733;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  & button {
+    touch-action: manipulation;
+  }
+  & svg {
+    display: block;
+  }
+  &:focus-visible,
+  & button:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+
+  &[data-scene='spring'] {
+    --scene: radial-gradient(circle at 50% 108%, #8cc46b 0 34%, transparent 34.5%), #d5eefa;
+  }
+  &[data-scene='beach'] {
+    --scene: linear-gradient(#93d6f1 0 72%, #4fb3d9 72% 82%, #f3dda6 82%);
+  }
+  &[data-scene='dark'] {
+    --scene: linear-gradient(#5a4680, #8a5a3c);
+  }
+}
+
+/* arcade */
+.tpl-game-arcade {
+  aspect-ratio: 100 / 125;
+  background: #1b2440;
+  cursor: crosshair;
+  font-family: var(--font-display, inherit), var(--font-text, system-ui), sans-serif;
+}
+
+/* score, stars, lives */
+.tpl-game-score,
+.tpl-game-left,
+.tpl-game-left > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tpl-game-score b {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.tpl-game-stars {
+  display: inline-flex;
+  gap: 0.125rem;
+
+  & svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: transparent;
+    stroke-width: 1.75;
+  }
+  & svg[data-on='true'] {
+    fill: #f7c325;
+    stroke: #a87400;
+  }
+}
+.tpl-game-left > span[role='img'] {
+  gap: 0.125rem;
+
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    opacity: 0.35;
+  }
+  & svg[data-on='true'] {
+    fill: #e2395a;
+    stroke: #8f1230;
+    opacity: 1;
+  }
+}
+.tpl-game-result {
+  gap: 0.5rem;
+  padding: 1rem 0;
+
+  & svg {
+    width: clamp(3.5rem, 18vw, 5.5rem);
+    height: auto;
+  }
+  & svg:nth-child(2) {
+    transform: translateY(-1rem) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tpl-game-result svg[data-on='true'] {
+    animation: tpl-game-star 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+  .tpl-game-result svg:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .tpl-game-result svg:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+}
+@keyframes tpl-game-star {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+.tpl-game-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 22rem;
+  text-align: left;
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--copy-fg) 22%, transparent);
+    border-radius: min(var(--radius), 0.75rem);
+    font-weight: 600;
+  }
+  & li[data-on='true'] {
+    border: 2px solid currentcolor;
+  }
+}
+
+/* egg */
+.tpl-game-egg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+
+  &[data-gone='true'] {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+}
+.tpl-game-stage > .tpl-wheel-later {
+  color: var(--stage-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* sunflower */
+.tpl-game-puzzle {
+  display: grid;
+  gap: 2px;
+  transition: gap 0.3s;
+
+  &[data-won='true'] {
+    gap: 0;
+  }
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+  & > button[aria-pressed='true'] {
+    z-index: 1;
+    outline: 4px solid #1a4f9c;
+    outline-offset: -4px;
+  }
+}
+
+/* pumpkins */
+.tpl-game-hidden,
+.tpl-game-found {
+  position: absolute;
+  width: 17%;
+  transform: translate(-50%, -50%);
+}
+.tpl-game-hidden[data-scared='true'] {
+  opacity: 0.25;
+}
+.tpl-game-dark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+
+  &[data-off='true'] {
+    opacity: 0;
+  }
+}
+.tpl-game-found {
+  pointer-events: none;
+}

@@ -585,9 +585,17 @@ CREATE TABLE IF NOT EXISTS wheel_spins (
   segment_id varchar(32) NOT NULL,
   label varchar(60) NOT NULL,
   promotion_id integer,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  game varchar(32) NOT NULL DEFAULT 'wheel'
 );
 CREATE INDEX IF NOT EXISTS wheel_spins_visitor_idx ON wheel_spins (visitor_hash, created_at DESC);
+
+-- Праздничные эффекты и игры: 'effects' — оформление витрины, остальные строки — игры.
+CREATE TABLE IF NOT EXISTS festive_settings (
+  id varchar(32) PRIMARY KEY,
+  config jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 
 CREATE TABLE IF NOT EXISTS "promotion_usages" (
   "id" serial NOT NULL,

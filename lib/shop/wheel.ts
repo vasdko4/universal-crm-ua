@@ -12,6 +12,8 @@ export type WheelSegment = {
   promotionId: number | null
   /** Relative chance, 1–100. */
   weight: number
+  /** Games only: stars the visitor needs for this prize, 1–3. */
+  stars?: number
 }
 
 export type WheelPages = 'all' | 'home' | 'catalog' | 'product' | 'cart'
@@ -171,6 +173,7 @@ export function normalizeWheel(raw: unknown): WheelConfig {
       labelRu: text(s.labelRu, MAX_LABEL),
       promotionId: Number.isInteger(promotionId) && promotionId > 0 ? promotionId : null,
       weight: whole(s.weight, 1, 100, 1),
+      stars: whole(s.stars, 1, 3, 1),
     }
   })
   return {

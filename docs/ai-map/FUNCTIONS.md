@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2107. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2210. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 84 |  |
+| **useAdminI18n** | 59 | hook | 90 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6910 | function | 49 |  |
+| **getAdminDictionary** | 7063 | function | 51 |  |
 
 ### lib/i18n/client.tsx
 
@@ -52,7 +52,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 48 |  |
+| **useI18n** | 51 | hook | 50 |  |
 
 ### lib/i18n/config.ts
 
@@ -438,14 +438,14 @@
 | mustEnrollTwoFactor | 319 | function | 4 | True when 2FA is mandatory and this user has not enabled it yet. |
 | **staffTwoFactorSatisfied** | 328 | function | 11 |  |
 | **requireAdmin** | 359 | function | 5 |  |
-| **requirePermission** | 375 | function | 22 | Guard a page by permission. |
+| **requirePermission** | 375 | function | 23 | Guard a page by permission. |
 | **requireOwner** | 383 | function | 5 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 399 | function | 69 | Guard a server action or API route by permission. |
+| **assertPermission** | 399 | function | 70 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 418 | function | 13 |  |
 | **assertOwner** | 425 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 434 | function | 97 |  |
+| **assertWritePermission** | 434 | function | 99 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -712,7 +712,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 850 | function | 0 |  |
+| **schemaMigrations** | 859 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1790,6 +1790,18 @@
 |---|--:|---|--:|---|
 | **getMyPromocodes** | 24 | function | 2 | Active promo codes currently available to the signed-in customer, plus a flag for codes they already used (matched via their own orders — b… |
 
+### app/actions/festive.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| readFestive | 18 | function | 3 |  |
+| **getPublicFestive** | 28 | function | 1 | Decoration and game for today; null where nothing is switched on. |
+| **playGame** | 55 | function | 1 | Called after a won round: the prize is drawn here, the round itself runs in the browser. |
+| **getFestiveAdmin** | 72 | function | 1 |  |
+| store | 91 | function | 2 |  |
+| **saveEffects** | 97 | function | 1 |  |
+| **saveGame** | 110 | function | 1 |  |
+
 ### app/actions/modal-ads.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1810,13 +1822,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| toPromo | 49 | function | 3 |  |
-| readWheel | 56 | function | 3 |  |
-| promosOf | 61 | function | 3 |  |
-| **getPublicWheel** | 69 | function | 1 | The wheel as the storefront shows it: no codes, no chances. |
-| **spinWheel** | 97 | function | 1 | One spin per visitor (cookie) in `repeatDays`; a second try answers with the first prize. |
-| **getWheelAdmin** | 173 | function | 1 |  |
-| **saveWheel** | 195 | function | 1 |  |
+| readWheel | 14 | function | 3 |  |
+| **getPublicWheel** | 20 | function | 1 | The wheel as the storefront shows it: no codes, no chances. |
+| **spinWheel** | 41 | function | 1 | The browser only plays the animation: the segment is drawn here. |
+| **getWheelAdmin** | 52 | function | 1 |  |
+| **saveWheel** | 66 | function | 1 |  |
+
+### app/admin/modal-ads/festive/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **FestivePage** | 11 | component | 0 |  |
 
 ### app/admin/modal-ads/page.tsx
 
@@ -1854,29 +1870,48 @@
 |---|--:|---|--:|---|
 | **GET** | 29 | route-handler | 0 | Public list of live automatic-discount campaigns for the store REST API v1 (Android shop app, promotions showcase). |
 
+### components/modal-ads/festive-settings.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| shown | 38 | function | 2 |  |
+| stored | 39 | function | 1 |  |
+| PeriodFields | 45 | component | 2 | Two dates as day.month; both empty = the holiday's own days. |
+| **FestiveSettings** | 84 | component | 1 |  |
+| EffectsForm | 108 | component | 1 |  |
+| GamesForm | 226 | component | 1 |  |
+
 ### components/modal-ads/modal-ads-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 88 | function | 1 |  |
-| toLocalInput | 94 | function | 2 |  |
-| ctr | 101 | function | 1 |  |
-| emptyForm | 126 | function | 1 |  |
-| fromAd | 146 | function | 1 |  |
-| **ModalAdsManager** | 166 | component | 1 |  |
-| StatCard | 888 | component | 1 |  |
-| AdStat | 902 | component | 1 |  |
-| ThemeSwatch | 912 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
+| formatDate | 89 | function | 1 |  |
+| toLocalInput | 95 | function | 2 |  |
+| ctr | 102 | function | 1 |  |
+| emptyForm | 127 | function | 1 |  |
+| fromAd | 147 | function | 1 |  |
+| **ModalAdsManager** | 167 | component | 1 |  |
+| StatCard | 895 | component | 1 |  |
+| AdStat | 909 | component | 1 |  |
+| ThemeSwatch | 919 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
+
+### components/modal-ads/prize-settings.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| newSegment | 29 | function | 1 |  |
+| **Section** | 37 | component | 4 |  |
+| **Toggle** | 49 | component | 4 |  |
+| NumberField | 64 | component | 1 | Keeps what is typed; an emptied field means `fallback`. |
+| **PrizeList** | 96 | component | 2 | Prizes with their chances: promo codes of the shop or "no prize". |
+| **PrizeTexts** | 213 | component | 2 | Texts and showing, the same for the wheel and the games. |
 
 ### components/modal-ads/wheel-settings.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| newSegment | 36 | function | 1 |  |
-| Section | 44 | component | 1 |  |
-| Toggle | 56 | component | 1 |  |
-| **WheelSettings** | 70 | component | 1 |  |
-| newSegmentStub | 342 | function | 1 | Sample segment for the preview while the wheel has no prizes of its own. |
+| **WheelSettings** | 21 | component | 1 |  |
+| newSegmentStub | 124 | function | 1 | Sample segment for the preview while the wheel has no prizes of its own. |
 
 ### components/promotions/promotion-form.tsx
 
@@ -1913,6 +1948,75 @@
 | formatDate | 13 | function | 1 |  |
 | **PromoList** | 22 | component | 1 |  |
 
+### components/shop/festive-art.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| petals | 5 | function | 1 |  |
+| ribbon | 12 | function | 1 |  |
+| **FestiveArt** | 286 | component | 8 |  |
+
+### components/shop/festive-layer.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| subscribe | 13 | function | 1 |  |
+| isOff | 24 | function | 1 |  |
+| setOff | 32 | function | 1 |  |
+| useEffectsOff | 44 | hook | 2 | Undefined on the server: nothing is drawn until the visitor's choice is known. |
+| spread | 47 | function | 1 | Same "random" number for the same piece on every render. |
+| **FestivePieces** | 52 | component | 2 |  |
+| **FestiveStrip** | 76 | component | 2 |  |
+| **FestiveLayer** | 87 | component | 1 | Falling pieces and the strip under the header. |
+| **FestiveSwitch** | 102 | component | 1 | Lets the visitor stop the animation; sits in the footer. |
+
+### components/shop/game-host.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| GameWindow | 10 | component | 1 |  |
+| **GameHost** | 13 | component | 1 | Holiday game of today on the storefront. |
+
+### components/shop/game-window.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| Round | 28 | component | 1 |  |
+| **GameWindow** | 79 | component | 2 | A holiday game: rules, the round, then the prize drawn by the server. |
+
+### components/shop/games/arcade-board.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| chance | 12 | function | 1 |  |
+| **ArcadeBoard** | 15 | component | 1 | Runs one arcade game on a canvas: input, sparks, sprites, score. |
+
+### components/shop/games/motion-games.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| starsForTime | 9 | function | 2 | Quick = more stars. |
+| **EggGame** | 15 | component | 1 | Scratch the paint off a pysanka. |
+| **IcecreamGame** | 106 | component | 1 | Drop each scoop right over the cone. |
+| SunflowerPicture | 160 | component | 1 |  |
+| mixedUp | 179 | function | 1 |  |
+| **SunflowerGame** | 187 | component | 1 | Swap tiles until the picture is whole. |
+| hideAll | 224 | function | 1 | Places on a loose 4×4 grid, so nothing overlaps. |
+| **PumpkinsGame** | 234 | component | 1 | Find the pumpkins with a torch. |
+
+### components/shop/games/parts.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **roll** | 17 | function | 3 |  |
+| **shuffled** | 19 | function | 2 |  |
+| **Stars** | 33 | component | 2 |  |
+| **Hud** | 44 | component | 5 | Line above the board: points and stars on the left, lives and time on the right. |
+| **useCountdown** | 87 | hook | 2 | Seconds left in the round; `take` is a penalty. |
+| **useFrames** | 103 | hook | 1 | Runs `step` every frame with the milliseconds since the last one. |
+| **useFinish** | 118 | hook | 4 | Ends the round a moment after the result is known, so the last move is seen. |
+| **boardPoint** | 132 | function | 2 | Pointer position on the board in percent of its size. |
+
 ### components/shop/modal-ad.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1924,6 +2028,18 @@
 | AdImage | 130 | component | 1 |  |
 | **ModalAdVisual** | 214 | component | 2 |  |
 | **ModalAdHost** | 478 | component | 1 |  |
+
+### components/shop/prize-host.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PrizeHost** | 18 | component | 2 | Floating button and window for the wheel or a holiday game, on browsing pages only. |
+
+### components/shop/prize-result.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PrizeResult** | 45 | component | 2 | Result of the wheel or a game: the code with its conditions, or a kind word. |
 
 ### components/shop/promo-popup.tsx
 
@@ -1955,23 +2071,53 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| WheelWindow | 18 | component | 1 |  |
-| **WheelHost** | 29 | component | 1 | Floating button and window of the discount wheel, on browsing pages only. |
+| WheelWindow | 11 | component | 1 |  |
+| **WheelHost** | 19 | component | 1 | Discount wheel on the storefront. |
 
 ### components/shop/wheel-window.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| offCentre | 18 | function | 1 | Where inside the segment the pointer stops, −1…1: a real wheel never stops dead centre. |
-| Prize | 68 | component | 1 |  |
-| **WheelWindow** | 119 | component | 1 | Wheel and texts of the discount window; the dialog around it is in wheel-host.tsx. |
+| offCentre | 16 | function | 1 | Where inside the segment the pointer stops, −1…1: a real wheel never stops dead centre. |
+| **WheelWindow** | 40 | component | 1 | Wheel and texts of the discount window; the dialog around it is in wheel-host.tsx. |
+
+### lib/shop/festive-calendar.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| monthDay | 33 | function | 2 |  |
+| **easterDay** | 36 | function | 1 | Easter by the Julian paschal cycle, as the Ukrainian churches keep it (Gregorian date). |
+| nthWeekday | 46 | function | 1 | The `n`-th given weekday (0 = Sunday) of a month (0 = January). |
+| **defaultPeriod** | 66 | function | 3 |  |
+| **kyivToday** | 79 | function | 3 | Today in Ukraine, whatever the clock of the server says. |
+| **inPeriod** | 84 | function | 4 |  |
+| **cleanMonthDay** | 89 | function | 3 | MM-DD of a real day, or '' for "take the holiday's own dates". |
+| **periodOf** | 95 | function | 4 |  |
+
+### lib/shop/festive-effects.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| isOccasion | 51 | function | 1 |  |
+| **normalizeEffects** | 53 | function | 2 |  |
+| **occasionToday** | 74 | function | 1 | Holidays come before seasons in OCCASIONS, so a holiday wins over its season. |
+| **publicEffect** | 81 | function | 1 |  |
+
+### lib/shop/festive-games.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isGameId** | 113 | function | 3 |  |
+| **normalizeGame** | 115 | function | 2 |  |
+| **gamesToday** | 129 | function | 2 | Games switched on whose dates include today, holidays before seasons. |
+| **prizeLadder** | 140 | function | 2 | Prizes by stars for the game window: labels only, no codes, no chances. |
 
 ### lib/shop/modal-ad-rules.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **emptyCapState** | 27 | function | 2 |  |
-| **classifyStorefrontPath** | 37 | function | 2 |  |
+| **classifyStorefrontPath** | 37 | function | 3 |  |
 | matchesPage | 62 | function | 1 |  |
 | daysMs | 68 | function | 1 |  |
 | **pickEligibleAd** | 73 | function | 2 | First eligible campaign, or null when a popup would feel like spam. |
@@ -1992,6 +2138,17 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **normalizeModalAdTheme** | 17 | function | 6 |  |
+
+### lib/shop/prize-draw.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **toPromo** | 44 | function | 3 |  |
+| **promosOf** | 51 | function | 5 |  |
+| **promoOptions** | 61 | function | 2 | Promo codes an admin can put up as a prize. |
+| visitorToken | 78 | function | 1 |  |
+| **drawLimited** | 94 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
+| **drawPrize** | 104 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
 
 ### lib/shop/promo-dates.ts
 
@@ -2035,27 +2192,29 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **readSpin** | 9 | function | 2 |  |
-| **saveSpin** | 18 | function | 1 |  |
-| **currentSpin** | 27 | function | 1 | The saved spin while it still counts, i.e. |
-| **wonCode** | 32 | function | 1 | The code won on the wheel, for the promo field of the checkout. |
+| keyOf | 8 | function | 2 | 'wheel' or the id of a holiday game. |
+| **readSpin** | 11 | function | 2 |  |
+| **saveSpin** | 20 | function | 1 |  |
+| **currentSpin** | 29 | function | 1 | The saved spin while it still counts, i.e. |
+| **wonCode** | 34 | function | 1 | The code won, while it still works. |
+| **latestCode** | 41 | function | 1 | The newest working code from the wheel and the games, for the promo field of the checkout. |
 
 ### lib/shop/wheel.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isPromoLive** | 86 | function | 3 | The checkout would accept this code right now (cart conditions aside). |
-| **promoLabel** | 93 | function | 2 |  |
-| **segmentLabel** | 99 | function | 3 |  |
-| **liveSegments** | 108 | function | 3 | Segments that can come up now: a code that has ended or run out leaves the wheel. |
-| **pickSegment** | 115 | function | 1 | `roll` is a whole number from 0 up to the sum of the weights. |
-| **totalWeight** | 124 | function | 2 |  |
-| **drawnSegments** | 129 | function | 2 | A wheel of two to four prizes looks empty, so its segments go round twice. |
-| **landingAngle** | 134 | function | 1 | Clockwise turn that brings the middle of segment `index` under the top pointer. |
-| **labelLines** | 140 | function | 1 | Splits a long label at the space closest to its middle. |
-| text | 148 | function | 1 |  |
-| whole | 150 | function | 1 |  |
-| **normalizeWheel** | 156 | function | 2 | Stored or submitted settings with every field in range. |
+| **isPromoLive** | 88 | function | 3 | The checkout would accept this code right now (cart conditions aside). |
+| **promoLabel** | 95 | function | 2 |  |
+| **segmentLabel** | 101 | function | 5 |  |
+| **liveSegments** | 110 | function | 5 | Segments that can come up now: a code that has ended or run out leaves the wheel. |
+| **pickSegment** | 117 | function | 1 | `roll` is a whole number from 0 up to the sum of the weights. |
+| **totalWeight** | 126 | function | 2 |  |
+| **drawnSegments** | 131 | function | 2 | A wheel of two to four prizes looks empty, so its segments go round twice. |
+| **landingAngle** | 136 | function | 1 | Clockwise turn that brings the middle of segment `index` under the top pointer. |
+| **labelLines** | 142 | function | 1 | Splits a long label at the space closest to its middle. |
+| text | 150 | function | 1 |  |
+| whole | 152 | function | 1 |  |
+| **normalizeWheel** | 158 | function | 3 | Stored or submitted settings with every field in range. |
 
 ## notifications — Уведомления
 
@@ -3905,7 +4064,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 50 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 51 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 141 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -3992,7 +4151,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 37 | function | 24 | Fire-and-forget audit logging for the admin center. |
+| **auditLog** | 37 | function | 26 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 41 | function | 1 |  |
 | **auditBy** | 75 | function | 33 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
@@ -4023,7 +4182,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 42 | component | 0 |  |
+| **ShopLayout** | 47 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
@@ -4179,12 +4338,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| InstagramIcon | 16 | component | 1 | Brand glyphs (lucide has no brand icons in this version). |
-| TelegramIcon | 25 | component | 1 |  |
-| ViberIcon | 32 | component | 1 |  |
-| TikTokIcon | 39 | component | 1 |  |
-| **formatWorkingHours** | 54 | function | 2 | Groups consecutive days with identical hours into ranges, e.g. |
-| **SiteFooter** | 99 | component | 1 |  |
+| InstagramIcon | 17 | component | 1 | Brand glyphs (lucide has no brand icons in this version). |
+| TelegramIcon | 26 | component | 1 |  |
+| ViberIcon | 33 | component | 1 |  |
+| TikTokIcon | 40 | component | 1 |  |
+| **formatWorkingHours** | 55 | function | 2 | Groups consecutive days with identical hours into ranges, e.g. |
+| **SiteFooter** | 100 | component | 1 |  |
 
 ### components/shop/site-header.tsx
 
@@ -4205,6 +4364,50 @@
 |---|--:|---|--:|---|
 | **actionFailed** | 5 | function | 5 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | **authCallFailed** | 8 | function | 3 | The same for the Better Auth client, which answers with `{ error }`. |
+
+### lib/shop/arcade/bright-games.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| shaft | 136 | function | 1 |  |
+| placeFlower | 159 | function | 1 |  |
+| **tailSpots** | 164 | function | 1 | Where the i-th flower of the tail is: a fixed way behind the bee along its path. |
+| insect | 246 | function | 1 |  |
+| wall | 285 | function | 1 |  |
+| serve | 290 | function | 1 |  |
+| fly | 366 | function | 1 |  |
+
+### lib/shop/arcade/core.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **byLevel** | 52 | function | 8 |  |
+| **between** | 54 | function | 3 |  |
+| **clamp** | 55 | function | 5 |  |
+| **near** | 56 | function | 3 |  |
+| **starsOf** | 59 | function | 3 |  |
+| **isOver** | 63 | function | 1 |  |
+| **sweep** | 68 | function | 2 | Keeps what `keep` returns true for, in place. |
+| **hurt** | 75 | function | 2 | A hit costs a life once, then the player blinks and cannot be hit for a while. |
+| **blink** | 83 | function | 2 |  |
+
+### lib/shop/arcade/winter-games.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| tree | 118 | function | 1 |  |
+| rock | 138 | function | 1 |  |
+| flyer | 257 | function | 1 |  |
+| **matches** | 341 | function | 2 | Every cell that is part of a row of three or more. |
+| beside | 359 | function | 2 |  |
+| **hasMove** | 362 | function | 2 |  |
+| **freshKinds** | 375 | function | 1 | A board without ready rows but with a move to make. |
+| swap | 389 | function | 2 |  |
+| at | 397 | function | 1 |  |
+| pick | 488 | function | 1 |  |
+| drop | 508 | function | 1 |  |
+| cut | 636 | function | 1 | Did the last stroke of the finger go through the rocket? |
+| skyline | 645 | function | 1 |  |
 
 ### lib/shop/cache.ts
 
@@ -4425,7 +4628,7 @@
 |---|--:|---|--:|---|
 | **TEMPLATE_IDS** | 833 | function | 1 |  |
 | **isTemplateId** | 835 | function | 0 |  |
-| **getTemplate** | 840 | function | 5 | Resolve a template preset by id, falling back to "classic". |
+| **getTemplate** | 840 | function | 8 | Resolve a template preset by id, falling back to "classic". |
 | **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
 ## admin — Админка: каркас
@@ -4575,13 +4778,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Badge** | 30 | component | 35 |  |
+| **Badge** | 30 | component | 37 |  |
 
 ### components/ui/button.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 101 |  |
+| **Button** | 42 | component | 105 |  |
 
 ### components/ui/card.tsx
 
@@ -4599,11 +4802,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DialogOverlay** | 17 | component | 2 |  |
-| **DialogContent** | 32 | component | 21 |  |
+| **DialogContent** | 32 | component | 22 |  |
 | **DialogHeader** | 56 | component | 17 |  |
 | **DialogFooter** | 70 | component | 11 |  |
-| **DialogTitle** | 84 | component | 22 |  |
-| **DialogDescription** | 99 | component | 13 |  |
+| **DialogTitle** | 84 | component | 23 |  |
+| **DialogDescription** | 99 | component | 14 |  |
 
 ### components/ui/dropdown-menu.tsx
 
@@ -4623,13 +4826,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 66 |  |
+| **Input** | 5 | component | 69 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 56 |  |
+| **Label** | 13 | component | 59 |  |
 
 ### components/ui/popover.tsx
 
@@ -4677,7 +4880,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 30 |  |
+| **Switch** | 8 | component | 32 |  |
 
 ### components/ui/table.tsx
 
@@ -4859,7 +5062,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 47 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 49 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -4918,4 +5121,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 124 |  |
+| **cn** | 4 | function | 128 |  |

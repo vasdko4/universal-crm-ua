@@ -1,3 +1,4 @@
+import { FestiveSwitch } from '@/components/shop/festive-layer'
 import Link from 'next/link'
 import { Phone, Mail, MapPin, Clock, Truck, ShieldCheck, CreditCard, Headphones, type LucideIcon } from 'lucide-react'
 import { FooterSection } from '@/components/shop/footer-section'
@@ -107,6 +108,7 @@ export async function SiteFooter({
   dict,
   legalLinks = [],
   locale = 'uk',
+  festive = false,
 }: {
   storeName: string
   phones?: string[]
@@ -118,6 +120,8 @@ export async function SiteFooter({
   dict: Dictionary
   legalLinks?: FooterLegalLink[]
   locale?: Locale
+  /** A holiday effect is on: offer to stop it. */
+  festive?: boolean
 }) {
   const lp = (p: string) => localizedPath(p, locale)
   const activePhones = phones.filter((p) => p && p.trim())
@@ -307,6 +311,7 @@ export async function SiteFooter({
           </div>
         )}
         © {new Date().getFullYear()} {storeName}. {dict.footer.rights}
+        {festive && <FestiveSwitch />}
       </div>
     </footer>
   )
