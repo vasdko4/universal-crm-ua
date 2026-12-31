@@ -24,6 +24,7 @@ import { getShopCategories } from '@/lib/shop/queries'
 import { getActivePromotions } from '@/lib/shop/queries'
 import { getPublishedLegalPages } from '@/lib/shop/pages'
 import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
+import { templateLayout } from '@/lib/shop/template-layouts'
 import { templateFontCss } from '@/lib/shop/template-fonts'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
@@ -59,6 +60,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'
   const template = getTemplate(settings?.activeTemplate ?? 'classic')
+  const layout = templateLayout(template)
   const fontCss = templateFontCss(template)
   const Header = template.style === 'classic' ? SiteHeader : StyledHeader
   const categories: HeaderCategory[] = categoriesRaw.map((c) => ({
@@ -90,7 +92,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {fontCss && <style>{fontCss}</style>}
-          <div data-template={template.id} data-style={template.style} data-scheme={isDarkTemplate(template) ? 'dark' : 'light'} className="flex min-h-screen flex-col bg-background text-foreground">
+          <div data-template={template.id} data-style={template.style} data-header={layout?.header} data-card={layout?.card} data-scheme={isDarkTemplate(template) ? 'dark' : 'light'} className="flex min-h-screen flex-col bg-background text-foreground">
             <AnalyticsTracker gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined} />
             <GoogleTag
               adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
@@ -101,7 +103,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
             />
             <Header
-              style={template.style}
+              layout={layout?.header}
               storeName={storeName}
               logoUrl={settings?.logoUrl ?? null}
               faviconUrl={settings?.faviconUrl ?? null}

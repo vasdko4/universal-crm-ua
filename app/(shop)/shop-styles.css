@@ -4,7 +4,10 @@
    Three layers make a template:
      palette   app/globals.css            [data-template="..."]
      fonts     lib/shop/template-fonts.ts --font-display / --font-text
-     layout    this file                  [data-style="..."]
+     look      this file                  [data-style="..."]
+     layout    lib/shop/template-layouts.ts
+               first screen [data-hero], header [data-header],
+               product card [data-card]
 
    Rules here are unlayered on purpose: they win over the Tailwind
    utilities of the shared components (product card, footer, mobile
@@ -55,7 +58,8 @@ body:has([data-style='minimal']) {
   }
 
   & .tpl-headline {
-    font-size: calc(var(--hl) * var(--display-scale));
+    /* --fit: longer titles get smaller; svh: buttons stay on the first screen. */
+    font-size: min(calc(var(--hl) * var(--display-scale) * var(--fit, 1)), 13svh);
     line-height: 1.06;
     text-wrap: balance;
     overflow-wrap: break-word;
@@ -104,8 +108,15 @@ body:has([data-style='minimal']) {
   }
 
   /* --- photos --- */
+  /* Shop photos come on white: a white tile hides the edges of a photo. */
   & .tpl-shot {
-    background: var(--muted);
+    background: white;
+  }
+  & .tpl-shot-caption[data-size='price'] {
+    /* Centred: round photos cut whatever sits in a corner. */
+    inset: auto auto 0.625rem 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.625rem;
   }
   & .tpl-shot-caption {
     position: absolute;
@@ -205,10 +216,10 @@ body:has([data-style='minimal']) {
   }
   & .tpl-card-media {
     border-radius: 0;
-    background: var(--muted);
+    background: white;
   }
   & .tpl-card-photo img {
-    object-fit: cover;
+    object-fit: contain;
     padding: 0;
   }
   & .tpl-card-badges > span {
@@ -309,6 +320,12 @@ body:has([data-style='minimal']) {
     aspect-ratio: 1;
     overflow: hidden;
   }
+  & .tpl-spotlight-media {
+    background: white;
+  }
+  & .tpl-spotlight-media img {
+    object-fit: contain;
+  }
   & .tpl-spotlight-body {
     display: flex;
     flex-direction: column;
@@ -360,7 +377,7 @@ body:has([data-style='minimal']) {
     --hl: clamp(2.75rem, 4.6vw, 4.5rem);
 
     & .tpl-logo {
-      font-size: calc(1.75rem * var(--display-scale));
+      font-size: calc(clamp(1.25rem, 2.1vw, 1.75rem) * var(--display-scale));
     }
     & .tpl-section {
       padding-block: 2.75rem;
@@ -397,11 +414,7 @@ body:has([data-style='minimal']) {
       gap: 2rem;
     }
     & .tpl-spotlight {
-      grid-template-columns: 1.1fr 1fr;
-    }
-    & .tpl-spotlight-media {
-      aspect-ratio: auto;
-      min-height: 28rem;
+      grid-template-columns: 28rem 1fr;
     }
     & .tpl-spotlight-body {
       padding: 3.5rem;
@@ -428,14 +441,9 @@ body:has([data-style='minimal']) {
     font-weight: 500;
   }
   & .tpl-header .tpl-catalog-btn {
+    border: 1px solid currentColor;
     background: none;
-    padding: 0;
     color: inherit;
-    font-size: 0.9375rem;
-  }
-  & .tpl-shot-caption {
-    inset: auto auto 1rem 1rem;
-    max-width: calc(100% - 2rem);
   }
   & .tpl-head {
     align-items: flex-end;
@@ -447,25 +455,22 @@ body:has([data-style='minimal']) {
     text-underline-offset: 0.35em;
   }
 
-  /* Tall photos with the caption on top. */
+  /* Large photos with a headline under them. */
   & .tpl-cat {
-    position: relative;
     flex-basis: 62%;
     border: 0;
+    border-radius: 0;
+    background: none;
   }
   & .tpl-cat-media {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: white;
   }
   & .tpl-cat-label {
-    position: absolute;
-    inset: auto 0 0;
     align-items: center;
-    background: linear-gradient(to top, oklch(0.15 0.01 60 / 0.88), oklch(0.15 0.01 60 / 0.62) 45%, transparent);
-    padding: 4rem 1rem 1rem;
+    padding: 0.875rem 0 0;
     font-family: var(--font-display);
-  }
-  & .tpl-cat-label :is(span, svg) {
-    color: white;
   }
   & .tpl-cat-label span {
     font-size: calc(1.25rem * var(--display-scale));
@@ -483,9 +488,6 @@ body:has([data-style='minimal']) {
   }
   & .tpl-card-media {
     border-radius: var(--radius);
-  }
-  & .tpl-card-photo {
-    aspect-ratio: 4 / 5;
   }
   & .tpl-card-body {
     padding: 0.75rem 0 1rem;
@@ -530,7 +532,7 @@ body:has([data-style='minimal']) {
     --hl: clamp(3rem, 4.9vw, 5rem);
 
     & .tpl-logo {
-      font-size: calc(2.125rem * var(--display-scale));
+      font-size: calc(clamp(1.375rem, 2.4vw, 2rem) * var(--display-scale));
     }
     & .tpl-cats {
       grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
@@ -781,7 +783,7 @@ body:has([data-style='minimal']) {
     color: var(--deep);
   }
   & .tpl-slant {
-    clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%);
   }
 
   & .tpl-ticker {
@@ -899,10 +901,10 @@ body:has([data-style='minimal']) {
   }
 
   @media (min-width: 1024px) {
-    --hl: clamp(4rem, 7vw, 6.75rem);
+    --hl: clamp(3.75rem, 6.4vw, 6.25rem);
 
     & .tpl-slant {
-      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+      clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
     }
     & .tpl-ticker {
       font-size: 1.25rem;
@@ -943,10 +945,13 @@ body:has([data-style='minimal']) {
     color: var(--deep-foreground);
   }
   & .tpl-header {
-    border-color: transparent;
+    border-color: var(--border);
+  }
+  /* The accent red is unreadable on the dark bar. */
+  & .tpl-header-row .tpl-nav-link[data-accent] {
+    color: var(--pop);
   }
   & .tpl-nav-row {
-    border-bottom: 1px solid var(--border);
     background: var(--card);
     color: var(--card-foreground);
   }
@@ -978,13 +983,6 @@ body:has([data-style='minimal']) {
   & .tpl-tile {
     border-radius: var(--radius);
   }
-  & .tpl-shot-caption {
-    flex-direction: column;
-    gap: 0;
-    inset: auto 0.5rem 0.5rem;
-    padding: 0.375rem 0.625rem;
-  }
-
   & .tpl-section {
     padding-block: 0.875rem;
   }
@@ -1099,8 +1097,8 @@ body:has([data-style='minimal']) {
     & .tpl-card-price {
       font-size: 1.125rem;
     }
-    & .tpl-spotlight-media {
-      min-height: 20rem;
+    & .tpl-spotlight {
+      grid-template-columns: 20rem 1fr;
     }
   }
   @media (min-width: 1280px) {
@@ -1142,8 +1140,9 @@ body:has([data-style='minimal']) {
     text-align: center;
   }
   & .tpl-cat-media {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     border-radius: 999px 999px var(--radius) var(--radius);
+    background: white;
   }
   & .tpl-cat-label {
     justify-content: center;
@@ -1188,7 +1187,6 @@ body:has([data-style='minimal']) {
   & .tpl-spotlight-media {
     margin: 1.25rem 1.25rem 0;
     border-radius: 999px 999px var(--radius) var(--radius);
-    aspect-ratio: 4 / 5;
   }
 
   @media (min-width: 640px) {
@@ -1208,8 +1206,7 @@ body:has([data-style='minimal']) {
       align-items: center;
     }
     & .tpl-spotlight-media {
-      width: 21rem;
-      min-height: 0;
+      width: 23rem;
       margin: 2.5rem auto;
     }
   }
@@ -1333,7 +1330,7 @@ body:has([data-style='minimal']) {
   }
 
   @media (min-width: 1024px) {
-    --hl: clamp(4rem, 7.4vw, 7rem);
+    --hl: clamp(3.75rem, 6.6vw, 6.25rem);
 
     & .tpl-cats {
       grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
@@ -1367,13 +1364,539 @@ body:has([data-style='minimal']) {
 }
 
 /* ============================================================
+   Layouts: first screens, headers and product cards that any art
+   direction can wear. The style only sets --hero-*, --pic-radius.
+   ============================================================ */
+
+/* ---------- first screen surfaces ---------- */
+
+.tpl-hero {
+  --hero-bg: var(--secondary);
+  --hero-fg: var(--foreground);
+  --hero-muted: var(--muted-foreground);
+  --hero-line: color-mix(in oklab, var(--hero-fg) 18%, transparent);
+  --pic-radius: var(--radius);
+  position: relative;
+  background: var(--hero-bg);
+  color: var(--hero-fg);
+}
+.tpl-hero-in {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
+.tpl-hero .tpl-eyebrow {
+  width: fit-content;
+}
+.tpl-hero-text {
+  color: var(--hero-muted, var(--muted-foreground));
+}
+.tpl-pic {
+  border-radius: var(--pic-radius);
+}
+.tpl-plate {
+  background: var(--secondary);
+}
+
+[data-style='editorial'] .tpl-hero {
+  --hero-bg: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+[data-style='minimal'] .tpl-hero {
+  --hero-bg: transparent;
+}
+[data-style='natural'] .tpl-hero {
+  --pic-radius: 999px 999px var(--radius) var(--radius);
+}
+[data-style='bold'] .tpl-hero {
+  --hero-bg: var(--deep);
+  --hero-fg: var(--deep-foreground);
+  --hero-muted: color-mix(in oklab, var(--deep-foreground) 82%, var(--deep));
+}
+/* Inset card instead of a full-width field. */
+:is([data-style='soft'], [data-style='tech'], [data-style='market']) .tpl-hero-wrap {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.75rem 0;
+}
+[data-style='soft'] .tpl-hero {
+  --pic-radius: calc(var(--radius) * 1.3);
+  border-radius: calc(var(--radius) * 1.6);
+}
+[data-style='tech'] .tpl-hero {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(70% 80% at 100% 0%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 0% 0%, color-mix(in oklab, var(--pop) 18%, transparent), transparent 70%), var(--card);
+}
+[data-style='market'] .tpl-hero {
+  --hero-bg: var(--primary);
+  --hero-fg: var(--primary-foreground);
+  --hero-muted: var(--primary-foreground);
+  border-radius: var(--radius);
+
+  & .tpl-eyebrow {
+    color: inherit;
+  }
+  & .tpl-btn-main {
+    background: var(--pop);
+    color: var(--pop-foreground);
+  }
+}
+/* Posters are loud at full width; next to photos the headline steps back. */
+.tpl-hero .tpl-headline {
+  font-size: min(calc(var(--hl) * var(--display-scale) * var(--fit, 1) * var(--hero-scale, 1)), 12svh);
+}
+:is([data-style='bold'], [data-style='minimal']) .tpl-hero:not([data-hero='lineup']) {
+  --hero-scale: 0.8;
+}
+[data-style='market'] .tpl-hero {
+  --hero-scale: 1.25;
+}
+
+/* ---------- photo groups ---------- */
+
+.tpl-trio {
+  display: grid;
+  gap: 0.75rem;
+}
+.tpl-trio-full {
+  grid-template-columns: 2.06fr 1fr;
+  grid-template-rows: 1fr 1fr;
+
+  & > :first-child {
+    grid-row: span 2;
+  }
+}
+.tpl-stage {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  align-items: end;
+  gap: 0.75rem;
+  max-width: 54rem;
+  margin: 1.75rem auto 0;
+
+  & > :only-child {
+    grid-column: 2;
+  }
+}
+.tpl-shelf {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.75rem -1.25rem 0;
+  padding-inline: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  & > * {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+}
+.tpl-figure a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tpl-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+
+  &[data-count='1'] {
+    grid-template-columns: 1fr;
+  }
+  &:not([data-count='1']) > :nth-child(even) {
+    transform: translateY(1rem);
+  }
+}
+.tpl-fan {
+  position: relative;
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  aspect-ratio: 1.7;
+
+  & > * {
+    bottom: 8%;
+    width: 42%;
+    border: 0.3125rem solid var(--card);
+    box-shadow: 0 0.75rem 2rem oklch(0 0 0 / 0.16);
+    transition: transform 0.35s;
+  }
+  & > :nth-child(1) {
+    left: 1%;
+    transform: rotate(-9deg);
+  }
+  & > :nth-child(2) {
+    right: 1%;
+    transform: rotate(9deg);
+  }
+  & > .tpl-fan-main {
+    left: 25%;
+    bottom: 4%;
+    width: 50%;
+    transform: none;
+  }
+}
+
+.tpl-ticket {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  border: 1px solid var(--hero-line);
+  border-radius: var(--radius);
+  padding: 0.875rem 1.125rem;
+  transition: border-color 0.2s;
+}
+.tpl-ticket:hover {
+  border-color: currentColor;
+}
+
+.tpl-index {
+  border-top: 1px solid var(--hero-line);
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--hero-line);
+    padding-block: 0.625rem;
+    font-family: var(--font-display);
+    font-size: calc(1.1875rem * var(--display-scale));
+    font-weight: var(--display-weight);
+    line-height: 1.25;
+  }
+  & a:hover span:last-of-type {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+}
+.tpl-index-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: min(var(--radius), 0.75rem);
+}
+
+.tpl-finder-search {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-top: 1.5rem;
+  text-align: left;
+
+  & input {
+    height: 3.5rem;
+    border: 2px solid var(--primary);
+    border-radius: var(--btn-radius);
+    background: var(--card);
+    color: var(--card-foreground);
+    font-size: 1rem;
+  }
+}
+.tpl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    padding: 0.25rem 0.875rem 0.25rem 0.25rem;
+    color: var(--card-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  & a:hover {
+    border-color: var(--primary);
+  }
+}
+.tpl-finds {
+  display: none;
+}
+
+/* The middle photo is too small on a phone for a name. */
+@media (max-width: 1023.98px) {
+  :is(.tpl-stage-main, .tpl-fan-main) .tpl-shot-caption {
+    inset: auto auto 0.5rem 50%;
+    transform: translateX(-50%);
+    padding: 0.1875rem 0.5rem;
+  }
+  :is(.tpl-stage-main, .tpl-fan-main) .tpl-shot-caption > span {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tpl-hero-in {
+    padding: 3rem 2rem;
+  }
+  :is([data-style='soft'], [data-style='tech'], [data-style='market']) .tpl-hero-wrap {
+    padding: 1.25rem 2rem 0;
+  }
+  :is([data-style='soft'], [data-style='tech'], [data-style='market']) .tpl-hero-in {
+    padding: 3rem 3.5rem;
+  }
+  .tpl-trio {
+    gap: 1rem;
+    --side: min(27rem, 38vw, 58svh);
+    grid-template-columns: var(--side);
+    align-content: start;
+  }
+  .tpl-trio-full {
+    grid-template-columns: var(--side) calc((var(--side) - 1rem) / 2);
+    grid-template-rows: auto auto;
+  }
+  .tpl-stage {
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 1.5rem;
+    max-width: min(56rem, 92svh);
+    margin-top: 2.25rem;
+  }
+  .tpl-shelf {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 17.5rem));
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .tpl-mosaic {
+    gap: 1rem;
+    max-width: min(32rem, 62svh);
+    width: 100%;
+    margin-left: auto;
+    padding-bottom: 2rem;
+
+    &:not([data-count='1']) > :nth-child(even) {
+      transform: translateY(2rem);
+    }
+  }
+  .tpl-fan {
+    width: min(100%, 38rem, 86svh);
+
+    & > * {
+      border-width: 0.5rem;
+    }
+    &:hover > :nth-child(1) {
+      transform: rotate(-13deg) translateX(-2%);
+    }
+    &:hover > :nth-child(2) {
+      transform: rotate(13deg) translateX(2%);
+    }
+    &:hover > .tpl-fan-main {
+      transform: translateY(-1%);
+    }
+  }
+  .tpl-ticket {
+    max-width: 32rem;
+  }
+  .tpl-index a {
+    padding-block: 0.75rem;
+    font-size: calc(1.5rem * var(--display-scale));
+  }
+  .tpl-index-thumb {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .tpl-finds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+
+    & a {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      padding: 0.75rem;
+      color: var(--card-foreground);
+    }
+    & a:hover {
+      border-color: var(--primary);
+    }
+  }
+}
+
+/* ---------- headers ---------- */
+
+[data-header]:not([data-header='inline'], [data-header='float']) .tpl-nav-row {
+  border-top: 1px solid color-mix(in oklab, var(--head-fg) 12%, transparent);
+}
+/* As tall as the search field next to it. */
+[data-header] .tpl-catalog-btn {
+  height: 2.75rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tpl-nav-band {
+  background: var(--primary);
+  color: var(--primary-foreground);
+
+  & .tpl-nav-link[data-accent] {
+    color: inherit;
+    font-weight: 700;
+  }
+  & .tpl-catalog-btn {
+    border-radius: 0;
+    background: var(--pop);
+    color: var(--pop-foreground);
+  }
+}
+@media (min-width: 1024px) {
+  [data-header='band']:is([data-style='market'], [data-style='bold']) .tpl-header {
+    --head: var(--card);
+    --head-fg: var(--card-foreground);
+
+    & .tpl-nav-band {
+      background: var(--deep);
+      color: var(--deep-foreground);
+    }
+  }
+  /* The row height never depends on the font of the shop name. */
+  [data-header] .tpl-header .tpl-logo {
+    height: 2.75rem;
+    max-width: clamp(24rem, 34vw, 30rem);
+    /* Menu links give way first, they are all in the catalog menu too. */
+    flex-shrink: 0;
+  }
+  [data-header='float'] .tpl-header {
+    border: 0;
+    background: none;
+    padding: 0.625rem 2rem 0;
+    pointer-events: none;
+
+    & .tpl-header-row {
+      max-width: 76rem;
+      border: 1px solid color-mix(in oklab, var(--head-fg) 12%, transparent);
+      border-radius: calc(var(--btn-radius) + 0.5rem);
+      background: var(--head);
+      padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+      box-shadow: 0 0.5rem 1.75rem oklch(0 0 0 / 0.1);
+      pointer-events: auto;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  /* A light strip between two dark bars looks like a gap. */
+  [data-header='float'][data-style='bold'] .tpl-header {
+    background: var(--deep);
+  }
+}
+
+/* ---------- product cards ---------- */
+
+[data-card='quick'] {
+  & .tpl-card-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+  & .tpl-card-prices {
+    grid-area: 1 / 1;
+  }
+  & .tpl-card-buy {
+    grid-area: 1 / 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    padding: 0;
+  }
+  & .tpl-card-buy span {
+    display: none;
+  }
+  & .tpl-card-buy svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  & .tpl-card-stock {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  & .tpl-card-foot > .tpl-card-oneclick {
+    grid-area: 3 / 1 / auto / span 2;
+    justify-content: flex-start;
+    padding: 0;
+  }
+}
+[data-card='center'] {
+  & .tpl-card {
+    border-color: transparent;
+    background: none;
+    text-align: center;
+  }
+  & .tpl-card-media {
+    border-radius: var(--radius);
+  }
+  & .tpl-card-prices {
+    align-items: center;
+  }
+  & .tpl-card-buy {
+    width: auto;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+}
+[data-card='framed'] {
+  & .tpl-card {
+    border: 1px solid color-mix(in oklab, var(--foreground) 22%, var(--background));
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 0;
+  }
+  & .tpl-card:hover {
+    border-color: var(--foreground);
+  }
+  & .tpl-card-media {
+    margin: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 22%, var(--background));
+    border-radius: 0;
+  }
+  & .tpl-card-body {
+    padding: 0.75rem;
+  }
+}
+[data-card='tint'] {
+  & .tpl-card {
+    border-color: transparent;
+    border-radius: calc(var(--radius) + 0.5rem);
+    background: var(--secondary);
+    padding: 0.5rem;
+  }
+  & .tpl-card-media {
+    margin: 0;
+    border-radius: var(--radius);
+  }
+  & .tpl-card-body {
+    padding: 0.75rem 0.375rem 0.25rem;
+  }
+}
+
+/* ============================================================
    Signatures: one or two details that make templates of the same
    style recognisable beyond colour.
    ============================================================ */
 
 /* editorial */
-[data-template='boutique'] .tpl-cat {
-  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+[data-template='boutique'] .tpl-cat-media {
+  border-radius: 999px 999px 0 0;
 }
 [data-template='jewelry'] {
   & .tpl-cat-media::after,
@@ -1386,7 +1909,10 @@ body:has([data-style='minimal']) {
     pointer-events: none;
   }
   & .tpl-cat-label {
-    padding: 4rem 1.375rem 1.375rem;
+    justify-content: center;
+  }
+  & .tpl-cat-label svg {
+    display: none;
   }
   & .tpl-head {
     flex-direction: column;
@@ -1394,34 +1920,19 @@ body:has([data-style='minimal']) {
     text-align: center;
     gap: 0.5rem;
   }
-  & .tpl-card-body {
-    text-align: center;
-  }
-  & .tpl-card-prices {
-    align-items: center;
-  }
 }
 [data-template='fashion'] {
   & .tpl-card-photo {
     aspect-ratio: 3 / 4;
   }
-  & .tpl-cat-label {
-    inset: auto auto 0 0;
-    background: var(--background);
-    padding: 0.625rem 1rem 0 0;
-  }
-  & .tpl-cat-label :is(span, svg) {
-    color: var(--foreground);
-  }
 }
-[data-template='cosmetics'] .tpl-cat,
-[data-template='flowers'] .tpl-cat {
+[data-template='cosmetics'] .tpl-cat-media,
+[data-template='flowers'] .tpl-cat-media {
   border-radius: 999px;
 }
 [data-template='cosmetics'] .tpl-cat-label,
 [data-template='flowers'] .tpl-cat-label {
   justify-content: center;
-  padding: 4rem 2.25rem 2.25rem;
   text-align: center;
 }
 [data-template='cosmetics'] .tpl-cat-label svg,
@@ -1430,11 +1941,10 @@ body:has([data-style='minimal']) {
 }
 
 /* soft */
-[data-template='berry'] .tpl-soft-panel {
-  background:
-    radial-gradient(circle at 92% 8%, color-mix(in oklab, var(--pop) 60%, transparent) 0 16%, transparent 16.3%), var(--primary);
-  color: var(--primary-foreground);
-  --muted-foreground: var(--primary-foreground);
+[data-template='berry'] .tpl-hero {
+  --hero-bg: var(--primary);
+  --hero-fg: var(--primary-foreground);
+  --hero-muted: var(--primary-foreground);
 
   & .tpl-btn-main {
     background: var(--deep);
@@ -1444,41 +1954,34 @@ body:has([data-style='minimal']) {
     color: var(--foreground);
   }
 }
-[data-template='gifts'] .tpl-bubble,
 [data-template='gifts'] .tpl-cat-media {
   border-radius: var(--radius);
 }
-[data-template='hobby'] .tpl-soft-panel {
+@media (min-width: 1024px) {
+  [data-template='gifts'] .tpl-hero {
+    background:
+      linear-gradient(90deg, transparent 0 8%, color-mix(in oklab, var(--primary) 80%, white) 8% 10.5%, transparent 10.5%),
+      linear-gradient(0deg, transparent 0 24%, color-mix(in oklab, var(--primary) 80%, white) 24% 30%, transparent 30%), var(--hero-bg);
+  }
+}
+[data-template='hobby'] .tpl-hero {
   background:
     radial-gradient(circle, color-mix(in oklab, var(--primary) 18%, transparent) 1.5px, transparent 2px) 0 0 / 1.375rem 1.375rem,
-    var(--secondary);
+    var(--hero-bg);
 }
-[data-template='hobby'] .tpl-bubble,
 [data-template='hobby'] .tpl-cat-media {
   border-radius: 38% 62% 55% 45% / 48% 42% 58% 52%;
 }
-[data-template='pets'] .tpl-bubble,
-[data-template='pets'] .tpl-cat-media {
+[data-template='pets'] :is(.tpl-pic, .tpl-cat-media) {
   border-radius: 42%;
 }
-[data-template='mint'] .tpl-bubble,
-[data-template='mint'] .tpl-cat-media {
+[data-template='mint'] :is(.tpl-pic, .tpl-cat-media) {
   border-radius: 999px 999px 1.5rem 999px;
-}
-
-@media (min-width: 1024px) {
-  [data-template='gifts'] .tpl-soft-panel {
-    background:
-      linear-gradient(90deg, transparent 0 78%, color-mix(in oklab, var(--primary) 82%, white) 78% 82%, transparent 82%),
-      linear-gradient(0deg, transparent 0 46%, color-mix(in oklab, var(--primary) 82%, white) 46% 53%, transparent 53%) right / 42% 100%
-        no-repeat,
-      var(--secondary);
-  }
 }
 
 /* tech */
 [data-template='gaming'] {
-  & .tpl-tech-panel {
+  & .tpl-hero {
     background:
       linear-gradient(color-mix(in oklab, var(--primary) 16%, transparent) 1px, transparent 1px) 0 0 / 100% 2.5rem,
       linear-gradient(90deg, color-mix(in oklab, var(--primary) 16%, transparent) 1px, transparent 1px) 0 0 / 2.5rem 100%,
@@ -1490,7 +1993,7 @@ body:has([data-style='minimal']) {
   }
 }
 [data-template='music'] {
-  & .tpl-tech-panel {
+  & .tpl-hero {
     background:
       repeating-radial-gradient(circle at 100% 0%, transparent 0 0.625rem, color-mix(in oklab, var(--primary) 20%, transparent) 0.625rem 0.6875rem),
       var(--card);
@@ -1501,15 +2004,12 @@ body:has([data-style='minimal']) {
 }
 
 /* bold */
-[data-template='moto'] .tpl-bold-field,
-[data-template='tools'] .tpl-market-banner {
+[data-template='moto'] .tpl-hero,
+[data-template='tools'] .tpl-hero {
   background-image: repeating-linear-gradient(135deg, var(--pop) 0 1rem, var(--deep) 1rem 2rem);
   background-position: left bottom;
   background-repeat: no-repeat;
   background-size: 100% 0.625rem;
-}
-[data-template='bikes'] .tpl-slant {
-  clip-path: ellipse(100% 92% at 60% 4%);
 }
 /* Russo One has no hryvnia sign, so prices stay in the text font. */
 [data-template='moto'] .tpl-card-price,
@@ -1517,31 +2017,24 @@ body:has([data-style='minimal']) {
   font-family: inherit;
   font-weight: 800;
 }
-[data-template='autochem'] .tpl-bold-field {
+[data-template='autochem'] .tpl-hero {
   background:
     radial-gradient(70% 120% at 20% 120%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%), var(--deep);
 }
 
-/* market: a light banner for calm niches */
-[data-template='pharmacy'] .tpl-market-banner,
-[data-template='food'] .tpl-market-banner,
-[data-template='appliances'] .tpl-market-banner {
-  background: color-mix(in oklab, var(--primary) 16%, var(--card));
-  color: var(--foreground);
+/* market: a light first screen for calm niches */
+:is([data-template='pharmacy'], [data-template='food'], [data-template='appliances'], [data-template='autoparts']) .tpl-hero {
+  --hero-bg: color-mix(in oklab, var(--primary) 13%, var(--card));
+  --hero-fg: var(--foreground);
+  --hero-muted: var(--muted-foreground);
 
   & .tpl-eyebrow {
     color: var(--primary);
-    opacity: 1;
   }
   & .tpl-btn-main {
     background: var(--primary);
     color: var(--primary-foreground);
   }
-}
-[data-template='ocean'] .tpl-market-photo,
-[data-template='plumbing'] .tpl-market-photo,
-[data-template='food'] .tpl-market-photo {
-  border-radius: 2.5rem 2.5rem 0 0;
 }
 [data-template='pharmacy'] .tpl-cat-media,
 [data-template='food'] .tpl-cat-media,
@@ -1552,7 +2045,7 @@ body:has([data-style='minimal']) {
 
 /* natural */
 [data-template='furniture'] {
-  & .tpl-arch,
+  & .tpl-pic,
   & .tpl-cat-media,
   & .tpl-spotlight-media {
     border-radius: 0;
@@ -1569,16 +2062,16 @@ body:has([data-style='minimal']) {
   & .tpl-spotlight-media {
     border-radius: 999px 999px 0 999px;
   }
-  & .tpl-arch {
-    border-radius: 999px 0 0;
+  & .tpl-pic {
+    border-radius: 999px 999px 0 999px;
   }
   & .tpl-cat-media {
     aspect-ratio: 1;
   }
 }
 [data-template='fishing'] {
-  & .tpl-arch {
-    border-radius: 0 7rem 0 0;
+  & .tpl-pic {
+    border-radius: 0 5rem;
   }
   & .tpl-cat-media,
   & .tpl-spotlight-media {
@@ -1618,14 +2111,6 @@ body:has([data-style='minimal']) {
   border-radius: 999px;
 }
 
-@media (min-width: 640px) {
-  [data-template='ocean'] .tpl-market-photo,
-  [data-template='plumbing'] .tpl-market-photo,
-  [data-template='food'] .tpl-market-photo {
-    border-radius: 999px 0 0 999px / 50% 0 0 50%;
-  }
-}
-
 /* ---------- mobile bar (rendered outside the shop wrapper) ---------- */
 
 body:has([data-style='soft']) .tpl-bottom-nav {
@@ -1660,20 +2145,19 @@ body:has(:is([data-style='editorial'], [data-style='minimal'], [data-style='bold
 }
 
 /* ============================================================
-   Desktop header height, read by everything that sticks below it
+   Desktop header height by layout, read by everything that sticks below it
    (account menu, catalog toolbar, cart and checkout totals, buy bar).
    Classic has no value here and uses the 155px fallback.
    ============================================================ */
-[data-style='soft'],
-[data-style='bold'],
-[data-style='minimal'] {
+[data-header='inline'],
+[data-header='split'] {
   --header-h: 69px;
 }
-[data-style='tech'],
-[data-style='market'],
-[data-style='editorial'] {
-  --header-h: 111px;
+[data-header='float'] {
+  --header-h: 72px;
 }
-[data-style='natural'] {
-  --header-h: 129px;
+[data-header='center'],
+[data-header='stack'],
+[data-header='band'] {
+  --header-h: 113px;
 }

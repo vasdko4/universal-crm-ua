@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1933. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1953. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -53,7 +53,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 3 |  |
-| **localizedPath** | 23 | function | 72 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 76 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 14 | Pick a localized value from bilingual DB fields with fallback. |
 
@@ -2740,10 +2740,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **TemplatePreview** | 5 | component | 2 | Tiny wireframe of a template's home page in its own colours and shapes. |
-| Lines | 30 | component | 1 |  |
-| Header | 40 | component | 1 |  |
-| Tiles | 51 | component | 1 |  |
+| **TemplatePreview** | 6 | component | 2 | Tiny wireframe of a template's home page in its own colours and shapes. |
+| Lines | 31 | component | 1 |  |
+| Header | 41 | component | 1 |  |
+| Tiles | 52 | component | 1 |  |
 
 ### lib/shop/review-summary.ts
 
@@ -3013,7 +3013,7 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 30 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **isProxiedMedia** | 26 | function | 31 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
 | **storefrontMediaUrl** | 41 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 57 | function | 3 | Listing/gallery `&lt;Image>` src. |
 | **promMediaPathList** | 63 | function | 1 |  |
@@ -3400,7 +3400,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | fetcher | 28 | function | 1 |  |
-| **SearchBox** | 30 | component | 2 |  |
+| **SearchBox** | 30 | component | 3 |  |
 
 ### components/trash-manager.tsx
 
@@ -3475,6 +3475,13 @@
 | **categoryNameCandidates** | 22 | function | 2 |  |
 | **categoryNamesMatch** | 29 | function | 0 |  |
 | **findAliasedCategory** | 36 | function | 1 | First sibling whose Ukrainian (or Russian) name aliases `nameUk`. |
+
+### lib/shop/hero-products.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| kind | 4 | function | 1 | "Кабель USB-C 1 м" and "Кабель Lightning" look the same on the first screen. |
+| **pickHeroProducts** | 13 | function | 1 | Products for the first screen: never the same photo twice, and different kinds of goods first, so a shop whose best sellers are ten cables… |
 
 ### lib/shop/product-path.ts
 
@@ -3817,13 +3824,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 36 | component | 0 |  |
+| **ShopLayout** | 37 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomePage** | 101 | component | 0 |  |
+| **HomePage** | 103 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -3898,17 +3905,33 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHero** | 47 | component | 1 | Home page first screen. Every art direction has its own composition, built from the shop's own products so it fits any niche without stock… |
-| HeroActions | 73 | component | 7 |  |
-| Shot | 89 | component | 7 | Photo tile: the owner's hero image, or a product with a link to it. |
-| hasMain | 140 | function | 7 |  |
-| EditorialHero | 143 | component | 1 | Magazine spread: text on the left, a tall photo to the page edge. |
-| SoftHero | 180 | component | 1 | Rounded pastel panel with a photo bubble. |
-| TechHero | 216 | component | 1 | Bento grid: one text block and product tiles of different sizes. |
-| BoldHero | 255 | component | 1 | Poster: huge headline on a dark field, a slanted photo and a running line. |
-| MarketHero | 295 | component | 1 | Marketplace: category list, banner and two product tiles in one row. |
-| NaturalHero | 359 | component | 1 | Calm composition with arched photos. |
-| MinimalHero | 393 | component | 1 | Large type, thin rules, one wide photo. |
+| **HomeHero** | 51 | component | 1 | Home page first screen. The template picks a composition (template-layouts), the art direction paints it. |
+| headlineFit | 87 | function | 1 | A long title from the settings gets a smaller size, so the buttons stay on the first screen. |
+| Headline | 94 | component | 7 |  |
+| HeroCopy | 103 | component | 8 | Badge, headline, text and buttons; the same block in most layouts. |
+| Field | 115 | component | 7 | Painted surface of a layout; its colours and shape come from the art direction. |
+| heroTiles | 128 | function | 11 | Photos of a layout: the owner's picture first when there is one. |
+| Ticker | 133 | component | 1 |  |
+| HeroActions | 148 | component | 7 |  |
+| Shot | 164 | component | 11 | Photo tile: the owner's hero image, or a product with a link to it. |
+| SplitHero | 217 | component | 1 | Magazine spread: text on the left, a framed photo on a tinted page. |
+| PanelHero | 243 | component | 1 | Rounded pastel panel with a photo bubble. |
+| SquareTrio | 266 | component | 2 | One large square and two small ones that add up to the same height. |
+| BentoHero | 281 | component | 1 | Bento grid: one text block and square product tiles. |
+| PosterHero | 299 | component | 1 | Poster: huge headline on a dark field and a slanted photo. |
+| MarketHero | 325 | component | 1 | Marketplace: category list, banner and two product tiles in one row. |
+| ArchesHero | 389 | component | 1 | Calm composition with arched photos. |
+| TypeHero | 414 | component | 1 | Large type and thin rules, photos in a strict grid. |
+| StageHero | 432 | component | 1 | Centred text above three photos, the middle one is the star. |
+| Figure | 449 | component | 1 | Photo with the name and price under it. |
+| LineupHero | 465 | component | 1 | Headline across the page, a shelf of products right under it. |
+| MosaicHero | 491 | component | 1 | Text next to a staggered block of four photos. |
+| ShowcaseHero | 509 | component | 1 | One product presented large on the left, its price tag inside the text. |
+| categoryPath | 537 | function | 2 |  |
+| CategoryThumb | 539 | component | 2 |  |
+| IndexHero | 549 | component | 1 | Contents page: the categories themselves are the first screen. |
+| FinderHero | 572 | component | 1 | Search first: for shops where people come with a name or a part number. |
+| FanHero | 614 | component | 1 | A hand of three cards next to the text. |
 
 ### components/shop/json-ld.tsx
 
@@ -3974,7 +3997,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StyledHeader** | 30 | component | 1 | Storefront header of every template except classic (see SiteHeader). |
+| **StyledHeader** | 20 | component | 1 | Storefront header of every template except classic (see SiteHeader); the arrangements are described in lib/shop/template-layouts.ts. |
 
 ### lib/shop/cache.ts
 
@@ -3987,7 +4010,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | numberLocale | 8 | function | 1 |  |
-| **formatPrice** | 12 | function | 26 |  |
+| **formatPrice** | 12 | function | 29 |  |
 
 ### lib/shop/home-hero-slides.ts
 
@@ -4000,8 +4023,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **homeRowSize** | 25 | function | 1 | Cards per product row block: always a multiple of the grid columns. |
-| **balancedColumns** | 42 | function | 1 | Desktop column count that leaves the category tiles without a ragged last row: the widest option that divides the count, otherwise the one… |
+| **homeSectionOrder** | 28 | function | 1 |  |
+| **homeRowSize** | 37 | function | 1 | Cards per product row block: always a multiple of the grid columns. |
+| **balancedColumns** | 54 | function | 1 | Desktop column count that leaves the category tiles without a ragged last row: the widest option that divides the count, otherwise the one… |
 
 ### lib/shop/phone.ts
 
@@ -4109,6 +4133,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **templateFontCss** | 83 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
+
+### lib/shop/template-layouts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **templateLayout** | 99 | function | 3 | Null for classic, which has its own header, banner and card. |
 
 ### lib/shop/templates.ts
 
@@ -4564,4 +4594,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 110 |  |
+| **cn** | 4 | function | 120 |  |

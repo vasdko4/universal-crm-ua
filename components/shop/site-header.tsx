@@ -15,7 +15,7 @@ import { useCart } from '@/lib/shop/cart-context'
 import { useFavorites } from '@/lib/shop/favorites-context'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
-import type { TemplateStyle } from '@/lib/shop/templates'
+import type { HeaderLayout } from '@/lib/shop/template-layouts'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 
 export type HeaderCategory = {
@@ -88,8 +88,8 @@ export function HeaderActions({ googleAuthEnabled }: { googleAuthEnabled: boolea
 }
 
 export type SiteHeaderProps = {
-  /** Art direction; only StyledHeader reads it. */
-  style?: TemplateStyle
+  /** Arrangement of the template; only StyledHeader reads it. */
+  layout?: HeaderLayout
   storeName: string
   logoUrl: string | null
   faviconUrl: string | null

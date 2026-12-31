@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { TemplatePreset, TemplateStyle } from '@/lib/shop/templates'
+import type { TemplatePreset } from '@/lib/shop/templates'
+import { templateLayout, type HeroLayout } from '@/lib/shop/template-layouts'
 
 /** Tiny wireframe of a template's home page in its own colours and shapes. */
 export function TemplatePreview({ template }: { template: TemplatePreset }) {
@@ -13,7 +14,7 @@ export function TemplatePreview({ template }: { template: TemplatePreset }) {
     '--p-photo': `color-mix(in oklab, ${primary} 30%, ${bg})`,
     '--p-r': `calc(${template.radius} / 2.5)`,
   } as CSSProperties
-  const Wireframe = WIREFRAMES[template.style]
+  const Wireframe = WIREFRAMES[templateLayout(template)?.hero ?? 'classic']
   return (
     <div
       aria-hidden="true"
@@ -58,7 +59,7 @@ function Tiles({ count, className = '' }: { count: number; className?: string })
   )
 }
 
-const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
+const WIREFRAMES: Record<HeroLayout | 'classic', () => ReactNode> = {
   classic: () => (
     <>
       <Header />
@@ -68,7 +69,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <Tiles count={5} />
     </>
   ),
-  editorial: () => (
+  split: () => (
     <>
       <Header center />
       <div className="-mx-2 -mt-1.5 flex flex-1 pl-2">
@@ -78,7 +79,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <Tiles count={3} />
     </>
   ),
-  soft: () => (
+  panel: () => (
     <>
       <Header />
       <div className="flex flex-1 items-center gap-2 rounded-xl bg-(--p-soft) px-2.5">
@@ -92,7 +93,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       </div>
     </>
   ),
-  tech: () => (
+  bento: () => (
     <>
       <Header />
       <div className="grid flex-1 grid-cols-4 grid-rows-2 gap-1">
@@ -106,7 +107,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <Tiles count={4} />
     </>
   ),
-  bold: () => (
+  poster: () => (
     <>
       <div className="-mx-2 -mt-2 flex flex-1 bg-(--p-soft) pl-2">
         <Lines big />
@@ -136,7 +137,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <Tiles count={6} />
     </>
   ),
-  natural: () => (
+  arches: () => (
     <>
       <Header center />
       <div className="-mx-2 -mt-1.5 flex flex-1 items-end gap-1.5 bg-(--p-soft) px-2">
@@ -149,7 +150,7 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <Tiles count={4} className="rounded-t-full" />
     </>
   ),
-  minimal: () => (
+  type: () => (
     <>
       <Header />
       <span className="h-2.5 w-3/5 shrink-0 bg-(--p-main)" />
@@ -157,6 +158,102 @@ const WIREFRAMES: Record<TemplateStyle, () => ReactNode> = {
       <div className="flex flex-1 gap-1.5">
         <span className={`w-1/3 ${photo}`} />
         <span className={`flex-1 ${photo}`} />
+      </div>
+      <Tiles count={4} />
+    </>
+  ),
+  stage: () => (
+    <>
+      <Header center />
+      <div className="flex flex-1 flex-col rounded-(--p-r) bg-(--p-soft) p-1.5">
+        <Lines center />
+        <div className="flex h-1/2 items-end justify-center gap-1">
+          <span className={`aspect-square h-3/4 ${photo}`} />
+          <span className={`aspect-square h-full ${photo}`} />
+          <span className={`aspect-square h-3/4 ${photo}`} />
+        </div>
+      </div>
+    </>
+  ),
+  lineup: () => (
+    <>
+      <Header />
+      <div className="flex flex-1 flex-col gap-1.5 rounded-(--p-r) bg-(--p-soft) p-1.5">
+        <Lines big />
+        <div className="grid grid-cols-4 gap-1">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`aspect-square ${photo}`} />
+          ))}
+        </div>
+      </div>
+    </>
+  ),
+  mosaic: () => (
+    <>
+      <Header />
+      <div className="flex flex-1 items-center gap-2 rounded-(--p-r) bg-(--p-soft) p-1.5">
+        <Lines />
+        <div className="grid h-full grid-cols-2 gap-1">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`aspect-square ${photo} ${i % 2 ? 'translate-y-1' : ''}`} />
+          ))}
+        </div>
+      </div>
+      <Tiles count={4} />
+    </>
+  ),
+  showcase: () => (
+    <>
+      <Header />
+      <div className="flex flex-1 items-center gap-2.5 rounded-(--p-r) bg-(--p-soft) p-1.5">
+        <span className={`aspect-square h-full ${photo}`} />
+        <Lines />
+      </div>
+      <Tiles count={4} />
+    </>
+  ),
+  index: () => (
+    <>
+      <Header />
+      <div className="flex flex-1 items-center gap-2 rounded-(--p-r) bg-(--p-soft) p-2">
+        <Lines />
+        <div className="flex h-full flex-1 flex-col justify-around">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className="flex items-center gap-1 border-b border-(--p-photo) pb-0.5">
+              <span className="size-1.5 rounded-xs bg-(--p-photo)" />
+              <span className="h-1 w-3/5 rounded-xs bg-(--p-main)" />
+            </span>
+          ))}
+        </div>
+      </div>
+      <Tiles count={4} />
+    </>
+  ),
+  finder: () => (
+    <>
+      <Header solid />
+      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-(--p-r) bg-(--p-soft) p-2">
+        <span className="h-1.5 w-1/2 rounded-xs bg-(--p-main)" />
+        <span className="h-3 w-4/5 rounded-(--p-r) border border-(--p-main) bg-(--p-card)" />
+        <span className="flex gap-1">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="h-1.5 w-5 rounded-full bg-(--p-photo)" />
+          ))}
+        </span>
+      </div>
+      <Tiles count={6} />
+    </>
+  ),
+  fan: () => (
+    <>
+      <Header />
+      <div className="flex flex-1 items-center gap-2 rounded-(--p-r) bg-(--p-soft) p-2">
+        <Lines />
+        <div className="flex h-full items-center">
+          <span className={`aspect-square h-3/5 -rotate-12 ${photo}`} />
+          <span className="z-10 -mx-3 aspect-square h-4/5 rounded-(--p-r) border border-(--p-card) bg-(--p-main) opacity-60" />
+          <span className={`aspect-square h-3/5 rotate-12 ${photo}`} />
+        </div>
       </div>
       <Tiles count={4} />
     </>
