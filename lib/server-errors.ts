@@ -18,6 +18,7 @@
  *   import `lib/notifications` (which imports this module).
  * - Context is PII-safe by type: only { gateway, status } are accepted.
  */
+import { keepAlive } from '@/lib/keep-alive'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 
 /**
@@ -135,11 +136,11 @@ function escapeHtml(value: string): string {
  * This module deliberately does not import notifications: reporter failures
  * are swallowed here rather than reported recursively.
  */
-export async function reportError(
-  tag: string,
-  error: unknown,
-  opts: ReportErrorOptions = {},
-): Promise<void> {
+export function reportError(tag: string, error: unknown, opts: ReportErrorOptions = {}): Promise<void> {
+  return keepAlive(writeReport(tag, error, opts))
+}
+
+async function writeReport(tag: string, error: unknown, opts: ReportErrorOptions): Promise<void> {
   try {
     const normalizedTag = safeTag(tag)
     let errorType: string = typeof error
@@ -165,7 +166,7 @@ export async function reportError(
 
     // Persist for the admin Error Logs tab (best-effort, deduped).
     // Fire and forget — never blocks the caller.
-    void persistErrorLog(normalizedTag, errorType, context)
+    void keepAlive(persistErrorLog(normalizedTag, errorType, context))
 
     if (!opts.alertAdmin) return
 

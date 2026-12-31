@@ -2082,6 +2082,7 @@
    "app/actions/payments.ts#runRefund",
    "app/actions/shop.ts#createStorefrontOrder",
    "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/expire-pending.ts#postpone",
    "lib/payments/settle.ts#settlePayment"
   ]
  },
@@ -3096,6 +3097,7 @@
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
+   "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/queries.ts#withListingSizes",
@@ -3107,6 +3109,7 @@
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/prom-import.ts#continuePromImport",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/prom/sync.ts#runSyncPromProducts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "scripts/seed-100-products.mjs#main"
@@ -3192,7 +3195,7 @@
   ],
   "writtenBy": [
    "app/actions/admin-logs.ts#clearAdminLogs",
-   "lib/audit-log.ts#auditLog",
+   "lib/audit-log.ts#writeAuditLog",
    "lib/auth.ts#buildAuth"
   ]
  },

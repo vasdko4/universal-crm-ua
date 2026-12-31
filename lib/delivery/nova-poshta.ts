@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from '@/lib/http'
-import { digitsPhone } from './ttn'
+import { digitsPhone, type InternetDocumentProperties } from './ttn'
 
 const NP_ENDPOINT = 'https://api.novaposhta.ua/v2.0/json/'
 
@@ -97,9 +97,10 @@ function demoWarehouses(city: string, query: string, type: 'branch' | 'postomat'
 
 /* ------------------------------- Публичные методы ------------------------------- */
 
-// Коды статусов Нова Пошта: 9/10/11 — получена, 102-108 — возврат/отказ.
-const DELIVERED_CODES = new Set(['9', '10', '11'])
-const RETURNED_CODES = new Set(['102', '103', '104', '105', '106', '108'])
+// Коды статусов Нова Пошта: 9/10/11 — получена, 106 — получена и создана
+// накладная обратной доставки (деньги, документы), остальные 10x — возврат/отказ.
+const DELIVERED_CODES = new Set(['9', '10', '11', '106'])
+const RETURNED_CODES = new Set(['102', '103', '104', '105', '108'])
 
 /**
  * Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments.
@@ -142,7 +143,7 @@ export async function trackDocuments(
 
 export async function saveInternetDocument(
   apiKey: string,
-  methodProperties: Record<string, string>,
+  methodProperties: InternetDocumentProperties,
 ): Promise<{ ok: boolean; ttn?: string; ref?: string; error?: string; raw?: unknown }> {
   const resp = await npRequest<Record<string, unknown>>(
     apiKey,

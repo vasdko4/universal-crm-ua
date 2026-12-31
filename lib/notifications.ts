@@ -1,6 +1,7 @@
 import { pool } from '@/lib/db'
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { sendMail } from '@/lib/mailer'
+import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
 import { buildOrderMessage, type StoreEmailContext } from '@/lib/order-messages'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
@@ -552,7 +553,11 @@ async function sendDeliveryStatusEmail(
  * to retry. enqueueNotification needs only the orderId, never throws, and
  * dedups on the pending-only unique index, so this is safe to do blindly.
  */
-export async function notifyNewOrder(orderId: number): Promise<void> {
+export function notifyNewOrder(orderId: number): Promise<void> {
+  return keepAlive(sendNewOrderNotifications(orderId))
+}
+
+async function sendNewOrderNotifications(orderId: number): Promise<void> {
   try {
     const ctx = await loadOrderNotificationContext(orderId)
     if (!ctx) return
@@ -602,7 +607,11 @@ function normalizeItem(r: Record<string, unknown>): OrderItem {
 }
 
 /** Email the customer when a TTN appears (admin entered it or NP sync). */
-export async function notifyShippedOrder(orderId: number): Promise<void> {
+export function notifyShippedOrder(orderId: number): Promise<void> {
+  return keepAlive(sendShippedNotification(orderId))
+}
+
+async function sendShippedNotification(orderId: number): Promise<void> {
   try {
     const ctx = await loadOrderNotificationContext(orderId)
     if (!ctx) return

@@ -23,7 +23,21 @@ export type TtnCargo = {
   seats: number
 }
 
-export type InternetDocumentProperties = Record<string, string>
+/**
+ * How Nova Poshta collects the money for a cash-on-delivery order:
+ *  - 'transfer' — money transfer back to the sender, no contract needed;
+ *  - 'control' — "Контроль оплати" to the merchant's account (NP contract);
+ *  - 'manual' — nothing in the waybill, the merchant handles it.
+ */
+export const COD_MODES = ['transfer', 'control', 'manual'] as const
+export type CodMode = (typeof COD_MODES)[number]
+
+export function parseCodMode(v: unknown): CodMode | null {
+  return COD_MODES.find((m) => m === v) ?? null
+}
+
+type BackwardDelivery = { PayerType: string; CargoType: string; RedeliveryString: string }
+export type InternetDocumentProperties = Record<string, string | BackwardDelivery[]>
 
 export function digitsPhone(phone: string): string {
   const d = phone.replace(/\D/g, '')
@@ -62,6 +76,8 @@ export function buildInternetDocumentPayload(input: {
   recipient: TtnRecipient
   cargo: TtnCargo
   payerType?: 'Sender' | 'Recipient'
+  /** Money to collect from the recipient; omit for prepaid orders. */
+  cod?: { mode: CodMode; amount: number }
 }): InternetDocumentProperties {
   const phone = digitsPhone(input.recipient.phone)
   const senderPhone = digitsPhone(input.sender.phone)
@@ -99,6 +115,13 @@ export function buildInternetDocumentPayload(input: {
     props.RecipientAddressName = (input.recipient.warehouseName || input.recipient.address || '').slice(0, 120)
     props.RecipientHouse = ''
     props.RecipientFlat = ''
+  }
+
+  if (input.cod && input.cod.mode !== 'manual') {
+    // Whole hryvnias, like Cost: the amount to collect may not exceed it.
+    const amount = String(declaredCost(input.cod.amount))
+    if (input.cod.mode === 'control') props.AfterpaymentOnGoodsCost = amount
+    else props.BackwardDeliveryData = [{ PayerType: 'Recipient', CargoType: 'Money', RedeliveryString: amount }]
   }
 
   return props

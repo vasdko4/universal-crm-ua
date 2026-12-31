@@ -96,6 +96,11 @@ describe('isPromSyncDue', () => {
   const NOW = Date.parse('2026-10-17T12:00:00Z')
   const base = { enabled: true, hasToken: true, intervalMinutes: 60, lastSyncAt: null as string | null }
 
+  it('waits 15 minutes after a failed run instead of retrying every tick', () => {
+    expect(isPromSyncDue(base, NOW, NOW - 60_000)).toBe(false)
+    expect(isPromSyncDue(base, NOW, NOW - 16 * 60_000)).toBe(true)
+  })
+
   it('is due on first run (never synced)', () => {
     expect(isPromSyncDue(base, NOW)).toBe(true)
   })

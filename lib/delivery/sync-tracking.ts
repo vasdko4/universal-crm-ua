@@ -33,8 +33,11 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
   )
   // The API key is stored encrypted at rest (lib/secrets.ts); plaintext
   // (pre-migration) values pass through decryptSecret unchanged.
-  const apiKey = decryptSecret(
-    (npRes.rows[0]?.config as Record<string, string> | undefined)?.apiKey,
+  // NOVA_POSHTA_API_KEY is the same fallback TTN creation and labels use.
+  const apiKey = (
+    decryptSecret((npRes.rows[0]?.config as Record<string, string> | undefined)?.apiKey) ||
+    process.env.NOVA_POSHTA_API_KEY ||
+    ''
   ).trim()
   if (!apiKey) {
     return { ...result, ok: false, reason: 'Не задан API-ключ Нова Пошта в настройках доставки' }

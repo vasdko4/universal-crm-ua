@@ -11,7 +11,7 @@ const source = (file: string) => readFileSync(resolve(root, file), 'utf8').repla
 describe('notification A9: catch path enqueues before reporting', () => {
   it('notifyNewOrder catch enqueues all three channels', () => {
     const src = source('lib/notifications.ts')
-    const start = src.indexOf('export async function notifyNewOrder')
+    const start = src.indexOf('async function sendNewOrderNotifications')
     expect(start).toBeGreaterThan(-1)
     const fn = src.slice(start, src.indexOf('\n}\n', start))
     // All three channels are enqueued in the catch, before reportError.
@@ -26,7 +26,7 @@ describe('notification A9: catch path enqueues before reporting', () => {
 
   it('notifyShippedOrder catch enqueues the shipped channel', () => {
     const src = source('lib/notifications.ts')
-    const start = src.indexOf('export async function notifyShippedOrder')
+    const start = src.indexOf('async function sendShippedNotification')
     expect(start).toBeGreaterThan(-1)
     const fn = src.slice(start, src.indexOf('\n}\n', start))
     expect(fn).toContain("enqueueNotification('shipped', 'customer-email', orderId)")

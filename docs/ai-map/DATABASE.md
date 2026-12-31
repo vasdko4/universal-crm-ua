@@ -86,7 +86,7 @@ flowchart LR
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 11 | 2 |
 | [payment_methods](#payment_methods) | paymentMethods | 8 | 6 | 1 |
-| [payments](#payments) | payments | 19 | 18 | 8 |
+| [payments](#payments) | payments | 19 | 18 | 9 |
 | [product_category](#product_category) | productCategory | 4 | 13 | 8 |
 | [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
@@ -94,7 +94,7 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 15 | 5 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 13 | 7 |
+| [product_variants](#product_variants) | productVariants | 11 | 14 | 8 |
 | [products](#products) | products | 48 | 58 | 30 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 1 | 3 |
@@ -137,7 +137,7 @@ flowchart LR
 - Колонки: `id` serial, `user_id` text?, `user_name` varchar(255)?, `user_email` varchar(255)?, `action` varchar(30), `entity` varchar(50), `entity_id` varchar(100)?, `details` text?, `ip` varchar(100)?, `created_at` timestamptz?
 - Логические связи: user_id → user.id
 - Индексы: `admin_logs_created_at_idx` (created_at DESC); `admin_logs_entity_idx` (entity)
-- Пишут: `app/actions/admin-logs.ts#clearAdminLogs`, `lib/audit-log.ts#auditLog`, `lib/auth.ts#buildAuth`
+- Пишут: `app/actions/admin-logs.ts#clearAdminLogs`, `lib/audit-log.ts#writeAuditLog`, `lib/auth.ts#buildAuth`
 - Читают: `app/actions/admin-logs.ts#getAdminLogs`
 
 ### analytics_events
@@ -371,7 +371,7 @@ flowchart LR
 - Колонки: `id` serial, `gateway_code` varchar(30), `order_reference` varchar(100), `invoice_id` varchar(150)?, `amount` numeric(12,2), `currency` varchar(10), `status` varchar(20), `description` text?, `customer_name` varchar(255)?, `customer_email` varchar(255)?, `customer_phone` varchar(50)?, `payment_url` text?, `refunded_amount` numeric(12,2), `raw_response` jsonb?, `created_at` timestamptz?, `updated_at` timestamptz?, `receipt_url` text?, `pending_refund_amount` numeric(12, 2), `pending_refund_at` timestamp?
 - Логические связи: order_reference → orders.order_number
 - Индексы: `payments_order_reference_key` UNIQUE (order_reference); `idx_payments_invoice_id` (invoice_id)
-- Пишут: `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#createPayment`, `app/actions/payments.ts#finalizeRefundReserve`, `app/actions/payments.ts#clearRefundReserve`, `app/actions/payments.ts#runRefund`, `app/actions/shop.ts#createStorefrontOrder`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`
+- Пишут: `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#createPayment`, `app/actions/payments.ts#finalizeRefundReserve`, `app/actions/payments.ts#clearRefundReserve`, `app/actions/payments.ts#runRefund`, `app/actions/shop.ts#createStorefrontOrder`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/expire-pending.ts#postpone`, `lib/payments/settle.ts#settlePayment`
 - Читают: `app/actions/orders.ts#refundOrder`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#getPayments`, `app/actions/payments.ts#refreshPaymentStatus`, `app/actions/payments.ts#runRefund`, `app/actions/payments.ts#markPaymentPaid`, `app/actions/shop.ts#waitForInvoicePaymentUrl`, `app/actions/shop.ts#buildIdempotentCheckoutResult` и ещё 10
 
 ### product_category
@@ -447,8 +447,8 @@ flowchart LR
 - Колонки: `id` serial, `product_id` integer, `options` jsonb, `sku` varchar(100)?, `price` numeric(10,2), `old_price` numeric(10,2)?, `quantity` integer, `image` varchar(500)?, `is_in_stock` boolean?, `sort_order` integer?, `created_at` timestamptz?
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
-- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder` и ещё 5
+- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
+- Читают: `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder` и ещё 6
 
 ### products
 

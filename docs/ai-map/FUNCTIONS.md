@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1898. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1905. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -37,7 +37,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6563 | function | 48 |  |
+| **getAdminDictionary** | 6588 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -977,7 +977,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **expirePendingPayments** | 18 | function | 1 | Re-probes gateways for stale `pending_payment` orders, then cancels anything still unpaid (FIX-07). |
+| **expirePendingPayments** | 21 | function | 1 | Re-probes gateways for stale `pending_payment` orders, then cancels anything still unpaid (FIX-07). |
+| postpone | 145 | function | 1 |  |
 
 ### lib/payments/iban-qr.ts
 
@@ -1054,7 +1055,7 @@
 | npConfig | 40 | function | 2 |  |
 | persistSenderRefs | 49 | function | 1 |  |
 | **createTtnForOrder** | 66 | function | 1 |  |
-| **printTtnForOrder** | 475 | function | 1 |  |
+| **printTtnForOrder** | 481 | function | 1 |  |
 
 ### app/admin/delivery/page.tsx
 
@@ -1090,9 +1091,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| NovaPoshtaCard | 19 | component | 1 |  |
-| UkrPoshtaCard | 165 | component | 1 |  |
-| **DeliveryManager** | 227 | component | 1 |  |
+| NovaPoshtaCard | 21 | component | 1 |  |
+| UkrPoshtaCard | 191 | component | 1 |  |
+| **DeliveryManager** | 253 | component | 1 |  |
 
 ### components/delivery/nova-poshta-search.tsx
 
@@ -1106,15 +1107,15 @@
 |---|--:|---|--:|---|
 | npRequest | 40 | function | 6 |  |
 | demoWarehouses | 70 | function | 1 |  |
-| **trackDocuments** | 108 | function | 1 | Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments. |
-| **saveInternetDocument** | 143 | function | 1 |  |
-| npDate | 170 | function | 1 |  |
-| **findRecentDocumentsByPhone** | 187 | function | 1 | Lists the sender's waybills created in the last `daysBack` days, filtered to the recipient phone. |
-| **parseNpDateTime** | 229 | function | 1 | Parses a Nova Poshta `DateTime` (`dd.mm.yyyy hh:mm:ss`) into epoch ms. |
-| **matchRecentDocument** | 257 | function | 1 | Picks the waybill to bind when reconciling a TTN create whose response was lost. |
-| **fetchSenderProfile** | 281 | function | 2 |  |
-| **searchCities** | 349 | function | 2 |  |
-| **searchWarehouses** | 365 | function | 1 |  |
+| **trackDocuments** | 109 | function | 1 | Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments. |
+| **saveInternetDocument** | 144 | function | 1 |  |
+| npDate | 171 | function | 1 |  |
+| **findRecentDocumentsByPhone** | 188 | function | 1 | Lists the sender's waybills created in the last `daysBack` days, filtered to the recipient phone. |
+| **parseNpDateTime** | 230 | function | 1 | Parses a Nova Poshta `DateTime` (`dd.mm.yyyy hh:mm:ss`) into epoch ms. |
+| **matchRecentDocument** | 258 | function | 1 | Picks the waybill to bind when reconciling a TTN create whose response was lost. |
+| **fetchSenderProfile** | 282 | function | 2 |  |
+| **searchCities** | 350 | function | 2 |  |
+| **searchWarehouses** | 366 | function | 1 |  |
 
 ### lib/delivery/np-sender.ts
 
@@ -1139,15 +1140,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **digitsPhone** | 28 | function | 3 |  |
-| **declaredCost** | 43 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
-| todayUa | 47 | function | 1 |  |
-| **buildInternetDocumentPayload** | 60 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
-| **parcelWeightKg** | 108 | function | 1 | Sum product weights × qty; fall back to default when none of the lines have weight. |
-| **parseTtnFromSaveResponse** | 133 | function | 0 |  |
-| **novaPoshtaPrintUrl** | 142 | function | 0 |  |
-| **novaPoshtaPrintUrlMany** | 147 | function | 2 | One PDF with labels for several waybills (bulk print). |
-| **novaPoshtaTrackingUrl** | 153 | function | 1 |  |
+| **parseCodMode** | 35 | function | 2 |  |
+| **digitsPhone** | 42 | function | 3 |  |
+| **declaredCost** | 57 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
+| todayUa | 61 | function | 1 |  |
+| **buildInternetDocumentPayload** | 74 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
+| **parcelWeightKg** | 131 | function | 1 | Sum product weights × qty; fall back to default when none of the lines have weight. |
+| **parseTtnFromSaveResponse** | 156 | function | 0 |  |
+| **novaPoshtaPrintUrl** | 165 | function | 0 |  |
+| **novaPoshtaPrintUrlMany** | 170 | function | 2 | One PDF with labels for several waybills (bulk print). |
+| **novaPoshtaTrackingUrl** | 176 | function | 1 |  |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -1292,22 +1294,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isPromSyncDue** | 31 | function | 1 | Pure decision: is a sync due right now? |
-| readSchedule | 45 | function | 1 | Read the raw prom JSONB straight from the DB, bypassing the 1h settings cache — the scheduler must see toggles the moment they are saved. |
-| tick | 61 | function | 1 |  |
-| **startPromScheduler** | 81 | function | 1 | Start the minute-tick. Idempotent; never throws. |
+| **isPromSyncDue** | 34 | function | 1 | Pure decision: is a sync due right now? |
+| readSchedule | 49 | function | 1 | Read the raw prom JSONB straight from the DB, bypassing the 1h settings cache — the scheduler must see toggles the moment they are saved. |
+| tick | 65 | function | 1 |  |
+| **startPromScheduler** | 87 | function | 1 | Start the minute-tick. Idempotent; never throws. |
 
 ### lib/prom/sync.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| normName | 59 | function | 1 |  |
-| normSku | 64 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
-| applyCharacteristics | 76 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
-| mapWithConcurrency | 108 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
-| newSyncResult | 143 | function | 1 |  |
-| **syncPromProducts** | 157 | function | 3 |  |
-| runSyncPromProducts | 192 | function | 1 |  |
+| normName | 61 | function | 1 |  |
+| normSku | 66 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
+| applyCharacteristics | 78 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
+| mapWithConcurrency | 110 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
+| newSyncResult | 145 | function | 1 |  |
+| **syncPromProducts** | 159 | function | 3 |  |
+| runSyncPromProducts | 194 | function | 1 |  |
 
 ### lib/shop/prom-image.ts
 
@@ -1926,29 +1928,31 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 11 | function | 4 |  |
-| **sendTelegramMessage** | 22 | function | 3 | Sends a Telegram message via the Bot API. |
-| **sendTelegramPhoto** | 51 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
-| escHtml | 94 | function | 2 |  |
-| safeUrl | 108 | function | 1 | URL sanitizer for href/src attributes. |
-| buildAdminOrderText | 116 | function | 1 | Plain-text version for the admin alert email. |
-| **buildAdminOrderHtml** | 147 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
-| **buildAdminOrderTelegramHtml** | 244 | function | 1 |  |
-| **nextAttemptDelayMs** | 298 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 312 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 340 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
-| sendNewOrderCustomerEmail | 406 | function | 2 | One channel of the new-order notification. |
-| sendNewOrderAdminEmail | 441 | function | 2 |  |
-| sendNewOrderTelegram | 466 | function | 2 |  |
-| sendShippedOrderEmail | 486 | function | 2 |  |
-| sendDeliveryStatusEmail | 520 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 555 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| normalizeOrder | 580 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 600 | function | 1 |  |
-| **notifyShippedOrder** | 605 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendOutboxRow | 621 | function | 1 |  |
-| reapStaleOutboxClaims | 663 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 696 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| money | 12 | function | 4 |  |
+| **sendTelegramMessage** | 23 | function | 3 | Sends a Telegram message via the Bot API. |
+| **sendTelegramPhoto** | 52 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
+| escHtml | 95 | function | 2 |  |
+| safeUrl | 109 | function | 1 | URL sanitizer for href/src attributes. |
+| buildAdminOrderText | 117 | function | 1 | Plain-text version for the admin alert email. |
+| **buildAdminOrderHtml** | 148 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
+| **buildAdminOrderTelegramHtml** | 245 | function | 1 |  |
+| **nextAttemptDelayMs** | 299 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 313 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 341 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| sendNewOrderCustomerEmail | 407 | function | 2 | One channel of the new-order notification. |
+| sendNewOrderAdminEmail | 442 | function | 2 |  |
+| sendNewOrderTelegram | 467 | function | 2 |  |
+| sendShippedOrderEmail | 487 | function | 2 |  |
+| sendDeliveryStatusEmail | 521 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 556 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 560 | function | 1 |  |
+| normalizeOrder | 585 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 605 | function | 1 |  |
+| **notifyShippedOrder** | 610 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 614 | function | 1 |  |
+| sendOutboxRow | 630 | function | 1 |  |
+| reapStaleOutboxClaims | 672 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 705 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -3743,21 +3747,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fillAuditTemplate** | 28 | function | 17 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 36 | function | 23 | Fire-and-forget audit logging for the admin center. |
-| **auditBy** | 70 | function | 31 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
+| **auditLog** | 37 | function | 23 | Fire-and-forget audit logging for the admin center. |
+| writeAuditLog | 41 | function | 1 |  |
+| **auditBy** | 75 | function | 31 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| persistErrorLog | 29 | function | 1 | Persist the error to the error_logs table for the admin Error Logs tab. |
-| safeTag | 79 | function | 1 |  |
-| safeText | 83 | function | 1 |  |
-| safeContext | 89 | function | 1 |  |
-| describeError | 116 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
-| escapeHtml | 128 | function | 1 |  |
-| **reportError** | 138 | function | 38 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| persistErrorLog | 30 | function | 1 | Persist the error to the error_logs table for the admin Error Logs tab. |
+| safeTag | 80 | function | 1 |  |
+| safeText | 84 | function | 1 |  |
+| safeContext | 90 | function | 1 |  |
+| describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
+| escapeHtml | 129 | function | 1 |  |
+| **reportError** | 139 | function | 38 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
 
@@ -4284,12 +4290,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SelectTrigger** | 15 | component | 24 |  |
+| **SelectTrigger** | 15 | component | 25 |  |
 | **SelectScrollUpButton** | 35 | component | 2 |  |
 | **SelectScrollDownButton** | 52 | component | 2 |  |
-| **SelectContent** | 70 | component | 24 |  |
+| **SelectContent** | 70 | component | 25 |  |
 | **SelectLabel** | 102 | component | 1 |  |
-| **SelectItem** | 114 | component | 24 |  |
+| **SelectItem** | 114 | component | 25 |  |
 | **SelectSeparator** | 137 | component | 1 |  |
 
 ### components/ui/sheet.tsx
@@ -4485,6 +4491,12 @@
 |---|--:|---|--:|---|
 | **decodeHtmlEntities** | 6 | function | 4 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
 | fromCode | 19 | function | 1 |  |
+
+### lib/keep-alive.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **keepAlive** | 9 | function | 5 | Keeps a fire-and-forget promise running past the response. |
 
 ### lib/text.ts
 
