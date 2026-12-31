@@ -124,3 +124,16 @@ export function parseCSV(text: string): ImportRow[] {
     return row as ImportRow
   })
 }
+
+/**
+ * Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50".
+ * NaN when unreadable or ambiguous ("1,299" may be 1299 or 1.299).
+ */
+export function parseFeedNumber(raw: unknown): number {
+  const s = String(raw ?? '').replace(/\s/g, '')
+  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s)
+  if (/^-?\d+,\d{1,2}$/.test(s)) return Number(s.replace(',', '.'))
+  if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'))
+  if (/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) return Number(s.replaceAll(',', ''))
+  return Number.NaN
+}

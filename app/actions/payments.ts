@@ -578,6 +578,15 @@ async function runRefund(
   if (!gateway) return { ok: false, message: 'Шлюз не найден' }
   const config = decryptConfigSecrets((gateway.config ?? {}) as Record<string, string>, GATEWAY_SECRET_KEYS)
 
+  // In test mode a refund is only simulated. Recording it for a payment taken
+  // before the switch would mark the money as returned while it never moved.
+  if (gateway.isTestMode && !payment.invoiceId?.startsWith('TEST-')) {
+    return {
+      ok: false,
+      message: 'Шлюз в тестовом режиме, а платёж реальный: деньги не вернутся. Выключите тестовый режим и повторите.',
+    }
+  }
+
   const total = Number(payment.amount)
   const alreadyRefunded = Number(payment.refundedAmount)
   const pendingAmount = Number(payment.pendingRefundAmount ?? 0)

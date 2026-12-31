@@ -6,9 +6,11 @@ import { Upload, X, Loader2, ImageIcon, Star, ArrowLeft, ArrowRight } from 'luci
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
-import { isOwnBlobUrl } from '@/lib/api/blob-url'
 import { MediaPickerButton } from '@/components/media/media-picker'
 
+// Removing a photo from a form only drops the link: the form may not be saved
+// and other products may use the file. Files are deleted in the media library,
+// which checks that nothing uses them.
 async function uploadToBlob(file: File, fallbackError: string): Promise<string> {
   const fd = new FormData()
   fd.append('file', file)
@@ -16,16 +18,6 @@ async function uploadToBlob(file: File, fallbackError: string): Promise<string> 
   const data = (await res.json()) as { url?: string; error?: string }
   if (!res.ok || !data.url) throw new Error(data.error || fallbackError)
   return data.url
-}
-
-// Best-effort remove from Blob storage. Never blocks the UI on failure.
-function deleteFromBlob(url: string) {
-  if (!isOwnBlobUrl(url)) return
-  void fetch('/api/admin/upload', {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
-  }).catch(() => {})
 }
 
 /* ------------------------------------------------------------------ */
@@ -57,7 +49,6 @@ export function ImageUploader({
       setError(null)
       try {
         const url = await uploadToBlob(file, t.toastSaveError)
-        if (value) deleteFromBlob(value)
         onChange(url)
       } catch (e) {
         setError(e instanceof Error ? e.message : t.toastSaveError)
@@ -65,7 +56,7 @@ export function ImageUploader({
         setBusy(false)
       }
     },
-    [onChange, value, t],
+    [onChange, t],
   )
 
   const box = size === 'sm' ? 'size-16' : 'size-28'
@@ -84,10 +75,7 @@ export function ImageUploader({
           <Image src={value || '/placeholder.svg'} alt={t.photoAlt} fill sizes="112px" unoptimized={isProxiedMedia(value)} className="object-cover" />
           <button
             type="button"
-            onClick={() => {
-              deleteFromBlob(value)
-              onChange(null)
-            }}
+            onClick={() => onChange(null)}
             aria-label={t.deletePhotoAria}
             className="absolute right-1 top-1 rounded-md bg-background/80 p-1 text-destructive opacity-0 shadow-sm transition-opacity hover:bg-background group-hover:opacity-100"
           >
@@ -184,8 +172,6 @@ export function ImageGalleryUploader({
   )
 
   function removeAt(index: number) {
-    const url = images[index]
-    if (url) deleteFromBlob(url)
     onChange(images.filter((_, i) => i !== index))
   }
 

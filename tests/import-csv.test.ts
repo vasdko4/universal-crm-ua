@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseCSV } from '@/lib/import-csv'
+import { parseCSV, parseFeedNumber } from '@/lib/import-csv'
 
 describe('parseCSV', () => {
   it('parses a simple ;-delimited file with Russian export headers', () => {
@@ -62,5 +62,16 @@ describe('parseCSV', () => {
       meta_description_uk: 'Купити Товар в PowerFox.',
       meta_description_ru: 'Купить Товар в PowerFox.',
     })
+  })
+})
+
+describe('parseFeedNumber', () => {
+  it('reads the usual price formats and refuses ambiguous ones', () => {
+    for (const [raw, value] of [
+      ['1299.5', 1299.5], ['1 299,50', 1299.5], ['1\u00a0299', 1299], ['1.299,50', 1299.5], ['1,299.50', 1299.5], ['-5', -5],
+    ] as const) {
+      expect(parseFeedNumber(raw), raw).toBe(value)
+    }
+    for (const raw of ['', '1,299', 'abc', '12 грн', '1e5']) expect(parseFeedNumber(raw), raw).toBeNaN()
   })
 })

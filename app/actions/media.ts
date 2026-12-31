@@ -4,13 +4,14 @@ import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
-import { backfillMedia, isMediaInUse, listMedia, type MediaItem } from '@/lib/media'
+import { backfillMedia, isMediaInUse, listMedia, MEDIA_PAGE_SIZE, type MediaItem } from '@/lib/media'
 import { deleteImage } from '@/lib/storage'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
-export async function getMedia(search = ''): Promise<MediaItem[]> {
+export async function getMedia(search = '', offset = 0): Promise<{ items: MediaItem[]; hasMore: boolean }> {
   await assertPermission('products')
-  return listMedia(search)
+  const items = await listMedia(search, Number.isInteger(offset) && offset > 0 ? offset : 0)
+  return { items, hasMore: items.length === MEDIA_PAGE_SIZE }
 }
 
 export async function updateMediaAlt(

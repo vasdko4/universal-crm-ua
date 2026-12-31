@@ -106,13 +106,15 @@ export default async function DashboardPage() {
         pool.query(
           `SELECT
              (SELECT COUNT(*) FROM products WHERE deleted_at IS NULL) AS products,
+             (SELECT COUNT(*) FROM payment_methods
+               WHERE code <> 'online' AND is_active = true) AS offline_payment,
              (SELECT COUNT(*) FROM delivery_methods
                WHERE code = 'nova_poshta' AND is_active = true
                  AND COALESCE(config->>'apiKey', '') <> '') AS delivery`,
         ),
       ])
       return [
-        { label: t.onboardingPayment, done: gateways.length > 0, href: '/admin/settings' },
+        { label: t.onboardingPayment, done: gateways.length > 0 || Number(counts.rows[0]?.offline_payment ?? 0) > 0, href: '/admin/settings' },
         { label: t.onboardingDelivery, done: Number(counts.rows[0]?.delivery ?? 0) > 0, href: '/admin/delivery' },
         { label: t.onboardingProducts, done: Number(counts.rows[0]?.products ?? 0) > 0, href: '/admin/products' },
         {

@@ -99,12 +99,14 @@ export function OrderDetail({
   const { locale, dict, canWrite } = useAdminI18n()
   const t = dict.orders
   const canEdit = canWrite('orders')
+  const canEditPayment = canEdit && canWrite('payments')
   const [isPending, startTransition] = useTransition()
   const [tracking, setTracking] = useState(order.trackingNumber ?? '')
   const [note, setNote] = useState(order.note ?? '')
   const [sending, setSending] = useState<string | null>(null)
   const [refundAmount, setRefundAmount] = useState('')
   const [refundDialog, setRefundDialog] = useState<'full' | 'partial' | null>(null)
+  const [confirmChange, setConfirmChange] = useState<{ text: string; apply: () => void } | null>(null)
   const [refunding, setRefunding] = useState(false)
   // A7: message from a createTtnForOrder that refused to auto-create
   // (no waybill found in the NP list / several waybills match) — shown in
@@ -161,6 +163,19 @@ export function OrderDetail({
       } catch {
         toast.error(t.toastError)
       }
+    })
+  }
+
+  function pickStatus(status: string) {
+    if (status !== 'cancelled') return changeStatus(status)
+    setConfirmChange({ text: t.changeConfirmCancelled, apply: () => changeStatus(status) })
+  }
+
+  function pickPayment(status: string) {
+    if (status !== 'refunded' && status !== 'partially_refunded') return changePayment(status)
+    setConfirmChange({
+      text: status === 'refunded' ? t.changeConfirmRefunded : t.changeConfirmPartial,
+      apply: () => changePayment(status),
     })
   }
 
@@ -353,7 +368,7 @@ export function OrderDetail({
         </div>
         {canEdit && (
           <div className="flex items-center gap-2">
-            <Select value={order.status} onValueChange={changeStatus} disabled={isPending}>
+            <Select value={order.status} onValueChange={pickStatus} disabled={isPending}>
               <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>
@@ -519,8 +534,8 @@ export function OrderDetail({
                 <p className="text-muted-foreground">
                   {paidWithLabel ?? t.paymentNotSelected}
                 </p>
-                {canEdit && (
-                  <Select value={order.paymentStatus} onValueChange={changePayment} disabled={isPending}>
+                {canEditPayment && (
+                  <Select value={order.paymentStatus} onValueChange={pickPayment} disabled={isPending}>
                     <SelectTrigger className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -595,7 +610,7 @@ export function OrderDetail({
                     </div>
                   ))}
                 </div>
-                {canEdit && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
+                {canEditPayment && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="refund-amount" className="text-xs text-muted-foreground">
                       {t.refundAmountLabel}
@@ -810,6 +825,26 @@ export function OrderDetail({
             <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
             <AlertDialogAction onClick={createTtnForced} disabled={isPending}>
               {t.ttnForceCreateConfirm}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmChange !== null} onOpenChange={(open) => !open && setConfirmChange(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.changeConfirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmChange?.text}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.changeConfirmKeep}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                confirmChange?.apply()
+                setConfirmChange(null)
+              }}
+            >
+              {t.changeConfirmAction}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

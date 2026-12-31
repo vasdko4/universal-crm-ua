@@ -135,6 +135,9 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
         ...current.prom,
         ...data.prom,
         apiToken: keepSecret(data.prom.apiToken, current.prom.apiToken),
+        // Written by the sync itself; the form only shows them and may be stale.
+        lastSyncAt: current.prom.lastSyncAt,
+        lastSyncSummary: current.prom.lastSyncSummary,
       }
     }
     if (data.storage) {

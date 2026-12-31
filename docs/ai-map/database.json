@@ -1929,6 +1929,7 @@
    "app/actions/settings.ts#updatePaymentMethod",
    "app/actions/shop.ts#buildIdempotentCheckoutResult",
    "app/actions/shop.ts#createStorefrontOrder",
+   "app/admin/page.tsx#DashboardPage",
    "lib/shop/queries.ts#getActivePaymentMethods"
   ],
   "writtenBy": [
@@ -2925,6 +2926,7 @@
    "app/actions/analytics.ts#getBestsellers",
    "app/actions/analytics.ts#getTopPaths",
    "app/actions/analytics.ts#getTopProductsPeriod",
+   "app/actions/categories.ts#getCategories",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
    "app/actions/feedback.ts#attachProductNames",
@@ -3107,6 +3109,7 @@
   ],
   "writtenBy": [
    "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#deleteTrashed",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/prom-import.ts#continuePromImport",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
@@ -4200,6 +4203,7 @@
   "readBy": [
    "app/actions/import.ts#getImportTasks",
    "app/actions/import.ts#deleteImportTask",
+   "app/actions/import.ts#runImport",
    "app/actions/prom-import.ts#continuePromImport",
    "app/actions/prom-import.ts#getUnfinishedPromImports"
   ],

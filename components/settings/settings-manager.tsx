@@ -126,14 +126,25 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
   const t = dict.settings
   const canEdit = canWrite('settings')
   const [data, setData] = useState<StoreSettingsData>(initial)
+  const [saved, setSaved] = useState<StoreSettingsData>(initial)
   const [section, setSection] = useState<Section>('general')
   const [pending, startTransition] = useTransition()
   const SECTION_GROUPS = getSectionGroups(t)
 
   function save() {
     startTransition(async () => {
-      const res = await updateStoreSettings(data)
-      if (res.success) toast.success(t.toastSettingsSaved)
+      // Only what was edited here: a tab opened earlier must not write its old
+      // copy of the other sections over newer changes.
+      const changed = Object.fromEntries(
+        Object.entries(data).filter(
+          ([key, value]) => JSON.stringify(value) !== JSON.stringify(saved[key as keyof StoreSettingsData]),
+        ),
+      ) as Partial<StoreSettingsData>
+      const res = await updateStoreSettings(changed)
+      if (res.success) {
+        setSaved(data)
+        toast.success(t.toastSettingsSaved)
+      }
       else if ('needsMigration' in res && res.needsMigration) toast.error(t.toastNeedsMigration, { duration: 8000 })
       else toast.error(t.toastSettingsSaveError)
     })

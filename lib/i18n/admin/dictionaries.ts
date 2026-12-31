@@ -196,6 +196,12 @@ export type AdminDictionary = {
     refundViaGateway: string
     refundPartial: string
     refundAmountLabel: string
+    changeConfirmTitle: string
+    changeConfirmAction: string
+    changeConfirmKeep: string
+    changeConfirmCancelled: string
+    changeConfirmRefunded: string
+    changeConfirmPartial: string
     refundConfirmTitle: string
     refundConfirmFull: string
     refundConfirmPartial: string
@@ -471,6 +477,8 @@ export type AdminDictionary = {
     pickTitle: string
     pickFromLibrary: string
     pickEmpty: string
+    pickMoreHint: string
+    loadMore: string
   }
   trash: {
     title: string
@@ -2375,6 +2383,14 @@ const uk: AdminDictionary = {
     refundViaGateway: 'Повернути через шлюз',
     refundPartial: 'Часткове повернення',
     refundAmountLabel: 'Сума повернення, ₴',
+    changeConfirmTitle: 'Змінити статус?',
+    changeConfirmAction: 'Так, змінити',
+    changeConfirmKeep: 'Ні, залишити',
+    changeConfirmCancelled: 'Замовлення буде скасовано, а товар повернеться на склад.',
+    changeConfirmRefunded:
+      'Програма лише запише повернення: гроші покупцеві ви повертаєте самі, товар повернеться на склад. Змінити статус назад не можна.',
+    changeConfirmPartial:
+      'Сума часткового повернення не записується, тому звіти рахуватимуть повну суму, а чек повернення не створиться. Змінити статус назад не можна.',
     refundConfirmTitle: 'Повернути кошти?',
     refundConfirmFull: 'Повне повернення на картку покупця. Скасувати цю операцію в шлюзі буде неможливо.',
     refundConfirmPartial: 'Повернути {{amount}} ₴ на картку покупця. Скасувати цю операцію в шлюзі буде неможливо.',
@@ -2650,6 +2666,8 @@ const uk: AdminDictionary = {
     pickTitle: 'Вибрати фото з медіатеки',
     pickFromLibrary: 'З медіатеки',
     pickEmpty: 'У медіатеці ще немає фото',
+    pickMoreHint: 'Показано останні фото. Старіші шукайте за назвою.',
+    loadMore: 'Показати ще',
   },
   trash: {
     title: 'Смітник',
@@ -4591,6 +4609,14 @@ const ru: AdminDictionary = {
     refundViaGateway: 'Вернуть через шлюз',
     refundPartial: 'Частичный возврат',
     refundAmountLabel: 'Сумма возврата, ₴',
+    changeConfirmTitle: 'Изменить статус?',
+    changeConfirmAction: 'Да, изменить',
+    changeConfirmKeep: 'Нет, оставить',
+    changeConfirmCancelled: 'Заказ будет отменён, а товар вернётся на склад.',
+    changeConfirmRefunded:
+      'Программа только запишет возврат: деньги покупателю вы возвращаете сами, товар вернётся на склад. Изменить статус обратно нельзя.',
+    changeConfirmPartial:
+      'Сумма частичного возврата не записывается, поэтому отчёты будут считать полную сумму, а чек возврата не создастся. Изменить статус обратно нельзя.',
     refundConfirmTitle: 'Вернуть средства?',
     refundConfirmFull: 'Полный возврат на карту покупателя. Отменить эту операцию в шлюзе будет невозможно.',
     refundConfirmPartial: 'Вернуть {{amount}} ₴ на карту покупателя. Отменить эту операцию в шлюзе будет невозможно.',
@@ -4866,6 +4892,8 @@ const ru: AdminDictionary = {
     pickTitle: 'Выбрать фото из медиатеки',
     pickFromLibrary: 'Из медиатеки',
     pickEmpty: 'В медиатеке ещё нет фото',
+    pickMoreHint: 'Показаны последние фото. Более старые ищите по названию.',
+    loadMore: 'Показать ещё',
   },
   trash: {
     title: 'Корзина',

@@ -2,11 +2,12 @@
 
 import { db, dbForClient, withDbClient } from '@/lib/db'
 import { importTasks, products } from '@/lib/db/schema'
-import { and, desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { recordStockMovement } from '@/lib/shop/stock-ledger'
+import { parseFeedNumber } from '@/lib/import-csv'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
 
 export type ImportRow = {
@@ -87,16 +88,27 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
   if (rows.length === 0) return { success: false, error: 'Файл не содержит товаров' }
   if (rows.length > 1000) return { success: false, error: 'Максимум 1000 товаров за один импорт' }
 
-  const [task] = await db
-    .insert(importTasks)
-    .values({
-      fileName,
-      sourceType,
-      status: 'processing',
-      totalItems: rows.length,
-      startedAt: new Date(),
-    })
-    .returning({ id: importTasks.id })
+  // One import at a time: two parallel runs of the same file would both miss
+  // the product in the lookup and insert it twice. A run older than 15 minutes
+  // is a crashed one and does not block.
+  const task = await withDbClient(async (client) => {
+    await client.query(`SELECT pg_advisory_xact_lock(hashtext('product-import'))`)
+    const tx = dbForClient(client)
+    const [running] = await tx
+      .select({ id: importTasks.id })
+      .from(importTasks)
+      .where(
+        and(eq(importTasks.status, 'processing'), gt(importTasks.startedAt, sql`NOW() - INTERVAL '15 minutes'`)),
+      )
+      .limit(1)
+    if (running) return null
+    const [row] = await tx
+      .insert(importTasks)
+      .values({ fileName, sourceType, status: 'processing', totalItems: rows.length, startedAt: new Date() })
+      .returning({ id: importTasks.id })
+    return row
+  })
+  if (!task) return { success: false, error: 'Інший імпорт ще триває. Дочекайтеся його завершення' }
 
   let success = 0
   let failed = 0
@@ -149,23 +161,25 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
       // clamped to 0. Fail the row with a clear message instead.
       const priceRaw = (row.price ?? '').toString().trim()
       if (!priceRaw) throw new Error('некоректна ціна: порожнє значення')
-      const price = Number(priceRaw)
+      const price = parseFeedNumber(priceRaw)
       if (!Number.isFinite(price) || price < 0 || price >= 100_000_000) throw new Error('некоректна ціна')
 
       const quantityRaw = (row.quantity ?? '').toString().trim()
       let quantity = 0
       if (quantityRaw) {
-        const q = Number(quantityRaw)
+        const q = parseFeedNumber(quantityRaw)
         if (!Number.isFinite(q)) throw new Error('некоректна кількість')
         if (q < 0) throw new Error("від'ємна кількість")
-        quantity = Math.min(999_999, Math.trunc(q))
+        if (q > 999_999) throw new Error('кількість більша за 999 999')
+        quantity = Math.trunc(q)
       }
       const oldPriceRaw = (row.old_price ?? '').toString().trim()
-      const oldPriceNum = oldPriceRaw ? Number(oldPriceRaw) : Number.NaN
+      const oldPriceNum = parseFeedNumber(oldPriceRaw)
       const oldPrice =
         oldPriceRaw && Number.isFinite(oldPriceNum) && oldPriceNum >= 0 && oldPriceNum < 100_000_000
-          ? row.old_price
+          ? String(oldPriceNum)
           : null
+      const oldPriceIgnored = oldPriceRaw !== '' && oldPrice == null
       // For price-only updates, an empty quantity/old_price cell means
       // "don't touch" — not "set to zero/clear".
       const hasQuantity = quantityRaw !== ''
@@ -247,6 +261,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
         })
       }
       success++
+      if (oldPriceIgnored) errors.push(`Строка ${i + 1}: стару ціну не розпізнано, її пропущено`)
     } catch (e) {
       failed++
       // Controlled row-validation errors carry our own message; DB errors

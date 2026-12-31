@@ -309,7 +309,7 @@ describe.skipIf(!available)('audit hardening on a live database', () => {
         `INSERT INTO orders (order_number, status, payment_status, total) VALUES ('R1', 'new', 'paid', 100) RETURNING id`,
       )
       const pay = await one(
-        `INSERT INTO payments (gateway_code, order_reference, amount, status) VALUES ('liqpay', 'R1', 100, 'paid') RETURNING id`,
+        `INSERT INTO payments (gateway_code, order_reference, invoice_id, amount, status) VALUES ('liqpay', 'R1', 'TEST-R1', 100, 'paid') RETURNING id`,
       )
       expect((await refundPayment(pay.id, 40)).ok).toBe(true)
       await vi.waitFor(async () => expect((await lastLog('payment')).details).toContain('40.00'))
