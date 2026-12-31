@@ -111,6 +111,7 @@ export function SearchBox({
               alt=""
               width={24}
               height={24}
+              unoptimized={isProxiedMedia(leadingIcon)}
               className="size-6 rounded-md object-contain"
             />
           </Link>
