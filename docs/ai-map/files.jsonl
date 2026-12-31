@@ -391,7 +391,7 @@
 {"path":"docs/audits/2026-11-11-powerfox-technical-audit.md","module":"devops","lines":45,"doc":"Powerfox technical audit — 2026-11-11 Scope and evidence"}
 {"path":"docs/audits/2026-12-30-project-audit.md","module":"devops","lines":202,"doc":"Аудит проекта, 2026-12-30"}
 {"path":"docs/audits/2026-12-31-admin-audit.md","module":"devops","lines":118,"doc":"Проверка всей админки по карте и коду — 31.12.2026"}
-{"path":"docs/audits/2026-12-31-full-audit.md","module":"devops","lines":447,"doc":"Полный отчёт проверки движка — 31.12.2026"}
+{"path":"docs/audits/2026-12-31-full-audit.md","module":"devops","lines":470,"doc":"Полный отчёт проверки движка — 31.12.2026"}
 {"path":"docs/audits/2026-12-31-map-audit.md","module":"devops","lines":113,"doc":"Проверка по карте 12 ботами — 2026-12-31"}
 {"path":"docs/db-backup.md","module":"devops","lines":163,"doc":"Database backups"}
 {"path":"docs/screenshots/catalog.png","module":"catalog","asset":true}
