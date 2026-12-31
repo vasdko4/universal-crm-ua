@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2230. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2233. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -3322,6 +3322,19 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 11 | route-handler | 0 | Same-origin image proxy for Prom.ua photos used in JSON-LD, Open Graph and the Google Merchant feed. |
+
+### app/uploads/[...path]/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 12 | route-handler | 0 |  |
+
+### app/uploads/[...path]/serve-local.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| resolveSafe | 22 | function | 1 |  |
+| **serveLocalUpload** | 31 | function | 1 |  |
 
 ### components/media/media-manager.tsx
 

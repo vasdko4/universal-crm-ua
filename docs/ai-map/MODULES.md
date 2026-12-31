@@ -24,14 +24,14 @@
 | [customers](#customers) | 28 | 2883 | 66 | customer_contacts, customers, user_addresses, user_favorites | i18n, shared, ui, storefront, auth, orders и ещё 7 |
 | [reviews](#reviews) | 14 | 1977 | 51 | product_questions, product_reviews | shared, ui, security, i18n, storefront, auth и ещё 3 |
 | [content](#content) | 20 | 3352 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
-| [media](#media) | 14 | 1536 | 60 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
+| [media](#media) | 18 | 1673 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 65 | 11898 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
 | [settings](#settings) | 24 | 4651 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1687 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
 | [storefront](#storefront) | 52 | 13521 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16366 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16399 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 16 | 634 | 41 | customers | i18n, db, storefront, analytics |
 
 ## i18n
@@ -665,6 +665,8 @@
 | [media/page.tsx](../../app/admin/media/page.tsx) | 11 | 1 |  |
 | [upload/route.ts](../../app/api/admin/upload/route.ts) | 128 | 2 |  |
 | [media/route.ts](../../app/api/media/route.ts) | 13 | 1 |  |
+| [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) | 17 | 1 |  |
+| [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) | 55 | 2 |  |
 | [media/media-manager.tsx](../../components/media/media-manager.tsx) | 209 | 1 |  |
 | [media/media-picker.tsx](../../components/media/media-picker.tsx) | 96 | 1 |  |
 | [api/blob-url.ts](../../lib/api/blob-url.ts) | 18 | 1 | True only for URLs that actually live in this project's Vercel Blob store. |
@@ -674,6 +676,8 @@
 | [shop/own-image-url.ts](../../lib/shop/own-image-url.ts) | 105 | 10 |  |
 | [lib/storage.ts](../../lib/storage.ts) | 327 | 19 | Product-photo storage driver. |
 | [scripts/migrate-images-to-blob.mjs](../../scripts/migrate-images-to-blob.mjs) | 85 | 2 | One-off migration: download every external (images.prom.ua) product image, upload it to Vercel Blob and rewrite the URLs in `products.images` and `order_items.image`. |
+| [imports/sample_products.csv](../../uploads/imports/sample_products.csv) | 6 | 0 |  |
+| [imports/sample_products.xml](../../uploads/imports/sample_products.xml) | 59 | 0 |  |
 
 ## catalog
 
@@ -980,9 +984,9 @@
 | [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
-| [README.docker.md](../../README.docker.md) | 261 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
-| [README.local.md](../../README.local.md) | 112 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 295 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
+| [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
+| [README.md](../../README.md) | 323 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |

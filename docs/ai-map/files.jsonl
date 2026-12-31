@@ -194,6 +194,8 @@
 {"path":"app/setup/page.tsx","module":"setup","lines":41,"functions":["generateMetadata","SetupPage"],"consts":["dynamic:9"],"env":["NODE_ENV"],"packages":["next"],"imports":["app/actions/db-config.ts","app/actions/setup.ts","components/setup/database-setup.tsx","components/setup/setup-wizard.tsx","lib/i18n/server.ts","lib/i18n/setup.ts"]}
 {"path":"app/sign-in/page.tsx","module":"auth","lines":42,"functions":["generateMetadata","SignInPage"],"consts":["dynamic:10"],"packages":["next"],"imports":["app/actions/setup.ts","components/auth/sign-in-form.tsx","lib/i18n/admin/dictionaries.ts","lib/i18n/server.ts","lib/session.ts","lib/store-settings.ts"]}
 {"path":"app/sitemap.ts","module":"feeds","lines":91,"functions":["sitemap"],"consts":["dynamic:14"],"packages":["next"],"imports":["lib/i18n/config.ts","lib/seo.ts","lib/shop/queries.ts","lib/store-settings.ts"]}
+{"path":"app/uploads/[...path]/route.ts","module":"media","lines":17,"functions":["GET"],"consts":["dynamic:10"],"env":["VERCEL"],"packages":["next"],"imports":["app/uploads/[...path]/serve-local.ts"]}
+{"path":"app/uploads/[...path]/serve-local.ts","module":"media","lines":55,"functions":["resolveSafe","serveLocalUpload"],"env":["UPLOADS_DIR"],"packages":["next","node:fs","node:path","node:stream"],"importedBy":["app/uploads/[...path]/route.ts"]}
 {"path":"CLAUDE.md","module":"devops","lines":175,"doc":"CLAUDE.md"}
 {"path":"components.json","module":"devops","lines":21}
 {"path":"components/abandoned-carts/abandoned-carts-manager.tsx","module":"cart","lines":251,"runtime":"client","functions":["tpl","statusLabels","money","timeAgo","AbandonedCartsManager","StatCard"],"packages":["lucide-react","next","react"],"imports":["app/actions/abandoned-carts.ts","components/ui/badge.tsx","components/ui/button.tsx","components/ui/card.tsx","lib/db/schema.ts","lib/hooks/use-admin-transition.ts","lib/i18n/admin/context.tsx","lib/i18n/admin/dictionaries.ts"],"importedBy":["app/admin/abandoned-carts/page.tsx"]}
@@ -938,5 +940,7 @@
 {"path":"tests/wheel.test.ts","module":"tests","lines":129,"packages":["node:fs","node:path","vitest"],"imports":["lib/shop/templates.ts","lib/shop/wheel-looks.ts","lib/shop/wheel-storage.ts","lib/shop/wheel.ts"]}
 {"path":"tests/xlsx.test.ts","module":"tests","lines":21,"packages":["vitest"],"imports":["lib/xlsx.ts"]}
 {"path":"tsconfig.json","module":"devops","lines":45}
+{"path":"uploads/imports/sample_products.csv","module":"media","lines":6}
+{"path":"uploads/imports/sample_products.xml","module":"media","lines":59}
 {"path":"vercel.json","module":"devops","lines":43}
 {"path":"vitest.config.ts","module":"tests","lines":16,"packages":["node:path","vitest"]}

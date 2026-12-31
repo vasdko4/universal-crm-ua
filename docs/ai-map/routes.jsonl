@@ -132,4 +132,5 @@
 {"url":"/setup","type":"page","method":"GET","file":"app/setup/page.tsx","line":16,"reads":["user"]}
 {"url":"/sign-in","type":"page","method":"GET","file":"app/sign-in/page.tsx","line":21,"guards":["getAdminUser","staffTwoFactorSatisfied"],"reads":["store_settings","user"]}
 {"url":"/sitemap.xml","type":"meta","method":"GET","file":"app/sitemap.ts","line":18,"reads":["articles","categories","pages","products","store_settings"]}
+{"url":"/uploads/[...path]","type":"route","method":"GET","file":"app/uploads/[...path]/route.ts","line":12}
 {"url":"/wishlist","type":"page","method":"GET","file":"app/(shop)/wishlist/page.tsx","line":5}
