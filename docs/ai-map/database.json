@@ -145,32 +145,27 @@
    {
     "name": "user_agent",
     "type": "text",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "is_bot",
     "type": "boolean",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    },
    {
     "name": "country",
     "type": "varchar(2)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "region",
     "type": "varchar(120)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "city",
     "type": "varchar(120)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    }
   ],
   "foreignKeys": [],
@@ -292,7 +287,6 @@
    "app/actions/articles.ts#listArticleCategories",
    "app/actions/articles.ts#createArticle",
    "app/actions/articles.ts#updateArticle",
-   "app/actions/articles.ts#createArticleCategory",
    "lib/shop/articles.ts#getPublishedArticleCategories",
    "lib/shop/articles.ts#getPublishedArticles",
    "lib/shop/articles.ts#getArticleBySlug",
@@ -300,7 +294,6 @@
    "scripts/seed-demo-content.mjs#main"
   ],
   "writtenBy": [
-   "app/actions/articles.ts#createArticleCategory",
    "scripts/seed-articles.mjs#main"
   ]
  },
@@ -1327,38 +1320,42 @@
    {
     "name": "idempotency_key",
     "type": "varchar(64)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "guest_access_token_hash",
     "type": "varchar(64)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "fiscal_receipt_id",
     "type": "varchar(64)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "fiscal_status",
     "type": "varchar(20)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "fiscal_code",
     "type": "varchar(64)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "fiscal_url",
     "type": "varchar(500)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
+   },
+   {
+    "name": "fiscal_attempts",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "fiscal_retry_at",
+    "type": "timestamptz",
+    "notNull": false
    }
   ],
   "foreignKeys": [],
@@ -1462,6 +1459,7 @@
    "lib/analytics/anomaly.ts#runAnomalyCheck",
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
    "lib/checkbox.ts#fiscalizeOrder",
    "lib/customers/sales.ts#getCustomerSales",
    "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
@@ -1483,12 +1481,14 @@
    "app/actions/orders.ts#updateOrderPayment",
    "app/actions/orders.ts#updateOrderDelivery",
    "app/actions/orders.ts#updateOrderNote",
-   "app/actions/orders.ts#updateOrderTags",
    "app/actions/payments.ts#completeRefundOrderSideEffects",
    "app/actions/shop.ts#issueGuestAccessToken",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
    "app/actions/ttn.ts#createTtnForOrder",
+   "lib/checkbox-queue.ts#runFiscalReceipt",
+   "lib/checkbox-queue.ts#queueFiscalReceipt",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
    "lib/checkbox.ts#fiscalizeOrder",
    "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
    "lib/payments/expire-pending.ts#expirePendingPayments",
@@ -1693,8 +1693,7 @@
    {
     "name": "show_in_footer",
     "type": "boolean",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    }
   ],
   "foreignKeys": [],
@@ -2024,14 +2023,12 @@
    {
     "name": "pending_refund_amount",
     "type": "numeric(12, 2)",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    },
    {
     "name": "pending_refund_at",
     "type": "timestamp",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    }
   ],
   "foreignKeys": [],
@@ -2059,7 +2056,7 @@
    "app/actions/orders.ts#updateOrderPayment",
    "app/actions/payments.ts#getPayments",
    "app/actions/payments.ts#refreshPaymentStatus",
-   "app/actions/payments.ts#refundPayment",
+   "app/actions/payments.ts#runRefund",
    "app/actions/payments.ts#markPaymentPaid",
    "app/actions/shop.ts#waitForInvoicePaymentUrl",
    "app/actions/shop.ts#buildIdempotentCheckoutResult",
@@ -2078,7 +2075,7 @@
    "app/actions/payments.ts#createPayment",
    "app/actions/payments.ts#finalizeRefundReserve",
    "app/actions/payments.ts#clearRefundReserve",
-   "app/actions/payments.ts#refundPayment",
+   "app/actions/payments.ts#runRefund",
    "app/actions/shop.ts#createStorefrontOrder",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment"
@@ -2870,14 +2867,12 @@
    {
     "name": "feed_title_uk",
     "type": "varchar(150)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    },
    {
     "name": "feed_title_ru",
     "type": "varchar(150)",
-    "notNull": false,
-    "from": "db/migrate.sql"
+    "notNull": false
    }
   ],
   "foreignKeys": [],
@@ -3865,26 +3860,27 @@
    {
     "name": "prom",
     "type": "jsonb",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    },
    {
     "name": "session_binding_enabled",
     "type": "boolean",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    },
    {
     "name": "storage",
     "type": "jsonb",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
    },
    {
     "name": "checkbox",
     "type": "jsonb",
-    "notNull": true,
-    "from": "db/migrate.sql"
+    "notNull": true
+   },
+   {
+    "name": "require_staff_2fa",
+    "type": "boolean",
+    "notNull": true
    }
   ],
   "foreignKeys": [],
@@ -3896,6 +3892,7 @@
    "lib/auth.ts#readGoogleCreds",
    "lib/prom/scheduler.ts#readSchedule",
    "lib/session.ts#validateSessionBinding",
+   "lib/session.ts#staffTwoFactorRequired",
    "lib/store-settings.ts#readSettingsRow",
    "scripts/encrypt-secrets.mjs#main"
   ],
@@ -3903,6 +3900,7 @@
    "app/actions/analytics.ts#saveCampaignSpend",
    "app/actions/settings-store.ts#writeStoreSettings",
    "app/actions/setup.ts#runSetup",
+   "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
    "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/prom/sync.ts#runSyncPromProducts",
    "scripts/encrypt-secrets.mjs#main"
@@ -3981,6 +3979,16 @@
     "name": "two_factor_pending_secret",
     "type": "varchar(255)",
     "notNull": false
+   },
+   {
+    "name": "two_factor_last_step",
+    "type": "bigint",
+    "notNull": false
+   },
+   {
+    "name": "two_factor_recovery_codes",
+    "type": "jsonb",
+    "notNull": true
    }
   ],
   "foreignKeys": [],
@@ -4009,6 +4017,8 @@
    "app/actions/staff-2fa.ts#disableStaffTwoFactor",
    "app/actions/staff-2fa.ts#verifyStaffTwoFactorLogin",
    "app/actions/staff-2fa.ts#currentUserRequiresTwoFactor",
+   "app/actions/staff-2fa.ts#regenerateRecoveryCodes",
+   "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
    "app/actions/users.ts#listUsers",
    "app/actions/users.ts#createUser",
    "app/actions/users.ts#deleteRole",
@@ -4017,6 +4027,7 @@
    "lib/auth.ts#buildAuth",
    "lib/session.ts#getAdminUserInner",
    "lib/session.ts#getShopUser",
+   "lib/session.ts#mustEnrollTwoFactor",
    "lib/session.ts#staffTwoFactorSatisfied",
    "scripts/e2e-bootstrap.mjs#main"
   ],
@@ -4029,9 +4040,11 @@
    "app/actions/shop-auth.ts#saveCustomerPhone",
    "app/actions/shop-auth.ts#updateCustomerProfile",
    "app/actions/shop-auth.ts#confirmEmailChange",
+   "app/actions/staff-2fa.ts#consumeCode",
    "app/actions/staff-2fa.ts#beginStaffTwoFactor",
    "app/actions/staff-2fa.ts#confirmStaffTwoFactor",
    "app/actions/staff-2fa.ts#disableStaffTwoFactor",
+   "app/actions/staff-2fa.ts#regenerateRecoveryCodes",
    "app/actions/users.ts#createUser",
    "app/actions/users.ts#updateUserRole",
    "app/actions/users.ts#setUserActive",
@@ -4555,8 +4568,8 @@
   ]
  },
  "ttn_attempts": {
-  "file": "db/migrate.sql",
-  "line": 385,
+  "file": "db/schema.sql",
+  "line": 886,
   "columns": [
    {
     "name": "id",
@@ -4617,8 +4630,8 @@
   ]
  },
  "notification_outbox": {
-  "file": "db/migrate.sql",
-  "line": 401,
+  "file": "db/schema.sql",
+  "line": 896,
   "columns": [
    {
     "name": "id",
@@ -4704,8 +4717,8 @@
   ]
  },
  "geo_cache": {
-  "file": "db/migrate.sql",
-  "line": 688,
+  "file": "db/schema.sql",
+  "line": 911,
   "columns": [
    {
     "name": "ip_hash",
@@ -4747,8 +4760,8 @@
   ]
  },
  "cron_jobs": {
-  "file": "db/migrate.sql",
-  "line": 700,
+  "file": "db/schema.sql",
+  "line": 918,
   "columns": [
    {
     "name": "id",
@@ -4798,8 +4811,8 @@
   ]
  },
  "error_logs": {
-  "file": "db/migrate.sql",
-  "line": 710,
+  "file": "db/schema.sql",
+  "line": 926,
   "columns": [
    {
     "name": "id",
@@ -4879,8 +4892,8 @@
   ]
  },
  "promotion_reservations": {
-  "file": "db/migrate.sql",
-  "line": 840,
+  "file": "db/schema.sql",
+  "line": 940,
   "columns": [
    {
     "name": "id",
@@ -4969,8 +4982,8 @@
   ]
  },
  "media_library": {
-  "file": "db/migrate.sql",
-  "line": 873,
+  "file": "db/schema.sql",
+  "line": 955,
   "columns": [
    {
     "name": "id",

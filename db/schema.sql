@@ -848,3 +848,138 @@ CREATE TABLE IF NOT EXISTS public.schema_migrations (
   applied_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT schema_migrations_single_row CHECK (id = 1)
 );
+
+-- ---------- Дополнения из db/migrate.sql ----------
+-- Чтобы пустая база по одному schema.sql получала полную схему (совпадение
+-- с migrate.sql проверяет tests/schema-complete.test.ts). Всё идемпотентно:
+-- db-setup применяет этот файл и к существующим базам, до migrate.sql.
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS user_agent text;
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS is_bot boolean NOT NULL DEFAULT false;
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS country varchar(2);
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS region varchar(120);
+ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS city varchar(120);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_is_bot ON analytics_events (is_bot);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_country ON analytics_events (country);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_region ON analytics_events (region);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "idempotency_key" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "guest_access_token_hash" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_receipt_id" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_status" varchar(20);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_code" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_url" varchar(500);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_attempts" integer DEFAULT 0 NOT NULL;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_retry_at" timestamptz;
+CREATE INDEX IF NOT EXISTS "idx_orders_fiscal_retry" ON "orders" ("fiscal_retry_at") WHERE "fiscal_retry_at" IS NOT NULL;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS show_in_footer boolean NOT NULL DEFAULT false;
+ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "pending_refund_amount" numeric(12, 2) NOT NULL DEFAULT '0';
+ALTER TABLE "payments" ADD COLUMN IF NOT EXISTS "pending_refund_at" timestamp with time zone;
+ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "feed_title_uk" varchar(150);
+ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "feed_title_ru" varchar(150);
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "prom" jsonb DEFAULT '{}'::jsonb NOT NULL;
+ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS session_binding_enabled boolean NOT NULL DEFAULT true;
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "storage" jsonb DEFAULT '{}'::jsonb NOT NULL;
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "checkbox" jsonb DEFAULT '{}'::jsonb NOT NULL;
+ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "require_staff_2fa" boolean DEFAULT false NOT NULL;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "two_factor_last_step" bigint;
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "two_factor_recovery_codes" jsonb DEFAULT '[]'::jsonb NOT NULL;
+ALTER TABLE "modal_ads" ALTER COLUMN "is_active" SET DEFAULT false;
+CREATE TABLE IF NOT EXISTS ttn_attempts (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL,
+  status TEXT NOT NULL,
+  ttn TEXT,
+  error TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ttn_attempts_order_id_idx ON ttn_attempts (order_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS notification_outbox (
+  id SERIAL PRIMARY KEY,
+  kind TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  order_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  last_error TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS notification_outbox_due_idx ON notification_outbox (status, next_attempt_at);
+CREATE UNIQUE INDEX IF NOT EXISTS notification_outbox_pending_unique_idx
+  ON notification_outbox (kind, channel, order_id) WHERE status = 'pending';
+CREATE TABLE IF NOT EXISTS geo_cache (
+  ip_hash varchar(64) PRIMARY KEY,
+  country varchar(2),
+  region varchar(120),
+  city varchar(120),
+  resolved_at timestamptz NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS cron_jobs (
+  id text PRIMARY KEY,
+  enabled boolean NOT NULL DEFAULT true,
+  last_run_at timestamptz,
+  last_status text,
+  last_error text,
+  updated_at timestamptz NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS error_logs (
+  id serial PRIMARY KEY,
+  created_at timestamptz NOT NULL DEFAULT NOW(),
+  tag text NOT NULL,
+  message text NOT NULL,
+  context jsonb,
+  occurrences integer NOT NULL DEFAULT 1,
+  first_seen timestamptz NOT NULL DEFAULT NOW(),
+  last_seen timestamptz NOT NULL DEFAULT NOW(),
+  resolved boolean NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS idx_error_logs_created_at ON error_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_error_logs_tag ON error_logs (tag);
+CREATE INDEX IF NOT EXISTS idx_error_logs_resolved ON error_logs (resolved);
+CREATE TABLE IF NOT EXISTS promotion_reservations (
+  id serial PRIMARY KEY,
+  promotion_id integer NOT NULL REFERENCES promotions(id) ON DELETE CASCADE,
+  order_id integer REFERENCES orders(id) ON DELETE CASCADE,
+  order_number varchar(100) NOT NULL,
+  status varchar(20) NOT NULL DEFAULT 'active',
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT NOW(),
+  consumed_at timestamptz,
+  released_at timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS promotion_reservations_active_order_idx
+  ON promotion_reservations (promotion_id, order_number) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS promotion_reservations_expires_idx
+  ON promotion_reservations (expires_at) WHERE status = 'active';
+CREATE TABLE IF NOT EXISTS "media_library" (
+  "id" serial PRIMARY KEY,
+  "url" varchar(500) NOT NULL UNIQUE,
+  "alt_uk" varchar(500) NOT NULL DEFAULT '',
+  "alt_ru" varchar(500) NOT NULL DEFAULT '',
+  "created_at" timestamptz DEFAULT now()
+);
+
+-- На старой базе здесь могут быть дубли. Их чистит migrate.sql, который идёт
+-- следом и сам создаёт индекс, поэтому нарушение уникальности не ошибка.
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idempotency_key ON orders (idempotency_key) WHERE idempotency_key IS NOT NULL;
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_tracking_number ON public.orders (tracking_number);
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_slug ON public.categories (slug);
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_product_groups_slug ON public.product_groups (slug);
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_user_addresses_one_default_per_user
+  ON "user_addresses" (user_id) WHERE is_default;
+EXCEPTION WHEN unique_violation THEN NULL;
+END $$;

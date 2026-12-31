@@ -9,6 +9,8 @@ import { decryptSecret } from '@/lib/secrets'
 import { reportError } from '@/lib/server-errors'
 
 export const dynamic = 'force-dynamic'
+// The fiscal receipt is issued in after(), past the response.
+export const maxDuration = 60
 
 // Browsers may land here with GET if the merchant cabinet mistakenly uses the
 // Service URL as approvedUrl/declinedUrl. Forward the shopper to the proper

@@ -7,6 +7,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { normPageParams } from '@/lib/api/helpers'
 import { stripToPlainText } from '@/lib/shop/sanitize'
@@ -170,8 +171,9 @@ export async function replyToReview(id: number, reply: string) {
 }
 
 export async function deleteReview(id: number) {
-  await assertWritePermission('reviews')
+  const user = await assertWritePermission('reviews')
   await db.delete(productReviews).where(eq(productReviews.id, id))
+  void auditBy(user, { action: 'delete', entity: 'review', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }
@@ -287,8 +289,9 @@ export async function answerQuestion(id: number, answer: string) {
 }
 
 export async function deleteQuestion(id: number) {
-  await assertWritePermission('reviews')
+  const user = await assertWritePermission('reviews')
   await db.delete(productQuestions).where(eq(productQuestions.id, id))
+  void auditBy(user, { action: 'delete', entity: 'review', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }

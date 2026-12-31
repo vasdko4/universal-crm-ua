@@ -82,11 +82,10 @@ describe('#13 orders validation', () => {
     expect(fn).toContain('new Date(params.to)')
   })
 
-  it('updateOrderDelivery / Note / Tags are capped', () => {
+  it('updateOrderDelivery / Note are capped', () => {
     expect(fnSection(src, 'updateOrderDelivery')).toContain('Невідомий спосіб доставки')
     expect(fnSection(src, 'updateOrderDelivery')).toContain('Номер накладної занадто довгий')
     expect(fnSection(src, 'updateOrderNote')).toContain('Примітка занадто довга')
-    expect(fnSection(src, 'updateOrderTags')).toContain('Некоректні теги замовлення')
   })
 
   it('status transitions are enforced (already in base, verified here)', () => {

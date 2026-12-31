@@ -1,6 +1,7 @@
 'use server'
 
 import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { stripTrailingSlashes } from '@/lib/text'
 
@@ -35,6 +36,7 @@ export async function triggerSelfUpdate(): Promise<{ ok: boolean; error?: string
       signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) return { ok: false, error: `updater_http_${res.status}` }
+    void auditBy(me, { action: 'update', entity: 'system' }, 'selfUpdateStarted')
     return { ok: true }
   } catch {
     return { ok: false, error: 'updater_unreachable' }

@@ -4,8 +4,8 @@ import { db } from '@/lib/db'
 import { articles, articleCategories } from '@/lib/db/schema'
 import { and, asc, count, desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { slugify } from '@/lib/slug'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { escapeLikeWildcards, ilikeEscaped, normPageParams, sanitizeSearch } from '@/lib/api/helpers'
 import { ensureUniqueSlug, validateTitle } from '@/lib/unique-slug'
 import { withSlugRetry } from '@/lib/product-slug'
@@ -279,49 +279,9 @@ export async function toggleArticleFeatured(id: number, isFeatured: boolean) {
 }
 
 export async function deleteArticle(id: number) {
-  await assertWritePermission('articles')
+  const user = await assertWritePermission('articles')
   await db.delete(articles).where(eq(articles.id, id))
-  revalidatePath('/admin/articles')
-  return { success: true }
-}
-
-// Postgres unique-violation (23505), unwrapping driver error nesting.
-function isUniqueViolation(e: unknown): boolean {
-  let cur: unknown = e
-  for (let i = 0; i < 4 && cur && typeof cur === 'object'; i++) {
-    if ('code' in cur && (cur as { code: unknown }).code === '23505') return true
-    cur = 'cause' in cur ? (cur as { cause: unknown }).cause : undefined
-  }
-  return false
-}
-
-export async function createArticleCategory(name: string) {
-  await assertWritePermission('articles')
-  if (!name.trim()) return { success: false, error: 'Название обязательно' }
-  if (name.trim().length > 150) return { success: false, error: 'Название не должно превышать 150 символов' }
-  // BUGFIX: slugify() alone collided on duplicate names → unique violation
-  // → unhandled 500. Suffix until free; retry once on a concurrent race.
-  const base = slugify(name) || 'category'
-  let slug = base
-  for (let attempt = 0; attempt < 5; attempt++) {
-    slug = attempt === 0 ? base : `${base}-${attempt + 1}`
-    const [existing] = await db
-      .select({ id: articleCategories.id })
-      .from(articleCategories)
-      .where(eq(articleCategories.slug, slug))
-      .limit(1)
-    if (!existing) break
-  }
-  try {
-    await db.insert(articleCategories).values({ name: name.trim(), slug })
-  } catch (e) {
-    if (isUniqueViolation(e)) {
-      const retrySlug = `${base}-${Date.now().toString(36)}`
-      await db.insert(articleCategories).values({ name: name.trim(), slug: retrySlug })
-    } else {
-      throw e
-    }
-  }
+  void auditBy(user, { action: 'delete', entity: 'article', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/articles')
   return { success: true }
 }

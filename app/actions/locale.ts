@@ -1,7 +1,8 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
-import { clientIpFromHeaders } from '@/lib/api/rate-limit'
+import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
+import { hashIp } from '@/lib/analytics/visitor'
 import { revalidatePath } from 'next/cache'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -30,10 +31,12 @@ export async function setLocale(value: string) {
   // only ever used as a default suggestion, never to silently override an
   // explicit per-browser cookie choice.
   const ip = await actionClientIp()
-  if (ip) {
+  // Only a hash is stored, and the row is dropped after 90 days unused
+  // (cron analytics-retention).
+  if (ip && !(await isRateLimited('set-locale', ip, 10))) {
     await db
       .insert(localeByIp)
-      .values({ ip, locale })
+      .values({ ip: hashIp(ip), locale })
       .onConflictDoUpdate({ target: localeByIp.ip, set: { locale, updatedAt: new Date() } })
       .catch(() => {})
   }
@@ -51,7 +54,7 @@ export async function setLocale(value: string) {
 export async function getLocaleForCurrentIp(): Promise<Locale | null> {
   const ip = await actionClientIp()
   if (!ip) return null
-  const [row] = await db.select().from(localeByIp).where(eq(localeByIp.ip, ip)).limit(1)
+  const [row] = await db.select().from(localeByIp).where(eq(localeByIp.ip, hashIp(ip))).limit(1)
   if (!row || !isLocale(row.locale)) return null
   return row.locale
 }

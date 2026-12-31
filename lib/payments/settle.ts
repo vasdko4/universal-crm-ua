@@ -287,11 +287,12 @@ export async function settlePayment(
     // never throws, so an Ads outage can never break settlement.
     // Checkbox ПРРО fiscal receipt: only the firePaidEffects caller
     // issues it, and fiscalizeOrder is idempotent via
-    // the stored receipt UUID. Best-effort — never breaks settlement; a
-    // failed receipt stays visible in the order card for manual retry.
+    // the stored receipt UUID. Runs after the response: opening a shift and
+    // waiting for the signature can take 20s+, longer than a gateway waits.
+    // A failed receipt is retried by the expire-pending cron.
     if (firePaidEffects) {
-      const { fiscalizeOrder } = await import('@/lib/checkbox')
-      await fiscalizeOrder(order.id)
+      const { queueFiscalReceipt } = await import('@/lib/checkbox-queue')
+      await queueFiscalReceipt(order.id)
     }
     if (firePaidEffects) {
       const { uploadOfflineConversion } = await import('@/lib/ads/offline-conversions')

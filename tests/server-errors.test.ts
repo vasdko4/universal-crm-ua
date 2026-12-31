@@ -40,6 +40,15 @@ describe('reportError', () => {
     })
   })
 
+  it('names the error class and machine code, never the message', async () => {
+    const pg = Object.assign(new Error('Key (email)=(private@example.com) exists'), { name: 'error', code: '23505' })
+    await reportError('test.tag', new TypeError('fetch failed private', { cause: { code: 'ECONNREFUSED' } }))
+    await reportError('test.tag', new Error('Failed query private', { cause: pg }))
+    await reportError('test.tag', Object.assign(new Error('x'), { name: 'a@b.c', code: 'private value' }))
+    const types = errSpy.mock.calls.map((c) => JSON.parse(String(c[0])).errorType)
+    expect(types).toEqual(['TypeError ECONNREFUSED', 'Error 23505', 'Error'])
+  })
+
   it('handles non-Error values without logging their contents', async () => {
     await reportError('test.tag', 'private@example.com')
     const line = JSON.parse(String(errSpy.mock.calls[0][0]))

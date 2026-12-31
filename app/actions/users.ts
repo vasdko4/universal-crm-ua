@@ -6,7 +6,7 @@ import { getAuth } from '@/lib/auth'
 import { db, pool } from '@/lib/db'
 import { roles } from '@/lib/db/schema'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
-import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { getLocale } from '@/lib/i18n/server'
 import type { Locale } from '@/lib/i18n/config'
@@ -278,6 +278,10 @@ export async function saveRole(input: {
       isSystem: false,
     })
   }
+  void auditBy(me, { action: 'security', entity: 'role', entityId: input.id ?? input.code }, 'roleSaved', {
+    name: input.name,
+    permissions: input.permissions.join(', ') || '—',
+  })
   revalidatePath('/admin/users')
   return { success: true as const, error: undefined as string | undefined }
   } catch (e) {
@@ -287,7 +291,7 @@ export async function saveRole(input: {
 }
 
 export async function deleteRole(id: number) {
-  await requireAdminGuard()
+  const me = await requireAdminGuard()
   const [existing] = await db.select().from(roles).where(eq(roles.id, id)).limit(1)
   // BUGFIX: reported success even when the role id didn't exist (0 rows).
   if (!existing) return { success: false, error: getAdminDictionary((await getAdminUser())?.locale ?? (await getLocale())).users.unknownRole }
@@ -300,6 +304,7 @@ export async function deleteRole(id: number) {
   }
   const deleted = await db.delete(roles).where(eq(roles.id, id)).returning({ id: roles.id })
   if (deleted.length === 0) return { success: false, error: getAdminDictionary((await getAdminUser())?.locale ?? (await getLocale())).users.unknownRole }
+  void auditBy(me, { action: 'security', entity: 'role', entityId: id }, 'recordDeleted', { name: existing.name })
   revalidatePath('/admin/users')
   return { success: true }
 }

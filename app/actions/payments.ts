@@ -7,6 +7,7 @@ import { desc, eq, count } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { getPublicSiteUrl } from '@/lib/seo'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import {
@@ -94,7 +95,7 @@ export async function updateGateway(
   }
   data = { ...data, config: filteredConfig }
   try {
-    await assertWritePermission('payments')
+    const me = await assertWritePermission('payments')
     const [known] = await db
       .select({ code: paymentGateways.code })
       .from(paymentGateways)
@@ -153,6 +154,16 @@ export async function updateGateway(
         updatedAt: new Date(),
       })
       .where(eq(paymentGateways.code, code))
+    // Field names only — a key value must never reach the log.
+    const plainPrev = decryptConfigSecrets(prev, GATEWAY_SECRET_KEYS)
+    const plainNext = decryptConfigSecrets(next, GATEWAY_SECRET_KEYS)
+    const changed = Object.keys(plainNext).filter((k) => (plainNext[k] ?? '') !== (plainPrev[k] ?? ''))
+    void auditBy(me, { action: 'settings', entity: 'payment', entityId: code }, 'gatewayUpdated', {
+      code,
+      active: data.isActive ? '+' : '−',
+      test: data.isTestMode ? '+' : '−',
+      keys: changed.join(', ') || '—',
+    })
     revalidatePath('/admin/payments')
     revalidateTag(CACHE_TAGS.checkout, 'max')
     const tokenChecked = code === 'monobank' && data.isActive && !data.isTestMode && Boolean(next.token)
@@ -436,6 +447,7 @@ async function completeRefundOrderSideEffects(
   payment: typeof payments.$inferSelect,
   refundAmount: number,
   planStatus: 'refunded' | 'partially_refunded',
+  actor: string,
 ): Promise<void> {
   const [linked] = await db
     .select({ id: orders.id, status: orders.status })
@@ -451,7 +463,7 @@ async function completeRefundOrderSideEffects(
     orderId: linked.id,
     type: 'payment',
     message: `Возврат ${refundAmount.toFixed(2)} ${payment.currency} выполнен через шлюз`,
-    actor: 'Платёжный шлюз',
+    actor,
   })
   if (planStatus === 'refunded' && linked.status !== 'cancelled') {
     await restoreStockOnce(linked.id)
@@ -465,7 +477,7 @@ async function completeRefundOrderSideEffects(
         orderId: linked.id,
         type: 'note',
         message: `Использование промокода освобождено (полный возврат): ${released.map((r) => r.promoCode ?? `#${r.promotionId}`).join(', ')}`,
-        actor: 'Платёжный шлюз',
+        actor,
       })
     }
   }
@@ -516,6 +528,34 @@ export async function refundPayment(
   amount?: number,
 ): Promise<ActionResult> {
   const me = await assertWritePermission('payments')
+  const attempt: RefundAttempt = {}
+  const result = await runRefund(me, paymentId, amount, attempt)
+  // Logged once the money question was put to the gateway: confirmed refunds
+  // and unconfirmed attempts alike. Plain validation refusals are not.
+  if (attempt.payment && (result.ok || attempt.sent)) {
+    void auditBy(
+      me,
+      { action: 'update', entity: 'payment', entityId: paymentId },
+      result.ok ? 'refundDone' : 'refundFailed',
+      {
+        amount: (attempt.amount ?? 0).toFixed(2),
+        currency: attempt.payment.currency,
+        order: attempt.payment.orderReference,
+        reason: result.message ?? '—',
+      },
+    )
+  }
+  return result
+}
+
+type RefundAttempt = { payment?: typeof payments.$inferSelect; amount?: number; sent?: boolean }
+
+async function runRefund(
+  me: { id: string; name: string },
+  paymentId: number,
+  amount: number | undefined,
+  attempt: RefundAttempt,
+): Promise<ActionResult> {
   // Audit #16: refundPayment had no rate limit in the 3.4.108 base (the
   // audit's "existing isRateLimited" did not exist). refundOrder
   // (app/actions/orders.ts) delegates here, so this single gate covers both
@@ -525,6 +565,7 @@ export async function refundPayment(
   }
   const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId))
   if (!payment) return { ok: false, message: 'Платёж не найден' }
+  attempt.payment = payment
   if (payment.status === 'refunded') {
     return { ok: false, message: 'Платёж уже полностью возвращён' }
   }
@@ -543,6 +584,7 @@ export async function refundPayment(
   // against the gateway BEFORE trusting any local flag — otherwise the retry
   // is permanently blocked by the poisoned refunded_amount.
   if (pendingAmount > 0) {
+    attempt.amount = pendingAmount
     const reconciled = await reconcilePendingRefundAtGateway(payment, config)
     if (reconciled.outcome === 'unknown') {
       return {
@@ -578,7 +620,7 @@ export async function refundPayment(
           console.error('[refundPayment] logEvent failed:', (e as Error).message, { paymentId })
         }
         revalidatePath('/admin/payments')
-        await completeRefundOrderSideEffects(payment, pendingAmount, reconciled.status)
+        await completeRefundOrderSideEffects(payment, pendingAmount, reconciled.status, me.name)
         return {
           ok: true,
           message: `Возврат ${pendingAmount.toFixed(2)} ${payment.currency} подтверждён у шлюза (завершена прерванная попытка)`,
@@ -589,7 +631,7 @@ export async function refundPayment(
       const [fresh] = await db.select().from(payments).where(eq(payments.id, paymentId))
       if (fresh && Number(fresh.refundedAmount) >= reconciled.newRefunded - 0.001) {
         revalidatePath('/admin/payments')
-        await completeRefundOrderSideEffects(fresh, pendingAmount, reconciled.status)
+        await completeRefundOrderSideEffects(fresh, pendingAmount, reconciled.status, me.name)
         return {
           ok: true,
           message: `Возврат ${pendingAmount.toFixed(2)} ${payment.currency} подтверждён у шлюза (завершена прерванная попытка)`,
@@ -657,6 +699,8 @@ export async function refundPayment(
     await clearRefundReserve(paymentId, refundAmount)
   }
 
+  attempt.amount = refundAmount
+  attempt.sent = true
   let result: GatewayResult
   try {
     if (gateway.isTestMode) {
@@ -729,7 +773,7 @@ export async function refundPayment(
   }
 
   revalidatePath('/admin/payments')
-  await completeRefundOrderSideEffects(payment, refundAmount, plan.status)
+  await completeRefundOrderSideEffects(payment, refundAmount, plan.status, me.name)
   return {
     ok: true,
     message: `Возврат ${refundAmount.toFixed(2)} ${payment.currency} выполнен`,
@@ -739,7 +783,7 @@ export async function refundPayment(
 /* ------------------------- Simulation (test mode) ------------------------ */
 
 export async function markPaymentPaid(paymentId: number): Promise<ActionResult> {
-  await assertWritePermission('payments')
+  const me = await assertWritePermission('payments')
   const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId))
   if (!payment) return { ok: false, message: 'Платёж не найден' }
   const gateway = await getGateway(payment.gatewayCode)
@@ -767,6 +811,9 @@ export async function markPaymentPaid(paymentId: number): Promise<ActionResult> 
       return { ok: false, message: 'Сумма платежа меньше итога заказа — отметка отклонена (см. историю заказа)' }
     }
   }
+  void auditBy(me, { action: 'update', entity: 'payment', entityId: paymentId }, 'paymentMarkedPaid', {
+    order: payment.orderReference,
+  })
   revalidatePath('/admin/payments')
   return { ok: true, message: 'Платёж отмечен как оплаченный' }
 }

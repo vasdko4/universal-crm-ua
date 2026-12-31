@@ -108,6 +108,23 @@ function safeContext(context: ReportErrorOptions['context']) {
   return safe
 }
 
+/**
+ * Class name plus machine code ("error 23505", "TypeError", "Error
+ * ECONNREFUSED"). Both come from a fixed vocabulary, unlike the message, so
+ * they say what broke without leaking what was in the request.
+ */
+function describeError(error: Error): string {
+  const name = /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(error.name) ? error.name : 'Error'
+  let cur: unknown = error
+  for (let i = 0; i < 4 && cur && typeof cur === 'object'; i++) {
+    const code = (cur as { code?: unknown }).code
+    // SQLSTATE (23505) or a Node/undici code (ECONNREFUSED, UND_ERR_SOCKET).
+    if (typeof code === 'string' && /^([0-9A-Z]{5}|[A-Z][A-Z_]{2,39})$/.test(code)) return `${name} ${code}`
+    cur = (cur as { cause?: unknown }).cause
+  }
+  return name
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
@@ -127,7 +144,7 @@ export async function reportError(
     const normalizedTag = safeTag(tag)
     let errorType: string = typeof error
     try {
-      if (error instanceof Error) errorType = 'Error'
+      if (error instanceof Error) errorType = describeError(error)
     } catch {
       // Treat unusual proxy objects as opaque.
     }

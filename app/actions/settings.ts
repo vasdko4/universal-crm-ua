@@ -6,6 +6,7 @@ import { asc, eq } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { decryptSecret, encryptConfigSecrets, DELIVERY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { searchCities, searchWarehouses, type NpCity, type NpWarehouse } from '@/lib/delivery/nova-poshta'
 
@@ -69,7 +70,7 @@ export async function updateDeliveryMethod(
   const configError = validateMethodConfig(data)
   if (configError) return { ok: false, message: configError }
   try {
-    await assertWritePermission('delivery')
+    const me = await assertWritePermission('delivery')
     const [method] = await db
       .select()
       .from(deliveryMethods)
@@ -102,6 +103,11 @@ export async function updateDeliveryMethod(
       // encryptConfigSecrets is idempotent, so this is a safe migration.
       .set({ isActive, config: encryptConfigSecrets(merged, DELIVERY_CONFIG_SECRET_KEYS), updatedAt: new Date() })
       .where(eq(deliveryMethods.code, code))
+    void auditBy(me, { action: 'settings', entity: 'delivery', entityId: code }, 'methodUpdated', {
+      code,
+      active: isActive ? '+' : '−',
+      keys: Object.keys(data.config).join(', ') || '—',
+    })
     revalidatePath('/admin/delivery')
     revalidateTag(CACHE_TAGS.checkout, 'max')
     return { ok: true, message: 'Настройки доставки сохранены' }
@@ -188,7 +194,7 @@ export async function updatePaymentMethod(
   const configError = validateMethodConfig(data)
   if (configError) return { ok: false, message: configError }
   try {
-    await assertWritePermission('payments')
+    const me = await assertWritePermission('payments')
     const [method] = await db
       .select()
       .from(paymentMethods)
@@ -202,6 +208,11 @@ export async function updatePaymentMethod(
       .update(paymentMethods)
       .set({ isActive: data.isActive, config: merged, updatedAt: new Date() })
       .where(eq(paymentMethods.code, code))
+    void auditBy(me, { action: 'settings', entity: 'payment', entityId: code }, 'methodUpdated', {
+      code,
+      active: data.isActive ? '+' : '−',
+      keys: Object.keys(data.config).join(', ') || '—',
+    })
     revalidatePath('/admin/payments')
     revalidateTag(CACHE_TAGS.checkout, 'max')
     return { ok: true, message: 'Настройки оплаты сохранены' }

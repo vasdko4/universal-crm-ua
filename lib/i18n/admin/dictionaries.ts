@@ -60,6 +60,18 @@ export type AdminDictionary = {
     twoFactorSubmit: string
   }
   twoFactor: {
+    recoveryTitle: string
+    recoveryHint: string
+    recoveryLeft: string
+    recoveryRegenerate: string
+    recoveryCopy: string
+    recoveryCopied: string
+    codePlaceholder: string
+    requireTitle: string
+    requireHint: string
+    requireNeedOwn: string
+    requireSaved: string
+    mustEnroll: string
     pageTitle: string
     pageSubtitle: string
     title: string
@@ -1421,6 +1433,15 @@ export type AdminDictionary = {
     entityCategory: string
     entityLogs: string
     entityRole: string
+    entityPayment: string
+    entityDelivery: string
+    entityArticle: string
+    entityPage: string
+    entityGroup: string
+    entityCustomer: string
+    entityReview: string
+    entityMedia: string
+    entitySystem: string
   }
   cron: {
     pageTitle: string
@@ -2070,6 +2091,30 @@ export type AdminDictionary = {
     saveChanges: string
   }
   auditLog: {
+    recordDeleted: string
+    productsPurged: string
+    trashEmptied: string
+    gatewayUpdated: string
+    refundDone: string
+    refundFailed: string
+    paymentMarkedPaid: string
+    methodUpdated: string
+    promotionCreated: string
+    promotionUpdated: string
+    promotionEnabled: string
+    promotionDisabled: string
+    roleSaved: string
+    twoFactorOn: string
+    twoFactorOff: string
+    twoFactorCodesRegenerated: string
+    twoFactorRecoveryUsed: string
+    twoFactorRequiredOn: string
+    twoFactorRequiredOff: string
+    cronToggled: string
+    cronRunNow: string
+    selfUpdateStarted: string
+    migrationsApplied: string
+    photosMigrated: string
     cartReminderSent: string
     cartsHidden: string
     logsClearedOld: string
@@ -2141,10 +2186,22 @@ const uk: AdminDictionary = {
     error: 'Помилка',
     signInError: 'Помилка входу',
     twoFactorTitle: 'Код з додатка',
-    twoFactorHint: 'Введіть 6-значний код Google Authenticator / Authy',
+    twoFactorHint: 'Введіть 6-значний код Google Authenticator / Authy або резервний код',
     twoFactorSubmit: 'Підтвердити',
   },
   twoFactor: {
+    recoveryTitle: 'Резервні коди',
+    recoveryHint: 'Збережіть ці коди. Кожен спрацює один раз, якщо телефона немає під рукою. Більше ми їх не покажемо.',
+    recoveryLeft: 'Резервних кодів залишилось: {{count}}',
+    recoveryRegenerate: 'Створити нові коди',
+    recoveryCopy: 'Скопіювати',
+    recoveryCopied: 'Коди скопійовано',
+    codePlaceholder: 'Код або резервний код',
+    requireTitle: '2FA обов’язкова для всіх співробітників',
+    requireHint: 'Без увімкненої 2FA співробітник побачить лише цю сторінку.',
+    requireNeedOwn: 'Спочатку увімкніть 2FA для свого акаунта',
+    requireSaved: 'Збережено',
+    mustEnroll: 'Власник магазину зробив 2FA обов’язковою. Увімкніть її, щоб продовжити роботу.',
     pageTitle: 'Безпека входу',
     pageSubtitle: 'Додатковий код з Authenticator при вході в адмінку',
     title: '2FA (Authenticator)',
@@ -3574,6 +3631,15 @@ const uk: AdminDictionary = {
     entityCategory: 'Категорія',
     entityLogs: 'Логи',
     entityRole: 'Роль',
+    entityPayment: 'Оплати',
+    entityDelivery: 'Доставка',
+    entityArticle: 'Статті',
+    entityPage: 'Сторінки',
+    entityGroup: 'Групи товарів',
+    entityCustomer: 'Клієнти',
+    entityReview: 'Відгуки',
+    entityMedia: 'Медіа',
+    entitySystem: 'Система',
   },
   cron: {
     pageTitle: 'Cron-завдання',
@@ -3604,7 +3670,7 @@ const uk: AdminDictionary = {
     notificationRetryName: 'Повтор сповіщень',
     notificationRetryDesc: 'Повторна відправка сповіщень про замовлення, що не дійшли',
     analyticsRetentionName: 'Очищення аналітики',
-    analyticsRetentionDesc: 'Видалення старих аналітичних даних',
+    analyticsRetentionDesc: 'Видалення старої аналітики, покинутих кошиків (180 днів), журналу дій (рік), подій оплат (3 роки) і прострочених сесій',
     expirePendingName: 'Прострочені замовлення',
     expirePendingDesc: 'Скасування неоплачених замовлень із вичерпаним терміном',
     anomalyAlertName: 'Алерти аномалій',
@@ -4230,6 +4296,30 @@ const uk: AdminDictionary = {
     saveChanges: 'Зберегти зміни',
   },
   auditLog: {
+    recordDeleted: 'Видалено: {{name}}',
+    productsPurged: 'Видалено назавжди товарів: {{count}} (id: {{ids}})',
+    trashEmptied: 'Кошик товарів очищено',
+    gatewayUpdated: 'Змінено шлюз {{code}}: увімкнено — {{active}}, тестовий режим — {{test}}, змінені поля: {{keys}}',
+    refundDone: 'Повернення {{amount}} {{currency}} за замовленням {{order}}',
+    refundFailed: 'Спроба повернення {{amount}} {{currency}} за замовленням {{order}} не підтверджена: {{reason}}',
+    paymentMarkedPaid: 'Оплату {{order}} позначено вручну (тестовий режим)',
+    methodUpdated: 'Змінено спосіб {{code}}: увімкнено — {{active}}, поля: {{keys}}',
+    promotionCreated: 'Створено акцію «{{name}}»',
+    promotionUpdated: 'Змінено акцію «{{name}}»',
+    promotionEnabled: 'Акцію увімкнено',
+    promotionDisabled: 'Акцію вимкнено',
+    roleSaved: 'Збережено роль «{{name}}», права: {{permissions}}',
+    twoFactorOn: '2FA увімкнено',
+    twoFactorOff: '2FA вимкнено',
+    twoFactorCodesRegenerated: 'Створено нові резервні коди 2FA',
+    twoFactorRecoveryUsed: 'Вхід за резервним кодом 2FA, залишилось: {{left}}',
+    twoFactorRequiredOn: '2FA стала обов’язковою для всіх співробітників',
+    twoFactorRequiredOff: '2FA більше не обов’язкова',
+    cronToggled: 'Завдання {{id}}: увімкнено — {{enabled}}',
+    cronRunNow: 'Завдання {{id}} запущено вручну',
+    selfUpdateStarted: 'Запущено оновлення системи',
+    migrationsApplied: 'Застосовано оновлення бази даних',
+    photosMigrated: 'Фото перенесено в S3: {{count}}',
     cartReminderSent: 'Надіслано нагадування на {{email}}',
     cartsHidden: 'Приховано кошиків: {{count}}',
     logsClearedOld: 'Очищення логів старіших за {{days}} дн. ({{count}})',
@@ -4305,6 +4395,18 @@ const ru: AdminDictionary = {
     twoFactorSubmit: 'Подтвердить',
   },
   twoFactor: {
+    recoveryTitle: 'Резервные коды',
+    recoveryHint: 'Сохраните эти коды. Каждый сработает один раз, если телефона нет под рукой. Больше мы их не покажем.',
+    recoveryLeft: 'Резервных кодов осталось: {{count}}',
+    recoveryRegenerate: 'Создать новые коды',
+    recoveryCopy: 'Скопировать',
+    recoveryCopied: 'Коды скопированы',
+    codePlaceholder: 'Код или резервный код',
+    requireTitle: '2FA обязательна для всех сотрудников',
+    requireHint: 'Без включённой 2FA сотрудник увидит только эту страницу.',
+    requireNeedOwn: 'Сначала включите 2FA для своего аккаунта',
+    requireSaved: 'Сохранено',
+    mustEnroll: 'Владелец магазина сделал 2FA обязательной. Включите её, чтобы продолжить работу.',
     pageTitle: 'Безопасность входа',
     pageSubtitle: 'Дополнительный код из Authenticator при входе в админку',
     title: '2FA (Authenticator)',
@@ -5734,6 +5836,15 @@ const ru: AdminDictionary = {
     entityCategory: 'Категория',
     entityLogs: 'Логи',
     entityRole: 'Роль',
+    entityPayment: 'Оплаты',
+    entityDelivery: 'Доставка',
+    entityArticle: 'Статьи',
+    entityPage: 'Страницы',
+    entityGroup: 'Группы товаров',
+    entityCustomer: 'Клиенты',
+    entityReview: 'Отзывы',
+    entityMedia: 'Медиа',
+    entitySystem: 'Система',
   },
   cron: {
     pageTitle: 'Cron-задачи',
@@ -5764,7 +5875,7 @@ const ru: AdminDictionary = {
     notificationRetryName: 'Повтор уведомлений',
     notificationRetryDesc: 'Повторная отправка уведомлений о заказах, которые не дошли',
     analyticsRetentionName: 'Очистка аналитики',
-    analyticsRetentionDesc: 'Удаление старых аналитических данных',
+    analyticsRetentionDesc: 'Удаление старой аналитики, брошенных корзин (180 дней), журнала действий (год), событий оплат (3 года) и просроченных сессий',
     expirePendingName: 'Просроченные заказы',
     expirePendingDesc: 'Отмена неоплаченных заказов с истекшим сроком',
     anomalyAlertName: 'Алерты аномалий',
@@ -6390,6 +6501,30 @@ const ru: AdminDictionary = {
     saveChanges: 'Сохранить изменения',
   },
   auditLog: {
+    recordDeleted: 'Удалено: {{name}}',
+    productsPurged: 'Удалено навсегда товаров: {{count}} (id: {{ids}})',
+    trashEmptied: 'Корзина товаров очищена',
+    gatewayUpdated: 'Изменён шлюз {{code}}: включён — {{active}}, тестовый режим — {{test}}, изменённые поля: {{keys}}',
+    refundDone: 'Возврат {{amount}} {{currency}} по заказу {{order}}',
+    refundFailed: 'Попытка возврата {{amount}} {{currency}} по заказу {{order}} не подтверждена: {{reason}}',
+    paymentMarkedPaid: 'Оплата {{order}} отмечена вручную (тестовый режим)',
+    methodUpdated: 'Изменён способ {{code}}: включён — {{active}}, поля: {{keys}}',
+    promotionCreated: 'Создана акция «{{name}}»',
+    promotionUpdated: 'Изменена акция «{{name}}»',
+    promotionEnabled: 'Акция включена',
+    promotionDisabled: 'Акция выключена',
+    roleSaved: 'Сохранена роль «{{name}}», права: {{permissions}}',
+    twoFactorOn: '2FA включена',
+    twoFactorOff: '2FA выключена',
+    twoFactorCodesRegenerated: 'Созданы новые резервные коды 2FA',
+    twoFactorRecoveryUsed: 'Вход по резервному коду 2FA, осталось: {{left}}',
+    twoFactorRequiredOn: '2FA стала обязательной для всех сотрудников',
+    twoFactorRequiredOff: '2FA больше не обязательна',
+    cronToggled: 'Задача {{id}}: включена — {{enabled}}',
+    cronRunNow: 'Задача {{id}} запущена вручную',
+    selfUpdateStarted: 'Запущено обновление системы',
+    migrationsApplied: 'Применены обновления базы данных',
+    photosMigrated: 'Фото перенесены в S3: {{count}}',
     cartReminderSent: 'Отправлено напоминание на {{email}}',
     cartsHidden: 'Скрыто корзин: {{count}}',
     logsClearedOld: 'Очистка логов старше {{days}} дн. ({{count}})',

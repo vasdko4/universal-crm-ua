@@ -5,6 +5,7 @@ import { customers, customerContacts } from '@/lib/db/schema'
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { escapeLikeWildcards, ilikeEscaped, parsePage, sanitizeSearch } from '@/lib/api/helpers'
 import { looksLikeEmail } from '@/lib/text'
 import { normalizeUaPhone } from '@/lib/shop/phone'
@@ -298,12 +299,13 @@ export async function updateCustomer(id: number, input: CustomerInput) {
 }
 
 export async function deleteCustomer(id: number) {
-  await assertWritePermission('customers')
+  const user = await assertWritePermission('customers')
   // Мягкое удаление
   await db
     .update(customers)
     .set({ deletedAt: new Date(), updatedAt: new Date() })
     .where(eq(customers.id, id))
+  void auditBy(user, { action: 'delete', entity: 'customer', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/customers')
   return { success: true }
 }

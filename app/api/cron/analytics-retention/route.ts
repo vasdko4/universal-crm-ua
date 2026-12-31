@@ -32,10 +32,25 @@ const GEO_CACHE_RETENTION_DAYS = 90
 const RATE_LIMITS_RETENTION_DAYS = 1
 
 /**
+ * Tables that only ever grew. `where` is a constant from this file, never
+ * input. Money events are kept for three years (accounting), the staff
+ * journal for a year, cart contacts for half a year.
+ */
+const PRUNE = [
+  { key: 'deletedCarts', sql: `DELETE FROM abandoned_carts WHERE updated_at < NOW() - INTERVAL '180 days'` },
+  { key: 'deletedAdminLogs', sql: `DELETE FROM admin_logs WHERE created_at < NOW() - INTERVAL '365 days'` },
+  { key: 'deletedPaymentEvents', sql: `DELETE FROM payment_events WHERE created_at < NOW() - INTERVAL '3 years'` },
+  { key: 'deletedSessions', sql: `DELETE FROM session WHERE "expiresAt" < NOW()` },
+  { key: 'deletedVerifications', sql: `DELETE FROM verification WHERE "expiresAt" < NOW() - INTERVAL '1 day'` },
+  { key: 'deletedLocales', sql: `DELETE FROM locale_by_ip WHERE updated_at < NOW() - INTERVAL '90 days'` },
+] as const
+
+/**
  * Drops storefront analytics_events older than 90 days so `/api/track`
  * cannot grow the table without bound (FIX-32). Also prunes the
  * notification_outbox terminal rows (sent/dead — the retry worker never
- * reads them again), stale geo_cache rows, and expired rate_limits buckets,
+ * reads them again), stale geo_cache rows, expired rate_limits buckets, old
+ * abandoned carts, staff journal, payment events, sessions and locale hints,
  * so no table grows without bound either.
  */
 export async function GET(req: NextRequest) {
@@ -92,6 +107,10 @@ export async function GET(req: NextRequest) {
        WHERE reset_at < NOW() - ($1::text || ' days')::interval`,
         [String(RATE_LIMITS_RETENTION_DAYS)],
       )
+      const pruned: Record<string, number> = {}
+      for (const { key, sql } of PRUNE) {
+        pruned[key] = (await pool.query(sql)).rowCount ?? 0
+      }
       await recordCronRun('analytics-retention', 'ok')
       return NextResponse.json({
         ok: true,
@@ -100,6 +119,7 @@ export async function GET(req: NextRequest) {
         deletedOutboxDead: outboxDead.rowCount ?? 0,
         deletedGeoCache: geoCache.rowCount ?? 0,
         deletedRateLimits: rateLimits.rowCount ?? 0,
+        ...pruned,
       })
     } catch (e) {
       await recordCronRun('analytics-retention', 'error', (e as Error).message)
