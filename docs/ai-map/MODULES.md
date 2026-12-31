@@ -11,7 +11,7 @@
 | [auth](#auth) | 36 | 4765 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
 | [security](#security) | 14 | 1617 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 47 | 5862 | 72 | schema_migrations | system, cron, auth, security, media, shared |
-| [payments](#payments) | 28 | 5435 | 129 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
+| [payments](#payments) | 28 | 5435 | 130 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
 | [delivery](#delivery) | 13 | 2255 | 50 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, auth, settings и ещё 4 |
 | [prom](#prom) | 19 | 4439 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 11 |
 | [analytics](#analytics) | 25 | 5255 | 132 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, shared, db и ещё 8 |
@@ -244,7 +244,7 @@
 | [ui/checkbox.tsx](../../components/ui/checkbox.tsx) | 30 | 1 |  |
 | [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 194 | 5 | Background issuing and automatic retry of Checkbox receipts. |
 | [lib/checkbox.ts](../../lib/checkbox.ts) | 519 | 21 | Checkbox ПРРО (програмний РРО) fiscalization. |
-| [payments/clients.ts](../../lib/payments/clients.ts) | 710 | 23 |  |
+| [payments/clients.ts](../../lib/payments/clients.ts) | 710 | 24 |  |
 | [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 147 | 2 |  |
 | [payments/iban-qr.ts](../../lib/payments/iban-qr.ts) | 45 | 2 |  |
 | [payments/pagination.ts](../../lib/payments/pagination.ts) | 22 | 2 |  |

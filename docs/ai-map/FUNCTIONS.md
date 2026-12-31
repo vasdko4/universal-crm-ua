@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1968. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1969. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -976,12 +976,13 @@
 | **monobankCheckStatus** | 445 | function | 5 |  |
 | **monobankRefund** | 481 | function | 1 |  |
 | **liqpayStatusFromPayment** | 530 | function | 2 | Same rule as wfpStatusFromTransaction, for LiqPay statuses. |
-| liqpayData | 535 | function | 1 |  |
-| liqpayRequest | 547 | function | 3 |  |
-| **liqpayCreateInvoice** | 571 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
-| **liqpayCheckStatus** | 618 | function | 4 |  |
-| **liqpayRefund** | 649 | function | 1 |  |
-| **liqpayVerifyCallback** | 683 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
+| liqpaySignature | 539 | function | 2 | base64(sha1(private_key + data + private_key)). |
+| liqpayData | 545 | function | 1 |  |
+| liqpayRequest | 551 | function | 3 |  |
+| **liqpayCreateInvoice** | 575 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
+| **liqpayCheckStatus** | 622 | function | 4 |  |
+| **liqpayRefund** | 653 | function | 1 |  |
+| **liqpayVerifyCallback** | 687 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
 
 ### lib/payments/expire-pending.ts
 
