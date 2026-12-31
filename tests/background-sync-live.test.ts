@@ -1,13 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Client } from 'pg'
+import { liveDatabase } from './helpers/live-db'
 
 // Background jobs against a real Postgres (same convention as
 // settle-payment-live.test.ts): skipped when no server answers.
-const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/postgres'
-const DB_NAME = `bgsync_test_${process.pid}_${Date.now()}`
-
 const { probe, track, promList, saveTtn } = vi.hoisted(() => ({
   saveTtn: vi.fn(async (_key: string, _props: Record<string, unknown>) => ({ ok: true, ttn: '20450000000001' })),
   probe: vi.fn(async (_cfg: unknown, _ref: string) => ({ ok: false, message: 'Order Not Found' }) as Record<string, unknown>),
@@ -47,39 +42,16 @@ vi.mock('@/lib/store-settings', () => ({
   }),
 }))
 
-async function onServer(sql: string) {
-  const client = new Client({ connectionString: ADMIN_URL, connectionTimeoutMillis: 2000 })
-  await client.connect()
-  try {
-    await client.query(sql)
-  } finally {
-    await client.end()
-  }
-}
-const available = await onServer('SELECT 1').then(
-  () => true,
-  () => false,
-)
+const live = await liveDatabase('bgsync_test')
 
-describe.skipIf(!available)('background jobs on a live database', () => {
+describe.skipIf(!live.available)('background jobs on a live database', () => {
   let pool: typeof import('@/lib/db').pool
 
   beforeAll(async () => {
-    await onServer(`CREATE DATABASE ${DB_NAME}`)
-    const url = new URL(ADMIN_URL)
-    url.pathname = `/${DB_NAME}`
-    vi.stubEnv('DATABASE_URL', url.toString())
-    ;({ pool } = await import('@/lib/db'))
-    for (const file of ['db/schema.sql', 'db/migrate.sql']) {
-      await pool.query(readFileSync(resolve(import.meta.dirname, '..', file), 'utf8'))
-    }
+    pool = await live.create()
   }, 30_000)
 
-  afterAll(async () => {
-    await pool?.end()
-    await onServer(`DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)`)
-    vi.unstubAllEnvs()
-  })
+  afterAll(live.drop)
 
   beforeEach(async () => {
     vi.clearAllMocks()
