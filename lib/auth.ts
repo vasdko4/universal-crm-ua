@@ -8,6 +8,14 @@ import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { CLOUDFLARE_IP_RANGES } from '@/lib/net/cloudflare-ips'
 import { authRateLimitStorage } from '@/lib/auth-rate-limit-storage'
 import { decryptSecret } from '@/lib/secrets'
+import {
+  alertNewPlace,
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_DAYS,
+  deviceToken,
+  isLoginGuarded,
+  recordLoginFailure,
+} from '@/lib/security/login-guard'
 import { reportError } from '@/lib/server-errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getPublicSiteUrl } from '@/lib/seo'
@@ -197,6 +205,30 @@ function buildAuth(google: GoogleCreds) {
               message: 'Too many sign-in attempts. Try again later.',
             })
           }
+          if (email && (await isLoginGuarded(email, ip, ctx.getCookie(DEVICE_COOKIE)))) {
+            throw new APIError('TOO_MANY_REQUESTS', {
+              message: 'Too many sign-in attempts. Try again later.',
+            })
+          }
+        }
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/sign-in/email' || !ctx.request) return
+        const result = ctx.context.returned
+        if (result instanceof APIError) {
+          const email = String((ctx.body as { email?: string })?.email ?? '').trim().toLowerCase()
+          if (result.statusCode === 401 && email) await recordLoginFailure(email, clientIpFromHeaders(ctx.request.headers))
+          return
+        }
+        const user = ctx.context.newSession?.user as { id: string; role?: string | null } | undefined
+        if (user?.role && user.role !== 'customer') {
+          ctx.setCookie(DEVICE_COOKIE, deviceToken(user.id), {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
+            path: '/api/auth',
+            maxAge: DEVICE_COOKIE_DAYS * 86_400,
+          })
         }
       }),
     },
@@ -310,6 +342,7 @@ function buildAuth(google: GoogleCreds) {
               const row = u.rows[0]
               // Only staff logins go to the admin audit log, not shoppers.
               if (row && row.role !== 'customer') {
+                await alertNewPlace({ id: session.userId, email: row.email }, session.ipAddress ?? null, session.userAgent ?? null)
                 await pool.query(
                   `INSERT INTO admin_logs (user_id, user_name, user_email, action, entity, details, ip)
                  VALUES ($1, $2, $3, 'login', 'auth', 'Вход в систему', $4)`,

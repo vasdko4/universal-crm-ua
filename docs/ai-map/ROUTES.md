@@ -16,8 +16,8 @@
 | DELETE | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | admin_logs, articles | [[id]/route.ts:35](../../app/api/articles/%5Bid%5D/route.ts#L35) |
 | GET | /api/articles/[id] | **нет** | — | [[id]/route.ts:8](../../app/api/articles/%5Bid%5D/route.ts#L8) |
 | PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:18](../../app/api/articles/%5Bid%5D/route.ts#L18) |
-| GET | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
-| POST | /api/auth/[...all] | **нет** | admin_logs, error_logs | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
+| GET | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
+| POST | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
 | GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:57](../../app/api/cron/analytics-retention/route.ts#L57) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:18](../../app/api/cron/db-backup/route.ts#L18) |
@@ -362,9 +362,9 @@
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:61](../../app/actions/settings-store.ts#L61) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:73](../../app/actions/settings-store.ts#L73) |
 | updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:290](../../app/actions/settings-store.ts#L290) |
-| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:340](../../app/actions/settings-store.ts#L340) |
-| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:362](../../app/actions/settings-store.ts#L362) |
-| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:374](../../app/actions/settings-store.ts#L374) |
+| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:360](../../app/actions/settings-store.ts#L360) |
+| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:382](../../app/actions/settings-store.ts#L382) |
+| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:394](../../app/actions/settings-store.ts#L394) |
 | getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:49](../../app/actions/settings.ts#L49) |
 | updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:68](../../app/actions/settings.ts#L68) |
 | npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:139](../../app/actions/settings.ts#L139) |
@@ -416,12 +416,12 @@
 | printTtnForOrder | `assertPermission('orders')`, `isRateLimited('ttn-print')` | — | [actions/ttn.ts:531](../../app/actions/ttn.ts#L531) |
 | listUsers | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:25](../../app/actions/users.ts#L25) |
 | createUser | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:60](../../app/actions/users.ts#L60) |
-| updateUserRole | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:127](../../app/actions/users.ts#L127) |
-| setUserActive | `getAdminUser`, `staffTwoFactorSatisfied` | session, user | [actions/users.ts:154](../../app/actions/users.ts#L154) |
-| deleteUser | `getAdminUser`, `staffTwoFactorSatisfied` | account, session, user, user_addresses, user_favorites | [actions/users.ts:188](../../app/actions/users.ts#L188) |
-| listRoles | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:234](../../app/actions/users.ts#L234) |
-| saveRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:243](../../app/actions/users.ts#L243) |
-| deleteRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:309](../../app/actions/users.ts#L309) |
+| updateUserRole | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/users.ts:120](../../app/actions/users.ts#L120) |
+| setUserActive | `getAdminUser`, `staffTwoFactorSatisfied` | session, user | [actions/users.ts:143](../../app/actions/users.ts#L143) |
+| deleteUser | `getAdminUser`, `staffTwoFactorSatisfied` | account, session, user, user_addresses, user_favorites | [actions/users.ts:177](../../app/actions/users.ts#L177) |
+| listRoles | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/users.ts:223](../../app/actions/users.ts#L223) |
+| saveRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:232](../../app/actions/users.ts#L232) |
+| deleteRole | `getAdminUser`, `staffTwoFactorSatisfied` | roles | [actions/users.ts:298](../../app/actions/users.ts#L298) |
 | getPublicWheel | **нет** | — | [actions/wheel.ts:20](../../app/actions/wheel.ts#L20) |
 | spinWheel | **нет** | — | [actions/wheel.ts:41](../../app/actions/wheel.ts#L41) |
 | getWheelAdmin | `assertPermission('modal_ads')` | — | [actions/wheel.ts:52](../../app/actions/wheel.ts#L52) |
@@ -437,7 +437,7 @@
 | `BACKUP_ENCRYPTION_KEY` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_ENCRYPTION_KEY_ID` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_S3_BUCKET` | да | [lib/storage.ts](../../lib/storage.ts) |
-| `BETTER_AUTH_SECRET` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [lib/auth.ts](../../lib/auth.ts), [lib/secrets.ts](../../lib/secrets.ts), [lib/session.ts](../../lib/session.ts) и ещё 2 |
+| `BETTER_AUTH_SECRET` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [lib/auth.ts](../../lib/auth.ts), [lib/secrets.ts](../../lib/secrets.ts), [security/login-guard.ts](../../lib/security/login-guard.ts) и ещё 3 |
 | `BETTER_AUTH_URL` | да | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/seo.ts](../../lib/seo.ts) |
 | `BLOB_READ_WRITE_TOKEN` | да | [upload/route.ts](../../app/api/admin/upload/route.ts), [lib/storage.ts](../../lib/storage.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `CI` | **нет** | [next.config.mjs](../../next.config.mjs), [playwright.config.ts](../../playwright.config.ts) |

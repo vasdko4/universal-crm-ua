@@ -415,6 +415,9 @@ export const ipBanSettings = pgTable('ip_ban_settings', {
   id: integer('id').primaryKey().default(1),
   autoBanEnabled: boolean('auto_ban_enabled').notNull().default(true),
   autoBanMinutes: integer('auto_ban_minutes').notNull().default(10),
+  alertsEnabled: boolean('alerts_enabled').notNull().default(true),
+  botLimitEnabled: boolean('bot_limit_enabled').notNull().default(true),
+  botLimitPerMinute: integer('bot_limit_per_minute').notNull().default(120),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 

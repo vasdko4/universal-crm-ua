@@ -177,3 +177,12 @@ export function isIpInCidr(ip: string, cidr: string): boolean {
 export function isIpInCidrs(ip: string, cidrs: readonly string[]): boolean {
   return cidrs.some((c) => isIpInCidr(ip, c))
 }
+
+/** The network an address belongs to: IPv4 /24, IPv6 /64. Null for anything else. */
+export function networkOf(ip: string): string | null {
+  const parsed = parseIp(ip)
+  if (!parsed) return null
+  const v4 = parsed.kind === 'v4' ? parsed.value : v6GroupsToIPv4(parsed.value)
+  if (v4) return `${v4.slice(0, 3).join('.')}.0/24`
+  return `${parsed.value.slice(0, 4).map((g) => g.toString(16)).join(':')}::/64`
+}

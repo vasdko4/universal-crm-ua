@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useTransition } from 'react'
-import { unstable_rethrow } from 'next/navigation'
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from 'next/navigation'
 import { toast } from 'sonner'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
@@ -22,6 +22,8 @@ export function useAdminTransition(): [boolean, (action: () => unknown) => void]
         } catch (e) {
           // Redirects and notFound() are thrown too and belong to Next.
           unstable_rethrow(e)
+          // The store was updated: components/stale-version-notice.tsx says so.
+          if (unstable_isUnrecognizedActionError(e)) return
           console.error('[admin-action]', e)
           toast.error(message)
         }

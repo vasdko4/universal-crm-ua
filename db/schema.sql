@@ -1080,5 +1080,8 @@ CREATE TABLE IF NOT EXISTS "ip_ban_settings" (
   "id" integer PRIMARY KEY DEFAULT 1 CHECK ("id" = 1),
   "auto_ban_enabled" boolean NOT NULL DEFAULT true,
   "auto_ban_minutes" integer NOT NULL DEFAULT 10,
+  "alerts_enabled" boolean NOT NULL DEFAULT true,
+  "bot_limit_enabled" boolean NOT NULL DEFAULT true,
+  "bot_limit_per_minute" integer NOT NULL DEFAULT 120,
   "updated_at" timestamptz NOT NULL DEFAULT now()
 );

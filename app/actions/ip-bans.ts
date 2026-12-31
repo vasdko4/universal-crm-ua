@@ -8,7 +8,7 @@ import { clientIpFromHeaders } from '@/lib/api/rate-limit'
 import {
   addManualBan,
   banKey,
-  getIpBanSettings,
+  getSecuritySettings,
   isBannableIp,
   listIpBans,
   removeBan,
@@ -24,7 +24,7 @@ export type IpBansAdminData = {
 
 export async function getIpBansAdmin(): Promise<IpBansAdminData> {
   await assertOwner()
-  const [bans, settings] = await Promise.all([listIpBans(), getIpBanSettings()])
+  const [bans, settings] = await Promise.all([listIpBans(), getSecuritySettings()])
   return { bans, settings }
 }
 
@@ -72,20 +72,27 @@ export async function removeIpBanAction(id: number): Promise<{ ok: boolean; erro
 }
 
 export async function saveIpBanSettingsAction(
-  autoBanEnabled: boolean,
-  autoBanMinutes: number,
+  input: IpBanSettings,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const me = await assertOwner()
     const saved = await saveIpBanSettings({
-      autoBanEnabled: Boolean(autoBanEnabled),
-      autoBanMinutes: Number(autoBanMinutes),
+      autoBanEnabled: input.autoBanEnabled === true,
+      autoBanMinutes: Number(input.autoBanMinutes),
+      alertsEnabled: input.alertsEnabled === true,
+      botLimitEnabled: input.botLimitEnabled === true,
+      botLimitPerMinute: Number(input.botLimitPerMinute),
     })
     void auditBy(
       me,
       { action: 'security', entity: 'ip_ban_settings', entityId: 1 },
       'ipBanSettingsSaved',
-      { enabled: saved.autoBanEnabled ? '+' : '−', minutes: saved.autoBanMinutes },
+      {
+        enabled: saved.autoBanEnabled ? '+' : '−',
+        minutes: saved.autoBanMinutes,
+        alerts: saved.alertsEnabled ? '+' : '−',
+        bots: saved.botLimitEnabled ? saved.botLimitPerMinute : '−',
+      },
     )
     revalidatePath('/admin/ip-bans')
     return { ok: true }

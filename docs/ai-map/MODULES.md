@@ -6,11 +6,11 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 10479 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
+| [i18n](#i18n) | 15 | 10494 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
 | [setup](#setup) | 10 | 1768 | 34 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, system и ещё 4 |
-| [auth](#auth) | 36 | 4813 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
-| [security](#security) | 20 | 2516 | 102 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, auth, i18n, db, shared, system |
-| [db](#db) | 53 | 6226 | 74 | schema_migrations | system, cron, auth, security, media, shared |
+| [auth](#auth) | 36 | 4835 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
+| [security](#security) | 25 | 2943 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, auth, i18n, db, shared, notifications и ещё 2 |
+| [db](#db) | 54 | 6241 | 74 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5675 | 137 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2486 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
 | [prom](#prom) | 19 | 4436 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, catalog, ui, settings и ещё 11 |
@@ -26,13 +26,13 @@
 | [content](#content) | 20 | 3352 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1673 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 65 | 11898 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
-| [settings](#settings) | 24 | 4651 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
-| [system](#system) | 16 | 1687 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 52 | 13521 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
+| [settings](#settings) | 24 | 4671 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 9 |
+| [system](#system) | 16 | 1695 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
+| [storefront](#storefront) | 52 | 13523 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 12 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16422 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 16 | 634 | 41 | customers | i18n, db, storefront, analytics |
+| [devops](#devops) | 53 | 16490 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [shared](#shared) | 16 | 636 | 41 | customers | i18n, db, storefront, analytics |
 
 ## i18n
 
@@ -50,7 +50,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7175 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7190 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1939 | 2 |  |
@@ -100,7 +100,7 @@
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
 | [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 585 | 17 |  |
 | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 324 | 12 |  |
-| [actions/users.ts](../../app/actions/users.ts) | 326 | 10 |  |
+| [actions/users.ts](../../app/actions/users.ts) | 315 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
 | [security/page.tsx](../../app/admin/security/page.tsx) | 27 | 1 |  |
 | [users/page.tsx](../../app/admin/users/page.tsx) | 11 | 1 |  |
@@ -120,7 +120,7 @@
 | [users/users-manager.tsx](../../components/users/users-manager.tsx) | 640 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
-| [lib/auth.ts](../../lib/auth.ts) | 383 | 5 |  |
+| [lib/auth.ts](../../lib/auth.ts) | 416 | 5 |  |
 | [lib/permissions.ts](../../lib/permissions.ts) | 225 | 8 |  |
 | [lib/session.ts](../../lib/session.ts) | 438 | 21 |  |
 | [shop/auth-emails.ts](../../lib/shop/auth-emails.ts) | 103 | 3 | Branded transactional emails that carry a one-time code: password-recovery OTP and email-verification code. |
@@ -133,31 +133,36 @@
 
 ## security
 
-**Инфраструктура безопасности.** CSP и заголовки (proxy.ts), CSRF, лимиты запросов, шифрование секретов, фильтрация URL и HTML, детектор атак и чёрный список IP с автобанами.
+**Инфраструктура безопасности.** CSP и заголовки (proxy.ts), CSRF, лимиты запросов, шифрование секретов, фильтрация URL и HTML, детектор атак и чёрный список IP с автобанами, тревоги о взломе, защита входа от подбора, лимит страниц для ботов.
 
-- Читает: delivery_methods, ip_ban_settings, ip_bans, payment_gateways, store_settings
+- Читает: admin_logs, delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings, user
 - Пишет: delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings
-- Зависит от: ui, auth, i18n, db, shared, system
-- Используется в: content, promotions, auth, cart, catalog, payments, orders, i18n, system, analytics, cron, setup, db, reviews, media, notifications, delivery, prom, settings, feeds
+- Зависит от: ui, auth, i18n, db, shared, notifications, settings, system
+- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, i18n, system, analytics, cron, setup, db, reviews, media, notifications, delivery, prom, settings, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/ip-bans.ts](../../app/actions/ip-bans.ts) | 96 | 4 |  |
+| [actions/ip-bans.ts](../../app/actions/ip-bans.ts) | 103 | 4 |  |
 | [ip-bans/page.tsx](../../app/admin/ip-bans/page.tsx) | 18 | 1 |  |
-| [security/ip-bans-manager.tsx](../../components/security/ip-bans-manager.tsx) | 226 | 2 |  |
+| [security/ip-bans-manager.tsx](../../components/security/ip-bans-manager.tsx) | 241 | 4 |  |
+| [components/stale-version-notice.tsx](../../components/stale-version-notice.tsx) | 56 | 2 |  |
 | [api/csrf.ts](../../lib/api/csrf.ts) | 91 | 5 |  |
 | [api/rate-limit.ts](../../lib/api/rate-limit.ts) | 219 | 11 |  |
 | [api/safe-image-url.ts](../../lib/api/safe-image-url.ts) | 121 | 5 |  |
 | [lib/cron-auth.ts](../../lib/cron-auth.ts) | 85 | 3 |  |
 | [lib/http.ts](../../lib/http.ts) | 25 | 1 | fetch() with a hard timeout and a labeled error. |
 | [net/cloudflare-ips.ts](../../lib/net/cloudflare-ips.ts) | 51 | 1 | Cloudflare edge IP ranges (3.4.107 fix 1 — IP spoofing). |
-| [net/ip.ts](../../lib/net/ip.ts) | 179 | 11 | IP parsing and CIDR matching (3.4.107 fix 1 — IP spoofing). |
+| [net/ip.ts](../../lib/net/ip.ts) | 188 | 12 | IP parsing and CIDR matching (3.4.107 fix 1 — IP spoofing). |
 | [net/storage-origin.ts](../../lib/net/storage-origin.ts) | 56 | 3 |  |
 | [lib/safe-url.ts](../../lib/safe-url.ts) | 54 | 3 | URL / path guards for redirects and window.open(). |
 | [lib/secrets.ts](../../lib/secrets.ts) | 200 | 11 | Encryption at rest for integration secrets stored in the database. |
+| [security/alerts.ts](../../lib/security/alerts.ts) | 51 | 3 |  |
 | [security/attack-detect.ts](../../lib/security/attack-detect.ts) | 144 | 3 | Attack-pattern detector for the request URL (path + query). |
-| [security/guard.ts](../../lib/security/guard.ts) | 56 | 3 |  |
-| [security/ip-bans.ts](../../lib/security/ip-bans.ts) | 341 | 15 |  |
+| [security/guard.ts](../../lib/security/guard.ts) | 76 | 4 |  |
+| [security/ip-bans.ts](../../lib/security/ip-bans.ts) | 387 | 17 |  |
+| [security/login-guard.ts](../../lib/security/login-guard.ts) | 128 | 11 |  |
+| [security/page-limit.ts](../../lib/security/page-limit.ts) | 45 | 2 |  |
+| [security/search-bot.ts](../../lib/security/search-bot.ts) | 50 | 3 |  |
 | [shop/sanitize.ts](../../lib/shop/sanitize.ts) | 60 | 4 |  |
 | [proxy.ts](../../proxy.ts) | 207 | 6 |  |
 | [scripts/encrypt-secrets.mjs](../../scripts/encrypt-secrets.mjs) | 201 | 7 | One-time migration: encrypt plaintext integration secrets already stored in the database (AES-256-GCM, see lib/secrets.ts). |
@@ -176,9 +181,9 @@
 |---|--:|--:|---|
 | [actions/db-migrate.ts](../../app/actions/db-migrate.ts) | 26 | 2 |  |
 | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts) | 72 | 1 |  |
-| [db/migrate.sql](../../db/migrate.sql) | 1045 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
+| [db/migrate.sql](../../db/migrate.sql) | 1050 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
 | [db/README.md](../../db/README.md) | 65 | 0 | База данных |
-| [db/schema.sql](../../db/schema.sql) | 1084 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
+| [db/schema.sql](../../db/schema.sql) | 1087 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
 | [db/seed.sql](../../db/seed.sql) | 183 | 0 | Universal Magazine — seed data (auto-generated) Demo catalog / orders only. |
 | [db/advisory-lock.ts](../../lib/db/advisory-lock.ts) | 49 | 1 |  |
 | [db/config.ts](../../lib/db/config.ts) | 171 | 7 |  |
@@ -186,7 +191,7 @@
 | [db/index.ts](../../lib/db/index.ts) | 134 | 4 |  |
 | [db/migrate-bundle.ts](../../lib/db/migrate-bundle.ts) | 4 | 0 | GENERATED FILE — do not edit by hand. |
 | [db/migrate-runner.ts](../../lib/db/migrate-runner.ts) | 193 | 5 |  |
-| [db/schema.ts](../../lib/db/schema.ts) | 929 | 1 |  |
+| [db/schema.ts](../../lib/db/schema.ts) | 932 | 1 |  |
 | [shop/backup-crypto.ts](../../lib/shop/backup-crypto.ts) | 323 | 16 | Shared backup encryption helpers (3.4.109). |
 | [shop/db-backup.ts](../../lib/shop/db-backup.ts) | 384 | 10 | Nightly PostgreSQL backup → local disk. |
 | [migrations/003_seo_settings.sql](../../migrations/003_seo_settings.sql) | 4 | 0 | SEO settings for the store: canonical domain, meta title/description, Google Search Console verification token. |
@@ -222,6 +227,7 @@
 | [migrations/033_discount_wheel.sql](../../migrations/033_discount_wheel.sql) | 26 | 0 | Рулетка скидок: одна на магазин, оформление берётся из шаблона витрины. |
 | [migrations/034_festive.sql](../../migrations/034_festive.sql) | 9 | 0 | Праздничные эффекты и игры: 'effects' — оформление витрины, остальные строки — игры. |
 | [migrations/035_ip_bans.sql](../../migrations/035_ip_bans.sql) | 21 | 0 | IP blacklist + 10-minute auto-bans for attack attempts (lib/security/). |
+| [migrations/036_security_settings.sql](../../migrations/036_security_settings.sql) | 4 | 0 | Уведомления о взломе и лимит страниц для ботов (Чёрный список IP). |
 | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 588 | 14 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
 | [scripts/db-restore.mjs](../../scripts/db-restore.mjs) | 94 | 3 | Restores the FULL current-database snapshot (schema + all data) from db/dump.sql into the database pointed to by DATABASE_URL. |
 | [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 152 | 5 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
@@ -453,7 +459,7 @@
 - Читает: notification_outbox, order_items, orders
 - Пишет: notification_outbox, order_history
 - Зависит от: security, db, settings, shared, system, orders, auth, cron, delivery, storefront, payments, media, feeds
-- Используется в: auth, cart, orders, analytics, delivery, settings
+- Используется в: auth, cart, orders, analytics, security, delivery, settings
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -764,12 +770,12 @@
 
 - Читает: delivery_methods, payment_gateways, payment_methods, store_settings
 - Пишет: delivery_methods, payment_methods, store_settings
-- Зависит от: ui, shared, i18n, storefront, db, auth, security, system, notifications, payments, delivery, reviews, admin, prom, media
-- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, system, analytics, media, notifications, delivery, prom, admin, feeds
+- Зависит от: ui, shared, i18n, storefront, db, security, auth, system, notifications, payments, delivery, reviews, admin, prom, media
+- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, system, analytics, security, media, notifications, delivery, prom, admin, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/settings-store.ts](../../app/actions/settings-store.ts) | 398 | 9 |  |
+| [actions/settings-store.ts](../../app/actions/settings-store.ts) | 418 | 9 |  |
 | [actions/settings.ts](../../app/actions/settings.ts) | 247 | 9 |  |
 | [settings/page.tsx](../../app/admin/settings/page.tsx) | 16 | 1 |  |
 | [store/route.ts](../../app/api/v1/store/route.ts) | 70 | 1 |  |
@@ -817,7 +823,7 @@
 | [updates/db-schema-panel.tsx](../../components/updates/db-schema-panel.tsx) | 131 | 1 |  |
 | [updates/updates-panel.tsx](../../components/updates/updates-panel.tsx) | 150 | 1 |  |
 | [lib/app-version.ts](../../lib/app-version.ts) | 12 | 0 |  |
-| [lib/audit-log.ts](../../lib/audit-log.ts) | 88 | 4 |  |
+| [lib/audit-log.ts](../../lib/audit-log.ts) | 96 | 4 |  |
 | [lib/server-errors.ts](../../lib/server-errors.ts) | 203 | 8 | Centralized server-side error reporting. |
 | [lib/version.ts](../../lib/version.ts) | 33 | 3 | Minimal semver-ish helpers for comparing app release versions (tags like `v1.0.14` / `1.0.14`). |
 | [scripts/updater.py](../../scripts/updater.py) | 129 | 0 |  |
@@ -827,7 +833,7 @@
 **Витрина: общее.** Макет, главная, шапка и подвал, общие запросы lib/shop/queries.ts, шаблоны оформления.
 
 - Читает: articles, categories, delivery_methods, order_items, orders, pages, payment_gateways, payment_methods, product_category, product_characteristics, product_group_items, product_questions, product_reviews, product_variants, products, promotions, user
-- Зависит от: i18n, shared, ui, catalog, promotions, settings, auth, media, cart, customers, feeds, analytics, db, setup, content, payments, reviews
+- Зависит от: i18n, shared, ui, catalog, promotions, settings, auth, media, cart, customers, feeds, analytics, db, setup, content, security, payments, reviews
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, analytics, setup, reviews, media, notifications, prom, settings, admin, feeds, shared
 
 | Файл | Строк | Функций | Описание |
@@ -839,7 +845,7 @@
 | [app/error.tsx](../../app/error.tsx) | 60 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 28 | 1 |  |
 | [app/globals.css](../../app/globals.css) | 1504 | 0 |  |
-| [app/layout.tsx](../../app/layout.tsx) | 138 | 2 |  |
+| [app/layout.tsx](../../app/layout.tsx) | 140 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 40 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 350 | 1 |  |
 | [shop/contact-widget.tsx](../../components/shop/contact-widget.tsx) | 158 | 4 |  |
@@ -965,20 +971,20 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 175 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 184 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
-| [docker-compose.yml](../../docker-compose.yml) | 205 | 0 |  |
+| [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 257 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 470 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 490 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
-| [install.sh](../../install.sh) | 769 | 18 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
+| [install.sh](../../install.sh) | 785 | 18 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 90 | 0 | @type {import('next').NextConfig} |
@@ -988,7 +994,7 @@
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
 | [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 323 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.md](../../README.md) | 330 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
@@ -1022,7 +1028,7 @@
 | [cache/single-flight.ts](../../lib/cache/single-flight.ts) | 18 | 1 | Single-flight: coalesce concurrent identical async recomputations. |
 | [customers/link.ts](../../lib/customers/link.ts) | 48 | 1 |  |
 | [customers/sales.ts](../../lib/customers/sales.ts) | 43 | 1 |  |
-| [hooks/use-admin-transition.ts](../../lib/hooks/use-admin-transition.ts) | 33 | 1 |  |
+| [hooks/use-admin-transition.ts](../../lib/hooks/use-admin-transition.ts) | 35 | 1 |  |
 | [hooks/use-client-only.ts](../../lib/hooks/use-client-only.ts) | 33 | 3 |  |
 | [hooks/use-hide-on-scroll.ts](../../lib/hooks/use-hide-on-scroll.ts) | 49 | 1 |  |
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |

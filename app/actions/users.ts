@@ -6,7 +6,7 @@ import { getAuth } from '@/lib/auth'
 import { db, pool } from '@/lib/db'
 import { roles } from '@/lib/db/schema'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
-import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { auditBy, auditLog } from '@/lib/audit-log'
 import { GRANTABLE_PERMISSIONS, readPermission, writePermission } from '@/lib/permissions'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { getLocale } from '@/lib/i18n/server'
@@ -112,14 +112,7 @@ export async function createUser(input: {
     const dict = getAdminDictionary(me.locale).users
     return { success: false, error: dict.createFailed }
   }
-  void auditLog({
-    userId: me.id, userName: me.name, userEmail: me.email,
-    action: 'create', entity: 'user',
-    details: fillAuditTemplate(getAdminDictionary(me.locale).auditLog.userCreated, {
-      email,
-      role: input.role,
-    }),
-  })
+  void auditBy(me, { action: 'create', entity: 'user' }, 'userCreated', { email, role: input.role })
   revalidatePath('/admin/users')
   return { success: true }
 }
@@ -137,16 +130,12 @@ export async function updateUserRole(userId: string, role: string) {
       return { success: false, error: getAdminDictionary(me.locale).users.cannotDemoteSelf }
     }
   }
-  const roleRes = await pool.query(`UPDATE "user" SET role = $1, "updatedAt" = NOW() WHERE id = $2`, [role, userId])
+  const roleRes = await pool.query(`UPDATE "user" SET role = $1, "updatedAt" = NOW() WHERE id = $2 RETURNING email`, [role, userId])
   // BUGFIX: reported success even when the user id didn't exist (0 rows).
   if (roleRes.rowCount === 0) {
     return { success: false, error: getAdminDictionary(me.locale).users.userNotFound }
   }
-  void auditLog({
-    userId: me.id, userName: me.name, userEmail: me.email,
-    action: 'security', entity: 'user', entityId: userId,
-    details: fillAuditTemplate(getAdminDictionary(me.locale).auditLog.userRoleChanged, { role }),
-  })
+  void auditBy(me, { action: 'security', entity: 'user', entityId: userId }, 'userRoleChanged', { email: roleRes.rows[0].email, role })
   revalidatePath('/admin/users')
   return { success: true }
 }

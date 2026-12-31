@@ -306,6 +306,26 @@ export async function updateStoreSettings(data: Partial<StoreSettingsData>) {
   })
   try {
     const result = await writeStoreSettings(data)
+    // The channel of security messages was changed: tell the old one.
+    const next = data.notifications
+    const old = before.notifications
+    if (
+      next &&
+      ((old.telegramEnabled && !next.telegramEnabled) ||
+        (next.telegramChatId && next.telegramChatId !== old.telegramChatId) ||
+        (next.telegramBotToken && next.telegramBotToken !== old.telegramBotToken) ||
+        (old.adminEmail && next.adminEmail !== old.adminEmail))
+    ) {
+      const { securityAlert } = await import('@/lib/security/alerts')
+      void securityAlert(
+        `channel:${user.id}`,
+        {
+          uk: `Змінено, куди надходять сповіщення магазину. Зробив: ${user.email}. Якщо це не ви, перевірте Налаштування → Сповіщення.`,
+          ru: `Изменено, куда приходят уведомления магазина. Сделал: ${user.email}. Если это не вы, проверьте Настройки → Уведомления.`,
+        },
+        { cooldownMs: 60_000, via: old },
+      )
+    }
     const { auditLog, fillAuditTemplate } = await import('@/lib/audit-log')
     const { getAdminDictionary } = await import('@/lib/i18n/admin/dictionaries')
     const t = getAdminDictionary(user.locale).auditLog

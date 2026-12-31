@@ -46,6 +46,19 @@ export type IpBanRow = {
 export type IpBanSettings = {
   autoBanEnabled: boolean
   autoBanMinutes: number
+  /** Messages about break-in attempts, see lib/security/alerts.ts. */
+  alertsEnabled: boolean
+  /** Limit of pages per address, see lib/security/page-limit.ts. */
+  botLimitEnabled: boolean
+  botLimitPerMinute: number
+}
+
+export const DEFAULT_SECURITY_SETTINGS: IpBanSettings = {
+  autoBanEnabled: true,
+  autoBanMinutes: DEFAULT_AUTO_BAN_MINUTES,
+  alertsEnabled: true,
+  botLimitEnabled: true,
+  botLimitPerMinute: 120,
 }
 
 // Loopback / private / link-local space is never auto-banned: behind a
@@ -115,7 +128,7 @@ const shared = globalThis as typeof globalThis & { __ipBans?: State }
 const state: State = (shared.__ipBans ??= {
   cache: {
     bans: new Map(),
-    settings: { autoBanEnabled: true, autoBanMinutes: DEFAULT_AUTO_BAN_MINUTES },
+    settings: DEFAULT_SECURITY_SETTINGS,
     checkedAt: 0,
   },
   loading: null,
@@ -136,8 +149,9 @@ async function load(): Promise<void> {
         `SELECT ip, banned_until FROM ip_bans
           WHERE banned_until IS NULL OR banned_until > NOW()`,
       ),
-      pool.query<{ auto_ban_enabled: boolean; auto_ban_minutes: number }>(
-        `SELECT auto_ban_enabled, auto_ban_minutes FROM ip_ban_settings WHERE id = 1`,
+      // As JSON: a column whose migration has not run yet is just missing.
+      pool.query<{ s: Record<string, unknown> }>(
+        `SELECT to_jsonb(t) AS s FROM ip_ban_settings t WHERE id = 1`,
       ),
     ])
     const map = new Map<string, number>()
@@ -152,12 +166,15 @@ async function load(): Promise<void> {
       else if (edit.until === null) map.delete(key)
       else map.set(key, edit.until)
     }
-    const s = settings.rows[0]
+    const s = settings.rows[0]?.s ?? {}
     state.cache = {
       bans: map,
       settings: {
-        autoBanEnabled: s?.auto_ban_enabled ?? true,
-        autoBanMinutes: clampMinutes(s?.auto_ban_minutes),
+        autoBanEnabled: s.auto_ban_enabled !== false,
+        autoBanMinutes: clampMinutes(s.auto_ban_minutes),
+        alertsEnabled: s.alerts_enabled !== false,
+        botLimitEnabled: s.bot_limit_enabled !== false,
+        botLimitPerMinute: clampPages(s.bot_limit_per_minute),
       },
       checkedAt: Date.now(),
     }
@@ -172,6 +189,12 @@ function clampMinutes(value: unknown): number {
   const n = Number(value)
   if (!Number.isFinite(n) || n <= 0) return DEFAULT_AUTO_BAN_MINUTES
   return Math.min(Math.round(n), 7 * 24 * 60)
+}
+
+/** At least 30: fewer would stop people who browse quickly. */
+function clampPages(value: unknown): number {
+  const n = Math.round(Number(value))
+  return n > 0 ? Math.min(Math.max(n, 30), 10_000) : DEFAULT_SECURITY_SETTINGS.botLimitPerMinute
 }
 
 async function refreshIfStale(): Promise<void> {
@@ -200,9 +223,23 @@ export async function isIpBanned(ip: string): Promise<boolean> {
   return until !== undefined && until > Date.now()
 }
 
-export async function getIpBanSettings(): Promise<IpBanSettings> {
+export async function getSecuritySettings(): Promise<IpBanSettings> {
   await refreshIfStale()
   return state.cache.settings
+}
+
+/** Many addresses banned within minutes is one attack from a botnet. */
+const WAVE_BANS = 10
+async function alertOnWave(): Promise<void> {
+  const { rows } = await pool.query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM ip_bans WHERE source = 'auto' AND created_at > NOW() - INTERVAL '10 minutes'`,
+  )
+  if (rows[0].n < WAVE_BANS) return
+  const { securityAlert } = await import('@/lib/security/alerts')
+  void securityAlert('ban-wave', {
+    uk: `Магазин атакують: за 10 хвилин забанено адрес: ${rows[0].n}. Список: Адмінка → Чорний список IP.`,
+    ru: `Магазин атакуют: за 10 минут забанено адресов: ${rows[0].n}. Список: Админка → Чёрный список IP.`,
+  })
 }
 
 const strikes = new Map<string, { count: number; resetAt: number }>()
@@ -257,7 +294,10 @@ export async function autoBanIp(ip: string, reason: string): Promise<void> {
        RETURNING banned_until`,
       [key, reason.slice(0, 200), minutes, FORGET_DAYS, MAX_REPEAT_MINUTES],
     )
-    if (rows[0]?.banned_until) applyLocal(key, new Date(rows[0].banned_until).getTime(), Date.now())
+    if (rows[0]?.banned_until) {
+      applyLocal(key, new Date(rows[0].banned_until).getTime(), Date.now())
+      await alertOnWave()
+    }
     // No row: another instance or the owner banned it first. Read their term.
     else {
       state.localEdits.delete(key)
@@ -326,15 +366,21 @@ export async function saveIpBanSettings(settings: IpBanSettings): Promise<IpBanS
   const clean: IpBanSettings = {
     autoBanEnabled: settings.autoBanEnabled,
     autoBanMinutes: clampMinutes(settings.autoBanMinutes),
+    alertsEnabled: settings.alertsEnabled,
+    botLimitEnabled: settings.botLimitEnabled,
+    botLimitPerMinute: clampPages(settings.botLimitPerMinute),
   }
   await pool.query(
-    `INSERT INTO ip_ban_settings (id, auto_ban_enabled, auto_ban_minutes)
-     VALUES (1, $1, $2)
+    `INSERT INTO ip_ban_settings (id, auto_ban_enabled, auto_ban_minutes, alerts_enabled, bot_limit_enabled, bot_limit_per_minute)
+     VALUES (1, $1, $2, $3, $4, $5)
      ON CONFLICT (id) DO UPDATE SET
        auto_ban_enabled = EXCLUDED.auto_ban_enabled,
        auto_ban_minutes = EXCLUDED.auto_ban_minutes,
+       alerts_enabled = EXCLUDED.alerts_enabled,
+       bot_limit_enabled = EXCLUDED.bot_limit_enabled,
+       bot_limit_per_minute = EXCLUDED.bot_limit_per_minute,
        updated_at = NOW()`,
-    [clean.autoBanEnabled, clean.autoBanMinutes],
+    [clean.autoBanEnabled, clean.autoBanMinutes, clean.alertsEnabled, clean.botLimitEnabled, clean.botLimitPerMinute],
   )
   state.cache = { ...state.cache, settings: clean }
   return clean

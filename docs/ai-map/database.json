@@ -3225,7 +3225,8 @@
    }
   ],
   "readBy": [
-   "app/actions/admin-logs.ts#getAdminLogs"
+   "app/actions/admin-logs.ts#getAdminLogs",
+   "lib/security/login-guard.ts#usedNetworks"
   ],
   "writtenBy": [
    "app/actions/admin-logs.ts#clearAdminLogs",
@@ -4238,6 +4239,7 @@
    "components/shop/auth/email-verify-banner.tsx#EmailVerifyBanner",
    "components/shop/auth/phone-guard.tsx#PhoneGuard",
    "lib/auth.ts#buildAuth",
+   "lib/security/login-guard.ts#accountOf",
    "lib/session.ts#getAdminUserInner",
    "lib/session.ts#getShopUser",
    "lib/session.ts#mustEnrollTwoFactor",
@@ -4442,10 +4444,13 @@
   "indexes": [],
   "drizzle": null,
   "logicalRefs": [],
-  "readBy": [],
+  "readBy": [
+   "lib/security/login-guard.ts#isLoginGuarded"
+  ],
   "writtenBy": [
    "app/api/cron/analytics-retention/route.ts#GET",
-   "lib/api/rate-limit.ts#postgresLimited"
+   "lib/api/rate-limit.ts#postgresLimited",
+   "lib/security/login-guard.ts#countUp"
   ]
  },
  "user_favorites": {
@@ -5399,6 +5404,7 @@
   "logicalRefs": [],
   "readBy": [
    "lib/security/ip-bans.ts#load",
+   "lib/security/ip-bans.ts#alertOnWave",
    "lib/security/ip-bans.ts#listIpBans"
   ],
   "writtenBy": [
@@ -5423,6 +5429,21 @@
    },
    {
     "name": "auto_ban_minutes",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "alerts_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "bot_limit_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "bot_limit_per_minute",
     "type": "integer",
     "notNull": true
    },

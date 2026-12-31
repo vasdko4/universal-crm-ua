@@ -97,6 +97,11 @@ export type AdminDictionary = {
     autoBanTitle: string
     autoBanHint: string
     autoBanMinutes: string
+    alertsTitle: string
+    alertsHint: string
+    botTitle: string
+    botHint: string
+    botPerMinute: string
     saved: string
     addTitle: string
     ipPlaceholder: string
@@ -2429,6 +2434,11 @@ const uk: AdminDictionary = {
     autoBanTitle: 'Автобан за атаки',
     autoBanHint: 'Запити з атаками блокуються завжди. За пошук чужих файлів (wp-config, .env) IP баниться одразу, за підозрілий текст в адресі — з третього разу за 10 хвилин. Кожен повторний бан утричі довший, до 3 годин. Співробітників магазину не банить.',
     autoBanMinutes: 'Тривалість автобану, хвилин',
+    alertsTitle: 'Сповіщення про злам',
+    alertsHint: 'Вхід з нового місця, підбір пароля, хвиля атак, новий співробітник або роль, зміна реквізитів і ключів оплати, вимкнення 2FA. Надходять у Telegram, а якщо його не налаштовано — на email адміністратора (Налаштування → Сповіщення).',
+    botTitle: 'Ліміт для ботів',
+    botHint: 'Не дає масово копіювати каталог і ціни: зайві запити отримують відмову на хвилину, без бану. На Google, Bing та Apple не діє.',
+    botPerMinute: 'Сторінок за хвилину з одного IP',
     saved: 'Збережено',
     addTitle: 'Забанити вручну',
     ipPlaceholder: 'IP-адреса, напр. 203.0.113.7',
@@ -4723,7 +4733,7 @@ const uk: AdminDictionary = {
     cronToggled: 'Завдання {{id}}: увімкнено — {{enabled}}',
     ipBanAdded: 'IP {{ip}} забанено вручну ({{duration}})',
     ipBanRemoved: 'Бан IP {{ip}} знято',
-    ipBanSettingsSaved: 'Автобан за атаки: увімкнено — {{enabled}}, тривалість — {{minutes}} хв',
+    ipBanSettingsSaved: 'Автобан за атаки: увімкнено — {{enabled}}, тривалість — {{minutes}} хв; сповіщення — {{alerts}}; ліміт сторінок — {{bots}}',
     cronRunNow: 'Завдання {{id}} запущено вручну',
     selfUpdateStarted: 'Запущено оновлення системи',
     migrationsApplied: 'Застосовано оновлення бази даних',
@@ -4749,7 +4759,7 @@ const uk: AdminDictionary = {
     settingsUnchanged: 'Налаштування збережено (без змін)',
     cacheCleared: 'Очищено кеш сайту',
     userCreated: 'Створено користувача {{email}} (роль: {{role}})',
-    userRoleChanged: 'Зміна ролі користувача на «{{role}}»',
+    userRoleChanged: 'Зміна ролі користувача {{email}} на «{{role}}»',
     userActivated: 'Користувача активовано',
     userDeactivated: 'Користувача деактивовано',
     userDeleted: 'Користувача видалено',
@@ -4841,6 +4851,11 @@ const ru: AdminDictionary = {
     autoBanTitle: 'Автобан за атаки',
     autoBanHint: 'Запросы с атаками блокируются всегда. За поиск чужих файлов (wp-config, .env) IP банится сразу, за подозрительный текст в адресе — с третьего раза за 10 минут. Каждый повторный бан втрое дольше, до 3 часов. Сотрудников магазина не банит.',
     autoBanMinutes: 'Длительность автобана, минут',
+    alertsTitle: 'Уведомления о взломе',
+    alertsHint: 'Вход с нового места, подбор пароля, волна атак, новый сотрудник или роль, смена реквизитов и ключей оплаты, отключение 2FA. Приходят в Telegram, а если он не настроен — на email администратора (Настройки → Уведомления).',
+    botTitle: 'Лимит для ботов',
+    botHint: 'Не даёт массово копировать каталог и цены: лишние запросы получают отказ на минуту, без бана. На Google, Bing и Apple не действует.',
+    botPerMinute: 'Страниц в минуту с одного IP',
     saved: 'Сохранено',
     addTitle: 'Забанить вручную',
     ipPlaceholder: 'IP-адрес, напр. 203.0.113.7',
@@ -7135,7 +7150,7 @@ const ru: AdminDictionary = {
     cronToggled: 'Задача {{id}}: включена — {{enabled}}',
     ipBanAdded: 'IP {{ip}} забанен вручную ({{duration}})',
     ipBanRemoved: 'Бан IP {{ip}} снят',
-    ipBanSettingsSaved: 'Автобан за атаки: включён — {{enabled}}, длительность — {{minutes}} мин',
+    ipBanSettingsSaved: 'Автобан за атаки: включён — {{enabled}}, длительность — {{minutes}} мин; уведомления — {{alerts}}; лимит страниц — {{bots}}',
     cronRunNow: 'Задача {{id}} запущена вручную',
     selfUpdateStarted: 'Запущено обновление системы',
     migrationsApplied: 'Применены обновления базы данных',
@@ -7161,7 +7176,7 @@ const ru: AdminDictionary = {
     settingsUnchanged: 'Настройки сохранены (без изменений)',
     cacheCleared: 'Очищен кеш сайта',
     userCreated: 'Создан пользователь {{email}} (роль: {{role}})',
-    userRoleChanged: 'Смена роли пользователя на «{{role}}»',
+    userRoleChanged: 'Смена роли пользователя {{email}} на «{{role}}»',
     userActivated: 'Пользователь активирован',
     userDeactivated: 'Пользователь деактивирован',
     userDeleted: 'Пользователь удалён',
