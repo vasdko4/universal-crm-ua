@@ -137,6 +137,30 @@ function persistCart(items: CartItem[]) {
   emitCart()
 }
 
+/**
+ * Adds to the stored cart, not to the rendered one: several adds in one click
+ * (the bundle button) must not overwrite each other. Returns how many were added.
+ */
+export function addCartLine(item: Omit<CartItem, 'quantity' | 'key'>, quantity: number): number {
+  const key = cartKey(item.id, item.variantId)
+  const current = getCartSnapshot()
+  const existing = current.find((i) => i.key === key)
+  const prevQty = existing?.quantity ?? 0
+  const nextQty = clampQty(prevQty + quantity, item.maxQuantity)
+  persistCart(
+    existing
+      ? current.map((i) =>
+          i.key === key
+            // Refresh the line's price and stock cap from the fresh
+            // product data — a re-add must not keep a stale price.
+            ? { ...i, price: item.price, maxQuantity: item.maxQuantity, quantity: nextQty }
+            : i,
+        )
+      : [...current, { ...item, key, quantity: nextQty }],
+  )
+  return nextQty - prevQty
+}
+
 function readBuyNow(): CartItem | null {
   try {
     const raw = sessionStorage.getItem(BUYNOW_KEY)
@@ -203,32 +227,20 @@ export function CartProvider({
       total,
       isReady,
       add: (item, quantity = 1) => {
-        const key = cartKey(item.id, item.variantId)
-        const existing = items.find((i) => i.key === key)
-        const prevQty = existing?.quantity ?? 0
-        const nextQty = clampQty(prevQty + quantity, existing?.maxQuantity ?? item.maxQuantity)
-        const next = existing
-          ? items.map((i) =>
-              i.key === key
-                // Refresh the line's price and stock cap from the fresh
-                // product data — a re-add must not keep a stale price.
-                ? { ...i, price: item.price, maxQuantity: item.maxQuantity, quantity: nextQty }
-                : i,
-            )
-          : [...items, { ...item, key, quantity: nextQty }]
-        persistCart(next)
+        const added = addCartLine(item, quantity)
         if (openCartAfterAdd) setDrawerOpen(true)
         // Only fire add_to_cart when the quantity actually grew (already at
         // the stock cap → no change), and report the real added delta.
-        const added = nextQty - prevQty
         if (added > 0) {
           sendAnalyticsEvent({ type: 'add_to_cart', productId: item.id })
           trackAddToCart(gaId, { id: item.id, name: item.name, price: item.price, quantity: added })
         }
       },
-      remove: (key) => persistCart(items.filter((i) => i.key !== key)),
+      remove: (key) => persistCart(getCartSnapshot().filter((i) => i.key !== key)),
       setQuantity: (key, quantity) =>
-        persistCart(items.map((i) => (i.key === key ? { ...i, quantity: clampQty(quantity, i.maxQuantity) } : i))),
+        persistCart(
+          getCartSnapshot().map((i) => (i.key === key ? { ...i, quantity: clampQty(quantity, i.maxQuantity) } : i)),
+        ),
       clear: () => persistCart([]),
       drawerOpen,
       setDrawerOpen,

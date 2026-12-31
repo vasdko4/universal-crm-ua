@@ -55,10 +55,11 @@ export function InfiniteProducts({
       const res = await loadMoreProducts({ ...params, page: next, perPage })
       if (!res) return
       setItems((prev) => {
-        const merged = [...prev, ...res.items]
-        if (res.items.length === 0 || merged.length >= res.total) setDone(true)
-        return merged
+        // A product added meanwhile shifts the pages: skip the ones already shown.
+        const shown = new Set(prev.map((p) => p.id))
+        return [...prev, ...res.items.filter((p) => !shown.has(p.id))]
       })
+      if (res.items.length === 0 || next * perPage >= res.total) setDone(true)
       setPage(next)
     } finally {
       setLoading(false)

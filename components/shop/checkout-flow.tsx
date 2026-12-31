@@ -362,10 +362,8 @@ export function CheckoutFlow({
       // A branch picked for the previous address must not go with this one.
       setWarehouse(null)
       setWarehouses([])
-      if (a.city) {
-        setCityQuery(a.city)
-        setCity({ ref: a.cityRef || '', name: a.city, area: '', deliveryCityRef: a.cityRef || '' })
-      }
+      setCityQuery(a.city || '')
+      setCity(a.city ? { ref: a.cityRef || '', name: a.city, area: '', deliveryCityRef: a.cityRef || '' } : null)
       if (a.branchType === 'postomat' || a.branchType === 'branch') {
         setBranchType(a.branchType)
       }
@@ -637,16 +635,19 @@ export function CheckoutFlow({
         const msg = branchType === 'postomat' ? t.errPostomat : t.errBranch
         errors.branch = msg
         firstError ??= msg
+        firstErrorField ??= 'np-branch'
       }
     }
     if (isUkr) {
       if (!upCity.trim()) {
         errors.ukrCity = t.errUkrCity
         firstError ??= t.errUkrCity
+        firstErrorField ??= 'ukr-city'
       }
       if (!upIndex.trim()) {
         errors.ukrIndex = t.errUkrIndex
         firstError ??= t.errUkrIndex
+        firstErrorField ??= 'ukr-index'
       }
     }
     if (isCourier && !courierAddress.trim()) {
@@ -802,7 +803,9 @@ export function CheckoutFlow({
       setDone(res)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
-      setError(e instanceof Error ? e.message : t.errGeneric)
+      // The browser's own message is technical and always in English.
+      console.error('[checkout]', e)
+      setError(t.errGeneric)
     } finally {
       setSubmitting(false)
     }
@@ -852,7 +855,7 @@ export function CheckoutFlow({
 
   // Cart hydrates from localStorage on the client — don't flash "empty cart"
   // before it's ready.
-  if (!cartReady && !buyNow) {
+  if (!cartReady) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-20 text-center">
         <div className="size-10 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />
@@ -1105,12 +1108,15 @@ export function CheckoutFlow({
                     <Field
                       label={branchType === 'postomat' ? t.postomat : t.branch}
                       required
+                      error={fieldErrors.branch}
                     >
                       <div className="relative">
                         <Input
+                          id="np-branch"
                           value={branchQuery}
                           onChange={(e) => {
                             setBranchQuery(e.target.value)
+                            clearFieldError('branch')
                             setWarehouse(null)
                           }}
                           onFocus={() => setBranchFocused(true)}
@@ -1132,6 +1138,7 @@ export function CheckoutFlow({
                                   onClick={() => {
                                     setWarehouse(w)
                                     setBranchQuery(w.name)
+                                    clearFieldError('branch')
                                     setBranchFocused(false)
                                   }}
                                   className="flex w-full items-start px-4 py-2 text-left text-sm hover:bg-accent"
@@ -1151,13 +1158,19 @@ export function CheckoutFlow({
 
             {isUkr && (
               <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4 sm:grid-cols-2">
-                <Field label={t.city} required>
-                  <Input value={upCity} onChange={(e) => setUpCity(e.target.value)} placeholder={t.ukrCityPlaceholder} />
-                </Field>
-                <Field label={t.ukrIndex} required>
+                <Field label={t.city} required error={fieldErrors.ukrCity}>
                   <Input
+                    id="ukr-city"
+                    value={upCity}
+                    onChange={(e) => { setUpCity(e.target.value); clearFieldError('ukrCity') }}
+                    placeholder={t.ukrCityPlaceholder}
+                  />
+                </Field>
+                <Field label={t.ukrIndex} required error={fieldErrors.ukrIndex}>
+                  <Input
+                    id="ukr-index"
                     value={upIndex}
-                    onChange={(e) => setUpIndex(e.target.value)}
+                    onChange={(e) => { setUpIndex(e.target.value); clearFieldError('ukrIndex') }}
                     placeholder={t.ukrIndexPlaceholder}
                     inputMode="numeric"
                   />
@@ -1167,11 +1180,11 @@ export function CheckoutFlow({
 
             {isCourier && (
               <div className="mt-1 rounded-xl bg-muted/40 p-4">
-                <Field label={t.courierAddress} required>
+                <Field label={t.courierAddress} required error={fieldErrors.courierAddress}>
                   <Input
                     id="courier-address"
                     value={courierAddress}
-                    onChange={(e) => setCourierAddress(e.target.value)}
+                    onChange={(e) => { setCourierAddress(e.target.value); clearFieldError('courierAddress') }}
                     placeholder={t.courierAddressPlaceholder}
                     autoComplete="street-address"
                     maxLength={500}
