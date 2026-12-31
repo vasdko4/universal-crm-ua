@@ -20,7 +20,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const firstName = user.name.trim().split(/\s+/)[0] || user.email.split('@')[0]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
       <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary" />
         <div className="pointer-events-none absolute -right-10 -top-16 size-40 rounded-full bg-primary/10 blur-2xl" />
@@ -36,9 +36,9 @@ export default async function AccountLayout({ children }: { children: React.Reac
           </div>
         </div>
       </header>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <AccountNav isAdmin={isAdmin} />
-        <div className="min-w-0">
+        <div className="account-content min-w-0">
           <EmailVerifyBanner />
           {children}
         </div>

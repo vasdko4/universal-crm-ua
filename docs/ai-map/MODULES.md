@@ -25,10 +25,10 @@
 | [reviews](#reviews) | 14 | 1778 | 50 | product_questions, product_reviews | ui, security, shared, auth, storefront, orders и ещё 3 |
 | [content](#content) | 20 | 3280 | 56 | article_categories, articles, pages | ui, i18n, db, shared, auth, security и ещё 6 |
 | [media](#media) | 18 | 1468 | 54 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
-| [catalog](#catalog) | 60 | 11391 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
+| [catalog](#catalog) | 60 | 11390 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4369 | 61 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1638 | 37 | admin_logs, error_logs | ui, i18n, db, auth, shared, security и ещё 1 |
-| [storefront](#storefront) | 37 | 10847 | 143 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
+| [storefront](#storefront) | 37 | 10885 | 144 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1707 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 50 | 15280 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -685,7 +685,7 @@
 | [shop/product-card.tsx](../../components/shop/product-card.tsx) | 294 | 2 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 451 | 2 |  |
 | [shop/product-purchase-panel.tsx](../../components/shop/product-purchase-panel.tsx) | 345 | 3 |  |
-| [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 90 | 1 |  |
+| [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 89 | 1 |  |
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 71 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
 | [shop/search-box.tsx](../../components/shop/search-box.tsx) | 202 | 2 |  |
@@ -780,10 +780,10 @@
 |---|--:|--:|---|
 | [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 155 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 582 | 1 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 1655 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 1679 | 0 |  |
 | [app/error.tsx](../../app/error.tsx) | 60 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 28 | 1 |  |
-| [app/globals.css](../../app/globals.css) | 1456 | 0 |  |
+| [app/globals.css](../../app/globals.css) | 1464 | 0 |  |
 | [app/layout.tsx](../../app/layout.tsx) | 142 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 40 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 340 | 1 |  |
@@ -811,7 +811,7 @@
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |
 | [shop/template-copy.ts](../../lib/shop/template-copy.ts) | 496 | 1 |  |
 | [shop/template-fonts.ts](../../lib/shop/template-fonts.ts) | 92 | 1 |  |
-| [shop/templates.ts](../../lib/shop/templates.ts) | 842 | 3 |  |
+| [shop/templates.ts](../../lib/shop/templates.ts) | 848 | 4 |  |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
 | [public/dom-patch.js](../../public/dom-patch.js) | 19 | 0 |  |
 | [public/manifest.webmanifest](../../public/manifest.webmanifest) | 0 | 0 |  |

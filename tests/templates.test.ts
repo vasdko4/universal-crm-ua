@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate } from '@/lib/shop/templates'
+import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
 import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize } from '@/lib/shop/home-layout'
 
@@ -172,5 +172,22 @@ describe('template art directions', () => {
     expect(balancedColumns(8, CATEGORY_COLUMNS.market!)).toBe(8)
     expect(balancedColumns(7, [3, 4])).toBe(4)
     expect(balancedColumns(0, [3, 4])).toBe(1)
+  })
+
+  it('marks exactly the dark palettes as dark', () => {
+    const css = readFileSync(join(process.cwd(), 'app/globals.css'), 'utf8')
+    for (const t of TEMPLATES) {
+      const start = css.indexOf(`[data-template='${t.id}']`)
+      const block = css.slice(start, css.indexOf('}', start))
+      expect(isDarkTemplate(t), t.id).toBe(block.includes('color-scheme: dark'))
+    }
+  })
+
+  it('sets the sticky offset for every style except classic', () => {
+    const css = readFileSync(join(process.cwd(), 'app/(shop)/shop-styles.css'), 'utf8')
+    const offsets = css.slice(css.indexOf('Desktop header height'))
+    for (const style of new Set(TEMPLATES.map((t) => t.style))) {
+      expect(offsets.includes(`[data-style='${style}']`), style).toBe(style !== 'classic')
+    }
   })
 })

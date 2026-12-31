@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1910. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1911. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -3355,7 +3355,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductStickyBuyBar** | 30 | component | 1 | Desktop-only sticky buy bar (hidden lg:flex). |
+| **ProductStickyBuyBar** | 29 | component | 1 | Desktop-only sticky buy bar (hidden lg:flex). |
 
 ### components/shop/product-tabs.tsx
 
@@ -4081,6 +4081,7 @@
 | **TEMPLATE_IDS** | 833 | function | 1 |  |
 | **isTemplateId** | 835 | function | 0 |  |
 | **getTemplate** | 840 | function | 2 | Resolve a template preset by id, falling back to "classic". |
+| **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
 ## admin — Админка: каркас
 

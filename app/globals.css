@@ -1,7 +1,9 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/* Dark storefront templates count as dark too; body:has covers dialogs and the
+   cart drawer, which render outside the shop wrapper. */
+@custom-variant dark (&:is(.dark *, body:has([data-scheme='dark']) *));
 
 :root {
   --background: oklch(0.985 0.002 90);
@@ -103,6 +105,12 @@
   .product-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+}
+/* Next to the account menu the grid is much narrower than the screen, so the
+   columns follow the card width: two on phones, then as many as fit. The class is
+   repeated to outweigh the per-template column counts in shop-styles.css. */
+.account-content.account-content.account-content .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(50% - 0.5rem, 13rem), 1fr));
 }
 
 /* ============================================================

@@ -840,3 +840,9 @@ export function isTemplateId(v: string): v is TemplateId {
 export function getTemplate(id: string): TemplatePreset {
   return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0]
 }
+
+/** Dark palettes switch Tailwind's `dark:` colours on (see globals.css). */
+export function isDarkTemplate(template: TemplatePreset): boolean {
+  const lightness = /^oklch\(([\d.]+)/.exec(template.swatches.bg)?.[1]
+  return lightness !== undefined && Number(lightness) < 0.5
+}
