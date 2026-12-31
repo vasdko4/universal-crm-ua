@@ -140,9 +140,9 @@ export async function SiteFooter({
   })
 
   return (
-    <footer className="mt-8 border-t border-border bg-card lg:mt-16">
+    <footer className="tpl-footer mt-8 border-t border-border bg-card lg:mt-16">
       {/* Trust row — the same 4 benefits as the home page. */}
-      <div className="border-b border-border">
+      <div className="tpl-footer-trust border-b border-border">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
           {FOOTER_TRUST[locale].map((b) => (
             <div key={b.title} className="flex items-start gap-3">
@@ -162,7 +162,7 @@ export async function SiteFooter({
             a section heading, and as an h3 it broke heading order (h1 → h3)
             on every page (axe on the category report). Same look. */}
         <div className="space-y-3 pb-2 lg:pb-0">
-          <p className="text-lg font-bold text-foreground">{storeName}</p>
+          <p className="tpl-footer-brand text-lg font-bold text-foreground">{storeName}</p>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {dict.footer.about}
           </p>

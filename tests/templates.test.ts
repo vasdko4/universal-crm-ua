@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate } from '@/lib/shop/templates'
+import { templateHeroCopy } from '@/lib/shop/template-copy'
+import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize } from '@/lib/shop/home-layout'
 
 const NICHE_IDS = [
   'cosmetics', 'fashion', 'electronics', 'autoparts', 'food', 'sneakers',
@@ -21,9 +23,9 @@ describe('storefront templates', () => {
     expect(new Set(TEMPLATE_IDS).size).toBe(TEMPLATE_IDS.length)
   })
 
-  it('every template defines a layout and swatches', () => {
+  it('every template defines a style and swatches', () => {
     for (const t of TEMPLATES) {
-      expect(['standard', 'marketplace', 'boutique', 'minimal']).toContain(t.layout)
+      expect(Object.keys(HOME_SECTION_ORDER)).toContain(t.style)
       expect(t.swatches.bg).toBeTruthy()
       expect(t.swatches.primary).toBeTruthy()
       expect(t.name).toBeTruthy()
@@ -62,5 +64,113 @@ describe('storefront templates', () => {
     for (const id of NICHE_IDS) {
       expect(css).toContain(`[data-template='${id}']`)
     }
+  })
+})
+
+const root = join(__dirname, '..')
+const globals = readFileSync(join(root, 'app', 'globals.css'), 'utf8')
+const styles = readFileSync(join(root, 'app', '(shop)', 'shop-styles.css'), 'utf8')
+const redesigned = TEMPLATES.filter((t) => t.id !== 'classic')
+
+function palette(id: string): Record<string, string> {
+  const block = globals.match(new RegExp(`body:has\\(\\[data-template='${id}'\\]\\) \\{([^}]*)\\}`))?.[1] ?? ''
+  return Object.fromEntries([...block.matchAll(/--([\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]]))
+}
+
+/** WCAG relative luminance of an oklch() colour, clipped to sRGB. */
+function luminance(color: string): number {
+  const [l, c, h] = color.match(/[\d.]+/g)!.map(Number)
+  const a = c * Math.cos((h * Math.PI) / 180)
+  const b = c * Math.sin((h * Math.PI) / 180)
+  const L = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const M = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const S = (l - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const clip = (x: number) => Math.min(1, Math.max(0, x))
+  return (
+    0.2126 * clip(4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S) +
+    0.7152 * clip(-1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S) +
+    0.0722 * clip(-0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S)
+  )
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+describe('template art directions', () => {
+  it('keeps classic on its original look', () => {
+    expect(getTemplate('classic').style).toBe('classic')
+    expect(getTemplate('classic').fonts).toBeUndefined()
+    // Every mention of classic in the style sheet excludes it.
+    expect(styles.replaceAll(":not([data-style='classic'])", '')).not.toContain("[data-style='classic']")
+  })
+
+  it('gives every other template a style, fonts and texts in both languages', () => {
+    for (const t of redesigned) {
+      expect(t.style, t.id).not.toBe('classic')
+      expect(styles, t.id).toContain(`[data-style='${t.style}'] {`)
+      expect(t.fonts, t.id).toBeTruthy()
+      for (const locale of ['uk', 'ru'] as const) {
+        const copy = templateHeroCopy(t.id, locale)
+        expect(copy?.badge && copy.title && copy.text, `${t.id} ${locale}`).toBeTruthy()
+      }
+    }
+    expect(templateHeroCopy('classic', 'uk')).toBeNull()
+  })
+
+  it('passes the palette to dialogs and the mobile bar and matches the admin swatches', () => {
+    for (const t of redesigned) {
+      const p = palette(t.id)
+      expect([p.background, p.card, p.primary, p.pop], t.id).toEqual([
+        t.swatches.bg,
+        t.swatches.card,
+        t.swatches.primary,
+        t.swatches.accent,
+      ])
+      expect(p.radius, t.id).toBe(t.radius)
+    }
+  })
+
+  it('keeps text readable in every palette (WCAG AA)', () => {
+    const pairs = [
+      ['foreground', 'background'],
+      ['card-foreground', 'card'],
+      ['primary-foreground', 'primary'],
+      ['primary', 'background'],
+      ['primary', 'card'],
+      ['muted-foreground', 'background'],
+      ['muted-foreground', 'card'],
+      ['muted-foreground', 'muted'],
+      ['pop-foreground', 'pop'],
+      ['deep-foreground', 'deep'],
+      ['destructive-foreground', 'destructive'],
+      ['success', 'card'],
+    ]
+    for (const t of redesigned) {
+      const p = palette(t.id)
+      for (const [text, surface] of pairs) {
+        expect(contrast(p[text], p[surface]), `${t.id}: ${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  it('shows every home section in every style', () => {
+    const base = [...HOME_SECTION_ORDER.classic].sort()
+    for (const [style, order] of Object.entries(HOME_SECTION_ORDER)) {
+      expect(new Set(order).size).toBe(order.length)
+      expect(order.filter((id) => id !== 'spotlight').sort(), style).toEqual(base)
+    }
+    expect(homeRowSize('classic')).toBe(8)
+    expect(homeRowSize('market')).toBe(6)
+  })
+
+  it('picks category columns without a ragged last row', () => {
+    expect(balancedColumns(8, [3, 4, 5, 6])).toBe(4)
+    expect(balancedColumns(12, [3, 4, 5, 6])).toBe(6)
+    expect(balancedColumns(5, [3, 4, 5, 6])).toBe(5)
+    expect(balancedColumns(8, CATEGORY_COLUMNS.market!)).toBe(8)
+    expect(balancedColumns(7, [3, 4])).toBe(4)
+    expect(balancedColumns(0, [3, 4])).toBe(1)
   })
 })

@@ -1344,7 +1344,7 @@ export function CheckoutFlow({
               very bottom of the checkout. */}
           <Button
             size="lg"
-            className="mt-5 h-12 w-full gap-2 rounded-full text-base font-bold"
+            className="tpl-cta mt-5 h-12 w-full gap-2 rounded-full text-base font-bold"
             onClick={handleSubmit}
             disabled={submitting || belowMinOrder}
           >

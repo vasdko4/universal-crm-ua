@@ -43,7 +43,7 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
         onMouseEnter={() => setOpen(true)}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        className="tpl-catalog-btn flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <LayoutGrid className="size-4" />
         {dict.nav.catalog}

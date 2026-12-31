@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1880. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1898. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -24,7 +24,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **LocaleSwitcher** | 11 | component | 1 |  |
+| **LocaleSwitcher** | 11 | component | 2 |  |
 
 ### lib/i18n/admin/context.tsx
 
@@ -45,7 +45,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 44 |  |
+| **useI18n** | 51 | hook | 46 |  |
 
 ### lib/i18n/config.ts
 
@@ -53,7 +53,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 3 |  |
-| **localizedPath** | 23 | function | 68 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 71 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 14 | Pick a localized value from bilingual DB fields with fallback. |
 
@@ -146,12 +146,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SetupWizard** | 43 | component | 1 |  |
-| Stepper | 512 | component | 1 |  |
-| StepShell | 535 | component | 1 |  |
-| FeatureRow | 558 | component | 1 |  |
-| Row | 567 | component | 1 |  |
-| DbCheckRow | 576 | component | 1 |  |
+| **SetupWizard** | 44 | component | 1 |  |
+| Stepper | 496 | component | 1 |  |
+| StepShell | 519 | component | 1 |  |
+| FeatureRow | 542 | component | 1 |  |
+| Row | 551 | component | 1 |  |
+| DbCheckRow | 560 | component | 1 |  |
 
 ### components/setup/use-setup-token.ts
 
@@ -2708,6 +2708,15 @@
 | Stars | 25 | component | 1 |  |
 | **ProductReviews** | 38 | component | 2 |  |
 
+### components/shop/template-preview.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **TemplatePreview** | 5 | component | 2 | Tiny wireframe of a template's home page in its own colours and shapes. |
+| Lines | 30 | component | 1 |  |
+| Header | 40 | component | 1 |  |
+| Tiles | 51 | component | 1 |  |
+
 ### lib/shop/review-summary.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2972,7 +2981,7 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 19 | function | 21 | True when `&lt;Image>` must skip the optimizer (query string on `/api/media`). |
+| **isProxiedMedia** | 19 | function | 23 | True when `&lt;Image>` must skip the optimizer (query string on `/api/media`). |
 | **storefrontMediaUrl** | 27 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 43 | function | 3 | Listing/gallery `&lt;Image>` src. |
 | **promMediaPathList** | 49 | function | 1 |  |
@@ -3304,7 +3313,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CategoryMegaMenu** | 22 | component | 1 | Desktop category dropdown, zhuk.ua style: a "Каталог" trigger opens a two-pane panel — a fixed-width vertical list of all top-level categor… |
+| **CategoryMegaMenu** | 22 | component | 2 | Desktop category dropdown, zhuk.ua style: a "Каталог" trigger opens a two-pane panel — a fixed-width vertical list of all top-level categor… |
 
 ### components/shop/infinite-products.tsx
 
@@ -3358,7 +3367,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | fetcher | 28 | function | 1 |  |
-| **SearchBox** | 30 | component | 1 |  |
+| **SearchBox** | 30 | component | 2 |  |
 
 ### components/trash-manager.tsx
 
@@ -3538,8 +3547,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignSection** | 63 | component | 1 |  |
-| TemplateGroup | 201 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
+| **DesignSection** | 64 | component | 1 |  |
+| TemplateGroup | 202 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
 
 ### components/settings/email-tab.tsx
 
@@ -3764,13 +3773,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 32 | component | 0 |  |
+| **ShopLayout** | 36 | component | 0 |  |
 
 ### app/(shop)/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomePage** | 98 | component | 0 |  |
+| **HomePage** | 101 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -3838,15 +3847,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHeroCarousel** | 11 | component | 1 |  |
+| **HomeHeroCarousel** | 11 | component | 2 |  |
 
 ### components/shop/home-hero.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHero** | 31 | component | 1 |  |
-| BoutiqueHero | 54 | component | 1 | Editorial full-width hero with overlay text. |
-| MinimalHero | 97 | component | 1 | Typographic hero without a photo — oversized heading, thin rules. |
+| **HomeHero** | 47 | component | 1 | Home page first screen. Every art direction has its own composition, built from the shop's own products so it fits any niche without stock… |
+| HeroActions | 73 | component | 7 |  |
+| Shot | 89 | component | 7 | Photo tile: the owner's hero image, or a product with a link to it. |
+| hasMain | 140 | function | 7 |  |
+| EditorialHero | 143 | component | 1 | Magazine spread: text on the left, a tall photo to the page edge. |
+| SoftHero | 180 | component | 1 | Rounded pastel panel with a photo bubble. |
+| TechHero | 216 | component | 1 | Bento grid: one text block and product tiles of different sizes. |
+| BoldHero | 255 | component | 1 | Poster: huge headline on a dark field, a slanted photo and a running line. |
+| MarketHero | 295 | component | 1 | Marketplace: category list, banner and two product tiles in one row. |
+| NaturalHero | 359 | component | 1 | Calm composition with arched photos. |
+| MinimalHero | 393 | component | 1 | Large type, thin rules, one wide photo. |
 
 ### components/shop/json-ld.tsx
 
@@ -3905,7 +3922,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SiteHeader** | 33 | component | 1 |  |
+| **HeaderActions** | 35 | component | 2 | Favorites, account and cart buttons of the desktop header. |
+| **SiteHeader** | 105 | component | 1 |  |
+
+### components/shop/styled-header.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **StyledHeader** | 29 | component | 1 | Storefront header of every template except classic (see SiteHeader). |
 
 ### lib/shop/cache.ts
 
@@ -3918,14 +3942,21 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | numberLocale | 8 | function | 1 |  |
-| **formatPrice** | 12 | function | 25 |  |
+| **formatPrice** | 12 | function | 26 |  |
 
 ### lib/shop/home-hero-slides.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **defaultHeroSlides** | 20 | function | 2 |  |
+| **defaultHeroSlides** | 20 | function | 1 |  |
 | **resolveHeroSlides** | 109 | function | 1 | Overlay admin-edited slide copy/images on the built-in carousel. |
+
+### lib/shop/home-layout.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **homeRowSize** | 25 | function | 1 | Cards per product row block: always a multiple of the grid columns. |
+| **balancedColumns** | 42 | function | 1 | Desktop column count that leaves the category tiles without a ragged last row: the widest option that divides the count, otherwise the one… |
 
 ### lib/shop/phone.ts
 
@@ -4020,13 +4051,25 @@
 |---|--:|---|--:|---|
 | **getStorefrontQueryTtl** | 13 | function | 1 | Catalog/product `unstable_cache` TTL. |
 
+### lib/shop/template-copy.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **templateHeroCopy** | 494 | function | 1 |  |
+
+### lib/shop/template-fonts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **templateFontCss** | 83 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
+
 ### lib/shop/templates.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **TEMPLATE_IDS** | 832 | function | 1 |  |
-| **isTemplateId** | 834 | function | 0 |  |
-| **getTemplate** | 839 | function | 1 | Resolve a template preset by id, falling back to "classic". |
+| **TEMPLATE_IDS** | 833 | function | 1 |  |
+| **isTemplateId** | 835 | function | 0 |  |
+| **getTemplate** | 840 | function | 2 | Resolve a template preset by id, falling back to "classic". |
 
 ## admin — Админка: каркас
 
@@ -4174,7 +4217,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 100 |  |
+| **Button** | 42 | component | 98 |  |
 
 ### components/ui/card.tsx
 
@@ -4461,4 +4504,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 104 |  |
+| **cn** | 4 | function | 110 |  |

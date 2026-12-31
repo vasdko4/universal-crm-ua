@@ -7,7 +7,7 @@
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 13 | 9466 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
-| [setup](#setup) | 10 | 1751 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 2 |
+| [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4745 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, system и ещё 4 |
 | [security](#security) | 13 | 1552 | 71 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
 | [db](#db) | 47 | 5818 | 71 | schema_migrations | system, cron, auth, security, media, shared |
@@ -22,16 +22,16 @@
 | [cart](#cart) | 14 | 3885 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 14 |
 | [orders](#orders) | 29 | 6731 | 103 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
 | [customers](#customers) | 27 | 2818 | 64 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, auth, shared, orders и ещё 5 |
-| [reviews](#reviews) | 13 | 1614 | 46 | product_questions, product_reviews | ui, security, shared, auth, orders, i18n и ещё 3 |
+| [reviews](#reviews) | 14 | 1778 | 50 | product_questions, product_reviews | ui, security, shared, auth, storefront, orders и ещё 3 |
 | [content](#content) | 20 | 3278 | 56 | article_categories, articles, pages | ui, i18n, db, shared, auth, security и ещё 6 |
 | [media](#media) | 18 | 1468 | 54 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
 | [catalog](#catalog) | 60 | 11390 | 163 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
-| [settings](#settings) | 23 | 4414 | 61 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 8 |
+| [settings](#settings) | 23 | 4369 | 61 | delivery_methods, payment_methods, store_settings | ui, i18n, shared, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1632 | 35 | admin_logs, error_logs | ui, i18n, db, auth, security, shared и ещё 1 |
-| [storefront](#storefront) | 32 | 7661 | 128 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
+| [storefront](#storefront) | 37 | 10839 | 142 | — | i18n, ui, shared, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1707 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 50 | 15257 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 50 | 15273 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 8 | 448 | 31 | customers | db, storefront, analytics |
 
 ## i18n
@@ -65,7 +65,7 @@
 
 - Читает: product_category, products, user
 - Пишет: categories, delivery_methods, pages, payment_gateways, payment_methods, product_category, products, roles, store_settings, user
-- Зависит от: i18n, ui, db, auth, storefront, security, feeds, shared
+- Зависит от: i18n, ui, db, auth, storefront, security, feeds, reviews, shared
 - Используется в: auth, catalog, storefront, cron
 
 | Файл | Строк | Функций | Описание |
@@ -76,7 +76,7 @@
 | [setup/page.tsx](../../app/setup/page.tsx) | 41 | 2 |  |
 | [setup/database-setup.tsx](../../components/setup/database-setup.tsx) | 263 | 1 |  |
 | [setup/setup-lang-switch.tsx](../../components/setup/setup-lang-switch.tsx) | 41 | 1 |  |
-| [setup/setup-wizard.tsx](../../components/setup/setup-wizard.tsx) | 593 | 6 |  |
+| [setup/setup-wizard.tsx](../../components/setup/setup-wizard.tsx) | 577 | 6 |  |
 | [setup/use-setup-token.ts](../../components/setup/use-setup-token.ts) | 39 | 4 |  |
 | [lib/demo-catalog.ts](../../lib/demo-catalog.ts) | 83 | 1 | One-click demo catalog for a fresh store: a few categories and products (SKU prefix DEMO-) so the owner can see the storefront, checkout and feeds working before adding real goods. |
 | [lib/setup-token.ts](../../lib/setup-token.ts) | 158 | 9 |  |
@@ -551,8 +551,8 @@
 
 - Читает: product_questions, product_reviews, products
 - Пишет: product_questions, product_reviews
-- Зависит от: ui, security, shared, auth, orders, i18n, db, storefront, system
-- Используется в: cart, catalog
+- Зависит от: ui, security, shared, auth, storefront, orders, i18n, db, system
+- Используется в: cart, catalog, setup, settings
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -568,6 +568,7 @@
 | [shop/google-reviews-optin.tsx](../../components/shop/google-reviews-optin.tsx) | 80 | 2 |  |
 | [shop/product-questions.tsx](../../components/shop/product-questions.tsx) | 94 | 1 |  |
 | [shop/product-reviews.tsx](../../components/shop/product-reviews.tsx) | 137 | 2 |  |
+| [shop/template-preview.tsx](../../components/shop/template-preview.tsx) | 164 | 4 |  |
 | [shop/review-summary.ts](../../lib/shop/review-summary.ts) | 19 | 1 | Review summary derived from the approved-reviews list. |
 
 ## content
@@ -710,7 +711,7 @@
 
 - Читает: delivery_methods, payment_methods, store_settings
 - Пишет: delivery_methods, payment_methods, store_settings
-- Зависит от: ui, i18n, shared, storefront, db, auth, security, system, notifications, delivery, admin, payments, prom, media
+- Зависит от: ui, i18n, shared, storefront, db, auth, security, system, notifications, delivery, reviews, admin, payments, prom, media
 - Используется в: content, auth, cart, catalog, payments, storefront, orders, system, analytics, media, notifications, delivery, prom, admin, feeds
 
 | Файл | Строк | Функций | Описание |
@@ -722,7 +723,7 @@
 | [settings/ads-tab.tsx](../../components/settings/ads-tab.tsx) | 215 | 3 |  |
 | [settings/branding-tab.tsx](../../components/settings/branding-tab.tsx) | 83 | 1 |  |
 | [settings/contacts-tab.tsx](../../components/settings/contacts-tab.tsx) | 186 | 1 |  |
-| [settings/design-tab.tsx](../../components/settings/design-tab.tsx) | 307 | 2 |  |
+| [settings/design-tab.tsx](../../components/settings/design-tab.tsx) | 262 | 2 |  |
 | [settings/email-tab.tsx](../../components/settings/email-tab.tsx) | 241 | 1 |  |
 | [settings/general-tab.tsx](../../components/settings/general-tab.tsx) | 156 | 1 |  |
 | [settings/google-auth-tab.tsx](../../components/settings/google-auth-tab.tsx) | 159 | 1 |  |
@@ -777,11 +778,12 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 147 | 1 |  |
-| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 522 | 1 |  |
+| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 155 | 1 |  |
+| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 582 | 1 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 1655 | 0 |  |
 | [app/error.tsx](../../app/error.tsx) | 60 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 28 | 1 |  |
-| [app/globals.css](../../app/globals.css) | 1145 | 0 |  |
+| [app/globals.css](../../app/globals.css) | 1456 | 0 |  |
 | [app/layout.tsx](../../app/layout.tsx) | 142 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 40 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 340 | 1 |  |
@@ -789,8 +791,8 @@
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
 | [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 178 | 2 |  |
-| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 174 | 1 |  |
-| [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 117 | 3 |  |
+| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 189 | 1 |  |
+| [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 424 | 11 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 58 | 1 |  |
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 119 | 2 |  |
@@ -798,14 +800,18 @@
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 551 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 312 | 6 |  |
-| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 193 | 1 |  |
+| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 210 | 2 |  |
+| [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 168 | 1 |  |
 | [shop/cache.ts](../../lib/shop/cache.ts) | 15 | 1 |  |
 | [shop/format.ts](../../lib/shop/format.ts) | 17 | 2 | Pure formatting helpers usable from both server and client components. |
 | [shop/home-hero-slides.ts](../../lib/shop/home-hero-slides.ts) | 134 | 2 |  |
+| [shop/home-layout.ts](../../lib/shop/home-layout.ts) | 48 | 2 |  |
 | [shop/phone.ts](../../lib/shop/phone.ts) | 40 | 4 | Ukrainian phone normalization to +380XXXXXXXXX. |
 | [shop/queries.ts](../../lib/shop/queries.ts) | 1858 | 73 |  |
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |
-| [shop/templates.ts](../../lib/shop/templates.ts) | 841 | 3 |  |
+| [shop/template-copy.ts](../../lib/shop/template-copy.ts) | 496 | 1 |  |
+| [shop/template-fonts.ts](../../lib/shop/template-fonts.ts) | 92 | 1 |  |
+| [shop/templates.ts](../../lib/shop/templates.ts) | 842 | 3 |  |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
 | [public/dom-patch.js](../../public/dom-patch.js) | 19 | 0 |  |
 | [public/manifest.webmanifest](../../public/manifest.webmanifest) | 0 | 0 |  |
@@ -889,7 +895,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 140 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 156 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 176 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |

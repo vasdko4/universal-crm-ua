@@ -14,6 +14,7 @@ import { useCart } from '@/lib/shop/cart-context'
 import { useFavorites } from '@/lib/shop/favorites-context'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
+import type { TemplateStyle } from '@/lib/shop/templates'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 
 export type HeaderCategory = {
@@ -25,32 +26,13 @@ export type HeaderCategory = {
 }
 
 // "Доставка по Україні" — static service fact, both locales (HOME_CONTENT pattern).
-const UTILITY_DELIVERY: Record<string, string> = {
+export const UTILITY_DELIVERY: Record<string, string> = {
   uk: 'Доставка по Україні',
   ru: 'Доставка по Украине',
 }
 
-export function SiteHeader({
-  storeName,
-  logoUrl,
-  faviconUrl,
-  categories,
-  googleAuthEnabled = false,
-  phone = null,
-  workingHoursShort = null,
-}: {
-  storeName: string
-  logoUrl: string | null
-  faviconUrl: string | null
-  categories: HeaderCategory[]
-  googleAuthEnabled?: boolean
-  /** First contact phone from settings (layout passes it); null hides the row. */
-  phone?: string | null
-  /** Working hours preformatted on the server (e.g. "Пн–Пт 9:00–18:00");
-      null hides the row. The header is a client component and cannot format
-      the raw settings itself. */
-  workingHoursShort?: string | null
-}) {
+/** Favorites, account and cart buttons of the desktop header. */
+export function HeaderActions({ googleAuthEnabled }: { googleAuthEnabled: boolean }) {
   const { count } = useCart()
   const { count: favCount } = useFavorites()
   const { dict, locale } = useI18n()
@@ -64,6 +46,73 @@ export function SiteHeader({
   // Logged-in shoppers keep their favorites inside the account area so the
   // heart never navigates them out of the cabinet; guests use /favorites.
   const favoritesHref = mounted && isLoggedIn ? '/account/favorites' : '/favorites'
+
+  return (
+    <>
+      <Button variant="ghost" size="icon" className="relative hidden lg:inline-flex" asChild aria-label={dict.favorites.title}>
+        <Link href={lp(favoritesHref)}>
+          <Heart className="size-5" />
+          {favCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+              {favCount}
+            </span>
+          )}
+        </Link>
+      </Button>
+      {!mounted || isLoggedIn || isPending ? (
+        <Button variant="ghost" size="icon" className="hidden lg:inline-flex" asChild aria-label={dict.nav.account}>
+          <Link href={lp('/account')}>
+            <User className="size-5" />
+          </Link>
+        </Button>
+      ) : (
+        <AuthDialog googleEnabled={googleAuthEnabled}>
+          <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={dict.nav.account}>
+            <User className="size-5" />
+          </Button>
+        </AuthDialog>
+      )}
+      <CartDrawer>
+        <Button variant="ghost" size="icon" className="relative hidden lg:inline-flex" aria-label={dict.nav.cart}>
+          <ShoppingCart className="size-5" />
+          {count > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+              {count}
+            </span>
+          )}
+        </Button>
+      </CartDrawer>
+    </>
+  )
+}
+
+export type SiteHeaderProps = {
+  /** Art direction; only StyledHeader reads it. */
+  style?: TemplateStyle
+  storeName: string
+  logoUrl: string | null
+  faviconUrl: string | null
+  categories: HeaderCategory[]
+  googleAuthEnabled?: boolean
+  /** First contact phone from settings (layout passes it); null hides the row. */
+  phone?: string | null
+  /** Working hours preformatted on the server (e.g. "Пн–Пт 9:00–18:00");
+      null hides the row. The header is a client component and cannot format
+      the raw settings itself. */
+  workingHoursShort?: string | null
+}
+
+export function SiteHeader({
+  storeName,
+  logoUrl,
+  faviconUrl,
+  categories,
+  googleAuthEnabled = false,
+  phone = null,
+  workingHoursShort = null,
+}: SiteHeaderProps) {
+  const { dict, locale } = useI18n()
+  const lp = (p: string) => localizedPath(p, locale)
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-card/95 backdrop-blur-xl">
@@ -117,39 +166,7 @@ export function SiteHeader({
 
         {/* Actions (locale lives in the utility bar above) */}
         <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:gap-1">
-          <Button variant="ghost" size="icon" className="relative hidden lg:inline-flex" asChild aria-label={dict.favorites.title}>
-            <Link href={lp(favoritesHref)}>
-              <Heart className="size-5" />
-              {favCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-                  {favCount}
-                </span>
-              )}
-            </Link>
-          </Button>
-          {!mounted || isLoggedIn || isPending ? (
-            <Button variant="ghost" size="icon" className="hidden lg:inline-flex" asChild aria-label={dict.nav.account}>
-              <Link href={lp('/account')}>
-                <User className="size-5" />
-              </Link>
-            </Button>
-          ) : (
-            <AuthDialog googleEnabled={googleAuthEnabled}>
-              <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={dict.nav.account}>
-                <User className="size-5" />
-              </Button>
-            </AuthDialog>
-          )}
-          <CartDrawer>
-            <Button variant="ghost" size="icon" className="relative hidden lg:inline-flex" aria-label={dict.nav.cart}>
-              <ShoppingCart className="size-5" />
-              {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
-                  {count}
-                </span>
-              )}
-            </Button>
-          </CartDrawer>
+          <HeaderActions googleAuthEnabled={googleAuthEnabled} />
         </div>
       </div>
 

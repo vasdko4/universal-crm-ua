@@ -96,7 +96,7 @@ export function MobileBottomNav({
       ) : null}
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl lg:hidden"
+        className="tpl-bottom-nav fixed inset-x-0 bottom-0 z-50 flex items-stretch border-t border-border/80 bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(15,23,42,0.06)] backdrop-blur-xl lg:hidden"
         aria-label={dict.nav.menu}
       >
         <Link href={lp('/')} className={itemClass(isActive('/'))}>

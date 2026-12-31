@@ -87,6 +87,22 @@ agree with sitemap.xml and robots.txt. Using the env-only versions caused a
 real bug where every shop page pointed at `localhost` while the sitemap
 correctly used the admin-configured domain — fixed 2026-07, don't reintroduce it.
 
+## Storefront Templates
+
+A template = palette + fonts + texts on top of one of 7 art directions
+(`style` in `lib/shop/templates.ts`); `classic` is the untouched default.
+
+- Palette: `app/globals.css`, `[data-template='id'], body:has(...)` — the
+  `body:has` half feeds dialogs, the cart drawer and the mobile bar, which render
+  outside the shop wrapper. Keep swatches in `templates.ts` in sync (tested).
+- Layout: `app/(shop)/shop-styles.css`, `[data-style='…']` over `tpl-*` hook
+  classes in shared components. Never add a rule that matches `classic`.
+- First screen: `components/shop/home-hero.tsx`; header: `styled-header.tsx`
+  (`site-header.tsx` is classic only); section order: `lib/shop/home-layout.ts`;
+  fonts: `lib/shop/template-fonts.ts`; default texts: `lib/shop/template-copy.ts`
+  (admin settings win).
+- `tests/templates.test.ts` enforces AA contrast for every palette.
+
 ## Google Ads
 
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in

@@ -8,7 +8,14 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { HeroSlide } from '@/lib/shop/home-hero-slides'
 
-export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
+export function HomeHeroCarousel({
+  slides,
+  embedded = false,
+}: {
+  slides: HeroSlide[]
+  /** Fill the parent block instead of rendering a full-width page section. */
+  embedded?: boolean
+}) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const n = slides.length
@@ -44,13 +51,16 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="border-b border-border bg-background"
+      className={embedded ? 'h-full' : 'border-b border-border bg-background'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="mx-auto max-w-7xl px-3 py-2 lg:px-8 lg:py-6">
+      <div className={embedded ? 'h-full' : 'mx-auto max-w-7xl px-3 py-2 lg:px-8 lg:py-6'}>
         <div
-          className="relative overflow-hidden rounded-3xl bg-neutral-900 text-white"
+          className={cn(
+            'relative overflow-hidden rounded-3xl bg-neutral-900 text-white',
+            embedded && 'h-full',
+          )}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => {
@@ -58,7 +68,12 @@ export function HomeHeroCarousel({ slides }: { slides: HeroSlide[] }) {
             startY.current = null
           }}
         >
-          <div className="relative aspect-[2/1] w-full sm:aspect-[16/8] lg:aspect-[21/7]">
+          <div
+            className={cn(
+              'relative aspect-[2/1] w-full sm:aspect-[16/8]',
+              embedded ? 'lg:aspect-auto lg:h-full' : 'lg:aspect-[21/7]',
+            )}
+          >
             {slides.map((slide, i) => {
               const nearby = i === index || i === (index + 1) % n || i === (index - 1 + n) % n
               if (!nearby) return null

@@ -113,10 +113,10 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
     <article
       onPointerEnter={() => setShowHover(true)}
       onFocusCapture={() => setShowHover(true)}
-      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 sm:rounded-2xl sm:hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+      className="tpl-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 sm:rounded-2xl sm:hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
     >
-      <div className="relative overflow-hidden rounded-t-xl bg-white dark:bg-neutral-900 sm:rounded-t-2xl">
-        <Link href={href} className="relative block aspect-square overflow-hidden">
+      <div className="tpl-card-media relative overflow-hidden rounded-t-xl bg-white dark:bg-neutral-900 sm:rounded-t-2xl">
+        <Link href={href} className="tpl-card-photo relative block aspect-square overflow-hidden">
           {primary ? (
             <>
               <LoadingImage
@@ -158,7 +158,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           )}
         </Link>
 
-        <div className="absolute left-2.5 top-2.5 z-10 flex max-w-[72%] flex-col items-start gap-1">
+        <div className="tpl-card-badges absolute left-2.5 top-2.5 z-10 flex max-w-[72%] flex-col items-start gap-1">
           {discount > 0 && (
             <span className="rounded bg-destructive px-1.5 py-0.5 text-[10px] font-semibold leading-4 text-destructive-foreground">
               −{discount}%
@@ -195,17 +195,17 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
 
         <FavoriteButton
           productId={product.id}
-          className="absolute right-1.5 top-1.5 z-10 size-7 border-0 bg-white text-neutral-500 shadow-md hover:bg-white hover:text-destructive sm:right-2 sm:top-2 sm:size-8"
+          className="tpl-card-fav absolute right-1.5 top-1.5 z-10 size-7 border-0 bg-white text-neutral-500 shadow-md hover:bg-white hover:text-destructive sm:right-2 sm:top-2 sm:size-8"
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3">
+      <div className="tpl-card-body flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3">
         <div className="relative min-h-[2.75rem]">
           <Link
             ref={nameRef}
             href={href}
             title={product.name}
-            className="peer line-clamp-2 text-sm font-semibold leading-snug text-foreground hover:text-primary"
+            className="tpl-card-name peer line-clamp-2 text-sm font-semibold leading-snug text-foreground hover:text-primary"
           >
             {product.name}
           </Link>
@@ -236,13 +236,13 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
         ) : null}
 
         <div className="mt-auto flex flex-col items-stretch gap-2 pt-1">
-          <div className="flex min-h-[2.5rem] w-full flex-col items-start justify-center">
+          <div className="tpl-card-prices flex min-h-[2.5rem] w-full flex-col items-start justify-center">
             {product.oldPrice && product.oldPrice > product.price ? (
               <span className="block truncate text-sm leading-none text-muted-foreground line-through">
                 {formatPrice(product.oldPrice, product.currency, locale)}
               </span>
             ) : null}
-            <span className="block truncate text-lg font-extrabold leading-tight tracking-tight text-foreground">
+            <span className="tpl-card-price block truncate text-lg font-extrabold leading-tight tracking-tight text-foreground">
               {formatPrice(product.price, product.currency, locale)}
             </span>
           </div>
@@ -251,7 +251,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               keep the buy buttons aligned across the row. */}
           <span
             className={cn(
-              'text-xs font-medium',
+              'tpl-card-stock text-xs font-medium',
               product.inStock ? 'text-success' : 'text-muted-foreground',
             )}
           >
@@ -270,7 +270,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
             aria-label={addLabel}
             data-testid={needsSize ? 'choose-size' : 'add-to-cart'}
             className={cn(
-              'h-9 w-full rounded-lg px-2 text-sm font-semibold',
+              'tpl-card-buy h-9 w-full rounded-lg px-2 text-sm font-semibold',
               added && 'bg-success text-primary-foreground hover:bg-success',
             )}
           >
@@ -286,7 +286,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               </>
             )}
           </Button>
-          <OneClickBuyButton product={product} />
+          <OneClickBuyButton product={product} className="tpl-card-oneclick" />
         </div>
       </div>
     </article>
