@@ -1057,3 +1057,27 @@ BEGIN
      WHERE o.fiscal_receipt_id IS NOT NULL AND r.amount > 0;
   END IF;
 END $$;
+
+-- IP blacklist: auto-bans for attack attempts (10 minutes by default,
+-- extended on repeat) and manual bans from the admin center
+-- (banned_until NULL = permanent). Enforced in proxy.ts via
+-- lib/security/ip-bans.ts.
+CREATE TABLE IF NOT EXISTS "ip_bans" (
+  "id" serial NOT NULL,
+  "ip" varchar(64) NOT NULL,
+  "reason" varchar(200) NOT NULL DEFAULT '',
+  "source" varchar(16) NOT NULL DEFAULT 'auto',
+  "banned_until" timestamptz,
+  "created_at" timestamptz DEFAULT now() NOT NULL,
+  "created_by" text,
+  PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ip_bans_ip_key ON public."ip_bans" USING btree ("ip");
+
+-- Auto-ban switch and duration (single row, id = 1).
+CREATE TABLE IF NOT EXISTS "ip_ban_settings" (
+  "id" integer PRIMARY KEY DEFAULT 1 CHECK ("id" = 1),
+  "auto_ban_enabled" boolean NOT NULL DEFAULT true,
+  "auto_ban_minutes" integer NOT NULL DEFAULT 10,
+  "updated_at" timestamptz NOT NULL DEFAULT now()
+);

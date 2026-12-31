@@ -77,7 +77,6 @@
 | GET | /feed/tiktok.xml | **нет** | — | [tiktok.xml/route.ts:7](../../app/feed/tiktok.xml/route.ts#L7) |
 | GET | /robots.txt | **нет** | — | [app/robots.ts:11](../../app/robots.ts#L11) |
 | GET | /sitemap.xml | **нет** | — | [app/sitemap.ts:18](../../app/sitemap.ts#L18) |
-| GET | /uploads/[...path] | **нет** | — | [[...path]/route.ts:12](../../app/uploads/%5B...path%5D/route.ts#L12) |
 
 ## Страницы
 
@@ -110,6 +109,7 @@
 | /admin/error-logs | `requireOwner('logs')` | error_logs, store_settings, user | [error-logs/page.tsx:8](../../app/admin/error-logs/page.tsx#L8) |
 | /admin/groups | `requirePermission('groups')` | product_group_items, product_groups, products | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
 | /admin/import | `requirePermission('import')` | import_tasks | [import/page.tsx:8](../../app/admin/import/page.tsx#L8) |
+| /admin/ip-bans | `requireOwner('ip_bans')` | ip_ban_settings, ip_bans, store_settings, user | [ip-bans/page.tsx:8](../../app/admin/ip-bans/page.tsx#L8) |
 | /admin/logs | `requireOwner('logs')` | admin_logs, store_settings, user | [logs/page.tsx:7](../../app/admin/logs/page.tsx#L7) |
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
 | /admin/modal-ads | `requirePermission('modal_ads')` | modal_ads, store_settings | [modal-ads/page.tsx:9](../../app/admin/modal-ads/page.tsx#L9) |
@@ -269,6 +269,10 @@
 | getImportTasks | `assertPermission('import')` | — | [actions/import.ts:29](../../app/actions/import.ts#L29) |
 | deleteImportTask | `assertWritePermission('import')` | import_tasks | [actions/import.ts:38](../../app/actions/import.ts#L38) |
 | runImport | `assertWritePermission('import')` | import_tasks, products | [actions/import.ts:108](../../app/actions/import.ts#L108) |
+| getIpBansAdmin | **нет** | — | [actions/ip-bans.ts:23](../../app/actions/ip-bans.ts#L23) |
+| addIpBanAction | **нет** | — | [actions/ip-bans.ts:30](../../app/actions/ip-bans.ts#L30) |
+| removeIpBanAction | **нет** | — | [actions/ip-bans.ts:54](../../app/actions/ip-bans.ts#L54) |
+| saveIpBanSettingsAction | **нет** | — | [actions/ip-bans.ts:71](../../app/actions/ip-bans.ts#L71) |
 | setLocale | `isRateLimited('set-locale')` | locale_by_ip | [actions/locale.ts:18](../../app/actions/locale.ts#L18) |
 | getLocaleForCurrentIp | **нет** | — | [actions/locale.ts:54](../../app/actions/locale.ts#L54) |
 | getMedia | `assertPermission('products')` | — | [actions/media.ts:11](../../app/actions/media.ts#L11) |
@@ -465,11 +469,10 @@
 | `TRUSTED_PROXIES` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `UPDATER_SECRET` | да | [actions/system-update.ts](../../app/actions/system-update.ts), [updates/page.tsx](../../app/admin/updates/page.tsx) |
 | `UPDATER_URL` | да | [actions/system-update.ts](../../app/actions/system-update.ts), [updates/page.tsx](../../app/admin/updates/page.tsx) |
-| `UPLOADS_DIR` | да | [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) |
 | `UPSTASH_REDIS_REST_TOKEN` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `UPSTASH_REDIS_REST_URL` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `V0_RUNTIME_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
-| `VERCEL` | **нет** | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [api/rate-limit.ts](../../lib/api/rate-limit.ts) и ещё 6 |
+| `VERCEL` | **нет** | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [api/rate-limit.ts](../../lib/api/rate-limit.ts), [lib/auth.ts](../../lib/auth.ts) и ещё 5 |
 | `VERCEL_BRANCH_URL` | **нет** | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `VERCEL_PROJECT_PRODUCTION_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts) |
 | `VERCEL_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/seo.ts](../../lib/seo.ts) |

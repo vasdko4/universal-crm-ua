@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 56 таблиц. Полные списки читающих и пишущих функций: `database.json`.
+Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 58 таблиц. Полные списки читающих и пишущих функций: `database.json`.
 
 Внешние ключи есть только у части таблиц. Остальные связи логические: их поддерживает код приложения, а не PostgreSQL. Знак «?» — колонка допускает NULL, «ᵐ» — колонка добавлена только в `migrate.sql`.
 
@@ -77,6 +77,8 @@ flowchart LR
 | [fiscal_refunds](#fiscal_refunds) | — (сырой SQL) | 10 | 4 | 4 |
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
 | [import_tasks](#import_tasks) | importTasks | 15 | 6 | 4 |
+| [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 4 | 1 | 1 |
+| [ip_bans](#ip_bans) | ipBans | 7 | 2 | 3 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
@@ -274,6 +276,23 @@ flowchart LR
 - Колонки: `id` serial, `file_name` varchar(255), `source_type` varchar(20), `status` varchar(20)?, `total_items` integer?, `processed_items` integer?, `success_items` integer?, `failed_items` integer?, `error_log` text?, `started_at` timestamptz?, `completed_at` timestamptz?, `created_at` timestamptz?, `updated_at` timestamptz?, `source_url` text?, `state` jsonb?
 - Пишут: `app/actions/import.ts#deleteImportTask`, `app/actions/import.ts#runImport`, `app/actions/prom-import.ts#startPromImport`, `app/actions/prom-import.ts#runImportBatch`
 - Читают: `app/actions/import.ts#getImportTasks`, `app/actions/import.ts#deleteImportTask`, `app/actions/import.ts#runImport`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/prom-import.ts#runImportBatch`, `app/actions/prom-import.ts#getUnfinishedPromImports`
+
+### ip_ban_settings
+
+[db/schema.sql:1078](../../db/schema.sql#L1078)
+
+- Колонки: `id` integer, `auto_ban_enabled` boolean, `auto_ban_minutes` integer, `updated_at` timestamptz
+- Пишут: `lib/security/ip-bans.ts#saveIpBanSettings`
+- Читают: `lib/security/ip-bans.ts#load`
+
+### ip_bans
+
+[db/schema.sql:1065](../../db/schema.sql#L1065)
+
+- Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?
+- Индексы: `ip_bans_ip_key` UNIQUE ("ip")
+- Пишут: `lib/security/ip-bans.ts#autoBanIp`, `lib/security/ip-bans.ts#addManualBan`, `lib/security/ip-bans.ts#removeBan`
+- Читают: `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#listIpBans`
 
 ### locale_by_ip
 

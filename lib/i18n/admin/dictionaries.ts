@@ -91,6 +91,37 @@ export type AdminDictionary = {
     disabledToast: string
     menuItem: string
   }
+  ipBans: {
+    title: string
+    subtitle: string
+    autoBanTitle: string
+    autoBanHint: string
+    autoBanMinutes: string
+    saved: string
+    addTitle: string
+    ipPlaceholder: string
+    reasonPlaceholder: string
+    duration: string
+    duration10m: string
+    duration1h: string
+    duration24h: string
+    durationForever: string
+    add: string
+    added: string
+    invalidIp: string
+    colIp: string
+    colReason: string
+    colSource: string
+    colUntil: string
+    colCreated: string
+    sourceAuto: string
+    sourceManual: string
+    forever: string
+    expired: string
+    empty: string
+    remove: string
+    removed: string
+  }
   sidebar: {
     goToSite: string
     adminCenter: string
@@ -2276,6 +2307,9 @@ export type AdminDictionary = {
     twoFactorRequiredOn: string
     twoFactorRequiredOff: string
     cronToggled: string
+    ipBanAdded: string
+    ipBanRemoved: string
+    ipBanSettingsSaved: string
     cronRunNow: string
     selfUpdateStarted: string
     migrationsApplied: string
@@ -2387,6 +2421,37 @@ const uk: AdminDictionary = {
     disabledToast: '2FA вимкнено',
     menuItem: 'Безпека (2FA)',
   },
+  ipBans: {
+    title: 'Чорний список IP',
+    subtitle: 'Автобан за спроби атак і ручні бани. Забанений IP отримує 403 на весь магазин.',
+    autoBanTitle: 'Автобан за атаки',
+    autoBanHint: 'Сканерські шляхи (wp-config, .env), ін’єкції та інші атаки блокуються одразу, а IP баниться на вказаний час. Повторна атака продовжує бан.',
+    autoBanMinutes: 'Тривалість автобану, хвилин',
+    saved: 'Збережено',
+    addTitle: 'Забанити вручну',
+    ipPlaceholder: 'IP-адреса, напр. 203.0.113.7',
+    reasonPlaceholder: 'Причина (необов’язково)',
+    duration: 'Термін',
+    duration10m: '10 хвилин',
+    duration1h: '1 година',
+    duration24h: '24 години',
+    durationForever: 'Назавжди',
+    add: 'Забанити',
+    added: 'IP забанено',
+    invalidIp: 'Некоректна або приватна IP-адреса',
+    colIp: 'IP',
+    colReason: 'Причина',
+    colSource: 'Джерело',
+    colUntil: 'Бан до',
+    colCreated: 'Створено',
+    sourceAuto: 'Автобан',
+    sourceManual: 'Вручну',
+    forever: 'Назавжди',
+    expired: 'Минув',
+    empty: 'Банів немає',
+    remove: 'Зняти бан',
+    removed: 'Бан знято',
+  },
   sidebar: {
     goToSite: 'Перейти на сайт',
     adminCenter: 'Адмін-центр',
@@ -2430,6 +2495,7 @@ const uk: AdminDictionary = {
     logs: 'Логи',
     errorLogsNav: 'Логи помилок',
     cronNav: 'Cron',
+    ip_bans: 'Чорний список IP',
     settings: 'Налаштування',
     system_updates: 'Оновлення',
     trash: 'Смітник',
@@ -4651,6 +4717,9 @@ const uk: AdminDictionary = {
     twoFactorRequiredOn: '2FA стала обов’язковою для всіх співробітників',
     twoFactorRequiredOff: '2FA більше не обов’язкова',
     cronToggled: 'Завдання {{id}}: увімкнено — {{enabled}}',
+    ipBanAdded: 'IP {{ip}} забанено вручну ({{duration}})',
+    ipBanRemoved: 'Бан IP {{ip}} знято',
+    ipBanSettingsSaved: 'Автобан за атаки: увімкнено — {{enabled}}, тривалість — {{minutes}} хв',
     cronRunNow: 'Завдання {{id}} запущено вручну',
     selfUpdateStarted: 'Запущено оновлення системи',
     migrationsApplied: 'Застосовано оновлення бази даних',
@@ -4762,6 +4831,37 @@ const ru: AdminDictionary = {
     disabledToast: '2FA выключено',
     menuItem: 'Безопасность (2FA)',
   },
+  ipBans: {
+    title: 'Чёрный список IP',
+    subtitle: 'Автобан за попытки атак и ручные баны. Забаненный IP получает 403 на весь магазин.',
+    autoBanTitle: 'Автобан за атаки',
+    autoBanHint: 'Сканерские пути (wp-config, .env), инъекции и другие атаки блокируются сразу, а IP банится на указанное время. Повторная атака продлевает бан.',
+    autoBanMinutes: 'Длительность автобана, минут',
+    saved: 'Сохранено',
+    addTitle: 'Забанить вручную',
+    ipPlaceholder: 'IP-адрес, напр. 203.0.113.7',
+    reasonPlaceholder: 'Причина (необязательно)',
+    duration: 'Срок',
+    duration10m: '10 минут',
+    duration1h: '1 час',
+    duration24h: '24 часа',
+    durationForever: 'Навсегда',
+    add: 'Забанить',
+    added: 'IP забанен',
+    invalidIp: 'Некорректный или приватный IP-адрес',
+    colIp: 'IP',
+    colReason: 'Причина',
+    colSource: 'Источник',
+    colUntil: 'Бан до',
+    colCreated: 'Создан',
+    sourceAuto: 'Автобан',
+    sourceManual: 'Вручную',
+    forever: 'Навсегда',
+    expired: 'Истёк',
+    empty: 'Банов нет',
+    remove: 'Снять бан',
+    removed: 'Бан снят',
+  },
   sidebar: {
     goToSite: 'Перейти на сайт',
     adminCenter: 'Админ-центр',
@@ -4805,6 +4905,7 @@ const ru: AdminDictionary = {
     logs: 'Логи',
     errorLogsNav: 'Логи ошибок',
     cronNav: 'Cron',
+    ip_bans: 'Чёрный список IP',
     settings: 'Настройки',
     system_updates: 'Обновления',
     trash: 'Корзина',
@@ -7026,6 +7127,9 @@ const ru: AdminDictionary = {
     twoFactorRequiredOn: '2FA стала обязательной для всех сотрудников',
     twoFactorRequiredOff: '2FA больше не обязательна',
     cronToggled: 'Задача {{id}}: включена — {{enabled}}',
+    ipBanAdded: 'IP {{ip}} забанен вручную ({{duration}})',
+    ipBanRemoved: 'Бан IP {{ip}} снят',
+    ipBanSettingsSaved: 'Автобан за атаки: включён — {{enabled}}, длительность — {{minutes}} мин',
     cronRunNow: 'Задача {{id}} запущена вручную',
     selfUpdateStarted: 'Запущено обновление системы',
     migrationsApplied: 'Применены обновления базы данных',

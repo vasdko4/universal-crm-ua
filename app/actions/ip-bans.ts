@@ -1,0 +1,93 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
+import {
+  addManualBan,
+  getIpBanSettings,
+  isBannableIp,
+  listIpBans,
+  normalizeIp,
+  removeBan,
+  saveIpBanSettings,
+  type IpBanRow,
+  type IpBanSettings,
+} from '@/lib/security/ip-bans'
+
+export type IpBansAdminData = {
+  bans: IpBanRow[]
+  settings: IpBanSettings
+}
+
+export async function getIpBansAdmin(): Promise<IpBansAdminData> {
+  await assertOwner()
+  const [bans, settings] = await Promise.all([listIpBans(), getIpBanSettings()])
+  return { bans, settings }
+}
+
+/** `minutes = null` — permanent ban. */
+export async function addIpBanAction(
+  ip: string,
+  reason: string,
+  minutes: number | null,
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const me = await assertOwner()
+    const clean = normalizeIp(String(ip ?? ''))
+    if (!isBannableIp(clean)) return { ok: false, error: 'invalid_ip' }
+    const duration =
+      minutes === null ? null : Math.min(Math.max(Math.round(minutes) || 10, 1), 7 * 24 * 60)
+    await addManualBan(clean, String(reason ?? '').trim(), duration, me.email)
+    void auditBy(me, { action: 'security', entity: 'ip_ban', entityId: clean }, 'ipBanAdded', {
+      ip: clean,
+      duration: duration === null ? '∞' : `${duration}m`,
+    })
+    revalidatePath('/admin/ip-bans')
+    return { ok: true }
+  } catch (e) {
+    console.error('[ip-bans] add failed:', e)
+    return { ok: false, error: 'ip_ban_failed' }
+  }
+}
+
+export async function removeIpBanAction(id: number): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const me = await assertOwner()
+    const ip = await removeBan(Number(id))
+    if (ip) {
+      void auditBy(me, { action: 'security', entity: 'ip_ban', entityId: ip }, 'ipBanRemoved', {
+        ip,
+      })
+    }
+    revalidatePath('/admin/ip-bans')
+    return { ok: true }
+  } catch (e) {
+    console.error('[ip-bans] remove failed:', e)
+    return { ok: false, error: 'ip_ban_failed' }
+  }
+}
+
+export async function saveIpBanSettingsAction(
+  autoBanEnabled: boolean,
+  autoBanMinutes: number,
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const me = await assertOwner()
+    const saved = await saveIpBanSettings({
+      autoBanEnabled: Boolean(autoBanEnabled),
+      autoBanMinutes: Number(autoBanMinutes),
+    })
+    void auditBy(
+      me,
+      { action: 'security', entity: 'ip_ban_settings', entityId: 1 },
+      'ipBanSettingsSaved',
+      { enabled: saved.autoBanEnabled ? '+' : '−', minutes: saved.autoBanMinutes },
+    )
+    revalidatePath('/admin/ip-bans')
+    return { ok: true }
+  } catch (e) {
+    console.error('[ip-bans] settings failed:', e)
+    return { ok: false, error: 'ip_ban_failed' }
+  }
+}

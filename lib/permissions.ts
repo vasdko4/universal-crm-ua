@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Clock,
   TriangleAlert,
+  Ban,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -50,6 +51,7 @@ export type PermissionKey =
   | 'logs'
   | 'system_cron'
   | 'system_updates'
+  | 'ip_bans'
 
 export type NavItem = {
   href: string
@@ -139,6 +141,13 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Clock,
         permission: 'system_cron',
         labelKey: 'cronNav',
+        ownerOnly: true,
+      },
+      {
+        href: '/admin/ip-bans',
+        label: 'Чорний список IP',
+        icon: Ban,
+        permission: 'ip_bans',
         ownerOnly: true,
       },
       { href: '/admin/settings', label: 'Налаштування', icon: Settings, permission: 'settings' },

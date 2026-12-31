@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2210. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2230. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 90 |  |
+| **useAdminI18n** | 59 | hook | 91 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7063 | function | 51 |  |
+| **getAdminDictionary** | 7167 | function | 52 |  |
 
 ### lib/i18n/client.tsx
 
@@ -412,14 +412,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ALL_PERMISSIONS** | 151 | function | 2 |  |
-| **GRANTABLE_PERMISSIONS** | 161 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
-| **isOwner** | 165 | function | 2 |  |
-| **writePermission** | 169 | function | 4 |  |
-| **readPermission** | 173 | function | 4 |  |
-| **hasPermission** | 177 | function | 11 |  |
-| **canWrite** | 194 | function | 5 | Mutating a section: `*` or `{key}:write`. |
-| **permissionForPath** | 205 | function | 1 | Map a path to the permission that guards it. |
+| **ALL_PERMISSIONS** | 160 | function | 2 |  |
+| **GRANTABLE_PERMISSIONS** | 170 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
+| **isOwner** | 174 | function | 2 |  |
+| **writePermission** | 178 | function | 4 |  |
+| **readPermission** | 182 | function | 4 |  |
+| **hasPermission** | 186 | function | 11 |  |
+| **canWrite** | 203 | function | 5 | Mutating a section: `*` or `{key}:write`. |
+| **permissionForPath** | 214 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
 
@@ -439,12 +439,12 @@
 | **staffTwoFactorSatisfied** | 328 | function | 11 |  |
 | **requireAdmin** | 359 | function | 5 |  |
 | **requirePermission** | 375 | function | 23 | Guard a page by permission. |
-| **requireOwner** | 383 | function | 5 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
+| **requireOwner** | 383 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
 | **assertPermission** | 399 | function | 70 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 418 | function | 13 |  |
-| **assertOwner** | 425 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
+| **assertOwner** | 425 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
 | **assertWritePermission** | 434 | function | 99 |  |
 
 ### lib/shop/auth-emails.ts
@@ -506,6 +506,28 @@
 
 ## security — Инфраструктура безопасности
 
+### app/actions/ip-bans.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getIpBansAdmin** | 23 | function | 1 |  |
+| **addIpBanAction** | 30 | function | 1 | `minutes = null` — permanent ban. |
+| **removeIpBanAction** | 54 | function | 1 |  |
+| **saveIpBanSettingsAction** | 71 | function | 1 |  |
+
+### app/admin/ip-bans/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **AdminIpBansPage** | 8 | component | 0 |  |
+
+### components/security/ip-bans-manager.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| formatDate | 32 | function | 1 |  |
+| **IpBansManager** | 43 | component | 1 |  |
+
 ### lib/api/csrf.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -522,7 +544,7 @@
 |---|--:|---|--:|---|
 | trustedProxyCidrs | 38 | function | 1 | CIDRs the rate limiter trusts as proxies when walking X-Forwarded-For. |
 | isValidIp | 49 | function | 1 |  |
-| **clientIpFromHeaders** | 59 | function | 19 |  |
+| **clientIpFromHeaders** | 59 | function | 20 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 28 |  |
 | **isRateLimited** | 105 | function | 73 |  |
@@ -569,14 +591,14 @@
 | **parseIPv4** | 13 | function | 2 | Parse a dotted-quad IPv4 address into 4 octets, or null. |
 | parseV6Group | 26 | function | 1 |  |
 | **parseIPv6** | 36 | function | 1 | Parse an IPv6 address into 8 x 16-bit groups, or null. |
-| **parseIp** | 90 | function | 1 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
+| **parseIp** | 90 | function | 2 | Parse an IPv4 or IPv6 address (zone id stripped), or null. |
 | **maskV6Groups** | 102 | function | 1 | Apply a /prefix mask to 8 IPv6 groups; returns a new array. |
 | **maskV4Octets** | 112 | function | 1 | Apply a /prefix mask to 4 IPv4 octets; returns a new array. |
 | **isIPv4MappedIPv6** | 122 | function | 1 | True when the 8 groups are an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
 | **ipv4ToV6Groups** | 135 | function | 1 | Embed 4 IPv4 octets as an IPv4-mapped IPv6 address (::ffff:a.b.c.d). |
 | **v6GroupsToIPv4** | 140 | function | 0 | Extract the IPv4 octets from an IPv4-mapped IPv6 address, or null. |
 | **isIpInCidr** | 150 | function | 1 | True when `ip` lies in `cidr` ("192.0.2.0/24", "2001:db8::/32"). |
-| **isIpInCidrs** | 177 | function | 2 | True when `ip` lies in any of the given CIDR ranges. |
+| **isIpInCidrs** | 177 | function | 3 | True when `ip` lies in any of the given CIDR ranges. |
 
 ### lib/net/storage-origin.ts
 
@@ -610,6 +632,32 @@
 | **decryptConfigSecrets** | 141 | function | 9 | Shallow-copy `config`, decrypting the listed keys (plaintext passes through). |
 | **getBackupDataKey** | 168 | function | 0 | Backup encryption key (3.4.109 backup-encryption design §3): a dedicated 32-byte KEK, base64 in env — deliberately NOT derived from BETTER_… |
 
+### lib/security/attack-detect.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| decodeRepeated | 29 | function | 1 | Decode percent-escapes a few rounds; malformed escapes stay as-is. |
+| **detectAttack** | 81 | function | 1 | Inspect a request URL. `pathname` and `search` come from `request.nextUrl` (search includes the leading '?'). |
+
+### lib/security/ip-bans.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isBannableIp** | 53 | function | 3 |  |
+| **normalizeIp** | 60 | function | 6 | Normalize for storage/comparison: trim, lowercase, drop the zone id. |
+| load | 78 | function | 1 |  |
+| clampMinutes | 112 | function | 4 |  |
+| refreshIfStale | 118 | function | 3 |  |
+| **isIpBanned** | 137 | function | 1 | True when the IP is currently banned (manual or unexpired auto-ban). |
+| **getIpBanSettings** | 144 | function | 1 |  |
+| **autoBanIp** | 154 | function | 1 | Ban an IP for attacking. Repeat attacks extend the ban. |
+| **listIpBans** | 181 | function | 1 | All bans for the admin center, active first, newest first. |
+| **addManualBan** | 200 | function | 1 | Manual ban from the admin center; `minutes = null` means permanent. |
+| **removeBan** | 221 | function | 1 |  |
+| **saveIpBanSettings** | 231 | function | 1 |  |
+| **banUntilAfterAttack** | 250 | function | 1 | Pure expiry/extension logic, unit-tested without a database. |
+| **isBanActive** | 259 | function | 0 |  |
+
 ### lib/shop/sanitize.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -623,12 +671,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 11 | function | 1 |  |
-| hasSessionCookie | 22 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 38 | function | 1 |  |
-| contentSecurityPolicy | 44 | function | 1 |  |
-| withSecurityHeaders | 80 | function | 1 |  |
-| **proxy** | 89 | function | 0 |  |
+| isProtectedAccountPath | 14 | function | 1 |  |
+| hasSessionCookie | 25 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 41 | function | 1 |  |
+| contentSecurityPolicy | 47 | function | 1 |  |
+| withSecurityHeaders | 83 | function | 1 |  |
+| **proxy** | 92 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -712,7 +760,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 859 | function | 0 |  |
+| **schemaMigrations** | 880 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -3275,19 +3323,6 @@
 |---|--:|---|--:|---|
 | **GET** | 11 | route-handler | 0 | Same-origin image proxy for Prom.ua photos used in JSON-LD, Open Graph and the Google Merchant feed. |
 
-### app/uploads/[...path]/route.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **GET** | 12 | route-handler | 0 |  |
-
-### app/uploads/[...path]/serve-local.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| resolveSafe | 22 | function | 1 |  |
-| **serveLocalUpload** | 31 | function | 1 |  |
-
 ### components/media/media-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4153,7 +4188,7 @@
 | **fillAuditTemplate** | 29 | function | 16 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
 | **auditLog** | 37 | function | 26 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 41 | function | 1 |  |
-| **auditBy** | 75 | function | 33 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **auditBy** | 75 | function | 36 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
@@ -4778,19 +4813,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Badge** | 30 | component | 37 |  |
+| **Badge** | 30 | component | 38 |  |
 
 ### components/ui/button.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 105 |  |
+| **Button** | 42 | component | 106 |  |
 
 ### components/ui/card.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Card** | 5 | component | 20 |  |
+| **Card** | 5 | component | 21 |  |
 | **CardHeader** | 20 | component | 11 |  |
 | **CardTitle** | 32 | component | 11 |  |
 | **CardDescription** | 47 | component | 4 |  |
@@ -4826,7 +4861,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 69 |  |
+| **Input** | 5 | component | 70 |  |
 
 ### components/ui/label.tsx
 
@@ -4880,19 +4915,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 32 |  |
+| **Switch** | 8 | component | 33 |  |
 
 ### components/ui/table.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Table** | 5 | component | 13 |  |
-| **TableHeader** | 19 | component | 13 |  |
-| **TableBody** | 27 | component | 13 |  |
+| **Table** | 5 | component | 14 |  |
+| **TableHeader** | 19 | component | 14 |  |
+| **TableBody** | 27 | component | 14 |  |
 | **TableFooter** | 39 | component | 1 |  |
-| **TableRow** | 54 | component | 14 |  |
-| **TableHead** | 69 | component | 13 |  |
-| **TableCell** | 84 | component | 13 |  |
+| **TableRow** | 54 | component | 15 |  |
+| **TableHead** | 69 | component | 14 |  |
+| **TableCell** | 84 | component | 14 |  |
 | **TableCaption** | 96 | component | 1 |  |
 
 ### components/ui/tabs.tsx
@@ -5062,7 +5097,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 49 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 50 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 

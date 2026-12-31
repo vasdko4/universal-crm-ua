@@ -4,6 +4,9 @@ import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { safeInternalPath } from '@/lib/safe-url'
 import { storageImageOrigin } from '@/lib/net/storage-origin'
+import { clientIpFromHeaders } from '@/lib/api/rate-limit'
+import { detectAttack } from '@/lib/security/attack-detect'
+import { autoBanIp, isIpBanned } from '@/lib/security/ip-bans'
 
 // Public storefront account routes that must stay reachable while logged out.
 const PUBLIC_ACCOUNT_PATHS = ['/account/login', '/account/register', '/account/forgot-password']
@@ -88,6 +91,27 @@ function withSecurityHeaders(response: NextResponse, csp?: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  // IP blacklist + attack detector (lib/security/). A banned IP gets a
+  // plain 403 for everything; an attack-pattern URL (scanner paths, SSTI /
+  // SQLi / XSS payloads, traversal) gets a 403 and bans the IP for
+  // 10 minutes by default, extended on repeat. Payment webhooks and cron
+  // skip the detector — their URLs are machine-generated and must never
+  // trip it — and loopback/private addresses are never banned, so health
+  // checks and the shop itself cannot lock themselves out.
+  const clientIp = clientIpFromHeaders(request.headers)
+  if (await isIpBanned(clientIp)) {
+    return withSecurityHeaders(new NextResponse('Forbidden', { status: 403 }))
+  }
+  const machinePath =
+    pathname.startsWith('/api/payments/') || pathname.startsWith('/api/cron/')
+  if (!machinePath) {
+    const hit = detectAttack(pathname, request.nextUrl.search)
+    if (hit) {
+      void autoBanIp(clientIp, hit.pattern)
+      return withSecurityHeaders(new NextResponse('Forbidden', { status: 403 }))
+    }
+  }
 
   let locale: 'uk' | 'ru' = 'uk'
   let innerPathname = pathname

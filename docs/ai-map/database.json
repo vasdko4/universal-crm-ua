@@ -5341,5 +5341,101 @@
    "lib/checkbox-queue.ts#retryDueFiscalReceipts",
    "lib/checkbox.ts#fiscalizeRefund"
   ]
+ },
+ "ip_bans": {
+  "file": "db/schema.sql",
+  "line": 1065,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "ip",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "reason",
+    "type": "varchar(200)",
+    "notNull": true
+   },
+   {
+    "name": "source",
+    "type": "varchar(16)",
+    "notNull": true
+   },
+   {
+    "name": "banned_until",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "created_by",
+    "type": "text",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "ip_bans_ip_key",
+    "unique": true,
+    "on": "(\"ip\")"
+   }
+  ],
+  "drizzle": "ipBans",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/security/ip-bans.ts#load",
+   "lib/security/ip-bans.ts#listIpBans"
+  ],
+  "writtenBy": [
+   "lib/security/ip-bans.ts#autoBanIp",
+   "lib/security/ip-bans.ts#addManualBan",
+   "lib/security/ip-bans.ts#removeBan"
+  ]
+ },
+ "ip_ban_settings": {
+  "file": "db/schema.sql",
+  "line": 1078,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "auto_ban_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "auto_ban_minutes",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "ipBanSettings",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/security/ip-bans.ts#load"
+  ],
+  "writtenBy": [
+   "lib/security/ip-bans.ts#saveIpBanSettings"
+  ]
  }
 }

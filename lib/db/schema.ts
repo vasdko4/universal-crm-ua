@@ -395,6 +395,27 @@ export const wheelSpins = pgTable('wheel_spins', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+/** IP blacklist: auto-bans for attacks + manual bans. See lib/security/ip-bans.ts. */
+export const ipBans = pgTable('ip_bans', {
+  id: serial('id').primaryKey(),
+  ip: varchar('ip', { length: 64 }).notNull(),
+  reason: varchar('reason', { length: 200 }).notNull().default(''),
+  /** 'auto' (attack detector) or 'manual' (admin center). */
+  source: varchar('source', { length: 16 }).notNull().default('auto'),
+  /** Null = permanent ban. */
+  bannedUntil: timestamp('banned_until', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: text('created_by'),
+})
+
+/** Auto-ban switch and duration in minutes (single row, id = 1). */
+export const ipBanSettings = pgTable('ip_ban_settings', {
+  id: integer('id').primaryKey().default(1),
+  autoBanEnabled: boolean('auto_ban_enabled').notNull().default(true),
+  autoBanMinutes: integer('auto_ban_minutes').notNull().default(10),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 /** Holiday decorations (id 'effects') and mini-games (id of the game). */
 export const festiveSettings = pgTable('festive_settings', {
   id: varchar('id', { length: 32 }).primaryKey(),
