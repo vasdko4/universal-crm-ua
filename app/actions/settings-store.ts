@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { dbForClient, withDbClient } from '@/lib/db'
 import { storeSettings } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { searchConsoleCode } from '@/lib/tracking-codes'
 import {
   STORE_SETTINGS_TAG,
   getStoreSettingsInternal,
@@ -113,6 +114,23 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
         smtpUser: keepSecret(data.emailSettings.smtpUser, current.emailSettings.smtpUser),
         smtpPassword: keepSecret(data.emailSettings.smtpPassword, current.emailSettings.smtpPassword),
         dkimPrivateKey: keepSecret(data.emailSettings.dkimPrivateKey, current.emailSettings.dkimPrivateKey),
+      }
+    }
+    // A pasted space makes the shop ignore the id without a word.
+    if (data.googleAds) {
+      merged.googleAds = {
+        ...current.googleAds,
+        ...data.googleAds,
+        conversionId: (data.googleAds.conversionId ?? '').trim(),
+        conversionLabel: (data.googleAds.conversionLabel ?? '').trim(),
+        gaMeasurementId: (data.googleAds.gaMeasurementId ?? '').trim(),
+      }
+    }
+    if (data.seo) {
+      merged.seo = {
+        ...current.seo,
+        ...data.seo,
+        googleVerification: searchConsoleCode(data.seo.googleVerification ?? ''),
       }
     }
     if (data.notifications) {

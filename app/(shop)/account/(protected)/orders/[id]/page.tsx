@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, User, Phone, Mail, Truck, MapPin, Package } from 'lucide-react'
 import { getMyOrderDetail } from '@/app/actions/shop'
 import { formatPrice } from '@/lib/shop/format'
+import { carrierTrackingUrl } from '@/lib/delivery/ttn'
 import { getDeliveryMethodLabel } from '@/lib/order-status'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
 import { getLocale, getDictionary } from '@/lib/i18n/server'
@@ -57,6 +58,7 @@ export default async function MyOrderDetailPage({
   const status = order.status
   const payStatus = order.paymentStatus
   const deliveryLabel = getDeliveryMethodLabel(order.deliveryMethod, locale)
+  const trackingUrl = order.trackingNumber && carrierTrackingUrl(order.deliveryMethod, order.trackingNumber)
 
   return (
     <div className="space-y-5">
@@ -92,18 +94,9 @@ export default async function MyOrderDetailPage({
               icon={Package}
               label={t.trackingNumber}
               value={
-                order.deliveryMethod === 'nova_poshta' ? (
+                trackingUrl ? (
                   <a
-                    href={`https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(order.trackingNumber)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono tracking-wide text-primary hover:underline"
-                  >
-                    {order.trackingNumber}
-                  </a>
-                ) : order.deliveryMethod === 'ukrposhta' ? (
-                  <a
-                    href={`https://track.ukrposhta.ua/tracking_UA.html?barcode=${encodeURIComponent(order.trackingNumber)}`}
+                    href={trackingUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-mono tracking-wide text-primary hover:underline"

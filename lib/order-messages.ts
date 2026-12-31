@@ -1,5 +1,6 @@
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
+import { carrierTrackingUrl } from '@/lib/delivery/ttn'
 import { getDeliveryMethodLabel, getOrderStatusLabel } from '@/lib/order-status'
 import { noteLooksLikeRequisites, requisitesBody } from '@/lib/payments/public-requisites'
 
@@ -165,22 +166,15 @@ export function buildOrderMessage(
   const intro =
     kind === 'confirmation' ? L.introConfirm : kind === 'shipped' ? L.introShipped : L.introStatus
 
-  // Label of every delivery method; only the two carriers have a tracking page.
-  const CARRIERS: Record<string, { label: string; trackUrl?: (ttn: string) => string }> = {
-    nova_poshta: {
-      label: L.nova,
-      trackUrl: (ttn) => `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}`,
-    },
-    ukrposhta: {
-      label: L.ukr,
-      trackUrl: (ttn) => `https://track.ukrposhta.ua/tracking_UA.html?barcode=${encodeURIComponent(ttn)}`,
-    },
+  const CARRIERS: Record<string, { label: string }> = {
+    nova_poshta: { label: L.nova },
+    ukrposhta: { label: L.ukr },
     courier: { label: getDeliveryMethodLabel('courier', loc) ?? '' },
     pickup: { label: getDeliveryMethodLabel('pickup', loc) ?? '' },
   }
   const carrier = order.deliveryMethod ? CARRIERS[order.deliveryMethod] : undefined
   const trackingUrl =
-    (order.trackingNumber && carrier?.trackUrl?.(order.trackingNumber)) || ''
+    (order.trackingNumber && carrierTrackingUrl(order.deliveryMethod ?? null, order.trackingNumber)) || ''
 
   const trackingLine = order.trackingNumber
     ? `${L.carrier.charAt(0).toUpperCase()}${L.carrier.slice(1)}: ${carrier?.label ?? L.carrier}\n${L.ttnLabel}: ${order.trackingNumber}${order.deliveryStatus ? ` — ${order.deliveryStatus}` : ''}${trackingUrl ? `\n${L.track}: ${trackingUrl}` : ''}`

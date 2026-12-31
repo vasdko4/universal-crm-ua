@@ -91,7 +91,7 @@
 | /account/forgot-password | **нет** | — | [forgot-password/page.tsx:12](../../app/%28shop%29/account/forgot-password/page.tsx#L12) |
 | /account/login | `getShopUser` | store_settings | [login/page.tsx:17](../../app/%28shop%29/account/login/page.tsx#L17) |
 | /account/orders | **нет** | order_items, orders, products | [orders/page.tsx:20](../../app/%28shop%29/account/%28protected%29/orders/page.tsx#L20) |
-| /account/orders/[id] | **нет** | order_items, orders, products | [[id]/page.tsx:43](../../app/%28shop%29/account/%28protected%29/orders/%5Bid%5D/page.tsx#L43) |
+| /account/orders/[id] | **нет** | order_items, orders, products | [[id]/page.tsx:44](../../app/%28shop%29/account/%28protected%29/orders/%5Bid%5D/page.tsx#L44) |
 | /account/profile | `getShopUser` | account | [profile/page.tsx:14](../../app/%28shop%29/account/%28protected%29/profile/page.tsx#L14) |
 | /account/promocodes | **нет** | orders, promotions | [promocodes/page.tsx:12](../../app/%28shop%29/account/%28protected%29/promocodes/page.tsx#L12) |
 | /account/register | `getShopUser` | store_settings | [register/page.tsx:16](../../app/%28shop%29/account/register/page.tsx#L16) |
@@ -347,12 +347,12 @@
 | findBestAutomaticDiscount | **нет** | — | [actions/promotions.ts:570](../../app/actions/promotions.ts#L570) |
 | previewAutomaticDiscount | `isRateLimited('promo-preview')` | — | [actions/promotions.ts:612](../../app/actions/promotions.ts#L612) |
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
-| getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:60](../../app/actions/settings-store.ts#L60) |
-| getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:72](../../app/actions/settings-store.ts#L72) |
-| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:271](../../app/actions/settings-store.ts#L271) |
-| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:321](../../app/actions/settings-store.ts#L321) |
-| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:343](../../app/actions/settings-store.ts#L343) |
-| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:355](../../app/actions/settings-store.ts#L355) |
+| getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:61](../../app/actions/settings-store.ts#L61) |
+| getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:73](../../app/actions/settings-store.ts#L73) |
+| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:289](../../app/actions/settings-store.ts#L289) |
+| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:339](../../app/actions/settings-store.ts#L339) |
+| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:361](../../app/actions/settings-store.ts#L361) |
+| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:373](../../app/actions/settings-store.ts#L373) |
 | getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:48](../../app/actions/settings.ts#L48) |
 | updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:67](../../app/actions/settings.ts#L67) |
 | npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:132](../../app/actions/settings.ts#L132) |

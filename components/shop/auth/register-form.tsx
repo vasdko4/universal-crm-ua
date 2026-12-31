@@ -8,6 +8,7 @@ import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { EMAIL_DOMAIN_ERROR, isAllowedEmailDomain } from '@/lib/shop/email-domains'
 import { useI18n } from '@/lib/i18n/client'
 import { accountError } from '@/lib/i18n/account-errors'
+import { authCallFailed } from '@/lib/shop/action-failed'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,7 +37,11 @@ export function RegisterForm() {
 
     // The phone is a unique customer identifier: verify availability BEFORE
     // creating the account so we never produce duplicates.
-    const phoneCheck = await checkPhoneAvailable(normPhone)
+    const phoneCheck = await checkPhoneAvailable(normPhone).catch(() => null)
+    if (!phoneCheck) {
+      setLoading(false)
+      return setError(t.account.genericError)
+    }
     if (!phoneCheck.available) {
       setLoading(false)
       return setError(accountError(phoneCheck.error, locale) ?? t.auth.phoneAlreadyRegistered)
@@ -48,7 +53,7 @@ export function RegisterForm() {
       password,
       // additional field
       phone: normPhone,
-    } as Parameters<typeof authClient.signUp.email>[0])
+    } as Parameters<typeof authClient.signUp.email>[0]).catch(authCallFailed)
 
     if (error) {
       setLoading(false)
@@ -58,8 +63,14 @@ export function RegisterForm() {
     }
 
     // Mark as storefront customer and persist phone server-side.
-    await finalizeCustomerRole(normPhone)
-    await sendEmailVerification()
+    // The account exists by now: a lost connection must not leave the form
+    // spinning, the next page can send the code again.
+    try {
+      await finalizeCustomerRole(normPhone)
+      await sendEmailVerification()
+    } catch {
+      // The verify page has a "send again" button.
+    }
     // Hard navigation guarantees the fresh session cookie is picked up.
     window.location.assign(localizedPath('/account/verify-email', locale))
   }

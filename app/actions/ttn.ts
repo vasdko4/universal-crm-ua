@@ -6,7 +6,7 @@ import { db, pool } from '@/lib/db'
 import { deliveryMethods, orders, orderItems, products } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { buildInternetDocumentPayload, declaredCost, parcelBoxCm, parcelWeightKg, parseCodMode, parseWeightKg } from '@/lib/delivery/ttn'
+import { buildInternetDocumentPayload, declaredCost, isNovaPoshtaOrder, parcelBoxCm, parcelWeightKg, parseCodMode, parseWeightKg } from '@/lib/delivery/ttn'
 import {
   fetchSenderProfile,
   findRecentDocumentsByPhone,
@@ -525,6 +525,9 @@ export async function printTtnForOrder(
   if (!order) return { ok: false, error: 'Замовлення не знайдено' }
   const ttn = (order.trackingNumber || '').trim()
   if (!ttn) return { ok: false, error: 'Немає ТТН для друку' }
+  if (!isNovaPoshtaOrder(order.deliveryMethod)) {
+    return { ok: false, error: 'Друк етикетки доступний лише для Нової Пошти' }
+  }
   const cfg = await npConfig()
   const apiKey = (decryptSecret(cfg.apiKey) || process.env.NOVA_POSHTA_API_KEY || '').trim()
   if (!apiKey) return { ok: false, error: 'Не задано API-ключ Нової Пошти' }

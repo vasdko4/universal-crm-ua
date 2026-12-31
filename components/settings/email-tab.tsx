@@ -61,6 +61,8 @@ import {
 } from '@/app/actions/settings-store'
 import type { SectionProps } from './settings-types'
 
+const PROVIDER_HOSTS: Record<string, string> = { gmail: 'smtp.gmail.com', sendgrid: 'smtp.sendgrid.net' }
+
 export function EmailSection({ data, setData, t, unsaved }: SectionProps & { unsaved: boolean }) {
   const { canWrite } = useAdminI18n()
   const canEdit = canWrite('settings')
@@ -108,8 +110,9 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           <Select
             value={e.provider}
             onValueChange={(v) => {
-              if (v === 'gmail') set({ provider: v, smtpHost: e.smtpHost || 'smtp.gmail.com', smtpPort: e.smtpPort || '587' })
-              else set({ provider: v })
+              // The letters go through the host below, so it has to follow the choice.
+              const host = PROVIDER_HOSTS[v]
+              set(host ? { provider: v, smtpHost: host, smtpPort: '587' } : { provider: v })
             }}
           >
             <SelectTrigger>

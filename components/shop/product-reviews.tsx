@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { submitReview } from '@/app/actions/shop'
 import { useI18n } from '@/lib/i18n/client'
+import { actionFailed } from '@/lib/shop/action-failed'
 import { cn } from '@/lib/utils'
 
 type Review = {
@@ -49,7 +50,7 @@ export function ProductReviews({ productId, reviews }: { productId: number; revi
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
-    const res = await submitReview({ productId, rating, body, pros, cons, authorName: name })
+    const res = await submitReview({ productId, rating, body, pros, cons, authorName: name }).catch(actionFailed)
     setBusy(false)
     if (res.success) {
       toast.success(tp.reviewSent)

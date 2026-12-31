@@ -6,7 +6,7 @@
 {"url":"/account/forgot-password","type":"page","method":"GET","file":"app/(shop)/account/forgot-password/page.tsx","line":12}
 {"url":"/account/login","type":"page","method":"GET","file":"app/(shop)/account/login/page.tsx","line":17,"guards":["getShopUser"],"reads":["store_settings"]}
 {"url":"/account/orders","type":"page","method":"GET","file":"app/(shop)/account/(protected)/orders/page.tsx","line":20,"reads":["order_items","orders","products"]}
-{"url":"/account/orders/[id]","type":"page","method":"GET","file":"app/(shop)/account/(protected)/orders/[id]/page.tsx","line":43,"reads":["order_items","orders","products"]}
+{"url":"/account/orders/[id]","type":"page","method":"GET","file":"app/(shop)/account/(protected)/orders/[id]/page.tsx","line":44,"reads":["order_items","orders","products"]}
 {"url":"/account/profile","type":"page","method":"GET","file":"app/(shop)/account/(protected)/profile/page.tsx","line":14,"guards":["getShopUser"],"reads":["account"]}
 {"url":"/account/promocodes","type":"page","method":"GET","file":"app/(shop)/account/(protected)/promocodes/page.tsx","line":12,"reads":["orders","promotions"]}
 {"url":"/account/register","type":"page","method":"GET","file":"app/(shop)/account/register/page.tsx","line":16,"guards":["getShopUser"],"reads":["store_settings"]}

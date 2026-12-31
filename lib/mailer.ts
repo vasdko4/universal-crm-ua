@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import nodemailer from 'nodemailer'
+import { normalizePem } from '@/lib/pem'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { reportError } from '@/lib/server-errors'
 
@@ -76,7 +77,7 @@ export async function sendMail(payload: MailPayload): Promise<{ sent: boolean; f
   // required for Gmail/Yahoo bulk-sender rules. Gmail/SendGrid SMTP already
   // sign, so these fields can stay empty there.
   const dkimSelector = String(email.dkimSelector || '').trim()
-  const dkimPrivateKey = String(email.dkimPrivateKey || process.env.DKIM_PRIVATE_KEY || '').trim()
+  const dkimPrivateKey = normalizePem(String(email.dkimPrivateKey || process.env.DKIM_PRIVATE_KEY || ''))
   const dkim =
     dkimSelector && dkimPrivateKey
       ? { domainName: senderDomain, keySelector: dkimSelector, privateKey: dkimPrivateKey }

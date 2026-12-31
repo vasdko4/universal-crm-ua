@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useI18n } from '@/lib/i18n/client'
 import { accountError } from '@/lib/i18n/account-errors'
+import { actionFailed } from '@/lib/shop/action-failed'
 import { fillTemplate } from '@/lib/i18n/dictionaries'
 import { cn } from '@/lib/utils'
 
@@ -86,7 +87,7 @@ export function ProfileForm({
     setSaved(false)
     if (!name.trim()) return setError(t.nameRequired)
     setLoading(true)
-    const res = await updateCustomerProfile({ name: name.trim() })
+    const res = await updateCustomerProfile({ name: name.trim() }).catch(actionFailed)
     setLoading(false)
     if (!res.success) return setError(accountError(res.error, locale) ?? t.saveError)
     setSaved(true)
@@ -98,7 +99,7 @@ export function ProfileForm({
     setEmailError(null)
     setEmailInfo(null)
     setOldCodeLoading(true)
-    const res = await requestOldEmailChangeCode()
+    const res = await requestOldEmailChangeCode().catch(actionFailed)
     setOldCodeLoading(false)
     if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.sendCodeError)
     setOldCodeSent(true)
@@ -114,9 +115,9 @@ export function ProfileForm({
     setEmailLoading(true)
     // Re-auth is enforced server-side too; the client only decides which
     // proof to collect (current password vs old-email code).
-    const res = hasPassword
-      ? await requestEmailChange(newEmail, { currentPassword })
-      : await requestEmailChange(newEmail, { oldEmailCode })
+    const res = await requestEmailChange(newEmail, hasPassword ? { currentPassword } : { oldEmailCode }).catch(
+      actionFailed,
+    )
     setEmailLoading(false)
     if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.sendCodeError)
     setEmailStep('code')
@@ -128,9 +129,9 @@ export function ProfileForm({
     setEmailInfo(null)
     if (!code.trim()) return setEmailError(t.codeRequired)
     setEmailLoading(true)
-    const res = await confirmEmailChange(code)
+    const res = await confirmEmailChange(code).catch(actionFailed)
     setEmailLoading(false)
-    if (!res.success) return setEmailError(accountError(res.error, locale) ?? t.invalidCode)
+    if (!res.success) return setEmailError(accountError(res.error, locale) ?? dict.account.genericError)
     setEmailStep('idle')
     setEmailOpen(false)
     setNewEmail('')
@@ -158,7 +159,7 @@ export function ProfileForm({
     setPasswordError(null)
     setPasswordInfo(null)
     setPasswordLoading(true)
-    const res = await requestPasswordChange()
+    const res = await requestPasswordChange().catch(actionFailed)
     setPasswordLoading(false)
     if (!res.success) return setPasswordError(accountError(res.error, locale) ?? t.sendCodeError)
     setPasswordStep('code')
@@ -172,9 +173,9 @@ export function ProfileForm({
     if (newPassword.length < 8) return setPasswordError(t.passwordTooShort)
     if (newPassword !== confirmPassword) return setPasswordError(t.passwordsMismatch)
     setPasswordLoading(true)
-    const res = await confirmPasswordChange(passwordCode, newPassword)
+    const res = await confirmPasswordChange(passwordCode, newPassword).catch(actionFailed)
     setPasswordLoading(false)
-    if (!res.success) return setPasswordError(accountError(res.error, locale) ?? t.invalidCode)
+    if (!res.success) return setPasswordError(accountError(res.error, locale) ?? dict.account.genericError)
     setPasswordStep('idle')
     setPasswordCode('')
     setNewPassword('')

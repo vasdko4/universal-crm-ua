@@ -53,6 +53,8 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
   const [busyId, setBusyId] = useState<number | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
 
+  const isUkr = editing?.deliveryMethod === 'ukrposhta'
+
   function startAdd() {
     setFormError(null)
     setEditing({ ...emptyForm })
@@ -91,9 +93,11 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
       phone: editing.phone,
       deliveryMethod: editing.deliveryMethod,
       city: editing.city || null,
-      branch: editing.branch || null,
-      branchType: editing.branchType,
-      postIndex: editing.postIndex || null,
+      // Only the field of the chosen carrier: the other one may keep a value
+      // from before the method was switched.
+      branch: isUkr ? null : editing.branch || null,
+      branchType: isUkr ? null : editing.branchType,
+      postIndex: isUkr ? editing.postIndex || null : null,
       isDefault: editing.isDefault,
     }).catch(() => ({ ok: false }))
     setSaving(false)
@@ -123,8 +127,6 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
     setBusyId(null)
     router.refresh()
   }
-
-  const isUkr = editing?.deliveryMethod === 'ukrposhta'
 
   return (
     <div className="flex flex-col gap-5">

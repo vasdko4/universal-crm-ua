@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { stripLocalePrefix } from '@/lib/i18n/config'
 import type { ContactWidget, WidgetChannelKey } from '@/app/actions/settings-store'
 import { useI18n } from '@/lib/i18n/client'
+import { telegramHref, viberHref, whatsappHref } from '@/lib/shop/contact-links'
 import { looksLikeEmail } from '@/lib/text'
 
 /* Brand glyphs (lucide has no brand icons). Kept minimal and monochrome. */
@@ -49,20 +50,19 @@ const META: Record<
     label: 'WhatsApp',
     Icon: WhatsAppIcon,
     className: 'bg-[#25D366] hover:bg-[#1eb855]',
-    href: (v) => `https://wa.me/${v.replace(/[^\d]/g, '')}`,
+    href: whatsappHref,
   },
   telegram: {
     label: 'Telegram',
     Icon: TelegramIcon,
     className: 'bg-[#229ED9] hover:bg-[#1b86ba]',
-    href: (v) =>
-      v.startsWith('http') ? v : `https://t.me/${v.replace(/^@/, '').replace(/[^\w]/g, '')}`,
+    href: telegramHref,
   },
   viber: {
     label: 'Viber',
     Icon: ViberIcon,
     className: 'bg-[#7360F2] hover:bg-[#5f4de0]',
-    href: (v) => (v.startsWith('http') ? v : `viber://chat?number=${v.replace(/[^\d+]/g, '')}`),
+    href: viberHref,
   },
   email: {
     label: 'Email',
