@@ -53,6 +53,22 @@ describe('Checkbox receipt payload', () => {
     expect(payload.delivery).toEqual({ email: 'buyer@example.com' })
   })
 
+  it('sends the phone in the only format Checkbox accepts, or not at all', () => {
+    const phone = (value: string) =>
+      buildReceiptPayload({
+        receiptId: 'uuid-3',
+        items: [{ name: 'Товар', sku: null, price: 10, quantity: 1 }],
+        discountTotal: 0,
+        deliveryCost: 0,
+        total: 10,
+        paymentType: 'CASH',
+        phone: value,
+      }).delivery?.phone
+    expect(phone('+380 50 123 45 67')).toBe('+380501234567')
+    expect(phone('050 123-45-67')).toBe('+380501234567')
+    expect(phone('+48 501 234 5678')).toBeUndefined()
+  })
+
   it('picks the API base by test mode and requires both secrets', () => {
     expect(checkboxApiBase(settings)).toBe('https://api.checkbox.ua/api/v1')
     expect(checkboxApiBase({ ...settings, testMode: true })).toBe('https://api.checkbox.in.ua/api/v1')

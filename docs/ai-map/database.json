@@ -1,0 +1,5134 @@
+{
+ "account": {
+  "file": "db/schema.sql",
+  "line": 6,
+  "columns": [
+   {
+    "name": "id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "accountId",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "providerId",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "userId",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "accessToken",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "refreshToken",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "idToken",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "accessTokenExpiresAt",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "refreshTokenExpiresAt",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "scope",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "password",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "createdAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updatedAt",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [
+   {
+    "column": "userId",
+    "references": "user.id"
+   }
+  ],
+  "readBy": [
+   "app/(shop)/account/(protected)/profile/page.tsx#AccountProfilePage",
+   "app/actions/shop-auth.ts#isGoogleLinked",
+   "app/actions/shop-auth.ts#requestEmailChange",
+   "app/actions/shop-auth.ts#hasCredentialPassword",
+   "components/shop/auth/email-verify-banner.tsx#EmailVerifyBanner",
+   "lib/auth.ts#buildAuth",
+   "scripts/e2e-bootstrap.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/shop-auth.ts#confirmPasswordChange",
+   "app/actions/users.ts#deleteUser",
+   "scripts/e2e-bootstrap.mjs#main"
+  ]
+ },
+ "analytics_events": {
+  "file": "db/schema.sql",
+  "line": 24,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "path",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "amount",
+    "type": "numeric(12,2)",
+    "notNull": false
+   },
+   {
+    "name": "session_id",
+    "type": "varchar(80)",
+    "notNull": false
+   },
+   {
+    "name": "referrer",
+    "type": "varchar(300)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "user_agent",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "is_bot",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "country",
+    "type": "varchar(2)",
+    "notNull": false
+   },
+   {
+    "name": "region",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "city",
+    "type": "varchar(120)",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_analytics_events_created_at",
+    "unique": false,
+    "on": "(created_at)"
+   },
+   {
+    "name": "idx_analytics_events_type_created",
+    "unique": false,
+    "on": "(type, created_at)"
+   },
+   {
+    "name": "idx_ae_product_type_created",
+    "unique": false,
+    "on": "(product_id, type, created_at)"
+   },
+   {
+    "name": "idx_ae_type_created",
+    "unique": false,
+    "on": "(type, created_at)"
+   },
+   {
+    "name": "idx_analytics_events_is_bot",
+    "unique": false,
+    "on": "(is_bot)"
+   },
+   {
+    "name": "idx_analytics_events_country",
+    "unique": false,
+    "on": "(country)"
+   },
+   {
+    "name": "idx_analytics_events_region",
+    "unique": false,
+    "on": "(region)"
+   }
+  ],
+  "drizzle": "analyticsEvents",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   },
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/analytics.ts#getStatsSummary",
+   "app/actions/analytics.ts#getTopReferrers",
+   "app/actions/analytics.ts#getTimeseries",
+   "app/actions/analytics.ts#getTopPaths",
+   "app/actions/analytics.ts#getVisitorSplit",
+   "app/actions/analytics.ts#getTopBots",
+   "app/actions/analytics.ts#getGeoStats",
+   "app/actions/analytics.ts#getProductAnalytics",
+   "app/actions/analytics.ts#getProductViewCounts",
+   "app/actions/analytics.ts#getCheckoutFunnel",
+   "scripts/seed-demo-content.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/analytics.ts#trackEvent",
+   "app/actions/analytics.ts#resetAnalyticsTraffic",
+   "app/api/cron/analytics-retention/route.ts#GET",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "article_categories": {
+  "file": "db/schema.sql",
+  "line": 40,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "slug",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "article_categories_slug_key",
+    "unique": true,
+    "on": "(slug)"
+   }
+  ],
+  "drizzle": "articleCategories",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/articles.ts#listArticleCategories",
+   "app/actions/articles.ts#createArticle",
+   "app/actions/articles.ts#updateArticle",
+   "lib/shop/articles.ts#getPublishedArticleCategories",
+   "lib/shop/articles.ts#getPublishedArticles",
+   "lib/shop/articles.ts#getArticleBySlug",
+   "lib/shop/articles.ts#getRelatedArticles",
+   "scripts/seed-demo-content.mjs#main"
+  ],
+  "writtenBy": [
+   "scripts/seed-articles.mjs#main"
+  ]
+ },
+ "articles": {
+  "file": "db/schema.sql",
+  "line": 52,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "title",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "title_ru",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "category_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "excerpt",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "excerpt_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "content",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "content_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "cover_image",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "author",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "tags",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "is_featured",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "views_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "reading_minutes",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "meta_title",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "meta_description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "published_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "articles_slug_key",
+    "unique": true,
+    "on": "(slug)"
+   }
+  ],
+  "drizzle": "articles",
+  "logicalRefs": [
+   {
+    "column": "category_id",
+    "references": "article_categories.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/articles.ts#getArticles",
+   "app/actions/articles.ts#getArticleById",
+   "app/actions/articles.ts#getPublicPublishedArticles",
+   "app/actions/articles.ts#getPublicPublishedArticleById",
+   "app/actions/articles.ts#ensureSlug",
+   "lib/shop/articles.ts#getPublishedArticleCategories",
+   "lib/shop/articles.ts#getPublishedArticles",
+   "lib/shop/articles.ts#getArticleBySlug",
+   "lib/shop/articles.ts#getRelatedArticles",
+   "lib/shop/queries.ts#getSitemapArticles"
+  ],
+  "writtenBy": [
+   "app/actions/articles.ts#createArticle",
+   "app/actions/articles.ts#updateArticle",
+   "app/actions/articles.ts#toggleArticleStatus",
+   "app/actions/articles.ts#toggleArticleFeatured",
+   "app/actions/articles.ts#deleteArticle",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/shop/articles.ts#getArticleBySlug",
+   "scripts/seed-articles.mjs#main",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "categories": {
+  "file": "db/schema.sql",
+  "line": 79,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "description_uk",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "description_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "type",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "parent_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "image",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "is_visible",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_categories_parent_id",
+    "unique": false,
+    "on": "(parent_id)"
+   },
+   {
+    "name": "idx_categories_slug",
+    "unique": true,
+    "on": "(slug)"
+   }
+  ],
+  "drizzle": "categories",
+  "logicalRefs": [
+   {
+    "column": "parent_id",
+    "references": "categories.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/analytics.ts#getCategorySales",
+   "app/actions/categories.ts#getCategories",
+   "app/actions/categories.ts#assertParentExists",
+   "app/actions/categories.ts#generateUniqueCategorySlug",
+   "app/actions/categories.ts#getCategoryDescendantIds",
+   "app/actions/categories.ts#updateCategory",
+   "app/actions/categories.ts#deleteCategory",
+   "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#bulkSetProductCategory",
+   "app/actions/prom-import.ts#ensureCategoryLevel",
+   "app/api/admin/products/export/route.ts#GET",
+   "lib/media.ts#backfillMedia",
+   "lib/shop/queries.ts#_getProductByWhere",
+   "lib/shop/queries.ts#_getShopCategories",
+   "lib/shop/queries.ts#_getCategoryAndDescendantIds",
+   "lib/shop/queries.ts#getCategoryById",
+   "lib/shop/queries.ts#getCategoryBySlug",
+   "lib/shop/queries.ts#getSitemapCategories",
+   "scripts/seed-100-products.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/categories.ts#createCategory",
+   "app/actions/categories.ts#updateCategory",
+   "app/actions/categories.ts#deleteCategory",
+   "app/actions/categories.ts#toggleCategoryVisibility",
+   "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/prom-import.ts#ensureCategoryLevel",
+   "app/actions/storage.ts#migrateLocalPhotosToS3"
+  ]
+ },
+ "customer_contacts": {
+  "file": "db/schema.sql",
+  "line": 97,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "customer_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "value",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "customerContacts",
+  "logicalRefs": [
+   {
+    "column": "customer_id",
+    "references": "customers.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/customers.ts#getCustomers"
+  ],
+  "writtenBy": [
+   "app/actions/customers.ts#createCustomer",
+   "app/actions/customers.ts#updateCustomer"
+  ]
+ },
+ "customers": {
+  "file": "db/schema.sql",
+  "line": 108,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "first_name",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "last_name",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "phone",
+    "type": "varchar(50)",
+    "notNull": true
+   },
+   {
+    "name": "email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "reliability_score",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "orders_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "total_turnover",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "last_order_date",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "tags",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "deleted_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "customers_phone_live_unique",
+    "unique": true,
+    "on": "(phone) WHERE deleted_at IS NULL"
+   }
+  ],
+  "drizzle": "customers",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/customers.ts#getCustomers",
+   "app/actions/customers.ts#addCustomerTag",
+   "app/actions/customers.ts#removeCustomerTag",
+   "app/actions/orders.ts#createOrder",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "lib/customers/link.ts#findOrCreateCustomerByPhone",
+   "scripts/seed-demo-content.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/customers.ts#createCustomer",
+   "app/actions/customers.ts#updateCustomer",
+   "app/actions/customers.ts#deleteCustomer",
+   "app/actions/customers.ts#addCustomerTag",
+   "app/actions/customers.ts#removeCustomerTag",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "lib/customers/link.ts#findOrCreateCustomerByPhone",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "delivery_methods": {
+  "file": "db/schema.sql",
+  "line": 130,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "code",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(100)",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "is_removable",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "config",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "delivery_methods_code_key",
+    "unique": true,
+    "on": "(code)"
+   }
+  ],
+  "drizzle": "deliveryMethods",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/nova-poshta.ts#getApiKey",
+   "app/actions/nova-poshta.ts#loadNovaPoshtaSender",
+   "app/actions/settings.ts#getDeliveryMethods",
+   "app/actions/settings.ts#updateDeliveryMethod",
+   "app/actions/settings.ts#getNovaPoshtaKey",
+   "app/actions/ttn.ts#npConfig",
+   "app/admin/page.tsx#DashboardPage",
+   "app/api/admin/np-label/route.ts#GET",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
+   "lib/shop/queries.ts#getActiveDeliveryMethods",
+   "scripts/encrypt-secrets.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/nova-poshta.ts#loadNovaPoshtaSender",
+   "app/actions/settings.ts#updateDeliveryMethod",
+   "app/actions/setup.ts#runSetup",
+   "app/actions/ttn.ts#persistSenderRefs",
+   "scripts/encrypt-secrets.mjs#main"
+  ]
+ },
+ "discounts": {
+  "file": "db/schema.sql",
+  "line": 145,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "value",
+    "type": "numeric(10,2)",
+    "notNull": true
+   },
+   {
+    "name": "start_date",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "end_date",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [],
+  "writtenBy": []
+ },
+ "marketplace_categories": {
+  "file": "db/schema.sql",
+  "line": 160,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "parent_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "marketplaceCategories",
+  "logicalRefs": [
+   {
+    "column": "parent_id",
+    "references": "marketplace_categories.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/groups.ts#getMarketplaceCategories"
+  ],
+  "writtenBy": []
+ },
+ "order_history": {
+  "file": "db/schema.sql",
+  "line": 172,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "actor",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_order_history_order_id",
+    "unique": false,
+    "on": "(order_id)"
+   }
+  ],
+  "drizzle": "orderHistory",
+  "logicalRefs": [
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/orders.ts#getOrder",
+   "lib/payments/settle.ts#flagPaidAfterCancel"
+  ],
+  "writtenBy": [
+   "app/actions/orders.ts#addHistory",
+   "app/actions/orders.ts#createOrder",
+   "app/actions/payments.ts#completeRefundOrderSideEffects",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "app/api/orders/[id]/message/route.ts#POST",
+   "lib/checkbox.ts#receiptNote",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/settle.ts#settlePayment",
+   "lib/payments/settle.ts#flagPaidAfterCancel",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/promo-usage.ts#recordPromoUsageForOrder",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "order_items": {
+  "file": "db/schema.sql",
+  "line": 183,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "variant_label",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "sku",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "image",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "price",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "total",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "cost_price",
+    "type": "numeric(12,2)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_order_items_order_id",
+    "unique": false,
+    "on": "(order_id)"
+   },
+   {
+    "name": "idx_order_items_product",
+    "unique": false,
+    "on": "(product_id)"
+   }
+  ],
+  "drizzle": "orderItems",
+  "logicalRefs": [
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   },
+   {
+    "column": "product_id",
+    "references": "products.id"
+   },
+   {
+    "column": "variant_id",
+    "references": "product_variants.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/analytics.ts#getBestsellers",
+   "app/actions/analytics.ts#getStatsSummary",
+   "app/actions/analytics.ts#getRevenueTimeseries",
+   "app/actions/analytics.ts#getTopProductsPeriod",
+   "app/actions/analytics.ts#getCategorySales",
+   "app/actions/analytics.ts#getProductAnalytics",
+   "app/actions/orders.ts#getOrder",
+   "app/actions/shop.ts#getOrderByNumber",
+   "app/actions/shop.ts#getMyOrders",
+   "app/actions/shop.ts#getMyOrderDetail",
+   "app/actions/ttn.ts#createTtnForOrder",
+   "lib/analytics/ga4.ts#reportGa4Purchase",
+   "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/checkbox.ts#sellPayload",
+   "lib/notifications.ts#loadOrderNotificationContext",
+   "lib/shop/order-fulfillment.ts#adjustStockForOrder",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/purchase-count.ts#realPurchaseCountSql",
+   "lib/shop/purchase-count.ts#getRealOrdersCount",
+   "lib/shop/queries.ts#_getFrequentlyBoughtTogether",
+   "scripts/recompute-orders-count.mjs#realCountSql"
+  ],
+  "writtenBy": [
+   "app/actions/orders.ts#createOrder",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "orders": {
+  "file": "db/schema.sql",
+  "line": 202,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "order_number",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "customer_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "customer_name",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "customer_phone",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "customer_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_method",
+    "type": "varchar(40)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_city",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_city_ref",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_branch",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_warehouse_ref",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_address",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "tracking_number",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "delivery_status",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "payment_method",
+    "type": "varchar(40)",
+    "notNull": false
+   },
+   {
+    "name": "payment_status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "items_total",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "delivery_cost",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "discount_total",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "total",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "items_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "currency",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "tags",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "created_by",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "user_id",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "promo_code",
+    "type": "varchar(80)",
+    "notNull": false
+   },
+   {
+    "name": "auto_discount_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "auto_discount_amount",
+    "type": "numeric(12,2)",
+    "notNull": false
+   },
+   {
+    "name": "stock_restored",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "utm_source",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "utm_medium",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "utm_campaign",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "utm_term",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "utm_content",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "idempotency_key",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "guest_access_token_hash",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_receipt_id",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_status",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_code",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_attempts",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "fiscal_retry_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "orders_order_number_key",
+    "unique": true,
+    "on": "(order_number)"
+   },
+   {
+    "name": "idx_orders_created",
+    "unique": false,
+    "on": "(created_at)"
+   },
+   {
+    "name": "idx_orders_status",
+    "unique": false,
+    "on": "(status)"
+   },
+   {
+    "name": "idx_orders_payment_status",
+    "unique": false,
+    "on": "(payment_status)"
+   },
+   {
+    "name": "idx_orders_user_id",
+    "unique": false,
+    "on": "(user_id)"
+   },
+   {
+    "name": "idx_orders_customer_id",
+    "unique": false,
+    "on": "(customer_id)"
+   },
+   {
+    "name": "idx_orders_idempotency_key",
+    "unique": true,
+    "on": "(idempotency_key) WHERE idempotency_key IS NOT NULL"
+   },
+   {
+    "name": "idx_orders_tracking_number",
+    "unique": true,
+    "on": "(tracking_number)"
+   }
+  ],
+  "drizzle": "orders",
+  "logicalRefs": [
+   {
+    "column": "customer_id",
+    "references": "customers.id"
+   },
+   {
+    "column": "user_id",
+    "references": "user.id"
+   },
+   {
+    "column": "auto_discount_id",
+    "references": "promotions.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/admin-search.ts#adminSearch",
+   "app/actions/admin-search.ts#latestOrderId",
+   "app/actions/analytics.ts#getBestsellers",
+   "app/actions/analytics.ts#getStatsSummary",
+   "app/actions/analytics.ts#getTimeseries",
+   "app/actions/analytics.ts#getRevenueTimeseries",
+   "app/actions/analytics.ts#getOrderStatusBreakdown",
+   "app/actions/analytics.ts#getDeliveryBreakdown",
+   "app/actions/analytics.ts#getPaymentBreakdown",
+   "app/actions/analytics.ts#getTopProductsPeriod",
+   "app/actions/analytics.ts#getCategorySales",
+   "app/actions/analytics.ts#getCustomerInsights",
+   "app/actions/analytics.ts#getWeekdayActivity",
+   "app/actions/analytics.ts#getProductAnalytics",
+   "app/actions/analytics.ts#getCampaignReport",
+   "app/actions/analytics.ts#getCheckoutFunnel",
+   "app/actions/customer-promos.ts#getMyPromocodes",
+   "app/actions/orders.ts#listOrders",
+   "app/actions/orders.ts#getOrderStats",
+   "app/actions/orders.ts#getOrder",
+   "app/actions/orders.ts#getOpsQueue",
+   "app/actions/orders.ts#refundOrder",
+   "app/actions/orders.ts#updateOrderStatus",
+   "app/actions/orders.ts#updateOrderPayment",
+   "app/actions/payments.ts#completeRefundOrderSideEffects",
+   "app/actions/payments.ts#markPaymentPaid",
+   "app/actions/shop.ts#waitForInvoicePaymentUrl",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "app/actions/shop.ts#getOrderNumberByGuestToken",
+   "app/actions/shop.ts#getOrderByNumber",
+   "app/actions/shop.ts#checkOrderPaymentStatus",
+   "app/actions/shop.ts#getMyOrders",
+   "app/actions/shop.ts#getMyOrderSummary",
+   "app/actions/shop.ts#getMyOrderDetail",
+   "app/actions/ttn.ts#createTtnForOrder",
+   "app/actions/ttn.ts#printTtnForOrder",
+   "app/api/admin/np-label/route.ts#GET",
+   "app/api/v1/orders/[number]/payment/route.ts#GET",
+   "lib/analytics/anomaly.ts#runAnomalyCheck",
+   "lib/analytics/ga4.ts#reportGa4Purchase",
+   "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#loadOrder",
+   "lib/checkbox.ts#fiscalizeOrder",
+   "lib/customers/sales.ts#getCustomerSales",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
+   "lib/notifications.ts#loadOrderNotificationContext",
+   "lib/orders/order-number.ts#generateUniqueOrderNumber",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/settle.ts#settlePayment",
+   "lib/shop/order-fulfillment.ts#adjustStockForOrder",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/purchase-count.ts#realPurchaseCountSql",
+   "lib/shop/purchase-count.ts#getRealOrdersCount",
+   "lib/shop/queries.ts#_getFrequentlyBoughtTogether",
+   "scripts/recompute-orders-count.mjs#realCountSql",
+   "scripts/seed-demo-content.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/orders.ts#createOrder",
+   "app/actions/orders.ts#updateOrderStatus",
+   "app/actions/orders.ts#updateOrderPayment",
+   "app/actions/orders.ts#updateOrderDelivery",
+   "app/actions/orders.ts#updateOrderNote",
+   "app/actions/payments.ts#completeRefundOrderSideEffects",
+   "app/actions/shop.ts#issueGuestAccessToken",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "app/actions/ttn.ts#createTtnForOrder",
+   "lib/checkbox-queue.ts#runFiscalReceipt",
+   "lib/checkbox-queue.ts#queueFiscalReceipt",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#saveSaleDone",
+   "lib/checkbox.ts#fiscalizeOrder",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/settle.ts#settlePayment",
+   "lib/shop/order-fulfillment.ts#claimStockRestore",
+   "lib/shop/order-fulfillment.ts#claimStockRededuct",
+   "lib/shop/order-fulfillment.ts#claimAndFulfillPaidOrder",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "stock_movements": {
+  "file": "db/schema.sql",
+  "line": 246,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "variant_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "delta",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "quantity_after",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "reason",
+    "type": "varchar(40)",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "actor",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_stock_movements_product",
+    "unique": false,
+    "on": "(product_id, created_at DESC)"
+   },
+   {
+    "name": "idx_stock_movements_order",
+    "unique": false,
+    "on": "(order_id)"
+   }
+  ],
+  "drizzle": "stockMovements",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   },
+   {
+    "column": "variant_id",
+    "references": "product_variants.id"
+   },
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/products.ts#getStockMovements",
+   "lib/shop/order-fulfillment.ts#adjustStockForOrder"
+  ],
+  "writtenBy": [
+   "lib/shop/stock-ledger.ts#recordStockMovement",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "pages": {
+  "file": "db/schema.sql",
+  "line": 262,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "title",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "title_ru",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "content",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "content_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "excerpt",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "excerpt_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "cover_image",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "template",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "show_in_menu",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "menu_title",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "meta_title",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "meta_description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "published_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "show_in_footer",
+    "type": "boolean",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "pages_slug_key",
+    "unique": true,
+    "on": "(slug)"
+   }
+  ],
+  "drizzle": "pages",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/pages.ts#getPages",
+   "app/actions/pages.ts#getPageById",
+   "app/actions/pages.ts#getPublicPublishedPages",
+   "app/actions/pages.ts#getPublicPublishedPageById",
+   "app/actions/pages.ts#ensureSlug",
+   "lib/shop/pages.ts#getPublishedLegalPages",
+   "lib/shop/pages.ts#getPageBySlug",
+   "lib/shop/queries.ts#getSitemapPages"
+  ],
+  "writtenBy": [
+   "app/actions/pages.ts#createPage",
+   "app/actions/pages.ts#updatePage",
+   "app/actions/pages.ts#togglePageStatus",
+   "app/actions/pages.ts#deletePage",
+   "app/actions/storage.ts#migrateLocalPhotosToS3"
+  ]
+ },
+ "payment_events": {
+  "file": "db/schema.sql",
+  "line": 287,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "payment_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "amount",
+    "type": "numeric(12,2)",
+    "notNull": false
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "payload",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "paymentEvents",
+  "logicalRefs": [
+   {
+    "column": "payment_id",
+    "references": "payments.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/payments.ts#getPaymentEvents"
+  ],
+  "writtenBy": [
+   "app/actions/payments.ts#logEvent",
+   "lib/payments/settle.ts#settlePayment"
+  ]
+ },
+ "payment_gateways": {
+  "file": "db/schema.sql",
+  "line": 300,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "code",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(100)",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "is_test_mode",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "config",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "payment_gateways_code_key",
+    "unique": true,
+    "on": "(code)"
+   }
+  ],
+  "drizzle": "paymentGateways",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/payments.ts#getGateways",
+   "app/actions/payments.ts#getGateway",
+   "app/actions/payments.ts#updateGateway",
+   "app/actions/shop.ts#pickLiveGateway",
+   "app/actions/shop.ts#checkOrderPaymentStatus",
+   "app/api/payments/liqpay/callback/route.ts#POST",
+   "app/api/payments/monobank/callback/route.ts#POST",
+   "app/api/payments/wayforpay/callback/route.ts#POST",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/shop/queries.ts#getActiveGateways",
+   "scripts/encrypt-secrets.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/payments.ts#updateGateway",
+   "scripts/encrypt-secrets.mjs#main"
+  ]
+ },
+ "payment_methods": {
+  "file": "db/schema.sql",
+  "line": 315,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "code",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(100)",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "config",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "payment_methods_code_key",
+    "unique": true,
+    "on": "(code)"
+   }
+  ],
+  "drizzle": "paymentMethods",
+  "logicalRefs": [],
+  "readBy": [
+   "app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage",
+   "app/actions/settings.ts#getPaymentMethods",
+   "app/actions/settings.ts#updatePaymentMethod",
+   "app/actions/shop.ts#buildIdempotentCheckoutResult",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "lib/shop/queries.ts#getActivePaymentMethods"
+  ],
+  "writtenBy": [
+   "app/actions/settings.ts#updatePaymentMethod"
+  ]
+ },
+ "payments": {
+  "file": "db/schema.sql",
+  "line": 329,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "gateway_code",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "order_reference",
+    "type": "varchar(100)",
+    "notNull": true
+   },
+   {
+    "name": "invoice_id",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "currency",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "customer_name",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "customer_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "customer_phone",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "payment_url",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "refunded_amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "raw_response",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "receipt_url",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "pending_refund_amount",
+    "type": "numeric(12, 2)",
+    "notNull": true
+   },
+   {
+    "name": "pending_refund_at",
+    "type": "timestamp",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "payments_order_reference_key",
+    "unique": true,
+    "on": "(order_reference)"
+   },
+   {
+    "name": "idx_payments_invoice_id",
+    "unique": false,
+    "on": "(invoice_id)"
+   }
+  ],
+  "drizzle": "payments",
+  "logicalRefs": [
+   {
+    "column": "order_reference",
+    "references": "orders.order_number"
+   }
+  ],
+  "readBy": [
+   "app/actions/orders.ts#refundOrder",
+   "app/actions/orders.ts#updateOrderPayment",
+   "app/actions/payments.ts#getPayments",
+   "app/actions/payments.ts#refreshPaymentStatus",
+   "app/actions/payments.ts#runRefund",
+   "app/actions/payments.ts#markPaymentPaid",
+   "app/actions/shop.ts#waitForInvoicePaymentUrl",
+   "app/actions/shop.ts#buildIdempotentCheckoutResult",
+   "app/actions/shop.ts#getOrderByNumber",
+   "app/actions/shop.ts#checkOrderPaymentStatus",
+   "app/api/payments/monobank/callback/route.ts#POST",
+   "app/api/v1/orders/[number]/payment/route.ts#GET",
+   "lib/analytics/financial.ts#financialPaymentsJoin",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/customers/sales.ts#getCustomerSales",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/settle.ts#settlePayment",
+   "lib/receipts/build-receipt.ts#buildOrderReceipt"
+  ],
+  "writtenBy": [
+   "app/actions/orders.ts#updateOrderPayment",
+   "app/actions/payments.ts#createPayment",
+   "app/actions/payments.ts#finalizeRefundReserve",
+   "app/actions/payments.ts#clearRefundReserve",
+   "app/actions/payments.ts#runRefund",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "lib/payments/expire-pending.ts#expirePendingPayments",
+   "lib/payments/settle.ts#settlePayment"
+  ]
+ },
+ "product_category": {
+  "file": "db/schema.sql",
+  "line": 351,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "category_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "product_category_product_id_category_id_key",
+    "unique": true,
+    "on": "(product_id, category_id)"
+   },
+   {
+    "name": "idx_product_category_category_id",
+    "unique": false,
+    "on": "(category_id)"
+   }
+  ],
+  "drizzle": "productCategory",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   },
+   {
+    "column": "category_id",
+    "references": "categories.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/analytics.ts#getCategorySales",
+   "app/actions/categories.ts#getCategories",
+   "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/products.ts#getProducts",
+   "app/actions/products.ts#getProduct",
+   "app/actions/prom-import.ts#continuePromImport",
+   "app/api/admin/products/export/route.ts#GET",
+   "lib/shop/queries.ts#_getCatalogProducts",
+   "lib/shop/queries.ts#_getCatalogFacets",
+   "lib/shop/queries.ts#_getPriceBounds",
+   "lib/shop/queries.ts#_getProductByWhere",
+   "lib/shop/queries.ts#_getRelatedProducts",
+   "lib/shop/queries.ts#_getShopCategories"
+  ],
+  "writtenBy": [
+   "app/actions/categories.ts#deleteCategory",
+   "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#deleteTrashed",
+   "app/actions/products.ts#bulkSetProductCategory",
+   "app/actions/prom-import.ts#continuePromImport",
+   "scripts/seed-100-products.mjs#main"
+  ]
+ },
+ "product_characteristics": {
+  "file": "db/schema.sql",
+  "line": 361,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "value",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_product_characteristics_product_id",
+    "unique": false,
+    "on": "(product_id)"
+   }
+  ],
+  "drizzle": "productCharacteristics",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/products.ts#getProduct",
+   "app/actions/products.ts#bulkSetProductCharacteristics",
+   "app/api/admin/products/export/route.ts#GET",
+   "lib/prom/sync.ts#runSyncPromProducts",
+   "lib/shop/queries.ts#legacyProductSearchCondition",
+   "lib/shop/queries.ts#productSearchCondition",
+   "lib/shop/queries.ts#characteristicFilterCondition",
+   "lib/shop/queries.ts#withListingSizes",
+   "lib/shop/queries.ts#_getCatalogFacets",
+   "lib/shop/queries.ts#getFeedProducts",
+   "lib/shop/queries.ts#_getProductByWhere",
+   "lib/shop/queries.ts#_getRelatedProducts"
+  ],
+  "writtenBy": [
+   "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#bulkSetProductCharacteristics",
+   "app/actions/products.ts#deleteTrashed",
+   "app/actions/prom-import.ts#continuePromImport",
+   "lib/prom/sync.ts#applyCharacteristics",
+   "scripts/seed-100-products.mjs#main"
+  ]
+ },
+ "product_group_items": {
+  "file": "db/schema.sql",
+  "line": 373,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "group_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "product_group_items_product_id_group_id_key",
+    "unique": true,
+    "on": "(product_id, group_id)"
+   }
+  ],
+  "drizzle": "productGroupItems",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   },
+   {
+    "column": "group_id",
+    "references": "product_groups.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/groups.ts#getGroups",
+   "app/actions/products.ts#getProduct",
+   "app/actions/promotions.ts#loadGroupMemberships",
+   "lib/shop/queries.ts#getProductPromotionDeadline",
+   "lib/shop/queries.ts#resolvePromoTargetProductIds",
+   "lib/shop/queries.ts#attachPromoBadges",
+   "lib/shop/queries.ts#findDealProduct"
+  ],
+  "writtenBy": [
+   "app/actions/groups.ts#deleteGroup",
+   "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#deleteTrashed"
+  ]
+ },
+ "product_groups": {
+  "file": "db/schema.sql",
+  "line": 384,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "description_uk",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "description_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_product_groups_slug",
+    "unique": true,
+    "on": "(slug)"
+   }
+  ],
+  "drizzle": "productGroups",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/groups.ts#getGroups",
+   "app/actions/groups.ts#generateUniqueGroupSlug",
+   "app/actions/groups.ts#updateGroup",
+   "app/actions/products.ts#syncRelations",
+   "app/actions/promotions.ts#validateTargets",
+   "app/actions/promotions.ts#getTargetOptions"
+  ],
+  "writtenBy": [
+   "app/actions/groups.ts#createGroup",
+   "app/actions/groups.ts#updateGroup",
+   "app/actions/groups.ts#deleteGroup",
+   "app/actions/groups.ts#toggleGroupActive"
+  ]
+ },
+ "product_images": {
+  "file": "db/schema.sql",
+  "line": 399,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "image_url",
+    "type": "varchar(500)",
+    "notNull": true
+   },
+   {
+    "name": "is_primary",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   }
+  ],
+  "readBy": [],
+  "writtenBy": []
+ },
+ "product_questions": {
+  "file": "db/schema.sql",
+  "line": 410,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "author_name",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "author_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "question",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "answer",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "answered_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_product_questions_product_status",
+    "unique": false,
+    "on": "(product_id, status)"
+   },
+   {
+    "name": "idx_product_questions_status_created",
+    "unique": false,
+    "on": "(status, created_at DESC)"
+   }
+  ],
+  "drizzle": "productQuestions",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/feedback.ts#getQuestions",
+   "app/actions/feedback.ts#getPublicAnsweredQuestions",
+   "app/actions/feedback.ts#getQuestionsStats",
+   "lib/shop/queries.ts#getAnsweredQuestions"
+  ],
+  "writtenBy": [
+   "app/actions/feedback.ts#createQuestion",
+   "app/actions/feedback.ts#answerQuestion",
+   "app/actions/feedback.ts#deleteQuestion",
+   "app/actions/shop.ts#submitQuestion",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "product_reviews": {
+  "file": "db/schema.sql",
+  "line": 425,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "author_name",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "author_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "rating",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "title",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "body",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "pros",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "cons",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "is_verified_purchase",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "admin_reply",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "helpful_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_product_reviews_product_status",
+    "unique": false,
+    "on": "(product_id, status)"
+   },
+   {
+    "name": "idx_product_reviews_status_created",
+    "unique": false,
+    "on": "(status, created_at DESC)"
+   }
+  ],
+  "drizzle": "productReviews",
+  "logicalRefs": [
+   {
+    "column": "product_id",
+    "references": "products.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/feedback.ts#getReviews",
+   "app/actions/feedback.ts#getPublicApprovedReviews",
+   "app/actions/feedback.ts#getReviewsStats",
+   "app/actions/orders.ts#getOpsQueue",
+   "lib/shop/queries.ts#getApprovedReviews"
+  ],
+  "writtenBy": [
+   "app/actions/feedback.ts#createReview",
+   "app/actions/feedback.ts#setReviewStatus",
+   "app/actions/feedback.ts#replyToReview",
+   "app/actions/feedback.ts#deleteReview",
+   "app/actions/shop.ts#submitReview",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "products": {
+  "file": "db/schema.sql",
+  "line": 445,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "description_uk",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "description_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "search_vector",
+    "type": "tsvector",
+    "notNull": false
+   },
+   {
+    "name": "private_notes",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "sales_type",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "sku",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "barcode",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "prom_id",
+    "type": "bigint",
+    "notNull": false
+   },
+   {
+    "name": "price",
+    "type": "numeric(10,2)",
+    "notNull": true
+   },
+   {
+    "name": "price_from",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "currency",
+    "type": "varchar(10)",
+    "notNull": false
+   },
+   {
+    "name": "old_price",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "cost_price",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "unit",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "stock_status",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "site_group_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "marketplace_category_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "width",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "height",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "length",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "weight",
+    "type": "numeric(10,3)",
+    "notNull": false
+   },
+   {
+    "name": "image",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "images",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "sizes",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "options",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "variants_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "is_visible",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "is_in_stock",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "availability_mode",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "is_popular",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "views_count",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "orders_count",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "purchases_boost",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "meta_title_uk",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "meta_title_ru",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "meta_description_uk",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "meta_description_ru",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "deleted_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "feed_title_uk",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "feed_title_ru",
+    "type": "varchar(150)",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_products_slug",
+    "unique": true,
+    "on": "(\"slug\")"
+   },
+   {
+    "name": "idx_products_search_vector",
+    "unique": false,
+    "on": "USING GIN (\"search_vector\")"
+   },
+   {
+    "name": "idx_products_name_uk_trgm",
+    "unique": false,
+    "on": "USING GIN ((coalesce(\"name_uk\", '')) gin_trgm_ops)"
+   },
+   {
+    "name": "idx_products_name_ru_trgm",
+    "unique": false,
+    "on": "USING GIN ((coalesce(\"name_ru\", '')) gin_trgm_ops)"
+   },
+   {
+    "name": "idx_products_visible",
+    "unique": false,
+    "on": "(is_visible) WHERE deleted_at IS NULL"
+   }
+  ],
+  "drizzle": "products",
+  "logicalRefs": [
+   {
+    "column": "site_group_id",
+    "references": "site_groups.id"
+   },
+   {
+    "column": "marketplace_category_id",
+    "references": "marketplace_categories.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/admin-search.ts#adminSearch",
+   "app/actions/analytics.ts#getBestsellers",
+   "app/actions/analytics.ts#getTopPaths",
+   "app/actions/analytics.ts#getTopProductsPeriod",
+   "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/feedback.ts#attachProductNames",
+   "app/actions/feedback.ts#requireExistingProduct",
+   "app/actions/import.ts#updateImportedProduct",
+   "app/actions/import.ts#runImport",
+   "app/actions/orders.ts#searchProductsForOrder",
+   "app/actions/orders.ts#createOrder",
+   "app/actions/products.ts#getProducts",
+   "app/actions/products.ts#getProduct",
+   "app/actions/products.ts#updateProduct",
+   "app/actions/products.ts#getTrashedProducts",
+   "app/actions/products.ts#deleteTrashed",
+   "app/actions/products.ts#getLowStockProducts",
+   "app/actions/products.ts#splitVariantProducts",
+   "app/actions/products.ts#updateProductStock",
+   "app/actions/products.ts#bulkAdjustProductStock",
+   "app/actions/prom-import.ts#mergeSizeIntoProduct",
+   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/promotions.ts#validateTargets",
+   "app/actions/promotions.ts#getTargetOptions",
+   "app/actions/promotions.ts#searchTargetProducts",
+   "app/actions/promotions.ts#withSalesTypes",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "app/actions/shop.ts#resolveFeedbackProductId",
+   "app/actions/ttn.ts#createTtnForOrder",
+   "app/admin/page.tsx#DashboardPage",
+   "app/api/admin/products/export/route.ts#GET",
+   "lib/media.ts#backfillMedia",
+   "lib/product-slug.ts#generateUniqueSlug",
+   "lib/prom/sync.ts#runSyncPromProducts",
+   "lib/shop/backfill-feed-titles.ts#run",
+   "lib/shop/order-fulfillment.ts#bumpProductStock",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/queries.ts#_getCatalogProducts",
+   "lib/shop/queries.ts#_getCatalogFacets",
+   "lib/shop/queries.ts#_getPriceBounds",
+   "lib/shop/queries.ts#_getPopularProducts",
+   "lib/shop/queries.ts#getProductsByIds",
+   "lib/shop/queries.ts#getFeedProducts",
+   "lib/shop/queries.ts#_getDiscountedProducts",
+   "lib/shop/queries.ts#getProductSlugById",
+   "lib/shop/queries.ts#getProductSlugMap",
+   "lib/shop/queries.ts#_getProductByWhere",
+   "lib/shop/queries.ts#_getFrequentlyBoughtTogether",
+   "lib/shop/queries.ts#_getRelatedProducts",
+   "lib/shop/queries.ts#_getShopCategories",
+   "lib/shop/queries.ts#getSitemapProducts",
+   "lib/shop/queries.ts#getPromotionProducts",
+   "lib/shop/queries.ts#findDealProduct",
+   "scripts/seed-100-products.mjs#main",
+   "scripts/seed-demo-content.mjs#main",
+   "scripts/seed-galleries.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/analytics.ts#toggleProductPopular",
+   "app/actions/analytics.ts#trackEvent",
+   "app/actions/analytics.ts#resetAnalyticsTraffic",
+   "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/demo-catalog.ts#removeDemoCatalog",
+   "app/actions/import.ts#updateImportedProduct",
+   "app/actions/import.ts#runImport",
+   "app/actions/products.ts#createProduct",
+   "app/actions/products.ts#updateProduct",
+   "app/actions/products.ts#softDeleteProducts",
+   "app/actions/products.ts#setProductsVisibility",
+   "app/actions/products.ts#bulkSetProductCharacteristics",
+   "app/actions/products.ts#duplicateProduct",
+   "app/actions/products.ts#restoreProducts",
+   "app/actions/products.ts#deleteTrashed",
+   "app/actions/products.ts#updateProductPrice",
+   "app/actions/products.ts#updateProductStock",
+   "app/actions/products.ts#bulkSetProductPrice",
+   "app/actions/products.ts#bulkSetProductDiscount",
+   "app/actions/products.ts#bulkAdjustProductStock",
+   "app/actions/prom-import.ts#mergeSizeIntoProduct",
+   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/prom/sync.ts#runSyncPromProducts",
+   "lib/shop/backfill-feed-titles.ts#run",
+   "lib/shop/order-fulfillment.ts#bumpProductStock",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "scripts/seed-100-products.mjs#main",
+   "scripts/seed-demo-content.mjs#main",
+   "scripts/seed-galleries.mjs#main"
+  ]
+ },
+ "product_variants": {
+  "file": "db/schema.sql",
+  "line": 503,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "options",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "sku",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "price",
+    "type": "numeric(10,2)",
+    "notNull": true
+   },
+   {
+    "name": "old_price",
+    "type": "numeric(10,2)",
+    "notNull": false
+   },
+   {
+    "name": "quantity",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "image",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "is_in_stock",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "product_id",
+    "references": "products.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "product_variants_product_id_idx",
+    "unique": false,
+    "on": "(product_id)"
+   }
+  ],
+  "drizzle": "productVariants",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/orders.ts#searchProductsForOrder",
+   "app/actions/orders.ts#createOrder",
+   "app/actions/products.ts#getProduct",
+   "app/actions/products.ts#resolveStock",
+   "app/actions/products.ts#syncRelations",
+   "app/actions/prom-import.ts#mergeSizeIntoProduct",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "app/actions/shop.ts#createOneClickOrder",
+   "lib/shop/order-fulfillment.ts#bumpProductStock",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/queries.ts#withListingSizes",
+   "lib/shop/queries.ts#getFeedProducts",
+   "lib/shop/queries.ts#_getProductByWhere"
+  ],
+  "writtenBy": [
+   "app/actions/products.ts#syncRelations",
+   "app/actions/prom-import.ts#mergeSizeIntoProduct",
+   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/shop/order-fulfillment.ts#bumpProductStock",
+   "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "scripts/seed-100-products.mjs#main"
+  ]
+ },
+ "admin_logs": {
+  "file": "db/schema.sql",
+  "line": 520,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "user_id",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "user_name",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "user_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "action",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "entity",
+    "type": "varchar(50)",
+    "notNull": true
+   },
+   {
+    "name": "entity_id",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "details",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "ip",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "admin_logs_created_at_idx",
+    "unique": false,
+    "on": "(created_at DESC)"
+   },
+   {
+    "name": "admin_logs_entity_idx",
+    "unique": false,
+    "on": "(entity)"
+   }
+  ],
+  "drizzle": "adminLogs",
+  "logicalRefs": [
+   {
+    "column": "user_id",
+    "references": "user.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/admin-logs.ts#getAdminLogs"
+  ],
+  "writtenBy": [
+   "app/actions/admin-logs.ts#clearAdminLogs",
+   "lib/audit-log.ts#auditLog",
+   "lib/auth.ts#buildAuth"
+  ]
+ },
+ "modal_ads": {
+  "file": "db/schema.sql",
+  "line": 537,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "title",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "body",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "image_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "button_text",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "button_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "button_color",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "target_pages",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "trigger_type",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "trigger_value",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "frequency",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "frequency_days",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "size",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "theme",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "starts_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "ends_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "views_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "clicks_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "closes_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "modalAds",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/modal-ads.ts#getModalAds",
+   "app/actions/modal-ads.ts#getActiveModalAds"
+  ],
+  "writtenBy": [
+   "app/actions/modal-ads.ts#createModalAd",
+   "app/actions/modal-ads.ts#updateModalAd",
+   "app/actions/modal-ads.ts#toggleModalAdActive",
+   "app/actions/modal-ads.ts#deleteModalAd",
+   "app/actions/modal-ads.ts#resetModalAdStats",
+   "app/actions/modal-ads.ts#trackModalAdEvent",
+   "app/actions/storage.ts#migrateLocalPhotosToS3"
+  ]
+ },
+ "promotion_usages": {
+  "file": "db/schema.sql",
+  "line": 564,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "promotion_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "order_reference",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "order_amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "discount_amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_promotion_usages_promotion_id",
+    "unique": false,
+    "on": "(promotion_id)"
+   }
+  ],
+  "drizzle": "promotionUsages",
+  "logicalRefs": [
+   {
+    "column": "promotion_id",
+    "references": "promotions.id"
+   },
+   {
+    "column": "order_reference",
+    "references": "orders.order_number"
+   }
+  ],
+  "readBy": [
+   "app/actions/orders.ts#updateOrderStatus"
+  ],
+  "writtenBy": [
+   "app/actions/promotions.ts#deletePromotion",
+   "lib/shop/promo-usage.ts#recordPromoLedgerTx",
+   "lib/shop/promo-usage.ts#releaseWith"
+  ]
+ },
+ "promotions": {
+  "file": "db/schema.sql",
+  "line": 575,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "type",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "discount_type",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "discount_value",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "promo_code",
+    "type": "varchar(80)",
+    "notNull": false
+   },
+   {
+    "name": "target_type",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "target_group_ids",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "target_product_ids",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "usage_limit",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "min_order_amount",
+    "type": "numeric(12,2)",
+    "notNull": false
+   },
+   {
+    "name": "no_stacking",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "exclude_wholesale",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "starts_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "ends_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "used_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "total_orders_amount",
+    "type": "numeric(14,2)",
+    "notNull": true
+   },
+   {
+    "name": "total_discount_amount",
+    "type": "numeric(14,2)",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "promotions_promo_code_unique",
+    "unique": true,
+    "on": "(UPPER(promo_code)) WHERE type = 'promocode' AND promo_code IS NOT NULL AND btrim(promo_code) <> ''"
+   }
+  ],
+  "drizzle": "promotions",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/customer-promos.ts#getMyPromocodes",
+   "app/actions/groups.ts#deleteGroup",
+   "app/actions/promotions.ts#assertUniquePromoCode",
+   "app/actions/promotions.ts#getPromotions",
+   "app/actions/promotions.ts#getPromotionsCount",
+   "app/actions/promotions.ts#getPromotionById",
+   "app/actions/promotions.ts#evaluatePromoCode",
+   "app/actions/promotions.ts#findBestAutomaticDiscount",
+   "lib/shop/promo-usage.ts#resolvePromoLegs",
+   "lib/shop/queries.ts#getProductPromotionDeadline",
+   "lib/shop/queries.ts#_getActiveAutoDiscounts",
+   "lib/shop/queries.ts#getSoonestEndingPromotion"
+  ],
+  "writtenBy": [
+   "app/actions/promotions.ts#createPromotion",
+   "app/actions/promotions.ts#updatePromotion",
+   "app/actions/promotions.ts#togglePromotionActive",
+   "app/actions/promotions.ts#deletePromotion",
+   "lib/shop/promo-usage.ts#claimPromoSlotTx",
+   "lib/shop/promo-usage.ts#recordPromoLedgerTx",
+   "lib/shop/promo-usage.ts#reapExpiredReservationsTx",
+   "lib/shop/promo-usage.ts#reserveLegTx",
+   "lib/shop/promo-usage.ts#releaseStaleReservationsTx",
+   "lib/shop/promo-usage.ts#releaseReservationsTx",
+   "lib/shop/promo-usage.ts#releaseWith",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "roles": {
+  "file": "db/schema.sql",
+  "line": 604,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "code",
+    "type": "varchar(40)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(120)",
+    "notNull": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "permissions",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "is_system",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "roles_code_key",
+    "unique": true,
+    "on": "(code)"
+   }
+  ],
+  "drizzle": "roles",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/users.ts#requireExistingRole",
+   "app/actions/users.ts#updateUserRole",
+   "app/actions/users.ts#listRoles",
+   "app/actions/users.ts#saveRole",
+   "app/actions/users.ts#deleteRole",
+   "lib/session.ts#getAdminUserInner"
+  ],
+  "writtenBy": [
+   "app/actions/users.ts#saveRole",
+   "app/actions/users.ts#deleteRole"
+  ]
+ },
+ "session": {
+  "file": "db/schema.sql",
+  "line": 618,
+  "columns": [
+   {
+    "name": "id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "expiresAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "token",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "createdAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updatedAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "ipAddress",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "userAgent",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "userId",
+    "type": "text",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "session_token_key",
+    "unique": true,
+    "on": "(token)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [
+   {
+    "column": "userId",
+    "references": "user.id"
+   }
+  ],
+  "readBy": [],
+  "writtenBy": [
+   "app/actions/shop-auth.ts#revokeOtherSessions",
+   "app/actions/users.ts#setUserActive",
+   "app/actions/users.ts#deleteUser",
+   "lib/session.ts#validateSessionBinding",
+   "lib/session.ts#killSession"
+  ]
+ },
+ "site_groups": {
+  "file": "db/schema.sql",
+  "line": 632,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name_uk",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "name_ru",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "slug",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": false
+   },
+   {
+    "name": "sort_order",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "siteGroups",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/groups.ts#getSiteGroups"
+  ],
+  "writtenBy": []
+ },
+ "store_settings": {
+  "file": "db/schema.sql",
+  "line": 645,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "store_name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "store_description",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "logo_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "favicon_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "open_cart_after_add",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "storefront_cache_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "default_locale",
+    "type": "varchar(5)",
+    "notNull": true
+   },
+   {
+    "name": "locale_prompt_mode",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "active_template",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "admin_theme",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "social",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "google_ads",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "merchant_feed",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "email_settings",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "contact",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "seo",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "notifications",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "google_auth",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "home_hero",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "home_benefits",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "ads_spend",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "min_order",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "prom",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "session_binding_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "storage",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "checkbox",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "require_staff_2fa",
+    "type": "boolean",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "storeSettings",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/settings-store.ts#writeStoreSettings",
+   "lib/auth.ts#readGoogleCreds",
+   "lib/prom/scheduler.ts#readSchedule",
+   "lib/session.ts#validateSessionBinding",
+   "lib/session.ts#staffTwoFactorRequired",
+   "lib/store-settings.ts#readSettingsRow",
+   "scripts/encrypt-secrets.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/analytics.ts#saveCampaignSpend",
+   "app/actions/settings-store.ts#writeStoreSettings",
+   "app/actions/setup.ts#runSetup",
+   "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/prom/sync.ts#runSyncPromProducts",
+   "scripts/encrypt-secrets.mjs#main"
+  ]
+ },
+ "user": {
+  "file": "db/schema.sql",
+  "line": 673,
+  "columns": [
+   {
+    "name": "id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "email",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "emailVerified",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "image",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "role",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "createdAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updatedAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "phone",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "locale",
+    "type": "varchar(5)",
+    "notNull": true
+   },
+   {
+    "name": "two_factor_secret",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "two_factor_enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "two_factor_pending_secret",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "two_factor_last_step",
+    "type": "bigint",
+    "notNull": false
+   },
+   {
+    "name": "two_factor_recovery_codes",
+    "type": "jsonb",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "user_email_key",
+    "unique": true,
+    "on": "(email)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage",
+   "app/actions/db-config.ts#saveDatabaseConfig",
+   "app/actions/setup.ts#isSetupNeeded",
+   "app/actions/shop-auth.ts#phoneTakenByOther",
+   "app/actions/shop-auth.ts#requireVerifiedCurrentEmail",
+   "app/actions/shop-auth.ts#sendEmailVerification",
+   "app/actions/shop-auth.ts#confirmEmailVerification",
+   "app/actions/shop-auth.ts#requestEmailChange",
+   "app/actions/shop-auth.ts#confirmEmailChange",
+   "app/actions/staff-2fa.ts#getStaffTwoFactorState",
+   "app/actions/staff-2fa.ts#beginStaffTwoFactor",
+   "app/actions/staff-2fa.ts#confirmStaffTwoFactor",
+   "app/actions/staff-2fa.ts#disableStaffTwoFactor",
+   "app/actions/staff-2fa.ts#verifyStaffTwoFactorLogin",
+   "app/actions/staff-2fa.ts#currentUserRequiresTwoFactor",
+   "app/actions/staff-2fa.ts#regenerateRecoveryCodes",
+   "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
+   "app/actions/users.ts#listUsers",
+   "app/actions/users.ts#createUser",
+   "app/actions/users.ts#deleteRole",
+   "components/shop/auth/email-verify-banner.tsx#EmailVerifyBanner",
+   "components/shop/auth/phone-guard.tsx#PhoneGuard",
+   "lib/auth.ts#buildAuth",
+   "lib/session.ts#getAdminUserInner",
+   "lib/session.ts#getShopUser",
+   "lib/session.ts#mustEnrollTwoFactor",
+   "lib/session.ts#staffTwoFactorSatisfied",
+   "scripts/e2e-bootstrap.mjs#main"
+  ],
+  "writtenBy": [
+   "app/actions/admin-locale.ts#setAdminLocale",
+   "app/actions/setup.ts#runSetup",
+   "app/actions/shop-auth.ts#finalizeCustomerRole",
+   "app/actions/shop-auth.ts#sendEmailVerification",
+   "app/actions/shop-auth.ts#confirmEmailVerification",
+   "app/actions/shop-auth.ts#saveCustomerPhone",
+   "app/actions/shop-auth.ts#updateCustomerProfile",
+   "app/actions/shop-auth.ts#confirmEmailChange",
+   "app/actions/staff-2fa.ts#consumeCode",
+   "app/actions/staff-2fa.ts#beginStaffTwoFactor",
+   "app/actions/staff-2fa.ts#confirmStaffTwoFactor",
+   "app/actions/staff-2fa.ts#disableStaffTwoFactor",
+   "app/actions/staff-2fa.ts#regenerateRecoveryCodes",
+   "app/actions/users.ts#createUser",
+   "app/actions/users.ts#updateUserRole",
+   "app/actions/users.ts#setUserActive",
+   "app/actions/users.ts#deleteUser",
+   "components/shop/auth/email-verify-banner.tsx#EmailVerifyBanner",
+   "scripts/e2e-bootstrap.mjs#main"
+  ]
+ },
+ "verification": {
+  "file": "db/schema.sql",
+  "line": 693,
+  "columns": [
+   {
+    "name": "id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "identifier",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "value",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "expiresAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "createdAt",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updatedAt",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/shop-auth.ts#confirmEmailChange"
+  ],
+  "writtenBy": [
+   "app/actions/shop-auth.ts#sendEmailVerification",
+   "app/actions/shop-auth.ts#confirmEmailVerification",
+   "app/actions/shop-auth.ts#requestOldEmailChangeCode",
+   "app/actions/shop-auth.ts#requestEmailChange",
+   "app/actions/shop-auth.ts#confirmEmailChange",
+   "app/actions/shop-auth.ts#requestPasswordChange",
+   "app/actions/shop-auth.ts#confirmPasswordChange"
+  ]
+ },
+ "import_tasks": {
+  "file": "db/schema.sql",
+  "line": 704,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "file_name",
+    "type": "varchar(255)",
+    "notNull": true
+   },
+   {
+    "name": "source_type",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "total_items",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "processed_items",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "success_items",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "failed_items",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "error_log",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "started_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "completed_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "source_url",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "state",
+    "type": "jsonb",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "importTasks",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/import.ts#getImportTasks",
+   "app/actions/import.ts#deleteImportTask",
+   "app/actions/prom-import.ts#continuePromImport",
+   "app/actions/prom-import.ts#getUnfinishedPromImports"
+  ],
+  "writtenBy": [
+   "app/actions/import.ts#deleteImportTask",
+   "app/actions/import.ts#runImport",
+   "app/actions/prom-import.ts#startPromImport",
+   "app/actions/prom-import.ts#continuePromImport"
+  ]
+ },
+ "rate_limits": {
+  "file": "db/schema.sql",
+  "line": 723,
+  "columns": [
+   {
+    "name": "key",
+    "type": "varchar(200)",
+    "notNull": true
+   },
+   {
+    "name": "count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "reset_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [],
+  "writtenBy": [
+   "app/api/cron/analytics-retention/route.ts#GET",
+   "lib/api/rate-limit.ts#postgresLimited"
+  ]
+ },
+ "user_favorites": {
+  "file": "db/schema.sql",
+  "line": 732,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "user_id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "product_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "user_id",
+    "references": "user.id",
+    "onDelete": "CASCADE"
+   },
+   {
+    "column": "product_id",
+    "references": "products.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "user_favorites_user_product_key",
+    "unique": true,
+    "on": "(\"user_id\", \"product_id\")"
+   },
+   {
+    "name": "user_favorites_user_idx",
+    "unique": false,
+    "on": "(\"user_id\")"
+   }
+  ],
+  "drizzle": "userFavorites",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/favorites.ts#getFavoriteIds"
+  ],
+  "writtenBy": [
+   "app/actions/favorites.ts#addFavorite",
+   "app/actions/favorites.ts#removeFavorite",
+   "app/actions/favorites.ts#mergeFavorites",
+   "app/actions/users.ts#deleteUser"
+  ]
+ },
+ "user_addresses": {
+  "file": "db/schema.sql",
+  "line": 747,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "user_id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "label",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "first_name",
+    "type": "varchar(150)",
+    "notNull": true
+   },
+   {
+    "name": "last_name",
+    "type": "varchar(150)",
+    "notNull": false
+   },
+   {
+    "name": "phone",
+    "type": "varchar(50)",
+    "notNull": true
+   },
+   {
+    "name": "delivery_method",
+    "type": "varchar(30)",
+    "notNull": true
+   },
+   {
+    "name": "city",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "city_ref",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "branch",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "branch_type",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "post_index",
+    "type": "varchar(20)",
+    "notNull": false
+   },
+   {
+    "name": "is_default",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "user_id",
+    "references": "user.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "user_addresses_user_idx",
+    "unique": false,
+    "on": "(\"user_id\")"
+   },
+   {
+    "name": "idx_user_addresses_one_default_per_user",
+    "unique": true,
+    "on": "(user_id) WHERE is_default"
+   }
+  ],
+  "drizzle": "userAddresses",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/addresses.ts#getUserAddresses",
+   "app/actions/addresses.ts#saveUserAddress"
+  ],
+  "writtenBy": [
+   "app/actions/addresses.ts#saveUserAddress",
+   "app/actions/addresses.ts#deleteUserAddress",
+   "app/actions/addresses.ts#setDefaultAddress",
+   "app/actions/users.ts#deleteUser"
+  ]
+ },
+ "abandoned_carts": {
+  "file": "db/schema.sql",
+  "line": 807,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "token",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "customer_name",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "customer_phone",
+    "type": "varchar(50)",
+    "notNull": false
+   },
+   {
+    "name": "customer_email",
+    "type": "varchar(255)",
+    "notNull": false
+   },
+   {
+    "name": "items",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "items_total",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "items_count",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "reminded_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "recovered_order_number",
+    "type": "varchar(100)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "token (inline)",
+    "unique": true,
+    "on": "(token)"
+   },
+   {
+    "name": "abandoned_carts_status_idx",
+    "unique": false,
+    "on": "(status, updated_at DESC)"
+   }
+  ],
+  "drizzle": "abandonedCarts",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/abandoned-carts.ts#getAbandonedCarts",
+   "app/actions/abandoned-carts.ts#sendCartReminder",
+   "app/actions/analytics.ts#getAbandonedCartStats"
+  ],
+  "writtenBy": [
+   "app/actions/abandoned-carts.ts#saveAbandonedCart",
+   "app/actions/abandoned-carts.ts#sendCartReminder",
+   "app/actions/abandoned-carts.ts#dismissAbandonedCarts",
+   "app/actions/shop.ts#createStorefrontOrder",
+   "scripts/seed-demo-content.mjs#main"
+  ]
+ },
+ "locale_by_ip": {
+  "file": "db/schema.sql",
+  "line": 839,
+  "columns": [
+   {
+    "name": "ip",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "locale",
+    "type": "varchar(5)",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "localeByIp",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/locale.ts#getLocaleForCurrentIp"
+  ],
+  "writtenBy": [
+   "app/actions/locale.ts#setLocale"
+  ]
+ },
+ "schema_migrations": {
+  "file": "db/schema.sql",
+  "line": 845,
+  "columns": [
+   {
+    "name": "id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "migrate_sql_sha256",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "applied_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "schemaMigrations",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/db/migrate-runner.ts#getMigrationStatus",
+   "lib/shop/db-backup.ts#runDatabaseBackup"
+  ],
+  "writtenBy": [
+   "lib/db/migrate-runner.ts#applyMigrations",
+   "scripts/db-setup.mjs#stampMigrationMarker"
+  ]
+ },
+ "ttn_attempts": {
+  "file": "db/schema.sql",
+  "line": 886,
+  "columns": [
+   {
+    "name": "id",
+    "type": "SERIAL",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "INTEGER",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "TEXT",
+    "notNull": true
+   },
+   {
+    "name": "ttn",
+    "type": "TEXT",
+    "notNull": false
+   },
+   {
+    "name": "error",
+    "type": "TEXT",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMPTZ",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMPTZ",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "ttn_attempts_order_id_idx",
+    "unique": false,
+    "on": "(order_id, created_at DESC)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   }
+  ],
+  "readBy": [
+   "app/actions/ttn.ts#createTtnForOrder"
+  ],
+  "writtenBy": [
+   "app/actions/ttn.ts#createTtnForOrder"
+  ]
+ },
+ "notification_outbox": {
+  "file": "db/schema.sql",
+  "line": 896,
+  "columns": [
+   {
+    "name": "id",
+    "type": "SERIAL",
+    "notNull": true
+   },
+   {
+    "name": "kind",
+    "type": "TEXT",
+    "notNull": true
+   },
+   {
+    "name": "channel",
+    "type": "TEXT",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "INTEGER",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "TEXT",
+    "notNull": true
+   },
+   {
+    "name": "attempts",
+    "type": "INTEGER",
+    "notNull": true
+   },
+   {
+    "name": "next_attempt_at",
+    "type": "TIMESTAMPTZ",
+    "notNull": true
+   },
+   {
+    "name": "last_error",
+    "type": "TEXT",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "TIMESTAMPTZ",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "TIMESTAMPTZ",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "notification_outbox_due_idx",
+    "unique": false,
+    "on": "(status, next_attempt_at)"
+   },
+   {
+    "name": "notification_outbox_pending_unique_idx",
+    "unique": true,
+    "on": "(kind, channel, order_id) WHERE status = 'pending'"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [
+   {
+    "column": "order_id",
+    "references": "orders.id"
+   }
+  ],
+  "readBy": [
+   "lib/notifications.ts#reapStaleOutboxClaims",
+   "lib/notifications.ts#processNotificationOutbox"
+  ],
+  "writtenBy": [
+   "app/api/cron/analytics-retention/route.ts#GET",
+   "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
+   "lib/notifications.ts#enqueueNotification",
+   "lib/notifications.ts#reapStaleOutboxClaims",
+   "lib/notifications.ts#processNotificationOutbox"
+  ]
+ },
+ "geo_cache": {
+  "file": "db/schema.sql",
+  "line": 911,
+  "columns": [
+   {
+    "name": "ip_hash",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "country",
+    "type": "varchar(2)",
+    "notNull": false
+   },
+   {
+    "name": "region",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "city",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "resolved_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "geoCache",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/analytics/visitor.ts#resolveVisitorGeo"
+  ],
+  "writtenBy": [
+   "app/actions/analytics.ts#resetAnalyticsTraffic",
+   "app/api/cron/analytics-retention/route.ts#GET",
+   "lib/analytics/visitor.ts#resolveVisitorGeo"
+  ]
+ },
+ "cron_jobs": {
+  "file": "db/schema.sql",
+  "line": 918,
+  "columns": [
+   {
+    "name": "id",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "enabled",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "last_run_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "last_status",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "last_error",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "lib/cron/scheduler.ts#tick",
+   "lib/cron/store.ts#getCronJobStates",
+   "lib/cron/store.ts#isCronJobEnabled"
+  ],
+  "writtenBy": [
+   "lib/cron/scheduler.ts#tick",
+   "lib/cron/store.ts#ensureRows",
+   "lib/cron/store.ts#setCronJobEnabled",
+   "lib/cron/store.ts#recordCronRun"
+  ]
+ },
+ "error_logs": {
+  "file": "db/schema.sql",
+  "line": 926,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "tag",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "message",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "context",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "occurrences",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "first_seen",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "last_seen",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "resolved",
+    "type": "boolean",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_error_logs_created_at",
+    "unique": false,
+    "on": "(created_at DESC)"
+   },
+   {
+    "name": "idx_error_logs_tag",
+    "unique": false,
+    "on": "(tag)"
+   },
+   {
+    "name": "idx_error_logs_resolved",
+    "unique": false,
+    "on": "(resolved)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/error-logs.ts#getErrorLogs",
+   "app/actions/error-logs.ts#getErrorLogTags",
+   "lib/server-errors.ts#persistErrorLog"
+  ],
+  "writtenBy": [
+   "app/actions/error-logs.ts#setErrorLogResolved",
+   "app/actions/error-logs.ts#clearResolvedErrorLogs",
+   "lib/server-errors.ts#persistErrorLog"
+  ]
+ },
+ "promotion_reservations": {
+  "file": "db/schema.sql",
+  "line": 940,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "promotion_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": false
+   },
+   {
+    "name": "order_number",
+    "type": "varchar(100)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "consumed_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "released_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "promotion_id",
+    "references": "promotions.id",
+    "onDelete": "CASCADE"
+   },
+   {
+    "column": "order_id",
+    "references": "orders.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "promotion_reservations_active_order_idx",
+    "unique": true,
+    "on": "(promotion_id, order_number) WHERE status = 'active'"
+   },
+   {
+    "name": "promotion_reservations_expires_idx",
+    "unique": false,
+    "on": "(expires_at) WHERE status = 'active'"
+   }
+  ],
+  "drizzle": "promotionReservations",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/shop/promo-usage.ts#sweepExpiredReservations",
+   "lib/shop/promo-usage.ts#reserveLegTx",
+   "lib/shop/promo-usage.ts#releaseStaleReservationsTx",
+   "lib/shop/promo-usage.ts#releaseReservationsTx"
+  ],
+  "writtenBy": [
+   "lib/shop/promo-usage.ts#reapExpiredReservationsTx",
+   "lib/shop/promo-usage.ts#reserveLegTx",
+   "lib/shop/promo-usage.ts#consumePromoReservationsTx",
+   "lib/shop/promo-usage.ts#releaseStaleReservationsTx",
+   "lib/shop/promo-usage.ts#releaseReservationsTx"
+  ]
+ },
+ "media_library": {
+  "file": "db/schema.sql",
+  "line": 955,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "url",
+    "type": "varchar(500)",
+    "notNull": true
+   },
+   {
+    "name": "alt_uk",
+    "type": "varchar(500)",
+    "notNull": true
+   },
+   {
+    "name": "alt_ru",
+    "type": "varchar(500)",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": false
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "url (inline)",
+    "unique": true,
+    "on": "(url)"
+   }
+  ],
+  "drizzle": "mediaLibrary",
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/media.ts#deleteMedia",
+   "lib/media.ts#listMedia"
+  ],
+  "writtenBy": [
+   "app/actions/media.ts#updateMediaAlt",
+   "app/actions/media.ts#deleteMedia",
+   "app/actions/storage.ts#migrateLocalPhotosToS3",
+   "lib/media.ts#registerMedia",
+   "lib/media.ts#backfillMedia"
+  ]
+ },
+ "fiscal_refunds": {
+  "file": "db/schema.sql",
+  "line": 997,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "receipt_id",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "fiscal_code",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "attempts",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "retry_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "order_id",
+    "references": "orders.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "receipt_id (inline)",
+    "unique": true,
+    "on": "(receipt_id)"
+   },
+   {
+    "name": "fiscal_refunds_order_idx",
+    "unique": false,
+    "on": "(order_id)"
+   },
+   {
+    "name": "fiscal_refunds_retry_idx",
+    "unique": false,
+    "on": "(retry_at) WHERE retry_at IS NOT NULL"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/orders.ts#getOrder",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#fiscalizeRefund"
+  ],
+  "writtenBy": [
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/checkbox-queue.ts#runRefundReceipt",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#fiscalizeRefund"
+  ]
+ }
+}

@@ -1,0 +1,364 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Client } from 'pg'
+
+// Runs admin server actions against a real Postgres. Same convention as
+// settle-payment-live.test.ts: skipped when no server answers, everything
+// happens in a throwaway database that is dropped afterwards.
+const ADMIN_URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/postgres'
+const DB_NAME = `admin_actions_test_${process.pid}_${Date.now()}`
+
+const { session, revalidateTag, sendMail, deleteImage, settings } = vi.hoisted(() => ({
+  session: {
+    user: { id: 'u1', name: 'Admin', email: 'a@example.com', locale: 'uk', permissions: ['*'] as string[] },
+  },
+  revalidateTag: vi.fn(),
+  sendMail: vi.fn(async () => ({ sent: true, fallback: false })),
+  deleteImage: vi.fn(async () => {}),
+  settings: {
+    storeName: 'Shop',
+    defaultLocale: 'uk',
+    storage: { driver: 's3' },
+  } as Record<string, unknown>,
+}))
+
+vi.mock('server-only', () => ({}))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag, unstable_cache: (fn: unknown) => fn }))
+vi.mock('next/headers', () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => undefined }),
+}))
+vi.mock('@/lib/session', async () => {
+  const { hasPermission } = await import('@/lib/permissions')
+  const guard = async (key: string) => {
+    if (!hasPermission(session.user.permissions, key as never)) throw new Error('forbidden: ' + key)
+    return session.user
+  }
+  return {
+    getAdminUser: async () => session.user,
+    staffTwoFactorSatisfied: async () => true,
+    assertPermission: guard,
+    assertWritePermission: guard,
+    requirePermission: guard,
+    assertOwner: async () => {
+      if (!session.user.permissions.includes('*')) throw new Error('owner only')
+      return session.user
+    },
+  }
+})
+vi.mock('@/lib/api/rate-limit', () => ({ isRateLimited: async () => false, clientIpFromHeaders: () => 'unknown' }))
+vi.mock('@/lib/mailer', () => ({ sendMail }))
+vi.mock('@/lib/store-settings', () => ({
+  STORE_SETTINGS_TAG: 'settings',
+  getStoreSettingsInternal: async () => settings,
+}))
+vi.mock('@/lib/storage', () => ({
+  deleteImage,
+  copyLocalPhotoToS3: async () => {},
+  isS3Configured: () => true,
+  listLocalPhotos: async () => [],
+  storagePublicBase: () => 'https://cdn.example.com',
+  testS3Connection: async () => ({ ok: true }),
+}))
+
+async function onServer(sql: string) {
+  const client = new Client({ connectionString: ADMIN_URL, connectionTimeoutMillis: 2000 })
+  await client.connect()
+  try {
+    await client.query(sql)
+  } finally {
+    await client.end()
+  }
+}
+const available = await onServer('SELECT 1').then(
+  () => true,
+  () => false,
+)
+
+describe.skipIf(!available)('admin actions on a live database', () => {
+  let pool: typeof import('@/lib/db').pool
+  let seq = 0
+
+  beforeAll(async () => {
+    await onServer(`CREATE DATABASE ${DB_NAME}`)
+    const url = new URL(ADMIN_URL)
+    url.pathname = `/${DB_NAME}`
+    vi.stubEnv('DATABASE_URL', url.toString())
+    ;({ pool } = await import('@/lib/db'))
+    for (const file of ['db/schema.sql', 'db/migrate.sql']) {
+      await pool.query(readFileSync(resolve(import.meta.dirname, '..', file), 'utf8'))
+    }
+  }, 30_000)
+
+  afterAll(async () => {
+    await pool?.end()
+    await onServer(`DROP DATABASE IF EXISTS ${DB_NAME} WITH (FORCE)`)
+    vi.unstubAllEnvs()
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    session.user.permissions = ['*']
+  })
+
+  const one = async (sql: string, params: unknown[] = []) => (await pool.query(sql, params)).rows[0]
+  const product = async (extra: Record<string, unknown> = {}) => {
+    const row = { name_uk: 'Товар', slug: `p-${++seq}`, price: 100, quantity: 10, ...extra }
+    const keys = Object.keys(row)
+    return (
+      await one(
+        `INSERT INTO products (${keys.join(',')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(',')}) RETURNING id`,
+        Object.values(row),
+      )
+    ).id as number
+  }
+  const order = async (extra: Record<string, unknown> = {}) => {
+    const row = { order_number: `N${++seq}`, status: 'new', payment_status: 'unpaid', items_total: 100, total: 100, ...extra }
+    const keys = Object.keys(row)
+    return (await one(
+      `INSERT INTO orders (${keys.join(',')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(',')}) RETURNING id, order_number`,
+      Object.values(row),
+    )) as { id: number; order_number: string }
+  }
+
+  describe('modal ads', () => {
+    const base = {
+      name: 'n', title: 't', targetPages: ['all' as const], triggerType: 'delay' as const, triggerValue: 5,
+      frequency: 'session' as const, size: 'medium' as const, isActive: true,
+    }
+    it('accepts the date and time the form sends, and a link inside the shop', async () => {
+      const { createModalAd } = await import('@/app/actions/modal-ads')
+      const res = await createModalAd({
+        ...base, name: 'timed', buttonText: 'Go', buttonUrl: '/catalog',
+        startsAt: '2026-10-05T07:30:00.000Z', endsAt: '2026-10-06T07:30:00.000Z',
+      })
+      expect(res).toEqual({ success: true })
+      const row = await one(`SELECT starts_at, button_url FROM modal_ads WHERE name = 'timed'`)
+      expect(row.starts_at.toISOString()).toBe('2026-10-05T07:30:00.000Z')
+      expect(row.button_url).toBe('/catalog')
+    })
+    it('shows a campaign with a plain end date until the end of that day', async () => {
+      const { createModalAd } = await import('@/app/actions/modal-ads')
+      await createModalAd({ ...base, name: 'day', startsAt: '2026-10-05', endsAt: '2026-10-05' })
+      const row = await one(`SELECT starts_at, ends_at FROM modal_ads WHERE name = 'day'`)
+      expect(row.starts_at.toISOString()).toBe('2026-10-04T21:00:00.000Z')
+      expect(row.ends_at.toISOString()).toBe('2026-10-05T20:59:59.000Z')
+    })
+    it('rejects broken dates, a reversed range and links to other hosts without a scheme', async () => {
+      const { createModalAd } = await import('@/app/actions/modal-ads')
+      const link = { buttonText: 'Go', startsAt: '2026-10-05' }
+      expect((await createModalAd({ ...base, startsAt: 'soon' })).success).toBe(false)
+      expect((await createModalAd({ ...base, startsAt: '2026-10-05T10:00:00Z', endsAt: '2026-10-05T09:00:00Z' })).success).toBe(false)
+      for (const buttonUrl of ['//evil.example', '/\\evil.example', 'javascript:alert(1)']) {
+        expect((await createModalAd({ ...base, ...link, buttonUrl })).success).toBe(false)
+      }
+    })
+  })
+
+  describe('trash', () => {
+    it('empties more than 200 products and leaves live products alone', async () => {
+      const { emptyTrash, permanentlyDeleteProducts } = await import('@/app/actions/products')
+      await pool.query(
+        `INSERT INTO products (name_uk, slug, price, quantity, deleted_at)
+         SELECT 't', 'trash-' || g, 1, 0, NOW() FROM generate_series(1, 250) g`,
+      )
+      await emptyTrash()
+      expect((await one(`SELECT COUNT(*)::int c FROM products WHERE deleted_at IS NOT NULL`)).c).toBe(0)
+
+      const live = await product()
+      await pool.query(`INSERT INTO product_characteristics (product_id, name, value) VALUES ($1, 'a', 'b')`, [live])
+      await permanentlyDeleteProducts([live])
+      expect((await one(`SELECT COUNT(*)::int c FROM product_characteristics WHERE product_id = $1`, [live])).c).toBe(1)
+    })
+  })
+
+  describe('product edit', () => {
+    const input = { nameUk: 'Товар', price: '100' }
+    it('keeps units sold while the form was open, and journals a manual change', async () => {
+      const { updateProduct } = await import('@/app/actions/products')
+      const id = await product({ quantity: 10 })
+      await pool.query(`UPDATE products SET quantity = 7 WHERE id = $1`, [id])
+      await updateProduct(id, { ...input, quantity: 10, initialQuantity: 10 })
+      expect((await one(`SELECT quantity FROM products WHERE id = $1`, [id])).quantity).toBe(7)
+      expect((await one(`SELECT COUNT(*)::int c FROM stock_movements WHERE product_id = $1`, [id])).c).toBe(0)
+
+      await updateProduct(id, { ...input, quantity: 20, initialQuantity: 7 })
+      expect((await one(`SELECT quantity FROM products WHERE id = $1`, [id])).quantity).toBe(20)
+      const move = await one(`SELECT delta, quantity_after, reason FROM stock_movements WHERE product_id = $1`, [id])
+      expect(move).toEqual({ delta: 13, quantity_after: 20, reason: 'adjust' })
+    })
+    it('does the same per variant', async () => {
+      const { updateProduct } = await import('@/app/actions/products')
+      const id = await product({ quantity: 7, variants_enabled: true })
+      await pool.query(
+        `INSERT INTO product_variants (product_id, options, price, quantity) VALUES ($1, '{"Розмір":"S"}', 100, 2), ($1, '{"Розмір":"M"}', 100, 5)`,
+        [id],
+      )
+      await updateProduct(id, {
+        ...input, quantity: 7, initialQuantity: 7, variantsEnabled: true,
+        options: [{ name: 'Розмір', type: 'text', values: ['S', 'M'] }],
+        variants: [
+          { options: { Розмір: 'S' }, price: '100', quantity: 5, initialQuantity: 5 },
+          { options: { Розмір: 'M' }, price: '100', quantity: 9, initialQuantity: 5 },
+        ],
+      })
+      const { rows } = await pool.query(`SELECT quantity FROM product_variants WHERE product_id = $1 ORDER BY sort_order`, [id])
+      expect(rows.map((r) => r.quantity)).toEqual([2, 9])
+      expect((await one(`SELECT quantity FROM products WHERE id = $1`, [id])).quantity).toBe(11)
+      expect((await one(`SELECT SUM(delta)::int d FROM stock_movements WHERE product_id = $1`, [id])).d).toBe(4)
+    })
+    it('duplicates a product with the longest allowed name and SKU', async () => {
+      const { duplicateProduct } = await import('@/app/actions/products')
+      const id = await product({ name_uk: 'я'.repeat(255), sku: 's'.repeat(100) })
+      expect((await duplicateProduct(id)).success).toBe(true)
+    })
+  })
+
+  describe('orders', () => {
+    it('refuses an empty order and offers no variants of a product that has them switched off', async () => {
+      const { createOrder, searchProductsForOrder } = await import('@/app/actions/orders')
+      expect((await createOrder({ items: [] })).success).toBe(false)
+      const id = await product({ name_uk: 'Унікальна 50%', quantity: 8 })
+      await pool.query(`INSERT INTO product_variants (product_id, options, price, quantity) VALUES ($1, '{"a":"b"}', 1, 1)`, [id])
+      const found = await searchProductsForOrder('альна 50%')
+      expect(found.map((r) => [r.id, r.variantId])).toEqual([[id, null]])
+      await product({ name_uk: 'Унікальна 50 штук' })
+      expect(await searchProductsForOrder('альна 50%')).toHaveLength(1)
+    })
+    it('links the order to the customer with that phone, creating one when needed', async () => {
+      const { createOrder } = await import('@/app/actions/orders')
+      const items = [{ productId: await product(), name: 'x', price: 50, quantity: 2 }]
+      const a = await createOrder({ customerName: 'Іван Франко', customerPhone: '067 111-22-33', items })
+      const b = await createOrder({ customerName: 'Іван', customerPhone: '+380671112233', items })
+      expect([a.success, b.success]).toEqual([true, true])
+      const { rows } = await pool.query(`SELECT id, first_name, last_name, orders_count FROM customers WHERE phone = '+380671112233'`)
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatchObject({ first_name: 'Іван', last_name: 'Франко', orders_count: 2 })
+      expect((await one(`SELECT customer_phone FROM orders WHERE id = $1`, [a.id])).customer_phone).toBe('+380671112233')
+    })
+    it('counts only real sales in the customer card', async () => {
+      const { getCustomers } = await import('@/app/actions/customers')
+      const c = await one(`INSERT INTO customers (first_name, phone, orders_count, total_turnover) VALUES ('Стат', '+380500000001', 2, 500) RETURNING id`)
+      const old = await one(`INSERT INTO customers (first_name, phone, orders_count, total_turnover) VALUES ('Старий', '+380500000002', 9, 900) RETURNING id`)
+      await order({ customer_id: c.id, total: 200 })
+      await order({ customer_id: c.id, total: 300, status: 'cancelled' })
+      const { items } = await getCustomers({ search: '38050000000' })
+      const by = new Map(items.map((i) => [i.id, i]))
+      expect([by.get(c.id)?.ordersCount, Number(by.get(c.id)?.totalTurnover)]).toEqual([1, 200])
+      // No linked orders at all (imported base): keep the stored numbers.
+      expect([by.get(old.id)?.ordersCount, Number(by.get(old.id)?.totalTurnover)]).toEqual([9, 900])
+    })
+    it('lists the same orders the "no TTN" counter counts', async () => {
+      const { listOrders, getOpsQueue } = await import('@/app/actions/orders')
+      await order({ delivery_method: 'nova_poshta' })
+      await order({ delivery_method: 'nova_poshta', status: 'cancelled' })
+      expect((await listOrders({ missingTtn: true })).total).toBe((await getOpsQueue()).missingTtn)
+    })
+  })
+
+  describe('import', () => {
+    it('updates a product by Prom id on the second run instead of duplicating it', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      await runImport('f.csv', 'csv', [{ name_uk: 'Пром', prom_id: '777', price: '10' }])
+      await runImport('f.csv', 'csv', [{ name_uk: 'Пром', prom_id: '777', price: '12' }])
+      const { rows } = await pool.query(`SELECT price::float FROM products WHERE name_uk = 'Пром'`)
+      expect(rows).toEqual([{ price: 12 }])
+    })
+    it('leaves price and stock of a product with variants to its variants', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      const id = await product({ sku: 'VAR-1', quantity: 3, variants_enabled: true })
+      await pool.query(`INSERT INTO product_variants (product_id, options, price, quantity) VALUES ($1, '{"a":"b"}', 100, 3)`, [id])
+      await runImport('f.csv', 'csv', [{ sku: 'VAR-1', price: '1', quantity: '99' }])
+      expect(await one(`SELECT price::float, quantity FROM products WHERE id = $1`, [id])).toEqual({ price: 100, quantity: 3 })
+    })
+  })
+
+  describe('reports', () => {
+    it('shows one bestseller row per product even when it sold at different prices', async () => {
+      const { getBestsellers, getTopProductsPeriod } = await import('@/app/actions/analytics')
+      const id = await product({ name_uk: 'Хіт' })
+      const o = await order({ status: 'done' })
+      await pool.query(
+        `INSERT INTO order_items (order_id, product_id, name, price, quantity, total) VALUES ($1, $2, 'Хіт', 100, 1, 100), ($1, $2, 'Хіт (S)', 80, 2, 160)`,
+        [o.id, id],
+      )
+      const rows = (await getBestsellers(100)).filter((r) => r.productId === id)
+      expect(rows.map((r) => [r.unitsSold, r.revenue])).toEqual([[3, 260]])
+      expect((await getTopProductsPeriod(30, 100)).filter((r) => r.productId === id)).toHaveLength(1)
+    })
+    it('refreshes the storefront when a product is marked as a top sale', async () => {
+      const { toggleProductPopular } = await import('@/app/actions/analytics')
+      await toggleProductPopular(await product(), true)
+      expect(revalidateTag).toHaveBeenCalled()
+    })
+  })
+
+  describe('promotions, reviews and search', () => {
+    it('finds products beyond the first 200 and names them in either language', async () => {
+      const { getTargetOptions, searchTargetProducts } = await import('@/app/actions/promotions')
+      const { getReviews } = await import('@/app/actions/feedback')
+      await pool.query(`INSERT INTO products (name_uk, name_ru, slug, price, quantity) SELECT 'А', 'А', 'many-' || g, 1, 1 FROM generate_series(1, 220) g`)
+      const id = await product({ name_uk: 'Яяя-остання' })
+      expect((await getTargetOptions([id])).products).toContainEqual({ id, name: 'Яяя-остання' })
+      expect(await searchTargetProducts('яя-ост')).toEqual([{ id, name: 'Яяя-остання' }])
+      await pool.query(`INSERT INTO product_reviews (product_id, author_name, rating, body) VALUES ($1, 'a', 5, 'b')`, [id])
+      expect((await getReviews()).items[0].productName).toBe('Яяя-остання')
+    })
+    it('returns only sections the employee may open', async () => {
+      const { adminSearch } = await import('@/app/actions/admin-search')
+      const id = await product({ name_uk: null, name_ru: 'Только русское' })
+      await order({ customer_name: 'Только клиент' })
+      expect(await adminSearch('Только')).toMatchObject({ products: [{ id, name: 'Только русское' }], orders: [{ customerName: 'Только клиент' }] })
+      session.user.permissions = ['dashboard']
+      expect(await adminSearch('Только')).toEqual({ products: [], orders: [] })
+    })
+  })
+
+  describe('files and mail', () => {
+    it('refuses to delete a photo that is still used', async () => {
+      const { deleteMedia } = await import('@/app/actions/media')
+      await product({ images: JSON.stringify(['/uploads/products/used.webp']) })
+      const used = await one(`INSERT INTO media_library (url) VALUES ('/uploads/products/used.webp') RETURNING id`)
+      const free = await one(`INSERT INTO media_library (url) VALUES ('/uploads/products/free.webp') RETURNING id`)
+      expect((await deleteMedia(used.id)).success).toBe(false)
+      expect(deleteImage).not.toHaveBeenCalled()
+      expect((await deleteMedia(free.id)).success).toBe(true)
+      expect(deleteImage).toHaveBeenCalledTimes(1)
+    })
+    it('moves gallery photos to S3 addresses too', async () => {
+      const { migrateLocalPhotosToS3 } = await import('@/app/actions/storage')
+      const id = await product({ images: JSON.stringify(['/uploads/products/a.webp', '/uploads/products/b.webp']) })
+      expect((await migrateLocalPhotosToS3()).ok).toBe(true)
+      expect((await one(`SELECT images FROM products WHERE id = $1`, [id])).images).toEqual([
+        'https://cdn.example.com/products/a.webp',
+        'https://cdn.example.com/products/b.webp',
+      ])
+    })
+    it('reports a mail server failure instead of crashing', async () => {
+      const { sendCartReminder } = await import('@/app/actions/abandoned-carts')
+      const cart = await one(
+        `INSERT INTO abandoned_carts (token, customer_email, items, items_total, items_count, status) VALUES ('tok-1234567890123456', 'b@example.com', '[]', 1, 1, 'open') RETURNING id`,
+      )
+      sendMail.mockRejectedValueOnce(new Error('535 auth failed'))
+      expect((await sendCartReminder(cart.id)).success).toBe(false)
+      expect((await one(`SELECT status FROM abandoned_carts WHERE id = $1`, [cart.id])).status).toBe('open')
+    })
+  })
+
+  describe('owner-only actions', () => {
+    it('refuses staff even when their role has the technical permissions', async () => {
+      session.user.permissions = ['logs', 'system_cron', 'system_updates']
+      const [{ clearAdminLogs }, { runCronJobNow }, { applyDbMigrations }, { triggerSelfUpdate }, { clearResolvedErrorLogs }] =
+        await Promise.all([
+          import('@/app/actions/admin-logs'), import('@/app/actions/cron'), import('@/app/actions/db-migrate'),
+          import('@/app/actions/system-update'), import('@/app/actions/error-logs'),
+        ])
+      await expect(clearAdminLogs(0)).rejects.toThrow('owner only')
+      await expect(applyDbMigrations()).rejects.toThrow('owner only')
+      await expect(triggerSelfUpdate()).rejects.toThrow('owner only')
+      await expect(clearResolvedErrorLogs()).rejects.toThrow('owner only')
+      expect((await runCronJobNow('expire-pending')).ok).toBe(false)
+    })
+  })
+})

@@ -11,12 +11,12 @@ import {
   productVariants,
 } from '@/lib/db/schema'
 import type { ProductOption, VariantOptions } from '@/lib/db/schema'
-import type { StockReason } from '@/lib/shop/stock-ledger'
+import { recordStockMovement, type StockReason } from '@/lib/shop/stock-ledger'
 import { and, asc, desc, eq, inArray, isNull, isNotNull, ne, or, sql, type SQL } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
-import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
 import {
@@ -36,6 +36,8 @@ export type VariantInput = {
   price: string
   oldPrice?: string | null
   quantity: number
+  /** Stock shown when the form was opened; see resolveStock(). */
+  initialQuantity?: number
   image?: string | null
 }
 
@@ -168,6 +170,8 @@ export type ProductInput = {
   oldPrice?: string | null
   costPrice?: string | null
   quantity: number
+  /** Stock shown when the form was opened; see resolveStock(). */
+  initialQuantity?: number
   unit?: string
   stockStatus?: string
   /**
@@ -375,6 +379,86 @@ function toProductRow(input: ProductInput) {
   }
 }
 
+/** For each incoming variant, the stored row it updates: by options, then by SKU, each row once. */
+function matchVariants<T extends { id: number; options: unknown; sku: string | null }>(
+  existing: T[],
+  variants: VariantInput[],
+): (T | undefined)[] {
+  const variantKey = (options: VariantOptions): string =>
+    JSON.stringify(
+      Object.keys(options)
+        .sort((a, b) => a.localeCompare(b))
+        .map((k) => [k, options[k]]),
+    )
+  const byOptions = new Map(existing.map((v) => [variantKey(v.options as VariantOptions), v]))
+  const bySku = new Map(
+    existing.filter((v) => v.sku?.trim()).map((v) => [v.sku!.trim(), v]),
+  )
+  const used = new Set<number>()
+  return variants.map((v) => {
+    const target = byOptions.get(variantKey(v.options)) ?? (v.sku?.trim() ? bySku.get(v.sku.trim()) : undefined)
+    if (!target || used.has(target.id)) return undefined
+    used.add(target.id)
+    return target
+  })
+}
+
+type StockChange = { variantId: number | null; delta: number; quantityAfter: number }
+
+/**
+ * The form submits the stock it was opened with, so units sold meanwhile
+ * would come back on save. A quantity the admin did not change
+ * (quantity === initialQuantity) therefore keeps the stored value; an edited
+ * one is written as is. Also returns the changes for the stock journal.
+ * Runs inside the save transaction, with the product row already locked.
+ */
+async function resolveStock(
+  productId: number,
+  stored: number,
+  input: ProductInput,
+  tx: Pick<typeof db, 'select'>,
+): Promise<{ input: ProductInput; changes: StockChange[] }> {
+  const keep = (next: number, initial: number | undefined, current: number) =>
+    initial != null && initial === next ? current : next
+  const variants = cleanVariants(input)
+  const existing = await tx
+    .select({
+      id: productVariants.id,
+      options: productVariants.options,
+      sku: productVariants.sku,
+      quantity: productVariants.quantity,
+    })
+    .from(productVariants)
+    .where(eq(productVariants.productId, productId))
+    .orderBy(asc(productVariants.id))
+    .for('update')
+  const targets = matchVariants(existing, variants)
+  const resolved = variants.map((v, i) => {
+    const target = targets[i]
+    return target ? { ...v, quantity: keep(v.quantity, v.initialQuantity, target.quantity) } : v
+  })
+  const next: ProductInput = {
+    ...input,
+    variants: resolved,
+    quantity: keep(input.quantity, input.initialQuantity, stored),
+  }
+  const after = toProductRow(next).quantity
+  const changes: StockChange[] = []
+  let rest = after - stored
+  if (input.variantsEnabled) {
+    resolved.forEach((v, i) => {
+      const target = targets[i]
+      const delta = target ? v.quantity - target.quantity : 0
+      if (!target || delta === 0) return
+      changes.push({ variantId: target.id, delta, quantityAfter: v.quantity })
+      rest -= delta
+    })
+  }
+  // Added or removed variants, and products without a matrix.
+  if (rest !== 0) changes.push({ variantId: null, delta: rest, quantityAfter: after })
+  return { input: next, changes }
+}
+
 async function syncRelations(
   productId: number,
   input: ProductInput,
@@ -445,16 +529,7 @@ async function syncRelations(
     .select({ id: productVariants.id, options: productVariants.options, sku: productVariants.sku })
     .from(productVariants)
     .where(eq(productVariants.productId, productId))
-  const variantKey = (options: VariantOptions): string =>
-    JSON.stringify(
-      Object.keys(options)
-        .sort((a, b) => a.localeCompare(b))
-        .map((k) => [k, options[k]]),
-    )
-  const byOptions = new Map(existing.map((v) => [variantKey(v.options as VariantOptions), v]))
-  const bySku = new Map(
-    existing.filter((v) => v.sku?.trim()).map((v) => [v.sku!.trim(), v]),
-  )
+  const targets = matchVariants(existing, variants)
   const matchedIds = new Set<number>()
   for (let i = 0; i < variants.length; i++) {
     const v = variants[i]
@@ -471,8 +546,8 @@ async function syncRelations(
       isInStock: qty > 0,
       sortOrder: i,
     }
-    const target = byOptions.get(variantKey(v.options)) ?? (v.sku?.trim() ? bySku.get(v.sku.trim()) : undefined)
-    if (target && !matchedIds.has(target.id)) {
+    const target = targets[i]
+    if (target) {
       matchedIds.add(target.id)
       await tx.update(productVariants).set(row).where(eq(productVariants.id, target.id))
     } else {
@@ -547,13 +622,17 @@ export async function updateProduct(id: number, input: ProductInput) {
         // self-heal run in the same transaction, so they can never be
         // torn apart by a concurrent save.
         const [existing] = await tx
-          .select({ id: products.id, slug: products.slug })
+          .select({ id: products.id, slug: products.slug, quantity: products.quantity })
           .from(products)
           .where(eq(products.id, id))
           .for('update')
         if (!existing) return null
-        await tx.update(products).set(toProductRow(input)).where(eq(products.id, id))
-        await syncRelations(id, input, tx)
+        const stock = await resolveStock(id, existing.quantity ?? 0, input, tx)
+        await tx.update(products).set(toProductRow(stock.input)).where(eq(products.id, id))
+        await syncRelations(id, stock.input, tx)
+        for (const change of stock.changes) {
+          await recordStockMovement({ productId: id, ...change, reason: 'adjust', actor: user.name }, client)
+        }
         // Slugs are set once and kept stable across renames (protects links/SEO
         // already shared or indexed) — only self-heal products that predate this
         // column and never got one. The candidate is the pool-checked slug;
@@ -688,6 +767,11 @@ export async function bulkSetProductCharacteristics(
   return { success: true }
 }
 
+/** Appends a suffix without exceeding the column length. */
+function withSuffix(value: string, suffix: string, max: number): string {
+  return value.slice(0, max - suffix.length) + suffix
+}
+
 export async function duplicateProduct(id: number) {
   await assertWritePermission('products')
   const source = await getProduct(id)
@@ -699,7 +783,9 @@ export async function duplicateProduct(id: number) {
     // promId must not be copied either: the Prom.ua importer matches on it,
     // and a duplicate promId would make the next import overwrite the copy
     // (or pick nondeterministically between the two rows).
-    slug: _slug, promId: _promId, variants: sourceVariants, ...rest } = source
+    slug: _slug, promId: _promId,
+    // Generated column: Postgres rejects any INSERT that supplies it.
+    searchVector: _searchVector, variants: sourceVariants, ...rest } = source
 
   // The copy gets a fresh unique slug, set by the INSERT itself — the old
   // code inserted slug = NULL and healed it with a pool-checked
@@ -720,9 +806,9 @@ export async function duplicateProduct(id: number) {
             ...rest,
             slug,
             promId: null,
-            nameRu: rest.nameRu ? `${rest.nameRu} (копия)` : null,
-            nameUk: rest.nameUk ? `${rest.nameUk} (копія)` : null,
-            sku: rest.sku ? `${rest.sku}-COPY` : null,
+            nameRu: rest.nameRu ? withSuffix(rest.nameRu, ' (копия)', ADMIN_MAX_LEN.productName) : null,
+            nameUk: rest.nameUk ? withSuffix(rest.nameUk, ' (копія)', ADMIN_MAX_LEN.productName) : null,
+            sku: rest.sku ? withSuffix(rest.sku, '-COPY', ADMIN_MAX_LEN.sku) : null,
           })
           .returning({ id: products.id })
         // BUGFIX: syncRelations was called without options/variants, so the
@@ -738,7 +824,7 @@ export async function duplicateProduct(id: number) {
           variantsEnabled: rest.variantsEnabled,
           variants: (sourceVariants ?? []).map((v) => ({
             options: (v.options ?? {}) as VariantOptions,
-            sku: v.sku ? `${v.sku}-COPY` : null,
+            sku: v.sku ? withSuffix(v.sku, '-COPY', ADMIN_MAX_LEN.sku) : null,
             price: String(v.price ?? 0),
             oldPrice: v.oldPrice != null ? String(v.oldPrice) : null,
             quantity: v.quantity ?? 0,
@@ -787,16 +873,31 @@ export async function restoreProducts(ids: number[]) {
   return { success: true }
 }
 
-export async function permanentlyDeleteProducts(ids: number[]) {
-  await assertWritePermission('trash')
-  const unique = uniqueIds(ids)
-  if (unique.length === 0) return { success: false, error: 'Ничего не выбрано' }
+/** Deletes products that are in the trash (all of them, or the given ids) with their links. */
+async function deleteTrashed(ids?: number[]) {
+  const trashed = and(isNotNull(products.deletedAt), ids ? inArray(products.id, ids) : undefined)
   await withDbClient(async (client) => {
     const tx = dbForClient(client)
-    await tx.delete(productCategory).where(inArray(productCategory.productId, unique))
-    await tx.delete(productGroupItems).where(inArray(productGroupItems.productId, unique))
-    await tx.delete(productCharacteristics).where(inArray(productCharacteristics.productId, unique))
-    await tx.delete(products).where(and(inArray(products.id, unique), isNotNull(products.deletedAt)))
+    const rows = await tx.select({ id: products.id }).from(products).where(trashed).for('update')
+    // One statement takes at most 65535 parameters.
+    for (let i = 0; i < rows.length; i += 1000) {
+      const chunk = rows.slice(i, i + 1000).map((r) => r.id)
+      await tx.delete(productCategory).where(inArray(productCategory.productId, chunk))
+      await tx.delete(productGroupItems).where(inArray(productGroupItems.productId, chunk))
+      await tx.delete(productCharacteristics).where(inArray(productCharacteristics.productId, chunk))
+      await tx.delete(products).where(inArray(products.id, chunk))
+    }
+  })
+}
+
+export async function permanentlyDeleteProducts(ids: number[]) {
+  const user = await assertWritePermission('trash')
+  const unique = uniqueIds(ids)
+  if (unique.length === 0) return { success: false, error: 'Ничего не выбрано' }
+  await deleteTrashed(unique)
+  void auditBy(user, { action: 'delete', entity: 'product' }, 'productsPurged', {
+    count: unique.length,
+    ids: unique.join(', '),
   })
   revalidatePath('/admin/trash')
   revalidateStorefront()
@@ -831,14 +932,12 @@ export async function getLowStockProducts(threshold = 3, limit = 6) {
 }
 
 export async function emptyTrash() {
-  await assertWritePermission('trash')
-  const trashed = await db
-    .select({ id: products.id })
-    .from(products)
-    .where(isNotNull(products.deletedAt))
-  const ids = trashed.map((t) => t.id)
-  if (ids.length === 0) return { success: true }
-  return permanentlyDeleteProducts(ids)
+  const user = await assertWritePermission('trash')
+  await deleteTrashed()
+  void auditBy(user, { action: 'delete', entity: 'product' }, 'trashEmptied')
+  revalidatePath('/admin/trash')
+  revalidateStorefront()
+  return { success: true }
 }
 
 function uniqueIds(ids: number[]) {
@@ -892,7 +991,6 @@ export async function updateProductStock(id: number, quantity: number) {
   if (!Number.isFinite(qty) || qty < 0 || qty > INT32_MAX) return { success: false, error: t.errInvalidStock }
   const { skipped } = await splitVariantProducts([id])
   if (skipped) return { success: false, error: t.errVariantMatrixStock }
-  const { recordStockMovement } = await import('@/lib/shop/stock-ledger')
   // Lock-then-update in TWO statements: SELECT ... FOR UPDATE first, so
   // qty_before is the true "before" even when a concurrent transaction
   // commits between our read and our update. The old single-statement CTE
@@ -1031,7 +1129,6 @@ export async function bulkAdjustProductStock(ids: number[], delta: number, reaso
   const d = Math.trunc(delta)
   if (!d) return { success: false, error: t.errZeroDelta }
   if (Math.abs(d) > INT32_MAX) return { success: false, error: 'Зміна залишку перевищує допустимий діапазон' }
-  const { recordStockMovement } = await import('@/lib/shop/stock-ledger')
   const { withDbClient } = await import('@/lib/db')
   const { plain, skipped } = await splitVariantProducts(unique)
   if (plain.length > 0) {

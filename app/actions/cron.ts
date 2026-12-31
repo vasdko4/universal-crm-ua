@@ -1,6 +1,7 @@
 'use server'
 
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { getCronJobStates, setCronJobEnabled } from '@/lib/cron/store'
 import { CRON_JOBS } from '@/lib/cron/registry'
@@ -18,7 +19,7 @@ export type CronJobAdminRow = {
 }
 
 export async function getCronJobsAdmin(): Promise<CronJobAdminRow[]> {
-  await assertPermission('system_cron')
+  await assertOwner()
   const states = await getCronJobStates()
   const byId = new Map(states.map((s) => [s.id, s]))
   return CRON_JOBS.map((j) => {
@@ -41,11 +42,15 @@ export async function setCronJobEnabledAction(
   enabled: boolean,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    await assertWritePermission('system_cron')
+    const me = await assertOwner()
     if (!CRON_JOBS.some((j) => j.id === id)) {
       return { ok: false, error: 'unknown job' }
     }
     await setCronJobEnabled(id, enabled)
+    void auditBy(me, { action: 'toggle', entity: 'system', entityId: id }, 'cronToggled', {
+      id,
+      enabled: enabled ? '+' : '−',
+    })
     revalidatePath('/admin/cron')
     return { ok: true }
   } catch (e) {
@@ -62,7 +67,7 @@ export async function runCronJobNow(
   id: string,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const me = await assertWritePermission('system_cron')
+    const me = await assertOwner()
     // Manual triggers hit the live job endpoint — 10/min per admin.
     if (await isRateLimited('cron-run-now', me.id, 10, 60_000)) {
       return { ok: false, error: 'rate_limited' }
@@ -75,6 +80,7 @@ export async function runCronJobNow(
     }
     const secret = process.env.CRON_SECRET
     if (!secret) return { ok: false, error: 'CRON_SECRET is not set' }
+    void auditBy(me, { action: 'update', entity: 'system', entityId: job.id }, 'cronRunNow', { id: job.id })
     const port = process.env.PORT || '3000'
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), 55_000)

@@ -2,11 +2,12 @@
 
 import { db } from '@/lib/db'
 import { productReviews, productQuestions, products } from '@/lib/db/schema'
-import { and, count, desc, eq, inArray } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { normPageParams } from '@/lib/api/helpers'
 import { stripToPlainText } from '@/lib/shop/sanitize'
@@ -25,7 +26,7 @@ async function attachProductNames<T extends { productId: number }>(rows: T[]) {
   const ids = [...new Set(rows.map((r) => r.productId))]
   if (!ids.length) return rows.map((r) => ({ ...r, productName: null as string | null }))
   const prods = await db
-    .select({ id: products.id, name: products.nameRu })
+    .select({ id: products.id, name: sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})` })
     .from(products)
     .where(inArray(products.id, ids))
   const map = new Map(prods.map((p) => [p.id, p.name]))
@@ -170,8 +171,9 @@ export async function replyToReview(id: number, reply: string) {
 }
 
 export async function deleteReview(id: number) {
-  await assertWritePermission('reviews')
+  const user = await assertWritePermission('reviews')
   await db.delete(productReviews).where(eq(productReviews.id, id))
+  void auditBy(user, { action: 'delete', entity: 'review', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }
@@ -287,8 +289,9 @@ export async function answerQuestion(id: number, answer: string) {
 }
 
 export async function deleteQuestion(id: number) {
-  await assertWritePermission('reviews')
+  const user = await assertWritePermission('reviews')
   await db.delete(productQuestions).where(eq(productQuestions.id, id))
+  void auditBy(user, { action: 'delete', entity: 'review', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }

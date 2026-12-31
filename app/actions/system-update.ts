@@ -1,6 +1,7 @@
 'use server'
 
-import { assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { stripTrailingSlashes } from '@/lib/text'
 
@@ -15,7 +16,7 @@ import { stripTrailingSlashes } from '@/lib/text'
  * (e.g. Vercel, or a Docker install that hasn't opted in yet).
  */
 export async function triggerSelfUpdate(): Promise<{ ok: boolean; error?: string }> {
-  const me = await assertWritePermission('system_updates')
+  const me = await assertOwner()
   // A redeploy per click is the whole point of the button — but an
   // unthrottled admin session could loop it. 5/min per admin.
   if (await isRateLimited('system-update', me.id, 5, 60_000)) {
@@ -35,6 +36,7 @@ export async function triggerSelfUpdate(): Promise<{ ok: boolean; error?: string
       signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) return { ok: false, error: `updater_http_${res.status}` }
+    void auditBy(me, { action: 'update', entity: 'system' }, 'selfUpdateStarted')
     return { ok: true }
   } catch {
     return { ok: false, error: 'updater_unreachable' }

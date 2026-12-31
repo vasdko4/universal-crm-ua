@@ -9,6 +9,8 @@ import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
 import { decryptSecret } from '@/lib/secrets'
 
 export const dynamic = 'force-dynamic'
+// The fiscal receipt is issued in after(), past the response.
+export const maxDuration = 60
 
 // Browsers may land here with GET if the webhook URL is mistakenly used as a
 // redirect URL. Forward the shopper to the proper return page instead of 404.
@@ -41,9 +43,10 @@ export async function POST(req: Request) {
   // Cap per-invoice and per-IP so a replay cannot burn the merchant quota.
   if (
     (await isRateLimited('mono-webhook', invoiceId, 8, 60_000)) ||
-    (await isRateLimited('mono-webhook-ip', clientIp(req), 30, 60_000))
+    (await isRateLimited('mono-webhook-ip', clientIp(req), 120, 60_000))
   ) {
-    return NextResponse.json({ ok: true, note: 'rate limited' })
+    // Non-2xx so Monobank retries instead of dropping the status for good.
+    return NextResponse.json({ error: 'too many requests' }, { status: 429 })
   }
 
   const [gateway] = await db

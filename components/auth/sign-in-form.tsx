@@ -82,10 +82,10 @@ export function SignInForm({
           <p className="text-xs text-muted-foreground">{copy.twoFactorHint}</p>
           <Input
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            inputMode="numeric"
+            onChange={(e) => setOtp(e.target.value.slice(0, 11))}
             autoComplete="one-time-code"
-            maxLength={6}
+            aria-label={copy.twoFactorTitle}
+            maxLength={11}
             required
           />
           {error && (

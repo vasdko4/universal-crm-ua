@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { assertWritePermission } from '@/lib/session'
+import { queueRefundReceipts, runRefundReceipt } from '@/lib/checkbox-queue'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import type { CheckboxSettings } from '@/lib/store-settings-normalize'
 import {
@@ -52,6 +53,15 @@ export async function checkboxShift(
 export async function fiscalizeOrderAction(orderId: number): Promise<FiscalizeResult> {
   await assertWritePermission('orders')
   const result = await fiscalizeOrder(orderId)
+  if (result.status === 'done') await queueRefundReceipts(orderId)
   revalidatePath(`/admin/orders/${orderId}`)
+  return result
+}
+
+/** Issue a return receipt by hand: after an error, or for a refund made before receipts existed. */
+export async function fiscalizeRefundAction(refundReceiptId: number): Promise<FiscalizeResult> {
+  await assertWritePermission('orders')
+  const result = await runRefundReceipt(refundReceiptId)
+  revalidatePath('/admin/orders/[id]', 'page')
   return result
 }

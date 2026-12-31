@@ -45,9 +45,10 @@ import {
   updateOrderDelivery,
   updateOrderNote,
   refundOrder,
+  type RefundReceipt,
 } from '@/app/actions/orders'
 import { createTtnForOrder, printTtnForOrder } from '@/app/actions/ttn'
-import { fiscalizeOrderAction } from '@/app/actions/checkbox'
+import { fiscalizeOrderAction, fiscalizeRefundAction } from '@/app/actions/checkbox'
 import { novaPoshtaTrackingUrl } from '@/lib/delivery/ttn'
 import { safeOpenUrl } from '@/lib/safe-url'
 import {
@@ -56,6 +57,7 @@ import {
   getPaymentMethodLabel,
   getDeliveryMethodLabel,
 } from '@/lib/order-status'
+import type { FiscalizeResult } from '@/lib/checkbox'
 import type { Order, OrderItem, OrderHistoryEntry } from '@/lib/db/schema'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { OrderReceiptSection } from '@/components/orders/order-receipt-section'
@@ -84,12 +86,14 @@ export function OrderDetail({
   history,
   receipt,
   productSlugs = {},
+  refundReceipts = [],
 }: {
   order: Order
   items: OrderItem[]
   history: OrderHistoryEntry[]
   receipt?: { storeName: string; qrDataUrl: string; isFiscal: boolean } | null
   productSlugs?: Record<number, string>
+  refundReceipts?: RefundReceipt[]
 }) {
   const router = useRouter()
   const { locale, dict, canWrite } = useAdminI18n()
@@ -108,10 +112,10 @@ export function OrderDetail({
   const [ttnForceDialog, setTtnForceDialog] = useState<string | null>(null)
   const [fiscalizing, setFiscalizing] = useState(false)
 
-  async function issueFiscalReceipt() {
+  async function issueFiscalReceipt(issue: () => Promise<FiscalizeResult>) {
     setFiscalizing(true)
     try {
-      const res = await fiscalizeOrderAction(order.id)
+      const res = await issue()
       if (res.status === 'done') toast.success(t.fiscalIssued)
       else if (res.status === 'pending') toast.success(t.fiscalPending)
       else toast.error(res.error || t.fiscalFailed)
@@ -549,11 +553,47 @@ export function OrderDetail({
                       </Button>
                     )}
                     {canEdit && order.fiscalStatus !== 'done' && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
-                      <Button variant="outline" size="sm" onClick={issueFiscalReceipt} disabled={fiscalizing}>
+                      <Button variant="outline" size="sm" onClick={() => issueFiscalReceipt(() => fiscalizeOrderAction(order.id))} disabled={fiscalizing}>
                         {order.fiscalStatus === 'error' ? t.fiscalRetry : t.fiscalIssue}
                       </Button>
                     )}
                   </div>
+                  {refundReceipts.map((r) => (
+                    <div key={r.id} className="flex flex-col gap-2 border-t border-border pt-2">
+                      <p className="text-sm text-foreground">
+                        {t.fiscalRefundTitle} {money(r.amount, locale)}:{' '}
+                        {r.status === 'done'
+                          ? `${t.fiscalDone}${r.fiscalCode ? ` № ${r.fiscalCode}` : ''}`
+                          : r.status === 'pending'
+                            ? t.fiscalPending
+                            : r.status === 'error'
+                              ? t.fiscalError
+                              : t.fiscalNone}
+                      </p>
+                      {r.status === 'skipped' && (
+                        <p className="text-xs text-muted-foreground">{t.fiscalRefundOldHint}</p>
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {r.fiscalUrl && (
+                          <Button variant="outline" size="sm" asChild>
+                            <a href={r.fiscalUrl} target="_blank" rel="noopener noreferrer">
+                              {t.fiscalView}
+                            </a>
+                          </Button>
+                        )}
+                        {canEdit && r.status !== 'done' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => issueFiscalReceipt(() => fiscalizeRefundAction(r.id))}
+                            disabled={fiscalizing}
+                          >
+                            {r.status === 'skipped' ? t.fiscalIssue : t.fiscalRetry}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
                 </div>
                 {canEdit && (order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded') && (
                   <div className="flex flex-col gap-2">
@@ -611,8 +651,8 @@ export function OrderDetail({
                 <span className="text-muted-foreground">{t.cost}</span>
                 <span className="text-foreground">{money(order.deliveryCost, locale)}</span>
               </div>
-              <div className="mt-2 flex items-end gap-2 border-t border-border pt-3">
-                <div className="flex-1">
+              <div className="mt-2 flex flex-wrap items-end gap-2 border-t border-border pt-3">
+                <div className="min-w-48 flex-1">
                   <Label htmlFor="tracking" className="text-xs text-muted-foreground">{t.trackingLabel}</Label>
                   <Input id="tracking" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="20450000000000" className="mt-1" disabled={!canEdit} />
                 </div>

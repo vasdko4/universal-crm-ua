@@ -442,7 +442,7 @@ export const abandonedCarts = pgTable('abandoned_carts', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 
-// Remembers the storefront locale a visitor picked, keyed by IP, so a
+// Remembers the storefront locale a visitor picked, keyed by sha256(IP), so a
 // returning visitor on a different browser/device on the same network isn't
 // asked again. See app/actions/locale.ts. Deliberately best-effort: an IP can
 // be shared by several people (office/family/mobile carrier) and changes

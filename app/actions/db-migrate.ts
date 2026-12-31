@@ -1,7 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import {
   getMigrationStatus,
   applyMigrations,
@@ -12,13 +13,14 @@ import {
 export type { MigrationStatus, MigrationApplyResult }
 
 export async function getDbMigrationStatus(): Promise<MigrationStatus> {
-  await assertPermission('system_updates')
+  await assertOwner()
   return getMigrationStatus()
 }
 
 export async function applyDbMigrations(): Promise<MigrationApplyResult> {
-  await assertWritePermission('system_updates')
+  const user = await assertOwner()
   const result = await applyMigrations()
+  if (result.ok) void auditBy(user, { action: 'update', entity: 'system' }, 'migrationsApplied')
   if (result.ok) revalidatePath('/admin/updates')
   return result
 }

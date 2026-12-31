@@ -3,8 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
 import { assertPermission, assertWritePermission } from '@/lib/session'
-import { backfillMedia, listMedia, type MediaItem } from '@/lib/media'
+import { auditBy } from '@/lib/audit-log'
+import { backfillMedia, isMediaInUse, listMedia, type MediaItem } from '@/lib/media'
 import { deleteImage } from '@/lib/storage'
+import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
 export async function getMedia(search = ''): Promise<MediaItem[]> {
   await assertPermission('products')
@@ -26,12 +28,16 @@ export async function updateMediaAlt(
   return { success: true }
 }
 
-export async function deleteMedia(id: number): Promise<{ success: boolean }> {
-  await assertWritePermission('products')
+export async function deleteMedia(id: number): Promise<{ success: boolean; error?: string }> {
+  const user = await assertWritePermission('products')
   const { rows } = await pool.query('SELECT url FROM media_library WHERE id = $1', [id])
   const url = rows[0]?.url as string | undefined
+  if (url && (await isMediaInUse(url))) {
+    return { success: false, error: getAdminDictionary(user.locale).media.inUse }
+  }
   await pool.query('DELETE FROM media_library WHERE id = $1', [id])
   if (url) await deleteImage(url).catch(() => {})
+  void auditBy(user, { action: 'delete', entity: 'media', entityId: id }, 'recordDeleted', { name: url ?? `#${id}` })
   revalidatePath('/admin/media')
   return { success: true }
 }

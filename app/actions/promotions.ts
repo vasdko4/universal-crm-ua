@@ -4,16 +4,16 @@ import { randomInt } from 'node:crypto'
 import { headers } from 'next/headers'
 import { db, withDbClient, dbForClient } from '@/lib/db'
 import { promotions, promotionUsages, productGroups, productGroupItems, products } from '@/lib/db/schema'
-import { and, asc, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { getLocale } from '@/lib/i18n/server'
 import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { escapeLikeWildcards, ilikeEscaped, sanitizeSearch } from '@/lib/api/helpers'
 import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
-import { recordPromotionUsageInternal } from '@/lib/shop/promo-usage'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { kyivDayBoundary } from '@/lib/shop/promo-dates'
 import { ADMIN_MAX_LEN, INT32_MAX, MONEY_12_2_MAX, adminStringTooLong } from '@/lib/shop/checkout-validation'
@@ -235,21 +235,52 @@ export async function getPromotionById(id: number) {
   return rows[0] ?? null
 }
 
-export async function getTargetOptions() {
+const targetProduct = {
+  id: products.id,
+  name: sql<string | null>`COALESCE(NULLIF(${products.nameRu}, ''), ${products.nameUk})`,
+}
+
+/** Options for the form: all groups, the first products and every already selected one. */
+export async function getTargetOptions(selectedProductIds: number[] = []) {
   await assertPermission('promotions')
-  const [groups, prods] = await Promise.all([
+  const selected = selectedProductIds.filter((id) => Number.isInteger(id) && id > 0).slice(0, MAX_TARGET_IDS)
+  const [groups, chosen, first] = await Promise.all([
     db
-      .select({ id: productGroups.id, name: productGroups.nameRu })
+      .select({
+        id: productGroups.id,
+        name: sql<string | null>`COALESCE(NULLIF(${productGroups.nameRu}, ''), ${productGroups.nameUk})`,
+      })
       .from(productGroups)
       .orderBy(asc(productGroups.sortOrder), asc(productGroups.id)),
+    selected.length ? db.select(targetProduct).from(products).where(inArray(products.id, selected)) : [],
     db
-      .select({ id: products.id, name: products.nameRu })
+      .select(targetProduct)
       .from(products)
-      .where(sql`${products.deletedAt} IS NULL`)
-      .orderBy(asc(products.nameRu))
-      .limit(200),
+      .where(isNull(products.deletedAt))
+      .orderBy(asc(targetProduct.name), asc(products.id))
+      .limit(100),
   ])
-  return { groups, products: prods }
+  const chosenIds = new Set(chosen.map((p) => p.id))
+  return { groups, products: [...chosen, ...first.filter((p) => !chosenIds.has(p.id))] }
+}
+
+/** Product search for the promotion form (name in either language or SKU). */
+export async function searchTargetProducts(query: string) {
+  await assertPermission('promotions')
+  const q = sanitizeSearch(String(query ?? '')).trim()
+  if (!q) return []
+  const like = `%${escapeLikeWildcards(q)}%`
+  return db
+    .select(targetProduct)
+    .from(products)
+    .where(
+      and(
+        isNull(products.deletedAt),
+        or(ilikeEscaped(products.nameUk, like), ilikeEscaped(products.nameRu, like), ilikeEscaped(products.sku, like)),
+      ),
+    )
+    .orderBy(asc(targetProduct.name), asc(products.id))
+    .limit(50)
 }
 
 /** Shared insert/update payload for promotions. */
@@ -274,7 +305,7 @@ function promotionValues(input: PromotionInput) {
 }
 
 export async function createPromotion(input: PromotionInput) {
-  await assertWritePermission('promotions')
+  const user = await assertWritePermission('promotions')
   const error = validate(input)
   if (error) return { success: false, error }
   const targetError = await validateTargets(input)
@@ -288,6 +319,7 @@ export async function createPromotion(input: PromotionInput) {
     if (isUniqueViolation(e)) return { success: false, error: DUP_CODE_ERROR }
     throw e
   }
+  void auditBy(user, { action: 'create', entity: 'promotion' }, 'promotionCreated', { name: input.name })
   revalidatePath('/admin/promotions')
   // Storefront promo caches (banner, /promotions page, "Акції" filter, card
   // badges) read through the catalog tag — bust them so a new/changed
@@ -297,7 +329,7 @@ export async function createPromotion(input: PromotionInput) {
 }
 
 export async function updatePromotion(id: number, input: PromotionInput) {
-  await assertWritePermission('promotions')
+  const user = await assertWritePermission('promotions')
   const error = validate(input)
   if (error) return { success: false, error }
   const targetError = await validateTargets(input)
@@ -317,6 +349,7 @@ export async function updatePromotion(id: number, input: PromotionInput) {
     if (isUniqueViolation(e)) return { success: false, error: DUP_CODE_ERROR }
     throw e
   }
+  void auditBy(user, { action: 'update', entity: 'promotion', entityId: id }, 'promotionUpdated', { name: input.name })
   revalidatePath('/admin/promotions')
   revalidatePath(`/admin/promotions/${id}/edit`)
   revalidateStorefront()
@@ -324,20 +357,26 @@ export async function updatePromotion(id: number, input: PromotionInput) {
 }
 
 export async function togglePromotionActive(id: number, isActive: boolean) {
-  await assertWritePermission('promotions')
+  const user = await assertWritePermission('promotions')
   await db.update(promotions).set({ isActive, updatedAt: new Date() }).where(eq(promotions.id, id))
+  void auditBy(
+    user,
+    { action: 'toggle', entity: 'promotion', entityId: id },
+    isActive ? 'promotionEnabled' : 'promotionDisabled',
+  )
   revalidatePath('/admin/promotions')
   revalidateStorefront()
   return { success: true }
 }
 
 export async function deletePromotion(id: number) {
-  await assertWritePermission('promotions')
+  const user = await assertWritePermission('promotions')
   await withDbClient(async (client) => {
     const tx = dbForClient(client)
     await tx.delete(promotionUsages).where(eq(promotionUsages.promotionId, id))
     await tx.delete(promotions).where(eq(promotions.id, id))
   })
+  void auditBy(user, { action: 'delete', entity: 'promotion', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/promotions')
   revalidateStorefront()
   return { success: true }
@@ -567,29 +606,4 @@ export async function previewAutomaticDiscount(lines: PromoCartLine[]): Promise<
     salesType: l.salesType ?? undefined,
   }))
   return findBestAutomaticDiscount(safeLines)
-}
-
-// Записать факт применения акции к заказу и пересчитать статистику.
-//
-// evaluatePromoCode's usageLimit check happens earlier (at checkout time, and
-// again — much later for online payments — only implicitly), so two
-// concurrent orders could both pass that check for a one-time-use code. To
-// close that race at the one place it actually matters, the usedCount bump
-// is a single conditional UPDATE (only applies while still under the limit),
-// wrapped in a transaction with the usage-log insert so the two never
-// diverge. If the limit was already reached by a concurrent order, the count
-// is not over-incremented; the order itself (already placed, discount
-// already applied) is not rolled back — this only prevents the *reported*
-// usage/limit stats from drifting past the configured limit.
-export async function recordPromotionUsage(input: {
-  promotionId: number
-  orderReference?: string
-  orderAmount: number
-  discountAmount: number
-}) {
-  // Admin-only wrapper. Checkout fulfillment must use
-  // recordPromotionUsageInternal (lib/shop/promo-usage.ts) so a client
-  // cannot inflate usedCount without placing an order.
-  await assertPermission('promotions')
-  return recordPromotionUsageInternal(input)
 }

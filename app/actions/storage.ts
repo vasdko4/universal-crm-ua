@@ -2,7 +2,9 @@
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { pool } from '@/lib/db'
+import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { getStoreSettingsInternal, STORE_SETTINGS_TAG } from '@/lib/store-settings'
 import type { StorageSettings } from '@/lib/store-settings-normalize'
 import {
@@ -49,7 +51,7 @@ export async function migrateLocalPhotosToS3(): Promise<{
   rewritten?: number
   error?: string
 }> {
-  await assertWritePermission('settings')
+  const user = await assertWritePermission('settings')
   const s = (await getStoreSettingsInternal()).storage
   if (s.driver !== 's3' || !isS3Configured(s)) {
     return { ok: false, error: 'Спочатку збережіть налаштування S3 і виберіть драйвер S3' }
@@ -74,10 +76,14 @@ export async function migrateLocalPhotosToS3(): Promise<{
   let rewritten = 0
   const updates: [string, string][] = [
     ['products', `UPDATE products SET image = replace(image, $1, $2) WHERE image LIKE $3`],
+    // Inside the JSON array every URL starts with a quote.
     [
       'products.images',
-      `UPDATE products SET images = replace(images::text, $1, $2)::jsonb WHERE images::text LIKE $3`,
+      `UPDATE products SET images = replace(images::text, '"' || $1, '"' || $2)::jsonb WHERE images::text LIKE '%"' || $3`,
     ],
+    ['product_variants', `UPDATE product_variants SET image = replace(image, $1, $2) WHERE image LIKE $3`],
+    ['media_library', `UPDATE media_library SET url = replace(url, $1, $2) WHERE url LIKE $3`],
+    ['pages', `UPDATE pages SET cover_image = replace(cover_image, $1, $2) WHERE cover_image LIKE $3`],
     ['categories', `UPDATE categories SET image = replace(image, $1, $2) WHERE image LIKE $3`],
     ['modal_ads', `UPDATE modal_ads SET image_url = replace(image_url, $1, $2) WHERE image_url LIKE $3`],
     ['articles', `UPDATE articles SET cover_image = replace(cover_image, $1, $2) WHERE cover_image LIKE $3`],
@@ -102,6 +108,8 @@ export async function migrateLocalPhotosToS3(): Promise<{
   }
 
   revalidateTag(STORE_SETTINGS_TAG, 'max')
+  revalidateStorefront()
+  void auditBy(user, { action: 'update', entity: 'media' }, 'photosMigrated', { count: files.length })
   revalidatePath('/', 'layout')
   return { ok: true, copied: files.length, rewritten }
 }

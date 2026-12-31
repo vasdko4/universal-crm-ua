@@ -6,7 +6,7 @@ import { getAuth } from '@/lib/auth'
 import { db, pool } from '@/lib/db'
 import { roles } from '@/lib/db/schema'
 import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
-import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { getLocale } from '@/lib/i18n/server'
 import type { Locale } from '@/lib/i18n/config'
@@ -65,8 +65,11 @@ export async function createUser(input: {
   const me = await requireAdminGuard()
   const roleOk = await requireExistingRole(input.role, me.locale)
   if (!roleOk.success) return roleOk
+  // Better Auth stores emails lowercased. Every lookup below must use the same
+  // form, or the role UPDATE and the rollback DELETE both miss the new row.
+  const email = input.email.trim().toLowerCase()
   const [dup] = await pool
-    .query(`SELECT id FROM "user" WHERE lower(email) = lower($1) LIMIT 1`, [input.email.trim()])
+    .query(`SELECT id FROM "user" WHERE lower(email) = lower($1) LIMIT 1`, [email])
     .then((r) => r.rows)
     .catch(() => [])
   if (dup) {
@@ -82,7 +85,7 @@ export async function createUser(input: {
   try {
     const auth = await getAuth()
     await auth.api.signUpEmail({
-      body: { name: input.name, email: input.email, password: input.password },
+      body: { name: input.name, email, password: input.password },
     })
   } catch (e) {
     // Better Auth / DB internals must not reach the admin UI; a duplicate
@@ -92,7 +95,7 @@ export async function createUser(input: {
     return { success: false, error: dict.createFailed }
   }
   try {
-    const res = await pool.query(`UPDATE "user" SET role = $1 WHERE email = $2`, [input.role, input.email])
+    const res = await pool.query(`UPDATE "user" SET role = $1 WHERE email = $2`, [input.role, email])
     if (res.rowCount === 0) {
       // No row matched (e.g. the sign-up stored a normalized email): roll the
       // account back instead of leaving it with the wrong default role.
@@ -103,7 +106,7 @@ export async function createUser(input: {
     // failed, a half-created account (wrong default role) stayed behind and
     // every retry died with "user already exists". Roll the account back
     // (session/account rows cascade) so the admin can retry cleanly.
-    await pool.query(`DELETE FROM "user" WHERE email = $1`, [input.email]).catch(() => {})
+    await pool.query(`DELETE FROM "user" WHERE email = $1`, [email]).catch(() => {})
     console.error('[users] createUser role update failed:', e)
     const dict = getAdminDictionary(me.locale).users
     return { success: false, error: dict.createFailed }
@@ -112,7 +115,7 @@ export async function createUser(input: {
     userId: me.id, userName: me.name, userEmail: me.email,
     action: 'create', entity: 'user',
     details: fillAuditTemplate(getAdminDictionary(me.locale).auditLog.userCreated, {
-      email: input.email,
+      email,
       role: input.role,
     }),
   })
@@ -275,6 +278,10 @@ export async function saveRole(input: {
       isSystem: false,
     })
   }
+  void auditBy(me, { action: 'security', entity: 'role', entityId: input.id ?? input.code }, 'roleSaved', {
+    name: input.name,
+    permissions: input.permissions.join(', ') || '—',
+  })
   revalidatePath('/admin/users')
   return { success: true as const, error: undefined as string | undefined }
   } catch (e) {
@@ -284,7 +291,7 @@ export async function saveRole(input: {
 }
 
 export async function deleteRole(id: number) {
-  await requireAdminGuard()
+  const me = await requireAdminGuard()
   const [existing] = await db.select().from(roles).where(eq(roles.id, id)).limit(1)
   // BUGFIX: reported success even when the role id didn't exist (0 rows).
   if (!existing) return { success: false, error: getAdminDictionary((await getAdminUser())?.locale ?? (await getLocale())).users.unknownRole }
@@ -297,6 +304,7 @@ export async function deleteRole(id: number) {
   }
   const deleted = await db.delete(roles).where(eq(roles.id, id)).returning({ id: roles.id })
   if (deleted.length === 0) return { success: false, error: getAdminDictionary((await getAdminUser())?.locale ?? (await getLocale())).users.unknownRole }
+  void auditBy(me, { action: 'security', entity: 'role', entityId: id }, 'recordDeleted', { name: existing.name })
   revalidatePath('/admin/users')
   return { success: true }
 }

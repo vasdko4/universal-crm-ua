@@ -91,7 +91,7 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => go(`/admin/products/${p.id}`)}
+                  onClick={() => go(`/admin/products/${p.id}/edit`)}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-muted"
                 >
                   <Package className="size-4 shrink-0 text-muted-foreground" />

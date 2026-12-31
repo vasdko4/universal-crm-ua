@@ -2,12 +2,29 @@
 
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
-import { beginStaffTwoFactor, confirmStaffTwoFactor, disableStaffTwoFactor } from '@/app/actions/staff-2fa'
+import {
+  beginStaffTwoFactor,
+  confirmStaffTwoFactor,
+  disableStaffTwoFactor,
+  regenerateRecoveryCodes,
+  setStaffTwoFactorRequired,
+} from '@/app/actions/staff-2fa'
+import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
-export function StaffTwoFactorCard({ enabled }: { enabled: boolean }) {
+export function StaffTwoFactorCard({
+  enabled,
+  recoveryLeft,
+  required,
+  isOwner,
+}: {
+  enabled: boolean
+  recoveryLeft: number
+  required: boolean
+  isOwner: boolean
+}) {
   const { dict } = useAdminI18n()
   const t = dict.twoFactor
   const [pending, start] = useTransition()
@@ -22,6 +39,49 @@ export function StaffTwoFactorCard({ enabled }: { enabled: boolean }) {
   const qr = otpauth && qrCache?.otpauth === otpauth ? qrCache.url : null
   const [code, setCode] = useState('')
   const [on, setOn] = useState(enabled)
+  const [left, setLeft] = useState(recoveryLeft)
+  const [codes, setCodes] = useState<string[] | null>(null)
+  const [must, setMust] = useState(required)
+  // An enrolled user may type a recovery code instead of the 6 digits.
+  const codeReady = secret ? /^\d{6}$/.test(code) : code.replace(/[\s-]/g, '').length >= 6
+
+  function showCodes(list: string[] | undefined) {
+    setCodes(list ?? null)
+    setLeft(list?.length ?? 0)
+  }
+
+  function regenerate() {
+    start(async () => {
+      const res = await regenerateRecoveryCodes(code)
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      showCodes(res.recoveryCodes)
+      setCode('')
+    })
+  }
+
+  function toggleRequired(next: boolean) {
+    start(async () => {
+      const res = await setStaffTwoFactorRequired(next)
+      if (!res.ok) {
+        toast.error(res.error)
+        return
+      }
+      setMust(next)
+      toast.success(t.requireSaved)
+    })
+  }
+
+  async function copyCodes() {
+    try {
+      await navigator.clipboard.writeText((codes ?? []).join('\n'))
+      toast.success(t.recoveryCopied)
+    } catch {
+      // Clipboard blocked: the codes are on screen anyway.
+    }
+  }
 
   function startEnroll() {
     start(async () => {
@@ -60,6 +120,7 @@ export function StaffTwoFactorCard({ enabled }: { enabled: boolean }) {
       }
       toast.success(t.enabledToast)
       setOn(true)
+      showCodes(res.recoveryCodes)
       setSecret(null)
       setOtpauth(null)
       setQrCache(null)
@@ -77,11 +138,17 @@ export function StaffTwoFactorCard({ enabled }: { enabled: boolean }) {
       toast.success(t.disabledToast)
       setOn(false)
       setCode('')
+      showCodes(undefined)
     })
   }
 
   return (
     <div className="rounded-xl border border-border bg-card p-4">
+      {must && !on && (
+        <p className="mb-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+          {t.mustEnroll}
+        </p>
+      )}
       <p className="text-sm font-medium text-foreground">{t.title}</p>
       <p className="mt-1 text-xs text-muted-foreground">{on ? t.enabledHint : t.disabledHint}</p>
       {secret && otpauth && (
@@ -114,26 +181,57 @@ export function StaffTwoFactorCard({ enabled }: { enabled: boolean }) {
         {(secret || on) && (
           <>
             <Input
-              className="w-28"
+              className={secret ? 'w-28' : 'w-full sm:w-52'}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="000000"
-              inputMode="numeric"
+              onChange={(e) => setCode(e.target.value.slice(0, 11))}
+              placeholder={secret ? '000000' : t.codePlaceholder}
+              aria-label={secret ? t.title : t.codePlaceholder}
               autoComplete="one-time-code"
-              maxLength={6}
+              maxLength={secret ? 6 : 11}
             />
             {secret ? (
-              <Button size="sm" onClick={confirm} disabled={pending || code.length !== 6}>
+              <Button size="sm" onClick={confirm} disabled={pending || !codeReady}>
                 {t.confirm}
               </Button>
             ) : (
-              <Button size="sm" variant="outline" onClick={disable} disabled={pending || code.length !== 6}>
-                {t.disable}
-              </Button>
+              <>
+                <Button size="sm" variant="outline" onClick={regenerate} disabled={pending || !codeReady}>
+                  {t.recoveryRegenerate}
+                </Button>
+                <Button size="sm" variant="outline" onClick={disable} disabled={pending || !codeReady}>
+                  {t.disable}
+                </Button>
+              </>
             )}
           </>
         )}
       </div>
+      {on && !codes && (
+        <p className="mt-3 text-xs text-muted-foreground">{t.recoveryLeft.replace('{{count}}', String(left))}</p>
+      )}
+      {codes && (
+        <div className="mt-4 rounded-lg border border-border p-3">
+          <p className="text-sm font-medium text-foreground">{t.recoveryTitle}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t.recoveryHint}</p>
+          <ul className="my-3 grid grid-cols-2 gap-2 font-mono text-sm text-foreground">
+            {codes.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          <Button size="sm" variant="outline" onClick={copyCodes}>
+            {t.recoveryCopy}
+          </Button>
+        </div>
+      )}
+      {isOwner && (
+        <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
+          <div>
+            <p className="text-sm font-medium text-foreground">{t.requireTitle}</p>
+            <p className="text-xs text-muted-foreground">{t.requireHint}</p>
+          </div>
+          <Switch checked={must} disabled={pending} onCheckedChange={toggleRequired} aria-label={t.requireTitle} />
+        </div>
+      )}
     </div>
   )
 }

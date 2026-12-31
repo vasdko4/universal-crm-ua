@@ -78,6 +78,9 @@ export async function settlePayment(
         })
         .catch(() => {})
     }
+    // The shopper's money arrived for an order nobody will ship: tell the
+    // staff. An order paid BEFORE the cancel is a known case, not news.
+    if (order.paymentStatus !== 'paid') await flagPaidAfterCancel(order.id, opts.amount)
     return { ok: true, matchedPayment: Boolean(payment), matchedOrder: Boolean(order) }
   }
 
@@ -243,9 +246,18 @@ export async function settlePayment(
     }
     // On confirmed payment, promote a pending online order to a real order
     // (decrement stock, record promo usage, analytics). Idempotent.
+    //
+    // `firePaidEffects` picks the one caller that sends GA4 / fiscal receipt
+    // / Ads. For a pending order that is whoever promotes it, NOT whoever won
+    // the payment_status claim: the claim commits before finalizePaidOrder,
+    // so if finalize throws, the gateway's retry finds the order already
+    // `paid` and would skip the effects forever. An order that was never
+    // pending has nothing to promote, so there the claim decides.
+    let firePaidEffects = false
     if (status === 'paid') {
       try {
-        await finalizePaidOrder(orderReference)
+        const promoted = (await finalizePaidOrder(orderReference)) != null
+        firePaidEffects = promoted || (claimedPaidTransition && order.status !== 'pending_payment')
       } catch (e) {
         // The payment is already recorded as paid above; a finalize failure
         // leaves the order stuck in pending_payment, so alert the admin —
@@ -259,30 +271,30 @@ export async function settlePayment(
       // Server-side GA4 purchase (Measurement Protocol): the browser pixel
       // can be blocked by ad blockers, so a confirmed payment resends the
       // purchase from the server. Best-effort and never throws — it must not
-      // affect settlement. Only fires for the caller that won the atomic
-      // unpaid -> paid claim above, so concurrent webhook retries do not
-      // resend.
-      if (claimedPaidTransition) {
+      // affect settlement. Gated by firePaidEffects, so concurrent webhook
+      // retries do not resend.
+      if (firePaidEffects) {
         const { reportGa4Purchase } = await import('@/lib/analytics/ga4')
         await reportGa4Purchase(orderReference)
       }
     }
-    // Google Ads server-side conversion duplicate: fires only for the caller
-    // that won the atomic unpaid -> paid claim above — the stale `order`
-    // snapshot can no longer double-fire it for overlapping callbacks.
+    // Google Ads server-side conversion duplicate: gated by firePaidEffects —
+    // the stale `order` snapshot cannot double-fire it for overlapping
+    // callbacks.
     // Every paid path routes through settlePayment (webhooks, status
     // checks, manual test-mode marks), so this is the single hook point.
     // Best-effort: uploadOfflineConversion reports failures internally and
     // never throws, so an Ads outage can never break settlement.
-    // Checkbox ПРРО fiscal receipt: only the caller that won the atomic
-    // unpaid -> paid claim issues it, and fiscalizeOrder is idempotent via
-    // the stored receipt UUID. Best-effort — never breaks settlement; a
-    // failed receipt stays visible in the order card for manual retry.
-    if (status === 'paid' && claimedPaidTransition) {
-      const { fiscalizeOrder } = await import('@/lib/checkbox')
-      await fiscalizeOrder(order.id)
+    // Checkbox ПРРО fiscal receipt: only the firePaidEffects caller
+    // issues it, and fiscalizeOrder is idempotent via
+    // the stored receipt UUID. Runs after the response: opening a shift and
+    // waiting for the signature can take 20s+, longer than a gateway waits.
+    // A failed receipt is retried by the expire-pending cron.
+    if (firePaidEffects) {
+      const { queueFiscalReceipt } = await import('@/lib/checkbox-queue')
+      await queueFiscalReceipt(order.id)
     }
-    if (status === 'paid' && claimedPaidTransition) {
+    if (firePaidEffects) {
       const { uploadOfflineConversion } = await import('@/lib/ads/offline-conversions')
       await uploadOfflineConversion({
         orderNumber: orderReference,
@@ -311,8 +323,11 @@ export async function settlePayment(
     }
     // A refund initiated in the gateway cabinet (or a chargeback) never
     // goes through refundPayment. Full refunds restore stock once; partial
-    // ones only record the amount (FIX-05).
-    if (status === 'refunded' && order.status !== 'cancelled') {
+    // ones only record the amount (FIX-05). A cancelled order still gets its
+    // payment row updated; its stock and promo slot were already released by
+    // the cancel, so only those two steps are skipped.
+    if (status === 'refunded') {
+      const releaseGoods = order.status !== 'cancelled'
       if (payment) {
         if (refundKind === 'partially_refunded') {
           const reported = Number(opts.refundedAmount ?? opts.amount)
@@ -333,6 +348,8 @@ export async function settlePayment(
               WHERE id = $1 AND refunded_amount < amount`,
             [payment.id],
           )
+        }
+        if (refundKind !== 'partially_refunded' && releaseGoods) {
           await restoreStockOnce(order.id)
           // BUGFIX: a full refund from the gateway cabinet voids the sale —
           // free the promo-code slot just like the admin refund path does.
@@ -350,11 +367,42 @@ export async function settlePayment(
             )
           }
         }
-      } else {
+      } else if (releaseGoods) {
         await restoreStockOnce(order.id)
       }
+      const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
+      await queueRefundReceipts(order.id)
     }
   }
 
   return { ok: matchedPayment || matchedOrder, matchedPayment, matchedOrder }
+}
+
+/**
+ * Records a payment that landed on a cancelled order and alerts the admin.
+ * The pay page polls the gateway, so the same payment is seen many times:
+ * the history row doubles as the "already alerted" marker.
+ */
+async function flagPaidAfterCancel(orderId: number, amount?: number): Promise<void> {
+  const sum = amount != null && Number.isFinite(amount) ? ` (${amount.toFixed(2)})` : ''
+  const message = `⚠ Получена оплата${sum} по отменённому заказу. Проверьте платёж в кабинете шлюза: верните деньги или оформите заказ заново.`
+  try {
+    const inserted = await pool.query(
+      `INSERT INTO order_history (order_id, type, message, actor)
+       SELECT $1::int, 'payment', $2::text, 'Платёжный шлюз'
+        WHERE NOT EXISTS (
+          SELECT 1 FROM order_history WHERE order_id = $1::int AND type = 'payment' AND message = $2::text
+        )
+       RETURNING id`,
+      [orderId, message],
+    )
+    if (!inserted.rowCount) return
+  } catch (e) {
+    // Losing the history row must not lose the alert as well.
+    console.error('[settle] paid-after-cancel history failed:', (e as Error).message)
+  }
+  await reportError('payments.paid-after-cancel', new Error('payment received for a cancelled order'), {
+    alertAdmin: true,
+    context: { orderId },
+  })
 }

@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
+  generateRecoveryCodes,
   generateTotpSecret,
+  matchTotpStep,
   otpauthUrl,
+  recoveryCodeHash,
   totpAt,
   twoFactorCookieValid,
   twoFactorCookieValue,
@@ -24,6 +27,23 @@ describe('staff TOTP', () => {
     const now = Date.UTC(2026, 8, 8, 12, 0, 5)
     const prev = totpAt(secret, Math.floor(now / 1000) - 30)
     expect(verifyTotp(secret, prev, now)).toBe(true)
+  })
+
+  it('reports which 30s step a code belongs to', () => {
+    const secret = generateTotpSecret()
+    const now = Date.UTC(2026, 8, 8, 12, 0, 5)
+    const step = Math.floor(now / 30_000)
+    expect(matchTotpStep(secret, totpAt(secret, now / 1000), now)).toBe(step)
+    expect(matchTotpStep(secret, totpAt(secret, now / 1000 - 30), now)).toBe(step - 1)
+    expect(matchTotpStep(secret, 'abc', now)).toBeNull()
+  })
+
+  it('hashes recovery codes regardless of case, spaces and dash', () => {
+    const codes = generateRecoveryCodes()
+    expect(new Set(codes).size).toBe(8)
+    expect(codes[0]).toMatch(/^[A-Z2-7]{5}-[A-Z2-7]{5}$/)
+    expect(recoveryCodeHash(` ${codes[0].toLowerCase().replace('-', ' ')}`)).toBe(recoveryCodeHash(codes[0]))
+    expect(recoveryCodeHash('123456')).toBeNull()
   })
 
   it('builds an otpauth URL', () => {

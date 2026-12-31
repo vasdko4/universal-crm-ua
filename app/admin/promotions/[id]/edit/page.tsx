@@ -15,11 +15,9 @@ export default async function EditPromotionPage({
   const promotionId = Number(id)
   if (!Number.isInteger(promotionId) || promotionId <= 0) notFound()
 
-  const [promotion, options] = await Promise.all([
-    getPromotionById(promotionId),
-    getTargetOptions(),
-  ])
+  const promotion = await getPromotionById(promotionId)
   if (!promotion) notFound()
+  const options = await getTargetOptions((promotion.targetProductIds as number[] | null) ?? [])
 
   return (
     <PromotionForm

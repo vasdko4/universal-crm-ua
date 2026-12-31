@@ -39,11 +39,14 @@ describe('notification outbox (audit item 33)', () => {
     expect(job!.descKey).toBe('notificationRetryDesc')
   })
 
-  it('vercel cron calls the retry route every 15 minutes', () => {
+  // Vercel's Hobby plan rejects the whole deployment if any cron runs more than
+  // once a day. The in-process scheduler still retries every 15 minutes on VPS.
+  it('vercel cron calls the retry route once a day', () => {
     const vercel = JSON.parse(read('vercel.json'))
     const entry = vercel.crons.find((c: { path: string }) => c.path === '/api/cron/notification-retry')
     expect(entry).toBeDefined()
-    expect(entry.schedule).toBe('*/15 * * * *')
+    expect(entry.schedule).toBe('30 6 * * *')
+    for (const { path, schedule } of vercel.crons) expect(schedule, path).toMatch(/^\d+ \d+ /)
   })
 
   it('retry route exists and follows the cron auth + kill-switch pattern', () => {

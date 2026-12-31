@@ -9,9 +9,10 @@
       "undici@6": "6.29.1",
       "zod@4.1.11": "4.6.6",
       "vite@8": "8.1.7",
-      "minimatch@3": "11.0.13",
-      "minimatch@10": "11.0.13",
-      "terser@5": "5.51.3"
+      "minimatch@3": "11.0.25",
+      "minimatch@10": "11.0.25",
+      "terser@5": "5.51.3",
+      "js-yaml@4": "4.3.3"
     }
   },
   "scripts": {
@@ -32,6 +33,8 @@
     "refresh:cloudflare-ips": "node scripts/refresh-cloudflare-ips.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "map": "node scripts/ai-map.mjs",
+    "map:find": "node scripts/ai-map-find.mjs",
     "secrets:encrypt": "node scripts/encrypt-secrets.mjs",
     "secrets:encrypt:dry": "node scripts/encrypt-secrets.mjs --dry-run"
   },

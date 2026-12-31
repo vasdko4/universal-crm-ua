@@ -15,7 +15,8 @@ export const maxDuration = 60
  * every 15 minutes (registry interval), so the 45-minute age check is the
  * effective threshold; Vercel Hobby only allows daily crons, so the Vercel
  * schedule is still once a day (04:30 UTC). The same run sweeps expired
- * promo reservations (3.4.109 backstop — lazy reap is primary).
+ * promo reservations (3.4.109 backstop — lazy reap is primary) and retries
+ * Checkbox receipts that failed or never got signed.
  */
 export async function GET(req: NextRequest) {
   const auth = authorizeCronRequest(process.env.CRON_SECRET, req.headers.get('authorization'))
@@ -42,8 +43,10 @@ export async function GET(req: NextRequest) {
       // primary mechanism; this only frees holds no shopper has reaped yet.
       const { sweepExpiredReservations } = await import('@/lib/shop/promo-usage')
       const { swept } = await sweepExpiredReservations()
+      const { retryDueFiscalReceipts } = await import('@/lib/checkbox-queue')
+      const { receiptsRetried } = await retryDueFiscalReceipts()
       await recordCronRun('expire-pending', 'ok')
-      return NextResponse.json({ ok: true, ...result, reservationsSwept: swept })
+      return NextResponse.json({ ok: true, ...result, reservationsSwept: swept, receiptsRetried })
     } catch (e) {
       await recordCronRun('expire-pending', 'error', (e as Error).message)
       // A dead expire-pending leaves stale pending_payment orders lingering

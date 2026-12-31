@@ -27,7 +27,7 @@ describe('shopper account-takeover fix (structural)', () => {
   it('getShopUser binds the session like getAdminUser', () => {
     const src = source('lib/session.ts')
     // The binding call must appear in getShopUser, not just getAdminUser.
-    const shopUserAt = src.indexOf('export async function getShopUser')
+    const shopUserAt = src.indexOf('export const getShopUser')
     expect(shopUserAt).toBeGreaterThan(-1)
     const bindingAt = src.indexOf('validateSessionBinding(', shopUserAt)
     expect(bindingAt).toBeGreaterThan(shopUserAt)

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { eq } from 'drizzle-orm'
@@ -19,7 +20,10 @@ import { isLocale } from '@/lib/i18n/config'
  * killed due to a binding mismatch.
  */
 async function validateSessionBinding(
-  session: { session: { id: string; ipAddress?: string | null; userAgent?: string | null } },
+  session: {
+    session: { id: string; ipAddress?: string | null; userAgent?: string | null }
+    user?: { role?: string | null }
+  },
 ): Promise<boolean> {
   // Kill-switch: env var (for emergencies) or admin setting (Настройки → Безпека).
   if (process.env.DISABLE_SESSION_BINDING === '1') return true
@@ -55,7 +59,10 @@ async function validateSessionBinding(
     }
     // IP must match, or at least be in the same /24 (tolerates minor DHCP
     // rotations; a stealer attacker is on a completely different network).
-    if (boundIp && currentIp !== 'unknown' && !sameSubnet24(boundIp, currentIp)) {
+    // Shoppers are exempt: a phone changes networks all day, and dropping the
+    // session lost them their account mid-purchase. Any staff role stays bound.
+    const isShopper = session.user?.role === 'customer'
+    if (!isShopper && boundIp && currentIp !== 'unknown' && !sameSubnet24(boundIp, currentIp)) {
       await killSession(session.session.id, 'IP mismatch')
       return false
     }
@@ -147,14 +154,19 @@ export type AdminUser = {
   locale: Locale
 }
 
-export async function getAdminUser(): Promise<AdminUser | null> {
+/**
+ * Memoized per server render: the layout, the page and every guard ask for
+ * the same user, and each lookup costs several queries. Outside a render
+ * (server actions, route handlers) cache() is a plain call.
+ */
+export const getAdminUser = cache(async function getAdminUser(): Promise<AdminUser | null> {
   try {
     return await getAdminUserInner()
   } catch (e) {
     console.error('[auth] getAdminUser failed:', (e as Error).message)
     return null
   }
-}
+})
 
 async function getAdminUserInner(): Promise<AdminUser | null> {
   const auth = await getAuth()
@@ -223,7 +235,7 @@ export type ShopUser = {
 // Name and phone are read from the DB (authoritative) rather than the Better Auth
 // session object, which is not refreshed after a profile edit — otherwise saved
 // changes would not show up until the next sign-in.
-export async function getShopUser(): Promise<ShopUser | null> {
+export const getShopUser = cache(async function getShopUser(): Promise<ShopUser | null> {
   let session: Awaited<ReturnType<Awaited<ReturnType<typeof getAuth>>['api']['getSession']>> | null = null
   try {
     const auth = await getAuth()
@@ -235,10 +247,7 @@ export async function getShopUser(): Promise<ShopUser | null> {
   if (!session?.user) return null
 
   // Anti-stealer: kill the session if IP/User-Agent don't match where it was
-  // created — the same binding as the admin path (getAdminUser), same /24
-  // tolerance and exact User-Agent check. A shopper whose IP rotates across
-  // /24s (mobile networks) is logged out and must sign in again; the failure
-  // mode is a re-login, not data loss.
+  // created. For the customer role only the User-Agent is checked.
   const bound = await validateSessionBinding(
     session as { session: { id: string; ipAddress?: string | null; userAgent?: string | null } },
   )
@@ -274,7 +283,7 @@ export async function getShopUser(): Promise<ShopUser | null> {
     // Fall back to session values if the lookup fails.
   }
   return { id: u.id, name: u.name, email: u.email, phone: u.phone ?? null }
-}
+})
 
 // Use in every protected page/layout. Redirects unauthenticated users to login.
 // Users whose role has no admin permissions at all are not allowed into the
@@ -291,7 +300,33 @@ export async function getStaffSessionId(): Promise<string | null> {
   }
 }
 
-export async function staffTwoFactorSatisfied(userId: string): Promise<boolean> {
+/** Owner's "2FA is mandatory for staff" switch (Безпека входу). */
+export const staffTwoFactorRequired = cache(async function staffTwoFactorRequired(): Promise<boolean> {
+  try {
+    const { rows } = await pool.query<{ require_staff_2fa: boolean }>(
+      'SELECT require_staff_2fa FROM store_settings WHERE id = 1',
+    )
+    return rows[0]?.require_staff_2fa === true
+  } catch (e) {
+    // Column not migrated yet: the switch cannot have been turned on. Any
+    // other failure keeps staff out, like staffTwoFactorSatisfied below.
+    return (e as { code?: string }).code !== '42703'
+  }
+})
+
+/** True when 2FA is mandatory and this user has not enabled it yet. */
+async function mustEnrollTwoFactor(userId: string): Promise<boolean> {
+  if (!(await staffTwoFactorRequired())) return false
+  const { rows } = await pool.query<{ two_factor_enabled: boolean }>(
+    `SELECT two_factor_enabled FROM "user" WHERE id = $1`,
+    [userId],
+  )
+  return !rows[0]?.two_factor_enabled
+}
+
+export const staffTwoFactorSatisfied = cache(async function staffTwoFactorSatisfied(
+  userId: string,
+): Promise<boolean> {
   let enabled = false
   try {
     const { rows } = await pool.query<{ two_factor_enabled: boolean }>(
@@ -318,7 +353,7 @@ export async function staffTwoFactorSatisfied(userId: string): Promise<boolean> 
     return twoFactorCookieValid(userId, 'dev-staff-2fa', cookie, sessionId)
   }
   return twoFactorCookieValid(userId, secret, cookie, sessionId)
-}
+})
 
 export async function requireAdmin(): Promise<AdminUser> {
   const user = await getAdminUser()
@@ -328,6 +363,10 @@ export async function requireAdmin(): Promise<AdminUser> {
   if (!user) redirect('/')
   if (user.permissions.length === 0) redirect('/')
   if (!(await staffTwoFactorSatisfied(user.id))) redirect('/sign-in?2fa=1')
+  if (await mustEnrollTwoFactor(user.id)) {
+    const path = (await headers()).get('x-pathname') ?? ''
+    if (path !== '/admin/security') redirect('/admin/security')
+  }
   return user
 }
 
@@ -360,6 +399,7 @@ export async function assertPermission(key: PermissionKey): Promise<AdminUser> {
   const user = await getAdminUser()
   if (!user) throw new Error('Не авторизовано')
   if (!(await staffTwoFactorSatisfied(user.id))) throw new Error('Потрібен код 2FA')
+  if (await mustEnrollTwoFactor(user.id)) throw new Error('Спочатку увімкніть 2FA')
   if (!hasPermission(user.permissions, key)) throw new Error('Немає прав доступу: ' + key)
   return user
 }
@@ -369,6 +409,7 @@ export async function getAdminUserWithPermission(key: PermissionKey): Promise<Ad
   const user = await getAdminUser()
   if (!user) return null
   if (!(await staffTwoFactorSatisfied(user.id))) return null
+  if (await mustEnrollTwoFactor(user.id)) return null
   if (!hasPermission(user.permissions, key)) return null
   return user
 }
@@ -376,6 +417,16 @@ export async function getAdminUserWithPermission(key: PermissionKey): Promise<Ad
 export async function getAdminUserWithWritePermission(key: PermissionKey): Promise<AdminUser | null> {
   const user = await getAdminUserWithPermission(key)
   if (!user || !canWrite(user.permissions, key)) return null
+  return user
+}
+
+/** Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. */
+export async function assertOwner(): Promise<AdminUser> {
+  const user = await getAdminUser()
+  if (!user) throw new Error('Не авторизовано')
+  if (!(await staffTwoFactorSatisfied(user.id))) throw new Error('Потрібен код 2FA')
+  if (await mustEnrollTwoFactor(user.id)) throw new Error('Спочатку увімкніть 2FA')
+  if (!user.permissions.includes('*')) throw new Error('Доступно лише власнику')
   return user
 }
 

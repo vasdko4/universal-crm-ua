@@ -71,3 +71,17 @@ export async function backfillMedia(): Promise<number> {
   }
   return added
 }
+
+/**
+ * Whether anything in the shop still shows this photo. Rows are searched as
+ * text, so galleries, article bodies and settings are covered too. Trashed
+ * products count: they can be restored.
+ */
+export async function isMediaInUse(url: string): Promise<boolean> {
+  const tables = ['products', 'product_variants', 'categories', 'articles', 'pages', 'modal_ads', 'store_settings']
+  const { rows } = await pool.query<{ used: boolean }>(
+    `SELECT ${tables.map((t) => `EXISTS (SELECT 1 FROM ${t} x WHERE strpos(x::text, $1) > 0)`).join(' OR ')} AS used`,
+    [url],
+  )
+  return Boolean(rows[0]?.used)
+}

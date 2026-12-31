@@ -2,10 +2,11 @@
 
 import { db, dbForClient, withDbClient } from '@/lib/db'
 import { importTasks, products } from '@/lib/db/schema'
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { recordStockMovement } from '@/lib/shop/stock-ledger'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
 
 export type ImportRow = {
@@ -45,8 +46,42 @@ export async function deleteImportTask(id: number) {
   return { success: true }
 }
 
+type ProductUpdate = Partial<typeof products.$inferInsert>
+
+/**
+ * Updates one product and journals the stock change. Price and stock of a
+ * product with variants are the sum of its variants, so the feed's
+ * product-level numbers are not written over them.
+ */
+async function updateImportedProduct(
+  id: number,
+  values: ProductUpdate,
+  priceAndStock: ProductUpdate,
+  actor: string,
+) {
+  await withDbClient(async (client) => {
+    const tx = dbForClient(client)
+    const [current] = await tx
+      .select({ quantity: products.quantity, variantsEnabled: products.variantsEnabled })
+      .from(products)
+      .where(eq(products.id, id))
+      .for('update')
+    if (!current) return
+    if (current.variantsEnabled) {
+      await tx.update(products).set(values).where(eq(products.id, id))
+      return
+    }
+    await tx.update(products).set({ ...values, ...priceAndStock }).where(eq(products.id, id))
+    const after = priceAndStock.quantity
+    const delta = after == null ? 0 : after - (current.quantity ?? 0)
+    if (delta !== 0) {
+      await recordStockMovement({ productId: id, delta, quantityAfter: after, reason: 'import', actor }, client)
+    }
+  })
+}
+
 export async function runImport(fileName: string, sourceType: 'csv' | 'xml', rows: ImportRow[]) {
-  await assertWritePermission('import')
+  const me = await assertWritePermission('import')
   if (typeof fileName !== 'string' || !fileName.trim()) return { success: false, error: 'Файл не передан' }
   fileName = fileName.trim().slice(0, 255)
   if (rows.length === 0) return { success: false, error: 'Файл не содержит товаров' }
@@ -145,6 +180,11 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
           descriptionUk: row.description_uk || undefined,
           metaDescriptionRu: row.meta_description_ru?.trim() || undefined,
           metaDescriptionUk: row.meta_description_uk?.trim() || undefined,
+          updatedAt: new Date(),
+          // An empty unit cell means "don't touch", not "reset to 'шт'".
+          ...(row.unit?.trim() ? { unit: row.unit.trim() } : {}),
+        }
+        const priceAndStock = {
           price: String(price),
           // Invalid old_price must not overwrite the saved one with null —
           // only a valid value (or an empty cell meaning "don't touch") applies.
@@ -156,12 +196,9 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
                 isInStock: quantity > 0,
               }
             : {}),
-          // An empty unit cell means "don't touch", not "reset to 'шт'".
-          ...(row.unit?.trim() ? { unit: row.unit.trim() } : {}),
-          updatedAt: sql`now()`,
         }
         if (ex.slug) {
-          await db.update(products).set(updateValues).where(eq(products.id, ex.id))
+          await updateImportedProduct(ex.id, updateValues, priceAndStock, me.name)
         } else {
           // BUGFIX: legacy imports left slug = NULL → storefront 404 /
           // redirect loop for those products. Self-heal the slug on
@@ -172,10 +209,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
           // retry can never reuse it).
           const firstSlug = await generateUniqueSlug(nameUk || nameRu || sku || 'product', ex.id, ex.id)
           await withSlugRetry(firstSlug, async (slug) => {
-            await withDbClient(async (client) => {
-              const tx = dbForClient(client)
-              await tx.update(products).set({ ...updateValues, slug }).where(eq(products.id, ex.id))
-            })
+            await updateImportedProduct(ex.id, { ...updateValues, slug }, priceAndStock, me.name)
           })
         }
       } else {
@@ -199,6 +233,8 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
               metaDescriptionRu: row.meta_description_ru?.trim() || null,
               metaDescriptionUk: row.meta_description_uk?.trim() || null,
               sku,
+              // Without it the next import of a row that has no SKU duplicates the product.
+              promId,
               slug,
               price: String(price),
               oldPrice,

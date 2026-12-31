@@ -23,6 +23,20 @@ and **Better Auth**. TypeScript throughout, Tailwind v4 for styling.
 - A few `app/api/*` routes exist for webhooks/integrations (payments,
   cron, auth, search, health, track).
 
+## Project Map (look here before searching)
+
+`docs/ai-map/` indexes every file, function, table, route and env var with its
+relations. Start with `docs/ai-map/README.md`. To find where something lives,
+who calls it and which tables it touches:
+
+```bash
+pnpm map:find <function | file | table | /route | ENV_VAR>
+```
+
+Do not read `*.jsonl` there in full (~1 MB); use `map:find` or `grep`. Run
+`pnpm map` after adding, moving or removing functions, files, tables or routes.
+Audit and backlog: `docs/audits/2026-12-30-project-audit.md`.
+
 ## Local Development
 
 ```bash
@@ -32,7 +46,7 @@ pnpm build       # production build
 pnpm test        # vitest
 ```
 
-See `README.local.md` / `УСТАНОВКА.txt` for the full install matrix (Docker,
+See `README.local.md` / `README.docker.md` for the full install matrix (Docker,
 manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
 
 ## Database
@@ -48,7 +62,9 @@ manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
     (`ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`) changes to
     bring an existing production database up to date without touching data.
   - When you add/change a column or index, update **both** `schema.sql` and a
-    new `migrations/00N_*.sql` (+ append to `db/migrate.sql`).
+    new `migrations/00N_*.sql` (+ append to `db/migrate.sql`, then
+    `pnpm db:sync-migrate`). `tests/schema-complete.test.ts` fails when
+    `schema.sql` alone gives a different schema than both files together.
 - Products, categories, pages, articles etc. store **uk/ru bilingual pairs**
   as separate columns (`name_uk`/`name_ru`, not a JSON blob); UI falls back to
   `uk` when `ru` is missing.

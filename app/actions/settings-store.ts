@@ -311,10 +311,6 @@ export async function updateStoreSettings(data: Partial<StoreSettingsData>) {
   }
 }
 
-export async function updateAppearance(data: { activeTemplate?: string; defaultLocale?: string; adminTheme?: string }) {
-  return updateStoreSettings(data)
-}
-
 // Admin "Clear cache" button (Настройки → Система). Busts every server-side
 // cache the storefront uses: catalog/category/product/review/checkout query
 // caches, the store-settings cache and the full page cache. Useful after

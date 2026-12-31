@@ -17,6 +17,8 @@ import { escapeLikeWildcards, ilikeEscaped } from '@/lib/api/helpers'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { CHECKOUT_DELIVERY_METHODS, CHECKOUT_PAYMENT_METHODS, MONEY_12_2_MAX } from '@/lib/shop/checkout-validation'
 import { ORDER_STATUSES, PAYMENT_STATUSES, getOrderStatusLabel, getPaymentStatusLabel, isOrderStatusTransitionAllowed, isPaymentStatusTransitionAllowed } from '@/lib/order-status'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
 import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
@@ -66,7 +68,8 @@ export async function listOrders(params: OrderListParams = {}) {
   }
   if (params.missingTtn) {
     conditions.push(
-      sql`${orders.deliveryMethod} = 'nova_poshta' AND (${orders.trackingNumber} IS NULL OR ${orders.trackingNumber} = '')`,
+      sql`${orders.deliveryMethod} = 'nova_poshta' AND (${orders.trackingNumber} IS NULL OR ${orders.trackingNumber} = '')
+          AND ${orders.status} NOT IN ('cancelled', 'done', 'pending_payment')`,
     )
   }
   // Invalid dates are ignored (a garbage `from`/`to` used to reach the
@@ -148,7 +151,15 @@ export async function getOrder(id: number) {
     qrDataUrl: receiptData.qrDataUrl,
     isFiscal: receiptData.isFiscal,
   }
-  return { order, items, history, receipt, productSlugs }
+  const refundReceipts = await pool
+    .query<RefundReceipt>(
+      `SELECT id, amount::float AS amount, status, fiscal_code AS "fiscalCode", fiscal_url AS "fiscalUrl"
+         FROM fiscal_refunds WHERE order_id = $1 AND status <> 'not_needed' ORDER BY id`,
+      [id],
+    )
+    .then((r) => r.rows)
+    .catch(() => []) // table not migrated yet: the order must still open
+  return { order, items, history, receipt, productSlugs, refundReceipts }
 }
 
 // Product search for the order builder.
@@ -156,7 +167,7 @@ export async function searchProductsForOrder(query: string) {
   await assertPermission('orders')
   const cleaned = query.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, 200)
   if (!cleaned.trim()) return []
-  const s = `%${cleaned}%`
+  const s = `%${escapeLikeWildcards(cleaned.trim())}%`
   const rows = await db
     .select({
       id: products.id,
@@ -165,6 +176,7 @@ export async function searchProductsForOrder(query: string) {
       price: products.price,
       image: products.image,
       quantity: products.quantity,
+      variantsEnabled: products.variantsEnabled,
     })
     .from(products)
     .where(
@@ -179,7 +191,7 @@ export async function searchProductsForOrder(query: string) {
     )
     .limit(15)
 
-  const productIds = rows.map((r) => r.id)
+  const productIds = rows.filter((r) => r.variantsEnabled).map((r) => r.id)
   const variants = productIds.length
     ? await db
         .select()
@@ -193,7 +205,7 @@ export async function searchProductsForOrder(query: string) {
     byProduct.set(v.productId, list)
   }
 
-  return rows.flatMap((r) => {
+  return rows.flatMap(({ variantsEnabled: _variantsEnabled, ...r }) => {
     const vs = byProduct.get(r.id) ?? []
     if (!vs.length) return [{ ...r, variantId: null as number | null, variantLabel: null as string | null }]
     return vs.map((v) => ({
@@ -263,6 +275,14 @@ export async function getOpsQueue() {
     overdueShipped: row.overdue_shipped,
     pendingReviews,
   }
+}
+
+export type RefundReceipt = {
+  id: number
+  amount: number
+  status: 'pending' | 'done' | 'error' | 'skipped'
+  fiscalCode: string | null
+  fiscalUrl: string | null
 }
 
 export type BulkStatusFailure = { id: number; error: string }
@@ -354,7 +374,7 @@ export async function createOrder(input: {
   // checkout (enums, caps, money bounds) — a direct action call used to
   // store arbitrary delivery/payment methods, unbounded strings (DB
   // overflow → 500), unknown customer ids and any number of lines.
-  if (!Array.isArray(input.items)) {
+  if (!Array.isArray(input.items) || input.items.length === 0) {
     return { success: false, error: 'Позиції замовлення обовʼязкові' }
   }
   if (input.items.length > 100) {
@@ -440,20 +460,32 @@ export async function createOrder(input: {
   })
   const itemsCount = input.items.reduce((sum, i) => sum + i.quantity, 0)
   const orderNumber = await generateUniqueOrderNumber()
+  const customerPhone = input.customerPhone
+    ? normalizeUaPhone(input.customerPhone) ?? input.customerPhone.trim()
+    : undefined
 
   let order
   try {
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
+      // Like the checkout: without the link the order is missing from the
+      // customer's order count and turnover.
+      const customerId =
+        input.customerId ??
+        (await findOrCreateCustomerByPhone(tx, {
+          phone: customerPhone,
+          name: input.customerName,
+          email: input.customerEmail,
+        }))
       const [created] = await tx
         .insert(orders)
         .values({
           orderNumber,
           guestAccessTokenHash: guestAccess.tokenHash,
           status: 'new',
-          customerId: input.customerId,
+          customerId,
           customerName: input.customerName,
-          customerPhone: input.customerPhone,
+          customerPhone,
           customerEmail: input.customerEmail,
           deliveryMethod: input.deliveryMethod,
           deliveryCity: input.deliveryCity,
@@ -774,6 +806,10 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
     const { reportGa4Purchase } = await import('@/lib/analytics/ga4')
     await reportGa4Purchase(result.orderNumber)
   }
+  if (paymentStatus === 'refunded') {
+    const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
+    await queueRefundReceipts(id)
+  }
   if (result.promoReleased.length > 0) {
     await addHistory(
       id,
@@ -873,19 +909,6 @@ export async function updateOrderNote(id: number, note: string): Promise<{ succe
     return { success: false, error: 'Примітка занадто довга' }
   }
   await db.update(orders).set({ note, updatedAt: new Date() }).where(eq(orders.id, id))
-  revalidatePath(`/admin/orders/${id}`)
-  return { success: true }
-}
-
-export async function updateOrderTags(id: number, tags: string[]) {
-  await assertWritePermission('orders')
-  if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
-  }
-  if (!Array.isArray(tags) || tags.length > 20 || tags.some((t) => typeof t !== 'string' || t.length > 100)) {
-    return { success: false, error: 'Некоректні теги замовлення' }
-  }
-  await db.update(orders).set({ tags, updatedAt: new Date() }).where(eq(orders.id, id))
   revalidatePath(`/admin/orders/${id}`)
   return { success: true }
 }

@@ -191,6 +191,8 @@ export function ProductForm({
       oldPrice: form.oldPrice || null,
       costPrice: form.costPrice || null,
       quantity: Math.max(0, Math.trunc(Number(form.quantity) || 0)),
+      // Lets the server keep units sold while this form was open.
+      initialQuantity: isEdit ? Number(initial.quantity) : undefined,
       unit: form.unit,
       availabilityMode: form.availabilityMode,
       siteGroupId: form.siteGroupId ? Number(form.siteGroupId) : null,
