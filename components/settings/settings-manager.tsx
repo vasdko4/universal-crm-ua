@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Store,
   Share2,
@@ -24,6 +24,7 @@ import {
   Receipt,
 } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { CLEAR_SECRET } from './secret-clear'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -122,6 +123,22 @@ function getSectionGroups(
   ]
 }
 
+function secretStored(sent: string, before: boolean | undefined): boolean {
+  return sent === CLEAR_SECRET ? false : before === true || Boolean(sent.trim())
+}
+
+function withoutSecrets(d: StoreSettingsData): StoreSettingsData {
+  return {
+    ...d,
+    emailSettings: { ...d.emailSettings, smtpUser: '', smtpPassword: '', dkimPrivateKey: '' },
+    notifications: { ...d.notifications, telegramBotToken: '', telegramChatId: '' },
+    googleAuth: { ...d.googleAuth, clientSecret: '' },
+    prom: { ...d.prom, apiToken: '' },
+    storage: { ...d.storage, secretAccessKey: '' },
+    checkbox: { ...d.checkbox, licenseKey: '', pinCode: '' },
+  }
+}
+
 export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
   const { dict, canWrite } = useAdminI18n()
   const t = dict.settings
@@ -143,12 +160,14 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
       ) as Partial<StoreSettingsData>
       const res = await updateStoreSettings(changed)
       if (res.success) {
-        setSaved(data)
+        // The secrets are stored now: empty the fields, so that the next save
+        // does not write (or erase) them again.
+        setSaved(withoutSecrets(data))
         setData((d) => ({
-          ...d,
+          ...withoutSecrets(d),
           secretsSaved: {
-            googleAuth: d.secretsSaved?.googleAuth === true || Boolean(data.googleAuth.clientSecret.trim()),
-            prom: d.secretsSaved?.prom === true || Boolean(data.prom.apiToken.trim()),
+            googleAuth: secretStored(data.googleAuth.clientSecret, d.secretsSaved?.googleAuth),
+            prom: secretStored(data.prom.apiToken, d.secretsSaved?.prom),
           },
         }))
         toast.success(t.toastSettingsSaved)

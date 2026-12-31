@@ -26,7 +26,7 @@ import {
   Check,
   Sparkles,
 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 type Option = { id: number; name: string | null }

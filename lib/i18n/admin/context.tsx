@@ -1,7 +1,8 @@
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Locale } from '@/lib/i18n/config'
+import { setToastLocale } from '@/lib/admin-toast'
 import { getAdminDictionary, type AdminDictionary } from './dictionaries'
 import { canWrite, type PermissionKey } from '@/lib/permissions'
 
@@ -38,6 +39,7 @@ export function AdminLocaleProvider({
 }) {
   const [activeLocale, setActiveLocale] = useState<Locale>(locale)
   const dict = getAdminDictionary(activeLocale)
+  useEffect(() => setToastLocale(activeLocale), [activeLocale])
   return (
     <AdminI18nContext.Provider
       value={{

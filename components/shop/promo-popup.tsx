@@ -14,10 +14,11 @@ const SESSION_KEY = 'promo-popup-shown'
 
 const STRINGS: Record<
   Locale,
-  { title: string; atCheckout: string; cta: string; openEnded: string; timerLabel: string }
+  { title: string; from: string; atCheckout: string; cta: string; openEnded: string; timerLabel: string }
 > = {
   uk: {
     title: 'Акція',
+    from: 'від',
     atCheckout: 'Знижка застосується при оформленні замовлення.',
     cta: 'Переглянути акції',
     openEnded: 'Акція діє без обмеження строку.',
@@ -25,6 +26,7 @@ const STRINGS: Record<
   },
   ru: {
     title: 'Акция',
+    from: 'от',
     atCheckout: 'Скидка применится при оформлении заказа.',
     cta: 'Посмотреть акции',
     openEnded: 'Акция действует без ограничения срока.',
@@ -89,6 +91,7 @@ export function PromoPopupHost({ promo }: { promo: ActivePromotion }) {
           <p className="mt-1 text-xl font-extrabold leading-tight">{promo.name}</p>
           <p className="mt-2 inline-block rounded-full bg-white/15 px-3 py-1 text-lg font-bold">
             {promoDiscountLabel(promo, locale)}
+            {promo.minOrderAmount ? ` ${t.from} ${formatPrice(promo.minOrderAmount, 'UAH', locale)}` : ''}
           </p>
         </div>
         <div className="space-y-4 px-6 pb-6 pt-4">

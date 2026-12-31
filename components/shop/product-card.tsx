@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Check, ShoppingCart } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { purchaseLimit } from '@/lib/shop/purchase-limit'
 import { useCart, formatPrice } from '@/lib/shop/cart-context'
 import type { ShopProduct } from '@/lib/shop/queries'
 import { useI18n } from '@/lib/i18n/client'
@@ -90,7 +91,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
         name: product.name,
         price: product.price,
         image: product.image,
-        maxQuantity: product.quantity,
+        maxQuantity: purchaseLimit(product, product.quantity),
       },
       1,
     )

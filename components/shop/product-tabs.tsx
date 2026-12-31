@@ -16,12 +16,15 @@ export function ProductTabs({
   description,
   characteristics,
   reviews,
+  reviewCount = reviews.length,
   questions,
 }: {
   productId: number
   description: string | null
   characteristics: Characteristic[]
   reviews: Review[]
+  /** All approved reviews; the list holds only the newest. */
+  reviewCount?: number
   questions: Question[]
 }) {
   const { dict } = useI18n()
@@ -31,7 +34,7 @@ export function ProductTabs({
       <TabsList className="flex w-full flex-wrap justify-start">
         <TabsTrigger value="description">{tp.description}</TabsTrigger>
         {characteristics.length > 0 && <TabsTrigger value="specs">{tp.characteristics}</TabsTrigger>}
-        <TabsTrigger value="reviews">{tp.reviews} ({reviews.length})</TabsTrigger>
+        <TabsTrigger value="reviews">{tp.reviews} ({reviewCount})</TabsTrigger>
         <TabsTrigger value="questions">{tp.questions} ({questions.length})</TabsTrigger>
       </TabsList>
 

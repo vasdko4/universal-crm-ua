@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { Star, Trophy, Package } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Switch } from '@/components/ui/switch'
 import { toggleProductPopular, type BestsellerRow } from '@/app/actions/analytics'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
-  const { dict, locale } = useAdminI18n()
+  const { dict, locale, canWrite } = useAdminI18n()
   const t = dict.bestsellers
   const numberLocale = locale === 'ru' ? 'ru-RU' : 'uk-UA'
   const [items, setItems] = useState(rows)
@@ -115,7 +115,7 @@ export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
                     <div className="flex justify-center">
                       <Switch
                         checked={r.isPopular}
-                        disabled={isPending || !r.productId}
+                        disabled={isPending || !r.productId || !canWrite('products')}
                         onCheckedChange={(v) => togglePopular(r.productId, v)}
                         aria-label={t.topAria}
                       />

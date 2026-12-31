@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { calcRoas, mergeSpendIntoReport, validateSpendEntries, spendKey, DIRECT_SOURCE_SENTINEL } from '@/lib/analytics/roas'
+import { applySpendChanges, calcRoas, mergeSpendIntoReport, validateSpendChanges, spendKey, DIRECT_SOURCE_SENTINEL } from '@/lib/analytics/roas'
 import { normalizeAdsSpend } from '@/lib/store-settings-normalize'
+
+const june = { from: '2026-06-01', to: '2026-06-30' }
 
 describe('calcRoas', () => {
   it('divides revenue by spend', () => {
@@ -39,7 +41,7 @@ describe('mergeSpendIntoReport', () => {
   it('joins spend by the (source, medium, campaign) triple', () => {
     const merged = mergeSpendIntoReport(rows, [
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: 4000 },
-    ])
+    ], june)
     expect(merged[0].spend).toBe(4000)
     expect(merged[0].roas).toBe(5)
     expect(merged[1].spend).toBeNull()
@@ -50,22 +52,22 @@ describe('mergeSpendIntoReport', () => {
     const merged = mergeSpendIntoReport(rows, [
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: Number.NaN },
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: -50 },
-    ])
+    ], june)
     expect(merged[0].spend).toBeNull()
     expect(merged[0].roas).toBeNull()
   })
 })
 
-describe('validateSpendEntries', () => {
+describe('validateSpendChanges', () => {
   it('accepts a well-formed payload and rounds to 2 decimals', () => {
-    const out = validateSpendEntries([
+    const out = validateSpendChanges([
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: 1234.567 },
     ])
     expect(out).toEqual([{ source: 'google', medium: 'cpc', campaign: 'summer', spend: 1234.57 }])
   })
 
   it('drops rows with empty source, NaN or negative spend', () => {
-    const out = validateSpendEntries([
+    const out = validateSpendChanges([
       { source: '', medium: 'cpc', campaign: 'x', spend: 100 },
       { source: 'google', medium: 'cpc', campaign: 'y', spend: Number.NaN },
       { source: 'google', medium: 'cpc', campaign: 'z', spend: -1 },
@@ -76,7 +78,7 @@ describe('validateSpendEntries', () => {
   })
 
   it('collapses duplicate keys, last write wins', () => {
-    const out = validateSpendEntries([
+    const out = validateSpendChanges([
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: 100 },
       { source: 'google', medium: 'cpc', campaign: 'summer', spend: 200 },
     ])
@@ -84,13 +86,13 @@ describe('validateSpendEntries', () => {
   })
 
   it('accepts spend given as a numeric string (form input)', () => {
-    const out = validateSpendEntries([{ source: 'meta', medium: '', campaign: '', spend: '250.5' }])
+    const out = validateSpendChanges([{ source: 'meta', medium: '', campaign: '', spend: '250.5' }])
     expect(out[0].spend).toBe(250.5)
   })
 
   it('returns [] for a non-array payload', () => {
-    expect(validateSpendEntries(null)).toEqual([])
-    expect(validateSpendEntries({})).toEqual([])
+    expect(validateSpendChanges(null)).toEqual([])
+    expect(validateSpendChanges({})).toEqual([])
   })
 })
 
@@ -111,5 +113,33 @@ describe('normalizeAdsSpend', () => {
     expect(normalizeAdsSpend(null)).toEqual({ entries: [] })
     expect(normalizeAdsSpend({})).toEqual({ entries: [] })
     expect(normalizeAdsSpend('nope')).toEqual({ entries: [] })
+  })
+})
+
+describe('spend belongs to a period', () => {
+  const key = { source: 'google', medium: 'cpc', campaign: 'summer' }
+  const row = { ...key, orders: 1, revenue: 9000 }
+  const spendFor = (entries: Parameters<typeof mergeSpendIntoReport>[1], from: string, to: string) =>
+    mergeSpendIntoReport([row], entries, { from, to })[0].spend
+
+  it('counts only the days of the report', () => {
+    const entries = [{ ...key, spend: 3000, ...june }]
+    expect(spendFor(entries, '2026-06-01', '2026-06-10')).toBe(1000)
+    expect(spendFor(entries, '2026-07-01', '2026-07-31')).toBeNull()
+  })
+
+  it('saving one period leaves the neighbouring days and other campaigns alone', () => {
+    const other = { source: 'meta', medium: '', campaign: '', spend: 70, ...june }
+    const next = applySpendChanges([{ ...key, spend: 3000, ...june }, other], [{ ...key, spend: 50 }], { from: '2026-06-11', to: '2026-06-20' })
+    expect(spendFor(next, '2026-06-01', '2026-06-10')).toBe(1000)
+    expect(spendFor(next, '2026-06-11', '2026-06-20')).toBe(50)
+    expect(spendFor(next, '2026-06-21', '2026-06-30')).toBe(1000)
+    expect(next).toContainEqual(other)
+    expect(normalizeAdsSpend({ entries: next }).entries).toEqual(next)
+  })
+
+  it('an emptied field removes the amount', () => {
+    expect(validateSpendChanges([{ ...key, spend: '' }])).toEqual([{ ...key, spend: null }])
+    expect(applySpendChanges([{ ...key, spend: 3000 }], [{ ...key, spend: null }], june)).toEqual([])
   })
 })

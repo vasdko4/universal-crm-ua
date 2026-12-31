@@ -82,6 +82,8 @@ describe.skipIf(!live.available)('settlePayment on a live database', () => {
   const historyCount = async (orderId: number) =>
     (await pool.query('SELECT count(*)::int AS n FROM order_history WHERE order_id = $1', [orderId])).rows[0].n
 
+  const effects = () => [ga4, fiscal, ads].map((f) => f.mock.calls.length)
+
   it('alerts once when money arrives for a cancelled order', async () => {
     const o = await seed('cancelled', 'unpaid', 'expired')
     await settlePayment(o.ref, 'paid', { amount: 100 })
@@ -122,6 +124,52 @@ describe.skipIf(!live.available)('settlePayment on a live database', () => {
     expect(await read(o)).toMatchObject({ payment: 'partially_refunded', refunded: 40, stock: 5 })
   })
 
+  it('closes an order whose invoice was voided before any payment', async () => {
+    const o = await seed('pending_payment', 'unpaid', 'pending')
+    await settlePayment(o.ref, 'refunded', { amount: 100 })
+    expect(await read(o)).toMatchObject({ status: 'cancelled', payment_status: 'unpaid', payment: 'expired', refunded: 0, stock: 5 })
+    // Reopened by the shop and cancelled again: the stock must come back once.
+    const { rows } = await pool.query('SELECT stock_restored FROM orders WHERE id = $1', [o.orderId])
+    expect(rows[0].stock_restored).not.toBe(true)
+  })
+
+  it('takes a fully refunded order out of the packing queue, but not a shipped one', async () => {
+    const packed = await seed('processing', 'paid', 'paid')
+    await settlePayment(packed.ref, 'refunded', { amount: 100 })
+    expect((await read(packed)).status).toBe('cancelled')
+    const shipped = await seed('shipped', 'paid', 'paid')
+    await settlePayment(shipped.ref, 'refunded', { amount: 100 })
+    expect((await read(shipped)).status).toBe('shipped')
+  })
+
+  it('does not accept another currency', async () => {
+    const o = await seed('pending_payment', 'unpaid', 'pending')
+    await settlePayment(o.ref, 'paid', { amount: 100, currency: 'USD' })
+    expect(await read(o)).toMatchObject({ status: 'pending_payment', payment_status: 'unpaid', payment: 'pending' })
+    await settlePayment(o.ref, 'paid', { amount: 100, currency: 'UAH' })
+    expect(await read(o)).toMatchObject({ status: 'new', payment_status: 'paid' })
+  })
+
+  it('records a missed payment before its partial refund', async () => {
+    const o = await seed('pending_payment', 'unpaid', 'pending')
+    await settlePayment(o.ref, 'refunded', { amount: 100, refundedAmount: 30 })
+    expect(await read(o)).toMatchObject({ status: 'new', payment_status: 'partially_refunded', refunded: 30, stock: 4 })
+  })
+
+  it('sends no receipt or conversions for a LiqPay sandbox payment', async () => {
+    const o = await seed('pending_payment', 'unpaid', 'pending')
+    await settlePayment(o.ref, 'paid', { amount: 100, raw: { status: 'sandbox' } })
+    expect(await read(o)).toMatchObject({ status: 'new', payment_status: 'paid' })
+    expect(effects()).toEqual([0, 0, 0])
+  })
+
+  it('marks a refunded invoice that has no order', async () => {
+    await pool.query(`INSERT INTO payments (gateway_code, order_reference, amount, status) VALUES ('liqpay', 'MANUAL-1', 50, 'paid')`)
+    await settlePayment('MANUAL-1', 'refunded', { amount: 50 })
+    const { rows } = await pool.query(`SELECT status, refunded_amount::float AS r FROM payments WHERE order_reference = 'MANUAL-1'`)
+    expect(rows[0]).toEqual({ status: 'refunded', r: 50 })
+  })
+
   it('still restores stock on a full refund of a live order', async () => {
     const o = await seed('pending_payment', 'unpaid', 'created')
     await settlePayment(o.ref, 'paid', { amount: 100 })
@@ -130,7 +178,6 @@ describe.skipIf(!live.available)('settlePayment on a live database', () => {
     expect(await read(o)).toMatchObject({ payment: 'refunded', refunded: 100, stock: 5 })
   })
 
-  const effects = () => [ga4, fiscal, ads].map((f) => f.mock.calls.length)
 
   it('sends the receipt and conversions on the retry after a failed finalize', async () => {
     const o = await seed('pending_payment', 'unpaid', 'created')

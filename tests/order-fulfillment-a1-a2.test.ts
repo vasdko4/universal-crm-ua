@@ -102,6 +102,6 @@ describe('expire-pending continues past a failing order', () => {
 
   it('keeps the no-cancel-on-failed-probe behavior', () => {
     // The unanswered order is only moved to the back of the queue.
-    expect(src).toMatch(/if \(!result\.ok \|\| !result\.status\) \{\s+await postpone\(row\.order_number\)\s+continue/)
+    expect(src).toMatch(/if \(!result\.ok \|\| !result\.status\) \{\s+await postpone\(row\.order_number\)\s+if \(!canCancel\) continue/)
   })
 })

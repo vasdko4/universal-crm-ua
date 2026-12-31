@@ -38,6 +38,7 @@ import {
   verifyGuestAccessToken,
 } from '@/lib/orders/guest-token'
 import { normalizeUaPhone } from '@/lib/shop/phone'
+import { combineDiscounts } from '@/lib/shop/combine-discounts'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
@@ -238,6 +239,8 @@ export type CheckoutInput = {
   /** Abandoned-cart token so a completed order marks the cart as recovered. */
   cartToken?: string
   /** Client-generated UUID (one per checkout attempt) — retried submits return the existing order. */
+  /** Key of the unpaid order this one replaces (the cart changed after Back from the gateway). */
+  replacesKey?: string
   idempotencyKey?: string
 }
 
@@ -437,6 +440,20 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
     }
   }
 
+  // Back from the payment page with a changed cart: the unpaid order it
+  // replaces must not stay around (nor keep a limited promo code busy).
+  if (input.replacesKey && input.replacesKey !== input.idempotencyKey) {
+    const [old] = await db
+      .select({ orderNumber: orders.orderNumber, customerPhone: orders.customerPhone })
+      .from(orders)
+      .where(and(eq(orders.idempotencyKey, input.replacesKey), eq(orders.status, 'pending_payment')))
+      .limit(1)
+    if (old && isSameShopper(old, input.phone)) {
+      const { expirePendingPayments } = await import('@/lib/payments/expire-pending')
+      await expirePendingPayments({ orderNumber: old.orderNumber }).catch((e) => reportError('checkout.replace-order', e))
+    }
+  }
+
   // BUGFIX: the static allow-list in validateCheckoutInput is not enough — a
   // method disabled in admin must not be orderable via a direct action call.
   // The storefront form only shows active methods; enforce the same server-side.
@@ -609,37 +626,11 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   }
   const autoPromo = await findBestAutomaticDiscount(promoLines)
 
-  let discount = 0
-  let appliedPromoCode: string | null = null
-  let autoDiscountId: number | null = null
-  let autoDiscountAmount = 0
-
-  if (manualPromo?.ok && autoPromo.ok) {
-    // Either side can veto combining discounts — if so, only the larger of
-    // the two applies (never both, and never silently the smaller one).
-    if (manualPromo.noStacking || autoPromo.noStacking) {
-      if (manualPromo.discount >= autoPromo.discount) {
-        discount = manualPromo.discount
-        appliedPromoCode = manualPromo.code
-      } else {
-        discount = autoPromo.discount
-        autoDiscountId = autoPromo.promotionId
-        autoDiscountAmount = autoPromo.discount
-      }
-    } else {
-      appliedPromoCode = manualPromo.code
-      autoDiscountId = autoPromo.promotionId
-      autoDiscountAmount = autoPromo.discount
-      discount = Math.min(manualPromo.discount + autoPromo.discount, itemsTotal)
-    }
-  } else if (manualPromo?.ok) {
-    discount = manualPromo.discount
-    appliedPromoCode = manualPromo.code
-  } else if (autoPromo.ok) {
-    discount = autoPromo.discount
-    autoDiscountId = autoPromo.promotionId
-    autoDiscountAmount = autoPromo.discount
-  }
+  const combined = combineDiscounts(itemsTotal, manualPromo?.ok ? manualPromo : null, autoPromo.ok ? autoPromo : null)
+  const discount = combined.total
+  const appliedPromoCode = manualPromo?.ok && combined.manual > 0 ? manualPromo.code : null
+  const autoDiscountId = autoPromo.ok && combined.auto > 0 ? autoPromo.promotionId : null
+  const autoDiscountAmount = combined.auto
 
   const { total } = computeOrderTotals({ itemsTotal, discount, deliveryCost: 0 })
   const itemsCount = lineItems.reduce((s, i) => s + i.quantity, 0)
@@ -697,6 +688,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
         .insert(orders)
         .values({
           orderNumber,
+          locale,
           idempotencyKey: idempotencyKey ?? null,
           status: isOnline ? 'pending_payment' : 'new',
           ...utm,
@@ -1169,6 +1161,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
         .insert(orders)
         .values({
           orderNumber,
+          locale,
           status: 'new',
           ...utm,
           customerId,
@@ -1178,7 +1171,8 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
           // Delivery details are confirmed by the manager on the call-back,
           // so no delivery method is chosen up front.
           deliveryMethod: null,
-          paymentMethod: 'cod',
+          // The manager agrees on the payment; cash on delivery may be switched off.
+          paymentMethod: (await getActivePaymentMethods()).some((m) => m.code === 'cod') ? 'cod' : null,
           paymentStatus: 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
           deliveryCost: '0',
@@ -1369,46 +1363,31 @@ export async function checkOrderPaymentStatus(
     GATEWAY_CONFIG_SECRET_KEYS,
   )
 
-  let status = payment.status
-  let amount: number | undefined
-  let refreshed = false
-  if (payment.gatewayCode === 'wayforpay') {
-    const r = await wayforpayCheckStatus(cfg, orderNumber)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else if (payment.gatewayCode === 'monobank' && payment.invoiceId) {
-    const r = await monobankCheckStatus(cfg, payment.invoiceId)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else if (payment.gatewayCode === 'liqpay') {
-    const r = await liqpayCheckStatus(cfg, orderNumber)
-    if (r.ok && r.status) {
-      status = r.status
-      amount = r.amount
-      refreshed = true
-    }
-  } else {
-    return { ok: true, status: payment.status }
-  }
+  const result =
+    payment.gatewayCode === 'wayforpay'
+      ? await wayforpayCheckStatus(cfg, orderNumber)
+      : payment.gatewayCode === 'monobank' && payment.invoiceId
+        ? await monobankCheckStatus(cfg, payment.invoiceId)
+        : payment.gatewayCode === 'liqpay'
+          ? await liqpayCheckStatus(cfg, orderNumber)
+          : null
+  if (!result) return { ok: true, status: payment.status }
 
   // A failed re-fetch must not re-settle the order with the stale status —
   // report the failure and leave the order untouched.
-  if (!refreshed) {
+  if (!result.ok || !result.status) {
     return { ok: false, status: payment.status, message: 'Не удалось проверить статус у шлюза, попробуйте позже' }
   }
 
-  await settlePayment(orderNumber, status, {
+  await settlePayment(orderNumber, result.status, {
     eventType: 'status',
-    message: `Проверка статуса: ${status}`,
-    amount,
+    message: `Проверка статуса: ${result.status}`,
+    amount: result.amount,
+    currency: result.currency,
+    refundedAmount: result.refundedAmount,
+    raw: result.raw,
   })
-  return { ok: true, status }
+  return { ok: true, status: result.status }
 }
 
 const myOrderColumns = {

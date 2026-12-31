@@ -1098,7 +1098,7 @@ export async function bulkSetProductDiscount(ids: number[], percent: number) {
       await pool.query(
         `UPDATE products
             SET old_price = GREATEST(old_price, price),
-                price = ROUND(GREATEST(old_price, price) * $2 / 100, 2),
+                price = GREATEST(ROUND(GREATEST(old_price, price) * $2 / 100, 2), 0.01),
                 updated_at = NOW()
           WHERE id = ANY($1)`,
         [plain, 100 - percent],

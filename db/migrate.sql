@@ -285,6 +285,11 @@ ALTER TABLE "user" ALTER COLUMN "locale" SET DEFAULT 'uk';
 
 -- Hide the six demo SKUs once a real catalog (Prom import) is in the same DB.
 -- Skip on a seed-only install (CI / empty shop) so the demo catalog stays.
+DO $once_catalog$
+BEGIN
+  -- Once per database (the row is written after a full run): this file runs on
+  -- every start, and a repeat would undo what the owner changed by hand since.
+  IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE id = 1) THEN
 UPDATE products
 SET is_visible = false, updated_at = NOW()
 WHERE deleted_at IS NULL
@@ -369,10 +374,17 @@ WHERE deleted_at IS NULL
     OR coalesce(meta_description_uk, '') ~* 'prom\.ua'
     OR coalesce(meta_description_ru, '') ~* 'prom\.ua'
   );
+  END IF;
+END $once_catalog$;
 
 -- 3. Hide seeded demo roots (accessories / audio / peripherals) that stay
 -- empty after Prom products land in "Електроніка". Leave them visible on a
 -- seed-only shop (no Prom import yet).
+DO $once_demo_roots$
+BEGIN
+  -- Once per database (the row is written after a full run): this file runs on
+  -- every start, and a repeat would undo what the owner changed by hand since.
+  IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE id = 1) THEN
 UPDATE categories
 SET is_visible = false, updated_at = NOW()
 WHERE parent_id IS NULL
@@ -387,6 +399,8 @@ WHERE parent_id IS NULL
       AND p.deleted_at IS NULL
       AND p.is_visible IS DISTINCT FROM false
   );
+  END IF;
+END $once_demo_roots$;
 
 -- 4. Journal of TTN creation attempts (audit item 63). createTtnForOrder
 -- records every attempt here: a retry after a lost response reconciles with
@@ -677,7 +691,14 @@ ALTER TABLE products ALTER COLUMN stock_status SET DEFAULT 'В наявност�
 -- 2026-10-08: add show_in_footer flag for pages (footer links manageable via admin).
 ALTER TABLE pages ADD COLUMN IF NOT EXISTS show_in_footer boolean NOT NULL DEFAULT false;
 -- Backfill: pages that were hardcoded in LEGAL_SLUGS get the flag.
+DO $once_footer_links$
+BEGIN
+  -- Once per database (the row is written after a full run): this file runs on
+  -- every start, and a repeat would undo what the owner changed by hand since.
+  IF NOT EXISTS (SELECT 1 FROM public.schema_migrations WHERE id = 1) THEN
 UPDATE pages SET show_in_footer = true WHERE slug IN ('terms', 'privacy', 'returns', 'delivery', 'povernennya', 'dostavka-i-oplata', 'kontakty', 'pro-nas', 'return-policy') AND show_in_footer = false;
+  END IF;
+END $once_footer_links$;
 
 -- 2026-10-10: visitor analytics detail (bots vs humans + geo).
 ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS user_agent text;
@@ -937,3 +958,7 @@ BEGIN
      WHERE o.fiscal_receipt_id IS NOT NULL AND r.amount > 0;
   END IF;
 END $$;
+
+-- Язык, на котором покупатель оформил заказ: письма о заказе уходят на нём.
+-- NULL у старых и ручных заказов — тогда берётся язык магазина по умолчанию.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS locale varchar(5);

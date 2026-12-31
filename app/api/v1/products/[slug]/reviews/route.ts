@@ -4,8 +4,8 @@ import { submitReview } from '@/app/actions/shop'
 import { fail, ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
-import { summarizeReviews } from '@/lib/shop/review-summary'
-import { getApprovedReviews, getProductBySlug } from '@/lib/shop/queries'
+import { REVIEWS_SHOWN, summarizeReviews } from '@/lib/shop/review-summary'
+import { getApprovedReviews, getProductBySlug, getReviewSummary } from '@/lib/shop/queries'
 
 const LIST_MAX_PER_MIN = 60
 const SUBMIT_MAX_PER_MIN = 5
@@ -34,14 +34,14 @@ function parseListParams(req: NextRequest): { page: number; perPage: number } | 
   const pageRaw = sp.get('page')
   if (pageRaw != null && pageRaw !== '') {
     const parsed = parsePositiveInt(pageRaw)
-    if (parsed == null) return { error: 'Некорректний page' }
+    if (parsed == null) return { error: 'Некоректний page' }
     page = parsed
   }
   let perPage = DEFAULT_PER_PAGE
   const perPageRaw = sp.get('perPage')
   if (perPageRaw != null && perPageRaw !== '') {
     const parsed = parsePositiveInt(perPageRaw)
-    if (parsed == null || parsed > MAX_PER_PAGE) return { error: 'Некорректний perPage' }
+    if (parsed == null || parsed > MAX_PER_PAGE) return { error: 'Некоректний perPage' }
     perPage = parsed
   }
   return { page, perPage }
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   const productId = found.product.id
 
   const all = await getApprovedReviews(productId)
-  const aggregate = summarizeReviews(all)
+  const aggregate = all.length < REVIEWS_SHOWN ? summarizeReviews(all) : await getReviewSummary(productId)
   const total = all.length
   const items = all
     .slice((parsed.page - 1) * parsed.perPage, parsed.page * parsed.perPage)
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
 
   const body = await readJson<Record<string, unknown>>(req)
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return fail('Некорректний JSON', 400)
+    return fail('Некоректний JSON', 400)
   }
 
   const authorName = typeof body.authorName === 'string' ? body.authorName.trim() : ''

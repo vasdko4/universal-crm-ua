@@ -15,17 +15,21 @@ export function publicRequisitesFromConfig(
     const v = cfg[key]
     return typeof v === 'string' && v.trim() ? v.trim() : ''
   }
+  // Both sets of fields stay saved when the shop switches between a card and an
+  // account; the shopper must see only the chosen one.
+  const showCard = cfg.mode !== 'requisites'
+  const showAccount = cfg.mode !== 'card'
   const out: PublicRequisites = {}
   const recipientName = str('recipientName')
   const edrpou = str('edrpou')
   const iban = str('iban')
   const cardNumber = str('cardNumber')
   const cardHolder = str('cardHolder')
-  if (recipientName) out.recipientName = recipientName
-  if (edrpou) out.edrpou = edrpou
-  if (iban) out.iban = iban
-  if (cardNumber) out.cardNumber = cardNumber
-  if (cardHolder) out.cardHolder = cardHolder
+  if (showAccount && recipientName) out.recipientName = recipientName
+  if (showAccount && edrpou) out.edrpou = edrpou
+  if (showAccount && iban) out.iban = iban
+  if (showCard && cardNumber) out.cardNumber = cardNumber
+  if (showCard && cardHolder) out.cardHolder = cardHolder
   return Object.keys(out).length > 0 ? out : null
 }
 
@@ -56,9 +60,10 @@ export const REQUISITES_LABELS = {
 } as const
 
 export function formatRequisitesPreview(
-  cfg: PublicRequisites,
+  config: PublicRequisites,
   opts: { amount: number; locale: 'uk' | 'ru'; orderNumber?: string },
 ): string {
+  const cfg = publicRequisitesFromConfig(config) ?? {}
   const labels = REQUISITES_LABELS[opts.locale]
   const parts: string[] = []
   if (cfg.recipientName) parts.push(`${labels.recipient}: ${cfg.recipientName}`)
@@ -109,6 +114,23 @@ export function localizeRequisitesBody(body: string, locale: 'uk' | 'ru'): strin
       return `${labels[key]}:${value}`
     })
     .join('\n')
+}
+
+/** The account details an order was placed with, read back from its note. */
+export function parseRequisitesBody(body: string): PublicRequisites {
+  const out: PublicRequisites = {}
+  for (const line of body.split('\n')) {
+    const idx = line.indexOf(':')
+    if (idx === -1) continue
+    const label = line.slice(0, idx).trim()
+    const value = line.slice(idx + 1).trim()
+    if (!value) continue
+    const key = KNOWN_REQUISITES_LABELS.get(label)
+    if (label === 'IBAN') out.iban = value
+    else if (key === 'recipient') out.recipientName = value
+    else if (key === 'edrpou') out.edrpou = value
+  }
+  return out
 }
 
 export const REQUISITES_NOTE_PREFIX_UK = 'Реквізити для оплати'

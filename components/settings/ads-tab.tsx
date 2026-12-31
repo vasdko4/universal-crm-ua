@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { stripTrailingSlashes } from '@/lib/text'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Store,
   Share2,

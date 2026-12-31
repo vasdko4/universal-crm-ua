@@ -182,7 +182,8 @@ describe('catalog 3.4.89 structural checks', () => {
     const queries = source('lib/shop/queries.ts')
     expect(queries).not.toContain('const related = await db')
     expect(queries).toContain('.limit(limit)')
-    expect(queries.match(/\.limit\(100\)/g)).toHaveLength(2)
+    expect(queries).toContain('.limit(REVIEWS_SHOWN)')
+    expect(queries).toContain('.limit(100)')
   })
 })
 

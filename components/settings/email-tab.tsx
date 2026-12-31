@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Store,
   Share2,
@@ -35,6 +35,7 @@ import {
 import { TEMPLATES } from '@/lib/shop/templates'
 import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { useClientOrigin } from '@/lib/hooks/use-client-only'
 import { Button } from '@/components/ui/button'
@@ -155,6 +156,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
             value={e.smtpUser}
             onChange={(ev) => set({ smtpUser: ev.target.value })}
           />
+          <SecretClear value={e.smtpUser} onChange={(smtpUser) => set({ smtpUser })} />
         </div>
         <div className="flex flex-col gap-2">
           <Label>{t.smtpPasswordLabel}</Label>
@@ -169,6 +171,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
             value={e.smtpPassword}
             onChange={(ev) => set({ smtpPassword: ev.target.value })}
           />
+          <SecretClear value={e.smtpPassword} onChange={(smtpPassword) => set({ smtpPassword })} />
         </div>
       </div>
       <p className="text-xs text-muted-foreground">{t.smtpTip}</p>
@@ -201,6 +204,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
               value={e.dkimPrivateKey}
               onChange={(ev) => set({ dkimPrivateKey: ev.target.value })}
             />
+            <SecretClear value={e.dkimPrivateKey} onChange={(dkimPrivateKey) => set({ dkimPrivateKey })} />
           </div>
         </div>
       </div>

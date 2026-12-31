@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Shield,
   UserPlus,
@@ -45,7 +45,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ALL_PERMISSIONS, readPermission, writePermission, type PermissionKey } from '@/lib/permissions'
+import { GRANTABLE_PERMISSIONS, readPermission, writePermission, type PermissionKey } from '@/lib/permissions'
 import {
   createUser,
   updateUserRole,
@@ -560,7 +560,7 @@ function RoleDialog({
     })
   }
 
-  const groups = Array.from(new Set(ALL_PERMISSIONS.map((p) => p.group)))
+  const groups = Array.from(new Set(GRANTABLE_PERMISSIONS.map((p) => p.group)))
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -601,7 +601,7 @@ function RoleDialog({
                 <div key={group} className="rounded-xl border border-border p-3">
                   <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {ALL_PERMISSIONS.filter((p) => p.group === group).map((perm) => (
+                    {GRANTABLE_PERMISSIONS.filter((p) => p.group === group).map((perm) => (
                       <div
                         key={perm.key}
                         className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm"

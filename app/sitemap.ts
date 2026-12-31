@@ -44,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     ...bilingual('/', { lastModified: now, changeFrequency: 'daily', priority: 1 }),
     ...bilingual('/catalog', { lastModified: now, changeFrequency: 'daily', priority: 0.9 }),
+    ...bilingual('/promotions', { lastModified: now, changeFrequency: 'daily', priority: 0.7 }),
     ...bilingual('/articles', { lastModified: now, changeFrequency: 'weekly', priority: 0.6 }),
   ]
 

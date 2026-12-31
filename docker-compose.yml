@@ -81,6 +81,20 @@ services:
       # here" (still shows the current/latest version, just hides the button).
       UPDATER_URL: ${UPDATER_URL:-http://updater:8787}
       UPDATER_SECRET: ${UPDATER_SECRET:-}
+      # Optional settings from .env.example. Only what is listed here reaches
+      # the container. After rotating the backup key add the old one the same
+      # way: BACKUP_ENCRYPTION_KEY_<keyId>: ${BACKUP_ENCRYPTION_KEY_<keyId>:-}
+      APP_URL: ${APP_URL:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      DB_POOL_MAX: ${DB_POOL_MAX:-}
+      NOVA_POSHTA_API_KEY: ${NOVA_POSHTA_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      DKIM_PRIVATE_KEY: ${DKIM_PRIVATE_KEY:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:-}
+      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:-}
+      DISABLE_SESSION_BINDING: ${DISABLE_SESSION_BINDING:-}
     # First run only: applies db/schema.sql (+ optional demo seed) before
     # starting the server. Safe to leave in — db-setup.mjs is idempotent
     # against an already-migrated schema.

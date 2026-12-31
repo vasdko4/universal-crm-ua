@@ -620,6 +620,8 @@ export const orders = pgTable('orders', {
   customerName: varchar('customer_name', { length: 255 }),
   customerPhone: varchar('customer_phone', { length: 50 }),
   customerEmail: varchar('customer_email', { length: 255 }),
+  /** Language the shopper ordered in; order emails use it. */
+  locale: varchar('locale', { length: 5 }),
   deliveryMethod: varchar('delivery_method', { length: 40 }),
   deliveryCity: varchar('delivery_city', { length: 255 }),
   deliveryCityRef: varchar('delivery_city_ref', { length: 64 }),

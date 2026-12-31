@@ -18,6 +18,7 @@ export function CartView({ minOrder }: { minOrder?: { enabled: boolean; amount: 
   const minOrderShortfall =
     minOrder?.enabled && minOrder.amount > 0 ? Math.max(0, minOrder.amount - total) : 0
   const belowMinOrder = minOrderShortfall > 0
+  const hasUnavailable = items.some((i) => i.unavailable)
 
   if (items.length === 0) {
     return (
@@ -69,7 +70,9 @@ export function CartView({ minOrder }: { minOrder?: { enabled: boolean; amount: 
               >
                 {item.name}
               </Link>
-              {item.variantLabel ? (
+              {item.unavailable ? (
+                <p className="mt-1 text-xs font-medium text-destructive">{t.unavailable}</p>
+              ) : item.variantLabel ? (
                 <p className="mt-1 text-xs text-muted-foreground">{item.variantLabel}</p>
               ) : (
                 <p className="mt-1 text-xs text-muted-foreground">{t.inStock}</p>
@@ -138,7 +141,8 @@ export function CartView({ minOrder }: { minOrder?: { enabled: boolean; amount: 
               {formatPrice(minOrderShortfall, 'UAH', locale)}.
             </p>
           )}
-          {belowMinOrder ? (
+          {hasUnavailable && <p className="mt-4 text-sm text-destructive">{t.removeUnavailable}</p>}
+          {belowMinOrder || hasUnavailable ? (
             <Button size="lg" className="mt-5 w-full gap-2" disabled>
               {t.checkout}
               <ArrowRight className="size-4" />

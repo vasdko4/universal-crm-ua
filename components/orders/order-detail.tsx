@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   ArrowLeft,
   MessageCircle,
@@ -143,6 +143,7 @@ export function OrderDetail({
           return
         }
         toast.success(t.toastStatusUpdated)
+        if ('refundDue' in res && res.refundDue) toast.warning(t.toastRefundDue)
         router.refresh()
       } catch {
         toast.error(t.toastError)
@@ -169,7 +170,8 @@ export function OrderDetail({
 
   function pickStatus(status: string) {
     if (status !== 'cancelled') return changeStatus(status)
-    setConfirmChange({ text: t.changeConfirmCancelled, apply: () => changeStatus(status) })
+    const paid = order.paymentStatus === 'paid' || order.paymentStatus === 'partially_refunded'
+    setConfirmChange({ text: paid ? `${t.changeConfirmCancelled} ${t.toastRefundDue}` : t.changeConfirmCancelled, apply: () => changeStatus(status) })
   }
 
   function pickPayment(status: string) {
@@ -180,9 +182,10 @@ export function OrderDetail({
     })
   }
 
-  function onTtnCreated(res: { ttn?: string; printUrl?: string }) {
+  function onTtnCreated(res: { ttn?: string; printUrl?: string; warning?: string }) {
     if (res.ttn) setTracking(res.ttn)
     toast.success(t.toastTtnCreated)
+    if (res.warning) toast.warning(res.warning)
     const printUrl = safeOpenUrl(res.printUrl)
     if (printUrl) window.open(printUrl, '_blank', 'noopener,noreferrer')
     router.refresh()

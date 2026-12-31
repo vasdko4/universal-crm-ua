@@ -345,7 +345,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
       `SELECT id, order_number, customer_name, customer_phone, customer_email,
               delivery_method, delivery_city, delivery_branch, delivery_address,
               delivery_cost, delivery_status, tracking_number, payment_method,
-              payment_status, items_total, discount_total, total, currency, status, note, created_at
+              payment_status, items_total, discount_total, total, currency, status, note, locale, created_at
          FROM orders WHERE id = $1`,
       [orderId],
     ),
@@ -373,7 +373,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
     logoUrl: settings.logoUrl,
     phone: settings.contact?.phones?.find(Boolean) ?? null,
     supportEmail: (settings.emailSettings?.fromEmail as string) || null,
-    locale: settings.defaultLocale === 'ru' ? ('ru' as const) : ('uk' as const),
+    locale: (o.locale ?? settings.defaultLocale) === 'ru' ? ('ru' as const) : ('uk' as const),
   }
   return { o, items, settings, siteUrl, storeCtx, productSlugs }
 }

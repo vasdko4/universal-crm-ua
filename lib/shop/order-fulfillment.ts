@@ -279,6 +279,24 @@ export async function restoreStockOnce(orderId: number, client?: PoolClient): Pr
   }
 }
 
+/**
+ * A fully refunded order that has not left the shop must not stay in the
+ * packing queue: its stock is already back. Shipped and done orders keep their
+ * status, the parcel really went out.
+ */
+export async function cancelRefundedUnshipped(orderId: number, actor: string, client?: PoolClient): Promise<void> {
+  await exec(client).query(
+    `WITH closed AS (
+       UPDATE orders SET status = 'cancelled', updated_at = NOW()
+        WHERE id = $1 AND payment_status = 'refunded' AND status IN ('pending_payment', 'new', 'accepted', 'processing')
+        RETURNING id
+     )
+     INSERT INTO order_history (order_id, type, message, actor)
+     SELECT id, 'status', 'Заказ отменён: деньги полностью возвращены, товар не отправлялся', $2::text FROM closed`,
+    [orderId, actor],
+  )
+}
+
 export type OversoldItem = { name: string; variantLabel: string | null; requested: number }
 
 /**

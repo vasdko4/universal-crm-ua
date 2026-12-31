@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { CheckCircle2, Database, Loader2, RefreshCw, Rocket } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { Button } from '@/components/ui/button'

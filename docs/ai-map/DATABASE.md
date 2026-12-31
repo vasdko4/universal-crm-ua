@@ -79,23 +79,23 @@ flowchart LR
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 5 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 7 |
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
-| [order_history](#order_history) | orderHistory | 6 | 2 | 14 |
+| [order_history](#order_history) | orderHistory | 6 | 3 | 15 |
 | [order_items](#order_items) | orderItems | 13 | 21 | 4 |
-| [orders](#orders) | orders | 46 | 60 | 23 |
+| [orders](#orders) | orders | 47 | 60 | 24 |
 | [pages](#pages) | pages | 20 | 9 | 5 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
-| [payment_gateways](#payment_gateways) | paymentGateways | 9 | 11 | 2 |
-| [payment_methods](#payment_methods) | paymentMethods | 8 | 7 | 1 |
-| [payments](#payments) | payments | 19 | 18 | 9 |
-| [product_category](#product_category) | productCategory | 4 | 13 | 8 |
+| [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
+| [payment_methods](#payment_methods) | paymentMethods | 8 | 8 | 1 |
+| [payments](#payments) | payments | 19 | 18 | 10 |
+| [product_category](#product_category) | productCategory | 4 | 11 | 8 |
 | [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
-| [product_reviews](#product_reviews) | productReviews | 15 | 5 | 6 |
+| [product_reviews](#product_reviews) | productReviews | 15 | 6 | 6 |
 | [product_variants](#product_variants) | productVariants | 11 | 16 | 9 |
-| [products](#products) | products | 48 | 66 | 32 |
+| [products](#products) | products | 48 | 71 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 13 | 12 |
@@ -105,7 +105,7 @@ flowchart LR
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
-| [store_settings](#store_settings) | storeSettings | 29 | 8 | 7 |
+| [store_settings](#store_settings) | storeSettings | 29 | 9 | 7 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 28 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
@@ -181,7 +181,7 @@ flowchart LR
 
 ### cron_jobs
 
-[db/schema.sql:918](../../db/schema.sql#L918)
+[db/schema.sql:919](../../db/schema.sql#L919)
 
 - Колонки: `id` text, `enabled` boolean, `last_run_at` timestamptz?, `last_status` text?, `last_error` text?, `updated_at` timestamptz
 - Пишут: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#ensureRows`, `lib/cron/store.ts#setCronJobEnabled`, `lib/cron/store.ts#recordCronRun`
@@ -222,7 +222,7 @@ flowchart LR
 
 ### error_logs
 
-[db/schema.sql:926](../../db/schema.sql#L926)
+[db/schema.sql:927](../../db/schema.sql#L927)
 
 - Колонки: `id` serial, `created_at` timestamptz, `tag` text, `message` text, `context` jsonb?, `occurrences` integer, `first_seen` timestamptz, `last_seen` timestamptz, `resolved` boolean
 - Индексы: `idx_error_logs_created_at` (created_at DESC); `idx_error_logs_tag` (tag); `idx_error_logs_resolved` (resolved)
@@ -231,7 +231,7 @@ flowchart LR
 
 ### fiscal_refunds
 
-[db/schema.sql:997](../../db/schema.sql#L997)
+[db/schema.sql:998](../../db/schema.sql#L998)
 
 - Колонки: `id` serial, `order_id` integer, `receipt_id` varchar(64), `amount` numeric(12,2), `status` varchar(20), `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `attempts` integer, `retry_at` timestamptz?, `created_at` timestamptz
 - Внешние ключи: order_id → orders.id (CASCADE)
@@ -241,7 +241,7 @@ flowchart LR
 
 ### geo_cache
 
-[db/schema.sql:911](../../db/schema.sql#L911)
+[db/schema.sql:912](../../db/schema.sql#L912)
 
 - Колонки: `ip_hash` varchar(64), `country` varchar(2)?, `region` varchar(120)?, `city` varchar(120)?, `resolved_at` timestamptz
 - Пишут: `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/api/cron/analytics-retention/route.ts#GET`, `lib/analytics/visitor.ts#resolveVisitorGeo`
@@ -273,7 +273,7 @@ flowchart LR
 
 ### media_library
 
-[db/schema.sql:955](../../db/schema.sql#L955)
+[db/schema.sql:956](../../db/schema.sql#L956)
 
 - Колонки: `id` serial, `url` varchar(500), `alt_uk` varchar(500), `alt_ru` varchar(500), `created_at` timestamptz?
 - Индексы: `url (inline)` UNIQUE (url)
@@ -290,7 +290,7 @@ flowchart LR
 
 ### notification_outbox
 
-[db/schema.sql:896](../../db/schema.sql#L896)
+[db/schema.sql:897](../../db/schema.sql#L897)
 
 - Колонки: `id` SERIAL, `kind` TEXT, `channel` TEXT, `order_id` INTEGER, `status` TEXT, `attempts` INTEGER, `next_attempt_at` TIMESTAMPTZ, `last_error` TEXT?, `created_at` TIMESTAMPTZ, `updated_at` TIMESTAMPTZ
 - Логические связи: order_id → orders.id
@@ -305,8 +305,8 @@ flowchart LR
 - Колонки: `id` serial, `order_id` integer, `type` varchar(30), `message` text, `actor` varchar(150)?, `created_at` timestamptz?
 - Логические связи: order_id → orders.id
 - Индексы: `idx_order_history_order_id` (order_id)
-- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment` и ещё 2
-- Читают: `app/actions/orders.ts#getOrder`, `lib/payments/settle.ts#flagPaidAfterCancel`
+- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#cancelRefundedUnshipped` и ещё 3
+- Читают: `app/actions/orders.ts#getOrder`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/settle.ts#flagPaidAfterCancel`
 
 ### order_items
 
@@ -322,10 +322,10 @@ flowchart LR
 
 [db/schema.sql:202](../../db/schema.sql#L202)
 
-- Колонки: `id` serial, `order_number` varchar(30), `status` varchar(20), `customer_id` integer?, `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `delivery_method` varchar(40)?, `delivery_city` varchar(255)?, `delivery_city_ref` varchar(64)?, `delivery_branch` varchar(255)?, `delivery_warehouse_ref` varchar(64)?, `delivery_address` text?, `tracking_number` varchar(100)?, `delivery_status` varchar(100)?, `payment_method` varchar(40)?, `payment_status` varchar(20), `items_total` numeric(12,2), `delivery_cost` numeric(12,2), `discount_total` numeric(12,2), `total` numeric(12,2), `items_count` integer, `currency` varchar(10), `tags` jsonb, `note` text?, `created_by` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `user_id` text?, `promo_code` varchar(80)?, `auto_discount_id` integer?, `auto_discount_amount` numeric(12,2)?, `stock_restored` boolean, `utm_source` varchar(150)?, `utm_medium` varchar(150)?, `utm_campaign` varchar(150)?, `utm_term` varchar(150)?, `utm_content` varchar(150)?, `idempotency_key` varchar(64)?, `guest_access_token_hash` varchar(64)?, `fiscal_receipt_id` varchar(64)?, `fiscal_status` varchar(20)?, `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `fiscal_attempts` integer, `fiscal_retry_at` timestamptz?
+- Колонки: `id` serial, `order_number` varchar(30), `status` varchar(20), `customer_id` integer?, `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `delivery_method` varchar(40)?, `delivery_city` varchar(255)?, `delivery_city_ref` varchar(64)?, `delivery_branch` varchar(255)?, `delivery_warehouse_ref` varchar(64)?, `delivery_address` text?, `tracking_number` varchar(100)?, `delivery_status` varchar(100)?, `payment_method` varchar(40)?, `payment_status` varchar(20), `items_total` numeric(12,2), `delivery_cost` numeric(12,2), `discount_total` numeric(12,2), `total` numeric(12,2), `items_count` integer, `currency` varchar(10), `tags` jsonb, `note` text?, `created_by` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `user_id` text?, `promo_code` varchar(80)?, `auto_discount_id` integer?, `auto_discount_amount` numeric(12,2)?, `stock_restored` boolean, `utm_source` varchar(150)?, `utm_medium` varchar(150)?, `utm_campaign` varchar(150)?, `utm_term` varchar(150)?, `utm_content` varchar(150)?, `idempotency_key` varchar(64)?, `locale` varchar(5)?, `guest_access_token_hash` varchar(64)?, `fiscal_receipt_id` varchar(64)?, `fiscal_status` varchar(20)?, `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `fiscal_attempts` integer, `fiscal_retry_at` timestamptz?
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
-- Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 11
+- Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 12
 - Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#latestOrderId`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
 
 ### pages
@@ -353,7 +353,7 @@ flowchart LR
 - Колонки: `id` serial, `code` varchar(30), `name` varchar(100), `is_active` boolean?, `is_test_mode` boolean?, `config` jsonb, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `payment_gateways_code_key` UNIQUE (code)
 - Пишут: `app/actions/payments.ts#updateGateway`, `scripts/encrypt-secrets.mjs#main`
-- Читают: `app/actions/payments.ts#getGateways`, `app/actions/payments.ts#getGateway`, `app/actions/payments.ts#updateGateway`, `app/actions/shop.ts#pickLiveGateway`, `app/actions/shop.ts#checkOrderPaymentStatus`, `app/api/payments/liqpay/callback/route.ts#POST`, `app/api/payments/monobank/callback/route.ts#POST`, `app/api/payments/wayforpay/callback/route.ts#POST` и ещё 3
+- Читают: `app/actions/payments.ts#getGateways`, `app/actions/payments.ts#getGateway`, `app/actions/payments.ts#updateGateway`, `app/actions/settings.ts#getActivePaymentMethodCodes`, `app/actions/shop.ts#pickLiveGateway`, `app/actions/shop.ts#checkOrderPaymentStatus`, `app/api/payments/liqpay/callback/route.ts#POST`, `app/api/payments/monobank/callback/route.ts#POST` и ещё 4
 
 ### payment_methods
 
@@ -362,7 +362,7 @@ flowchart LR
 - Колонки: `id` serial, `code` varchar(30), `name` varchar(100), `is_active` boolean?, `config` jsonb, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `payment_methods_code_key` UNIQUE (code)
 - Пишут: `app/actions/settings.ts#updatePaymentMethod`
-- Читают: `app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage`, `app/actions/settings.ts#getPaymentMethods`, `app/actions/settings.ts#updatePaymentMethod`, `app/actions/shop.ts#buildIdempotentCheckoutResult`, `app/actions/shop.ts#createStorefrontOrder`, `app/admin/page.tsx#DashboardPage`, `lib/shop/queries.ts#getActivePaymentMethods`
+- Читают: `app/(shop)/order/[orderNumber]/page.tsx#OrderConfirmationPage`, `app/actions/settings.ts#getPaymentMethods`, `app/actions/settings.ts#getActivePaymentMethodCodes`, `app/actions/settings.ts#updatePaymentMethod`, `app/actions/shop.ts#buildIdempotentCheckoutResult`, `app/actions/shop.ts#createStorefrontOrder`, `app/admin/page.tsx#DashboardPage`, `lib/shop/queries.ts#getActivePaymentMethods`
 
 ### payments
 
@@ -371,7 +371,7 @@ flowchart LR
 - Колонки: `id` serial, `gateway_code` varchar(30), `order_reference` varchar(100), `invoice_id` varchar(150)?, `amount` numeric(12,2), `currency` varchar(10), `status` varchar(20), `description` text?, `customer_name` varchar(255)?, `customer_email` varchar(255)?, `customer_phone` varchar(50)?, `payment_url` text?, `refunded_amount` numeric(12,2), `raw_response` jsonb?, `created_at` timestamptz?, `updated_at` timestamptz?, `receipt_url` text?, `pending_refund_amount` numeric(12, 2), `pending_refund_at` timestamp?
 - Логические связи: order_reference → orders.order_number
 - Индексы: `payments_order_reference_key` UNIQUE (order_reference); `idx_payments_invoice_id` (invoice_id)
-- Пишут: `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#createPayment`, `app/actions/payments.ts#finalizeRefundReserve`, `app/actions/payments.ts#clearRefundReserve`, `app/actions/payments.ts#runRefund`, `app/actions/shop.ts#createStorefrontOrder`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/expire-pending.ts#postpone`, `lib/payments/settle.ts#settlePayment`
+- Пишут: `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#createPayment`, `app/actions/payments.ts#finalizeRefundReserve`, `app/actions/payments.ts#clearRefundReserve`, `app/actions/payments.ts#runRefund`, `app/actions/shop.ts#createStorefrontOrder`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/expire-pending.ts#postpone`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#recordGatewayRefund`
 - Читают: `app/actions/orders.ts#refundOrder`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#getPayments`, `app/actions/payments.ts#refreshPaymentStatus`, `app/actions/payments.ts#runRefund`, `app/actions/payments.ts#markPaymentPaid`, `app/actions/shop.ts#waitForInvoicePaymentUrl`, `app/actions/shop.ts#buildIdempotentCheckoutResult` и ещё 10
 
 ### product_category
@@ -382,7 +382,7 @@ flowchart LR
 - Логические связи: product_id → products.id, category_id → categories.id
 - Индексы: `product_category_product_id_category_id_key` UNIQUE (product_id, category_id); `idx_product_category_category_id` (category_id)
 - Пишут: `app/actions/categories.ts#deleteCategory`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/products.ts#bulkSetProductCategory`, `app/actions/prom-import.ts#runImportBatch`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/shop/queries.ts#_getCatalogProducts` и ещё 5
+- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/shop/queries.ts#catalogConditions` и ещё 3
 
 ### product_characteristics
 
@@ -438,7 +438,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_reviews_product_status` (product_id, status); `idx_product_reviews_status_created` (status, created_at DESC)
 - Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `lib/shop/queries.ts#getApprovedReviews`
+- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `lib/shop/queries.ts#getApprovedReviews`, `lib/shop/queries.ts#getReviewSummary`
 
 ### product_variants
 
@@ -458,11 +458,11 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics` и ещё 20
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog` и ещё 58
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#countDemoProducts` и ещё 63
 
 ### promotion_reservations
 
-[db/schema.sql:940](../../db/schema.sql#L940)
+[db/schema.sql:941](../../db/schema.sql#L941)
 
 - Колонки: `id` serial, `promotion_id` integer, `order_id` integer?, `order_number` varchar(100), `status` varchar(20), `expires_at` timestamptz, `created_at` timestamptz, `consumed_at` timestamptz?, `released_at` timestamptz?
 - Внешние ключи: promotion_id → promotions.id (CASCADE), order_id → orders.id (CASCADE)
@@ -545,11 +545,11 @@ flowchart LR
 
 - Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean
 - Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
-- Читают: `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow`, `scripts/encrypt-secrets.mjs#main`
+- Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow` и ещё 1
 
 ### ttn_attempts
 
-[db/schema.sql:886](../../db/schema.sql#L886)
+[db/schema.sql:887](../../db/schema.sql#L887)
 
 - Колонки: `id` SERIAL, `order_id` INTEGER, `status` TEXT, `ttn` TEXT?, `error` TEXT?, `created_at` TIMESTAMPTZ, `updated_at` TIMESTAMPTZ
 - Логические связи: order_id → orders.id
@@ -564,7 +564,7 @@ flowchart LR
 - Колонки: `id` text, `name` text, `email` text, `emailVerified` boolean, `image` text?, `role` text, `is_active` boolean, `createdAt` timestamptz, `updatedAt` timestamptz, `phone` varchar(50)?, `locale` varchar(5), `two_factor_secret` varchar(255)?, `two_factor_enabled` boolean, `two_factor_pending_secret` varchar(255)?, `two_factor_last_step` bigint?, `two_factor_recovery_codes` jsonb
 - Индексы: `user_email_key` UNIQUE (email)
 - Пишут: `app/actions/admin-locale.ts#setAdminLocale`, `app/actions/setup.ts#runSetup`, `app/actions/shop-auth.ts#finalizeCustomerRole`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#saveCustomerPhone`, `app/actions/shop-auth.ts#updateCustomerProfile`, `app/actions/shop-auth.ts#confirmEmailChange`, `app/actions/staff-2fa.ts#consumeCode`, `app/actions/staff-2fa.ts#beginStaffTwoFactor`, `app/actions/staff-2fa.ts#confirmStaffTwoFactor`, `app/actions/staff-2fa.ts#disableStaffTwoFactor` и ещё 7
-- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#phoneTakenByOther`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange` и ещё 20
+- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange` и ещё 20
 
 ### user_addresses
 

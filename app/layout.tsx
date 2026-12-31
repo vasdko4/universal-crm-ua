@@ -72,10 +72,6 @@ export async function generateMetadata(): Promise<Metadata> {
       telephone: false,
     },
     keywords,
-    alternates: {
-      canonical: locale === 'ru' ? '/ru' : '/',
-      languages: { uk: '/', ru: '/ru', 'x-default': '/' },
-    },
     icons: {
       icon: s?.faviconUrl?.trim() || '/icon.png',
       shortcut: s?.faviconUrl?.trim() || '/icon.png',

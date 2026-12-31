@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { updatePaymentMethod } from '@/app/actions/settings'
 import type { PaymentMethod, PaymentGateway } from '@/lib/db/schema'
 import { Button } from '@/components/ui/button'
@@ -272,7 +272,7 @@ export function PaymentMethodsTab({
   const cod = methods.find((m) => m.code === 'cod')
   const online = methods.find((m) => m.code === 'online')
   const requisites = methods.find((m) => m.code === 'requisites')
-  const activeGateways = gateways.filter((g) => g.isActive)
+  const activeGateways = gateways.filter((g) => g.isActive && !g.isTestMode)
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">

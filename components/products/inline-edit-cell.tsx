@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { cn } from '@/lib/utils'
 
 type SaveResult = { success: boolean; error?: string }

@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { finalizeCustomerRole, checkPhoneAvailable, sendEmailVerification } from '@/app/actions/shop-auth'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
-import { isAllowedEmailDomain } from '@/lib/shop/email-domains'
+import { EMAIL_DOMAIN_ERROR, isAllowedEmailDomain } from '@/lib/shop/email-domains'
 import { useI18n } from '@/lib/i18n/client'
 import { accountError } from '@/lib/i18n/account-errors'
 import { localizedPath } from '@/lib/i18n/config'
@@ -53,7 +53,8 @@ export function RegisterForm() {
     if (error) {
       setLoading(false)
       if (/exist|already|unique/i.test(error.message ?? '')) return setError(t.auth.userAlreadyExists)
-      return setError(error.message ?? t.auth.registrationError)
+      if (error.status === 429) return setError(t.auth.tooManyAttempts)
+      return setError(error.message === EMAIL_DOMAIN_ERROR ? accountError(error.message, locale) ?? null : t.auth.registrationError)
     }
 
     // Mark as storefront customer and persist phone server-side.

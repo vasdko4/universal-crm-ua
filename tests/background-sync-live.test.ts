@@ -104,24 +104,65 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
     expect(await orderStatus('NP1')).toBe('done')
   })
 
-  it('closes an order marked shipped after its parcel was already delivered', async () => {
+  it('closes an order whose parcel was delivered, but not one still waiting for payment', async () => {
     const { syncNovaPoshtaTracking } = await import('@/lib/delivery/sync-tracking')
     vi.stubEnv('NOVA_POSHTA_API_KEY', 'env-key')
     await pool.query(
       `INSERT INTO orders (order_number, status, delivery_method, tracking_number, delivery_status, customer_email, total)
-       VALUES ('NP2', 'processing', 'nova_poshta', '2046', 'Отримано', 'b@example.com', 100)`,
+       VALUES ('NP2', 'pending_payment', 'nova_poshta', '2046', 'Отримано', 'b@example.com', 100)`,
     )
     track.mockResolvedValue([{ ttn: '2046', status: 'Отримано', statusCode: '9', delivered: true, returned: false }])
     await syncNovaPoshtaTracking()
-    expect(await orderStatus('NP2')).toBe('processing')
+    expect(await orderStatus('NP2')).toBe('pending_payment')
 
-    await pool.query(`UPDATE orders SET status = 'shipped' WHERE order_number = 'NP2'`)
+    await pool.query(`UPDATE orders SET status = 'processing' WHERE order_number = 'NP2'`)
     await syncNovaPoshtaTracking()
     expect(await orderStatus('NP2')).toBe('done')
     const { rows } = await pool.query(
       `SELECT h.actor FROM order_history h JOIN orders o ON o.id = h.order_id WHERE o.order_number = 'NP2'`,
     )
     expect(rows).toEqual([{ actor: 'System' }])
+  })
+
+  it('marks cash on delivery as paid once the parcel is taken', async () => {
+    const { syncNovaPoshtaTracking } = await import('@/lib/delivery/sync-tracking')
+    await pool.query(`INSERT INTO delivery_methods (code, name, config) VALUES ('nova_poshta', 'NP', '{"apiKey":"k","codMode":"transfer"}')`)
+    await pool.query(
+      `INSERT INTO orders (order_number, status, delivery_method, payment_method, tracking_number, total)
+       VALUES ('C1', 'shipped', 'nova_poshta', 'cod', '1', 100), ('C2', 'shipped', 'nova_poshta', 'requisites', '2', 100)`,
+    )
+    track.mockResolvedValue(['1', '2'].map((ttn) => ({ ttn, status: 'Отримано', statusCode: '9', delivered: true, returned: false })))
+    await syncNovaPoshtaTracking()
+    const { rows } = await pool.query('SELECT status, payment_status FROM orders ORDER BY order_number')
+    expect(rows).toEqual([
+      { status: 'done', payment_status: 'paid' },
+      { status: 'done', payment_status: 'unpaid' },
+    ])
+  })
+
+  it('notes a refused parcel once', async () => {
+    const { syncNovaPoshtaTracking } = await import('@/lib/delivery/sync-tracking')
+    vi.stubEnv('NOVA_POSHTA_API_KEY', 'env-key')
+    await pool.query(
+      `INSERT INTO orders (order_number, status, delivery_method, tracking_number, total) VALUES ('R1', 'shipped', 'nova_poshta', '3', 100)`,
+    )
+    for (const status of ['Відмова', 'Повертається']) {
+      track.mockResolvedValue([{ ttn: '3', status, statusCode: '103', delivered: false, returned: true }])
+      await syncNovaPoshtaTracking()
+    }
+    const { rows } = await pool.query(`SELECT message FROM order_history WHERE type = 'delivery'`)
+    expect(rows).toEqual([{ message: 'Посилка повертається (ТТН 3): Відмова' }])
+    expect(await orderStatus('R1')).toBe('shipped')
+  })
+
+  it('cancels the unpaid order the shopper replaced, whatever its age', async () => {
+    const { expirePendingPayments } = await import('@/lib/payments/expire-pending')
+    await pendingOrder('OLD', 0, 'wayforpay')
+    await pendingOrder('OTHER', 0, 'wayforpay')
+    probe.mockResolvedValue({ ok: true, status: 'pending' })
+    await expirePendingPayments({ orderNumber: 'OLD' })
+    expect(await orderStatus('OLD')).toBe('cancelled')
+    expect(await orderStatus('OTHER')).toBe('pending_payment')
   })
 
   describe('TTN for cash on delivery', () => {

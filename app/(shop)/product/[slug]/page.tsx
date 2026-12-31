@@ -16,6 +16,7 @@ import {
   getRelatedProducts,
   getFrequentlyBoughtTogether,
   getApprovedReviews,
+  getReviewSummary,
   getAnsweredQuestions,
   getActiveDeliveryMethods,
   getActivePaymentMethods,
@@ -30,7 +31,7 @@ import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { stripPromMarketplaceCopy } from '@/lib/prom-import/scraper'
 import { storefrontMediaUrl, rewritePromHtmlImages } from '@/lib/shop/own-image-url'
 import { stripTags } from '@/lib/text'
-import { summarizeReviews } from '@/lib/shop/review-summary'
+import { REVIEWS_SHOWN, summarizeReviews } from '@/lib/shop/review-summary'
 
 export const dynamic = 'force-dynamic'
 
@@ -163,7 +164,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // lib/shop/review-summary.ts). A separate aggregate query used to live in its
   // own cache entry and could disagree with the list (stale entry) — e.g. the
   // header showing "4.0 (3)" while the review cards rendered empty.
-  const summary = summarizeReviews(reviews)
+  // With more reviews than the list shows, only the database knows the average.
+  const summary = reviews.length < REVIEWS_SHOWN ? summarizeReviews(reviews) : await getReviewSummary(productId)
   const gaId = settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined
 
   // SECURITY: never forward the raw `config` column to the client (Nova
@@ -319,6 +321,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           productId={product.id}
           description={product.description ? rewritePromHtmlImages(product.description, siteUrl) : product.description}
           characteristics={characteristics}
+          reviewCount={summary.count}
           reviews={reviews.map((r) => ({
             id: r.id,
             authorName: r.authorName,

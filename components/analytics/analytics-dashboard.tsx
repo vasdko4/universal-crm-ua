@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Save, Info } from 'lucide-react'
 import {
   saveCampaignSpend,
@@ -87,10 +87,10 @@ export function AnalyticsDashboard({
     const data = new FormData(form)
     const from = String(data.get('from') ?? '')
     const to = String(data.get('to') ?? '')
-    const params = new URLSearchParams()
+    const params = new URLSearchParams({ tab: 'campaigns' })
     if (from) params.set('from', from)
     if (to) params.set('to', to)
-    router.push(`/admin/analytics?${params.toString()}`)
+    router.push(`/admin/statistics?${params.toString()}`)
   }
 
   const saveSpend = async () => {
@@ -102,7 +102,7 @@ export function AnalyticsDashboard({
         campaign: r.campaign,
         spend: spend[`${r.source}\u0000${r.medium}\u0000${r.campaign}`] ?? '',
       }))
-      const res = await saveCampaignSpend(entries)
+      const res = await saveCampaignSpend(entries, report.from, report.to)
       if (res.success) {
         toast.success(t.spendSaved)
         router.refresh()

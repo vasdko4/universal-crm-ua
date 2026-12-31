@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   Search,
   Plus,
@@ -38,6 +38,7 @@ import {
 import { StatusBadge, PaymentBadge } from '@/components/orders/status-badge'
 import { bulkUpdateOrderStatus, updateOrderStatus, type OrderListRow } from '@/app/actions/orders'
 import { getOrderStatusOptions, getPaymentStatusOptions, getDeliveryMethodLabel } from '@/lib/order-status'
+import { NP_LABELS_PER_PDF } from '@/lib/delivery/ttn'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { FilterPresetBar } from '@/components/admin/filter-preset-bar'
 import { BulkActionDrawer } from '@/components/admin/bulk-action-drawer'
@@ -55,7 +56,7 @@ type Stats = { total: number; new: number; active: number; revenue: number }
 function money(v: string | number, locale: string = 'uk') {
   const n = typeof v === 'string' ? Number.parseFloat(v) : v
   const tag = locale === 'ru' ? 'ru-RU' : 'uk-UA'
-  return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(n) + ' ₴'
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: 2 }).format(n) + ' ₴'
 }
 
 function formatDate(d: Date | null, locale: string = 'uk') {
@@ -135,6 +136,7 @@ export function OrdersList({
       const res = await updateOrderStatus(orderId, newStatus)
       if (res.success) {
         toast.success(t.toastStatusUpdated)
+        if (res.refundDue) toast.warning(t.toastRefundDue)
         router.refresh()
       } else {
         toast.error(res.error ?? t.toastError)
@@ -149,6 +151,7 @@ export function OrdersList({
       const res = await bulkUpdateOrderStatus(ids, bulkStatus)
       if (res.success) {
         toast.success(t.toastStatusUpdated)
+        if (res.refundDue) toast.warning(t.toastRefundDue)
         if (res.failedIds && res.failedIds.length > 0) {
           toast.warning(
             `${t.toastBulkPartial}: ${res.failedIds.map((f) => `#${f.id}`).join(', ')}`,
@@ -320,11 +323,18 @@ export function OrdersList({
             >
               {t.clearSelection}
             </Button>
-            <Button type="button" size="sm" variant="outline" asChild>
-              <a href={`/api/admin/np-label?orderIds=${selected.join(',')}`} target="_blank" rel="noopener noreferrer">
-                {t.printTtnBulk}
-              </a>
-            </Button>
+            {Array.from({ length: Math.ceil(selected.length / NP_LABELS_PER_PDF) }, (_, i) => {
+              const from = i * NP_LABELS_PER_PDF
+              const part = selected.slice(from, from + NP_LABELS_PER_PDF)
+              return (
+                <Button key={from} type="button" size="sm" variant="outline" asChild>
+                  <a href={`/api/admin/np-label?orderIds=${part.join(',')}`} target="_blank" rel="noopener noreferrer">
+                    {t.printTtnBulk}
+                    {selected.length > NP_LABELS_PER_PDF ? ` ${from + 1}–${from + part.length}` : ''}
+                  </a>
+                </Button>
+              )
+            })}
             {canEdit && (
               <Button
                 type="button"

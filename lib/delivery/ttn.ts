@@ -21,6 +21,27 @@ export type TtnCargo = {
   cost: number
   weightKg: number
   seats: number
+  /** Box size, cm. Nova Poshta needs it for parcel lockers. */
+  box?: ParcelBox
+}
+
+export type ParcelBox = { width: number; length: number; height: number }
+
+/** Box for the whole order: items stacked on top of each other. Null when any size is missing. */
+export function parcelBoxCm(
+  lines: { width?: unknown; length?: unknown; height?: unknown; quantity: number }[],
+): ParcelBox | null {
+  const box = { width: 0, length: 0, height: 0 }
+  for (const line of lines) {
+    // Lay each item flat: the smallest side is the one that is stacked.
+    const [h, w, l] = [Number(line.width), Number(line.length), Number(line.height)].sort((a, b) => a - b)
+    if (!(h > 0) || !Number.isFinite(l)) return null
+    box.width = Math.max(box.width, w)
+    box.length = Math.max(box.length, l)
+    box.height += h * Math.max(1, line.quantity)
+  }
+  if (!lines.length) return null
+  return { width: Math.ceil(box.width), length: Math.ceil(box.length), height: Math.ceil(box.height) }
 }
 
 /**
@@ -37,7 +58,7 @@ export function parseCodMode(v: unknown): CodMode | null {
 }
 
 type BackwardDelivery = { PayerType: string; CargoType: string; RedeliveryString: string }
-export type InternetDocumentProperties = Record<string, string | BackwardDelivery[]>
+export type InternetDocumentProperties = Record<string, string | BackwardDelivery[] | Record<string, string>[]>
 
 export function digitsPhone(phone: string): string {
   const d = phone.replace(/\D/g, '')
@@ -106,6 +127,17 @@ export function buildInternetDocumentPayload(input: {
     RecipientType: 'PrivatePerson',
   }
 
+  if (input.cargo.box && seats === 1) {
+    props.OptionsSeat = [
+      {
+        volumetricWidth: String(input.cargo.box.width),
+        volumetricLength: String(input.cargo.box.length),
+        volumetricHeight: String(input.cargo.box.height),
+        weight: String(weight),
+      },
+    ]
+  }
+
   if (input.recipient.warehouseRef) {
     if (input.recipient.cityRef) props.CityRecipient = input.recipient.cityRef
     props.RecipientAddress = input.recipient.warehouseRef
@@ -171,6 +203,8 @@ export function parseTtnFromSaveResponse(data: unknown): string | null {
 export function novaPoshtaPrintUrl(apiKey: string, ttn: string): string {
   return novaPoshtaPrintUrlMany(apiKey, [ttn])
 }
+
+export const NP_LABELS_PER_PDF = 50
 
 /** One PDF with labels for several waybills (bulk print). */
 export function novaPoshtaPrintUrlMany(apiKey: string, ttns: string[]): string {

@@ -14,6 +14,9 @@ import type { Locale } from '@/lib/i18n/config'
  */
 export type AdminDictionary = {
   common: {
+    secretClear: string
+    secretKeep: string
+    secretWillClear: string
     save: string
     cancel: string
     delete: string
@@ -187,6 +190,7 @@ export type AdminDictionary = {
     toastTrackingSaved: string
     toastNoteSaved: string
     toastTtnCreated: string
+    ttnUnpaidWarning: string
     toastRefunded: string
     createTtn: string
     ttnForceCreateTitle: string
@@ -201,6 +205,7 @@ export type AdminDictionary = {
     changeConfirmAction: string
     changeConfirmKeep: string
     changeConfirmCancelled: string
+    toastRefundDue: string
     changeConfirmRefunded: string
     changeConfirmPartial: string
     refundConfirmTitle: string
@@ -932,6 +937,10 @@ export type AdminDictionary = {
     npSenderPhoneLabel: string
     npDefaultWeightLabel: string
     npCodLabel: string
+    npPayerLabel: string
+    npPayerSender: string
+    npPayerRecipient: string
+    npPayerHint: string
     npCodUnset: string
     npCodTransfer: string
     npCodControl: string
@@ -1213,6 +1222,7 @@ export type AdminDictionary = {
     cardAddToCart: string
     cardOrders: string
     cardRevenuePeriod: string
+    cardRevenueReceived: string
     cardCost: string
     cardNetProfit: string
     marginLabel: string
@@ -1659,6 +1669,7 @@ export type AdminDictionary = {
     demoLoadedHint: string
     demoLoad: string
     demoRemove: string
+    demoRemoveConfirm: string
     onboardingSubtitle: string
     onboardingPayment: string
     onboardingDelivery: string
@@ -2193,6 +2204,9 @@ export type AdminDictionary = {
 
 const uk: AdminDictionary = {
   common: {
+    secretClear: 'Стерти збережене значення',
+    secretKeep: 'Скасувати',
+    secretWillClear: 'Буде стерто після збереження.',
     save: 'Зберегти',
     cancel: 'Скасувати',
     delete: 'Видалити',
@@ -2406,6 +2420,7 @@ const uk: AdminDictionary = {
     toastTrackingSaved: 'Накладну збережено',
     toastNoteSaved: 'Примітку збережено',
     toastTtnCreated: 'ТТН створено',
+    ttnUnpaidWarning: 'Замовлення не оплачено, і в ТТН немає суми до сплати: посилку віддадуть без грошей.',
     toastRefunded: 'Повернення виконано',
     createTtn: 'Створити ТТН',
     ttnForceCreateTitle: 'Створити нову ТТН?',
@@ -2420,6 +2435,7 @@ const uk: AdminDictionary = {
     changeConfirmAction: 'Так, змінити',
     changeConfirmKeep: 'Ні, залишити',
     changeConfirmCancelled: 'Замовлення буде скасовано, а товар повернеться на склад.',
+    toastRefundDue: 'Замовлення оплачене: гроші самі не повернуться, зробіть повернення в картці замовлення.',
     changeConfirmRefunded:
       'Програма лише запише повернення: гроші покупцеві ви повертаєте самі, товар повернеться на склад. Змінити статус назад не можна.',
     changeConfirmPartial:
@@ -3177,6 +3193,10 @@ const uk: AdminDictionary = {
     npSenderPhoneLabel: 'Телефон відправника',
     npDefaultWeightLabel: 'Вага за замовч. (кг)',
     npCodLabel: 'Післяплата в ТТН',
+    npPayerLabel: 'Хто платить за доставку',
+    npPayerSender: 'Магазин',
+    npPayerRecipient: 'Покупець при отриманні',
+    npPayerHint: 'Покупцеві на сайті показано «за тарифами перевізника». Якщо доставку оплачує він, виберіть «Покупець при отриманні».',
     npCodUnset: 'Не вибрано',
     npCodTransfer: 'Грошовий переказ',
     npCodControl: 'Контроль оплати (за договором з НП)',
@@ -3280,7 +3300,7 @@ const uk: AdminDictionary = {
     optionalLabel: '(необов\'язково)',
     copiedToast: 'Скопійовано',
     copyFailedToast: 'Не вдалося скопіювати',
-    secretStoredHint: 'Секрет збережено. Залиште порожнім, щоб не змінювати, або введіть __CLEAR__, щоб стерти.',
+    secretStoredHint: 'Секрет збережено. Залиште порожнім, щоб не змінювати.',
     copyAria: 'Скопіювати',
     serviceUrlLabel: 'Service URL (сповіщення про платежі)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (повернення клієнта)',
@@ -3461,6 +3481,7 @@ const uk: AdminDictionary = {
     cardAddToCart: 'У кошик',
     cardOrders: 'Замовлення',
     cardRevenuePeriod: 'Виручка за період',
+    cardRevenueReceived: 'з них отримано: {sum}',
     cardCost: 'Закупівля (собівартість)',
     cardNetProfit: 'Чистий прибуток',
     marginLabel: 'Маржа',
@@ -3549,7 +3570,7 @@ const uk: AdminDictionary = {
     applyButton: 'Застосувати',
     roasTitle: 'Кампанії → замовлення → ROAS',
     roasHint:
-      'Виручка — з оплачуваних замовлень (скасовані та неоплачені онлайн-замовлення не враховуються). Витрати вводяться вручну — автоматичного джерела витрат немає.',
+      'Виручка — лише отримані гроші: оплачені замовлення та виконані з післяплатою. Витрати вводяться вручну за вибраний період і рівномірно діляться на його дні.',
     colSource: 'Джерело',
     colMedium: 'Канал',
     colCampaign: 'Кампанія',
@@ -3911,6 +3932,7 @@ const uk: AdminDictionary = {
     demoLoadedHint: 'Демо-товари завантажено. Видаліть їх, коли додасте свої.',
     demoLoad: 'Завантажити демо',
     demoRemove: 'Видалити демо',
+    demoRemoveConfirm: 'Буде видалено назавжди демо-товарів: {{count}}. Ваші власні товари не зміняться.',
     onboardingSubtitle: 'Кілька кроків, щоб магазин був готовий до продажів',
     onboardingPayment: 'Підключіть оплату (WayForPay або Monobank)',
     onboardingDelivery: 'Налаштуйте доставку (Нова Пошта)',
@@ -4451,6 +4473,9 @@ const uk: AdminDictionary = {
 
 const ru: AdminDictionary = {
   common: {
+    secretClear: 'Стереть сохранённое значение',
+    secretKeep: 'Отменить',
+    secretWillClear: 'Будет стёрто после сохранения.',
     save: 'Сохранить',
     cancel: 'Отменить',
     delete: 'Удалить',
@@ -4664,6 +4689,7 @@ const ru: AdminDictionary = {
     toastTrackingSaved: 'Накладная сохранена',
     toastNoteSaved: 'Примечание сохранено',
     toastTtnCreated: 'ТТН создана',
+    ttnUnpaidWarning: 'Заказ не оплачен, и в ТТН нет суммы к оплате: посылку отдадут без денег.',
     toastRefunded: 'Возврат выполнен',
     createTtn: 'Создать ТТН',
     ttnForceCreateTitle: 'Создать новую ТТН?',
@@ -4678,6 +4704,7 @@ const ru: AdminDictionary = {
     changeConfirmAction: 'Да, изменить',
     changeConfirmKeep: 'Нет, оставить',
     changeConfirmCancelled: 'Заказ будет отменён, а товар вернётся на склад.',
+    toastRefundDue: 'Заказ оплачен: деньги сами не вернутся, сделайте возврат в карточке заказа.',
     changeConfirmRefunded:
       'Программа только запишет возврат: деньги покупателю вы возвращаете сами, товар вернётся на склад. Изменить статус обратно нельзя.',
     changeConfirmPartial:
@@ -5435,6 +5462,10 @@ const ru: AdminDictionary = {
     npSenderPhoneLabel: 'Телефон отправителя',
     npDefaultWeightLabel: 'Вес по умолч. (кг)',
     npCodLabel: 'Наложенный платёж в ТТН',
+    npPayerLabel: 'Кто платит за доставку',
+    npPayerSender: 'Магазин',
+    npPayerRecipient: 'Покупатель при получении',
+    npPayerHint: 'Покупателю на сайте показано «по тарифам перевозчика». Если доставку оплачивает он, выберите «Покупатель при получении».',
     npCodUnset: 'Не выбрано',
     npCodTransfer: 'Денежный перевод',
     npCodControl: 'Контроль оплаты (по договору с НП)',
@@ -5538,7 +5569,7 @@ const ru: AdminDictionary = {
     optionalLabel: '(необязательно)',
     copiedToast: 'Скопировано',
     copyFailedToast: 'Не удалось скопировать',
-    secretStoredHint: 'Секрет сохранён. Оставьте пустым, чтобы не менять, или введите __CLEAR__, чтобы стереть.',
+    secretStoredHint: 'Секрет сохранён. Оставьте пустым, чтобы не менять.',
     copyAria: 'Скопировать',
     serviceUrlLabel: 'Service URL (уведомления о платежах)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (возврат клиента)',
@@ -5719,6 +5750,7 @@ const ru: AdminDictionary = {
     cardAddToCart: 'В корзину',
     cardOrders: 'Заказы',
     cardRevenuePeriod: 'Выручка за период',
+    cardRevenueReceived: 'из них получено: {sum}',
     cardCost: 'Закупка (себестоимость)',
     cardNetProfit: 'Чистая прибыль',
     marginLabel: 'Маржа',
@@ -5807,7 +5839,7 @@ const ru: AdminDictionary = {
     applyButton: 'Применить',
     roasTitle: 'Кампании → заказы → ROAS',
     roasHint:
-      'Выручка — из оплачиваемых заказов (отменённые и неоплаченные онлайн-заказы не учитываются). Расходы вводятся вручную — автоматического источника расходов нет.',
+      'Выручка — только полученные деньги: оплаченные заказы и выполненные с наложенным платежом. Расходы вводятся вручную за выбранный период и равномерно делятся на его дни.',
     colSource: 'Источник',
     colMedium: 'Канал',
     colCampaign: 'Кампания',
@@ -6169,6 +6201,7 @@ const ru: AdminDictionary = {
     demoLoadedHint: 'Демо-товары загружены. Удалите их, когда добавите свои.',
     demoLoad: 'Загрузить демо',
     demoRemove: 'Удалить демо',
+    demoRemoveConfirm: 'Будет удалено навсегда демо-товаров: {{count}}. Ваши собственные товары не изменятся.',
     onboardingSubtitle: 'Несколько шагов, чтобы магазин был готов к продажам',
     onboardingPayment: 'Подключите оплату (WayForPay или Monobank)',
     onboardingDelivery: 'Настройте доставку (Новая Почта)',

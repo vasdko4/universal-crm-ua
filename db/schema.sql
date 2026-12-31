@@ -862,6 +862,7 @@ CREATE INDEX IF NOT EXISTS idx_analytics_events_is_bot ON analytics_events (is_b
 CREATE INDEX IF NOT EXISTS idx_analytics_events_country ON analytics_events (country);
 CREATE INDEX IF NOT EXISTS idx_analytics_events_region ON analytics_events (region);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "idempotency_key" varchar(64);
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "locale" varchar(5);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "guest_access_token_hash" varchar(64);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_receipt_id" varchar(64);
 ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "fiscal_status" varchar(20);

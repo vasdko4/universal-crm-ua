@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import { Eye, EyeOff, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +19,7 @@ import {
 import type { StoreSettingsData } from '@/app/actions/settings-store'
 import { triggerPromSync } from '@/app/actions/prom'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { SecretClear } from './secret-clear'
 import type { SectionProps } from './settings-types'
 
 const INTERVAL_OPTIONS = [
@@ -123,6 +124,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t.promTokenHint}</p>
+        {tokenSaved && <SecretClear value={p.apiToken} onChange={(apiToken) => set({ apiToken })} disabled={!canEdit} />}
         {tokenSaved && !tokenTyped && (
           <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
             ● {t.promTokenSaved}

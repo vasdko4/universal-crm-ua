@@ -184,6 +184,9 @@ export function expandFeedOffers(p: FeedProduct): MerchantOffer[] {
         // back to the parent's oldPrice here sent Merchant Center a fake
         // discount for variants that were never on sale (misrepresentation).
         oldPrice: v.oldPrice && v.oldPrice > price ? v.oldPrice : null,
+        // The barcode belongs to the product card, not to each size: the same
+        // GTIN on several offers gets them rejected as duplicates.
+        barcode: null,
         image: v.image || p.image,
         images: p.images,
         sku: v.sku || p.sku,

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   createCategory,
   updateCategory,

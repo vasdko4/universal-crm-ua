@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -24,7 +25,7 @@ import {
 } from '@/lib/shop/queries'
 import { formatPrice } from '@/lib/shop/format'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
-import { getServerDictionary } from '@/lib/i18n/server'
+import { getLocale, getServerDictionary } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
 import { getCanonicalSiteUrl, toAbsolute } from '@/lib/seo'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
@@ -60,9 +61,9 @@ const HOME_CONTENT = {
     noPhoto: 'Немає фото',
     benefits: [
       { title: 'Швидка доставка', text: 'Нова Пошта по всій Україні' },
-      { title: 'Гарантія якості', text: 'Офіційна гарантія на всі товари' },
+      { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів' },
       { title: 'Зручна оплата', text: 'Накладений платіж або за реквізитами' },
-      { title: 'Підтримка 24/7', text: "Завжди на зв'язку та готові допомогти" },
+      { title: 'Підтримка', text: "Допоможемо з вибором і замовленням" },
     ],
   },
   ru: {
@@ -93,12 +94,23 @@ const HOME_CONTENT = {
     noPhoto: 'Нет фото',
     benefits: [
       { title: 'Быстрая доставка', text: 'Нова Пошта по всей Украине' },
-      { title: 'Гарантия качества', text: 'Официальная гарантия на все товары' },
+      { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней' },
       { title: 'Удобная оплата', text: 'Наложенный платёж или по реквизитам' },
-      { title: 'Поддержка 24/7', text: 'Всегда на связи и готовы помочь' },
+      { title: 'Поддержка', text: 'Поможем с выбором и заказом' },
     ],
   },
 } as const
+
+export async function generateMetadata(): Promise<Metadata> {
+  // Set here, not in the root layout: every page without its own canonical
+  // would inherit it and be dropped from search as a copy of the home page.
+  return {
+    alternates: {
+      canonical: localizedPath('/', await getLocale()),
+      languages: { uk: '/', ru: '/ru', 'x-default': '/' },
+    },
+  }
+}
 
 export default async function HomePage() {
   const { locale, dict } = await getServerDictionary()

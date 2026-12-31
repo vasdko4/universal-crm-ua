@@ -56,6 +56,8 @@ export async function POST(req: Request) {
     await settlePayment(callback.orderReference, callback.status, {
       eventType: 'webhook',
       amount: callback.amount,
+      currency: callback.currency,
+      refundedAmount: callback.refundedAmount,
       raw: callback.raw,
       message: typeof callback.raw.status === 'string' ? callback.raw.status : undefined,
     })

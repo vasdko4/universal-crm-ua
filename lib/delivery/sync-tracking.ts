@@ -1,9 +1,13 @@
 import { pool } from '@/lib/db'
 import { trackDocuments } from '@/lib/delivery/nova-poshta'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { parseCodMode } from '@/lib/delivery/ttn'
+import { sendTelegramMessage } from '@/lib/notifications'
 import { decryptSecret } from '@/lib/secrets'
 import { reportError } from '@/lib/server-errors'
 import { getOrderStatusLabel } from '@/lib/order-status'
+
+const RETURN_NOTE = 'Посилка повертається'
 
 export type DeliverySyncResult = {
   ok: boolean
@@ -40,6 +44,8 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
     process.env.NOVA_POSHTA_API_KEY ||
     ''
   ).trim()
+  const codMode = parseCodMode((npRes.rows[0]?.config as Record<string, string> | undefined)?.codMode)
+  const collectsCash = codMode === 'transfer' || codMode === 'control'
   if (!apiKey) {
     return { ...result, ok: false, reason: 'Не задан API-ключ Нова Пошта в настройках доставки' }
   }
@@ -102,7 +108,11 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
 
       // An order marked "shipped" after its parcel was already recorded as
       // delivered must still be closed, although the parcel status is the same.
-      const completes = tracked.delivered && String(row.status) === 'shipped'
+      // Staff may forget to press «shipped», so any order that left is closed.
+      const completes = tracked.delivered && String(row.status) !== 'pending_payment'
+      // The buyer paid at the counter; without this the order stays "unpaid" forever.
+      const collected =
+        tracked.delivered && collectsCash && row.payment_method === 'cod' && row.payment_status === 'unpaid'
       const statusChanged = tracked.status !== String(row.delivery_status ?? '')
       if (!statusChanged && !completes) continue
 
@@ -122,10 +132,12 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
         // write instead of being clobbered with stale values.
         const client = await pool.connect()
         let willEmail = false
+        let refused = false
         try {
           await client.query('BEGIN')
           const res = await client.query(
-            `UPDATE orders SET delivery_status = $1, status = $2, updated_at = now()
+            `UPDATE orders SET delivery_status = $1, status = $2, updated_at = now(),
+                    payment_status = CASE WHEN $7 AND payment_status = 'unpaid' THEN 'paid' ELSE payment_status END
               WHERE id = $3
                 AND delivery_status IS NOT DISTINCT FROM $4
                 AND status = $5
@@ -137,6 +149,7 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
               row.delivery_status ?? null,
               row.status,
               row.tracking_number ?? null,
+              collected,
             ],
           )
           // Compare-and-swap: another sync run (or an operator edit) may
@@ -164,6 +177,21 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
               [row.id, `Статус змінено на «${getOrderStatusLabel('done', 'uk')}»: посилку отримано`],
             )
           }
+          if (collected) {
+            await client.query(
+              `INSERT INTO order_history (order_id, type, message, actor) VALUES ($1, 'payment', $2, 'System')`,
+              [row.id, 'Післяплату отримано: покупець забрав посилку'],
+            )
+          }
+          if (tracked.returned) {
+            const { rowCount } = await client.query(
+              `INSERT INTO order_history (order_id, type, message, actor)
+               SELECT $1, 'delivery', $2, 'System'
+                WHERE NOT EXISTS (SELECT 1 FROM order_history WHERE order_id = $1 AND message LIKE $3 || '%')`,
+              [row.id, `${RETURN_NOTE} (ТТН ${ttn}): ${tracked.status}`, `${RETURN_NOTE} (ТТН ${ttn})`],
+            )
+            refused = Boolean(rowCount)
+          }
           const email = String(row.customer_email ?? '').trim()
           willEmail = statusChanged && notifyCustomers && email !== ''
           if (willEmail) {
@@ -188,6 +216,16 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
         // Count only after COMMIT: a rolled-back change is not an update.
         result.updated++
         if (willEmail) result.emailed++
+        if (refused && settings?.notifications?.telegramEnabled) {
+          const { telegramBotToken: token, telegramChatId: chat } = settings.notifications
+          if (token && chat) {
+            await sendTelegramMessage(
+              token,
+              chat,
+              `↩️ Замовлення №${row.order_number}: покупець не забрав посилку, вона повертається. ТТН ${ttn}.\nКоли посилка буде у вас, скасуйте замовлення, щоб товар повернувся на склад.`,
+            )
+          }
+        }
       } catch (e) {
         result.errors.push(`Заказ №${row.order_number}: ${(e as Error).message}`)
       }

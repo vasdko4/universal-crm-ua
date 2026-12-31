@@ -27,7 +27,12 @@
  * SQL predicate: the shop has the money. Cash on delivery is collected by the
  * carrier, so nobody marks it "paid": a completed order means it was.
  */
-export const ORDER_MONEY_RECEIVED = `(payment_status = 'paid' OR (payment_method = 'cod' AND status = 'done' AND payment_status = 'unpaid'))`
+export const ORDER_MONEY_RECEIVED = `(payment_status IN ('paid', 'partially_refunded') OR (payment_method = 'cod' AND status = 'done' AND payment_status = 'unpaid'))`
+
+/** The same for an aliased orders table. */
+export function moneyReceivedWhere(orderAlias: string): string {
+  return ORDER_MONEY_RECEIVED.replace(/\b(payment_status|payment_method|status)\b(?= )/g, `${orderAlias}.$1`)
+}
 
 export function financialOrdersWhere(orderAlias: string): string {
   return `${orderAlias}.status NOT IN ('cancelled', 'pending_payment') AND ${orderAlias}.payment_status <> 'refunded'`

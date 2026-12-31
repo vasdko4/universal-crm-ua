@@ -85,8 +85,8 @@ export default async function CatalogPage({
   const [{ items, total, page, perPage }, categories, priceBounds, facets] = await Promise.all([
     getCatalogProducts({ ...params, locale }),
     getShopCategories(locale),
-    getPriceBounds({ search: params.search, charFilters: params.charFilters }),
-    getCatalogFacets({ search: params.search, charFilters: params.charFilters }),
+    getPriceBounds(params),
+    getCatalogFacets(params),
   ])
   const topCategories = categories.filter((c) => !c.parentId)
 

@@ -654,6 +654,89 @@ describe.skipIf(!available)('admin actions on a live database', () => {
     })
   })
 
+  describe('demo catalog', () => {
+    it('removes its own products and leaves a shop product with a DEMO- SKU', async () => {
+      const { loadDemoCatalog, removeDemoCatalog, countDemoProducts } = await import('@/app/actions/demo-catalog')
+      const own = await product({ sku: 'DEMO-777' })
+      await loadDemoCatalog()
+      expect(await countDemoProducts()).toBeGreaterThan(0)
+      expect((await removeDemoCatalog()).ok).toBe(true)
+      expect(await countDemoProducts()).toBe(0)
+      expect((await pool.query('SELECT 1 FROM products WHERE id = $1', [own])).rowCount).toBe(1)
+    })
+  })
+
+  describe('order money', () => {
+    const order = async (ref: string, status: string, paymentStatus: string) =>
+      Number((await one(
+        `INSERT INTO orders (order_number, status, payment_method, payment_status, total) VALUES ($1, $2, 'online', $3, 50) RETURNING id`,
+        [ref, status, paymentStatus],
+      )).id)
+    it('warns that a cancelled paid order still holds the money', async () => {
+      const { updateOrderStatus } = await import('@/app/actions/orders')
+      expect(await updateOrderStatus(await order('RD-1', 'new', 'paid'), 'cancelled')).toMatchObject({ success: true, refundDue: true })
+      expect(await updateOrderStatus(await order('RD-2', 'new', 'unpaid'), 'cancelled')).toMatchObject({ success: true, refundDue: false })
+    })
+    it('closes an unshipped order after a full refund', async () => {
+      const { refundOrder } = await import('@/app/actions/orders')
+      await pool.query(`INSERT INTO payment_gateways (code, name, is_active, is_test_mode) VALUES ('liqpay', 'L', true, true)
+                        ON CONFLICT (code) DO UPDATE SET is_test_mode = true`)
+      const id = await order('RD-3', 'new', 'paid')
+      await pool.query(`INSERT INTO payments (gateway_code, order_reference, invoice_id, amount, status) VALUES ('liqpay', 'RD-3', 'TEST-a', 50, 'paid')`)
+      expect((await refundOrder(id)).ok).toBe(true)
+      expect(await one('SELECT status, payment_status FROM orders WHERE id = $1', [id])).toEqual({ status: 'cancelled', payment_status: 'refunded' })
+    })
+    it('does not mark a real invoice paid in test mode', async () => {
+      const { markPaymentPaid } = await import('@/app/actions/payments')
+      const { id } = await one(`INSERT INTO payments (gateway_code, order_reference, invoice_id, amount, status) VALUES ('liqpay', 'RD-4', 'real-1', 50, 'pending') RETURNING id`)
+      expect((await markPaymentPaid(Number(id))).ok).toBe(false)
+      expect((await one('SELECT status FROM payments WHERE id = $1', [id])).status).toBe('pending')
+    })
+    it('keeps at least one way to pay', async () => {
+      const { updatePaymentMethod } = await import('@/app/actions/settings')
+      await pool.query(`INSERT INTO payment_methods (code, name, is_active) VALUES ('cod', 'C', true), ('requisites', 'R', true) ON CONFLICT (code) DO UPDATE SET is_active = true`)
+      await pool.query(`UPDATE payment_methods SET is_active = false WHERE code NOT IN ('cod', 'requisites')`)
+      expect((await updatePaymentMethod('cod', { isActive: false, config: {} })).ok).toBe(true)
+      expect((await updatePaymentMethod('requisites', { isActive: false, config: {} })).ok).toBe(false)
+    })
+  })
+
+  describe('fixes of the map audit', () => {
+    it('counts only received money as campaign and dashboard revenue', async () => {
+      await pool.query('TRUNCATE orders, payments CASCADE')
+      await pool.query(
+        `INSERT INTO orders (order_number, status, payment_status, payment_method, total, utm_source, customer_phone) VALUES
+         ('M1', 'new', 'paid', 'online', 100, 'ads', '1'), ('M2', 'new', 'unpaid', 'requisites', 1000, 'ads', '2'),
+         ('M3', 'done', 'unpaid', 'cod', 30, 'ads', '3')`,
+      )
+      const { getCampaignReport, getStatsSummary, getCustomerInsights } = await import('@/app/actions/analytics')
+      const { getOrderStats } = await import('@/app/actions/orders')
+      expect((await getCampaignReport()).totals).toMatchObject({ orders: 3, revenue: 130 })
+      expect(await getStatsSummary(30)).toMatchObject({ revenue: 1130, receivedRevenue: 130 })
+      expect((await getOrderStats()).revenue).toBe(130)
+
+      expect((await getCustomerInsights(30)).topCustomers[0].phone).toBe('2')
+      session.user.permissions = ['statistics']
+      expect((await getCustomerInsights(30)).topCustomers.map((c) => c.phone)).toEqual(['', '', ''])
+      session.user.permissions = ['*']
+    })
+
+    it('a role gets only the permissions the editor offers', async () => {
+      const { saveRole } = await import('@/app/actions/users')
+      expect(await saveRole({ code: 'sneaky', name: 'S', permissions: ['*', 'users', 'orders:read', 'nonsense'] })).toMatchObject({ success: true })
+      const { rows } = await pool.query(`SELECT permissions FROM roles WHERE code = 'sneaky'`)
+      expect(rows[0].permissions).toEqual(['orders:read'])
+    })
+
+    it('refuses an order for a deleted product or without any price', async () => {
+      const { createOrder } = await import('@/app/actions/orders')
+      const base = { customerName: 'A', customerPhone: '0671112233' }
+      const item = { name: 'X', price: 10, quantity: 1 }
+      expect((await createOrder({ ...base, items: [{ ...item, productId: 999999 }] } as never)).success).toBe(false)
+      expect((await createOrder({ ...base, items: [{ ...item, productId: null, price: 0 }] } as never)).success).toBe(false)
+    })
+  })
+
   describe('owner-only actions', () => {
     it('refuses staff even when their role has the technical permissions', async () => {
       session.user.permissions = ['logs', 'system_cron', 'system_updates']

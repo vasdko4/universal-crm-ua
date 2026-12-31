@@ -46,7 +46,16 @@ export async function claimPromoSlotTx(tx: PromoTx, promotionId: number): Promis
         sql`(${promotions.usageLimit} IS NULL OR ${promotions.usedCount} < ${promotions.usageLimit})`,
       ),
     )
-    .returning({ id: promotions.id })
+    .returning({ id: promotions.id, usedCount: promotions.usedCount, usageLimit: promotions.usageLimit })
+  if (updated && updated.usageLimit != null && updated.usedCount >= updated.usageLimit) {
+    // The last use is gone: cached badges and the banner must not promise it any more.
+    try {
+      const { revalidateStorefront } = await import('@/lib/shop/cache')
+      revalidateStorefront()
+    } catch {
+      // Outside a request (cron) there is nothing to revalidate; the cache expires by itself.
+    }
+  }
   return Boolean(updated)
 }
 

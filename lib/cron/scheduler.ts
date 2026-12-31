@@ -80,6 +80,9 @@ export async function runJob(id: string): Promise<void> {
         // The route has recorded its own result, which can be an error even
         // with a 200 (a backup whose off-site copy failed): do not overwrite it.
         console.log(`[cron-scheduler] ${id}: ok`)
+      } else if (res.status === 409) {
+        // Another trigger is running it right now and records its own result.
+        console.log(`[cron-scheduler] ${id}: already running`)
       } else {
         const text = (await res.text()).slice(0, 200)
         await recordCronRun(id, 'error', `HTTP ${res.status}: ${text}`)

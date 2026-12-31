@@ -40,6 +40,7 @@ const PROMOTIONS_CONTENT = {
     viewAllDiscounts: 'Дивитися всі товари зі знижками',
     endsPrefix: 'до',
     noEnd: 'Безстрокова акція',
+    minOrder: 'замовлення від',
     toCatalog: 'До каталогу',
   },
   ru: {
@@ -50,6 +51,7 @@ const PROMOTIONS_CONTENT = {
     viewAllDiscounts: 'Смотреть все товары со скидками',
     endsPrefix: 'до',
     noEnd: 'Бессрочная акция',
+    minOrder: 'заказ от',
     toCatalog: 'В каталог',
   },
 } as const
@@ -135,6 +137,7 @@ export default async function PromotionsPage() {
                   {promo.endsAt
                     ? `${c.endsPrefix} ${dateFmt.format(new Date(promo.endsAt))}`
                     : c.noEnd}
+                  {promo.minOrderAmount ? ` · ${c.minOrder} ${formatPrice(promo.minOrderAmount, 'UAH', locale)}` : ''}
                 </p>
                 {promo.endsAt && (
                   <div className="mt-3">

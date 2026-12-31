@@ -104,6 +104,9 @@ export type AdsSpendEntry = {
   medium: string
   campaign: string
   spend: number
+  /** Days (YYYY-MM-DD, inclusive) the money was spent on; missing on old entries. */
+  from?: string
+  to?: string
 }
 
 export type AdsSpendSettings = {
@@ -327,15 +330,15 @@ export const DEFAULTS: StoreSettingsData = {
   homeBenefits: {
     uk: [
       { title: 'Швидка доставка', text: 'Нова Пошта та Укрпошта по всій Україні', iconUrl: '' },
-      { title: 'Гарантія якості', text: 'Офіційна гарантія на всі товари', iconUrl: '' },
+      { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів', iconUrl: '' },
       { title: 'Зручна оплата', text: 'Накладений платіж або онлайн', iconUrl: '' },
-      { title: 'Підтримка 24/7', text: "Завжди на зв'язку та готові допомогти", iconUrl: '' },
+      { title: 'Підтримка', text: "Допоможемо з вибором і замовленням", iconUrl: '' },
     ],
     ru: [
       { title: 'Быстрая доставка', text: 'Нова Пошта и Укрпошта по всей Украине', iconUrl: '' },
-      { title: 'Гарантия качества', text: 'Официальная гарантия на все товары', iconUrl: '' },
+      { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней', iconUrl: '' },
       { title: 'Удобная оплата', text: 'Наложенный платёж или онлайн', iconUrl: '' },
-      { title: 'Поддержка 24/7', text: 'Всегда на связи и готовы помочь', iconUrl: '' },
+      { title: 'Поддержка', text: 'Поможем с выбором и заказом', iconUrl: '' },
     ],
   },
   minOrder: { enabled: false, amount: 0 },
@@ -542,10 +545,13 @@ export function normalizeAdsSpend(stored: unknown): AdsSpendSettings {
     const spendNum = Number(r.spend)
     if (!source || !Number.isFinite(spendNum) || spendNum < 0) continue
     // Last write wins on duplicate keys, like a key-value store would.
-    const key = `${source}\u0000${medium}\u0000${campaign}`
-    const spend = Math.round(spendNum * 100) / 100
-    const idx = entries.findIndex((e) => `${e.source}\u0000${e.medium}\u0000${e.campaign}` === key)
-    const entry = { source, medium, campaign, spend }
+    const day = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null)
+    const from = day(r.from)
+    const to = day(r.to)
+    const period = from && to && from <= to ? { from, to } : {}
+    const keyOf = (e: AdsSpendEntry) => [e.source, e.medium, e.campaign, e.from ?? '', e.to ?? ''].join('\u0000')
+    const entry: AdsSpendEntry = { source, medium, campaign, spend: Math.round(spendNum * 100) / 100, ...period }
+    const idx = entries.findIndex((e) => keyOf(e) === keyOf(entry))
     if (idx >= 0) entries[idx] = entry
     else entries.push(entry)
   }

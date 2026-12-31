@@ -11,6 +11,7 @@ import { FavoriteButton } from '@/components/shop/favorite-button'
 import { OneClickBuyButton } from '@/components/shop/one-click-buy'
 import { PaymentDeliveryBadges, type SafeMethod } from '@/components/shop/payment-delivery-badges'
 import { PromoTimer } from '@/components/shop/promo-timer'
+import { purchaseLimit } from '@/lib/shop/purchase-limit'
 import { useCart, formatPrice } from '@/lib/shop/cart-context'
 import { galleryMediaPath, galleryMediaPathList } from '@/lib/shop/own-image-url'
 import { useI18n } from '@/lib/i18n/client'
@@ -74,12 +75,12 @@ export function ProductPurchasePanel({
   // Effective price / stock: from the chosen variant, else the product aggregate.
   const price = selectedVariant?.price ?? product.price
   const oldPrice = selectedVariant ? selectedVariant.oldPrice : product.oldPrice
-  const maxQty = selectedVariant?.quantity ?? product.quantity
+  const maxQty = purchaseLimit(product, selectedVariant?.quantity ?? product.quantity)
   const available = hasVariants ? (selectedVariant ? selectedVariant.inStock : product.inStock) : product.inStock
 
   // Availability is shown as a band, never the exact count: under 10 shows
   // the low-stock wording, 10 or more shows "10+".
-  const isLowStockBand = maxQty != null && maxQty >= 1 && maxQty < 10
+  const isLowStockBand = !product.isPreorder && maxQty != null && maxQty >= 1 && maxQty < 10
   const stockBandLabel = isLowStockBand
     ? tp.lowStockBand
     : maxQty != null && maxQty >= 10

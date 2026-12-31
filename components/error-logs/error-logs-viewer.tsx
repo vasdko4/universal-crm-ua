@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
-import { toast } from 'sonner'
+import { toast } from '@/lib/admin-toast'
 import {
   getErrorLogs,
   setErrorLogResolved,

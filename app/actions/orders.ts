@@ -20,7 +20,7 @@ import { ORDER_STATUSES, PAYMENT_STATUSES, getOrderStatusLabel, getPaymentStatus
 import { normalizeUaPhone } from '@/lib/shop/phone'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
-import { financialOrdersWhere, financialPaymentsJoin, netOrderTotal } from '@/lib/analytics/financial'
+import { financialOrdersWhere, financialPaymentsJoin, moneyReceivedWhere, netOrderTotal } from '@/lib/analytics/financial'
 import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -28,7 +28,7 @@ import { isUniqueViolation } from '@/lib/db/errors'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import { createGuestAccessToken } from '@/lib/orders/guest-token'
 import { getProductSlugMap } from '@/lib/shop/queries'
-import { restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
+import { cancelRefundedUnshipped, restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 
 export async function listOrders(params: OrderListParams = {}) {
   await assertPermission('orders')
@@ -129,7 +129,7 @@ export async function getOrderStats() {
       COUNT(*)::int AS total,
       COUNT(*) FILTER (WHERE o.status = 'new')::int AS new,
       COUNT(*) FILTER (WHERE o.status NOT IN ('done','cancelled'))::int AS active,
-      COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.payment_status = 'paid' AND ${financialOrdersWhere('o')}), 0)::float AS revenue
+      COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE ${moneyReceivedWhere('o')} AND ${financialOrdersWhere('o')}), 0)::float AS revenue
     FROM orders o ${financialPaymentsJoin('o', 'p')}
   `)
   return res.rows[0] as { total: number; new: number; active: number; revenue: number }
@@ -301,25 +301,29 @@ export async function bulkUpdateOrderStatus(ids: number[], status: string) {
   // not silently abort the rest either: every failure is collected into
   // failedIds so the admin sees exactly what did not update.
   let updated = 0
+  let refundDue = 0
   const failedIds: BulkStatusFailure[] = []
   for (const id of unique) {
     try {
       const res = await updateOrderStatus(id, status)
-      if (res.success) updated += 1
+      if (res.success) {
+        updated += 1
+        if ('refundDue' in res && res.refundDue) refundDue += 1
+      }
       else failedIds.push({ id, error: res.error ?? 'Unknown error' })
     } catch (e) {
       failedIds.push({ id, error: e instanceof Error ? e.message : 'Unknown error' })
     }
   }
   revalidatePath('/admin/orders')
-  return { success: true, updated, failed: failedIds.length, failedIds }
+  return { success: true, updated, refundDue, failed: failedIds.length, failedIds }
 }
 
 export async function refundOrder(orderId: number, amount?: number) {
   const me = await assertWritePermission('orders')
   await assertWritePermission('payments')
   if (!Number.isInteger(orderId) || orderId < 1) {
-    return { ok: false, message: 'Некорректний id замовлення' }
+    return { ok: false, message: 'Некоректний id замовлення' }
   }
   // 3.4.109 #13/#16: refundPayment has no rate limit of its own (verified),
   // so the admin refund path is capped here — 10/min per admin. Amount
@@ -335,7 +339,6 @@ export async function refundOrder(orderId: number, amount?: number) {
     .select()
     .from(payments)
     .where(eq(payments.orderReference, order.orderNumber))
-    .orderBy(desc(payments.createdAt))
     .limit(1)
   if (!payment) return { ok: false, message: 'Онлайн-платіж не знайдено — змініть статус вручну' }
   const { refundPayment } = await import('@/app/actions/payments')
@@ -408,14 +411,14 @@ export async function createOrder(input: {
   }
   if (input.customerId != null) {
     if (!Number.isInteger(input.customerId) || input.customerId < 1) {
-      return { success: false, error: 'Некорректний id клієнта' }
+      return { success: false, error: 'Некоректний id клієнта' }
     }
     const [customer] = await db
       .select({ id: customers.id })
       .from(customers)
       .where(and(eq(customers.id, input.customerId), sql`${customers.deletedAt} IS NULL`))
       .limit(1)
-    if (!customer) return { success: false, error: 'Клієнт не знайдений' }
+    if (!customer) return { success: false, error: 'Клієнта не знайдено' }
   }
   // BUGFIX: quantities were never validated. A line with quantity = -5 passed
   // `applyOrderFulfillment`'s `quantity >= -5` check and INFLATED warehouse
@@ -431,8 +434,20 @@ export async function createOrder(input: {
       return { success: false, error: `Некоректна кількість для позиції «${item.name ?? '?'}»: ${item.quantity}` }
     }
     if (!Number.isFinite(item.price) || item.price < 0 || item.price >= MONEY_12_2_MAX) {
-      return { success: false, error: `Некоректна ціна для позиції «${item.name ?? '?'}` }
+      return { success: false, error: `Некоректна ціна для позиції «${item.name ?? '?'}»` }
     }
+  }
+  if (input.items.every((i) => i.price === 0)) {
+    return { success: false, error: 'Вкажіть ціну хоча б для однієї позиції' }
+  }
+  const productIds = [...new Set(input.items.map((i) => i.productId).filter((id): id is number => id != null))]
+  if (productIds.length > 0) {
+    const known = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(and(inArray(products.id, productIds), sql`${products.deletedAt} IS NULL`))
+    const missing = input.items.find((i) => i.productId != null && !known.some((k) => k.id === i.productId))
+    if (missing) return { success: false, error: `Товар «${missing.name}» видалено або не існує` }
   }
   // BUGFIX: a variantId from another product used to pass through — stock was
   // then deducted from the wrong variant row. Mirror the storefront check.
@@ -578,7 +593,7 @@ export async function createOrder(input: {
 export async function updateOrderStatus(id: number, status: string) {
   const user = await assertWritePermission('orders')
   if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
+    return { success: false, error: 'Некоректний id замовлення' }
   }
   if (!ORDER_STATUSES.some((s) => s.value === status)) {
     return { success: false, error: 'Невідомий статус' }
@@ -600,7 +615,8 @@ export async function updateOrderStatus(id: number, status: string) {
       discount_total: string | null
       total: string | null
       customer_name: string | null
-    }>(`SELECT id, status, tracking_number, order_number, promo_code, auto_discount_id,
+      payment_status: string | null
+    }>(`SELECT id, status, payment_status, tracking_number, order_number, promo_code, auto_discount_id,
               auto_discount_amount, discount_total, total, customer_name
          FROM orders WHERE id = $1 FOR UPDATE`, [id])
     const current = locked.rows[0]
@@ -694,6 +710,9 @@ export async function updateOrderStatus(id: number, status: string) {
       prev: current.status,
       trackingNumber: current.tracking_number,
       orderNumber: current.order_number,
+      refundDue:
+        status === 'cancelled' &&
+        (current.payment_status === 'paid' || current.payment_status === 'partially_refunded'),
     }
   })
   if (!result.success) return result
@@ -701,6 +720,9 @@ export async function updateOrderStatus(id: number, status: string) {
 
   if (promoReleased.length > 0) {
     await addHistory(id, 'note', `Использование промокода освобождено (отмена заказа): ${promoReleased.join(', ')}`)
+  }
+  if (result.refundDue) {
+    await addHistory(id, 'payment', '⚠ Отменён оплаченный заказ: деньги покупателю ещё не возвращены')
   }
   const label = getOrderStatusLabel(status, user.locale)
   const t = getAdminDictionary(user.locale).auditLog
@@ -717,7 +739,7 @@ export async function updateOrderStatus(id: number, status: string) {
   })
   revalidatePath('/admin/orders')
   revalidatePath(`/admin/orders/${id}`)
-  return { success: true }
+  return { success: true, refundDue: Boolean(result.refundDue) }
 }
 
 export async function updateOrderPayment(id: number, paymentStatus: string): Promise<{ success: boolean; error?: string }> {
@@ -727,7 +749,7 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
   const user = await assertWritePermission('orders')
   await assertWritePermission('payments')
   if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
+    return { success: false, error: 'Некоректний id замовлення' }
   }
   if (!PAYMENT_STATUSES.some((s) => s.value === paymentStatus)) {
     return { success: false, error: 'Невідомий статус оплати' }
@@ -794,6 +816,7 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
       if (current.status !== 'cancelled') {
         await restoreStockOnce(id, client)
       }
+      await cancelRefundedUnshipped(id, user.name, client)
       // BUGFIX (audit P1, 3.4.96): stamp the refunded amount on the payment
       // row, like the gateway/admin refund paths do (finalizeRefundReserve).
       // Analytics nets order revenue by payments.refunded_amount — without
@@ -810,8 +833,13 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
       if (payment) {
         await tx
           .update(payments)
-          .set({ refundedAmount: payment.amount, updatedAt: new Date() })
-          .where(eq(payments.orderReference, current.orderNumber))
+          .set({ refundedAmount: payment.amount, updatedAt: new Date(), status: paymentStatus })
+          .where(
+            and(
+              eq(payments.orderReference, current.orderNumber),
+              inArray(payments.status, ['paid', 'partially_refunded']),
+            ),
+          )
       }
     }
     return {
@@ -867,7 +895,7 @@ export async function updateOrderDelivery(
 ): Promise<{ success: boolean; error?: string }> {
   const user = await assertWritePermission('orders')
   if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
+    return { success: false, error: 'Некоректний id замовлення' }
   }
   // 3.4.109 #13: delivery fields are capped like createOrder — an unbounded
   // city/branch/address used to hit the varchar columns as a 500, and an
@@ -943,7 +971,7 @@ export async function updateOrderDelivery(
 export async function updateOrderNote(id: number, note: string): Promise<{ success: boolean; error?: string }> {
   await assertWritePermission('orders')
   if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
+    return { success: false, error: 'Некоректний id замовлення' }
   }
   if (typeof note !== 'string' || note.length > 5000) {
     return { success: false, error: 'Примітка занадто довга' }
