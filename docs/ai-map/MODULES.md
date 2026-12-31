@@ -25,13 +25,13 @@
 | [reviews](#reviews) | 14 | 1977 | 51 | product_questions, product_reviews | shared, ui, security, i18n, storefront, auth и ещё 3 |
 | [content](#content) | 20 | 3352 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1673 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
-| [catalog](#catalog) | 65 | 11897 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
+| [catalog](#catalog) | 65 | 11898 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
 | [settings](#settings) | 24 | 4651 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1687 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
 | [storefront](#storefront) | 52 | 13521 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16366 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16399 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 16 | 634 | 41 | customers | i18n, db, storefront, analytics |
 
 ## i18n
@@ -729,7 +729,7 @@
 | [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 89 | 1 |  |
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 74 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
-| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 202 | 2 |  |
+| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 203 | 2 |  |
 | [components/trash-manager.tsx](../../components/trash-manager.tsx) | 278 | 1 |  |
 | [lib/csv.ts](../../lib/csv.ts) | 15 | 1 | Escape a value for CSV: wrap in quotes and double any inner quotes. |
 | [lib/import-csv.ts](../../lib/import-csv.ts) | 182 | 4 | CSV parsing for the admin product import. |
@@ -979,9 +979,9 @@
 | [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
-| [README.docker.md](../../README.docker.md) | 261 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
-| [README.local.md](../../README.local.md) | 112 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 295 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
+| [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
+| [README.md](../../README.md) | 323 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
