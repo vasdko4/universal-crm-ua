@@ -14,7 +14,7 @@
  *   node --env-file=.env.local scripts/db-restore-backup.mjs db-backups/2026-10-01-003000.jsonl.gz.enc
  *   node --env-file=.env.local scripts/db-restore-backup.mjs ./backup.jsonl.gz.enc
  *   node --env-file=.env.local scripts/db-restore-backup.mjs ./backup.jsonl.gz   # legacy plaintext, still works
- *   node --env-file=.env.local scripts/db-restore-backup.mjs --latest   # newest backup in Blob
+ *   node --env-file=.env.local scripts/db-restore-backup.mjs --latest   # newest in BACKUP_DIR, else in Blob
  *
  * Env: DATABASE_URL, BLOB_READ_WRITE_TOKEN (only for Blob sources),
  *   BACKUP_ENCRYPTION_KEY (+ BACKUP_ENCRYPTION_KEY_<keyId> for retained old
@@ -25,16 +25,25 @@
 import { Pool } from 'pg'
 import { list } from '@vercel/blob'
 import { createReadStream } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { resolve, sep } from 'node:path'
+import { readFile, readdir } from 'node:fs/promises'
+import { join, resolve, sep } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { StringDecoder } from 'node:string_decoder'
 import { createGunzip } from 'node:zlib'
 import { createDecipheriv } from 'node:crypto'
 
 const BACKUP_PREFIX = 'db-backups/'
+// Same default as lib/shop/db-backup.ts.
+const BACKUP_DIR = resolve(process.env.BACKUP_DIR || '/app/data/backups')
 
-const arg = process.argv[2]
+/** Path of the newest nightly backup on this server, if there is one. */
+async function latestLocalBackup() {
+  const names = await readdir(BACKUP_DIR).catch(() => [])
+  const newest = names.filter((n) => /^\d{4}-.*\.jsonl\.gz(\.enc)?$/.test(n)).sort().at(-1)
+  return newest ? join(BACKUP_DIR, newest) : null
+}
+
+let arg = process.argv[2]
 if (!arg) {
   console.error('Usage: node --env-file=.env.local scripts/db-restore-backup.mjs <blob-pathname | local-file | --latest>')
   process.exit(1)
@@ -58,6 +67,7 @@ function revive(value) {
 }
 
 async function loadBackup() {
+  if (arg === '--latest') arg = (await latestLocalBackup()) ?? arg
   // Audit F1 (3.4.96): '--latest' must pass this guard — the old guard
   // threw for it (`arg === '--latest' || ...`) before the listing branch
   // below could ever run. Note the trap: just deleting that disjunct is
@@ -91,10 +101,10 @@ async function loadBackup() {
       },
     }
   }
-  // Refuse to read outside the working directory (path traversal via CLI arg).
+  // Refuse to read outside the working and the backup directory (path traversal via CLI arg).
   const resolved = resolve(arg)
   const cwd = resolve('.')
-  if (resolved !== cwd && !resolved.startsWith(cwd + sep)) {
+  if (resolved !== cwd && !resolved.startsWith(cwd + sep) && !resolved.startsWith(BACKUP_DIR + sep)) {
     throw new Error(`Refusing to read file outside the working directory: ${arg}`)
   }
   return {
@@ -156,11 +166,11 @@ const BACKUP_TAG_BYTES = 16
 const BACKUP_NONCE_BYTES = 12
 const BACKUP_KEY_BYTES = 32
 
-function currentBackupKeyId() {
+// Without an explicit id the app stamps the month of the backup, so the one
+// key it has fits every month: last month's backup must open in this one too.
+function isCurrentBackupKeyId(keyId) {
   const explicit = process.env.BACKUP_ENCRYPTION_KEY_ID?.trim()
-  if (explicit) return explicit
-  const now = new Date()
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+  return explicit ? keyId === explicit : /^\d{4}-\d{2}$/.test(keyId)
 }
 
 function decodeBackupKey(raw, envVar) {
@@ -190,7 +200,7 @@ function resolveBackupKey(keyId) {
   const retainedVar = `BACKUP_ENCRYPTION_KEY_${keyId}`
   const retained = process.env[retainedVar]
   if (retained) return decodeBackupKey(retained, retainedVar)
-  if (keyId === currentBackupKeyId()) {
+  if (isCurrentBackupKeyId(keyId)) {
     const current = process.env.BACKUP_ENCRYPTION_KEY
     if (current) return decodeBackupKey(current, 'BACKUP_ENCRYPTION_KEY')
   }
@@ -453,6 +463,17 @@ try {
     const again = await rowLines.next() // skip the manifest line on the second pass
     if (again.done) throw new Error('Backup file is empty')
   }
+  // The dump goes table by table in alphabetical order, so a child table can
+  // come before its parent (product_variants before products). Foreign keys
+  // are taken off for the load and put back, and so checked, before COMMIT.
+  const { rows: foreignKeys } = await client.query(
+    `SELECT format('ALTER TABLE %s DROP CONSTRAINT %I', conrelid::regclass, conname) AS drop,
+            format('ALTER TABLE %s ADD CONSTRAINT %I %s', conrelid::regclass, conname, pg_get_constraintdef(oid)) AS add
+       FROM pg_constraint
+      WHERE contype = 'f' AND connamespace = 'public'::regnamespace`,
+  )
+  for (const fk of foreignKeys) await client.query(fk.drop)
+
   const truncated = new Set(tableNames)
   if (tableNames.length > 0) {
     console.log(`TRUNCATE ${tableNames.length} tables (CASCADE) …`)
@@ -554,6 +575,7 @@ try {
     )
     console.log(`  ${table}.id: sequence ${seq} → MAX(id) (legacy manifest, no recorded positions)`)
   }
+  for (const fk of foreignKeys) await client.query(fk.add)
   await client.query('COMMIT')
   console.log(`✓ Restored ${total} rows into ${truncated.size} tables from ${label}`)
 } catch (e) {

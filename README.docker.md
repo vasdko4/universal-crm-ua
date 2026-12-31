@@ -235,7 +235,7 @@ docker compose restart db # Перезапустить БД
 ```bash
 # Измените порт в docker-compose.yml:
 ports:
-  - "8080:3000"   # Доступ через http://localhost:8080
+  - "127.0.0.1:8080:3000"   # Доступ через http://localhost:8080
 ```
 
 **Мало памяти при сборке:**

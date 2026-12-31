@@ -150,9 +150,9 @@ if [[ ! -f .env ]]; then
   fi
   if [[ -n "$DOMAIN" ]]; then
     PUBLIC_URL="https://${DOMAIN}"
-  elif [[ -n "$PUBLIC_IP" ]]; then
-    PUBLIC_URL="http://${PUBLIC_IP}:3000"
   else
+    # Порт 3000 открыт только на самом сервере (docker-compose.yml), поэтому
+    # без домена адрес — localhost: с другого компьютера через SSH-туннель.
     PUBLIC_URL="http://localhost:3000"
   fi
 
@@ -180,7 +180,9 @@ if [[ ! -f .env ]]; then
     FTP_USER_VAL=""
     FTP_PASSWORD_VAL=""
   fi
-  PROJECT_NAME_VAL="$(basename "$PWD")"
+  # Compose принимает только строчные буквы, цифры, «-» и «_».
+  PROJECT_NAME_VAL="$(basename "$PWD" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]//g; s/^[_-]*//')"
+  PROJECT_NAME_VAL="${PROJECT_NAME_VAL:-magazine}"
 
   cat > .env <<ENVEOF
 # Сгенерировано автоматически скриптом start.sh (Magazine 3.0)
@@ -230,6 +232,19 @@ ENVEOF
   echo "Без этого ключа зашифрованные бэкапы (.jsonl.gz.enc) восстановить НЕВОЗМОЖНО — см. docs/db-backup.md. Не копируйте ключ в тикеты и логи."
 else
   ok "Файл .env уже существует — используем его"
+fi
+
+# .env от версии до 3.4.109 не содержит ключа, а без него бэкапы не пишутся.
+if ! grep -q '^BACKUP_ENCRYPTION_KEY=.' .env; then
+  BACKUP_KEY_VALUE=$(if command -v openssl &>/dev/null; then openssl rand -base64 32; else head -c 32 /dev/urandom | base64; fi)
+  BACKUP_KEY_ID_VALUE=$(date -u +%Y-%m 2>/dev/null || echo current)
+  # Последняя строка .env может быть без перевода строки.
+  printf '\n%s\n%s\n' "BACKUP_ENCRYPTION_KEY=${BACKUP_KEY_VALUE}" "BACKUP_ENCRYPTION_KEY_ID=${BACKUP_KEY_ID_VALUE}" >> .env
+  chmod 600 .env
+  echo ""
+  echo "В .env добавлен BACKUP_ENCRYPTION_KEY (keyId ${BACKUP_KEY_ID_VALUE}) — сохраните его в менеджер паролей И в офлайн-копию:"
+  echo "  ${BACKUP_KEY_VALUE}"
+  echo "Без этого ключа зашифрованные бэкапы восстановить НЕВОЗМОЖНО — см. docs/db-backup.md."
 fi
 
 # ── 2b. Firewall ────────────────────────────────────────────────────
@@ -309,6 +324,13 @@ if [[ -n "${DOMAIN_SHOW}" ]]; then
   echo "  Let's Encrypt для ${DOMAIN_SHOW} (nginx настраивать не нужно)."
   echo "  Убедитесь, что A-запись домена указывает на IP этого сервера"
   echo "  и порты 80/443 открыты — сертификат выпустится за ~1 минуту."
+fi
+if [[ -z "${DOMAIN_SHOW}" ]]; then
+  echo ""
+  echo "  Без домена магазин доступен только с этого компьютера (localhost:3000)."
+  echo "  Если это удалённый сервер, откройте SSH-туннель и зайдите на"
+  echo "  http://localhost:3000 со своего компьютера:"
+  echo "    ssh -L 3000:localhost:3000 <пользователь>@<IP-сервера>"
 fi
 if [[ -n "${FTP_PASS_SHOW}" ]]; then
   echo ""
