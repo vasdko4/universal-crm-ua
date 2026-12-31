@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Package } from 'lucide-react'
 import { getMyOrders } from '@/app/actions/shop'
+import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { formatPrice } from '@/lib/shop/format'
 import { Button } from '@/components/ui/button'
 import { getLocale, getDictionary } from '@/lib/i18n/server'
@@ -16,14 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: dict.account.navOrders }
 }
 
-export default async function MyOrdersPage() {
+export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const page = Math.min(1000, Math.max(1, Math.trunc(Number((await searchParams).page)) || 1))
   const locale = await getLocale()
   const dict = getDictionary(locale)
   const t = dict.account
   let orders: Awaited<ReturnType<typeof getMyOrders>> = []
   let loadError = false
   try {
-    orders = await getMyOrders()
+    orders = await getMyOrders(page)
   } catch (e) {
     loadError = true
     console.error('[account/orders] page failed:', e)
@@ -43,7 +45,7 @@ export default async function MyOrdersPage() {
             </Button>
           }
         />
-      ) : orders.length === 0 ? (
+      ) : orders.length === 0 && page === 1 ? (
         <EmptyState
           icon={Package}
           title={t.noOrders}
@@ -133,6 +135,22 @@ export default async function MyOrdersPage() {
               </div>
             </article>
           ))}
+          {(page > 1 || orders.length === MY_ORDERS_PAGE_SIZE) && (
+            <nav className="flex justify-between gap-3">
+              {page > 1 ? (
+                <Button asChild variant="outline">
+                  <Link href={localizedPath(`/account/orders?page=${page - 1}`, locale)}>{t.newerOrders}</Link>
+                </Button>
+              ) : (
+                <span />
+              )}
+              {orders.length === MY_ORDERS_PAGE_SIZE && (
+                <Button asChild variant="outline">
+                  <Link href={localizedPath(`/account/orders?page=${page + 1}`, locale)}>{t.olderOrders}</Link>
+                </Button>
+              )}
+            </nav>
+          )}
         </div>
       )}
     </div>

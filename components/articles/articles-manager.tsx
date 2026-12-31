@@ -112,7 +112,11 @@ export function ArticlesManager({
 
   function handleToggleStatus(a: Article) {
     startTransition(async () => {
-      await toggleArticleStatus(a.id, a.status === 'published' ? 'draft' : 'published')
+      const res = await toggleArticleStatus(a.id, a.status === 'published' ? 'draft' : 'published')
+      if (!res.success) {
+        toast.error(res.error ?? dict.common.actionFailed)
+        return
+      }
       toast.success(a.status === 'published' ? t.toastUnpublished : t.toastPublished)
       router.refresh()
     })
@@ -120,7 +124,11 @@ export function ArticlesManager({
 
   function handleFeatured(a: Article) {
     startTransition(async () => {
-      await toggleArticleFeatured(a.id, !a.isFeatured)
+      const res = await toggleArticleFeatured(a.id, !a.isFeatured)
+      if (!res.success) {
+        toast.error(res.error ?? dict.common.actionFailed)
+        return
+      }
       toast.success(a.isFeatured ? t.toastFeaturedRemoved : t.toastFeaturedAdded)
       router.refresh()
     })

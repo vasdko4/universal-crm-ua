@@ -102,6 +102,10 @@ export default async function OrderConfirmationPage({
     }
   }
 
+  // An online order counts as a sale once it is paid, a cancelled one never.
+  const countsAsPurchase =
+    order.status !== 'cancelled' && (order.paymentMethod !== 'online' || order.paymentStatus === 'paid')
+
   const statusLabel =
     locale === 'ru'
       ? (ORDER_STATUSES.find((s) => s.value === order.status)?.label ?? order.status)
@@ -114,7 +118,8 @@ export default async function OrderConfirmationPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      {(gads?.enabled && gads.conversionId && gads.conversionLabel) || (gads?.gaEnabled && gads.gaMeasurementId) ? (
+      {countsAsPurchase &&
+      ((gads?.enabled && gads.conversionId && gads.conversionLabel) || (gads?.gaEnabled && gads.gaMeasurementId)) ? (
         <GoogleAdsPurchase
           conversionId={gads?.enabled ? gads.conversionId : undefined}
           conversionLabel={gads?.enabled ? gads.conversionLabel : undefined}

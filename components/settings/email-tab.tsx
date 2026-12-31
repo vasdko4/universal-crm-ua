@@ -59,7 +59,7 @@ import {
 } from '@/app/actions/settings-store'
 import type { SectionProps } from './settings-types'
 
-export function EmailSection({ data, setData, t }: SectionProps) {
+export function EmailSection({ data, setData, t, unsaved }: SectionProps & { unsaved: boolean }) {
   const { canWrite } = useAdminI18n()
   const canEdit = canWrite('settings')
   const e = data.emailSettings
@@ -71,6 +71,11 @@ export function EmailSection({ data, setData, t }: SectionProps) {
   async function handleTestEmail() {
     if (!testEmail.trim()) {
       toast.error('Вкажіть email для тесту')
+      return
+    }
+    // The server sends with the saved settings, not with the form.
+    if (unsaved) {
+      toast.error(t.emailTestSaveFirst)
       return
     }
     setSending(true)

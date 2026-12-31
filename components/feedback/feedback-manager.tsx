@@ -108,7 +108,11 @@ export function FeedbackManager({
   /* Reviews handlers */
   function moderate(id: number, s: 'approved' | 'rejected' | 'pending') {
     startTransition(async () => {
-      await setReviewStatus(id, s)
+      const res = await setReviewStatus(id, s)
+      if (!res.success) {
+        toast.error(res.error ?? t.feedback.toastGenericError)
+        return
+      }
       toast.success(
         s === 'approved' ? t.feedback.toastReviewApproved : s === 'rejected' ? t.feedback.toastReviewRejected : t.feedback.toastReviewPending,
       )
@@ -119,7 +123,11 @@ export function FeedbackManager({
     const text = replyDrafts[id]?.trim()
     if (!text) return
     startTransition(async () => {
-      await replyToReview(id, text)
+      const res = await replyToReview(id, text)
+      if (!res.success) {
+        toast.error(res.error ?? t.feedback.toastGenericError)
+        return
+      }
       toast.success(t.feedback.toastReplySaved)
       setReplyDrafts((d) => ({ ...d, [id]: '' }))
       refresh()

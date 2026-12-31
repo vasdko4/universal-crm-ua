@@ -216,7 +216,14 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
           {section === 'contacts' && <ContactsSection data={data} setData={setData} t={t} />}
           {section === 'widget' && <WidgetSection data={data} setData={setData} t={t} />}
           {section === 'social' && <SocialSection data={data} setData={setData} t={t} />}
-          {section === 'email' && <EmailSection data={data} setData={setData} t={t} />}
+          {section === 'email' && (
+            <EmailSection
+              data={data}
+              setData={setData}
+              t={t}
+              unsaved={JSON.stringify(data.emailSettings) !== JSON.stringify(saved.emailSettings)}
+            />
+          )}
           {section === 'notifications' && <NotificationsSection data={data} setData={setData} t={t} />}
           {section === 'ads' && <AdsSection data={data} setData={setData} t={t} />}
           {section === 'googleAuth' && <GoogleAuthSection data={data} setData={setData} t={t} />}

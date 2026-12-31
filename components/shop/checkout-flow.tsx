@@ -322,6 +322,7 @@ export function CheckoutFlow({
   // Saved-address autofill (for logged-in customers).
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null)
   const [saveAddr, setSaveAddr] = useState(false)
+  const [courierAddress, setCourierAddress] = useState('')
 
   // Locally managed copy of saved addresses so we can remove one without a
   // full page reload.
@@ -398,6 +399,7 @@ export function CheckoutFlow({
 
   const isNova = delivery === 'nova_poshta'
   const isUkr = delivery === 'ukrposhta'
+  const isCourier = delivery === 'courier'
 
   // A delivery is "branch based" when it ships to a Nova Poshta / Ukrposhta
   // office. Cash-on-delivery (наложенный платёж) is only allowed for those.
@@ -424,7 +426,7 @@ export function CheckoutFlow({
   const step2Done =
     step1Done &&
     !!delivery &&
-    (isNova ? !!city && !!branchQuery.trim() : isUkr ? !!upCity.trim() && !!upIndex.trim() : true)
+    (isNova ? !!city && !!branchQuery.trim() : isUkr ? !!upCity.trim() && !!upIndex.trim() : !isCourier || !!courierAddress.trim())
   const step3Done = step2Done && !!payment
 
   // GA4 add_shipping_info: fired once per checkout-page visit when the
@@ -474,16 +476,18 @@ export function CheckoutFlow({
     if (cityQuery.trim().length < 2) {
       return
     }
+    let stale = false
     cityTimer.current = setTimeout(async () => {
       setLoadingCities(true)
       try {
         const res = await searchCities(cityQuery.trim())
-        setCities(res)
+        if (!stale) setCities(res)
       } finally {
-        setLoadingCities(false)
+        if (!stale) setLoadingCities(false)
       }
     }, 350)
     return () => {
+      stale = true
       if (cityTimer.current) clearTimeout(cityTimer.current)
     }
   }, [cityQuery, isNova, city])
@@ -643,6 +647,11 @@ export function CheckoutFlow({
         firstError ??= t.errUkrIndex
       }
     }
+    if (isCourier && !courierAddress.trim()) {
+      errors.courierAddress = t.errCourierAddress
+      firstError ??= t.errCourierAddress
+      firstErrorField ??= 'courier-address'
+    }
     if (!payment) {
       errors.payment = t.errPayment
       firstError ??= t.errPayment
@@ -686,6 +695,7 @@ export function CheckoutFlow({
               ? `${t.indexPrefix} ${upIndex.trim()}`
               : undefined,
           deliveryWarehouseRef: isNova ? warehouse?.ref : undefined,
+          deliveryAddress: isCourier ? courierAddress.trim() : undefined,
           paymentMethod: payment,
           note: note.trim() || undefined,
           promoCode: applied?.code || undefined,
@@ -770,7 +780,9 @@ export function CheckoutFlow({
             .join(', ')
         : isUkr
           ? [upCity.trim(), upIndex.trim() ? `${t.indexPrefix} ${upIndex.trim()}` : ''].filter(Boolean).join(', ')
-          : undefined
+          : isCourier
+            ? courierAddress.trim()
+            : undefined
       setOrderSnapshot({
         items: items.map((i) => ({
           id: i.id,
@@ -1146,6 +1158,21 @@ export function CheckoutFlow({
                     onChange={(e) => setUpIndex(e.target.value)}
                     placeholder={t.ukrIndexPlaceholder}
                     inputMode="numeric"
+                  />
+                </Field>
+              </div>
+            )}
+
+            {isCourier && (
+              <div className="mt-1 rounded-xl bg-muted/40 p-4">
+                <Field label={t.courierAddress} required>
+                  <Input
+                    id="courier-address"
+                    value={courierAddress}
+                    onChange={(e) => setCourierAddress(e.target.value)}
+                    placeholder={t.courierAddressPlaceholder}
+                    autoComplete="street-address"
+                    maxLength={500}
                   />
                 </Field>
               </div>

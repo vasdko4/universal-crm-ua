@@ -92,6 +92,10 @@ export function isFacetKey(name: string): boolean {
   return FACET_KEYS.includes(name.trim().toLowerCase() as (typeof FACET_KEYS)[number])
 }
 
+// Values may hold the separators themselves ("2,5 кВт").
+const escapeFacet = (v: string) => v.replaceAll('~', '~0').replaceAll(',', '~1').replaceAll(';', '~2')
+const unescapeFacet = (v: string) => v.replaceAll('~2', ';').replaceAll('~1', ',').replaceAll('~0', '~')
+
 /** URL form: `Розмір:29-33,34-37;Бренд:Bosch` (values comma-separated per name). */
 export function parseCharFilters(raw: string | string[] | undefined | null): CharFilter[] {
   const chunks = Array.isArray(raw) ? raw : raw ? [raw] : []
@@ -106,7 +110,7 @@ export function parseCharFilters(raw: string | string[] | undefined | null): Cha
       const name = group.slice(0, idx).trim()
       if (!name || !isFacetKey(name)) continue
       for (const value of group.slice(idx + 1).split(',')) {
-        const v = value.trim()
+        const v = unescapeFacet(value).trim()
         if (!v) continue
         const key = `${name.toLowerCase()}\0${v.toLowerCase()}`
         if (seen.has(key)) continue
@@ -123,7 +127,7 @@ export function serializeCharFilters(filters: CharFilter[]): string {
   const byName = new Map<string, string[]>()
   for (const f of filters) {
     const list = byName.get(f.name) ?? []
-    list.push(f.value)
+    list.push(escapeFacet(f.value))
     byName.set(f.name, list)
   }
   return [...byName.entries()].map(([name, values]) => `${name}:${values.join(',')}`).join(';')

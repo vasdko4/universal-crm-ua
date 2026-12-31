@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getOrderByNumber } from '@/app/actions/shop'
 import { PayForm } from '@/components/shop/pay-form'
 import { getLocale } from '@/lib/i18n/server'
+import { localizedPath } from '@/lib/i18n/config'
 
 export async function generateMetadata({
   params,
@@ -29,6 +30,10 @@ export default async function PayPage({
   const { orderNumber } = await params
   const data = await getOrderByNumber(orderNumber)
   if (!data) notFound()
+  // Cash and bank transfer have nothing to pay here: the order page shows what to do.
+  if (data.order.paymentMethod !== 'online') {
+    redirect(localizedPath(`/order/${encodeURIComponent(data.order.orderNumber)}`, await getLocale()))
+  }
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-10 md:py-16">

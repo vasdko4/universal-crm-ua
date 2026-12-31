@@ -208,6 +208,12 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect((await one(`SELECT quantity FROM products WHERE id = $1`, [id])).quantity).toBe(11)
       expect((await one(`SELECT SUM(delta)::int d FROM stock_movements WHERE product_id = $1`, [id])).d).toBe(4)
     })
+    it('keeps a custom stock status the form does not know about', async () => {
+      const { updateProduct } = await import('@/app/actions/products')
+      const id = await product({ stock_status: 'Під замовлення' })
+      await updateProduct(id, { nameUk: 'Т', nameRu: 'Т', price: '100', quantity: 10, initialQuantity: 10 } as never)
+      expect((await one(`SELECT stock_status s FROM products WHERE id = $1`, [id])).s).toBe('Під замовлення')
+    })
     it('duplicates a product with the longest allowed name and SKU', async () => {
       const { duplicateProduct } = await import('@/app/actions/products')
       const id = await product({ name_uk: 'я'.repeat(255), sku: 's'.repeat(100) })
@@ -230,6 +236,18 @@ describe.skipIf(!available)('admin actions on a live database', () => {
   })
 
   describe('categories, import and refunds', () => {
+    it('keeps a promotion that orders already used', async () => {
+      const { deletePromotion, togglePromotionActive } = await import('@/app/actions/promotions')
+      const promo = async () =>
+        Number((await one(
+          `INSERT INTO promotions (type, name, discount_type, discount_value, target_type) VALUES ('promocode', 'П', 'percentage', 10, 'all') RETURNING id`,
+        )).id)
+      const [used, fresh] = [await promo(), await promo()]
+      await pool.query(`INSERT INTO promotion_usages (promotion_id, order_reference) VALUES ($1, 'U-1')`, [used])
+      expect((await deletePromotion(used)).success).toBe(false)
+      expect((await deletePromotion(fresh)).success).toBe(true)
+      expect((await togglePromotionActive(fresh, true)).success).toBe(false)
+    })
     const category = async (parent: number | null = null) =>
       Number((await one(`INSERT INTO categories (name_uk, name_ru, slug, parent_id) VALUES ('К', 'К', $1, $2) RETURNING id`, [`c-${++seq}`, parent])).id)
 

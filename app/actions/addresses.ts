@@ -3,6 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
 import { getShopUser } from '@/lib/session'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+
+const MAX_ADDRESSES = 20
 
 export type UserAddress = {
   id: number
@@ -99,6 +102,9 @@ export async function saveUserAddress(
     return { ok: false, error: 'invalid' }
   }
 
+  const phone = normalizeUaPhone(input.phone)
+  if (!phone) return { ok: false, error: 'invalid' }
+
   const method = input.deliveryMethod || 'nova_poshta'
   const makeDefault = input.isDefault ?? false
 
@@ -135,7 +141,7 @@ export async function saveUserAddress(
           input.label ?? null,
           input.firstName.trim(),
           input.lastName ?? null,
-          input.phone.trim(),
+          phone,
           method,
           input.city ?? null,
           input.cityRef ?? null,
@@ -153,7 +159,12 @@ export async function saveUserAddress(
         `SELECT COUNT(*)::int AS c FROM "user_addresses" WHERE user_id = $1`,
         [user.id],
       )
-      const isFirst = (countRes.rows[0]?.c ?? 0) === 0
+      const count = countRes.rows[0]?.c ?? 0
+      if (count >= MAX_ADDRESSES) {
+        await client.query('ROLLBACK')
+        return { ok: false, error: 'limit' }
+      }
+      const isFirst = count === 0
       const insert = await client.query(
         `INSERT INTO "user_addresses"
           (user_id, label, first_name, last_name, phone, delivery_method, city, city_ref, branch, branch_type, post_index, is_default)
@@ -164,7 +175,7 @@ export async function saveUserAddress(
           input.label ?? null,
           input.firstName.trim(),
           input.lastName ?? null,
-          input.phone.trim(),
+          phone,
           method,
           input.city ?? null,
           input.cityRef ?? null,

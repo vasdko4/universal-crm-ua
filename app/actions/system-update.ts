@@ -4,6 +4,10 @@ import { assertOwner } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { stripTrailingSlashes } from '@/lib/text'
+import { hasBackupEncryptionKey } from '@/lib/shop/backup-crypto'
+import { runDatabaseBackup } from '@/lib/shop/db-backup'
+import { withCronLock } from '@/lib/cron/with-cron-lock'
+import { reportError } from '@/lib/server-errors'
 
 /**
  * Triggers a self-update: asks the `updater` sidecar container (see
@@ -27,6 +31,18 @@ export async function triggerSelfUpdate(): Promise<{ ok: boolean; error?: string
   const secret = process.env.UPDATER_SECRET
   if (!url || !secret) {
     return { ok: false, error: 'not_configured' }
+  }
+
+  // The new version changes the schema on start, and the image can be rolled
+  // back but the data cannot. Without a key there are no backups at all: the
+  // dashboard already warns about that.
+  if (hasBackupEncryptionKey()) {
+    try {
+      await withCronLock('db-backup', () => runDatabaseBackup())
+    } catch (e) {
+      await reportError('system-update.backup', e, { alertAdmin: true })
+      return { ok: false, error: 'backup_failed' }
+    }
   }
 
   try {

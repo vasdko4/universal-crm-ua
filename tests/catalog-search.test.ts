@@ -68,3 +68,13 @@ describe('facet helpers', () => {
     expect(isFacetKey('гарантія')).toBe(false)
   })
 })
+
+describe('facet values with separators', () => {
+  it('survive the URL round trip', () => {
+    const filters = [
+      { name: 'Потужність', value: '2,5 кВт' },
+      { name: 'Колір', value: 'чорний; ~1' },
+    ]
+    expect(parseCharFilters(serializeCharFilters(filters))).toEqual(filters)
+  })
+})

@@ -263,17 +263,21 @@ export async function updateArticle(id: number, input: ArticleInput) {
 
 export async function toggleArticleStatus(id: number, status: 'draft' | 'published') {
   await assertWritePermission('articles')
-  await db
+  const updated = await db
     .update(articles)
     .set({ status, publishedAt: status === 'published' ? new Date() : null, updatedAt: new Date() })
     .where(eq(articles.id, id))
+    .returning({ id: articles.id })
+  if (updated.length === 0) return { success: false, error: 'Статья не найдена' }
   revalidatePath('/admin/articles')
   return { success: true }
 }
 
 export async function toggleArticleFeatured(id: number, isFeatured: boolean) {
   await assertWritePermission('articles')
-  await db.update(articles).set({ isFeatured, updatedAt: new Date() }).where(eq(articles.id, id))
+  const updated = await db.update(articles).set({ isFeatured, updatedAt: new Date() }).where(eq(articles.id, id))
+    .returning({ id: articles.id })
+  if (updated.length === 0) return { success: false, error: 'Статья не найдена' }
   revalidatePath('/admin/articles')
   return { success: true }
 }

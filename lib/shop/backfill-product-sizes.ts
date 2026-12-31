@@ -95,13 +95,6 @@ FROM (
 WHERE p.id = sub.product_id
   AND jsonb_array_length(sub.sizes) > 0
   AND (p.sizes IS NULL OR p.sizes = '[]'::jsonb);
-
-ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "variants_enabled" boolean DEFAULT false NOT NULL;
-UPDATE products
-SET variants_enabled = true
-WHERE COALESCE(variants_enabled, false) = false
-  AND deleted_at IS NULL
-  AND id IN (SELECT DISTINCT product_id FROM product_variants);
 `
 
 let pending: Promise<void> | null = null

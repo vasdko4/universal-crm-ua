@@ -35,8 +35,17 @@ SERVICE = os.environ.get("APP_SERVICE", "app")
 
 COMPOSE_BASE = ["docker", "compose", "-f", COMPOSE_FILE, "--project-directory", PROJECT_DIR]
 
+# Waits for the container healthcheck, so a version that does not start is noticed.
+UP_AND_WAIT = ["up", "-d", "--wait", "--wait-timeout", os.environ.get("UPDATE_WAIT_SECONDS", "300"), SERVICE]
+
 _lock = threading.Lock()
 _running = False
+
+
+def compose_output(*args: str) -> str:
+    """First line a compose command prints, or an empty string."""
+    out = subprocess.run(COMPOSE_BASE + list(args), check=False, capture_output=True, text=True).stdout.split()
+    return out[0] if out else ""
 
 
 def run_update() -> None:
@@ -46,13 +55,24 @@ def run_update() -> None:
             return
         _running = True
     try:
+        # The running image, to go back to if the new one does not come up.
+        image = compose_output("config", "--images", SERVICE)
+        previous = compose_output("images", "-q", SERVICE)
         print("[updater] pulling latest image...", flush=True)
         pull = subprocess.run(COMPOSE_BASE + ["pull", SERVICE], check=False)
         print(f"[updater] pull exit={pull.returncode}", flush=True)
         print("[updater] recreating service...", flush=True)
-        up = subprocess.run(COMPOSE_BASE + ["up", "-d", SERVICE], check=False)
+        if pull.returncode != 0:
+            print("[updater] done: failure (pull), the running version stays", flush=True)
+            return
+        up = subprocess.run(COMPOSE_BASE + UP_AND_WAIT, check=False)
         print(f"[updater] up exit={up.returncode}", flush=True)
-        if pull.returncode == 0 and up.returncode == 0:
+        if up.returncode != 0 and image and previous:
+            print(f"[updater] new version is not healthy, going back to {previous}", flush=True)
+            subprocess.run(["docker", "tag", previous, image], check=False)
+            back = subprocess.run(COMPOSE_BASE + UP_AND_WAIT, check=False)
+            print(f"[updater] rollback exit={back.returncode}", flush=True)
+        if up.returncode == 0:
             print("[updater] done: success", flush=True)
         else:
             print("[updater] done: failure", flush=True)

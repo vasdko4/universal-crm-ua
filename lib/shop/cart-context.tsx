@@ -1,9 +1,11 @@
 'use client'
 
-import { createContext, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import { sendAnalyticsEvent } from '@/lib/shop/track'
 import { trackAddToCart } from '@/components/shop/google-ads'
 import { useIsClient } from '@/lib/hooks/use-client-only'
+import { getFreshCartLines, type FreshCartLine } from '@/app/actions/cart'
 
 export type CartItem = {
   // Unique line key: distinguishes the same product bought in different variants.
@@ -54,6 +56,20 @@ function clampQty(quantity: number, max: number): number {
   const safeMax = max && max > 0 ? max : 1
   if (!Number.isFinite(quantity)) return 1
   return Math.max(1, Math.min(safeMax, Math.floor(quantity)))
+}
+
+/** Applies current prices and stock; the same array back when nothing changed. */
+export function withFreshPrices(items: CartItem[], fresh: FreshCartLine[]): CartItem[] {
+  let changed = false
+  const next = items.map((i) => {
+    const f = fresh.find((l) => l.id === i.id && l.variantId === (i.variantId ?? null))
+    if (!f || !(f.price > 0) || (f.price === i.price && f.maxQuantity === i.maxQuantity)) return i
+    changed = true
+    // A smaller quantity only when there is stock: preorder items have none.
+    const quantity = f.maxQuantity > 0 ? clampQty(i.quantity, f.maxQuantity) : i.quantity
+    return { ...i, price: f.price, maxQuantity: f.maxQuantity, quantity }
+  })
+  return changed ? next : items
 }
 
 const listeners = new Set<() => void>()
@@ -151,6 +167,32 @@ export function CartProvider({
     const stored = readBuyNow()
     if (stored) setBuyNowItem(stored)
   }
+
+  // Once per page load, and again when the cart or the checkout is opened.
+  const pathname = usePathname()
+  const onCartPage = /\/(cart|checkout)$/.test(pathname ?? '')
+  useEffect(() => {
+    if (!isReady) return
+    const buyNow = readBuyNow()
+    const lines = [...getCartSnapshot(), ...(buyNow ? [buyNow] : [])]
+    if (lines.length === 0) return
+    let stale = false
+    getFreshCartLines(lines.map((i) => ({ id: i.id, variantId: i.variantId ?? null })))
+      .then((fresh) => {
+        if (stale) return
+        // Read again: the cart may have changed while the request was running.
+        const current = getCartSnapshot()
+        const next = withFreshPrices(current, fresh)
+        if (next !== current) persistCart(next)
+        setBuyNowItem((prev) => (prev ? withFreshPrices([prev], fresh)[0] : prev))
+      })
+      .catch(() => {
+        // Checkout checks the price on the server anyway.
+      })
+    return () => {
+      stale = true
+    }
+  }, [isReady, onCartPage, drawerOpen])
 
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((s, i) => s + i.quantity, 0)

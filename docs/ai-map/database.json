@@ -2926,6 +2926,7 @@
    "app/actions/analytics.ts#getBestsellers",
    "app/actions/analytics.ts#getTopPaths",
    "app/actions/analytics.ts#getTopProductsPeriod",
+   "app/actions/cart.ts#getFreshCartLines",
    "app/actions/categories.ts#getCategories",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/demo-catalog.ts#removeDemoCatalog",
@@ -3092,6 +3093,7 @@
   "drizzle": "productVariants",
   "logicalRefs": [],
   "readBy": [
+   "app/actions/cart.ts#getFreshCartLines",
    "app/actions/orders.ts#searchProductsForOrder",
    "app/actions/orders.ts#createOrder",
    "app/actions/products.ts#getProduct",
@@ -3396,10 +3398,10 @@
    }
   ],
   "readBy": [
-   "app/actions/orders.ts#updateOrderStatus"
+   "app/actions/orders.ts#updateOrderStatus",
+   "app/actions/promotions.ts#deletePromotion"
   ],
   "writtenBy": [
-   "app/actions/promotions.ts#deletePromotion",
    "lib/shop/promo-usage.ts#recordPromoLedgerTx",
    "lib/shop/promo-usage.ts#releaseWith"
   ]
@@ -3531,6 +3533,7 @@
    "app/actions/promotions.ts#getPromotions",
    "app/actions/promotions.ts#getPromotionsCount",
    "app/actions/promotions.ts#getPromotionById",
+   "app/actions/promotions.ts#deletePromotion",
    "app/actions/promotions.ts#evaluatePromoCode",
    "app/actions/promotions.ts#findBestAutomaticDiscount",
    "lib/shop/promo-usage.ts#resolvePromoLegs",

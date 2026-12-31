@@ -156,7 +156,9 @@ export async function createReview(input: {
 
 export async function setReviewStatus(id: number, status: Status) {
   await assertWritePermission('reviews')
-  await db.update(productReviews).set({ status, updatedAt: new Date() }).where(eq(productReviews.id, id))
+  const updated = await db.update(productReviews).set({ status, updatedAt: new Date() }).where(eq(productReviews.id, id))
+    .returning({ id: productReviews.id })
+  if (updated.length === 0) return { success: false, error: 'Отзыв не найден' }
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }
@@ -164,7 +166,9 @@ export async function setReviewStatus(id: number, status: Status) {
 
 export async function replyToReview(id: number, reply: string) {
   await assertWritePermission('reviews')
-  await db.update(productReviews).set({ adminReply: reply, updatedAt: new Date() }).where(eq(productReviews.id, id))
+  const updated = await db.update(productReviews).set({ adminReply: reply, updatedAt: new Date() }).where(eq(productReviews.id, id))
+    .returning({ id: productReviews.id })
+  if (updated.length === 0) return { success: false, error: 'Отзыв не найден' }
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }
@@ -279,10 +283,12 @@ export async function createQuestion(input: {
 export async function answerQuestion(id: number, answer: string) {
   await assertWritePermission('reviews')
   if (!answer.trim()) return { success: false, error: 'Ответ не может быть пустым' }
-  await db
+  const updated = await db
     .update(productQuestions)
     .set({ answer: answer.trim(), status: 'answered', answeredAt: new Date(), updatedAt: new Date() })
     .where(eq(productQuestions.id, id))
+    .returning({ id: productQuestions.id })
+  if (updated.length === 0) return { success: false, error: 'Вопрос не найден' }
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   return { success: true }

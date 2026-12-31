@@ -358,7 +358,9 @@ export async function updatePromotion(id: number, input: PromotionInput) {
 
 export async function togglePromotionActive(id: number, isActive: boolean) {
   const user = await assertWritePermission('promotions')
-  await db.update(promotions).set({ isActive, updatedAt: new Date() }).where(eq(promotions.id, id))
+  const updated = await db.update(promotions).set({ isActive, updatedAt: new Date() }).where(eq(promotions.id, id))
+    .returning({ id: promotions.id })
+  if (updated.length === 0) return { success: false, error: 'Акцію не знайдено' }
   void auditBy(
     user,
     { action: 'toggle', entity: 'promotion', entityId: id },
@@ -371,11 +373,25 @@ export async function togglePromotionActive(id: number, isActive: boolean) {
 
 export async function deletePromotion(id: number) {
   const user = await assertWritePermission('promotions')
-  await withDbClient(async (client) => {
+  const used = await withDbClient(async (client) => {
     const tx = dbForClient(client)
-    await tx.delete(promotionUsages).where(eq(promotionUsages.promotionId, id))
+    // The lock keeps a checkout from adding a use between the check and the delete.
+    await tx.select({ id: promotions.id }).from(promotions).where(eq(promotions.id, id)).for('update')
+    const [usage] = await tx
+      .select({ id: promotionUsages.id })
+      .from(promotionUsages)
+      .where(eq(promotionUsages.promotionId, id))
+      .limit(1)
+    if (usage) return true
     await tx.delete(promotions).where(eq(promotions.id, id))
+    return false
   })
+  if (used) {
+    return {
+      success: false,
+      error: 'Акцію вже використали в замовленнях. Вимкніть її, щоб зберегти історію знижок',
+    }
+  }
   void auditBy(user, { action: 'delete', entity: 'promotion', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/promotions')
   revalidateStorefront()
