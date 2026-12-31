@@ -1,4 +1,6 @@
 import { describe, expect, it, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest'
+import { Pool } from 'pg'
+import { liveDatabase } from './helpers/live-db'
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
@@ -420,25 +422,8 @@ describeCli('restore script: format mismatch + unknown keyId (no DB needed)', ()
 })
 
 // ── Live restore tests (scratch DB, skip when no server answers) ──
-const TEST_DB_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgresql://techno:techno-local-test@127.0.0.1:5432/techno_store_3109'
-
-let PoolCtor: new (opts: { connectionString: string; connectionTimeoutMillis?: number }) => {
-  query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>
-  end: () => Promise<void>
-} | null = null
-let dbAvailable = false
-try {
-  const pg = await import('pg')
-  PoolCtor = pg.Pool
-  const probe = new pg.Pool({ connectionString: TEST_DB_URL, connectionTimeoutMillis: 2000 })
-  await probe.query('SELECT 1')
-  await probe.end()
-  dbAvailable = true
-} catch {
-  dbAvailable = false
-}
-const describeDb = dbAvailable ? describe : describe.skip
+const live = await liveDatabase('restore_encrypted')
+const describeDb = live.available ? describe : describe.skip
 
 const USERS = 'restore_enc_users'
 const ORDERS = 'restore_enc_orders'
@@ -446,10 +431,8 @@ const EMPTY = 'restore_enc_empty'
 
 describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
   const tmpDir = resolve(root, 'tests', '.tmp-backup-encryption-test')
-  let pool: {
-    query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>
-    end: () => Promise<void>
-  }
+  let dbUrl = ''
+  let pool: Pool
 
   async function resetTables() {
     await pool.query(`DROP TABLE IF EXISTS ${EMPTY}, ${ORDERS}, ${USERS}`)
@@ -492,13 +475,14 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
   }
 
   beforeAll(async () => {
-    pool = new PoolCtor!({ connectionString: TEST_DB_URL })
+    dbUrl = await live.createEmpty()
+    pool = new Pool({ connectionString: dbUrl })
     await mkdir(tmpDir, { recursive: true })
   })
 
   afterAll(async () => {
-    await pool.query(`DROP TABLE IF EXISTS ${EMPTY}, ${ORDERS}, ${USERS}`)
     await pool.end()
+    await live.drop()
     await rm(tmpDir, { recursive: true, force: true })
   })
 
@@ -511,7 +495,7 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
     await writeFile(path, await encryptBackupBytes(dumpBody(), KEY, KEY_ID))
 
     const { code, stdout, stderr } = await runScript([path], {
-      DATABASE_URL: TEST_DB_URL,
+      DATABASE_URL: dbUrl,
       BACKUP_ENCRYPTION_KEY: KEY_B64,
       BACKUP_ENCRYPTION_KEY_ID: KEY_ID,
     })
@@ -536,7 +520,7 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
     const path = resolve(tmpDir, 'legacy.jsonl.gz')
     await writeFile(path, dumpBody())
 
-    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: TEST_DB_URL })
+    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: dbUrl })
     expect(stderr).not.toContain('Restore failed')
     expect(code).toBe(0)
     expect(stdout).toContain('✓ Restored 5 rows into 3 tables')
@@ -552,7 +536,7 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
     await writeFile(path, await encryptBackupBytes(dumpBody(), KEY, KEY_ID))
 
     const { code, stdout, stderr } = await runScript([path], {
-      DATABASE_URL: TEST_DB_URL,
+      DATABASE_URL: dbUrl,
       BACKUP_ENCRYPTION_KEY: OTHER_KEY_B64,
       BACKUP_ENCRYPTION_KEY_ID: '2026-12',
       [`BACKUP_ENCRYPTION_KEY_${KEY_ID}`]: KEY_B64,
@@ -574,7 +558,7 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
     await writeFile(path, tampered)
 
     const { code, stdout, stderr } = await runScript([path], {
-      DATABASE_URL: TEST_DB_URL,
+      DATABASE_URL: dbUrl,
       BACKUP_ENCRYPTION_KEY: KEY_B64,
       BACKUP_ENCRYPTION_KEY_ID: KEY_ID,
     })
@@ -597,7 +581,7 @@ describeDb('live restore of encrypted + legacy backups (scratch DB)', () => {
     await writeFile(path, await encryptBackupBytes(dumpBody(), KEY, KEY_ID))
 
     const { code, stdout, stderr } = await runScript([path], {
-      DATABASE_URL: TEST_DB_URL,
+      DATABASE_URL: dbUrl,
       BACKUP_ENCRYPTION_KEY: OTHER_KEY_B64,
       BACKUP_ENCRYPTION_KEY_ID: KEY_ID,
     })

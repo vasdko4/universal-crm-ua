@@ -4,6 +4,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { Pool } from 'pg'
+import { liveDatabase } from './helpers/live-db'
 
 const root = resolve(import.meta.dirname, '..')
 // Structural tests compare source text with LF literals; normalize CRLF so
@@ -107,31 +109,11 @@ describeCli('audit F1 (3.4.96): --latest CLI regression', () => {
   }, 30_000)
 })
 
-// Live restore tests need a reachable Postgres. Run locally with e.g.
-//   TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres pnpm test tests/db-restore-backup.test.ts
-// (or leave TEST_DATABASE_URL unset and have postgres on localhost:5432
-// with user `postgres` / password `postgres`). The tests only ever touch
-// tables named restore_test_* in that database, and skip when no server
-// answers — CI has no Postgres service, so they skip there.
-const TEST_DB_URL =
-  process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/postgres'
-
-let PoolCtor: new (opts: { connectionString: string; connectionTimeoutMillis?: number }) => {
-  query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>
-  end: () => Promise<void>
-} | null = null
-let dbAvailable = false
-try {
-  const pg = await import('pg')
-  PoolCtor = pg.Pool
-  const probe = new pg.Pool({ connectionString: TEST_DB_URL, connectionTimeoutMillis: 2000 })
-  await probe.query('SELECT 1')
-  await probe.end()
-  dbAvailable = true
-} catch {
-  dbAvailable = false
-}
-const describeDb = dbAvailable ? describe : describe.skip
+// The script takes every foreign key of its database off and puts it back, so
+// it needs a database of its own: in a shared one it deadlocks with the tests
+// running next to it.
+const live = await liveDatabase('restore_plain')
+const describeDb = live.available ? describe : describe.skip
 
 const USERS = 'restore_test_users'
 const ORDERS = 'restore_test_orders'
@@ -139,10 +121,8 @@ const EMPTY = 'restore_test_empty'
 
 describeDb('audit F2 (3.4.96): live restore from a synthetic dump', () => {
   const tmpDir = resolve(root, 'tests', '.tmp-restore-test')
-  let pool: {
-    query: (text: string, params?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>
-    end: () => Promise<void>
-  }
+  let dbUrl = ''
+  let pool: Pool
 
   async function resetTables() {
     await pool.query(`DROP TABLE IF EXISTS ${EMPTY}, ${ORDERS}, ${USERS}`)
@@ -175,13 +155,14 @@ describeDb('audit F2 (3.4.96): live restore from a synthetic dump', () => {
   ]
 
   beforeAll(async () => {
-    pool = new PoolCtor!({ connectionString: TEST_DB_URL })
+    dbUrl = await live.createEmpty()
+    pool = new Pool({ connectionString: dbUrl })
     await mkdir(tmpDir, { recursive: true })
   })
 
   afterAll(async () => {
-    await pool.query(`DROP TABLE IF EXISTS ${EMPTY}, ${ORDERS}, ${USERS}`)
     await pool.end()
+    await live.drop()
     await rm(tmpDir, { recursive: true, force: true })
   })
 
@@ -204,7 +185,7 @@ describeDb('audit F2 (3.4.96): live restore from a synthetic dump', () => {
     const { path, body } = dumpFile('modern.jsonl.gz', manifest, dumpRows)
     await writeFile(path, body)
 
-    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: TEST_DB_URL })
+    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: dbUrl })
     expect(stderr).not.toContain('Restore failed')
     expect(code).toBe(0)
     expect(stdout).toContain('✓ Restored 5 rows into 3 tables')
@@ -240,7 +221,7 @@ describeDb('audit F2 (3.4.96): live restore from a synthetic dump', () => {
     const { path, body } = dumpFile('legacy.jsonl.gz', manifest, dumpRows)
     await writeFile(path, body)
 
-    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: TEST_DB_URL })
+    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: dbUrl })
     expect(stderr).not.toContain('Restore failed')
     expect(code).toBe(0)
     expect(stdout).toContain('legacy manifest, no recorded positions')
@@ -265,7 +246,7 @@ describeDb('audit F2 (3.4.96): live restore from a synthetic dump', () => {
     const { path, body } = dumpFile('no-tables.jsonl.gz', manifest, dumpRows)
     await writeFile(path, body)
 
-    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: TEST_DB_URL })
+    const { code, stdout, stderr } = await runScript([path], { DATABASE_URL: dbUrl })
     expect(stderr).not.toContain('Restore failed')
     expect(code).toBe(0)
     expect(stdout).toContain('✓ Restored 5 rows into 2 tables')

@@ -28,14 +28,20 @@ export async function liveDatabase(prefix: string) {
   )
   let pool: typeof import('@/lib/db').pool | undefined
 
+  async function createEmpty() {
+    await onServer(`CREATE DATABASE ${name}`)
+    const url = new URL(ADMIN_URL)
+    url.pathname = `/${name}`
+    return url.toString()
+  }
+
   return {
     available,
+    /** Creates the database without a schema and returns its URL. */
+    createEmpty,
     /** Creates the database, points DATABASE_URL at it and loads the schema. */
     async create() {
-      await onServer(`CREATE DATABASE ${name}`)
-      const url = new URL(ADMIN_URL)
-      url.pathname = `/${name}`
-      vi.stubEnv('DATABASE_URL', url.toString())
+      vi.stubEnv('DATABASE_URL', await createEmpty())
       ;({ pool } = await import('@/lib/db'))
       for (const file of ['db/schema.sql', 'db/migrate.sql']) {
         await pool.query(readFileSync(resolve(import.meta.dirname, '../..', file), 'utf8'))
