@@ -13,7 +13,7 @@ import {
   customers,
 } from '@/lib/db/schema'
 import { getAdminUser, assertPermission, assertWritePermission } from '@/lib/session'
-import { escapeLikeWildcards, ilikeEscaped } from '@/lib/api/helpers'
+import { escapeLikeWildcards, ilikeEscaped, phoneMatches, sanitizeSearch } from '@/lib/api/helpers'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { CHECKOUT_DELIVERY_METHODS, CHECKOUT_PAYMENT_METHODS, MONEY_12_2_MAX } from '@/lib/shop/checkout-validation'
 import { ORDER_STATUSES, PAYMENT_STATUSES, getOrderStatusLabel, getPaymentStatusLabel, isOrderStatusTransitionAllowed, isPaymentStatusTransitionAllowed } from '@/lib/order-status'
@@ -28,7 +28,7 @@ import { isUniqueViolation } from '@/lib/db/errors'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import { createGuestAccessToken } from '@/lib/orders/guest-token'
 import { getProductSlugMap } from '@/lib/shop/queries'
-import { restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, InsufficientStockError } from '@/lib/shop/order-fulfillment'
+import { restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 
 export async function listOrders(params: OrderListParams = {}) {
   await assertPermission('orders')
@@ -36,7 +36,7 @@ export async function listOrders(params: OrderListParams = {}) {
   const perPage = Math.min(100, Math.max(1, Math.floor(params.perPage ?? 20) || 20))
   const conditions = []
 
-  const search = (params.search ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, 200)
+  const search = sanitizeSearch(params.search ?? '').trim().replace(/^[№#]\s*/, '')
   if (search) {
     const s = `%${escapeLikeWildcards(search)}%`
     conditions.push(
@@ -46,6 +46,7 @@ export async function listOrders(params: OrderListParams = {}) {
         ilikeEscaped(orders.customerPhone, s),
         ilikeEscaped(orders.customerEmail, s),
         ilikeEscaped(orders.trackingNumber, s),
+        phoneMatches(orders.customerPhone, search),
       ),
     )
   }
@@ -628,8 +629,13 @@ export async function updateOrderStatus(id: number, status: string) {
       const { releasePromotionUsageForOrder } = await import('@/lib/shop/promo-usage')
       const { released } = await releasePromotionUsageForOrder(current.order_number, client)
       promoReleased.push(...released.map((r) => r.promoCode ?? `#${r.promotionId}`))
+    } else if (current.status === 'pending_payment' && (await neverFulfilled(id, client))) {
+      // Confirmed by hand (paid by phone, card transfer): from here on it is an
+      // ordinary order, and a later gateway callback will not write off stock.
+      await applyOrderFulfillment(id, client, { strictPromo: false })
     } else if (status !== 'cancelled' && current.status === 'cancelled') {
-      if (await claimStockRededuct(id, client)) {
+      const first = await neverFulfilled(id, client)
+      if ((await claimStockRededuct(id, client)) && !first) {
         await adjustStockForOrder(id, -1, client)
       }
       // The earlier cancel released the promo usage — re-claim it so a
@@ -663,19 +669,22 @@ export async function updateOrderStatus(id: number, status: string) {
           client,
           { strict: false },
         )
-        await recordPromoUsageForOrder(
-          {
-            orderId: id,
-            orderNumber: current.order_number,
-            customerName: current.customer_name,
-            promoCode: current.promo_code,
-            discountTotal: current.discount_total,
-            autoDiscountId: current.auto_discount_id,
-            autoDiscountAmount: current.auto_discount_amount,
-            total: current.total,
-          },
-          client,
-        )
+        // An online order cancelled before payment is fulfilled here for the first time.
+        if (first) await applyOrderFulfillment(id, client, { strictPromo: false })
+        else
+          await recordPromoUsageForOrder(
+            {
+              orderId: id,
+              orderNumber: current.order_number,
+              customerName: current.customer_name,
+              promoCode: current.promo_code,
+              discountTotal: current.discount_total,
+              autoDiscountId: current.auto_discount_id,
+              autoDiscountAmount: current.auto_discount_amount,
+              total: current.total,
+            },
+            client,
+          )
       }
     }
 

@@ -6,7 +6,7 @@ import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
-import { escapeLikeWildcards, ilikeEscaped, parsePage, sanitizeSearch } from '@/lib/api/helpers'
+import { escapeLikeWildcards, ilikeEscaped, phoneMatches, parsePage, sanitizeSearch } from '@/lib/api/helpers'
 import { looksLikeEmail } from '@/lib/text'
 import { normalizeUaPhone } from '@/lib/shop/phone'
 import { getCustomerSales, type CustomerSales } from '@/lib/customers/sales'
@@ -57,6 +57,7 @@ export async function getCustomers(opts?: { search?: string; page?: number; minS
         ilikeEscaped(customers.lastName, `%${escapeLikeWildcards(search)}%`),
         ilikeEscaped(customers.phone, `%${escapeLikeWildcards(search)}%`),
         ilikeEscaped(customers.email, `%${escapeLikeWildcards(search)}%`),
+        phoneMatches(customers.phone, search),
       )!,
     )
   }

@@ -181,6 +181,40 @@ async function bumpProductStock(
   )
 }
 
+/** Writes off what a preorder line can take from the shelf, down to zero. */
+async function takeAvailable(
+  q: QueryExecutor,
+  table: 'products' | 'product_variants',
+  productId: number,
+  variantId: number | null,
+  wanted: number,
+  orderId: number,
+) {
+  const { rows } = await q.query<{ taken: number; quantity: number }>(
+    `WITH cur AS (
+       SELECT id, LEAST(quantity, $1::int) AS taken FROM ${table}
+        WHERE id = $2 AND ${variantId != null ? 'product_id' : 'id'} = $3 AND quantity > 0 FOR UPDATE
+     )
+     UPDATE ${table} t SET quantity = t.quantity - cur.taken,
+            is_in_stock = t.is_in_stock AND t.quantity > cur.taken
+       FROM cur WHERE t.id = cur.id RETURNING cur.taken, t.quantity`,
+    [wanted, variantId ?? productId, productId],
+  )
+  if (!rows[0]) return
+  await recordStockMovement(
+    {
+      productId,
+      variantId,
+      delta: -Number(rows[0].taken),
+      quantityAfter: Number(rows[0].quantity),
+      reason: 'sale',
+      orderId,
+      actor: 'System',
+    },
+    q,
+  )
+}
+
 /**
  * Atomically claim the one-time restock for an order. Returns true only for
  * the caller that flipped `stock_restored` from false → true, so concurrent
@@ -322,10 +356,8 @@ export async function applyOrderFulfillment(
   const variantProductIds = new Set<number>()
   const productOrderBumps = new Map<number, number>()
 
-  // Preorder products are sold on demand: checkout lets them through at
-  // zero stock, so fulfillment must not try to deduct — the conditional
-  // UPDATE would fail and the line would land in `oversold` (or abort the
-  // whole order in strict mode). The orders_count bump still applies.
+  // "Preorder" only allows buying past zero: pieces that are in stock are
+  // written off like any other, the rest of the line is made to order.
   const preorderIds = new Set<number>()
   {
     const ids = [...new Set(items.map((i) => i.productId).filter((x): x is number => x != null))]
@@ -343,6 +375,7 @@ export async function applyOrderFulfillment(
   for (const i of items) {
     if (i.variantId != null) {
       if (i.productId != null && preorderIds.has(i.productId)) {
+        await takeAvailable(q, 'product_variants', i.productId, i.variantId, i.quantity, orderId)
         variantProductIds.add(i.productId)
         productOrderBumps.set(i.productId, (productOrderBumps.get(i.productId) ?? 0) + 1)
         continue
@@ -384,6 +417,7 @@ export async function applyOrderFulfillment(
       }
     } else if (i.productId != null) {
       if (preorderIds.has(i.productId)) {
+        await takeAvailable(q, 'products', i.productId, null, i.quantity, orderId)
         productOrderBumps.set(i.productId, (productOrderBumps.get(i.productId) ?? 0) + 1)
         continue
       }
@@ -502,6 +536,21 @@ export async function applyOrderFulfillment(
       error: (e as Error)?.message,
     })
   }
+}
+
+/**
+ * True for an online order that was never paid: its stock, promo code and
+ * customer totals were left untouched, so confirming it by hand must do it.
+ */
+export async function neverFulfilled(orderId: number, client: PoolClient): Promise<boolean> {
+  const { rowCount } = await client.query(
+    `SELECT 1 FROM orders o
+      WHERE o.id = $1 AND o.payment_method = 'online' AND o.payment_status = 'unpaid'
+        AND NOT EXISTS (SELECT 1 FROM stock_movements m WHERE m.order_id = o.id)
+        AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.order_id = o.id AND e.type = 'order')`,
+    [orderId],
+  )
+  return Boolean(rowCount)
 }
 
 /**

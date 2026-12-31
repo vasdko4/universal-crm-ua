@@ -30,6 +30,7 @@ import { auditLog } from '@/lib/audit-log'
 import {
   financialOrdersWhere,
   financialPaymentsJoin,
+  netItemTotal,
   netOrderTotal,
   ORDER_MONEY_RECEIVED,
 } from '@/lib/analytics/financial'
@@ -293,14 +294,14 @@ export async function getStatsSummary(
   // snapshot (falls back to the product's current cost for older orders).
   const profitRes = await pool.query(
     `SELECT
-      COALESCE(SUM(oi.total) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS items_revenue,
+      COALESCE(SUM(${netItemTotal('oi', 'o')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS items_revenue,
       -- Profit uses ONLY the cost snapshot stored on the order item.
       -- Falling back to the product's CURRENT cost (the old behaviour)
       -- silently rewrote history whenever a purchase price changed; items
       -- without a snapshot are excluded from profit and counted below.
       COALESCE(SUM(oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS cost_total,
-      COALESCE(SUM(oi.total - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS profit,
-      COALESCE(SUM(oi.total - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_profit,
+      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS profit,
+      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_profit,
       COUNT(*) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')} AND oi.cost_price IS NULL)::int AS cost_unknown_items
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
@@ -744,7 +745,7 @@ export async function getRevenueTimeseries(days = 30): Promise<RevenuePoint[]> {
      LEFT JOIN LATERAL (
        -- Snapshot-only cost, same rule as getStatsSummary: items without a
        -- cost snapshot contribute no profit instead of today's cost.
-       SELECT SUM(oi.total - oi.cost_price * oi.quantity) AS profit
+       SELECT SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) AS profit
        FROM order_items oi
        WHERE oi.order_id = o.id
      ) op ON TRUE
@@ -832,7 +833,7 @@ export async function getTopProductsPeriod(days = 30, limit = 10): Promise<TopPr
        (array_agg(COALESCE(p.image, oi.image) ORDER BY oi.id DESC))[1] AS image,
        SUM(oi.quantity)::int AS units_sold,
        SUM(oi.total)::float AS revenue,
-       SUM(oi.total - oi.cost_price * oi.quantity)::float AS profit
+       SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity)::float AS profit
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
      LEFT JOIN products p ON p.id = oi.product_id

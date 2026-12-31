@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1969. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1973. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1200,27 +1200,27 @@
 | assertUniquePromoCode | 46 | function | 2 |  |
 | validateTargetIds | 75 | function | 1 |  |
 | validate | 86 | function | 2 |  |
-| validateTargets | 166 | function | 2 | Existence check for the ids validate() already proved well-formed. |
-| **generatePromoCode** | 192 | function | 1 |  |
-| **getPromotions** | 200 | function | 1 |  |
-| **getPromotionsCount** | 229 | function | 1 |  |
-| **getPromotionById** | 235 | function | 1 |  |
-| **getTargetOptions** | 247 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
-| **searchTargetProducts** | 271 | function | 1 | Product search for the promotion form (name in either language or SKU). |
-| promotionValues | 290 | function | 2 | Shared insert/update payload for promotions. |
-| **createPromotion** | 310 | function | 1 |  |
-| **updatePromotion** | 334 | function | 1 |  |
-| **togglePromotionActive** | 362 | function | 1 |  |
-| **deletePromotion** | 377 | function | 1 |  |
-| loadGroupMemberships | 422 | function | 2 |  |
-| groupEligibleBase | 431 | function | 1 |  |
-| isWholesaleLine | 441 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
-| withSalesTypes | 445 | function | 2 |  |
-| computePromoDiscount | 456 | function | 2 |  |
-| **evaluatePromoCode** | 500 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
-| **validatePromoCode** | 557 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
-| **findBestAutomaticDiscount** | 572 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
-| **previewAutomaticDiscount** | 614 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
+| validateTargets | 163 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
+| **generatePromoCode** | 189 | function | 1 |  |
+| **getPromotions** | 197 | function | 1 |  |
+| **getPromotionsCount** | 226 | function | 1 |  |
+| **getPromotionById** | 232 | function | 1 |  |
+| **getTargetOptions** | 244 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
+| **searchTargetProducts** | 268 | function | 1 | Product search for the promotion form (name in either language or SKU). |
+| promotionValues | 287 | function | 2 | Shared insert/update payload for promotions. |
+| **createPromotion** | 307 | function | 1 |  |
+| **updatePromotion** | 331 | function | 1 |  |
+| **togglePromotionActive** | 359 | function | 1 |  |
+| **deletePromotion** | 374 | function | 1 |  |
+| loadGroupMemberships | 419 | function | 2 |  |
+| groupEligibleBase | 428 | function | 1 |  |
+| isWholesaleLine | 438 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
+| withSalesTypes | 442 | function | 2 |  |
+| computePromoDiscount | 453 | function | 2 |  |
+| **evaluatePromoCode** | 497 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
+| **validatePromoCode** | 554 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
+| **findBestAutomaticDiscount** | 569 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
+| **previewAutomaticDiscount** | 611 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
 
 ### app/api/cron/prom-sync/route.ts
 
@@ -1377,39 +1377,39 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| adminLocale | 37 | function | 4 |  |
-| productNameExpr | 42 | function | 2 |  |
-| categoryNameExpr | 48 | function | 1 |  |
-| assertDashboardOrStatistics | 58 | function | 1 | getStatsSummary() backs both /admin (dashboard) and /admin/statistics, which are gated by different permissions — a 'manager' role has 'das… |
-| **getBestsellers** | 84 | function | 1 | Real bestsellers computed from paid/completed order items, enriched with the product record so we can show image, price and the "top sale"… |
-| **toggleProductPopular** | 124 | function | 1 |  |
-| trend | 184 | function | 1 |  |
-| kyivWindowStart | 205 | function | 16 | SQL fragment: start of the statistics window — midnight Europe/Kyiv (days - 1) days ago, as an absolute timestamp. |
-| **getStatsSummary** | 214 | function | 2 |  |
-| **getTopReferrers** | 381 | function | 1 | Where visitors come from: normalized referrer hosts ("direct" if none). |
-| **getTimeseries** | 405 | function | 1 |  |
-| **getTopPaths** | 468 | function | 1 |  |
-| **getVisitorSplit** | 526 | function | 1 | Humans vs bots, counted from pageview events. |
-| **getTopBots** | 551 | function | 1 | Top bots by hits, classified with the same patterns as the tracker (lib/analytics/visitor.ts) so the dashboard and the data agree. |
-| **getGeoStats** | 586 | function | 1 | Geography of HUMAN pageview traffic (bots skew geo, so they are excluded). |
-| **trackEvent** | 646 | function | 1 | Public tracker (called from storefront or other apps via API). |
-| **getRevenueTimeseries** | 717 | function | 1 | Daily revenue/profit/orders from real orders (not analytics events). |
-| **getOrderStatusBreakdown** | 765 | function | 1 |  |
-| **getDeliveryBreakdown** | 781 | function | 1 |  |
-| **getPaymentBreakdown** | 797 | function | 1 |  |
-| **getTopProductsPeriod** | 823 | function | 1 | Top products by revenue for the selected period. |
-| **getCategorySales** | 863 | function | 1 | Revenue per category over the period (products may sit in multiple categories — we attribute the sale to each linked category once). |
-| **getCustomerInsights** | 899 | function | 1 |  |
-| **getWeekdayActivity** | 967 | function | 1 | Orders per day of week (1 = Monday ... |
-| **getAbandonedCartStats** | 989 | function | 1 |  |
-| **resetAnalyticsTraffic** | 1020 | function | 1 | Clears collected storefront traffic statistics: every analytics_events row, the geo cache, and the denormalized per-product view counters. |
-| **getProductAnalytics** | 1067 | function | 1 | Aggregated funnel for a single product over the given period (days). |
-| **getProductViewCounts** | 1114 | function | 0 | Views per product over the period — used for the admin products table column. |
-| validDateStr | 1139 | function | 1 |  |
-| parseDateRange | 1153 | function | 2 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
-| **getCampaignReport** | 1189 | function | 1 | Campaign -> orders -> ROAS report. |
-| **saveCampaignSpend** | 1235 | function | 1 | Saves the manually-entered ad spend for the ROAS report. |
-| **getCheckoutFunnel** | 1269 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
+| adminLocale | 38 | function | 4 |  |
+| productNameExpr | 43 | function | 2 |  |
+| categoryNameExpr | 49 | function | 1 |  |
+| assertDashboardOrStatistics | 59 | function | 1 | getStatsSummary() backs both /admin (dashboard) and /admin/statistics, which are gated by different permissions — a 'manager' role has 'das… |
+| **getBestsellers** | 85 | function | 1 | Real bestsellers computed from paid/completed order items, enriched with the product record so we can show image, price and the "top sale"… |
+| **toggleProductPopular** | 125 | function | 1 |  |
+| trend | 185 | function | 1 |  |
+| kyivWindowStart | 206 | function | 16 | SQL fragment: start of the statistics window — midnight Europe/Kyiv (days - 1) days ago, as an absolute timestamp. |
+| **getStatsSummary** | 215 | function | 2 |  |
+| **getTopReferrers** | 382 | function | 1 | Where visitors come from: normalized referrer hosts ("direct" if none). |
+| **getTimeseries** | 406 | function | 1 |  |
+| **getTopPaths** | 469 | function | 1 |  |
+| **getVisitorSplit** | 527 | function | 1 | Humans vs bots, counted from pageview events. |
+| **getTopBots** | 552 | function | 1 | Top bots by hits, classified with the same patterns as the tracker (lib/analytics/visitor.ts) so the dashboard and the data agree. |
+| **getGeoStats** | 587 | function | 1 | Geography of HUMAN pageview traffic (bots skew geo, so they are excluded). |
+| **trackEvent** | 647 | function | 1 | Public tracker (called from storefront or other apps via API). |
+| **getRevenueTimeseries** | 718 | function | 1 | Daily revenue/profit/orders from real orders (not analytics events). |
+| **getOrderStatusBreakdown** | 766 | function | 1 |  |
+| **getDeliveryBreakdown** | 782 | function | 1 |  |
+| **getPaymentBreakdown** | 798 | function | 1 |  |
+| **getTopProductsPeriod** | 824 | function | 1 | Top products by revenue for the selected period. |
+| **getCategorySales** | 864 | function | 1 | Revenue per category over the period (products may sit in multiple categories — we attribute the sale to each linked category once). |
+| **getCustomerInsights** | 900 | function | 1 |  |
+| **getWeekdayActivity** | 968 | function | 1 | Orders per day of week (1 = Monday ... |
+| **getAbandonedCartStats** | 990 | function | 1 |  |
+| **resetAnalyticsTraffic** | 1021 | function | 1 | Clears collected storefront traffic statistics: every analytics_events row, the geo cache, and the denormalized per-product view counters. |
+| **getProductAnalytics** | 1068 | function | 1 | Aggregated funnel for a single product over the given period (days). |
+| **getProductViewCounts** | 1115 | function | 0 | Views per product over the period — used for the admin products table column. |
+| validDateStr | 1140 | function | 1 |  |
+| parseDateRange | 1154 | function | 2 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
+| **getCampaignReport** | 1190 | function | 1 | Campaign -> orders -> ROAS report. |
+| **saveCampaignSpend** | 1236 | function | 1 | Saves the manually-entered ad spend for the ROAS report. |
+| **getCheckoutFunnel** | 1270 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
 
 ### app/admin/analytics/page.tsx
 
@@ -1563,6 +1563,7 @@
 | **financialOrdersWhere** | 32 | function | 16 |  |
 | **financialPaymentsJoin** | 37 | function | 8 | The LEFT JOIN that makes netOrderTotal() available. |
 | **netOrderTotal** | 47 | function | 8 | Net order amount: total minus whatever was already refunded (0 when the order has no payment row, e.g. |
+| **netItemTotal** | 56 | function | 3 | Line amount after the order's discount (promo code, automatic promotion), spread over the lines by their price. |
 
 ### lib/analytics/funnel.ts
 
@@ -1957,23 +1958,23 @@
 | buildAdminOrderText | 113 | function | 1 | Plain-text version for the admin alert email. |
 | **buildAdminOrderHtml** | 144 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
 | **buildAdminOrderTelegramHtml** | 241 | function | 1 |  |
-| **nextAttemptDelayMs** | 295 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 309 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 337 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
-| sendNewOrderCustomerEmail | 403 | function | 2 | One channel of the new-order notification. |
-| sendNewOrderAdminEmail | 438 | function | 2 |  |
-| sendNewOrderTelegram | 463 | function | 2 |  |
-| sendShippedOrderEmail | 483 | function | 2 |  |
-| sendDeliveryStatusEmail | 517 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 552 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| sendNewOrderNotifications | 556 | function | 1 |  |
-| normalizeOrder | 581 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 602 | function | 1 |  |
-| **notifyShippedOrder** | 607 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 611 | function | 1 |  |
-| sendOutboxRow | 627 | function | 1 |  |
-| reapStaleOutboxClaims | 669 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 702 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| **nextAttemptDelayMs** | 300 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 314 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 342 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| sendNewOrderCustomerEmail | 408 | function | 2 | One channel of the new-order notification. |
+| sendNewOrderAdminEmail | 443 | function | 2 |  |
+| sendNewOrderTelegram | 468 | function | 2 |  |
+| sendShippedOrderEmail | 488 | function | 2 |  |
+| sendDeliveryStatusEmail | 522 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 557 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 561 | function | 1 |  |
+| normalizeOrder | 586 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 608 | function | 1 |  |
+| **notifyShippedOrder** | 613 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 617 | function | 1 |  |
+| sendOutboxRow | 633 | function | 1 |  |
+| reapStaleOutboxClaims | 675 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 708 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -2196,18 +2197,18 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **listOrders** | 33 | function | 4 |  |
-| **getOrderStats** | 124 | function | 2 |  |
-| **getOrder** | 137 | function | 2 |  |
-| **searchProductsForOrder** | 167 | function | 1 | Product search for the order builder. |
-| addHistory | 226 | function | 3 |  |
-| **getOpsQueue** | 236 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 292 | function | 1 |  |
-| **refundOrder** | 317 | function | 1 |  |
-| **createOrder** | 349 | function | 2 |  |
-| **updateOrderStatus** | 577 | function | 3 |  |
-| **updateOrderPayment** | 714 | function | 1 |  |
-| **updateOrderDelivery** | 848 | function | 2 |  |
-| **updateOrderNote** | 934 | function | 1 |  |
+| **getOrderStats** | 125 | function | 2 |  |
+| **getOrder** | 138 | function | 2 |  |
+| **searchProductsForOrder** | 168 | function | 1 | Product search for the order builder. |
+| addHistory | 227 | function | 3 |  |
+| **getOpsQueue** | 237 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 293 | function | 1 |  |
+| **refundOrder** | 318 | function | 1 |  |
+| **createOrder** | 350 | function | 2 |  |
+| **updateOrderStatus** | 578 | function | 3 |  |
+| **updateOrderPayment** | 723 | function | 1 |  |
+| **updateOrderDelivery** | 857 | function | 2 |  |
+| **updateOrderNote** | 943 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -2408,12 +2409,14 @@
 | exec | 8 | function | 4 |  |
 | **adjustStockForOrder** | 16 | function | 2 | `sign: 1` restores stock (cancel / full refund), `sign: -1` re-deducts it. |
 | bumpProductStock | 102 | function | 1 |  |
-| **claimStockRestore** | 189 | function | 1 | Atomically claim the one-time restock for an order. |
-| **claimStockRededuct** | 203 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
-| **restoreStockOnce** | 224 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
-| **applyOrderFulfillment** | 297 | function | 4 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
-| claimAndFulfillPaidOrder | 512 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
-| **finalizePaidOrder** | 546 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
+| takeAvailable | 185 | function | 1 | Writes off what a preorder line can take from the shelf, down to zero. |
+| **claimStockRestore** | 223 | function | 1 | Atomically claim the one-time restock for an order. |
+| **claimStockRededuct** | 237 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
+| **restoreStockOnce** | 258 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
+| **applyOrderFulfillment** | 331 | function | 5 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
+| **neverFulfilled** | 545 | function | 1 | True for an online order that was never paid: its stock, promo code and customer totals were left untouched, so confirming it by hand must… |
+| claimAndFulfillPaidOrder | 561 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
+| **finalizePaidOrder** | 595 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
 
 ### lib/shop/order-totals.ts
 
@@ -2425,7 +2428,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **recordStockMovement** | 9 | function | 7 |  |
+| **recordStockMovement** | 9 | function | 8 |  |
 
 ### scripts/recompute-orders-count.mjs
 
@@ -2520,15 +2523,15 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCustomers** | 46 | function | 1 |  |
-| correctedSales | 127 | function | 1 | orders_count / total_turnover only ever grow: a cancelled or refunded order stays in them. |
-| isUniqueViolation | 138 | function | 2 |  |
-| validate | 147 | function | 2 |  |
-| cleanContacts | 202 | function | 2 |  |
-| **createCustomer** | 209 | function | 1 |  |
-| **updateCustomer** | 247 | function | 1 |  |
-| **deleteCustomer** | 301 | function | 1 |  |
-| **addCustomerTag** | 313 | function | 1 |  |
-| **removeCustomerTag** | 336 | function | 1 |  |
+| correctedSales | 128 | function | 1 | orders_count / total_turnover only ever grow: a cancelled or refunded order stays in them. |
+| isUniqueViolation | 139 | function | 2 |  |
+| validate | 148 | function | 2 |  |
+| cleanContacts | 203 | function | 2 |  |
+| **createCustomer** | 210 | function | 1 |  |
+| **updateCustomer** | 248 | function | 1 |  |
+| **deleteCustomer** | 302 | function | 1 |  |
+| **addCustomerTag** | 314 | function | 1 |  |
+| **removeCustomerTag** | 337 | function | 1 |  |
 
 ### app/actions/favorites.ts
 
@@ -3105,7 +3108,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **adminSearch** | 14 | function | 1 | Ctrl+K global search: products by name/SKU, orders by number/customer. |
-| **latestOrderId** | 46 | function | 1 | Latest order id, for the new-order sound alert in the open admin. |
+| **latestOrderId** | 50 | function | 1 | Latest order id, for the new-order sound alert in the open admin. |
 
 ### app/actions/catalog.ts
 
@@ -4539,13 +4542,14 @@
 | **parsePage** | 22 | function | 11 | Safe list page. Infinity / NaN / negatives become fallback (default 1). |
 | **normDays** | 34 | function | 18 | Clamp a dashboard `days` window. |
 | **normLimit** | 40 | function | 7 | Clamp a dashboard `limit` (1..100). |
-| **sanitizeSearch** | 46 | function | 24 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
+| **sanitizeSearch** | 46 | function | 25 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
 | **escapeLikeWildcards** | 55 | function | 12 | Escape LIKE wildcards so a literal `%` or `_` in the search term can't turn into "match everything". |
 | **ilikeEscaped** | 63 | function | 9 | ILIKE with an explicit ESCAPE clause — pair with escapeLikeWildcards() so user-typed `%`/`_` stay literal. |
-| **normPageParams** | 72 | function | 11 | Normalize page/pageSize for list actions. |
-| **parseListParams** | 85 | function | 4 |  |
-| **readJson** | 121 | function | 17 | Parse a JSON body without using Request.json(). |
-| concatBytes | 163 | function | 1 |  |
+| **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
+| **normPageParams** | 83 | function | 11 | Normalize page/pageSize for list actions. |
+| **parseListParams** | 96 | function | 4 |  |
+| **readJson** | 132 | function | 17 | Parse a JSON body without using Request.json(). |
+| concatBytes | 174 | function | 1 |  |
 
 ### lib/cache/single-flight.ts
 

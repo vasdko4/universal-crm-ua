@@ -5,7 +5,7 @@ vi.mock('@/lib/store-settings', () => ({
   getStoreSettingsInternal: vi.fn(),
 }))
 
-import { buildAdminOrderHtml } from '@/lib/notifications'
+import { buildAdminOrderHtml, buildAdminOrderTelegramHtml } from '@/lib/notifications'
 
 const order = {
   id: 42,
@@ -66,5 +66,27 @@ describe('buildAdminOrderHtml', () => {
     expect(minimal).not.toContain('mailto:')
     expect(minimal).not.toContain('Доставка')
     expect(minimal).toContain('Нове замовлення №A-1001')
+  })
+})
+
+describe('buildAdminOrderTelegramHtml', () => {
+  it('fits a big order into one Telegram message', () => {
+    const many = Array.from({ length: 90 }, () => ({ ...(items as object[])[0], name: 'Н'.repeat(200) })) as never
+    const html = buildAdminOrderTelegramHtml({ ...(order as object), note: 'к'.repeat(3000) } as never, many, 'https://shop.test')
+    expect(html.replace(/<[^>]+>/g, '').length).toBeLessThan(4096)
+    expect(html).toMatch(/… та ще \d+/)
+    expect(html).toContain('Товари (90)')
+    expect(buildAdminOrderTelegramHtml(order, items, '')).not.toContain('та ще')
+  })
+})
+
+describe('buildOrderMessage', () => {
+  it('explains the total with the discount, and only when there is one', async () => {
+    const { buildOrderMessage } = await import('@/lib/order-messages')
+    const mail = (discountTotal: string) =>
+      buildOrderMessage('confirmation', { ...(order as object), discountTotal } as never, items, { locale: 'uk' })
+    expect(mail('150').text).toContain('Знижка: −150 ₴')
+    expect(mail('150').html).toContain('−150 ₴')
+    expect(mail('0').html + mail('0').text).not.toContain('Знижка')
   })
 })

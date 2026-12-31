@@ -157,28 +157,25 @@ function validate(input: PromotionInput): string | null {
 }
 
 /**
- * Existence check for the ids validate() already proved well-formed.
- * Referenced groups/products must exist (and, for products, not be
- * soft-deleted) — otherwise the promotion could never apply to anything
- * while looking configured. Runs after validate() in both create and
- * update; duplicates are collapsed before comparing counts.
+ * Drops targets that no longer exist: one product deleted since then must not
+ * block every later edit of the promotion. An error only when nothing is left.
  */
 async function validateTargets(input: PromotionInput): Promise<string | null> {
   if (input.targetType === 'groups' && input.targetGroupIds?.length) {
-    const ids = [...new Set(input.targetGroupIds)]
     const rows = await db
       .select({ id: productGroups.id })
       .from(productGroups)
-      .where(inArray(productGroups.id, ids))
-    if (rows.length !== ids.length) return 'Обрано неіснуючу групу товарів'
+      .where(inArray(productGroups.id, input.targetGroupIds))
+    if (rows.length === 0) return 'Обрано неіснуючу групу товарів'
+    input.targetGroupIds = rows.map((r) => r.id)
   }
   if (input.targetType === 'products' && input.targetProductIds?.length) {
-    const ids = [...new Set(input.targetProductIds)]
     const rows = await db
       .select({ id: products.id })
       .from(products)
-      .where(and(inArray(products.id, ids), isNull(products.deletedAt)))
-    if (rows.length !== ids.length) return 'Обрано неіснуючий товар'
+      .where(and(inArray(products.id, input.targetProductIds), isNull(products.deletedAt)))
+    if (rows.length === 0) return 'Обрано неіснуючий товар'
+    input.targetProductIds = rows.map((r) => r.id)
   }
   return null
 }

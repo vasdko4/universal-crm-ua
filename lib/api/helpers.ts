@@ -65,6 +65,17 @@ export function ilikeEscaped(column: SQLWrapper, pattern: string): SQL {
 }
 
 /**
+ * Matches a phone however it is typed: "050 123-45-67" finds +380501234567.
+ * Undefined (no condition) when the text is not a phone number.
+ */
+export function phoneMatches(column: SQLWrapper, search: string): SQL | undefined {
+  if (!/^[+\d\s().-]+$/.test(search)) return undefined
+  const digits = search.replace(/\D/g, '')
+  if (digits.length < 5) return undefined
+  return sql`regexp_replace(${column}, '\\D', '', 'g') LIKE ${`%${digits}%`}`
+}
+
+/**
  * Normalize page/pageSize for list actions. BUGFIX: unvalidated pagination
  * (page = -3, pageSize = 1e9) produced negative OFFSETs / huge payloads and
  * 500s on direct server-action calls. Clamps to page 1..100, 1..100 per page.

@@ -228,6 +228,7 @@
    "app/actions/analytics.ts#getProductAnalytics",
    "app/actions/analytics.ts#getProductViewCounts",
    "app/actions/analytics.ts#getCheckoutFunnel",
+   "lib/shop/order-fulfillment.ts#neverFulfilled",
    "scripts/seed-demo-content.mjs#main"
   ],
   "writtenBy": [
@@ -1472,6 +1473,7 @@
    "lib/payments/settle.ts#settlePayment",
    "lib/shop/order-fulfillment.ts#adjustStockForOrder",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/order-fulfillment.ts#neverFulfilled",
    "lib/shop/purchase-count.ts#realPurchaseCountSql",
    "lib/shop/purchase-count.ts#getRealOrdersCount",
    "lib/shop/queries.ts#_getFrequentlyBoughtTogether",
@@ -1589,7 +1591,8 @@
   ],
   "readBy": [
    "app/actions/products.ts#getStockMovements",
-   "lib/shop/order-fulfillment.ts#adjustStockForOrder"
+   "lib/shop/order-fulfillment.ts#adjustStockForOrder",
+   "lib/shop/order-fulfillment.ts#neverFulfilled"
   ],
   "writtenBy": [
    "lib/shop/stock-ledger.ts#recordStockMovement",

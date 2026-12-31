@@ -132,7 +132,7 @@ export function OrderBuilder() {
           productId: p.id,
           variantId: p.variantId ?? undefined,
           variantLabel: p.variantLabel ?? undefined,
-          name: p.variantLabel ? `${p.name} (${p.variantLabel})` : p.name,
+          name: p.name,
           sku: p.sku ?? undefined,
           image: p.image,
           price: Number.parseFloat(p.price),
@@ -245,7 +245,10 @@ export function OrderBuilder() {
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-foreground">{item.name}</p>
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {item.name}
+                        {item.variantLabel ? ` (${item.variantLabel})` : ''}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {money(item.price, locale)}
                         {item.sku ? ` · ${item.sku}` : ''}

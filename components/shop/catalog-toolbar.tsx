@@ -174,9 +174,9 @@ export function CatalogToolbar({
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
-                  inputMode="numeric"
-                  min={priceBounds?.min ?? 0}
-                  max={priceBounds?.max}
+                  inputMode="decimal"
+                  min={0}
+                  step="any"
                   placeholder={priceBounds ? String(priceBounds.min) : dict.catalog.priceFrom}
                   value={draftMin}
                   onChange={(e) => setDraftMin(e.target.value)}
@@ -185,9 +185,9 @@ export function CatalogToolbar({
                 <span className="text-muted-foreground">—</span>
                 <Input
                   type="number"
-                  inputMode="numeric"
-                  min={priceBounds?.min ?? 0}
-                  max={priceBounds?.max}
+                  inputMode="decimal"
+                  min={0}
+                  step="any"
                   placeholder={priceBounds ? String(priceBounds.max) : dict.catalog.priceTo}
                   value={draftMax}
                   onChange={(e) => setDraftMax(e.target.value)}

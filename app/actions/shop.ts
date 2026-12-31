@@ -1578,7 +1578,7 @@ export async function getMyOrderSummary(): Promise<{ ordersCount: number; totalS
   const [row] = await db
     .select({
       count: sql<number>`count(*)`,
-      total: sql<string | null>`sum(case when ${orders.status} not in ('cancelled', 'refunded') then ${orders.total} else 0 end)`,
+      total: sql<string | null>`sum(case when ${orders.status} <> 'cancelled' and ${orders.paymentStatus} <> 'refunded' then ${orders.total} else 0 end)`,
     })
     .from(orders)
     .where(and(ownership, ne(orders.status, 'pending_payment')))
