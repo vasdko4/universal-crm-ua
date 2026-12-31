@@ -16,12 +16,15 @@ import { CookieConsentModal } from '@/components/shop/cookie-consent-modal'
 import { LocaleModal } from '@/components/shop/locale-modal'
 import { ModalAdHost } from '@/components/shop/modal-ad'
 import { PromoPopupHost } from '@/components/shop/promo-popup'
+import { FestiveLayer } from '@/components/shop/festive-layer'
+import { GameHost } from '@/components/shop/game-host'
 import { WheelHost } from '@/components/shop/wheel-host'
 import { LocaleProvider } from '@/lib/i18n/client'
 import { getGoogleAuthEnabled } from '@/app/actions/settings-store'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getActiveModalAds } from '@/app/actions/modal-ads'
 import { getPublicWheel } from '@/app/actions/wheel'
+import { getPublicFestive } from '@/app/actions/festive'
 import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getPromotionToAnnounce } from '@/lib/shop/queries'
@@ -36,6 +39,8 @@ import { ensureProductSizesBackfill } from '@/lib/shop/backfill-product-sizes'
 import { ensureFeedTitlesBackfill } from '@/lib/shop/backfill-feed-titles'
 import './shop-styles.css'
 import './wheel.css'
+import './festive.css'
+import './games.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,13 +57,14 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getGoogleAuthEnabled(),
   ])
   const dict = getDictionary(locale)
-  const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup, wheel] = await Promise.all([
+  const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup, wheel, festive] = await Promise.all([
     getShopCategories(locale).catch(() => []),
     getPublishedLegalPages(locale).catch(() => []),
     getMenuPages(locale).catch(() => []),
     getActiveModalAds().catch(() => []),
     getPromotionToAnnounce().catch(() => null),
     getPublicWheel(locale).catch(() => null),
+    getPublicFestive(locale).catch(() => ({ effect: null, game: null })),
   ])
 
   const nonce = (await headers()).get('x-nonce')
@@ -118,6 +124,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
                   : null
               }
             />
+            {festive.effect && <FestiveLayer effect={festive.effect} />}
             <main className="flex-1">{children}</main>
             <SiteFooter
               storeName={storeName}
@@ -130,6 +137,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               dict={dict}
               legalLinks={legalLinks}
               locale={locale}
+              festive={Boolean(festive.effect)}
             />
           </div>
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
@@ -142,7 +150,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             />
           )}
           {chosenLocale && modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} themed={template.style !== 'classic'} />}
-          {chosenLocale && wheel && <WheelHost wheel={wheel} look={WHEEL_LOOKS[template.id]} style={template.style} />}
+          {chosenLocale && festive.game && <GameHost game={festive.game} style={template.style} />}
+          {/* One floating prize button at a time: a holiday game takes the place of the wheel. */}
+          {chosenLocale && wheel && !festive.game && <WheelHost wheel={wheel} look={WHEEL_LOOKS[template.id]} style={template.style} />}
           {chosenLocale && process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
             <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
           )}

@@ -98,6 +98,38 @@ describe.skipIf(!live.available)('discount wheel on a live database', () => {
     expect(await actions.spinWheel('uk')).toMatchObject({ repeated: true, prize: { promo: true, code: null } })
   })
 
+  it('runs holiday games beside the wheel: own prize, own dates, own switch', async () => {
+    const festive = await import('@/app/actions/festive')
+    const { normalizeGame } = await import('@/lib/shop/festive-games')
+    const game = normalizeGame({ ...wheel, segments: [wheel.segments[0], { ...wheel.segments[0], id: 'ten2' }], from: '01-01', to: '12-31' })
+    expect((await festive.saveGame('egg', { ...game, segments: [] })).success).toBe(false)
+    expect((await festive.saveGame('chess' as never, game)).success).toBe(false)
+    expect(await festive.saveGame('egg', game)).toEqual({ success: true })
+
+    const shown = await festive.getPublicFestive('uk')
+    expect(shown).toMatchObject({ effect: null, game: { id: 'egg', level: 'normal' } })
+    expect(JSON.stringify(shown)).not.toContain('TEN')
+
+    await actions.spinWheel('uk')
+    const won = await Promise.all([festive.playGame('egg', 'uk'), festive.playGame('egg', 'uk')])
+    expect(won.map((r) => r.ok && r.repeated).sort()).toEqual([false, true])
+    expect(won[0]).toMatchObject({ ok: true, prize: { code: 'TEN' } })
+    expect(await spins()).toBe(2)
+    expect(await festive.playGame('gifts', 'uk')).toEqual({ ok: false, reason: 'closed' })
+
+    const admin = await festive.getFestiveAdmin()
+    expect(Object.values(admin.plays.egg ?? {})).toEqual([1])
+    expect(Object.values((await actions.getWheelAdmin()).spins)).toEqual([1])
+
+    // Out of codes or switched off: the game leaves the storefront.
+    await pool.query('UPDATE promotions SET is_active = false WHERE id = 1')
+    expect((await festive.getPublicFestive('uk')).game).toBeNull()
+    await festive.saveGame('egg', { ...game, isActive: false })
+    expect(await festive.playGame('egg', 'uk')).toEqual({ ok: false, reason: 'closed' })
+    expect(await festive.saveEffects({ ...admin.effects, enabled: true, mode: 'autumn' })).toEqual({ success: true })
+    expect((await festive.getPublicFestive('uk')).effect).toMatchObject({ occasion: 'autumn', motion: 'sway' })
+  })
+
   it('stops a visitor who keeps trying and counts results for the admin', async () => {
     await actions.spinWheel('uk')
     const { spins: counted, promos } = await actions.getWheelAdmin()

@@ -387,10 +387,19 @@ export const wheelSpins = pgTable('wheel_spins', {
   id: serial('id').primaryKey(),
   /** SHA-256 of the visitor cookie. */
   visitorHash: varchar('visitor_hash', { length: 64 }).notNull(),
+  /** 'wheel' or the id of a holiday game. */
+  game: varchar('game', { length: 32 }).notNull().default('wheel'),
   segmentId: varchar('segment_id', { length: 32 }).notNull(),
   label: varchar('label', { length: 60 }).notNull(),
   promotionId: integer('promotion_id'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+/** Holiday decorations (id 'effects') and mini-games (id of the game). */
+export const festiveSettings = pgTable('festive_settings', {
+  id: varchar('id', { length: 32 }).primaryKey(),
+  config: jsonb('config').notNull().default({}),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
 // Модальная реклама (попапы) на витрине: баннер с настройками показа,

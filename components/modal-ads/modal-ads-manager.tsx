@@ -53,6 +53,7 @@ import {
   Search,
   Plus,
   LoaderPinwheel,
+  PartyPopper,
   Megaphone,
   MoreVertical,
   Trash2,
@@ -348,6 +349,12 @@ export function ModalAdsManager({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/admin/modal-ads/festive">
+              <PartyPopper className="size-4" />
+              {dict.festive.open}
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/admin/modal-ads/wheel">
               <LoaderPinwheel className="size-4" />

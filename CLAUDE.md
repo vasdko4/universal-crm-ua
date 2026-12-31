@@ -111,6 +111,11 @@ A template = palette + fonts + texts on top of one of 7 art directions
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server
   draws the prize (`app/actions/wheel.ts`); prizes are existing promo codes.
+- Holiday effects and 10 mini-games (`/admin/modal-ads/festive`): dates in
+  `lib/shop/festive-calendar.ts`, looks in `festive-effects.ts`, game list in
+  `festive-games.ts`, boards in `components/shop/games/`. Settings are rows of
+  `festive_settings`; prizes go through `lib/shop/prize-draw.ts`, shared with the
+  wheel. Effects never show on checkout or account pages.
 - Popups take `themed` and must use palette variables for every template except
   `classic`. `[data-palette='id']` gives a box in the admin the same palette.
 
