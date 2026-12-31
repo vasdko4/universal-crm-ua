@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { Eye, EyeOff, HardDrive, Loader2, PlugZap, UploadCloud } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -32,8 +33,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
   const set = (patch: Partial<StoreSettingsData['storage']>) =>
     setData((d) => ({ ...d, storage: { ...d.storage, ...patch } }))
   const [showSecret, setShowSecret] = useState(false)
-  const [testing, startTest] = useTransition()
-  const [migrating, startMigrate] = useTransition()
+  const [testing, startTest] = useAdminTransition()
+  const [migrating, startMigrate] = useAdminTransition()
   const [localInfo, setLocalInfo] = useState<{ count: number; bytes: number } | null>(null)
 
   useEffect(() => {

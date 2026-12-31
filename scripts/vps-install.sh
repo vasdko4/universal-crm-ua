@@ -111,16 +111,23 @@ else
   [[ -f db/migrate.sql ]] && sudo -u postgres psql -d "$DB_NAME" -q -f db/migrate.sql >/dev/null || true
 fi
 
+# The app applies later migrations itself (admin → Updates) and only the owner
+# of a table may alter it.
+sudo -u postgres psql -d "$DB_NAME" -q -v ON_ERROR_STOP=1 -c "
+  DO \$\$
+  DECLARE t record;
+  BEGIN
+    FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+      EXECUTE format('ALTER TABLE public.%I OWNER TO ${DB_USER}', t.tablename);
+    END LOOP;
+  END \$\$;" >/dev/null
+
 # ── 3. Environment ──────────────────────────────────────────────────
 say "Writing .env.production"
 if [[ ! -f .env.production ]]; then
   AUTH_SECRET="$(openssl rand -base64 32)"
-  # Protects /api/cron/delivery-sync. That endpoint fails closed: without a
-  # usable secret it answers 503 and never runs, so the sync only works once
-  # this generated value is sent by the scheduler. Since this VPS install
-  # doesn't wire up a systemd timer
-  # for it, set one up yourself (crontab/systemd) sending this same secret
-  # as "Authorization: Bearer <CRON_SECRET>" if you want the sync to run.
+  # The app's own scheduler calls /api/cron/* with this secret; without it no
+  # background job (delivery sync, backups, …) runs.
   DELIVERY_CRON_SECRET="$(openssl rand -base64 32)"
   cat > .env.production <<ENV
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:5432/${DB_NAME}
@@ -135,6 +142,16 @@ ENV
 else
   ok ".env.production already exists — keeping it"
 fi
+# Nightly backups are written by the app itself, encrypted (docs/db-backup.md).
+grep -q '^BACKUP_DIR=' .env.production || echo "BACKUP_DIR=/var/backups/magazine" >> .env.production
+if ! grep -q '^BACKUP_ENCRYPTION_KEY=' .env.production; then
+  BACKUP_KEY="$(openssl rand -base64 32)"
+  printf 'BACKUP_ENCRYPTION_KEY=%s\nBACKUP_ENCRYPTION_KEY_ID=%s\n' "$BACKUP_KEY" "$(date -u +%Y-%m)" >> .env.production
+  echo "BACKUP_ENCRYPTION_KEY — printed once, keep it in a password manager AND offline:"
+  echo "  ${BACKUP_KEY}"
+  echo "Without this key the backups cannot be restored — see docs/db-backup.md."
+fi
+install -d -m 700 /var/backups/magazine
 
 # ── 4. Build ────────────────────────────────────────────────────────
 say "Installing dependencies and building (this takes a few minutes)"
@@ -163,7 +180,9 @@ User=root
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
-systemctl enable --now magazine >/dev/null
+systemctl enable magazine >/dev/null 2>&1
+# restart, not start: a repeated install must pick up the new build.
+systemctl restart magazine
 ok "Service magazine started"
 printf "Waiting for health"
 READY=0
@@ -180,39 +199,15 @@ if [[ "$READY" != "1" ]]; then
   exit 1
 fi
 
-# ── 5b. Automated daily DB backup ───────────────────────────────────
-# Local-disk-only, but still far better than the previous "no backup at all".
-# For a store with real orders/customers, also set RCLONE_REMOTE (see
-# scripts/db-backup.sh) so backups leave this server -- a disk failure or a
-# bad rm shouldn't be able to destroy both the live DB and its backups.
-say "Setting up daily DB backup (systemd timer)"
-chmod +x scripts/db-backup.sh
-cat > /etc/systemd/system/magazine-backup.service <<UNIT
-[Unit]
-Description=Universal Magazine backup DB
-After=postgresql.service
-
-[Service]
-Type=oneshot
-WorkingDirectory=${APP_DIR}
-EnvironmentFile=${APP_DIR}/.env.production
-ExecStart=${APP_DIR}/scripts/db-backup.sh
-UNIT
-cat > /etc/systemd/system/magazine-backup.timer <<TIMER
-[Unit]
-Description=Run magazine-backup daily
-
-[Timer]
-OnCalendar=*-*-* 03:30:00
-RandomizedDelaySec=600
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-TIMER
-systemctl daemon-reload
-systemctl enable --now magazine-backup.timer >/dev/null
-ok "Daily backup timer enabled (03:30 UTC, /var/backups/magazine)"
+# ── 5b. Daily DB backup ─────────────────────────────────────────────
+# Done by the app's scheduler (admin → Cron). Older installs had a systemd
+# timer for a script that no longer exists.
+if [[ -f /etc/systemd/system/magazine-backup.timer ]]; then
+  systemctl disable --now magazine-backup.timer >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/magazine-backup.timer /etc/systemd/system/magazine-backup.service
+  systemctl daemon-reload
+fi
+ok "Daily encrypted backup runs inside the app (/var/backups/magazine)"
 
 # ── 6. nginx ────────────────────────────────────────────────────────
 say "Configuring nginx"

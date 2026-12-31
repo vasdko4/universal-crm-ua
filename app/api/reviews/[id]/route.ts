@@ -17,8 +17,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (idNum == null) return fail('Некорректный id', 400)
   const body = await readJson<PatchBody>(req)
   if (!body) return fail('Некорректный JSON')
-  if (body.status) await setReviewStatus(idNum, body.status)
-  if (typeof body.reply === 'string') await replyToReview(idNum, body.reply)
+  const results = [
+    body.status ? await setReviewStatus(idNum, body.status) : null,
+    typeof body.reply === 'string' ? await replyToReview(idNum, body.reply) : null,
+  ]
+  const failed = results.find((r) => r && !r.success)
+  if (failed) return fail(failed.error ?? 'Ошибка', 404)
   return ok({ updated: true })
 }
 

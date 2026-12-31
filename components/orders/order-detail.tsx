@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -100,7 +101,7 @@ export function OrderDetail({
   const t = dict.orders
   const canEdit = canWrite('orders')
   const canEditPayment = canEdit && canWrite('payments')
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [tracking, setTracking] = useState(order.trackingNumber ?? '')
   const [note, setNote] = useState(order.note ?? '')
   const [sending, setSending] = useState<string | null>(null)

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -78,7 +79,7 @@ export function FeedbackManager({
   const canEdit = canWrite('reviews')
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   const tab = searchParams.get('tab') === 'questions' ? 'questions' : 'reviews'
   const status = searchParams.get('status') ?? 'all'

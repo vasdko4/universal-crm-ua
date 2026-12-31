@@ -95,7 +95,7 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
       branchType: editing.branchType,
       postIndex: editing.postIndex || null,
       isDefault: editing.isDefault,
-    })
+    }).catch(() => ({ ok: false }))
     setSaving(false)
     if (res.ok) {
       setFormError(null)
@@ -108,15 +108,17 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
 
   async function remove(id: number) {
     if (!window.confirm(t.deleteConfirm)) return
+    setFormError(null)
     setBusyId(id)
-    await deleteUserAddress(id)
+    const res = await deleteUserAddress(id).catch(() => ({ ok: false }))
+    if (!res.ok) setFormError(t.genericError)
     setBusyId(null)
     router.refresh()
   }
 
   async function makeDefault(id: number) {
     setBusyId(id)
-    const res = await setDefaultAddress(id)
+    const res = await setDefaultAddress(id).catch(() => ({ ok: false }))
     if (!res.ok) setFormError(t.genericError)
     setBusyId(null)
     router.refresh()
@@ -137,6 +139,12 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
           ) : undefined
         }
       />
+
+      {formError && !editing && (
+        <p className="text-sm text-destructive" role="alert">
+          {formError}
+        </p>
+      )}
 
       {editing && (
         <div className="rounded-2xl border border-border bg-card p-5">

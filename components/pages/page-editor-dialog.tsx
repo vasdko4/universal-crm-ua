@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { createPage, updatePage, type PageInput } from '@/app/actions/pages'
 import { slugify } from '@/lib/slug'
@@ -69,7 +70,7 @@ export function PageEditorDialog({
   ]
   const [form, setForm] = useState<PageInput>(empty)
   const [slugTouched, setSlugTouched] = useState(false)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   // Reset the form whenever the dialog (re-)opens or the page being edited
   // changes, while it's open. Done as a render-time adjustment (comparing

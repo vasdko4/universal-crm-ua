@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import {
   beginStaffTwoFactor,
@@ -27,7 +28,7 @@ export function StaffTwoFactorCard({
 }) {
   const { dict } = useAdminI18n()
   const t = dict.twoFactor
-  const [pending, start] = useTransition()
+  const [pending, start] = useAdminTransition()
   const [secret, setSecret] = useState<string | null>(null)
   const [otpauth, setOtpauth] = useState<string | null>(null)
   // SECURITY: the QR is rendered locally only. An earlier version used the

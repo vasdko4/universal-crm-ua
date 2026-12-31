@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useTransition } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { ChevronDown, Check, Languages, Menu, RefreshCw } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { setAdminLocale } from '@/app/actions/admin-locale'
@@ -21,7 +21,7 @@ import {
 export function AdminHeader({ onMenuClick }: { onMenuClick?: () => void }) {
   const router = useRouter()
   const { locale, dict, setLocale } = useAdminI18n()
-  const [switchingLocale, startLocaleSwitch] = useTransition()
+  const [switchingLocale, startLocaleSwitch] = useAdminTransition()
 
   const handleLocaleChange = (next: Locale) => {
     if (next === locale) return

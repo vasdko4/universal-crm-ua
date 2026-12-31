@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { deletePage, togglePageStatus, type PageInput } from '@/app/actions/pages'
@@ -62,7 +63,7 @@ type ListData = {
 export function PagesManager({ initialData }: { initialData: ListData }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const { dict, canWrite } = useAdminI18n()
   const t = dict.pages
   const canEdit = canWrite('pages')
@@ -125,8 +126,9 @@ export function PagesManager({ initialData }: { initialData: ListData }) {
     const target = deleteTarget
     setDeleteTarget(null)
     startTransition(async () => {
-      await deletePage(target.id)
-      toast.success(t.toastDeleted)
+      const res = await deletePage(target.id)
+      if (res.success) toast.success(t.toastDeleted)
+      else toast.error(res.error ?? dict.common.actionFailed)
       router.refresh()
     })
   }

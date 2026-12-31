@@ -766,11 +766,36 @@ export function getCatalogFacets(params: {
   )
 }
 
+/**
+ * A facet with a chosen value is counted without its own filter: with it, only
+ * the chosen value was left in the list and a second one could not be added.
+ */
 async function _getCatalogFacets(params: {
   categoryId?: number
   search?: string
   charFilters?: CharFilter[]
 } = {}): Promise<CatalogFacet[]> {
+  const filters = params.charFilters ?? []
+  const key = (name: string) => name.trim().toLowerCase()
+  const chosen = [...new Set(filters.map((f) => key(f.name)))]
+  const [narrowed, ...own] = await Promise.all([
+    countCatalogFacets(params),
+    ...chosen.map(async (name) => {
+      const others = filters.filter((f) => key(f.name) !== name)
+      const facets = await countCatalogFacets({ ...params, charFilters: others })
+      return facets.filter((f) => key(f.name) === name)
+    }),
+  ])
+  return [...own.flat(), ...narrowed.filter((f) => !chosen.includes(key(f.name)))].sort((a, b) =>
+    a.name.localeCompare(b.name, 'uk'),
+  )
+}
+
+async function countCatalogFacets(params: {
+  categoryId?: number
+  search?: string
+  charFilters?: CharFilter[]
+}): Promise<CatalogFacet[]> {
   const conditions = [baseWhere]
   const searchWhere = productSearchCondition(sanitizeSearch(params.search ?? ''))
   if (searchWhere) conditions.push(searchWhere)
@@ -1196,7 +1221,8 @@ async function _getRelatedProducts(
           sql`lower(${productCharacteristics.value}) = ${brand.toLowerCase()}`,
         ),
       )
-      .where(and(inArray(productCategory.categoryId, categoryIds), ne(productCategory.productId, id)))
+      .innerJoin(products, eq(products.id, productCategory.productId))
+      .where(and(inArray(productCategory.categoryId, categoryIds), ne(productCategory.productId, id), homeWhere))
       .limit(limit)
     brandedIds = brandRows.map((r) => r.pid)
   }
@@ -1206,8 +1232,10 @@ async function _getRelatedProducts(
       ? await db
           .selectDistinct({ pid: productCategory.productId })
           .from(productCategory)
+          .innerJoin(products, eq(products.id, productCategory.productId))
           .where(
             and(
+              homeWhere,
               inArray(productCategory.categoryId, categoryIds),
               ne(productCategory.productId, id),
               brandedIds.length > 0 ? notInArray(productCategory.productId, brandedIds) : undefined,
@@ -1551,16 +1579,12 @@ export async function getProductPromotionDeadline(
   productId: number,
   categoryIds: number[] = [],
 ): Promise<{ name: string; endsAt: string | null } | null> {
-  const now = new Date()
   const candidates = await db
     .select()
     .from(promotions)
     .where(
       and(
-        eq(promotions.type, 'discount'),
-        eq(promotions.isActive, true),
-        or(isNull(promotions.endsAt), gt(promotions.endsAt, now)),
-        lte(promotions.startsAt, now),
+        activeAutoDiscountWhere(),
         or(
           eq(promotions.targetType, 'all'),
           and(

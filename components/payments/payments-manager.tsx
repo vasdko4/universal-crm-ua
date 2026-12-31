@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -110,6 +111,7 @@ export type PaymentsList = {
   page: number
   pageSize: number
   totalPages: number
+  stats: { paid: number; refunded: number; pending: number }
 }
 
 export function PaymentsManager({
@@ -124,7 +126,7 @@ export function PaymentsManager({
   const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [createOpen, setCreateOpen] = useState(false)
   const [form, setForm] = useState({ ...emptyForm })
   const [refunding, setRefunding] = useState<Payment | null>(null)
@@ -137,17 +139,7 @@ export function PaymentsManager({
     [gateways],
   )
 
-  const stats = useMemo(() => {
-    let paid = 0
-    let refunded = 0
-    let pending = 0
-    for (const p of payments.items) {
-      if (p.status === 'paid' || p.status === 'partially_refunded') paid += Number(p.amount)
-      refunded += Number(p.refundedAmount)
-      if (p.status === 'pending' || p.status === 'created') pending += 1
-    }
-    return { paid, refunded, pending, total: payments.total }
-  }, [payments])
+  const stats = { ...payments.stats, total: payments.total }
 
   function goToPage(p: number) {
     router.push(`/admin/payments?page=${p}`)

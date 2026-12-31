@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -77,7 +78,7 @@ export function CronManager({ initial, t }: { initial: CronJobAdminRow[]; t: Cro
   const [jobs, setJobs] = useState<CronJobAdminRow[]>(initial)
   const [runningId, setRunningId] = useState<string | null>(null)
   const [togglingId, setTogglingId] = useState<string | null>(null)
-  const [, startTransition] = useTransition()
+  const [, startTransition] = useAdminTransition()
 
   const reload = () => {
     startTransition(async () => {

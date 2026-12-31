@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -65,7 +66,7 @@ export function OrderBuilder() {
   const router = useRouter()
   const { dict, locale } = useAdminI18n()
   const t = dict.orders
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   const [items, setItems] = useState<CartItem[]>([])
   const [customerName, setCustomerName] = useState('')

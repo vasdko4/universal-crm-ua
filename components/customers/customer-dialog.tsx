@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import {
   createCustomer,
@@ -59,7 +60,7 @@ export function CustomerDialog({
     { value: 'email', label: t.contactEmail },
     { value: 'phone', label: t.contactPhone },
   ]
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phone, setPhone] = useState('')

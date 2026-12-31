@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1923. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1927. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -31,7 +31,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 30 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 57 | hook | 80 |  |
+| **useAdminI18n** | 57 | hook | 81 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
@@ -366,17 +366,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StaffTwoFactorCard** | 17 | component | 2 |  |
+| **StaffTwoFactorCard** | 18 | component | 2 |  |
 
 ### components/users/users-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **UsersManager** | 64 | component | 1 |  |
-| UsersTab | 123 | component | 1 |  |
-| UserRow | 287 | component | 1 |  |
-| RolesTab | 411 | component | 1 |  |
-| RoleDialog | 506 | component | 1 |  |
+| **UsersManager** | 65 | component | 1 |  |
+| UsersTab | 124 | component | 1 |  |
+| UserRow | 288 | component | 1 |  |
+| RolesTab | 412 | component | 1 |  |
+| RoleDialog | 507 | component | 1 |  |
 
 ### lib/auth.ts
 
@@ -613,13 +613,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| masterSecret | 35 | function | 2 |  |
-| encryptionKeyV2 | 44 | function | 1 |  |
-| encryptSecretV2 | 53 | function | 1 |  |
-| decryptV1 | 61 | function | 1 |  |
-| encryptSecret | 72 | function | 1 |  |
-| isPlainSecret | 88 | function | 1 |  |
-| main | 91 | function | 1 |  |
+| masterSecret | 39 | function | 2 |  |
+| encryptionKeyV2 | 48 | function | 1 |  |
+| encryptSecretV2 | 57 | function | 1 |  |
+| decryptV1 | 65 | function | 1 |  |
+| encryptSecret | 76 | function | 1 |  |
+| isPlainSecret | 92 | function | 1 |  |
+| main | 95 | function | 1 |  |
 
 ### scripts/refresh-cloudflare-ips.mjs
 
@@ -809,18 +809,18 @@
 | getGateway | 60 | function | 4 |  |
 | **updateGateway** | 74 | function | 1 |  |
 | **getPayments** | 183 | function | 1 |  |
-| **getPaymentEvents** | 201 | function | 0 | SECURITY: no permission check — reachable directly as a server action regardless of whether any current page imports it. |
-| logEvent | 210 | function | 3 |  |
-| genOrderRef | 226 | function | 1 |  |
-| **createPayment** | 230 | function | 1 |  |
-| **refreshPaymentStatus** | 348 | function | 1 |  |
-| finalizeRefundReserve | 407 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
-| clearRefundReserve | 428 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
-| completeRefundOrderSideEffects | 446 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
-| reconcilePendingRefundAtGateway | 493 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
-| **refundPayment** | 528 | function | 2 |  |
-| runRefund | 555 | function | 1 |  |
-| **markPaymentPaid** | 796 | function | 1 |  |
+| **getPaymentEvents** | 216 | function | 0 | SECURITY: no permission check — reachable directly as a server action regardless of whether any current page imports it. |
+| logEvent | 225 | function | 3 |  |
+| genOrderRef | 241 | function | 1 |  |
+| **createPayment** | 245 | function | 1 |  |
+| **refreshPaymentStatus** | 363 | function | 1 |  |
+| finalizeRefundReserve | 422 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
+| clearRefundReserve | 443 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
+| completeRefundOrderSideEffects | 461 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
+| reconcilePendingRefundAtGateway | 508 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
+| **refundPayment** | 543 | function | 2 |  |
+| runRefund | 570 | function | 1 |  |
+| **markPaymentPaid** | 811 | function | 1 |  |
 
 ### app/admin/payments/page.tsx
 
@@ -861,31 +861,31 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| gatewayFields | 21 | function | 1 |  |
-| usePublicOrigin | 47 | hook | 1 | Base URL for gateway callbacks — the domain the admin panel is opened on. |
-| CopyUrlRow | 51 | component | 1 |  |
-| GatewayUrls | 88 | component | 1 |  |
-| GatewayCard | 129 | component | 1 |  |
-| **GatewaysTab** | 257 | component | 1 |  |
+| gatewayFields | 22 | function | 1 |  |
+| usePublicOrigin | 48 | hook | 1 | Base URL for gateway callbacks — the domain the admin panel is opened on. |
+| CopyUrlRow | 52 | component | 1 |  |
+| GatewayUrls | 89 | component | 1 |  |
+| GatewayCard | 130 | component | 1 |  |
+| **GatewaysTab** | 258 | component | 1 |  |
 
 ### components/payments/payment-methods-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| StatusBadge | 18 | component | 2 |  |
-| ToggleMethodCard | 29 | component | 1 |  |
-| RequisitesCard | 102 | component | 1 |  |
-| **PaymentMethodsTab** | 263 | component | 1 |  |
+| StatusBadge | 19 | component | 2 |  |
+| ToggleMethodCard | 30 | component | 1 |  |
+| RequisitesCard | 103 | component | 1 |  |
+| **PaymentMethodsTab** | 264 | component | 1 |  |
 
 ### components/payments/payments-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| statusMeta | 72 | function | 1 |  |
-| money | 85 | function | 1 |  |
-| tpl | 100 | function | 1 |  |
-| **PaymentsManager** | 115 | component | 1 |  |
-| StatCard | 631 | component | 1 |  |
+| statusMeta | 73 | function | 1 |  |
+| money | 86 | function | 1 |  |
+| tpl | 101 | function | 1 |  |
+| **PaymentsManager** | 117 | component | 1 |  |
+| StatCard | 623 | component | 1 |  |
 
 ### components/payments/pending-refund.ts
 
@@ -897,7 +897,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CheckboxSection** | 15 | component | 1 |  |
+| **CheckboxSection** | 16 | component | 1 |  |
 
 ### components/shop/pay-form.tsx
 
@@ -1100,15 +1100,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| NovaPoshtaCard | 21 | component | 1 |  |
-| UkrPoshtaCard | 191 | component | 1 |  |
-| **DeliveryManager** | 253 | component | 1 |  |
+| NovaPoshtaCard | 22 | component | 1 |  |
+| UkrPoshtaCard | 192 | component | 1 |  |
+| **DeliveryManager** | 254 | component | 1 |  |
 
 ### components/delivery/nova-poshta-search.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **NovaPoshtaSearch** | 14 | component | 1 |  |
+| **NovaPoshtaSearch** | 15 | component | 1 |  |
 
 ### lib/delivery/nova-poshta.ts
 
@@ -1167,22 +1167,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **startPromImport** | 91 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
-| ensureCategoryLevel | 159 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
-| ensureCategoryPath | 199 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
-| guessColorHex | 256 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
-| isJunkChoice | 273 | function | 3 |  |
-| splitAttrValues | 277 | function | 2 |  |
-| sizesFromOptions | 285 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
-| variantsFromSizeAttribute | 292 | function | 1 |  |
-| buildVariants | 317 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
-| sizeHintFromListing | 398 | function | 1 |  |
-| stripSizeSuffix | 402 | function | 1 |  |
-| saveVariants | 413 | function | 1 | Writes the variants of an imported product. |
-| mergeSizeIntoProduct | 454 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
-| **continuePromImport** | 521 | function | 1 | Processes the next small batch of a Prom.ua import job. |
-| runImportBatch | 548 | function | 1 |  |
-| **getUnfinishedPromImports** | 1017 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
+| **startPromImport** | 92 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
+| ensureCategoryLevel | 160 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
+| ensureCategoryPath | 200 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
+| guessColorHex | 257 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
+| isJunkChoice | 274 | function | 3 |  |
+| splitAttrValues | 278 | function | 2 |  |
+| sizesFromOptions | 286 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
+| variantsFromSizeAttribute | 293 | function | 1 |  |
+| buildVariants | 318 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
+| sizeHintFromListing | 399 | function | 1 |  |
+| stripSizeSuffix | 403 | function | 1 |  |
+| saveVariants | 418 | function | 1 | Writes the variants of an imported product. |
+| mergeSizeIntoProduct | 491 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
+| findSizeFamily | 564 | function | 1 | The product that already holds the sizes of this listing. |
+| **continuePromImport** | 590 | function | 1 | Processes the next small batch of a Prom.ua import job. |
+| runImportBatch | 617 | function | 1 |  |
+| **getUnfinishedPromImports** | 1113 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
 
 ### app/actions/prom.ts
 
@@ -1229,7 +1230,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PromSection** | 32 | component | 1 |  |
+| **PromSection** | 33 | component | 1 |  |
 
 ### lib/prom-import/category-lock.ts
 
@@ -1501,7 +1502,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **BestsellersList** | 11 | component | 1 |  |
+| **BestsellersList** | 12 | component | 1 |  |
 
 ### components/statistics/stats-dashboard.tsx
 
@@ -1782,43 +1783,43 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 84 | function | 1 |  |
-| toLocalInput | 90 | function | 2 |  |
-| ctr | 97 | function | 1 |  |
-| emptyForm | 122 | function | 1 |  |
-| fromAd | 142 | function | 1 |  |
-| **ModalAdsManager** | 162 | component | 1 |  |
-| StatCard | 867 | component | 1 |  |
-| AdStat | 881 | component | 1 |  |
-| ThemeSwatch | 891 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
+| formatDate | 85 | function | 1 |  |
+| toLocalInput | 91 | function | 2 |  |
+| ctr | 98 | function | 1 |  |
+| emptyForm | 123 | function | 1 |  |
+| fromAd | 143 | function | 1 |  |
+| **ModalAdsManager** | 163 | component | 1 |  |
+| StatCard | 874 | component | 1 |  |
+| AdStat | 888 | component | 1 |  |
+| ThemeSwatch | 898 | component | 1 | Abstract CSS-only miniature of a popup theme (decorative). |
 
 ### components/promotions/promotion-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| kyivDateStr | 39 | function | 2 |  |
-| todayStr | 50 | function | 1 |  |
-| toDateInput | 54 | function | 1 |  |
-| asIdList | 61 | function | 1 |  |
-| **PromotionForm** | 66 | component | 2 |  |
-| TypeCard | 583 | component | 1 |  |
-| RadioRow | 613 | component | 1 |  |
-| CheckRow | 650 | component | 1 |  |
-| ProductPicker | 678 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
-| ChipSelect | 735 | component | 2 |  |
-| StatBox | 772 | component | 1 |  |
+| kyivDateStr | 40 | function | 2 |  |
+| todayStr | 51 | function | 1 |  |
+| toDateInput | 55 | function | 1 |  |
+| asIdList | 62 | function | 1 |  |
+| **PromotionForm** | 67 | component | 2 |  |
+| TypeCard | 587 | component | 1 |  |
+| RadioRow | 617 | component | 1 |  |
+| CheckRow | 654 | component | 1 |  |
+| ProductPicker | 682 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
+| ChipSelect | 739 | component | 2 |  |
+| StatBox | 776 | component | 1 |  |
 
 ### components/promotions/promotions-list.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| statusTabs | 56 | function | 1 |  |
-| numberTag | 64 | function | 2 |  |
-| formatMoney | 68 | function | 1 |  |
-| formatDate | 72 | function | 1 |  |
-| **PromotionsList** | 82 | component | 1 |  |
-| Hero | 272 | component | 1 |  |
-| PromotionCard | 315 | component | 1 |  |
+| statusTabs | 57 | function | 1 |  |
+| numberTag | 65 | function | 2 |  |
+| formatMoney | 69 | function | 1 |  |
+| formatDate | 73 | function | 1 |  |
+| **PromotionsList** | 83 | component | 1 |  |
+| Hero | 273 | component | 1 |  |
+| PromotionCard | 316 | component | 1 |  |
 
 ### components/shop/account/promo-list.tsx
 
@@ -1998,9 +1999,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 31 | function | 1 |  |
-| StatusBadge | 44 | component | 1 |  |
-| **CronManager** | 73 | component | 1 |  |
+| formatDate | 32 | function | 1 |  |
+| StatusBadge | 45 | component | 1 |  |
+| **CronManager** | 74 | component | 1 |  |
 
 ### instrumentation.ts
 
@@ -2088,12 +2089,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 19 | function | 2 |  |
-| statusLabels | 26 | function | 1 |  |
-| money | 34 | function | 1 |  |
-| timeAgo | 39 | function | 1 |  |
-| **AbandonedCartsManager** | 49 | component | 1 |  |
-| StatCard | 242 | component | 1 |  |
+| tpl | 20 | function | 2 |  |
+| statusLabels | 27 | function | 1 |  |
+| money | 35 | function | 1 |  |
+| timeAgo | 40 | function | 1 |  |
+| **AbandonedCartsManager** | 50 | component | 1 |  |
+| StatCard | 243 | component | 1 |  |
 
 ### components/shop/cart-drawer.tsx
 
@@ -2113,10 +2114,10 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 60 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 74 | component | 1 |  |
-| SectionHeader | 1459 | component | 1 |  |
-| Field | 1483 | component | 1 |  |
-| OptionCard | 1508 | component | 1 |  |
-| OrderSuccess | 1549 | component | 1 |  |
+| SectionHeader | 1461 | component | 1 |  |
+| Field | 1485 | component | 1 |  |
+| OptionCard | 1510 | component | 1 |  |
+| OrderSuccess | 1551 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2303,16 +2304,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 59 | function | 1 |  |
-| **OrderBuilder** | 64 | component | 1 |  |
+| money | 60 | function | 1 |  |
+| **OrderBuilder** | 65 | component | 1 |  |
 
 ### components/orders/order-detail.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 65 | function | 1 |  |
-| formatDate | 71 | function | 1 |  |
-| **OrderDetail** | 83 | component | 1 |  |
+| money | 66 | function | 1 |  |
+| formatDate | 72 | function | 1 |  |
+| **OrderDetail** | 84 | component | 1 |  |
 
 ### components/orders/order-receipt-section.tsx
 
@@ -2330,9 +2331,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 44 | function | 1 |  |
-| formatDate | 50 | function | 1 |  |
-| **OrdersList** | 62 | component | 1 |  |
+| money | 45 | function | 1 |  |
+| formatDate | 51 | function | 1 |  |
+| **OrdersList** | 63 | component | 1 |  |
 
 ### components/orders/status-badge.tsx
 
@@ -2548,17 +2549,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| newRow | 35 | function | 1 |  |
-| **CustomerDialog** | 40 | component | 1 |  |
+| newRow | 36 | function | 1 |  |
+| **CustomerDialog** | 41 | component | 1 |  |
 
 ### components/customers/customers-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| scoreColor | 81 | function | 1 |  |
-| formatMoney | 87 | function | 1 |  |
-| formatDate | 93 | function | 1 |  |
-| **CustomersManager** | 98 | component | 1 |  |
+| scoreColor | 82 | function | 1 |  |
+| formatMoney | 88 | function | 1 |  |
+| formatDate | 94 | function | 1 |  |
+| **CustomersManager** | 99 | component | 1 |  |
 
 ### components/shop/account-nav.tsx
 
@@ -2676,7 +2677,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **PATCH** | 8 | route-handler | 0 |  |
-| **DELETE** | 25 | route-handler | 0 |  |
+| **DELETE** | 29 | route-handler | 0 |  |
 
 ### app/api/reviews/route.ts
 
@@ -2706,14 +2707,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 59 | function | 3 |  |
-| **FeedbackManager** | 66 | component | 1 |  |
-| StatCard | 407 | component | 1 |  |
-| FilterChip | 437 | component | 1 |  |
-| Stars | 460 | component | 1 |  |
-| StatusBadge | 473 | component | 1 |  |
-| EmptyState | 480 | component | 1 |  |
-| Pagination | 489 | component | 1 |  |
+| tpl | 60 | function | 3 |  |
+| **FeedbackManager** | 67 | component | 1 |  |
+| StatCard | 408 | component | 1 |  |
+| FilterChip | 438 | component | 1 |  |
+| Stars | 461 | component | 1 |  |
+| StatusBadge | 474 | component | 1 |  |
+| EmptyState | 481 | component | 1 |  |
+| Pagination | 490 | component | 1 |  |
 
 ### components/shop/google-reviews-optin.tsx
 
@@ -2859,25 +2860,25 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ArticleEditorDialog** | 54 | component | 1 |  |
+| **ArticleEditorDialog** | 55 | component | 1 |  |
 
 ### components/articles/articles-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ArticlesManager** | 67 | component | 1 |  |
+| **ArticlesManager** | 68 | component | 1 |  |
 
 ### components/pages/page-editor-dialog.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PageEditorDialog** | 50 | component | 1 |  |
+| **PageEditorDialog** | 51 | component | 1 |  |
 
 ### components/pages/pages-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PagesManager** | 62 | component | 1 |  |
+| **PagesManager** | 63 | component | 1 |  |
 
 ### components/shop/article-card.tsx
 
@@ -2963,7 +2964,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **MediaManager** | 15 | component | 1 |  |
+| **MediaManager** | 16 | component | 1 |  |
 
 ### components/media/media-picker.tsx
 
@@ -3253,23 +3254,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CategoriesManager** | 85 | component | 1 |  |
+| **CategoriesManager** | 86 | component | 1 |  |
 
 ### components/groups-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GroupsManager** | 71 | component | 1 |  |
+| **GroupsManager** | 72 | component | 1 |  |
 
 ### components/import-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 37 | function | 2 |  |
-| parseXML | 44 | function | 1 |  |
-| statusConfig | 65 | function | 1 |  |
-| PromImportCard | 84 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| **ImportManager** | 217 | component | 1 |  |
+| tpl | 38 | function | 2 |  |
+| parseXML | 45 | function | 1 |  |
+| statusConfig | 66 | function | 1 |  |
+| PromImportCard | 85 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
+| **ImportManager** | 220 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -3298,7 +3299,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductForm** | 119 | component | 2 |  |
+| **ProductForm** | 120 | component | 2 |  |
 
 ### components/products/product-variants-editor.tsx
 
@@ -3307,14 +3308,15 @@
 | labelFor | 28 | function | 1 |  |
 | buildCombinations | 35 | function | 1 | Cartesian product of every axis's values -> one row per combination. |
 | sameOptions | 51 | function | 1 |  |
-| **ProductVariantsEditor** | 58 | component | 1 |  |
+| OptionValuesInput | 59 | component | 1 | Keeps the text as typed: rebuilt from the values it lost every comma and space. |
+| **ProductVariantsEditor** | 85 | component | 1 |  |
 
 ### components/products/products-table.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatPrice | 99 | function | 1 |  |
-| **ProductsTable** | 106 | component | 1 |  |
+| formatPrice | 100 | function | 1 |  |
+| **ProductsTable** | 107 | component | 1 |  |
 
 ### components/products/stock-history.tsx
 
@@ -3398,7 +3400,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **TrashManager** | 45 | component | 1 |  |
+| **TrashManager** | 46 | component | 1 |  |
 
 ### lib/csv.ts
 
@@ -3561,46 +3563,46 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AdsSection** | 63 | component | 1 |  |
-| MerchantFeedFields | 142 | component | 1 |  |
-| MerchantFeedUrl | 180 | component | 1 |  |
+| **AdsSection** | 64 | component | 1 |  |
+| MerchantFeedFields | 143 | component | 1 |  |
+| MerchantFeedUrl | 181 | component | 1 |  |
 
 ### components/settings/branding-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **BrandingSection** | 63 | component | 1 |  |
+| **BrandingSection** | 64 | component | 1 |  |
 
 ### components/settings/contacts-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ContactsSection** | 63 | component | 1 |  |
+| **ContactsSection** | 64 | component | 1 |  |
 
 ### components/settings/design-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignSection** | 64 | component | 1 |  |
-| TemplateGroup | 202 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
+| **DesignSection** | 65 | component | 1 |  |
+| TemplateGroup | 203 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
 
 ### components/settings/email-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **EmailSection** | 62 | component | 1 |  |
+| **EmailSection** | 63 | component | 1 |  |
 
 ### components/settings/general-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GeneralSection** | 62 | component | 1 |  |
+| **GeneralSection** | 63 | component | 1 |  |
 
 ### components/settings/google-auth-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GoogleAuthSection** | 62 | component | 1 |  |
+| **GoogleAuthSection** | 63 | component | 1 |  |
 
 ### components/settings/homepage-tab.tsx
 
@@ -3618,20 +3620,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **NotificationsSection** | 62 | component | 1 |  |
+| **NotificationsSection** | 63 | component | 1 |  |
 
 ### components/settings/seo-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SeoSection** | 63 | component | 1 |  |
+| **SeoSection** | 64 | component | 1 |  |
 
 ### components/settings/settings-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| getSectionGroups | 73 | function | 1 | 15 tabs grouped under six headings so a setting is found by meaning, not by scanning a flat list. |
-| **SettingsManager** | 124 | component | 1 |  |
+| getSectionGroups | 74 | function | 1 | 15 tabs grouped under six headings so a setting is found by meaning, not by scanning a flat list. |
+| **SettingsManager** | 125 | component | 1 |  |
 
 ### components/settings/settings-types.ts
 
@@ -3644,26 +3646,26 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SocialSection** | 63 | component | 1 |  |
+| **SocialSection** | 64 | component | 1 |  |
 
 ### components/settings/storage-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatBytes | 21 | function | 1 |  |
-| **StorageSection** | 28 | component | 1 |  |
+| formatBytes | 22 | function | 1 |  |
+| **StorageSection** | 29 | component | 1 |  |
 
 ### components/settings/system-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SystemSection** | 62 | component | 1 |  |
+| **SystemSection** | 63 | component | 1 |  |
 
 ### components/settings/widget-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **WidgetSection** | 63 | component | 1 |  |
+| **WidgetSection** | 64 | component | 1 |  |
 
 ### lib/store-settings-normalize.ts
 
@@ -3747,31 +3749,31 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 31 | function | 1 |  |
-| actionLabels | 38 | function | 1 |  |
-| entityLabels | 50 | function | 1 |  |
-| formatDate | 74 | function | 1 |  |
-| **LogsViewer** | 87 | component | 1 |  |
+| tpl | 32 | function | 1 |  |
+| actionLabels | 39 | function | 1 |  |
+| entityLabels | 51 | function | 1 |  |
+| formatDate | 75 | function | 1 |  |
+| **LogsViewer** | 88 | component | 1 |  |
 
 ### components/error-logs/error-logs-viewer.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 35 | function | 1 |  |
-| formatDate | 42 | function | 1 |  |
-| **ErrorLogsViewer** | 54 | component | 1 |  |
+| tpl | 36 | function | 1 |  |
+| formatDate | 43 | function | 1 |  |
+| **ErrorLogsViewer** | 55 | component | 1 |  |
 
 ### components/updates/db-schema-panel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DbSchemaPanel** | 15 | component | 1 |  |
+| **DbSchemaPanel** | 16 | component | 1 |  |
 
 ### components/updates/updates-panel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **UpdatesPanel** | 14 | component | 1 |  |
+| **UpdatesPanel** | 15 | component | 1 |  |
 
 ### lib/audit-log.ts
 
@@ -4033,55 +4035,56 @@
 | _getCatalogProducts | 611 | function | 1 |  |
 | **getPriceBounds** | 747 | function | 2 | Min/max price across the products the price filter actually applies to (same visibility + category scope as getCatalogProducts, minus the p… |
 | **getCatalogFacets** | 757 | function | 2 |  |
-| _getCatalogFacets | 769 | function | 1 |  |
-| _getPriceBounds | 828 | function | 1 |  |
-| **getPopularProducts** | 856 | function | 1 |  |
-| _getPopularProducts | 860 | function | 1 |  |
-| **getProductsByIds** | 882 | function | 2 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
-| hasChoiceOptions | 901 | function | 2 | True when a variant still has at least one purchasable choice axis. |
-| mapVariantRow | 905 | function | 3 |  |
-| **getFeedProducts** | 928 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
-| **getDiscountedProducts** | 983 | function | 1 |  |
-| _getDiscountedProducts | 991 | function | 1 |  |
-| **getProductById** | 1014 | function | 0 |  |
-| **getProductBySlug** | 1024 | function | 8 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
-| **getProductSlugById** | 1035 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
-| **getProductSlugMap** | 1051 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
-| _getProductByWhere | 1065 | function | 2 |  |
-| **getRelatedProducts** | 1103 | function | 1 |  |
-| **getFrequentlyBoughtTogether** | 1125 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
-| _getFrequentlyBoughtTogether | 1133 | function | 1 |  |
-| _getRelatedProducts | 1170 | function | 1 |  |
-| **getApprovedReviews** | 1234 | function | 2 |  |
-| **getAnsweredQuestions** | 1250 | function | 1 |  |
-| **getShopCategories** | 1264 | function | 5 |  |
-| _getShopCategories | 1268 | function | 1 |  |
-| **getCategoryAndDescendantIds** | 1373 | function | 3 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
-| _getCategoryAndDescendantIds | 1381 | function | 1 |  |
-| **getCategoryById** | 1408 | function | 1 |  |
-| **getCategoryBySlug** | 1429 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
-| **getCategoryBySlugOrId** | 1453 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
-| **getSitemapProducts** | 1464 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
-| **getSitemapCategories** | 1475 | function | 1 | Minimal visible category rows for the sitemap. |
-| **getSitemapArticles** | 1484 | function | 1 | Published article slugs for the sitemap. |
-| **getSitemapPages** | 1493 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1501 | function | 5 |  |
-| **getActivePaymentMethods** | 1514 | function | 6 |  |
-| **getActiveGateways** | 1527 | function | 4 |  |
-| **getProductPromotionDeadline** | 1550 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
-| toActivePromotion | 1643 | function | 2 |  |
-| activeAutoDiscountWhere | 1663 | function | 2 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
-| _getActiveAutoDiscounts | 1675 | function | 5 |  |
-| **isPromotionLiveNow** | 1688 | function | 2 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
-| **filterLivePromotions** | 1695 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
-| **getActivePromotions** | 1700 | function | 3 | All currently-active automatic discounts, soonest-ending first. |
-| **getSoonestEndingPromotion** | 1708 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
-| resolvePromoTargetProductIds | 1723 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
-| **attachPromoBadges** | 1747 | function | 6 | Attaches honest promo badges to listing products (see the honesty rule above). |
-| **getPromotionProducts** | 1787 | function | 2 | Up to `limit` visible products under one promotion (for the /promotions page). |
-| **getDealOfTheDay** | 1820 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
-| _getDealOfTheDay | 1824 | function | 1 |  |
-| findDealProduct | 1842 | function | 1 |  |
+| _getCatalogFacets | 773 | function | 1 | A facet with a chosen value is counted without its own filter: with it, only the chosen value was left in the list and a second one could n… |
+| countCatalogFacets | 794 | function | 1 |  |
+| _getPriceBounds | 853 | function | 1 |  |
+| **getPopularProducts** | 881 | function | 1 |  |
+| _getPopularProducts | 885 | function | 1 |  |
+| **getProductsByIds** | 907 | function | 2 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
+| hasChoiceOptions | 926 | function | 2 | True when a variant still has at least one purchasable choice axis. |
+| mapVariantRow | 930 | function | 3 |  |
+| **getFeedProducts** | 953 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
+| **getDiscountedProducts** | 1008 | function | 1 |  |
+| _getDiscountedProducts | 1016 | function | 1 |  |
+| **getProductById** | 1039 | function | 0 |  |
+| **getProductBySlug** | 1049 | function | 8 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
+| **getProductSlugById** | 1060 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
+| **getProductSlugMap** | 1076 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
+| _getProductByWhere | 1090 | function | 2 |  |
+| **getRelatedProducts** | 1128 | function | 1 |  |
+| **getFrequentlyBoughtTogether** | 1150 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
+| _getFrequentlyBoughtTogether | 1158 | function | 1 |  |
+| _getRelatedProducts | 1195 | function | 1 |  |
+| **getApprovedReviews** | 1262 | function | 2 |  |
+| **getAnsweredQuestions** | 1278 | function | 1 |  |
+| **getShopCategories** | 1292 | function | 5 |  |
+| _getShopCategories | 1296 | function | 1 |  |
+| **getCategoryAndDescendantIds** | 1401 | function | 3 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
+| _getCategoryAndDescendantIds | 1409 | function | 1 |  |
+| **getCategoryById** | 1436 | function | 1 |  |
+| **getCategoryBySlug** | 1457 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
+| **getCategoryBySlugOrId** | 1481 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
+| **getSitemapProducts** | 1492 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
+| **getSitemapCategories** | 1503 | function | 1 | Minimal visible category rows for the sitemap. |
+| **getSitemapArticles** | 1512 | function | 1 | Published article slugs for the sitemap. |
+| **getSitemapPages** | 1521 | function | 1 | Published static page slugs for the sitemap. |
+| **getActiveDeliveryMethods** | 1529 | function | 5 |  |
+| **getActivePaymentMethods** | 1542 | function | 6 |  |
+| **getActiveGateways** | 1555 | function | 4 |  |
+| **getProductPromotionDeadline** | 1578 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
+| toActivePromotion | 1667 | function | 2 |  |
+| activeAutoDiscountWhere | 1687 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
+| _getActiveAutoDiscounts | 1699 | function | 5 |  |
+| **isPromotionLiveNow** | 1712 | function | 2 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
+| **filterLivePromotions** | 1719 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
+| **getActivePromotions** | 1724 | function | 3 | All currently-active automatic discounts, soonest-ending first. |
+| **getSoonestEndingPromotion** | 1732 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
+| resolvePromoTargetProductIds | 1747 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
+| **attachPromoBadges** | 1771 | function | 6 | Attaches honest promo badges to listing products (see the honesty rule above). |
+| **getPromotionProducts** | 1811 | function | 2 | Up to `limit` visible products under one promotion (for the /promotions page). |
+| **getDealOfTheDay** | 1844 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
+| _getDealOfTheDay | 1848 | function | 1 |  |
+| findDealProduct | 1866 | function | 1 |  |
 
 ### lib/shop/storefront-ttl.ts
 
@@ -4298,7 +4301,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 63 |  |
+| **Input** | 5 | component | 64 |  |
 
 ### components/ui/label.tsx
 
@@ -4509,6 +4512,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCustomerSales** | 14 | function | 1 | Sales of the given customers, from their linked orders. |
+
+### lib/hooks/use-admin-transition.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **useAdminTransition** | 13 | hook | 45 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 

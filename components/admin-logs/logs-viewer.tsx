@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { getAdminLogs, clearAdminLogs, type LogsResult } from '@/app/actions/admin-logs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -92,7 +93,7 @@ export function LogsViewer({ initial }: { initial: LogsResult }) {
   const [search, setSearch] = useState('')
   const [entity, setEntity] = useState('all')
   const [action, setAction] = useState('all')
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
 
   const load = (page = 1, s = search, e = entity, a = action) => {
     startTransition(async () => {

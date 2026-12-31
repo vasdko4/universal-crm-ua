@@ -33,8 +33,9 @@ describe('honest purchase counter (fix #1)', () => {
     expect(fn).not.toContain('purchasesBoost')
     expect(fn).not.toContain('purchases_boost')
     const form = source('components/products/product-form.tsx')
-    // The form preview still shows real + boost as the *sort* signal only.
-    expect(form).toContain('form.realOrdersCount + Math.max(0, Math.trunc(Number(form.purchasesBoost) || 0))')
+    // "Shown to customers" in the form is the same number, without the boost.
+    expect(form).toContain('{form.realOrdersCount}')
+    expect(form).not.toContain('form.realOrdersCount + ')
   })
 
   it('the recompute script uses the same real-order predicate as the app', () => {

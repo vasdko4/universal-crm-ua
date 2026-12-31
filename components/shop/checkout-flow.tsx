@@ -351,7 +351,9 @@ export function CheckoutFlow({
     setFirstName(a.firstName || '')
     setLastName(a.lastName || '')
     if (a.phone) setPhone(formatUaPhoneInput(a.phone))
-    setDelivery(a.deliveryMethod || 'nova_poshta')
+    // The shop may have switched this method off since the address was saved.
+    const saved = a.deliveryMethod || 'nova_poshta'
+    if (deliveryMethods.some((m) => m.code === saved)) setDelivery(saved)
     if (a.deliveryMethod === 'ukrposhta') {
       setUpCity(a.city || '')
       setUpIndex(a.postIndex || '')

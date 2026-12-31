@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { Star, Trophy, Package } from 'lucide-react'
 import { toast } from 'sonner'
@@ -13,7 +14,7 @@ export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
   const t = dict.bestsellers
   const numberLocale = locale === 'ru' ? 'ru-RU' : 'uk-UA'
   const [items, setItems] = useState(rows)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   const totalUnits = items.reduce((s, r) => s + r.unitsSold, 0)
   const totalRevenue = items.reduce((s, r) => s + r.revenue, 0)

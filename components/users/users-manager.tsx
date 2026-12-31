@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import {
   Shield,
@@ -132,7 +133,7 @@ function UsersTab({
   t: AdminDictionary['users']
 }) {
   const { isAdmin } = useAdminI18n()
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'manager' })
@@ -298,7 +299,7 @@ function UserRow({
   t: AdminDictionary['users']
 }) {
   const { isAdmin } = useAdminI18n()
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
 
   return (
     <TableRow>
@@ -513,7 +514,7 @@ function RoleDialog({
   t: AdminDictionary['users']
 }) {
   const { isAdmin } = useAdminI18n()
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
   const isAdminRole = role?.code === 'admin'
   const [name, setName] = useState(role?.name ?? '')
   const [code, setCode] = useState(role?.code ?? '')

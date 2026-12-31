@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState } from "react"
+import { useAdminTransition } from "@/lib/hooks/use-admin-transition"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Trash2, RotateCcw, AlertTriangle } from "lucide-react"
@@ -49,7 +50,7 @@ export function TrashManager({ products }: { products: TrashedProduct[] }) {
   const t = dict.trash
   const productName = (p: TrashedProduct) => pickLocalized(locale, p.nameUk, p.nameRu) || t.noName
   const [selected, setSelected] = useState<number[]>([])
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   const allSelected = products.length > 0 && selected.length === products.length
 

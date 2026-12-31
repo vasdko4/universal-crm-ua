@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -74,7 +75,7 @@ export function PromotionForm({
 }) {
   const { dict: t, locale } = useAdminI18n()
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const isEdit = promotion != null
 
   const [type, setType] = useState<'promocode' | 'discount'>(
@@ -412,6 +413,7 @@ export function PromotionForm({
                   <input
                     type="number"
                     min="1"
+                    required
                     value={usageLimit}
                     onChange={(e) => setUsageLimit(e.target.value)}
                     placeholder={t.promotions.limitUsagePlaceholder}
@@ -428,6 +430,7 @@ export function PromotionForm({
                   <input
                     type="number"
                     min="0"
+                    required
                     value={minOrderAmount}
                     onChange={(e) => setMinOrderAmount(e.target.value)}
                     placeholder={t.promotions.limitMinOrderPlaceholder}
@@ -476,6 +479,7 @@ export function PromotionForm({
                   type="date"
                   value={endsAt}
                   disabled={!hasEnd}
+                  required={hasEnd}
                   onChange={(e) => setEndsAt(e.target.value)}
                   className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100`}
                 />

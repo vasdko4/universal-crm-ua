@@ -1,0 +1,62 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { liveDatabase } from './helpers/live-db'
+
+vi.mock('server-only', () => ({}))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), unstable_cache: (f: unknown) => f }))
+vi.mock('@/lib/session', () => ({ assertPermission: async () => ({ id: 'a' }), assertWritePermission: async () => ({ id: 'a' }) }))
+
+const live = await liveDatabase('storefront_queries_test')
+
+describe.skipIf(!live.available)('storefront and payment reads on a live database', () => {
+  let pool: typeof import('@/lib/db').pool
+
+  beforeAll(async () => {
+    pool = await live.create()
+    await pool.query(`INSERT INTO categories (id, name_uk, name_ru, slug) VALUES (1, 'К', 'К', 'k')`)
+    // 1 is the page's product; 2 is hidden, 3 deleted, 4 sold out, 5-8 are for sale.
+    await pool.query(`
+      INSERT INTO products (id, name_uk, slug, price, quantity, is_in_stock, is_visible, deleted_at)
+      SELECT i, 'Товар ' || i, 'p' || i, 100, CASE WHEN i = 4 THEN 0 ELSE 5 END, i <> 4, i <> 2, CASE WHEN i = 3 THEN NOW() END
+      FROM generate_series(1, 8) i`)
+    await pool.query(`INSERT INTO product_category (product_id, category_id) SELECT i, 1 FROM generate_series(1, 8) i`)
+    await pool.query(`
+      INSERT INTO product_characteristics (product_id, name, value) VALUES
+      (5, 'Розмір', 'S'), (6, 'Розмір', 'S'), (7, 'Розмір', 'M'), (8, 'Розмір', 'M'),
+      (5, 'Колір', 'Синій'), (6, 'Колір', 'Синій'), (7, 'Колір', 'Червоний'), (8, 'Колір', 'Червоний')`)
+  }, 30_000)
+  afterAll(live.drop)
+
+  it('related products are not used up by hidden, deleted and sold-out ones', async () => {
+    const { getRelatedProducts } = await import('@/lib/shop/queries')
+    const related = await getRelatedProducts(1, [1], 4)
+    expect(related.map((p) => p.id).sort()).toEqual([5, 6, 7, 8])
+  })
+
+  it('a chosen facet value leaves the other values of that facet to choose from', async () => {
+    const { getCatalogFacets } = await import('@/lib/shop/queries')
+    const facets = await getCatalogFacets({ categoryId: 1, charFilters: [{ name: 'Розмір', value: 'S' }] })
+    const values = Object.fromEntries(facets.map((f) => [f.name, f.values.map((v) => v.value).sort()]))
+    expect(values).toEqual({ Розмір: ['M', 'S'], Колір: ['Синій'] })
+  })
+
+  it('a used-up promotion is not announced on the product page', async () => {
+    const { getProductPromotionDeadline } = await import('@/lib/shop/queries')
+    await pool.query(`
+      INSERT INTO promotions (name, type, discount_type, discount_value, target_type, starts_at, is_active, usage_limit, used_count)
+      VALUES ('Акція', 'discount', 'percentage', 10, 'all', NOW() - INTERVAL '1 day', true, 5, 4)`)
+    expect(await getProductPromotionDeadline(1)).toEqual({ name: 'Акція', endsAt: null })
+    await pool.query(`UPDATE promotions SET used_count = 5`)
+    expect(await getProductPromotionDeadline(1)).toBeNull()
+  })
+
+  it('payment totals cover every page', async () => {
+    const { getPayments } = await import('@/app/actions/payments')
+    await pool.query(`
+      INSERT INTO payments (gateway_code, order_reference, amount, refunded_amount, status)
+      SELECT 'liqpay', 'r' || i, 10, CASE WHEN i = 1 THEN 4 ELSE 0 END, CASE WHEN i = 1 THEN 'partially_refunded' WHEN i <= 60 THEN 'paid' ELSE 'pending' END
+      FROM generate_series(1, 70) i`)
+    const page = await getPayments({ page: 2 })
+    expect(page.items.length).toBeLessThan(70)
+    expect(page.stats).toEqual({ paid: 600, refunded: 4, pending: 10 })
+  })
+})

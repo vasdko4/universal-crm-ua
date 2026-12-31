@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { toast } from 'sonner'
@@ -88,7 +89,7 @@ export function CategoriesManager({ categories }: { categories: CategoryWithCoun
   const t = dict.categories
   const canEdit = canWrite('categories')
   const catName = (c: { nameUk: string; nameRu: string }) => pickLocalized(locale, c.nameUk, c.nameRu)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<CategoryWithCount | null>(null)
   const [deleting, setDeleting] = useState<CategoryWithCount | null>(null)
@@ -161,7 +162,8 @@ export function CategoriesManager({ categories }: { categories: CategoryWithCoun
 
   function handleToggle(cat: CategoryWithCount) {
     startTransition(async () => {
-      await toggleCategoryVisibility(cat.id, !(cat.isVisible ?? true))
+      const res = await toggleCategoryVisibility(cat.id, !(cat.isVisible ?? true))
+      if (!res.success) toast.error(res.error ?? dict.common.actionFailed)
       router.refresh()
     })
   }

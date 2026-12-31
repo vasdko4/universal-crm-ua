@@ -1,6 +1,7 @@
 'use client'
 
-import { Fragment, useState, useTransition } from 'react'
+import { Fragment, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import {
   getErrorLogs,
@@ -65,7 +66,7 @@ export function ErrorLogsViewer({
   const [tag, setTag] = useState('all')
   const [showResolved, setShowResolved] = useState(false)
   const [expanded, setExpanded] = useState<number | null>(null)
-  const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useAdminTransition()
 
   const load = (resolved: boolean, tagFilter: string) => {
     startTransition(async () => {

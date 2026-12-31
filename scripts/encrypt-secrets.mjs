@@ -16,11 +16,15 @@
  * - Dry run first: pass --dry-run to only report what would change.
  *
  * Tables/columns covered:
- *   payment_gateways.config      -> token, merchantSecretKey, merchantPassword
+ *   payment_gateways.config      -> token, merchantSecretKey, merchantPassword, privateKey
  *   delivery_methods.config      -> apiKey
  *   store_settings.email_settings   -> smtpPassword, dkimPrivateKey
  *   store_settings.notifications    -> telegramBotToken
  *   store_settings.google_auth      -> clientSecret
+ *   store_settings.prom             -> apiToken
+ *   store_settings.storage          -> secretAccessKey
+ *   store_settings.checkbox         -> licenseKey, pinCode
+ * The lists repeat *_SECRET_KEYS of lib/secrets.ts (kept equal by a test).
  */
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto'
 import { Client } from 'pg'
@@ -95,7 +99,7 @@ async function main() {
 
   try {
     // --- payment_gateways.config ---
-    const gwKeys = ['token', 'merchantSecretKey', 'merchantPassword']
+    const gwKeys = ['token', 'merchantSecretKey', 'merchantPassword', 'privateKey']
     const gws = await client.query('SELECT code, config FROM payment_gateways')
     for (const row of gws.rows) {
       const config = { ...(row.config ?? {}) }
@@ -147,9 +151,12 @@ async function main() {
       ['email_settings', ['smtpPassword', 'dkimPrivateKey']],
       ['notifications', ['telegramBotToken']],
       ['google_auth', ['clientSecret']],
+      ['prom', ['apiToken']],
+      ['storage', ['secretAccessKey']],
+      ['checkbox', ['licenseKey', 'pinCode']],
     ]
     const settings = await client.query(
-      'SELECT id, email_settings, notifications, google_auth FROM store_settings',
+      'SELECT id, email_settings, notifications, google_auth, prom, storage, checkbox FROM store_settings',
     )
     for (const row of settings.rows) {
       const sets = {}

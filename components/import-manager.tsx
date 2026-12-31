@@ -1,6 +1,7 @@
 "use client"
 
-import { useRef, useState, useTransition, Fragment } from "react"
+import { useRef, useState, Fragment } from "react"
+import { useAdminTransition } from "@/lib/hooks/use-admin-transition"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Upload, FileSpreadsheet, FileCode, CheckCircle2, XCircle, Loader2, Link2, Play, Trash2 } from "lucide-react"
@@ -112,6 +113,8 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
         toast.success(t.import.promCompleteToast)
         router.refresh()
       }
+    } catch {
+      toast.error(t.import.errorGeneric)
     } finally {
       setRunning(false)
     }
@@ -226,7 +229,7 @@ export function ImportManager({
   const router = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<{ fileName: string; type: "csv" | "xml"; rows: ImportRow[] } | null>(null)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
   const [expandedLogId, setExpandedLogId] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const STATUS = statusConfig(t)

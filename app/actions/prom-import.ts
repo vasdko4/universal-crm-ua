@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm'
 import { db, dbForClient, pool, withDbClient } from '@/lib/db'
 import {
   categories,
@@ -66,6 +66,7 @@ const existingColumns = {
   image: products.image,
   images: products.images,
   quantity: products.quantity,
+  options: products.options,
 }
 
 // Advisory-lock namespace: one worker per import task.
@@ -409,9 +410,19 @@ function stripSizeSuffix(name: string, size: string): string {
  * Writes the variants of an imported product. Rows with the same options are
  * updated in place: carts and orders refer to variant ids, and a cancelled
  * order could not return its stock to a variant that had been re-created.
+ *
+ * `family` is set for a product assembled from one listing per size. Its other
+ * sizes are not deleted but taken out of stock until their own listings come up
+ * in the task, and their stock is returned so that it can be put back.
  */
-async function saveVariants(productId: number, variants: BuiltVariant[], price: string, oldPrice: string | null) {
-  await db.transaction(async (tx) => {
+async function saveVariants(
+  productId: number,
+  variants: BuiltVariant[],
+  price: string,
+  oldPrice: string | null,
+  family?: { seen: string[] },
+): Promise<Record<string, number>> {
+  return db.transaction(async (tx) => {
     const stored = await tx
       .select({
         id: productVariants.id,
@@ -434,9 +445,35 @@ async function saveVariants(productId: number, variants: BuiltVariant[], price: 
       else await tx.insert(productVariants).values({ productId, ...row })
     }
     const kept = new Set(targets.map((t) => t?.id))
-    const stale = stored.filter((v) => !kept.has(v.id)).map((v) => v.id)
-    if (stale.length > 0) await tx.delete(productVariants).where(inArray(productVariants.id, stale))
-    if (variants.length > 0) await tx.update(products).set({ quantity: total }).where(eq(products.id, productId))
+    const stale = stored.filter((v) => !kept.has(v.id))
+    const stock: Record<string, number> = {}
+    const outdated: number[] = []
+    for (const v of stale) {
+      const size = family && (v.options as VariantOptions)[SIZE_OPTION_NAME_UK]
+      if (size && family.seen.includes(size)) {
+        total += v.quantity
+        continue
+      }
+      if (size) stock[size] = v.quantity
+      outdated.push(v.id)
+    }
+    if (outdated.length > 0) {
+      const rows = inArray(productVariants.id, outdated)
+      if (family) await tx.update(productVariants).set({ quantity: 0, isInStock: false }).where(rows)
+      else await tx.delete(productVariants).where(rows)
+    }
+    if (variants.length > 0) {
+      await tx
+        .update(products)
+        .set({
+          quantity: total,
+          ...(family
+            ? { isInStock: total > 0, stockStatus: total > 0 ? 'В наявності' : 'Немає в наявності' }
+            : {}),
+        })
+        .where(eq(products.id, productId))
+    }
+    return stock
   })
 }
 
@@ -457,11 +494,13 @@ async function mergeSizeIntoProduct(opts: {
   inStock: boolean
   price: string
   oldPrice: string | null
+  /** Stock this size had before the task started. */
+  stock?: number
   duplicateProductId?: number
 }) {
   await db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ options: products.options, sizes: products.sizes, isInStock: products.isInStock })
+      .select({ options: products.options })
       .from(products)
       .where(eq(products.id, opts.productId))
       .for('update')
@@ -480,23 +519,24 @@ async function mergeSizeIntoProduct(opts: {
       .select({ id: productVariants.id, options: productVariants.options, quantity: productVariants.quantity })
       .from(productVariants)
       .where(eq(productVariants.productId, opts.productId))
-    const already = existingVars.some((v) => {
+    const already = existingVars.find((v) => {
       const o = (v.options ?? {}) as Record<string, string>
       return o[sizeOpt!.name] === opts.size
     })
-    if (!already) {
+    const quantity = opts.inStock ? Math.max(1, opts.stock ?? already?.quantity ?? 0) : 0
+    const fresh = { price: opts.price, oldPrice: opts.oldPrice, quantity, isInStock: opts.inStock }
+    if (already) {
+      await tx.update(productVariants).set(fresh).where(eq(productVariants.id, already.id))
+    } else {
       await tx.insert(productVariants).values({
         productId: opts.productId,
         options: { [sizeOpt.name]: opts.size },
-        price: opts.price,
-        oldPrice: opts.oldPrice,
-        quantity: opts.inStock ? 1 : 0,
-        isInStock: opts.inStock,
+        ...fresh,
         sortOrder: existingVars.length,
       })
     }
-    const anyInStock = opts.inStock || Boolean(row.isInStock)
-    const total = existingVars.reduce((n, v) => n + v.quantity, 0) + (!already && opts.inStock ? 1 : 0)
+    const total = existingVars.reduce((n, v) => n + (v.id === already?.id ? 0 : v.quantity), quantity)
+    const anyInStock = total > 0
     await tx
       .update(products)
       .set({
@@ -504,7 +544,7 @@ async function mergeSizeIntoProduct(opts: {
         sizes: sizesFromOptions(options),
         variantsEnabled: true,
         isInStock: anyInStock,
-        quantity: anyInStock ? Math.max(1, total) : 0,
+        quantity: total,
         stockStatus: anyInStock ? 'В наявності' : 'Немає в наявності',
       })
       .where(eq(products.id, opts.productId))
@@ -512,9 +552,38 @@ async function mergeSizeIntoProduct(opts: {
       await tx
         .update(products)
         .set({ deletedAt: new Date() })
-        .where(eq(products.id, opts.duplicateProductId))
+        .where(and(eq(products.id, opts.duplicateProductId), isNull(products.deletedAt)))
     }
   })
+}
+
+/**
+ * The product that already holds the sizes of this listing. Only its main
+ * listing keeps a prom_id, so the others are recognised by the shared name.
+ */
+async function findSizeFamily(name: string, promId: number) {
+  if (!name) return null
+  const rows = await db
+    .select({ id: products.id, promId: products.promId, options: products.options })
+    .from(products)
+    .where(
+      and(
+        eq(products.nameUk, name),
+        isNull(products.deletedAt),
+        isNotNull(products.promId),
+        ne(products.promId, promId),
+        eq(products.variantsEnabled, true),
+      ),
+    )
+    .orderBy(products.id)
+    .limit(5)
+  for (const row of rows) {
+    const axis = (Array.isArray(row.options) ? (row.options as ProductOption[]) : []).find(
+      (o) => o.name === SIZE_OPTION_NAME_UK,
+    )
+    if (axis) return { productId: row.id, promId: Number(row.promId), sizes: axis.values }
+  }
+  return null
 }
 
 /** Processes the next small batch of a Prom.ua import job. Call repeatedly until `done: true`. */
@@ -701,6 +770,7 @@ async function runImportBatch(taskId: number) {
         .from(products)
         .where(and(eq(products.promId, item.id), isNull(products.deletedAt)))
         .limit(1)
+      const matchedByPromId = existing.length > 0
       if (existing.length === 0 && sku) {
         const bySku = await db
           .select({ ...existingColumns })
@@ -711,17 +781,14 @@ async function runImportBatch(taskId: number) {
       }
       // BUGFIX: soft-deleted products (in trash) still hold their unique slug.
       // Re-importing them did INSERT instead of UPDATE → duplicate key error.
-      // Restore the trashed row so the update path below revives it.
+      // The update path below restores the trashed row (deletedAt: null).
       if (existing.length === 0) {
         const [trashed] = await db
           .select({ ...existingColumns })
           .from(products)
           .where(eq(products.promId, item.id))
           .limit(1)
-        if (trashed) {
-          await db.update(products).set({ deletedAt: null }).where(eq(products.id, trashed.id))
-          existing.push(trashed)
-        }
+        if (trashed) existing.push(trashed)
       }
 
       // Standalone Prom listings that only differ by a size range in the
@@ -732,19 +799,33 @@ async function runImportBatch(taskId: number) {
       const sizeHint = sizeHintFromListing(p.nameUk, p.nameRu, item.urlText)
       if (sizeHint && p.variationItems.length === 0) {
         const key = familyKeyFromParts(sizeHint.base)
-        const family = sizeFamilies[key]
-        if (family && family.productId) {
+        let family: SizeFamilyState | undefined = sizeFamilies[key]
+        if (!family && !matchedByPromId) {
+          const found = await findSizeFamily(stripSizeSuffix(p.nameUk, sizeHint.size), item.id)
+          if (found) {
+            if (state.skipExisting && found.sizes.includes(sizeHint.size)) {
+              skipped++
+              continue
+            }
+            family = { ...found, size: sizeHint.size, inStock: p.inStock, merged: true }
+          }
+        }
+        // The main listing of the family goes through the full update below.
+        const isMain = matchedByPromId && existing[0].id === family?.productId
+        if (family?.productId && !isMain) {
           await mergeSizeIntoProduct({
             productId: family.productId,
             size: sizeHint.size,
             inStock: p.inStock,
             price: String(p.price ?? 0),
             oldPrice: p.oldPrice != null ? String(p.oldPrice) : null,
+            stock: family.stock?.[sizeHint.size],
             duplicateProductId: existing[0]?.id,
           })
           sizeFamilies[key] = {
             ...family,
             merged: true,
+            seen: [...(family.seen ?? []), sizeHint.size],
           }
           success++
           continue
@@ -769,8 +850,14 @@ async function runImportBatch(taskId: number) {
       // size/color Prom.ua happened to serve us was sold out (see the
       // buildVariants comment).
       let { options, variants, anyInStock } = buildVariants(item.id, p.inStock, p.attributesUk, p.variationItems)
-      if (sizeHint && p.variationItems.length === 0 && variants.length === 0) {
-        options = [{ name: SIZE_OPTION_NAME_UK, type: 'text', values: [sizeHint.size] }]
+      const familyKey = sizeHint && p.variationItems.length === 0 ? familyKeyFromParts(sizeHint.base) : null
+      const oneSizePerListing = sizeHint !== null && familyKey !== null && variants.length === 0
+      if (oneSizePerListing) {
+        const known = (Array.isArray(existing[0]?.options) ? (existing[0].options as ProductOption[]) : []).find(
+          (o) => o.name === SIZE_OPTION_NAME_UK,
+        )
+        const values = [...new Set([...(known?.values ?? []), sizeHint.size])]
+        options = [{ name: SIZE_OPTION_NAME_UK, type: 'text', values }]
         variants = [{ options: { [SIZE_OPTION_NAME_UK]: sizeHint.size }, isInStock: p.inStock, sortOrder: 0 }]
         anyInStock = p.inStock
         p.nameUk = stripSizeSuffix(p.nameUk, sizeHint.size)
@@ -794,6 +881,7 @@ async function runImportBatch(taskId: number) {
         (p.hasRu ? fresh : stored || fresh) || null
 
       const values = {
+        deletedAt: null,
         nameUk: p.nameUk || null,
         nameRu: ru(p.nameRu, current?.nameRu),
         // The Merchant feed title is filled from the name only when the
@@ -880,16 +968,24 @@ async function runImportBatch(taskId: number) {
         }
       }
 
-      await saveVariants(productId, variants, values.price, values.oldPrice)
+      const seen = (familyKey && sizeFamilies[familyKey]?.seen) || []
+      const stock = await saveVariants(
+        productId,
+        variants,
+        values.price,
+        values.oldPrice,
+        oneSizePerListing ? { seen } : undefined,
+      )
 
-      if (sizeHint && p.variationItems.length === 0) {
-        const key = familyKeyFromParts(sizeHint.base)
-        sizeFamilies[key] = {
+      if (sizeHint && familyKey) {
+        sizeFamilies[familyKey] = {
           productId,
           promId: item.id,
           size: sizeHint.size,
           inStock: isInStock,
-          merged: Boolean(sizeFamilies[key]?.merged),
+          merged: Boolean(sizeFamilies[familyKey]?.merged),
+          seen: [...seen, sizeHint.size],
+          stock,
         }
       }
 

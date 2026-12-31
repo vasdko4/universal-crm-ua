@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { Eye, EyeOff, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -36,7 +37,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
   const set = (patch: Partial<StoreSettingsData['prom']>) =>
     setData((d) => ({ ...d, prom: { ...d.prom, ...patch } }))
   const [showToken, setShowToken] = useState(false)
-  const [syncing, startSync] = useTransition()
+  const [syncing, startSync] = useAdminTransition()
   // Secrets are never sent back to the browser (stripSecrets), so after a
   // reload the field looks empty even though the token is stored encrypted
   // in the DB. But the toggle can only be ON with a saved token (it can't
@@ -198,7 +199,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
           </p>
           <p className="mt-1 truncate text-sm text-foreground">
             {p.lastSyncAt
-              ? `${new Date(p.lastSyncAt).toLocaleString()}${p.lastSyncSummary ? ` — ${p.lastSyncSummary}` : ''}`
+              ? `${new Date(p.lastSyncAt).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })}${p.lastSyncSummary ? ` — ${p.lastSyncSummary}` : ''}`
               : t.promNeverSynced}
           </p>
         </div>

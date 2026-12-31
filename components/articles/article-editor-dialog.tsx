@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { createArticle, updateArticle, type ArticleInput } from '@/app/actions/articles'
 import { slugify } from '@/lib/slug'
@@ -70,7 +71,7 @@ export function ArticleEditorDialog({
   const [form, setForm] = useState<ArticleInput>(empty)
   const [slugTouched, setSlugTouched] = useState(false)
   const [tagInput, setTagInput] = useState('')
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   // Reset the form whenever the dialog (re-)opens or the article being
   // edited changes, while it's open. Done as a render-time adjustment

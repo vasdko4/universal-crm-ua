@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useRef, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
 import { toast } from 'sonner'
 import {
@@ -62,7 +63,7 @@ import type { SectionProps } from './settings-types'
 export function SystemSection({ t }: { t: AdminDictionary['settings'] }) {
   const { canWrite } = useAdminI18n()
   const canEdit = canWrite('settings')
-  const [clearing, startClearing] = useTransition()
+  const [clearing, startClearing] = useAdminTransition()
 
   function handleClearCache() {
     startClearing(async () => {

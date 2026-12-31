@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useState } from 'react'
+import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from 'sonner'
 import { CheckCircle2, Database, Loader2, RefreshCw, Rocket } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
@@ -16,7 +17,7 @@ export function DbSchemaPanel() {
   const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('system_updates')
   const [status, setStatus] = useState<MigrationStatus | null>(null)
-  const [isPending, startTransition] = useTransition()
+  const [isPending, startTransition] = useAdminTransition()
 
   function refresh() {
     startTransition(async () => {
@@ -30,7 +31,7 @@ export function DbSchemaPanel() {
     startTransition(async () => {
       setStatus(await getDbMigrationStatus())
     })
-  }, [])
+  }, [startTransition])
 
   function handleApply() {
     startTransition(async () => {
@@ -48,7 +49,7 @@ export function DbSchemaPanel() {
 
   const appliedDate =
     status?.appliedAt != null
-      ? new Date(status.appliedAt).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uk-UA')
+      ? new Date(status.appliedAt).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uk-UA', { timeZone: 'Europe/Kyiv' })
       : t.updates.dbNeverApplied
 
   return (
