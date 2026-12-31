@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 14 | 9621 | 30 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 14 | 9619 | 31 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4771 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, shared и ещё 5 |
 | [security](#security) | 14 | 1617 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
@@ -48,7 +48,7 @@
 | [actions/admin-locale.ts](../../app/actions/admin-locale.ts) | 23 | 1 |  |
 | [actions/locale.ts](../../app/actions/locale.ts) | 60 | 3 |  |
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
-| [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 49 | 1 |  |
+| [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 47 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
 | [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6663 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
