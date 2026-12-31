@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { articles, articleCategories } from '@/lib/db/schema'
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -37,6 +37,11 @@ export type ArticleListParams = {
   pageSize?: number
 }
 
+function titleMatches(q: string) {
+  const like = `%${escapeLikeWildcards(q)}%`
+  return or(ilikeEscaped(articles.title, like), ilikeEscaped(articles.titleRu, like))!
+}
+
 async function listArticleCategories() {
   return db.select().from(articleCategories).orderBy(asc(articleCategories.sortOrder), asc(articleCategories.id))
 }
@@ -58,7 +63,7 @@ export async function getArticles(params: ArticleListParams = {}) {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = []
   const q = sanitizeSearch(search).trim()
-  if (q) conditions.push(ilikeEscaped(articles.title, `%${escapeLikeWildcards(q)}%`))
+  if (q) conditions.push(titleMatches(q))
   if (status !== 'all') conditions.push(eq(articles.status, status))
   if (categoryId !== 'all') conditions.push(eq(articles.categoryId, categoryId as number))
   const where = conditions.length ? and(...conditions) : undefined
@@ -94,12 +99,12 @@ export async function getPublicPublishedArticles(params: {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const conditions = [eq(articles.status, 'published')]
   const q = sanitizeSearch(search).trim()
-  if (q) conditions.push(ilikeEscaped(articles.title, `%${escapeLikeWildcards(q)}%`))
+  if (q) conditions.push(titleMatches(q))
   if (categoryId !== 'all') conditions.push(eq(articles.categoryId, categoryId as number))
   const where = and(...conditions)
 
   const [rows, totalRows, cats] = await Promise.all([
-    db.select().from(articles).where(where).orderBy(desc(articles.updatedAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(articles).where(where).orderBy(desc(articles.publishedAt), desc(articles.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(articles).where(where),
     listArticleCategories(),
   ])

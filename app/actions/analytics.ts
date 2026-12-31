@@ -928,13 +928,15 @@ export async function getCustomerInsights(days = 30): Promise<CustomerInsights> 
       [days],
     ),
     pool.query(
-      `SELECT o.customer_name AS name, o.customer_phone AS phone,
+      // One person may sign orders differently: the phone is the customer.
+      `SELECT (array_agg(o.customer_name ORDER BY o.created_at DESC))[1] AS name,
+              MAX(o.customer_phone) AS phone,
               COUNT(*)::int AS orders, COALESCE(SUM(${netOrderTotal('o', 'p')}), 0)::float AS total
        FROM orders o
        ${financialPaymentsJoin('o', 'p')}
        WHERE o.created_at >= ${kyivWindowStart('$1')}
          AND ${financialOrdersWhere('o')}
-       GROUP BY o.customer_name, o.customer_phone
+       GROUP BY COALESCE(NULLIF(o.customer_phone, ''), o.customer_name)
        ORDER BY total DESC
        LIMIT 5`,
       [days],
@@ -1274,7 +1276,7 @@ export async function getCheckoutFunnel(
     pool.query(
       `SELECT
          COUNT(DISTINCT session_id) FILTER (WHERE type = 'add_to_cart' AND session_id IS NOT NULL)::int AS cart_sessions,
-         COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND session_id IS NOT NULL AND path LIKE '/checkout%')::int AS checkout_sessions
+         COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND session_id IS NOT NULL AND path ~ '^/(uk/|ru/)?checkout(/|$)')::int AS checkout_sessions
        FROM analytics_events
        WHERE created_at >= $1 AND created_at <= $2`,
       [fromTs, toTs],

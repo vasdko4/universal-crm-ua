@@ -1034,7 +1034,7 @@ export function StatsDashboard({
             <h2 className="mb-4 text-lg font-semibold text-foreground">
               {t.statistics.visitorsDetailTitle}
             </h2>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-col items-center gap-6 sm:flex-row">
               <div className="h-44 w-44 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -1054,7 +1054,7 @@ export function StatsDashboard({
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="flex flex-1 flex-col gap-4">
+              <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <span
                     className="size-3 shrink-0 rounded-full"

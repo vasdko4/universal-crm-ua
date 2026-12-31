@@ -183,24 +183,24 @@
 | getTopProductsPeriod | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:823](../../app/actions/analytics.ts#L823) |
 | getCategorySales | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:863](../../app/actions/analytics.ts#L863) |
 | getCustomerInsights | `assertPermission('statistics')` | — | [actions/analytics.ts:899](../../app/actions/analytics.ts#L899) |
-| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:965](../../app/actions/analytics.ts#L965) |
-| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:987](../../app/actions/analytics.ts#L987) |
-| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1018](../../app/actions/analytics.ts#L1018) |
-| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1065](../../app/actions/analytics.ts#L1065) |
-| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1112](../../app/actions/analytics.ts#L1112) |
-| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1187](../../app/actions/analytics.ts#L1187) |
-| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1233](../../app/actions/analytics.ts#L1233) |
-| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1267](../../app/actions/analytics.ts#L1267) |
-| getArticleCategories | `assertPermission('articles')` | — | [actions/articles.ts:44](../../app/actions/articles.ts#L44) |
-| getArticles | `assertPermission('articles')` | — | [actions/articles.ts:55](../../app/actions/articles.ts#L55) |
-| getArticleById | `assertPermission('articles')` | — | [actions/articles.ts:77](../../app/actions/articles.ts#L77) |
-| getPublicPublishedArticles | **нет** | — | [actions/articles.ts:87](../../app/actions/articles.ts#L87) |
-| getPublicPublishedArticleById | **нет** | — | [actions/articles.ts:115](../../app/actions/articles.ts#L115) |
-| createArticle | `assertWritePermission('articles')` | articles | [actions/articles.ts:171](../../app/actions/articles.ts#L171) |
-| updateArticle | `assertPermission('articles')`, `assertWritePermission('articles')` | articles | [actions/articles.ts:212](../../app/actions/articles.ts#L212) |
-| toggleArticleStatus | `assertWritePermission('articles')` | articles | [actions/articles.ts:265](../../app/actions/articles.ts#L265) |
-| toggleArticleFeatured | `assertWritePermission('articles')` | articles | [actions/articles.ts:282](../../app/actions/articles.ts#L282) |
-| deleteArticle | `assertWritePermission('articles')` | articles | [actions/articles.ts:291](../../app/actions/articles.ts#L291) |
+| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:967](../../app/actions/analytics.ts#L967) |
+| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:989](../../app/actions/analytics.ts#L989) |
+| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1020](../../app/actions/analytics.ts#L1020) |
+| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1067](../../app/actions/analytics.ts#L1067) |
+| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1114](../../app/actions/analytics.ts#L1114) |
+| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1189](../../app/actions/analytics.ts#L1189) |
+| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1235](../../app/actions/analytics.ts#L1235) |
+| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1269](../../app/actions/analytics.ts#L1269) |
+| getArticleCategories | `assertPermission('articles')` | — | [actions/articles.ts:49](../../app/actions/articles.ts#L49) |
+| getArticles | `assertPermission('articles')` | — | [actions/articles.ts:60](../../app/actions/articles.ts#L60) |
+| getArticleById | `assertPermission('articles')` | — | [actions/articles.ts:82](../../app/actions/articles.ts#L82) |
+| getPublicPublishedArticles | **нет** | — | [actions/articles.ts:92](../../app/actions/articles.ts#L92) |
+| getPublicPublishedArticleById | **нет** | — | [actions/articles.ts:120](../../app/actions/articles.ts#L120) |
+| createArticle | `assertWritePermission('articles')` | articles | [actions/articles.ts:176](../../app/actions/articles.ts#L176) |
+| updateArticle | `assertPermission('articles')`, `assertWritePermission('articles')` | articles | [actions/articles.ts:217](../../app/actions/articles.ts#L217) |
+| toggleArticleStatus | `assertWritePermission('articles')` | articles | [actions/articles.ts:270](../../app/actions/articles.ts#L270) |
+| toggleArticleFeatured | `assertWritePermission('articles')` | articles | [actions/articles.ts:287](../../app/actions/articles.ts#L287) |
+| deleteArticle | `assertWritePermission('articles')` | articles | [actions/articles.ts:296](../../app/actions/articles.ts#L296) |
 | getFreshCartLines | `isRateLimited('cart-refresh')` | — | [actions/cart.ts:17](../../app/actions/cart.ts#L17) |
 | loadMoreProducts | `isRateLimited('catalog-more')` | — | [actions/catalog.ts:14](../../app/actions/catalog.ts#L14) |
 | getCategories | `assertPermission('categories')` | — | [actions/categories.ts:19](../../app/actions/categories.ts#L19) |
@@ -232,11 +232,11 @@
 | getErrorLogTags | **нет** | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
 | setErrorLogResolved | **нет** | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |
 | clearResolvedErrorLogs | **нет** | error_logs | [actions/error-logs.ts:76](../../app/actions/error-logs.ts#L76) |
-| getFavoriteProducts | **нет** | — | [actions/favorites.ts:14](../../app/actions/favorites.ts#L14) |
-| getFavoriteIds | `getShopUser` | — | [actions/favorites.ts:26](../../app/actions/favorites.ts#L26) |
-| addFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:36](../../app/actions/favorites.ts#L36) |
-| removeFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:48](../../app/actions/favorites.ts#L48) |
-| mergeFavorites | `getShopUser` | user_favorites | [actions/favorites.ts:60](../../app/actions/favorites.ts#L60) |
+| getFavoriteProducts | **нет** | — | [actions/favorites.ts:17](../../app/actions/favorites.ts#L17) |
+| getFavoriteIds | `getShopUser` | — | [actions/favorites.ts:29](../../app/actions/favorites.ts#L29) |
+| addFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:42](../../app/actions/favorites.ts#L42) |
+| removeFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:55](../../app/actions/favorites.ts#L55) |
+| mergeFavorites | `getShopUser` | user_favorites | [actions/favorites.ts:67](../../app/actions/favorites.ts#L67) |
 | getReviews | `assertPermission('reviews')` | — | [actions/feedback.ts:36](../../app/actions/feedback.ts#L36) |
 | getPublicApprovedReviews | **нет** | — | [actions/feedback.ts:56](../../app/actions/feedback.ts#L56) |
 | getReviewsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:88](../../app/actions/feedback.ts#L88) |
@@ -290,14 +290,14 @@
 | updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:714](../../app/actions/orders.ts#L714) |
 | updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:848](../../app/actions/orders.ts#L848) |
 | updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:934](../../app/actions/orders.ts#L934) |
-| getPages | `assertPermission('pages')` | — | [actions/pages.ts:44](../../app/actions/pages.ts#L44) |
-| getPageById | `assertPermission('pages')` | — | [actions/pages.ts:62](../../app/actions/pages.ts#L62) |
-| getPublicPublishedPages | **нет** | — | [actions/pages.ts:70](../../app/actions/pages.ts#L70) |
-| getPublicPublishedPageById | **нет** | — | [actions/pages.ts:90](../../app/actions/pages.ts#L90) |
-| createPage | `assertWritePermission('pages')` | pages | [actions/pages.ts:138](../../app/actions/pages.ts#L138) |
-| updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:171](../../app/actions/pages.ts#L171) |
-| togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:215](../../app/actions/pages.ts#L215) |
-| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:232](../../app/actions/pages.ts#L232) |
+| getPages | `assertPermission('pages')` | — | [actions/pages.ts:49](../../app/actions/pages.ts#L49) |
+| getPageById | `assertPermission('pages')` | — | [actions/pages.ts:67](../../app/actions/pages.ts#L67) |
+| getPublicPublishedPages | **нет** | — | [actions/pages.ts:75](../../app/actions/pages.ts#L75) |
+| getPublicPublishedPageById | **нет** | — | [actions/pages.ts:95](../../app/actions/pages.ts#L95) |
+| createPage | `assertWritePermission('pages')` | pages | [actions/pages.ts:143](../../app/actions/pages.ts#L143) |
+| updatePage | `assertPermission('pages')`, `assertWritePermission('pages')` | pages | [actions/pages.ts:176](../../app/actions/pages.ts#L176) |
+| togglePageStatus | `assertWritePermission('pages')` | pages | [actions/pages.ts:220](../../app/actions/pages.ts#L220) |
+| deletePage | `assertWritePermission('pages')` | pages | [actions/pages.ts:237](../../app/actions/pages.ts#L237) |
 | getGateways | `assertPermission('payments')` | — | [actions/payments.ts:45](../../app/actions/payments.ts#L45) |
 | updateGateway | `assertWritePermission('payments')` | payment_gateways | [actions/payments.ts:74](../../app/actions/payments.ts#L74) |
 | getPayments | `assertPermission('payments')` | — | [actions/payments.ts:183](../../app/actions/payments.ts#L183) |
@@ -332,18 +332,18 @@
 | triggerPromSync | `assertWritePermission('products')`, `isRateLimited('prom-sync-manual')` | — | [actions/prom.ts:12](../../app/actions/prom.ts#L12) |
 | generatePromoCode | `assertWritePermission('promotions')` | — | [actions/promotions.ts:192](../../app/actions/promotions.ts#L192) |
 | getPromotions | `assertPermission('promotions')` | — | [actions/promotions.ts:200](../../app/actions/promotions.ts#L200) |
-| getPromotionsCount | `assertPermission('promotions')` | — | [actions/promotions.ts:226](../../app/actions/promotions.ts#L226) |
-| getPromotionById | `assertPermission('promotions')` | — | [actions/promotions.ts:232](../../app/actions/promotions.ts#L232) |
-| getTargetOptions | `assertPermission('promotions')` | — | [actions/promotions.ts:244](../../app/actions/promotions.ts#L244) |
-| searchTargetProducts | `assertPermission('promotions')` | — | [actions/promotions.ts:268](../../app/actions/promotions.ts#L268) |
-| createPromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:307](../../app/actions/promotions.ts#L307) |
-| updatePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:331](../../app/actions/promotions.ts#L331) |
-| togglePromotionActive | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:359](../../app/actions/promotions.ts#L359) |
-| deletePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:374](../../app/actions/promotions.ts#L374) |
-| evaluatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:497](../../app/actions/promotions.ts#L497) |
-| validatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:554](../../app/actions/promotions.ts#L554) |
-| findBestAutomaticDiscount | **нет** | — | [actions/promotions.ts:569](../../app/actions/promotions.ts#L569) |
-| previewAutomaticDiscount | `isRateLimited('promo-preview')` | — | [actions/promotions.ts:611](../../app/actions/promotions.ts#L611) |
+| getPromotionsCount | `assertPermission('promotions')` | — | [actions/promotions.ts:229](../../app/actions/promotions.ts#L229) |
+| getPromotionById | `assertPermission('promotions')` | — | [actions/promotions.ts:235](../../app/actions/promotions.ts#L235) |
+| getTargetOptions | `assertPermission('promotions')` | — | [actions/promotions.ts:247](../../app/actions/promotions.ts#L247) |
+| searchTargetProducts | `assertPermission('promotions')` | — | [actions/promotions.ts:271](../../app/actions/promotions.ts#L271) |
+| createPromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:310](../../app/actions/promotions.ts#L310) |
+| updatePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:334](../../app/actions/promotions.ts#L334) |
+| togglePromotionActive | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:362](../../app/actions/promotions.ts#L362) |
+| deletePromotion | `assertWritePermission('promotions')` | promotions | [actions/promotions.ts:377](../../app/actions/promotions.ts#L377) |
+| evaluatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:500](../../app/actions/promotions.ts#L500) |
+| validatePromoCode | `isRateLimited('promo-eval')` | — | [actions/promotions.ts:557](../../app/actions/promotions.ts#L557) |
+| findBestAutomaticDiscount | **нет** | — | [actions/promotions.ts:572](../../app/actions/promotions.ts#L572) |
+| previewAutomaticDiscount | `isRateLimited('promo-preview')` | — | [actions/promotions.ts:614](../../app/actions/promotions.ts#L614) |
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:60](../../app/actions/settings-store.ts#L60) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:72](../../app/actions/settings-store.ts#L72) |
