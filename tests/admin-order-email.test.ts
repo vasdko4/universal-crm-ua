@@ -73,7 +73,7 @@ describe('buildAdminOrderTelegramHtml', () => {
   it('fits a big order into one Telegram message', () => {
     const many = Array.from({ length: 90 }, () => ({ ...(items as object[])[0], name: 'Н'.repeat(200) })) as never
     const html = buildAdminOrderTelegramHtml({ ...(order as object), note: 'к'.repeat(3000) } as never, many, 'https://shop.test')
-    expect(html.replace(/<[^>]+>/g, '').length).toBeLessThan(4096)
+    expect(html.length).toBeLessThan(4096)
     expect(html).toMatch(/… та ще \d+/)
     expect(html).toContain('Товари (90)')
     expect(buildAdminOrderTelegramHtml(order, items, '')).not.toContain('та ще')
