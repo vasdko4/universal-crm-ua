@@ -20,6 +20,8 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
   const [results, setResults] = useState<AdminSearchResults>({ products: [], orders: [] })
   const [loading, setLoading] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Only the latest search may show its results.
+  const seq = useRef(0)
 
   useEffect(() => {
     function handler(e: KeyboardEvent) {
@@ -35,16 +37,22 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
   function onQuery(value: string) {
     setQuery(value)
     if (timer.current) clearTimeout(timer.current)
+    const current = ++seq.current
     if (value.trim().length < 2) {
       setResults({ products: [], orders: [] })
+      setLoading(false)
       return
     }
     timer.current = setTimeout(() => {
       setLoading(true)
       adminSearch(value)
-        .then(setResults)
+        .then((found) => {
+          if (seq.current === current) setResults(found)
+        })
         .catch(() => {})
-        .finally(() => setLoading(false))
+        .finally(() => {
+          if (seq.current === current) setLoading(false)
+        })
     }, 250)
   }
 

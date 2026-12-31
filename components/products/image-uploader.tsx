@@ -54,6 +54,8 @@ export function ImageUploader({
         setError(e instanceof Error ? e.message : t.toastSaveError)
       } finally {
         setBusy(false)
+        // Picking the same file again must fire onChange.
+        if (inputRef.current) inputRef.current.value = ''
       }
     },
     [onChange, t],
@@ -77,7 +79,7 @@ export function ImageUploader({
             type="button"
             onClick={() => onChange(null)}
             aria-label={t.deletePhotoAria}
-            className="absolute right-1 top-1 rounded-md bg-background/80 p-1 text-destructive opacity-0 shadow-sm transition-opacity hover:bg-background group-hover:opacity-100"
+            className="absolute right-1 top-1 rounded-md bg-background/80 p-1 text-destructive opacity-0 shadow-sm transition-opacity hover:bg-background group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
           >
             <X className="size-3.5" />
           </button>
@@ -137,7 +139,8 @@ export function ImageGalleryUploader({
   onChange,
 }: {
   value: string[]
-  onChange: (urls: string[]) => void
+  /** An updater: photos may be moved or removed while others upload. */
+  onChange: (update: (prev: string[]) => string[]) => void
 }) {
   const { dict } = useAdminI18n()
   const t = dict.productForm
@@ -156,11 +159,11 @@ export function ImageGalleryUploader({
       setBusy(true)
       setError(null)
       try {
-        const uploaded: string[] = []
+        // One by one: a failed file must not lose those before it.
         for (const file of Array.from(files)) {
-          uploaded.push(await uploadToBlob(file, t.toastSaveError))
+          const url = await uploadToBlob(file, t.toastSaveError)
+          onChange((prev) => [...prev, url])
         }
-        onChange([...images, ...uploaded])
       } catch (e) {
         setError(e instanceof Error ? e.message : t.toastSaveError)
       } finally {
@@ -168,24 +171,19 @@ export function ImageGalleryUploader({
         if (inputRef.current) inputRef.current.value = ''
       }
     },
-    [images, onChange, t],
+    [onChange, t],
   )
 
   function removeAt(index: number) {
-    onChange(images.filter((_, i) => i !== index))
+    onChange((prev) => prev.filter((_, i) => i !== index))
   }
 
   function move(index: number, dir: -1 | 1) {
-    const next = [...images]
-    const target = index + dir
-    if (target < 0 || target >= next.length) return
-    ;[next[index], next[target]] = [next[target], next[index]]
-    onChange(next)
+    moveTo(index, index + dir)
   }
 
   function moveTo(from: number, to: number) {
-    const next = reorderItems(images, from, to)
-    if (next !== images) onChange(next)
+    onChange((prev) => reorderItems(prev, from, to))
   }
 
   return (
@@ -242,11 +240,11 @@ export function ImageGalleryUploader({
               type="button"
               onClick={() => removeAt(i)}
               aria-label={t.deletePhotoAria}
-              className="absolute right-1 top-1 rounded-md bg-background/80 p-1 text-destructive opacity-0 shadow-sm transition-opacity hover:bg-background group-hover:opacity-100"
+              className="absolute right-1 top-1 rounded-md bg-background/80 p-1 text-destructive opacity-0 shadow-sm transition-opacity hover:bg-background group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
             >
               <X className="size-3.5" />
             </button>
-            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="absolute inset-x-0 bottom-0 flex justify-between bg-background/70 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100">
               <button
                 type="button"
                 onClick={() => move(i, -1)}
@@ -280,7 +278,7 @@ export function ImageGalleryUploader({
       </div>
       <MediaPickerButton
         onPick={(url) => {
-          if (!images.includes(url)) onChange([...images, url])
+          onChange((prev) => (prev.includes(url) ? prev : [...prev, url]))
         }}
       />
       {error && <span className="text-xs text-destructive">{error}</span>}

@@ -102,7 +102,7 @@ export async function getProducts(filters: ProductFilters = {}) {
       .select()
       .from(products)
       .where(where)
-      .orderBy(orderBy)
+      .orderBy(orderBy, desc(products.id))
       .limit(perPage)
       .offset((page - 1) * perPage),
     db.select({ count: sql<number>`count(*)::int` }).from(products).where(where),
@@ -139,7 +139,7 @@ export async function getProduct(id: number) {
       .select()
       .from(productCharacteristics)
       .where(eq(productCharacteristics.productId, id))
-      .orderBy(asc(productCharacteristics.sortOrder)),
+      .orderBy(asc(productCharacteristics.sortOrder), asc(productCharacteristics.id)),
     db
       .select()
       .from(productVariants)
@@ -232,7 +232,9 @@ function validateProduct(input: ProductInput): string | null {
   // Numbers: raw admin strings used to go straight into numeric columns
   // and 500 on `invalid input syntax` (NaN/Infinity) or `numeric field
   // overflow`. Finite + range-checked here, with a clear admin error.
-  if (!isAdminNumberInRange(input.price, 0, MONEY_10_2_MAX))
+  // With a variant matrix the base price is the lowest variant price, and the form leaves it empty.
+  const priceFromVariants = Boolean(input.variantsEnabled) && cleanVariants(input).length > 0
+  if (!priceFromVariants && !isAdminNumberInRange(input.price, 0, MONEY_10_2_MAX))
     return 'Цена должна быть числом от 0 до 100 000 000'
   if (!Number.isInteger(input.quantity) || input.quantity < 0 || input.quantity > INT32_MAX)
     return 'Количество должно быть целым числом от 0 до 2147483647'

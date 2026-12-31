@@ -111,7 +111,7 @@ export async function listOrders(params: OrderListParams = {}) {
       })
       .from(orders)
       .where(where)
-      .orderBy(desc(orders.createdAt))
+      .orderBy(desc(orders.createdAt), desc(orders.id))
       .limit(perPage)
       .offset((page - 1) * perPage),
     db.select({ c: sql<number>`count(*)::int` }).from(orders).where(where),
@@ -141,7 +141,7 @@ export async function getOrder(id: number) {
   if (!order) return null
   const [items, history] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
-    db.select().from(orderHistory).where(eq(orderHistory.orderId, id)).orderBy(desc(orderHistory.createdAt)),
+    db.select().from(orderHistory).where(eq(orderHistory.orderId, id)).orderBy(desc(orderHistory.createdAt), desc(orderHistory.id)),
   ])
   const [{ buildOrderReceipt }, productSlugs] = await Promise.all([
     import('@/lib/receipts/build-receipt'),

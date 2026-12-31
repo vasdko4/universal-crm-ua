@@ -7,6 +7,7 @@ import {
 import { FeedbackManager } from '@/components/feedback/feedback-manager'
 import { requirePermission } from '@/lib/session'
 import { parsePage } from '@/lib/api/helpers'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,6 +35,8 @@ export default async function ReviewsPage({
     getReviewsStats(),
     getQuestionsStats(),
   ])
+  const shown = tab === 'reviews' ? reviews : questions
+  redirectPastLastPage('/admin/reviews', sp, shown.page, shown.totalPages)
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 md:px-8">

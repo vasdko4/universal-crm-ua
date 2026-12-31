@@ -71,7 +71,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
 
   async function handleTestEmail() {
     if (!testEmail.trim()) {
-      toast.error('Вкажіть email для тесту')
+      toast.error(t.emailTestEmpty)
       return
     }
     // The server sends with the saved settings, not with the form.
@@ -85,8 +85,8 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
       const result = await sendTestEmail(testEmail.trim())
       if (result.success) toast.success(result.message)
       else toast.error(result.message)
-    } catch (err) {
-      toast.error('Помилка відправки')
+    } catch {
+      toast.error(t.emailTestError)
     } finally {
       setSending(false)
     }
@@ -224,9 +224,9 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
       </div>
 
       <div className="flex flex-col gap-3 rounded-lg border border-border p-4">
-        <p className="text-sm font-medium text-foreground">Тестовий лист</p>
+        <p className="text-sm font-medium text-foreground">{t.emailTestTitle}</p>
         <p className="text-xs text-muted-foreground">
-          Відправить тестовий лист через поточні SMTP-налаштування
+          {t.emailTestDesc}
         </p>
         <div className="flex gap-2">
           <Input
@@ -238,7 +238,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           />
           <Button onClick={handleTestEmail} disabled={sending || !canEdit} variant="outline">
             {sending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}
-            <span className="ml-2">Надіслати</span>
+            <span className="ml-2">{t.emailTestButton}</span>
           </Button>
         </div>
       </div>

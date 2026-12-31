@@ -57,7 +57,7 @@ export async function getPages(params: PageListParams = {}) {
   const where = conditions.length ? and(...conditions) : undefined
 
   const [rows, totalRows] = await Promise.all([
-    db.select().from(pages).where(where).orderBy(desc(pages.updatedAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(pages).where(where).orderBy(desc(pages.updatedAt), desc(pages.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(pages).where(where),
   ])
   const total = totalRows[0]?.value ?? 0
@@ -85,7 +85,7 @@ export async function getPublicPublishedPages(params: {
   const where = and(...conditions)
 
   const [rows, totalRows] = await Promise.all([
-    db.select().from(pages).where(where).orderBy(desc(pages.updatedAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(pages).where(where).orderBy(desc(pages.updatedAt), desc(pages.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(pages).where(where),
   ])
   const total = totalRows[0]?.value ?? 0

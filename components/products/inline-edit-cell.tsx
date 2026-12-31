@@ -9,15 +9,17 @@ type SaveResult = { success: boolean; error?: string }
 
 /**
  * Parse a localized price input: strips spaces, accepts a comma as the
- * decimal separator. Returns NaN when the input isn't a number.
+ * decimal separator. Returns NaN when the input isn't a number; an empty one
+ * isn't either, clearing the cell must not make the product free.
  */
 export function parsePriceInput(raw: string): number {
-  return Number(raw.replace(/\s/g, '').replace(',', '.'))
+  const text = raw.replace(/\s/g, '').replace(',', '.')
+  return text === '' ? Number.NaN : Number(text)
 }
 
 /** Parse a stock quantity input: integer, truncates any decimal part. */
 export function parseStockInput(raw: string): number {
-  return Math.trunc(Number(raw.replace(/\s/g, '').replace(',', '.')))
+  return Math.trunc(parsePriceInput(raw))
 }
 
 type Props = {

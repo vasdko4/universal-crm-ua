@@ -562,7 +562,7 @@ export function ModalAdsManager({
                   <Label>{t.bannerImageLabel}</Label>
                   <ImageUploader
                     value={form.imageUrl || null}
-                    onChange={(url) => setForm({ ...form, imageUrl: url ?? '' })}
+                    onChange={(url) => setForm((f) => ({ ...f, imageUrl: url ?? '' }))}
                   />
                   <p className="text-xs text-muted-foreground">{t.bannerImageHint}</p>
                 </div>

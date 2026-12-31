@@ -138,16 +138,23 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
       // copy of the other sections over newer changes.
       const changed = Object.fromEntries(
         Object.entries(data).filter(
-          ([key, value]) => JSON.stringify(value) !== JSON.stringify(saved[key as keyof StoreSettingsData]),
+          ([key, value]) => key !== 'secretsSaved' && JSON.stringify(value) !== JSON.stringify(saved[key as keyof StoreSettingsData]),
         ),
       ) as Partial<StoreSettingsData>
       const res = await updateStoreSettings(changed)
       if (res.success) {
         setSaved(data)
+        setData((d) => ({
+          ...d,
+          secretsSaved: {
+            googleAuth: d.secretsSaved?.googleAuth === true || Boolean(data.googleAuth.clientSecret.trim()),
+            prom: d.secretsSaved?.prom === true || Boolean(data.prom.apiToken.trim()),
+          },
+        }))
         toast.success(t.toastSettingsSaved)
       }
       else if ('needsMigration' in res && res.needsMigration) toast.error(t.toastNeedsMigration, { duration: 8000 })
-      else toast.error(t.toastSettingsSaveError)
+      else toast.error(('error' in res && res.error) || t.toastSettingsSaveError)
     })
   }
 

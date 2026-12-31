@@ -3,6 +3,7 @@ import { getCategories } from '@/app/actions/categories'
 import { ProductsTable } from '@/components/products/products-table'
 import { requirePermission } from '@/lib/session'
 import { parsePage, parsePositiveInt } from '@/lib/api/helpers'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +32,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     getProducts(filters),
     getCategories(),
   ])
+  redirectPastLastPage('/admin/products', params, filters.page ?? 1, Math.ceil(total / 10))
 
   return (
     <ProductsTable

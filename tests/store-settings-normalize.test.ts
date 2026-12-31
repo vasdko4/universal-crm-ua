@@ -107,4 +107,12 @@ describe('stripSecrets', () => {
     expect(publicShape.googleAuth.clientSecret).toBe('')
     expect(publicShape.googleAuth.clientId).toBe('id')
   })
+
+  it('tells the form which secrets are stored without sending them', () => {
+    const saved = stripSecrets(
+      normalizeStoreSettingsRow({ prom: { apiToken: 'secret-42', enabled: false }, google_auth: { clientId: 'id' } }),
+    )
+    expect(saved.secretsSaved).toEqual({ prom: true, googleAuth: false })
+    expect(JSON.stringify(saved)).not.toContain('secret-42')
+  })
 })

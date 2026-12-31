@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, Fragment } from "react"
+import { useEffect, useRef, useState, Fragment } from "react"
 import { useAdminTransition } from "@/lib/hooks/use-admin-transition"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -78,17 +78,25 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
   const canEdit = canWrite('import')
   const router = useRouter()
   const [url, setUrl] = useState("")
-  const [taskId, setTaskId] = useState<number | null>(null)
+  const [finished, setFinished] = useState(false)
   const [progress, setProgress] = useState<{ processed: number; total: number } | null>(null)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [skipExisting, setSkipExisting] = useState(true)
   const cancelledRef = useRef(false)
 
-  async function runLoop(id: number) {
+  // Leaving the page stops the polling; the unfinished job gets its
+  // "Продолжить" button on the next visit.
+  useEffect(() => {
     cancelledRef.current = false
+    return () => {
+      cancelledRef.current = true
+    }
+  }, [])
+
+  async function runLoop(id: number) {
     setRunning(true)
-    setTaskId(id)
+    setFinished(false)
     try {
       let done = false
       while (!done && !cancelledRef.current) {
@@ -101,13 +109,15 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
         setProgress({ processed: res.processed, total: res.total })
       }
       if (done && !cancelledRef.current) {
+        setFinished(true)
         toast.success(t.import.promCompleteToast)
-        router.refresh()
       }
     } catch {
       toast.error(t.import.errorGeneric)
     } finally {
       setRunning(false)
+      // Also after a failure: the job must appear among the unfinished ones.
+      if (!cancelledRef.current) router.refresh()
     }
   }
 
@@ -178,7 +188,7 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
             </div>
             <p className="text-xs text-muted-foreground">
               {tpl(t.import.promProcessedOfTotalTemplate, { processed: progress.processed, total: progress.total })}
-              {running ? t.import.promImportingSuffix : taskId ? t.import.promDoneSuffix : ""}
+              {running ? t.import.promImportingSuffix : finished ? t.import.promDoneSuffix : ""}
             </p>
           </div>
         )}
@@ -269,30 +279,35 @@ export function ImportManager({
     if (!preview) return
     const { fileName, type, rows } = preview
     startTransition(async () => {
+      let imported = 0
+      let failed = 0
+      let taskId: number | undefined
+      const showResult = () => tpl(t.import.importedResultTemplate, { imported, failed })
       try {
-        let imported = 0
-        let failed = 0
-        let aborted = false
         for (let i = 0; i < rows.length; i += IMPORT_BATCH_SIZE) {
           const chunk = rows.slice(i, i + IMPORT_BATCH_SIZE)
-          const res = await runImport(fileName, type, chunk)
+          const res = await runImport(fileName, type, chunk, taskId ? { taskId, offset: i } : undefined)
           if (!res.success) {
-            failed += chunk.length
-            aborted = true
-            toast.error(res.error || t.import.errorGeneric)
-            break
+            // The file stays chosen, so the import can be started again.
+            toast.error(res.error || t.import.errorGeneric, {
+              description: imported + failed > 0 ? showResult() : undefined,
+            })
+            router.refresh()
+            return
           }
+          taskId = res.taskId
           imported += res.imported ?? 0
           failed += res.failed ?? 0
         }
-        if (!aborted && (imported > 0 || failed > 0)) {
-          toast.success(tpl(t.import.importedResultTemplate, { imported, failed }))
-        }
+        if (imported > 0) toast.success(showResult())
+        else toast.error(showResult())
         setPreview(null)
-        if (fileRef.current) fileRef.current.value = ""
         router.refresh()
       } catch {
-        toast.error(t.import.errorGeneric)
+        toast.error(t.import.errorGeneric, {
+          description: imported + failed > 0 ? showResult() : undefined,
+        })
+        router.refresh()
       }
     })
   }
@@ -322,6 +337,8 @@ export function ImportManager({
               id="import-file"
               onChange={(e) => {
                 const file = e.target.files?.[0]
+                // Otherwise the same file, corrected and chosen again, is ignored.
+                e.target.value = ""
                 if (file) void handleFile(file)
               }}
             />
@@ -381,10 +398,7 @@ export function ImportManager({
                 <Button
                   variant="ghost"
                   disabled={isPending}
-                  onClick={() => {
-                    setPreview(null)
-                    if (fileRef.current) fileRef.current.value = ""
-                  }}
+                  onClick={() => setPreview(null)}
                 >
                   {t.common.cancel}
                 </Button>

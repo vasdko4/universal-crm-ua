@@ -164,7 +164,7 @@ export async function getModalAds(params: ModalAdListParams = {}) {
       .select()
       .from(modalAds)
       .where(where)
-      .orderBy(desc(modalAds.createdAt))
+      .orderBy(desc(modalAds.createdAt), desc(modalAds.id))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(modalAds).where(where),

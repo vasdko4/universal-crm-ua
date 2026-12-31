@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { createProduct, updateProduct, type ProductInput, type VariantInput } from '@/app/actions/products'
 import type { Category, ProductGroup, SiteGroup, MarketplaceCategory, ProductOption } from '@/lib/db/schema'
+import { variantProblem } from '@/lib/products/variant-matrix'
 import { ProductVariantsEditor } from '@/components/products/product-variants-editor'
 import { CategoryCascader } from '@/components/products/category-cascader'
 import { ImageUploader, ImageGalleryUploader } from '@/components/products/image-uploader'
@@ -140,7 +141,7 @@ export function ProductForm({
   // fields here become read-only aggregates (min price, total stock).
   const variantsActive = form.variantsEnabled && form.variants.length > 0
   const aggPrice = variantsActive
-    ? Math.min(...form.variants.map((v) => Number(v.price) || 0))
+    ? Math.min(...form.variants.filter((v) => v.price !== '').map((v) => Number(v.price) || 0))
     : null
   const aggQty = variantsActive
     ? form.variants.reduce((s, v) => s + Math.max(0, Math.trunc(v.quantity || 0)), 0)
@@ -174,6 +175,12 @@ export function ProductForm({
       (form.price === '' || Number.isNaN(Number(form.price)) || Number(form.price) < 0)
     ) {
       toast.error(t.toastPriceInvalid)
+      return
+    }
+
+    const problem = variantsActive ? variantProblem(form.options, form.variants) : null
+    if (problem) {
+      toast.error(problem === 'outdated' ? t.toastVariantsOutdated : t.toastVariantPrice)
       return
     }
 
@@ -288,7 +295,7 @@ export function ProductForm({
               <div className="flex flex-col gap-2">
                 <Label>{t.galleryLabel}</Label>
                 <p className="text-xs text-muted-foreground">{t.galleryHint}</p>
-                <ImageGalleryUploader value={form.images} onChange={(urls) => set('images', urls)} />
+                <ImageGalleryUploader value={form.images} onChange={(update) => setForm((f) => ({ ...f, images: update(f.images) }))} />
               </div>
             </CardContent>
           </Card>
@@ -506,7 +513,7 @@ export function ProductForm({
                   step="0.01"
                   required={!variantsActive}
                   disabled={variantsActive}
-                  value={variantsActive ? String(aggPrice) : form.price}
+                  value={aggPrice == null ? form.price : Number.isFinite(aggPrice) ? String(aggPrice) : ''}
                   onChange={(e) => set('price', e.target.value)}
                 />
               </div>
@@ -790,7 +797,9 @@ export function ProductForm({
               options={form.options}
               variants={form.variants}
               currency={form.currency}
-              onChange={(options, variants) => setForm((f) => ({ ...f, options, variants }))}
+              onChange={(update) =>
+                setForm((f) => ({ ...f, ...update({ options: f.options, variants: f.variants }) }))
+              }
             />
           ) : (
             <p className="text-sm text-muted-foreground">{t.variantsOffHint}</p>

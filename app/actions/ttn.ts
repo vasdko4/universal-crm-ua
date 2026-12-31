@@ -6,7 +6,7 @@ import { db, pool } from '@/lib/db'
 import { deliveryMethods, orders, orderItems, products } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { buildInternetDocumentPayload, declaredCost, parcelWeightKg, parseCodMode } from '@/lib/delivery/ttn'
+import { buildInternetDocumentPayload, declaredCost, parcelWeightKg, parseCodMode, parseWeightKg } from '@/lib/delivery/ttn'
 import {
   fetchSenderProfile,
   findRecentDocumentsByPhone,
@@ -147,7 +147,7 @@ export async function createTtnForOrder(
         weightKg: i.productId != null ? weightByProduct.get(i.productId) : null,
         quantity: i.quantity,
       })),
-      Number(cfg.defaultWeight || 0.5) || 0.5,
+      parseWeightKg(cfg.defaultWeight) ?? 0.5,
     )
   const seats = opts.seats ?? 1
 

@@ -25,6 +25,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { StatusBadge, PaymentBadge } from '@/components/orders/status-badge'
 import { bulkUpdateOrderStatus, updateOrderStatus, type OrderListRow } from '@/app/actions/orders'
 import { getOrderStatusOptions, getPaymentStatusOptions, getDeliveryMethodLabel } from '@/lib/order-status'
@@ -90,6 +100,7 @@ export function OrdersList({
   const [selected, setSelected] = useState<number[]>([])
   const [bulkOpen, setBulkOpen] = useState(false)
   const [bulkStatus, setBulkStatus] = useState('')
+  const [cancelId, setCancelId] = useState<number | null>(null)
   const orderStatuses = getOrderStatusOptions(locale)
   const paymentStatuses = getPaymentStatusOptions(locale)
 
@@ -114,6 +125,8 @@ export function OrdersList({
     if (noTtn) params.set('missingTtn', '1')
     else params.delete('missingTtn')
     params.set('page', String(next.page ?? 1))
+    // A bulk action must not reach orders that are no longer on the screen.
+    setSelected([])
     startTransition(() => router.push(`/admin/orders?${params.toString()}`))
   }
 
@@ -415,7 +428,7 @@ export function OrdersList({
 
                 <div className="w-full md:w-44">
                   {canEdit ? (
-                    <Select value={o.status} onValueChange={(v) => handleStatusChange(o.id, v)} disabled={isPending}>
+                    <Select value={o.status} onValueChange={(v) => (v === 'cancelled' ? setCancelId(o.id) : handleStatusChange(o.id, v))} disabled={isPending}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -460,6 +473,26 @@ export function OrdersList({
           </Button>
         </div>
       )}
+
+      <AlertDialog open={cancelId !== null} onOpenChange={(open) => !open && setCancelId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.changeConfirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.changeConfirmCancelled}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.changeConfirmKeep}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (cancelId !== null) handleStatusChange(cancelId, 'cancelled')
+                setCancelId(null)
+              }}
+            >
+              {t.changeConfirmAction}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

@@ -84,8 +84,8 @@ export function FeedbackManager({
   const tab = searchParams.get('tab') === 'questions' ? 'questions' : 'reviews'
   const status = searchParams.get('status') ?? 'all'
 
-  const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({})
-  const [answerDrafts, setAnswerDrafts] = useState<Record<number, string>>({})
+  const [replyDrafts, setReplyDrafts] = useState<Record<number, string | undefined>>({})
+  const [answerDrafts, setAnswerDrafts] = useState<Record<number, string | undefined>>({})
   const [deleteReviewId, setDeleteReviewId] = useState<number | null>(null)
   const [deleteQuestionId, setDeleteQuestionId] = useState<number | null>(null)
 
@@ -130,7 +130,19 @@ export function FeedbackManager({
         return
       }
       toast.success(t.feedback.toastReplySaved)
-      setReplyDrafts((d) => ({ ...d, [id]: '' }))
+      setReplyDrafts((d) => ({ ...d, [id]: undefined }))
+      refresh()
+    })
+  }
+  function removeReply(id: number) {
+    startTransition(async () => {
+      const res = await replyToReview(id, '')
+      if (!res.success) {
+        toast.error(res.error ?? t.feedback.toastGenericError)
+        return
+      }
+      toast.success(t.feedback.toastReplyRemoved)
+      setReplyDrafts((d) => ({ ...d, [id]: undefined }))
       refresh()
     })
   }
@@ -156,7 +168,7 @@ export function FeedbackManager({
       const res = await answerQuestion(id, text)
       if (res.success) {
         toast.success(t.feedback.toastAnswerPublished)
-        setAnswerDrafts((d) => ({ ...d, [id]: '' }))
+        setAnswerDrafts((d) => ({ ...d, [id]: undefined }))
         refresh()
       } else {
         toast.error(res.error ?? t.feedback.toastGenericError)
@@ -297,27 +309,17 @@ export function FeedbackManager({
                 <ThumbsUp className="size-3.5" /> {r.helpfulCount} {t.feedback.helpfulSuffix}
               </div>
 
-              {r.adminReply ? (
-                <div className="mt-3 rounded-md border-l-2 border-primary bg-muted/50 p-3">
-                  <p className="text-xs font-medium text-primary">{t.feedback.storeReplyLabel}</p>
-                  <p className="mt-1 text-sm text-foreground/90">{r.adminReply}</p>
-                </div>
-              ) : (
-                canEdit && (
-                  <div className="mt-3 flex gap-2">
-                    <Textarea
-                      value={replyDrafts[r.id] ?? ''}
-                      onChange={(e) => setReplyDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
-                      placeholder={t.feedback.replyPlaceholder}
-                      rows={1}
-                      className="min-h-9"
-                    />
-                    <Button size="sm" variant="outline" onClick={() => sendReply(r.id)} disabled={isPending}>
-                      <Reply className="size-4" /> {t.feedback.replyButton}
-                    </Button>
-                  </div>
-                )
-              )}
+              <StoreReply
+                text={r.adminReply}
+                draft={replyDrafts[r.id]}
+                placeholder={t.feedback.replyPlaceholder}
+                canEdit={canEdit}
+                isPending={isPending}
+                onDraft={(value) => setReplyDrafts((d) => ({ ...d, [r.id]: value }))}
+                onSend={() => sendReply(r.id)}
+                onRemove={() => removeReply(r.id)}
+                t={t}
+              />
             </div>
           ))}
           <Pagination data={reviews} isPending={isPending} onPage={(p) => pushParams({ page: String(p) })} t={t} />
@@ -349,27 +351,16 @@ export function FeedbackManager({
                 {q.question}
               </p>
 
-              {q.answer ? (
-                <div className="mt-3 rounded-md border-l-2 border-primary bg-muted/50 p-3">
-                  <p className="text-xs font-medium text-primary">{t.feedback.storeReplyLabel}</p>
-                  <p className="mt-1 text-sm text-foreground/90">{q.answer}</p>
-                </div>
-              ) : (
-                canEdit && (
-                  <div className="mt-3 flex gap-2">
-                    <Textarea
-                      value={answerDrafts[q.id] ?? ''}
-                      onChange={(e) => setAnswerDrafts((d) => ({ ...d, [q.id]: e.target.value }))}
-                      placeholder={t.feedback.answerPlaceholder}
-                      rows={1}
-                      className="min-h-9"
-                    />
-                    <Button size="sm" onClick={() => sendAnswer(q.id)} disabled={isPending}>
-                      <Reply className="size-4" /> {t.feedback.answerButton}
-                    </Button>
-                  </div>
-                )
-              )}
+              <StoreReply
+                text={q.answer}
+                draft={answerDrafts[q.id]}
+                placeholder={t.feedback.answerPlaceholder}
+                canEdit={canEdit}
+                isPending={isPending}
+                onDraft={(value) => setAnswerDrafts((d) => ({ ...d, [q.id]: value }))}
+                onSend={() => sendAnswer(q.id)}
+                t={t}
+              />
             </div>
           ))}
           <Pagination data={questions} isPending={isPending} onPage={(p) => pushParams({ page: String(p) })} t={t} />
@@ -401,6 +392,71 @@ export function FeedbackManager({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  )
+}
+
+/** The shop's public answer: written once, then shown with a button to correct it. */
+function StoreReply({
+  text,
+  draft,
+  placeholder,
+  canEdit,
+  isPending,
+  onDraft,
+  onSend,
+  onRemove,
+  t,
+}: {
+  text: string | null
+  /** Undefined while nothing is being typed. */
+  draft: string | undefined
+  placeholder: string
+  canEdit: boolean
+  isPending: boolean
+  onDraft: (value: string | undefined) => void
+  onSend: () => void
+  onRemove?: () => void
+  t: AdminDictionary
+}) {
+  if (text && draft === undefined) {
+    return (
+      <div className="mt-3 rounded-md border-l-2 border-primary bg-muted/50 p-3">
+        <p className="text-xs font-medium text-primary">{t.feedback.storeReplyLabel}</p>
+        <p className="mt-1 whitespace-pre-line text-sm text-foreground/90">{text}</p>
+        {canEdit && (
+          <div className="mt-2 flex gap-2">
+            <Button size="sm" variant="ghost" onClick={() => onDraft(text)} disabled={isPending}>
+              {t.feedback.replyEditButton}
+            </Button>
+            {onRemove && (
+              <Button size="sm" variant="ghost" onClick={onRemove} disabled={isPending}>
+                {t.feedback.replyRemoveButton}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
+  if (!canEdit) return null
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <Textarea
+        value={draft ?? ''}
+        onChange={(e) => onDraft(e.target.value)}
+        placeholder={placeholder}
+        rows={1}
+        className="min-h-9 min-w-48 flex-1"
+      />
+      <Button size="sm" onClick={onSend} disabled={isPending || !draft?.trim()}>
+        <Reply className="size-4" /> {text ? t.common.save : t.feedback.replyButton}
+      </Button>
+      {text && (
+        <Button size="sm" variant="ghost" onClick={() => onDraft(undefined)} disabled={isPending}>
+          {t.common.cancel}
+        </Button>
+      )}
     </div>
   )
 }

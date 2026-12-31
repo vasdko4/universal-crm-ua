@@ -38,14 +38,10 @@ export function PromSection({ data, setData, t }: SectionProps) {
     setData((d) => ({ ...d, prom: { ...d.prom, ...patch } }))
   const [showToken, setShowToken] = useState(false)
   const [syncing, startSync] = useAdminTransition()
-  // Secrets are never sent back to the browser (stripSecrets), so after a
-  // reload the field looks empty even though the token is stored encrypted
-  // in the DB. But the toggle can only be ON with a saved token (it can't
-  // be enabled while the field is empty), so `p.enabled` proves a token
-  // exists server-side — the Sync button must not stay disabled because of
-  // the empty-looking field.
+  // The token itself is never sent back to the browser (stripSecrets), so the
+  // field is empty after a reload; the server says whether one is stored.
   const tokenTyped = Boolean(p.apiToken.trim())
-  const tokenConfigured = tokenTyped || p.enabled
+  const tokenSaved = data.secretsSaved?.prom === true
 
   function syncNow() {
     startSync(async () => {
@@ -95,7 +91,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
         </div>
         <Switch
           checked={p.enabled}
-          disabled={!canEdit || (!tokenTyped && !p.enabled)}
+          disabled={!canEdit || (!tokenTyped && !tokenSaved && !p.enabled)}
           onCheckedChange={(v) => set({ enabled: v })}
         />
       </div>
@@ -127,7 +123,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t.promTokenHint}</p>
-        {p.enabled && !tokenTyped && (
+        {tokenSaved && !tokenTyped && (
           <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
             ● {t.promTokenSaved}
           </p>

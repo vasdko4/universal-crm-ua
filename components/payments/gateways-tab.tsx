@@ -118,7 +118,11 @@ function GatewayUrls({ code }: { code: string }) {
       ))}
       <p className="text-xs text-muted-foreground">
         {t.payments.urlsHintPrefix}{' '}
-        {code === 'wayforpay' ? t.payments.urlsHintWfpSuffix : t.payments.urlsHintMonoSuffix}{' '}
+        {code === 'wayforpay'
+          ? t.payments.urlsHintWfpSuffix
+          : code === 'liqpay'
+            ? t.payments.urlsHintLiqpaySuffix
+            : t.payments.urlsHintMonoSuffix}{' '}
         {t.payments.urlsHintEnd}
       </p>
     </div>
@@ -157,6 +161,8 @@ function GatewayCard({ gateway }: { gateway: GatewayView }) {
       const result = await updateGateway(gateway.code, { isActive, isTestMode, config })
       if (result.ok) {
         toast.success(result.message)
+        // Stored now. A "__CLEAR__" left here would also wipe the key on the next save.
+        setConfig((c) => ({ ...c, ...Object.fromEntries(fields.filter((f) => f.secret).map((f) => [f.key, ''])) }))
         router.refresh()
       } else {
         toast.error(result.message)
@@ -211,7 +217,7 @@ function GatewayCard({ gateway }: { gateway: GatewayView }) {
                 disabled={!canEdit}
               />
               {f.secret && storedSecret[f.key] && !(config[f.key] ?? '').trim() && (
-                <p className="text-xs text-muted-foreground">Секрет збережено. Залиште порожнім, щоб не змінювати, або введіть __CLEAR__ щоб стерти.</p>
+                <p className="text-xs text-muted-foreground">{t.payments.secretStoredHint}</p>
               )}
               {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
             </div>

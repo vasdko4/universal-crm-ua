@@ -322,7 +322,7 @@ function UserRow({
                   startTransition(async () => {
                     const res = await updateUserRole(user.id, v)
                     if (res.success) toast.success(t.toastRoleUpdated)
-                    else toast.error(t.genericError)
+                    else toast.error(res.error ?? t.genericError)
                   })
                 }
               >
@@ -349,7 +349,7 @@ function UserRow({
             startTransition(async () => {
               const res = await updateUserRole(user.id, v)
               if (res.success) toast.success(t.toastRoleUpdated)
-              else toast.error(t.genericError)
+              else toast.error(res.error ?? t.genericError)
             })
           }
         >
@@ -411,6 +411,7 @@ function UserRow({
 
 function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) {
   const { isAdmin } = useAdminI18n()
+  const [pending, startTransition] = useAdminTransition()
   const [editing, setEditing] = useState<Role | null>(null)
   const [creating, setCreating] = useState(false)
 
@@ -473,11 +474,14 @@ function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) 
                       variant="ghost"
                       size="sm"
                       className="text-muted-foreground hover:text-destructive"
-                      onClick={async () => {
+                      disabled={pending}
+                      onClick={() => {
                         if (!confirm(t.deleteRoleConfirm.replace('{name}', role.name))) return
-                        const res = await deleteRole(role.id)
-                        if (res.success) toast.success(t.toastRoleDeleted)
-                        else toast.error(res.error ?? t.genericError)
+                        startTransition(async () => {
+                          const res = await deleteRole(role.id)
+                          if (res.success) toast.success(t.toastRoleDeleted)
+                          else toast.error(res.error ?? t.genericError)
+                        })
                       }}
                     >
                       <Trash2 className="size-3.5" />

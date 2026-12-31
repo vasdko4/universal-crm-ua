@@ -2,6 +2,7 @@ import { requirePermission } from '@/lib/session'
 import { getModalAds } from '@/app/actions/modal-ads'
 import { ModalAdsManager } from '@/components/modal-ads/modal-ads-manager'
 import { parsePage } from '@/lib/api/helpers'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 
 export default async function ModalAdsPage(props: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>
@@ -13,6 +14,7 @@ export default async function ModalAdsPage(props: {
   const page = parsePage(sp.page)
 
   const data = await getModalAds({ search, status, page })
+  redirectPastLastPage('/admin/modal-ads', sp, data.page, data.totalPages)
 
   return <ModalAdsManager data={data} search={search} status={status} />
 }

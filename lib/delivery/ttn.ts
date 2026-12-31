@@ -128,6 +128,12 @@ export function buildInternetDocumentPayload(input: {
 }
 
 /** Sum product weights × qty; fall back to default when none of the lines have weight. */
+/** Weight typed by a person: "1,5" and "1.5" both mean one and a half. Null when empty or not a weight. */
+export function parseWeightKg(raw: unknown): number | null {
+  const n = Number(String(raw ?? '').trim().replace(',', '.'))
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
 export function parcelWeightKg(
   lines: { weightKg?: number | string | null; quantity: number }[],
   fallbackKg: number,

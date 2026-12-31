@@ -488,6 +488,7 @@ export type AdminDictionary = {
     deleteForever: string
     deleteSelectedTitle: string
     deleteSelectedDescription: string
+    deleteOneTitle: string
     cancel: string
     emptyTrash: string
     emptyTrashTitle: string
@@ -721,6 +722,11 @@ export type AdminDictionary = {
     channelEmailHint: string
     emailToggleTitle: string
     emailTestSaveFirst: string
+    emailTestEmpty: string
+    emailTestError: string
+    emailTestTitle: string
+    emailTestDesc: string
+    emailTestButton: string
     emailToggleDesc: string
     providerLabel: string
     fromNameLabel: string
@@ -781,6 +787,7 @@ export type AdminDictionary = {
     merchantShippingCountryLabel: string
     copyButton: string
     toastCopied: string
+    toastCopyFailed: string
     googleAuthTitle: string
     googleAuthDescPrefix: string
     googleAuthDescLink: string
@@ -793,6 +800,7 @@ export type AdminDictionary = {
     showSecretAria: string
     hideSecretAria: string
     secretHint: string
+    secretSavedHint: string
     redirectTitle: string
     redirectHint: string
     promTitle: string
@@ -931,6 +939,8 @@ export type AdminDictionary = {
     npCodHint: string
     npCodRequired: string
     npPullFromCabinet: string
+    npSenderPulled: string
+    npWeightInvalid: string
     npPullHint: string
     npCitySenderRef: string
     npSenderRef: string
@@ -1022,6 +1032,7 @@ export type AdminDictionary = {
     optionalLabel: string
     copiedToast: string
     copyFailedToast: string
+    secretStoredHint: string
     copyAria: string
     serviceUrlLabel: string
     approvedUrlLabel: string
@@ -1031,6 +1042,7 @@ export type AdminDictionary = {
     urlsHintPrefix: string
     urlsHintWfpSuffix: string
     urlsHintMonoSuffix: string
+    urlsHintLiqpaySuffix: string
     urlsHintEnd: string
     wfpDesc: string
     monoDesc: string
@@ -1393,7 +1405,6 @@ export type AdminDictionary = {
     replyPlaceholder: string
     replyButton: string
     answerPlaceholder: string
-    answerButton: string
     noReviews: string
     noQuestions: string
     deleteReviewTitle: string
@@ -1412,6 +1423,9 @@ export type AdminDictionary = {
     toastReviewRejected: string
     toastReviewPending: string
     toastReplySaved: string
+    replyEditButton: string
+    replyRemoveButton: string
+    toastReplyRemoved: string
     toastReviewDeleted: string
     toastEnterAnswer: string
     toastAnswerPublished: string
@@ -2001,6 +2015,7 @@ export type AdminDictionary = {
     generateMatrix: string
     combinationsTitle: string
     combinationLabel: string
+    removeCombinationAria: string
     priceLabel: string
     oldPriceLabel: string
     quantityLabel: string
@@ -2116,6 +2131,8 @@ export type AdminDictionary = {
     feedTitleUkLabel: string
     toastNameRequired: string
     toastPriceInvalid: string
+    toastVariantsOutdated: string
+    toastVariantPrice: string
     toastUpdated: string
     toastCreated: string
     toastSaveError: string
@@ -2692,6 +2709,7 @@ const uk: AdminDictionary = {
     deleteForever: 'Видалити назавжди',
     deleteSelectedTitle: 'Видалити вибрані товари назавжди?',
     deleteSelectedDescription: 'Ця дія незворотна. Товари та всі пов’язані дані будуть видалені з бази.',
+    deleteOneTitle: 'Видалити товар назавжди?',
     cancel: 'Скасувати',
     emptyTrash: 'Очистити кошик',
     emptyTrashTitle: 'Очистити кошик повністю?',
@@ -2935,6 +2953,11 @@ const uk: AdminDictionary = {
     channelEmailLabel: 'Email',
     channelEmailHint: 'Відкриється поштовий клієнт',
     emailTestSaveFirst: 'Спочатку збережіть налаштування: лист надсилається зі збереженими.',
+    emailTestEmpty: 'Вкажіть email для тесту',
+    emailTestError: 'Помилка відправки',
+    emailTestTitle: 'Тестовий лист',
+    emailTestDesc: 'Відправити тестовий лист через збережені SMTP-налаштування',
+    emailTestButton: 'Надіслати',
     emailToggleTitle: 'Email-сповіщення',
     emailToggleDesc: 'Надсилати листи клієнтам про замовлення',
     providerLabel: 'Провайдер',
@@ -3006,6 +3029,7 @@ const uk: AdminDictionary = {
     merchantShippingCountryLabel: 'Країна доставки (ISO, напр. UA)',
     copyButton: 'Копіювати',
     toastCopied: 'Скопійовано',
+    toastCopyFailed: 'Не вдалося скопіювати: виділіть адресу й скопіюйте вручну',
     googleAuthTitle: 'Вхід через Google (OAuth 2.0)',
     googleAuthDescPrefix: 'Ключі створюються в',
     googleAuthDescLink: 'Google Cloud Console',
@@ -3019,6 +3043,7 @@ const uk: AdminDictionary = {
     showSecretAria: 'Показати секрет',
     hideSecretAria: 'Приховати секрет',
     secretHint: 'Секрет зберігається в базі даних. Не передавайте його третім особам.',
+    secretSavedHint: 'Секрет уже збережено. Залиште поле порожнім, щоб не змінювати його.',
     redirectTitle: 'Redirect URI для Google Console',
     redirectHint: 'Додайте цю адресу до «Authorized redirect URIs» вашого OAuth-клієнта.',
     promTitle: 'Інтеграція з Prom.ua',
@@ -3161,6 +3186,8 @@ const uk: AdminDictionary = {
     npCodRequired:
       'Замовлення з післяплатою: спершу виберіть у «Доставка → Нова Пошта», як забирати гроші. Без суми в ТТН посилку віддадуть безкоштовно.',
     npPullFromCabinet: 'Підтягнути з кабінету',
+    npSenderPulled: 'Реквізити відправника підтягнуто',
+    npWeightInvalid: 'Вкажіть вагу числом більшим за нуль, наприклад 0.5',
     npPullHint:
       '«Підтягнути з кабінету» одразу збирає Ref-и. ТТН з картки теж підтягне й збереже їх, якщо поля порожні. Вага береться з карток товарів, інакше — значення нижче.',
     npCitySenderRef: 'Ref міста відправника',
@@ -3253,6 +3280,7 @@ const uk: AdminDictionary = {
     optionalLabel: '(необов\'язково)',
     copiedToast: 'Скопійовано',
     copyFailedToast: 'Не вдалося скопіювати',
+    secretStoredHint: 'Секрет збережено. Залиште порожнім, щоб не змінювати, або введіть __CLEAR__, щоб стерти.',
     copyAria: 'Скопіювати',
     serviceUrlLabel: 'Service URL (сповіщення про платежі)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (повернення клієнта)',
@@ -3262,6 +3290,7 @@ const uk: AdminDictionary = {
     urlsHintPrefix: 'Заповнювати необов\'язково: магазин передає ці адреси автоматично з кожним платежем. Вкажіть їх у кабінеті',
     urlsHintWfpSuffix: 'WayForPay (розділ «Сповіщення»)',
     urlsHintMonoSuffix: 'Monobank',
+    urlsHintLiqpaySuffix: 'LiqPay',
     urlsHintEnd: 'як запасний варіант.',
     wfpDesc: 'Оплата карткою, Apple Pay, Google Pay',
     monoDesc: 'Еквайринг Monobank для бізнесу',
@@ -3627,7 +3656,6 @@ const uk: AdminDictionary = {
     replyPlaceholder: 'Відповісти на відгук...',
     replyButton: 'Відповісти',
     answerPlaceholder: 'Написати відповідь...',
-    answerButton: 'Відповісти',
     noReviews: 'Відгуків немає',
     noQuestions: 'Запитань немає',
     deleteReviewTitle: 'Видалити відгук?',
@@ -3646,6 +3674,9 @@ const uk: AdminDictionary = {
     toastReviewRejected: 'Відгук відхилено',
     toastReviewPending: 'Повернено на модерацію',
     toastReplySaved: 'Відповідь збережено',
+    replyEditButton: 'Змінити',
+    replyRemoveButton: 'Прибрати відповідь',
+    toastReplyRemoved: 'Відповідь прибрано',
     toastReviewDeleted: 'Відгук видалено',
     toastEnterAnswer: 'Введіть відповідь',
     toastAnswerPublished: 'Відповідь опубліковано',
@@ -4238,6 +4269,7 @@ const uk: AdminDictionary = {
     generateMatrix: 'Згенерувати комбінації',
     combinationsTitle: 'Комбінації',
     combinationLabel: 'Комбінація',
+    removeCombinationAria: 'Видалити комбінацію',
     priceLabel: 'Ціна',
     oldPriceLabel: 'Стара ціна',
     quantityLabel: 'Залишок',
@@ -4357,6 +4389,8 @@ const uk: AdminDictionary = {
     feedTitleUkLabel: 'Заголовок у фіді Google (UK)',
     toastNameRequired: 'Вкажіть назву товару хоча б однією мовою',
     toastPriceInvalid: 'Вкажіть коректну ціну',
+    toastVariantsOutdated: 'Осі вибору змінено. На вкладці «Варіанти» натисніть «Згенерувати комбінації».',
+    toastVariantPrice: 'Вкажіть ціну кожної комбінації на вкладці «Варіанти» або видаліть зайві.',
     toastUpdated: 'Товар оновлено',
     toastCreated: 'Товар створено',
     toastSaveError: 'Помилка збереження',
@@ -4933,6 +4967,7 @@ const ru: AdminDictionary = {
     deleteForever: 'Удалить навсегда',
     deleteSelectedTitle: 'Удалить выбранные товары навсегда?',
     deleteSelectedDescription: 'Это действие необратимо. Товары и все связанные данные будут удалены из базы.',
+    deleteOneTitle: 'Удалить товар навсегда?',
     cancel: 'Отмена',
     emptyTrash: 'Очистить корзину',
     emptyTrashTitle: 'Очистить корзину полностью?',
@@ -5176,6 +5211,11 @@ const ru: AdminDictionary = {
     channelEmailLabel: 'Email',
     channelEmailHint: 'Откроется почтовый клиент',
     emailTestSaveFirst: 'Сначала сохраните настройки: письмо отправляется с сохранёнными.',
+    emailTestEmpty: 'Укажите email для теста',
+    emailTestError: 'Ошибка отправки',
+    emailTestTitle: 'Тестовое письмо',
+    emailTestDesc: 'Отправить тестовое письмо через сохранённые SMTP-настройки',
+    emailTestButton: 'Отправить',
     emailToggleTitle: 'Email-уведомления',
     emailToggleDesc: 'Отправлять письма клиентам о заказах',
     providerLabel: 'Провайдер',
@@ -5247,6 +5287,7 @@ const ru: AdminDictionary = {
     merchantShippingCountryLabel: 'Страна доставки (ISO, напр. UA)',
     copyButton: 'Копировать',
     toastCopied: 'Скопировано',
+    toastCopyFailed: 'Не удалось скопировать: выделите адрес и скопируйте вручную',
     googleAuthTitle: 'Вход через Google (OAuth 2.0)',
     googleAuthDescPrefix: 'Ключи создаются в',
     googleAuthDescLink: 'Google Cloud Console',
@@ -5260,6 +5301,7 @@ const ru: AdminDictionary = {
     showSecretAria: 'Показать секрет',
     hideSecretAria: 'Скрыть секрет',
     secretHint: 'Секрет хранится в базе данных. Не передавайте его третьим лицам.',
+    secretSavedHint: 'Секрет уже сохранён. Оставьте поле пустым, чтобы не менять его.',
     redirectTitle: 'Redirect URI для Google Console',
     redirectHint: 'Добавьте этот адрес в «Authorized redirect URIs» вашего OAuth-клиента.',
     promTitle: 'Интеграция с Prom.ua',
@@ -5402,6 +5444,8 @@ const ru: AdminDictionary = {
     npCodRequired:
       'Заказ с наложенным платежом: сначала выберите в «Доставка → Нова Пошта», как забирать деньги. Без суммы в ТТН посылку отдадут бесплатно.',
     npPullFromCabinet: 'Подтянуть из кабинета',
+    npSenderPulled: 'Реквизиты отправителя подтянуты',
+    npWeightInvalid: 'Укажите вес числом больше нуля, например 0.5',
     npPullHint:
       '«Подтянуть из кабинета» сразу собирает Ref-ы. ТТН с карточки тоже подтянет и сохранит их, если поля пустые. Вес берётся из карточек товаров, иначе — значение ниже.',
     npCitySenderRef: 'Ref города отправителя',
@@ -5494,6 +5538,7 @@ const ru: AdminDictionary = {
     optionalLabel: '(необязательно)',
     copiedToast: 'Скопировано',
     copyFailedToast: 'Не удалось скопировать',
+    secretStoredHint: 'Секрет сохранён. Оставьте пустым, чтобы не менять, или введите __CLEAR__, чтобы стереть.',
     copyAria: 'Скопировать',
     serviceUrlLabel: 'Service URL (уведомления о платежах)',
     approvedUrlLabel: 'approvedUrl / declinedUrl (возврат клиента)',
@@ -5503,6 +5548,7 @@ const ru: AdminDictionary = {
     urlsHintPrefix: 'Заполнять необязательно: магазин передаёт эти адреса автоматически с каждым платежом. Укажите их в кабинете',
     urlsHintWfpSuffix: 'WayForPay (раздел «Уведомления»)',
     urlsHintMonoSuffix: 'Monobank',
+    urlsHintLiqpaySuffix: 'LiqPay',
     urlsHintEnd: 'как запасной вариант.',
     wfpDesc: 'Оплата картой, Apple Pay, Google Pay',
     monoDesc: 'Эквайринг Monobank для бизнеса',
@@ -5868,7 +5914,6 @@ const ru: AdminDictionary = {
     replyPlaceholder: 'Ответить на отзыв...',
     replyButton: 'Ответить',
     answerPlaceholder: 'Написать ответ...',
-    answerButton: 'Ответить',
     noReviews: 'Отзывов нет',
     noQuestions: 'Вопросов нет',
     deleteReviewTitle: 'Удалить отзыв?',
@@ -5887,6 +5932,9 @@ const ru: AdminDictionary = {
     toastReviewRejected: 'Отзыв отклонён',
     toastReviewPending: 'Возвращён на модерацию',
     toastReplySaved: 'Ответ сохранён',
+    replyEditButton: 'Изменить',
+    replyRemoveButton: 'Убрать ответ',
+    toastReplyRemoved: 'Ответ убран',
     toastReviewDeleted: 'Отзыв удалён',
     toastEnterAnswer: 'Введите ответ',
     toastAnswerPublished: 'Ответ опубликован',
@@ -6479,6 +6527,7 @@ const ru: AdminDictionary = {
     generateMatrix: 'Сгенерировать комбинации',
     combinationsTitle: 'Комбинации',
     combinationLabel: 'Комбинация',
+    removeCombinationAria: 'Удалить комбинацию',
     priceLabel: 'Цена',
     oldPriceLabel: 'Старая цена',
     quantityLabel: 'Остаток',
@@ -6598,6 +6647,8 @@ const ru: AdminDictionary = {
     feedTitleUkLabel: 'Заголовок в фиде Google (UK)',
     toastNameRequired: 'Укажите название товара хотя бы на одном языке',
     toastPriceInvalid: 'Укажите корректную цену',
+    toastVariantsOutdated: 'Оси выбора изменены. На вкладке «Варианты» нажмите «Сгенерировать комбинации».',
+    toastVariantPrice: 'Укажите цену каждой комбинации на вкладке «Варианты» или удалите лишние.',
     toastUpdated: 'Товар обновлён',
     toastCreated: 'Товар создан',
     toastSaveError: 'Ошибка сохранения',

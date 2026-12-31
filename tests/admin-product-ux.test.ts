@@ -18,6 +18,7 @@ describe('parsePriceInput', () => {
 
   it('returns NaN for garbage', () => {
     expect(parsePriceInput('abc')).toBeNaN()
+    expect(parsePriceInput('')).toBeNaN()
   })
 })
 
@@ -32,6 +33,7 @@ describe('parseStockInput', () => {
 
   it('returns NaN for garbage', () => {
     expect(parseStockInput('—')).toBeNaN()
+    expect(parseStockInput(' ')).toBeNaN()
   })
 })
 

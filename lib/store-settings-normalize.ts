@@ -167,6 +167,8 @@ export type CheckboxSettings = {
 }
 
 export type StoreSettingsData = {
+  /** Set by stripSecrets only: which hidden secrets are stored, so a form can tell "saved" from "empty". */
+  secretsSaved?: { googleAuth: boolean; prom: boolean }
   storeName: string
   storeDescription: string | null
   logoUrl: string | null
@@ -569,6 +571,10 @@ function mergeSocial(stored: unknown): StoreSettingsData['social'] {
 export function stripSecrets(s: StoreSettingsData): StoreSettingsData {
   return {
     ...s,
+    secretsSaved: {
+      googleAuth: Boolean(s.googleAuth.clientSecret.trim()),
+      prom: Boolean(s.prom.apiToken.trim()),
+    },
     emailSettings: { ...s.emailSettings, smtpPassword: '', dkimPrivateKey: '' },
     notifications: { ...s.notifications, telegramBotToken: '', telegramChatId: '' },
     googleAuth: { ...s.googleAuth, clientSecret: '' },

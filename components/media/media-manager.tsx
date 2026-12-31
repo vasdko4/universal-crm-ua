@@ -24,8 +24,13 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
   const [pending, startTransition] = useAdminTransition()
   const fileRef = useRef<HTMLInputElement>(null)
 
+  // Only the latest search may show its results.
+  const seq = useRef(0)
+
   async function reload(q: string) {
+    const current = ++seq.current
     const page = await getMedia(q)
+    if (seq.current !== current) return
     setItems(page.items)
     setHasMore(page.hasMore)
   }
@@ -49,6 +54,8 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
     startTransition(async () => {
       const fd = new FormData()
       fd.append('file', file)
+      // Picking the same file again must fire onChange.
+      if (fileRef.current) fileRef.current.value = ''
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
       if (!res.ok) {
         toast.error(dict.settings.uploadErrorDefault)

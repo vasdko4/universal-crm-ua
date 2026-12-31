@@ -137,6 +137,12 @@ export function ProductsTable({
   const [bulkAction, setBulkAction] = useState<BulkAction>('price')
   // Optimistic overrides for inline price/stock edits (server data arrives via router.refresh()).
   const [overrides, setOverrides] = useState<Record<number, { price?: string; quantity?: number }>>({})
+  // Fresh rows win: an old edit would hide what a bulk action changed later.
+  const [overriddenRows, setOverriddenRows] = useState(products)
+  if (overriddenRows !== products) {
+    setOverriddenRows(products)
+    setOverrides({})
+  }
   const { visible: visibleCols, toggle: toggleCol } = useColumnVisibility(
     'admin:cols:products',
     TOGGLEABLE_COLUMNS,

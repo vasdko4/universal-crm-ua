@@ -1,5 +1,6 @@
 import { requirePermission } from '@/lib/session'
 import { listOrders, getOrderStats } from '@/app/actions/orders'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 import { OrdersList } from '@/components/orders/orders-list'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,7 @@ export default async function OrdersPage(props: {
     }),
     getOrderStats(),
   ])
+  redirectPastLastPage('/admin/orders', sp, data.page, Math.ceil(data.total / data.perPage))
 
   return (
     <OrdersList

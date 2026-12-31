@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1979. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1986. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6661 | function | 48 |  |
+| **getAdminDictionary** | 6712 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -156,11 +156,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **SetupWizard** | 44 | component | 1 |  |
-| Stepper | 496 | component | 1 |  |
-| StepShell | 519 | component | 1 |  |
-| FeatureRow | 542 | component | 1 |  |
-| Row | 551 | component | 1 |  |
-| DbCheckRow | 560 | component | 1 |  |
+| Stepper | 507 | component | 1 |  |
+| StepShell | 530 | component | 1 |  |
+| FeatureRow | 553 | component | 1 |  |
+| Row | 562 | component | 1 |  |
+| DbCheckRow | 571 | component | 1 |  |
 
 ### components/setup/use-setup-token.ts
 
@@ -385,7 +385,7 @@
 | UsersTab | 124 | component | 1 |  |
 | UserRow | 288 | component | 1 |  |
 | RolesTab | 412 | component | 1 |  |
-| RoleDialog | 507 | component | 1 |  |
+| RoleDialog | 511 | component | 1 |  |
 
 ### lib/auth.ts
 
@@ -818,24 +818,24 @@
 | getGateway | 60 | function | 4 |  |
 | **updateGateway** | 74 | function | 1 |  |
 | **getPayments** | 183 | function | 1 |  |
-| **getPaymentEvents** | 216 | function | 0 | SECURITY: no permission check — reachable directly as a server action regardless of whether any current page imports it. |
-| logEvent | 225 | function | 3 |  |
-| genOrderRef | 241 | function | 1 |  |
-| **createPayment** | 245 | function | 1 |  |
-| **refreshPaymentStatus** | 363 | function | 1 |  |
-| finalizeRefundReserve | 422 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
-| clearRefundReserve | 443 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
-| completeRefundOrderSideEffects | 461 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
-| reconcilePendingRefundAtGateway | 508 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
-| **refundPayment** | 543 | function | 2 |  |
-| runRefund | 570 | function | 1 |  |
-| **markPaymentPaid** | 811 | function | 1 |  |
+| **getPaymentEvents** | 217 | function | 0 | SECURITY: no permission check — reachable directly as a server action regardless of whether any current page imports it. |
+| logEvent | 226 | function | 3 |  |
+| genOrderRef | 242 | function | 1 |  |
+| **createPayment** | 246 | function | 1 |  |
+| **refreshPaymentStatus** | 364 | function | 1 |  |
+| finalizeRefundReserve | 423 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
+| clearRefundReserve | 444 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
+| completeRefundOrderSideEffects | 462 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
+| reconcilePendingRefundAtGateway | 509 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
+| **refundPayment** | 544 | function | 2 |  |
+| runRefund | 571 | function | 1 |  |
+| **markPaymentPaid** | 812 | function | 1 |  |
 
 ### app/admin/payments/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PaymentsPage** | 9 | component | 0 |  |
+| **PaymentsPage** | 10 | component | 0 |  |
 
 ### app/api/cron/expire-pending/route.ts
 
@@ -874,8 +874,8 @@
 | usePublicOrigin | 48 | hook | 1 | Base URL for gateway callbacks — the domain the admin panel is opened on. |
 | CopyUrlRow | 52 | component | 1 |  |
 | GatewayUrls | 89 | component | 1 |  |
-| GatewayCard | 130 | component | 1 |  |
-| **GatewaysTab** | 258 | component | 1 |  |
+| GatewayCard | 134 | component | 1 |  |
+| **GatewaysTab** | 264 | component | 1 |  |
 
 ### components/payments/payment-methods-tab.tsx
 
@@ -1112,8 +1112,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | NovaPoshtaCard | 22 | component | 1 |  |
-| UkrPoshtaCard | 192 | component | 1 |  |
-| **DeliveryManager** | 254 | component | 1 |  |
+| UkrPoshtaCard | 199 | component | 1 |  |
+| **DeliveryManager** | 261 | component | 1 |  |
 
 ### components/delivery/nova-poshta-search.tsx
 
@@ -1166,11 +1166,12 @@
 | **declaredCost** | 57 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
 | todayUa | 61 | function | 1 |  |
 | **buildInternetDocumentPayload** | 74 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
-| **parcelWeightKg** | 131 | function | 1 | Sum product weights × qty; fall back to default when none of the lines have weight. |
-| **parseTtnFromSaveResponse** | 156 | function | 0 |  |
-| **novaPoshtaPrintUrl** | 165 | function | 0 |  |
-| **novaPoshtaPrintUrlMany** | 170 | function | 2 | One PDF with labels for several waybills (bulk print). |
-| **novaPoshtaTrackingUrl** | 176 | function | 1 |  |
+| **parseWeightKg** | 132 | function | 2 | Sum product weights × qty; fall back to default when none of the lines have weight. |
+| **parcelWeightKg** | 137 | function | 1 |  |
+| **parseTtnFromSaveResponse** | 162 | function | 0 |  |
+| **novaPoshtaPrintUrl** | 171 | function | 0 |  |
+| **novaPoshtaPrintUrlMany** | 176 | function | 2 | One PDF with labels for several waybills (bulk print). |
+| **novaPoshtaTrackingUrl** | 182 | function | 1 |  |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -1770,7 +1771,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ModalAdsPage** | 6 | component | 0 |  |
+| **ModalAdsPage** | 7 | component | 0 |  |
 
 ### app/admin/promotions/[id]/edit/page.tsx
 
@@ -1788,7 +1789,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PromotionsPage** | 6 | component | 0 |  |
+| **PromotionsPage** | 7 | component | 0 |  |
 
 ### app/api/v1/promotions/route.ts
 
@@ -2111,7 +2112,7 @@
 | money | 35 | function | 1 |  |
 | timeAgo | 40 | function | 1 |  |
 | **AbandonedCartsManager** | 50 | component | 1 |  |
-| StatCard | 243 | component | 1 |  |
+| StatCard | 244 | component | 1 |  |
 
 ### components/shop/cart-drawer.tsx
 
@@ -2269,7 +2270,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **OrdersPage** | 7 | component | 0 |  |
+| **OrdersPage** | 8 | component | 0 |  |
 
 ### app/api/orders/route.ts
 
@@ -2322,8 +2323,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 60 | function | 1 |  |
-| **OrderBuilder** | 65 | component | 1 |  |
+| money | 61 | function | 1 |  |
+| **OrderBuilder** | 66 | component | 1 |  |
 
 ### components/orders/order-detail.tsx
 
@@ -2349,9 +2350,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 45 | function | 1 |  |
-| formatDate | 51 | function | 1 |  |
-| **OrdersList** | 63 | component | 1 |  |
+| money | 55 | function | 1 |  |
+| formatDate | 61 | function | 1 |  |
+| **OrdersList** | 73 | component | 1 |  |
 
 ### components/orders/status-badge.tsx
 
@@ -2393,7 +2394,7 @@
 | **getOrderStatusOptions** | 102 | function | 2 |  |
 | **getPaymentStatusLabel** | 106 | function | 4 |  |
 | **getPaymentStatusOptions** | 111 | function | 2 |  |
-| **getPaymentMethodLabel** | 131 | function | 1 |  |
+| **getPaymentMethodLabel** | 131 | function | 2 |  |
 | **getDeliveryMethodLabel** | 151 | function | 7 |  |
 
 ### lib/orders/guest-token.ts
@@ -2564,7 +2565,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CustomersPage** | 8 | component | 0 |  |
+| **CustomersPage** | 9 | component | 0 |  |
 
 ### components/customers/customer-dialog.tsx
 
@@ -2665,19 +2666,19 @@
 | **createReview** | 120 | function | 1 |  |
 | **setReviewStatus** | 160 | function | 2 |  |
 | **replyToReview** | 170 | function | 2 |  |
-| **deleteReview** | 180 | function | 2 |  |
-| **getQuestions** | 197 | function | 1 |  |
-| **getPublicAnsweredQuestions** | 215 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
-| **getQuestionsStats** | 244 | function | 1 |  |
-| **createQuestion** | 258 | function | 1 |  |
-| **answerQuestion** | 286 | function | 2 |  |
-| **deleteQuestion** | 300 | function | 2 |  |
+| **deleteReview** | 182 | function | 2 |  |
+| **getQuestions** | 199 | function | 1 |  |
+| **getPublicAnsweredQuestions** | 217 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
+| **getQuestionsStats** | 246 | function | 1 |  |
+| **createQuestion** | 260 | function | 1 |  |
+| **answerQuestion** | 288 | function | 2 |  |
+| **deleteQuestion** | 302 | function | 2 |  |
 
 ### app/admin/reviews/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ReviewsPage** | 13 | component | 0 |  |
+| **ReviewsPage** | 14 | component | 0 |  |
 
 ### app/api/questions/[id]/route.ts
 
@@ -2730,12 +2731,13 @@
 |---|--:|---|--:|---|
 | tpl | 60 | function | 3 |  |
 | **FeedbackManager** | 67 | component | 1 |  |
-| StatCard | 408 | component | 1 |  |
-| FilterChip | 438 | component | 1 |  |
-| Stars | 461 | component | 1 |  |
-| StatusBadge | 474 | component | 1 |  |
-| EmptyState | 481 | component | 1 |  |
-| Pagination | 490 | component | 1 |  |
+| StoreReply | 400 | component | 1 | The shop's public answer: written once, then shown with a button to correct it. |
+| StatCard | 464 | component | 1 |  |
+| FilterChip | 494 | component | 1 |  |
+| Stars | 517 | component | 1 |  |
+| StatusBadge | 530 | component | 1 |  |
+| EmptyState | 537 | component | 1 |  |
+| Pagination | 546 | component | 1 |  |
 
 ### components/shop/google-reviews-optin.tsx
 
@@ -2841,13 +2843,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ArticlesPage** | 8 | component | 0 |  |
+| **ArticlesPage** | 9 | component | 0 |  |
 
 ### app/admin/pages/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PagesPage** | 8 | component | 0 |  |
+| **PagesPage** | 9 | component | 0 |  |
 
 ### app/api/articles/[id]/route.ts
 
@@ -3162,7 +3164,8 @@
 | **getImportTasks** | 29 | function | 1 |  |
 | **deleteImportTask** | 38 | function | 1 |  |
 | updateImportedProduct | 58 | function | 1 | Updates one product and journals the stock change. |
-| **runImport** | 99 | function | 1 |  |
+| mergeErrorLog | 103 | function | 1 | The log of the earlier batches plus the new lines, 50 at most. |
+| **runImport** | 108 | function | 1 |  |
 
 ### app/actions/products.ts
 
@@ -3171,33 +3174,33 @@
 | **getProducts** | 54 | function | 1 |  |
 | **getProduct** | 127 | function | 2 |  |
 | validateProduct | 214 | function | 2 |  |
-| cleanOptions | 281 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
-| cleanVariants | 297 | function | 3 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
-| toProductRow | 316 | function | 3 |  |
-| resolveStock | 392 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
-| syncRelations | 439 | function | 3 |  |
-| **createProduct** | 540 | function | 1 |  |
-| **updateProduct** | 584 | function | 1 |  |
-| **softDeleteProducts** | 656 | function | 1 |  |
-| **setProductsVisibility** | 676 | function | 1 |  |
-| **bulkSetProductCharacteristics** | 695 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
-| withSuffix | 757 | function | 1 | Appends a suffix without exceeding the column length. |
-| **duplicateProduct** | 761 | function | 1 |  |
-| **getTrashedProducts** | 848 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 857 | function | 1 |  |
-| deleteTrashed | 869 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 887 | function | 1 |  |
-| **getLowStockProducts** | 903 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 928 | function | 1 |  |
-| uniqueIds | 940 | function | 9 |  |
-| splitVariantProducts | 947 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 958 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 983 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1045 | function | 1 |  |
-| **bulkSetProductDiscount** | 1078 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1122 | function | 1 |  |
-| **bulkSetProductCategory** | 1189 | function | 1 |  |
-| **getStockMovements** | 1210 | function | 1 |  |
+| cleanOptions | 283 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
+| cleanVariants | 299 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
+| toProductRow | 318 | function | 3 |  |
+| resolveStock | 394 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
+| syncRelations | 441 | function | 3 |  |
+| **createProduct** | 542 | function | 1 |  |
+| **updateProduct** | 586 | function | 1 |  |
+| **softDeleteProducts** | 658 | function | 1 |  |
+| **setProductsVisibility** | 678 | function | 1 |  |
+| **bulkSetProductCharacteristics** | 697 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
+| withSuffix | 759 | function | 1 | Appends a suffix without exceeding the column length. |
+| **duplicateProduct** | 763 | function | 1 |  |
+| **getTrashedProducts** | 850 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 859 | function | 1 |  |
+| deleteTrashed | 871 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 889 | function | 1 |  |
+| **getLowStockProducts** | 905 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 930 | function | 1 |  |
+| uniqueIds | 942 | function | 9 |  |
+| splitVariantProducts | 949 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 960 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 985 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1047 | function | 1 |  |
+| **bulkSetProductDiscount** | 1080 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1124 | function | 1 |  |
+| **bulkSetProductCategory** | 1191 | function | 1 |  |
+| **getStockMovements** | 1212 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3233,7 +3236,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductsPage** | 17 | component | 0 |  |
+| **ProductsPage** | 18 | component | 0 |  |
 
 ### app/admin/trash/page.tsx
 
@@ -3303,7 +3306,7 @@
 | parseXML | 45 | function | 1 |  |
 | statusConfig | 57 | function | 1 |  |
 | PromImportCard | 76 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| **ImportManager** | 211 | component | 1 |  |
+| **ImportManager** | 221 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -3317,32 +3320,30 @@
 |---|--:|---|--:|---|
 | uploadToBlob | 14 | function | 2 | Removing a photo from a form only drops the link: the form may not be saved and other products may use the file. |
 | **ImageUploader** | 27 | component | 4 |  |
-| **reorderItems** | 127 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
-| **ImageGalleryUploader** | 135 | component | 1 |  |
+| **reorderItems** | 129 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
+| **ImageGalleryUploader** | 137 | component | 1 |  |
 
 ### components/products/inline-edit-cell.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **parsePriceInput** | 14 | function | 1 | Parse a localized price input: strips spaces, accepts a comma as the decimal separator. |
-| **parseStockInput** | 19 | function | 1 | Parse a stock quantity input: integer, truncates any decimal part. |
-| **InlineEditCell** | 47 | component | 1 | Click-to-edit table cell: renders `display` as a button, swaps to a numeric input on click. |
+| **parsePriceInput** | 15 | function | 2 | Parse a localized price input: strips spaces, accepts a comma as the decimal separator. |
+| **parseStockInput** | 21 | function | 1 | Parse a stock quantity input: integer, truncates any decimal part. |
+| **InlineEditCell** | 49 | component | 1 | Click-to-edit table cell: renders `display` as a button, swaps to a numeric input on click. |
 
 ### components/products/product-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductForm** | 120 | component | 2 |  |
+| **ProductForm** | 121 | component | 2 |  |
 
 ### components/products/product-variants-editor.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| labelFor | 28 | function | 1 |  |
-| buildCombinations | 35 | function | 1 | Cartesian product of every axis's values -> one row per combination. |
-| sameOptions | 51 | function | 1 |  |
-| OptionValuesInput | 59 | component | 1 | Keeps the text as typed: rebuilt from the values it lost every comma and space. |
-| **ProductVariantsEditor** | 85 | component | 1 |  |
+| labelFor | 32 | function | 1 |  |
+| OptionValuesInput | 39 | component | 1 | Keeps the text as typed: rebuilt from the values it lost every comma and space. |
+| **ProductVariantsEditor** | 69 | component | 1 |  |
 
 ### components/products/products-table.tsx
 
@@ -3432,7 +3433,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **TrashManager** | 46 | component | 1 |  |
+| **TrashManager** | 47 | component | 1 |  |
 
 ### lib/csv.ts
 
@@ -3468,6 +3469,16 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **matchVariants** | 4 | function | 3 | For each incoming variant, the stored row it updates: by options, then by SKU, each row once. |
+
+### lib/products/variant-matrix.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| buildCombinations | 5 | function | 2 | Cartesian product of every axis's values: one entry per combination. |
+| **sameOptions** | 15 | function | 3 |  |
+| overlaps | 21 | function | 1 | Agrees on every axis both have, and they have at least one in common. |
+| **generateVariants** | 31 | function | 1 | Rebuilds the matrix after the axes changed, keeping what was typed. |
+| **variantProblem** | 58 | function | 1 | Why saving would silently lose variants: the server drops such rows. |
 
 ### lib/shop/backfill-product-sizes.ts
 
@@ -3712,21 +3723,21 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| asRecord | 393 | function | 7 |  |
-| asString | 400 | function | 5 |  |
-| asStringOrNull | 404 | function | 1 |  |
-| asBool | 410 | function | 3 |  |
-| col | 415 | function | 1 |  |
-| mergeObject | 421 | function | 1 |  |
-| emptySlide | 441 | function | 1 |  |
-| **mergeHomeHero** | 450 | function | 1 |  |
-| **mergeHomeBenefits** | 475 | function | 1 |  |
-| **mergeContact** | 491 | function | 1 |  |
-| **normalizeAdsSpend** | 530 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
-| mergeSocial | 553 | function | 1 |  |
-| **stripSecrets** | 569 | function | 3 |  |
-| **projectPublicStoreSettings** | 596 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
-| **normalizeStoreSettingsRow** | 699 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
+| asRecord | 395 | function | 7 |  |
+| asString | 402 | function | 5 |  |
+| asStringOrNull | 406 | function | 1 |  |
+| asBool | 412 | function | 3 |  |
+| col | 417 | function | 1 |  |
+| mergeObject | 423 | function | 1 |  |
+| emptySlide | 443 | function | 1 |  |
+| **mergeHomeHero** | 452 | function | 1 |  |
+| **mergeHomeBenefits** | 477 | function | 1 |  |
+| **mergeContact** | 493 | function | 1 |  |
+| **normalizeAdsSpend** | 532 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
+| mergeSocial | 555 | function | 1 |  |
+| **stripSecrets** | 571 | function | 3 |  |
+| **projectPublicStoreSettings** | 602 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
+| **normalizeStoreSettingsRow** | 705 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
 
 ### lib/store-settings.ts
 
@@ -4307,13 +4318,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AlertDialogOverlay** | 15 | component | 2 |  |
-| **AlertDialogContent** | 30 | component | 13 |  |
-| **AlertDialogHeader** | 48 | component | 13 |  |
-| **AlertDialogFooter** | 62 | component | 13 |  |
-| **AlertDialogTitle** | 76 | component | 13 |  |
-| **AlertDialogDescription** | 88 | component | 13 |  |
-| **AlertDialogAction** | 101 | component | 13 |  |
-| **AlertDialogCancel** | 113 | component | 13 |  |
+| **AlertDialogContent** | 30 | component | 14 |  |
+| **AlertDialogHeader** | 48 | component | 14 |  |
+| **AlertDialogFooter** | 62 | component | 14 |  |
+| **AlertDialogTitle** | 76 | component | 14 |  |
+| **AlertDialogDescription** | 88 | component | 14 |  |
+| **AlertDialogAction** | 101 | component | 14 |  |
+| **AlertDialogCancel** | 113 | component | 14 |  |
 
 ### components/ui/badge.tsx
 
@@ -4325,7 +4336,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 98 |  |
+| **Button** | 42 | component | 99 |  |
 
 ### components/ui/card.tsx
 
@@ -4562,6 +4573,12 @@
 | **readJson** | 132 | function | 17 | Parse a JSON body without using Request.json(). |
 | concatBytes | 174 | function | 1 |  |
 
+### lib/api/last-page.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **redirectPastLastPage** | 8 | function | 9 | Sends an admin list opened past its end to its last page. |
+
 ### lib/cache/single-flight.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4584,7 +4601,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 45 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 46 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 

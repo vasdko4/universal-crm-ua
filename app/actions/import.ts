@@ -96,12 +96,29 @@ async function updateImportedProduct(
   })
 }
 
-export async function runImport(fileName: string, sourceType: 'csv' | 'xml', rows: ImportRow[]) {
+/** A file goes in batches; every batch after the first continues the same history record. */
+export type ImportContinuation = { taskId: number; offset: number }
+
+/** The log of the earlier batches plus the new lines, 50 at most. */
+function mergeErrorLog(previous: string | null, lines: string[]): string | null {
+  const all = [...(previous ? previous.split('\n') : []), ...lines]
+  return all.length > 0 ? all.slice(0, 50).join('\n') : null
+}
+
+export async function runImport(
+  fileName: string,
+  sourceType: 'csv' | 'xml',
+  rows: ImportRow[],
+  continuation?: ImportContinuation,
+) {
   const me = await assertWritePermission('import')
   if (typeof fileName !== 'string' || !fileName.trim()) return { success: false, error: 'Файл не передан' }
   fileName = fileName.trim().slice(0, 255)
   if (rows.length === 0) return { success: false, error: 'Файл не содержит товаров' }
   if (rows.length > 1000) return { success: false, error: 'Максимум 1000 товаров за один импорт' }
+
+  // Row numbers in the log are those of the file, not of the batch.
+  const offset = Number.isInteger(continuation?.offset) ? Math.max(0, continuation!.offset) : 0
 
   // One import at a time: two parallel runs of the same file would both miss
   // the product in the lookup and insert it twice. A run older than 15 minutes
@@ -117,10 +134,29 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
       )
       .limit(1)
     if (running) return null
+    if (continuation && Number.isInteger(continuation.taskId)) {
+      const [continued] = await tx
+        .update(importTasks)
+        .set({
+          status: 'processing',
+          totalItems: sql`COALESCE(${importTasks.totalItems}, 0) + ${rows.length}`,
+          startedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(importTasks.id, continuation.taskId),
+            eq(importTasks.fileName, fileName),
+            eq(importTasks.sourceType, sourceType),
+          ),
+        )
+        .returning()
+      if (continued) return continued
+    }
     const [row] = await tx
       .insert(importTasks)
       .values({ fileName, sourceType, status: 'processing', totalItems: rows.length, startedAt: new Date() })
-      .returning({ id: importTasks.id })
+      .returning()
     return row
   })
   if (!task) return { success: false, error: 'Інший імпорт ще триває. Дочекайтеся його завершення' }
@@ -278,7 +314,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
         })
       }
       success++
-      if (oldPriceIgnored) errors.push(`Строка ${i + 1}: стару ціну не розпізнано, її пропущено`)
+      if (oldPriceIgnored) errors.push(`Строка ${offset + i + 1}: стару ціну не розпізнано, її пропущено`)
     } catch (e) {
       failed++
       // Controlled row-validation errors carry our own message; DB errors
@@ -287,7 +323,7 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
       const msg =
         e instanceof Error && !('code' in e) ? e.message.slice(0, 200) : 'помилка збереження'
       if (e instanceof Error && 'code' in e) console.error('[import] row failed:', e)
-      errors.push(`Строка ${i + 1}: ${msg}`)
+      errors.push(`Строка ${offset + i + 1}: ${msg}`)
     }
   }
   } catch (e) {
@@ -298,10 +334,10 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
       .update(importTasks)
       .set({
         status: 'failed',
-        processedItems: rows.length,
-        successItems: success,
-        failedItems: failed,
-        errorLog: 'Импорт прерван: внутренняя ошибка',
+        processedItems: (task.processedItems ?? 0) + rows.length,
+        successItems: (task.successItems ?? 0) + success,
+        failedItems: (task.failedItems ?? 0) + failed,
+        errorLog: mergeErrorLog('Импорт прерван: внутренняя ошибка', task.errorLog?.split('\n') ?? []),
         completedAt: new Date(),
         updatedAt: new Date(),
       })
@@ -312,11 +348,11 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
   await db
     .update(importTasks)
     .set({
-      status: failed === rows.length ? 'failed' : 'completed',
-      processedItems: rows.length,
-      successItems: success,
-      failedItems: failed,
-      errorLog: errors.length > 0 ? errors.slice(0, 50).join('\n') : null,
+      status: (task.successItems ?? 0) + success === 0 ? 'failed' : 'completed',
+      processedItems: (task.processedItems ?? 0) + rows.length,
+      successItems: (task.successItems ?? 0) + success,
+      failedItems: (task.failedItems ?? 0) + failed,
+      errorLog: mergeErrorLog(task.errorLog, errors),
       completedAt: new Date(),
       updatedAt: new Date(),
     })
@@ -328,5 +364,5 @@ export async function runImport(fileName: string, sourceType: 'csv' | 'xml', row
   // unstable_cache — without this, price/stock updates from an import stay
   // invisible until the TTL expires.
   revalidateStorefront()
-  return { success: true, imported: success, failed }
+  return { success: true, imported: success, failed, taskId: task.id }
 }

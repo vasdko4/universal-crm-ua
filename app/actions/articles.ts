@@ -69,7 +69,7 @@ export async function getArticles(params: ArticleListParams = {}) {
   const where = conditions.length ? and(...conditions) : undefined
 
   const [rows, totalRows, cats] = await Promise.all([
-    db.select().from(articles).where(where).orderBy(desc(articles.updatedAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(articles).where(where).orderBy(desc(articles.updatedAt), desc(articles.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(articles).where(where),
     listArticleCategories(),
   ])
