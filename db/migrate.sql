@@ -129,12 +129,21 @@ ALTER TABLE "store_settings" ADD COLUMN IF NOT EXISTS "prom" jsonb DEFAULT '{}':
 -- По умолчанию false для новых товаров. Для уже существующих товаров, у
 -- которых уже настроены комбинации вариантов, включаем автоматически, чтобы
 -- их цена/остаток не «слетели» на агрегаты старого способа после апдейта.
-ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "variants_enabled" boolean DEFAULT false NOT NULL;
-
-UPDATE "products" p
-SET "variants_enabled" = true
-WHERE EXISTS (SELECT 1 FROM "product_variants" pv WHERE pv."product_id" = p."id")
-  AND NOT p."variants_enabled";
+-- Только вместе с созданием колонки: файл выполняется при каждом запуске
+-- контейнера и иначе снова включал бы варианты, выключенные в админке.
+DO $variants$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'variants_enabled'
+  ) THEN
+    ALTER TABLE "products" ADD COLUMN "variants_enabled" boolean DEFAULT false NOT NULL;
+    UPDATE "products" p
+    SET "variants_enabled" = true
+    WHERE EXISTS (SELECT 1 FROM "product_variants" pv WHERE pv."product_id" = p."id");
+  END IF;
+END
+$variants$;
 
 -- ---------- Язык витрины: запоминаем выбор по IP ----------
 -- Чтобы не переспрашивать язык повторно в другом браузере/устройстве той же
@@ -423,9 +432,6 @@ ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "payment_status" varchar(20) DEFAU
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
 CREATE INDEX IF NOT EXISTS idx_orders_payment_status ON orders (payment_status);
 
--- Prom.ua imports wrote product_variants but left variants_enabled=false,
--- so the storefront hid size/color selectors on every imported product.
-ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "variants_enabled" boolean DEFAULT false NOT NULL;
 ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "sizes" jsonb DEFAULT '[]'::jsonb;
 ALTER TABLE "products" ADD COLUMN IF NOT EXISTS "options" jsonb DEFAULT '[]'::jsonb;
 CREATE TABLE IF NOT EXISTS "product_variants" (
@@ -442,12 +448,6 @@ CREATE TABLE IF NOT EXISTS "product_variants" (
   "created_at" timestamptz DEFAULT now(),
   PRIMARY KEY ("id")
 );
-UPDATE products
-SET variants_enabled = true
-WHERE COALESCE(variants_enabled, false) = false
-  AND deleted_at IS NULL
-  AND id IN (SELECT DISTINCT product_id FROM product_variants);
-
 -- Listing cards read `sizes`, not `options` / characteristics. Older Prom
 -- imports stored the size axis only on those other columns, so «Обрати розмір»
 -- stayed hidden until a full re-import. Fill empty `sizes` in place.

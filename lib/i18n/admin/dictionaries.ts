@@ -42,6 +42,7 @@ export type AdminDictionary = {
     globalSearchSections: string
     globalSearchProducts: string
     globalSearchOrders: string
+    actionFailed: string
   }
   signIn: {
     subtitle: string
@@ -719,6 +720,7 @@ export type AdminDictionary = {
     channelEmailLabel: string
     channelEmailHint: string
     emailToggleTitle: string
+    emailTestSaveFirst: string
     emailToggleDesc: string
     providerLabel: string
     fromNameLabel: string
@@ -886,6 +888,7 @@ export type AdminDictionary = {
     updateStartedDesc: string
     updateErrorTitle: string
     updateErrorDesc: string
+    updateBackupFailed: string
     updaterNotConfigured: string
     dbSchemaTitle: string
     dbSchemaDesc: string
@@ -1496,6 +1499,9 @@ export type AdminDictionary = {
     anomalyAlertDesc: string
     dbBackupName: string
     dbBackupDesc: string
+    backupsTitle: string
+    backupsHint: string
+    backupsEmpty: string
   }
   errorLogs: {
     pageTitle: string
@@ -2189,6 +2195,7 @@ const uk: AdminDictionary = {
     globalSearchSections: 'Розділи',
     globalSearchProducts: 'Товари',
     globalSearchOrders: 'Замовлення',
+    actionFailed: 'Не вдалося виконати дію',
   },
   signIn: {
     subtitle: 'Увійдіть в адмін-центр',
@@ -2918,6 +2925,7 @@ const uk: AdminDictionary = {
     channelViberHint: 'Номер телефону Viber',
     channelEmailLabel: 'Email',
     channelEmailHint: 'Відкриється поштовий клієнт',
+    emailTestSaveFirst: 'Спочатку збережіть налаштування: лист надсилається зі збереженими.',
     emailToggleTitle: 'Email-сповіщення',
     emailToggleDesc: 'Надсилати листи клієнтам про замовлення',
     providerLabel: 'Провайдер',
@@ -3099,6 +3107,7 @@ const uk: AdminDictionary = {
       'Система завантажує нову версію та перезапуститься автоматично — це займе близько хвилини. Сторінка стане недоступна на короткий час.',
     updateErrorTitle: 'Не вдалося запустити оновлення',
     updateErrorDesc: 'Спробуйте ще раз або оновіть вручну на сервері.',
+    updateBackupFailed: 'Не вдалося зробити резервну копію бази, тому оновлення не запущено. Деталі в журналі помилок.',
     updaterNotConfigured: 'Оновлення одним кліком працює лише на Docker-сервері (sidecar UPDATER_URL). На Vercel деплой іде з GitHub — підтягніть main і зачекайте білд, або оновіть вручну.',
     dbSchemaTitle: 'База даних',
     dbSchemaDesc: 'Перевірте та застосуйте актуальну схему бази даних.',
@@ -3715,6 +3724,9 @@ const uk: AdminDictionary = {
     anomalyAlertDesc: 'Перевірка аномалій у продажах і сповіщення',
     dbBackupName: 'Бекап бази даних',
     dbBackupDesc: 'Щоденне резервне копіювання PostgreSQL',
+    backupsTitle: 'Резервні копії бази',
+    backupsHint: 'Копії на цьому сервері. Старші за 10 днів видаляються автоматично.',
+    backupsEmpty: 'Копій, створених цим завданням, на сервері немає. Копії системного таймера VPS тут не показуються.',
   },
   errorLogs: {
     pageTitle: 'Логи помилок движка',
@@ -4415,6 +4427,7 @@ const ru: AdminDictionary = {
     globalSearchSections: 'Разделы',
     globalSearchProducts: 'Товары',
     globalSearchOrders: 'Заказы',
+    actionFailed: 'Не удалось выполнить действие',
   },
   signIn: {
     subtitle: 'Войдите в админ-центр',
@@ -5144,6 +5157,7 @@ const ru: AdminDictionary = {
     channelViberHint: 'Номер телефона Viber',
     channelEmailLabel: 'Email',
     channelEmailHint: 'Откроется почтовый клиент',
+    emailTestSaveFirst: 'Сначала сохраните настройки: письмо отправляется с сохранёнными.',
     emailToggleTitle: 'Email-уведомления',
     emailToggleDesc: 'Отправлять письма клиентам о заказах',
     providerLabel: 'Провайдер',
@@ -5325,6 +5339,7 @@ const ru: AdminDictionary = {
       'Система загружает новую версию и перезапустится автоматически — это займёт около минуты. Страница будет недоступна короткое время.',
     updateErrorTitle: 'Не удалось запустить обновление',
     updateErrorDesc: 'Попробуйте ещё раз или обновите вручную на сервере.',
+    updateBackupFailed: 'Не удалось сделать резервную копию базы, поэтому обновление не запущено. Подробности в журнале ошибок.',
     updaterNotConfigured: 'Обновление одним кликом работает только на Docker-сервере (sidecar UPDATER_URL). На Vercel деплой идёт с GitHub — подтяните main и дождитесь сборки, или обновите вручную.',
     dbSchemaTitle: 'База данных',
     dbSchemaDesc: 'Проверьте и примените актуальную схему базы данных.',
@@ -5941,6 +5956,9 @@ const ru: AdminDictionary = {
     anomalyAlertDesc: 'Проверка аномалий в продажах и уведомления',
     dbBackupName: 'Бекап базы данных',
     dbBackupDesc: 'Ежедневное резервное копирование PostgreSQL',
+    backupsTitle: 'Резервные копии базы',
+    backupsHint: 'Копии на этом сервере. Старше 10 дней удаляются автоматически.',
+    backupsEmpty: 'Копий, созданных этим заданием, на сервере нет. Копии системного таймера VPS здесь не показываются.',
   },
   errorLogs: {
     pageTitle: 'Логи ошибок движка',

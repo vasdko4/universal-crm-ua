@@ -94,11 +94,11 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 15 | 5 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 14 | 9 |
-| [products](#products) | products | 48 | 59 | 30 |
+| [product_variants](#product_variants) | productVariants | 11 | 15 | 9 |
+| [products](#products) | products | 48 | 60 | 30 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 5 |
-| [promotion_usages](#promotion_usages) | promotionUsages | 6 | 1 | 3 |
-| [promotions](#promotions) | promotions | 21 | 12 | 12 |
+| [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
+| [promotions](#promotions) | promotions | 21 | 13 | 12 |
 | [rate_limits](#rate_limits) | — (сырой SQL) | 3 | 0 | 2 |
 | [roles](#roles) | roles | 8 | 6 | 2 |
 | [schema_migrations](#schema_migrations) | schemaMigrations | 3 | 2 | 2 |
@@ -448,7 +448,7 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/prom-import.ts#continuePromImport`, `app/actions/storage.ts#migrateLocalPhotosToS3`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder` и ещё 6
+- Читают: `app/actions/cart.ts#getFreshCartLines`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `app/actions/shop.ts#createStorefrontOrder` и ещё 7
 
 ### products
 
@@ -458,7 +458,7 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics` и ещё 18
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog`, `app/actions/feedback.ts#attachProductNames` и ещё 51
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/demo-catalog.ts#removeDemoCatalog` и ещё 52
 
 ### promotion_reservations
 
@@ -477,8 +477,8 @@ flowchart LR
 - Колонки: `id` serial, `promotion_id` integer, `order_reference` varchar(100)?, `order_amount` numeric(12,2), `discount_amount` numeric(12,2), `created_at` timestamptz?
 - Логические связи: promotion_id → promotions.id, order_reference → orders.order_number
 - Индексы: `idx_promotion_usages_promotion_id` (promotion_id)
-- Пишут: `app/actions/promotions.ts#deletePromotion`, `lib/shop/promo-usage.ts#recordPromoLedgerTx`, `lib/shop/promo-usage.ts#releaseWith`
-- Читают: `app/actions/orders.ts#updateOrderStatus`
+- Пишут: `lib/shop/promo-usage.ts#recordPromoLedgerTx`, `lib/shop/promo-usage.ts#releaseWith`
+- Читают: `app/actions/orders.ts#updateOrderStatus`, `app/actions/promotions.ts#deletePromotion`
 
 ### promotions
 
@@ -487,7 +487,7 @@ flowchart LR
 - Колонки: `id` serial, `type` varchar(20), `name` varchar(255), `discount_type` varchar(20), `discount_value` numeric(12,2), `promo_code` varchar(80)?, `target_type` varchar(20), `target_group_ids` jsonb, `target_product_ids` jsonb, `usage_limit` integer?, `min_order_amount` numeric(12,2)?, `no_stacking` boolean, `exclude_wholesale` boolean, `starts_at` timestamptz, `ends_at` timestamptz?, `is_active` boolean, `used_count` integer, `total_orders_amount` numeric(14,2), `total_discount_amount` numeric(14,2), `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `promotions_promo_code_unique` UNIQUE (UPPER(promo_code)) WHERE type = 'promocode' AND promo_code IS NOT NULL AND btrim(promo_code) <> ''
 - Пишут: `app/actions/promotions.ts#createPromotion`, `app/actions/promotions.ts#updatePromotion`, `app/actions/promotions.ts#togglePromotionActive`, `app/actions/promotions.ts#deletePromotion`, `lib/shop/promo-usage.ts#claimPromoSlotTx`, `lib/shop/promo-usage.ts#recordPromoLedgerTx`, `lib/shop/promo-usage.ts#reapExpiredReservationsTx`, `lib/shop/promo-usage.ts#reserveLegTx`, `lib/shop/promo-usage.ts#releaseStaleReservationsTx`, `lib/shop/promo-usage.ts#releaseReservationsTx`, `lib/shop/promo-usage.ts#releaseWith`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/customer-promos.ts#getMyPromocodes`, `app/actions/groups.ts#deleteGroup`, `app/actions/promotions.ts#assertUniquePromoCode`, `app/actions/promotions.ts#getPromotions`, `app/actions/promotions.ts#getPromotionsCount`, `app/actions/promotions.ts#getPromotionById`, `app/actions/promotions.ts#evaluatePromoCode`, `app/actions/promotions.ts#findBestAutomaticDiscount` и ещё 4
+- Читают: `app/actions/customer-promos.ts#getMyPromocodes`, `app/actions/groups.ts#deleteGroup`, `app/actions/promotions.ts#assertUniquePromoCode`, `app/actions/promotions.ts#getPromotions`, `app/actions/promotions.ts#getPromotionsCount`, `app/actions/promotions.ts#getPromotionById`, `app/actions/promotions.ts#deletePromotion`, `app/actions/promotions.ts#evaluatePromoCode` и ещё 5
 
 ### rate_limits
 

@@ -288,7 +288,11 @@ export function ModalAdsManager({
 
   const onToggle = (ad: ModalAd) => {
     startTransition(async () => {
-      await toggleModalAdActive(ad.id, !ad.isActive)
+      const res = await toggleModalAdActive(ad.id, !ad.isActive)
+      if (!res.success) {
+        toast.error(res.error ?? t.toastSaveError)
+        return
+      }
       router.refresh()
     })
   }

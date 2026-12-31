@@ -126,6 +126,96 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(rows[0].quantity).toBe(0)
   })
 
+  it('refuses a product or a variant without a price', async () => {
+    expect((await buy(await product({ price: 0 }))).success).toBe(false)
+    const id = await product({ variants_enabled: true })
+    await pool.query(
+      `INSERT INTO product_variants (product_id, options, price, quantity, is_in_stock) VALUES ($1, '{"Розмір":"M"}', 0, 2, true)`,
+      [id],
+    )
+    expect((await buy(id)).success).toBe(false)
+  })
+
+  it('does not hand an order over to another phone with the same idempotency key', async () => {
+    const id = await product()
+    const idempotencyKey = '3f0e7a54-5a0f-4b39-9f61-0c3a6f1d2b11'
+    const first = await buy(id, { idempotencyKey, phone: '067 111 22 33' })
+    const token = async () =>
+      (await pool.query('SELECT guest_access_token_hash h FROM orders WHERE idempotency_key = $1', [idempotencyKey])).rows[0].h
+    const before = await token()
+    const other = await buy(id, { idempotencyKey, phone: '+380501112233' })
+    if (!first.success || !other.success) throw new Error('both orders must go through')
+    expect(other.orderNumber).not.toBe(first.orderNumber)
+    expect(await token()).toBe(before)
+    // The shopper's own repeat still gets the same order, however the phone is typed.
+    expect(await buy(id, { idempotencyKey, phone: '+380671112233' })).toMatchObject({ orderNumber: first.orderNumber })
+  })
+
+  it('shows switched-off variants nowhere and sells preorder variants', async () => {
+    const { getProductById } = await import('@/lib/shop/queries')
+    const options = JSON.stringify([{ name: 'Розмір', type: 'text', values: ['M', 'L'] }])
+    const variants = (id: number, qty: number) =>
+      pool.query(
+        `INSERT INTO product_variants (product_id, options, price, quantity, is_in_stock)
+         VALUES ($1, '{"Розмір":"M"}', 70, $2, true), ($1, '{"Розмір":"L"}', 80, $2, true)`,
+        [id, qty],
+      )
+    const off = await product({ options, variants_enabled: false })
+    await variants(off, 3)
+    expect((await getProductById(off))?.product).toMatchObject({ variantsEnabled: false, variants: [], price: 100 })
+    const pre = await product({ options, variants_enabled: true, quantity: 0, availability_mode: 'preorder' })
+    await variants(pre, 0)
+    expect((await getProductById(pre))?.product.variants.map((v) => v.inStock)).toEqual([true, true])
+    // Neither a restart nor a repeated migration switches them back on.
+    const { applyMigrations } = await import('@/lib/db/migrate-runner')
+    expect(await applyMigrations()).toMatchObject({ ok: true })
+    const { rows } = await pool.query('SELECT variants_enabled v FROM products WHERE id = $1', [off])
+    expect(rows[0].v).toBe(false)
+  })
+
+  it('filters by the exact facet value and by real availability', async () => {
+    const { getCatalogProducts } = await import('@/lib/shop/queries')
+    const [a, b] = [await product({ is_in_stock: false }), await product()]
+    await pool.query(
+      `INSERT INTO product_characteristics (product_id, name, value) VALUES ($1, 'Розмір', '42'), ($2, 'Розмір', '420')`,
+      [a, b],
+    )
+    const ids = async (value: string, inStockOnly = false) =>
+      (await getCatalogProducts({ charFilters: [{ name: 'Розмір', value }], inStockOnly })).items.map((p) => p.id)
+    expect(await ids('42')).toEqual([a])
+    expect(await ids('42', true)).toEqual([])
+    expect(await ids('420', true)).toEqual([b])
+  })
+
+  it('refreshes the price and stock of a saved cart', async () => {
+    const { getFreshCartLines } = await import('@/app/actions/cart')
+    const { withFreshPrices } = await import('@/lib/shop/cart-context')
+    const id = await product({ price: 150, quantity: 2 })
+    const hidden = await product({ is_visible: false })
+    const fresh = await getFreshCartLines([{ id }, { id: hidden }])
+    expect(fresh).toEqual([{ id, variantId: null, price: 150, maxQuantity: 2 }])
+    const line = { key: `${id}::`, id, name: 'x', price: 100, image: null, quantity: 5, maxQuantity: 9 }
+    expect(withFreshPrices([line], fresh)[0]).toMatchObject({ price: 150, quantity: 2 })
+  })
+
+  it('applies the automatic promotion to a one-click order', async () => {
+    const id = await product({ price: 200 })
+    const { rows } = await pool.query(
+      `INSERT INTO promotions (name, type, discount_type, discount_value, target_type, target_product_ids, usage_limit, is_active)
+       VALUES ('auto', 'discount', 'percentage', 10, 'products', $1, 1, true) RETURNING id`,
+      [JSON.stringify([id])],
+    )
+    const { createOneClickOrder } = await import('@/app/actions/shop')
+    const click = () => createOneClickOrder({ productId: id, name: 'І', phone: '+380671112233' })
+    expect(await click()).toMatchObject({ success: true, total: 180 })
+    const used = await pool.query('SELECT used_count FROM promotions WHERE id = $1', [rows[0].id])
+    expect(used.rows[0].used_count).toBe(1)
+    // The limit is reached: the full price, and no badge on the storefront.
+    expect(await click()).toMatchObject({ success: true, total: 200 })
+    const { getActivePromotions } = await import('@/lib/shop/queries')
+    expect((await getActivePromotions()).map((p) => p.id)).not.toContain(rows[0].id)
+  })
+
   it('gives a one-time promo code back when the payment page could not be opened', async () => {
     await pool.query(
       `INSERT INTO promotions (name, type, promo_code, discount_type, discount_value, usage_limit, is_active)

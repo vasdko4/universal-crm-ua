@@ -622,13 +622,22 @@ export async function updateProduct(id: number, input: ProductInput) {
         // self-heal run in the same transaction, so they can never be
         // torn apart by a concurrent save.
         const [existing] = await tx
-          .select({ id: products.id, slug: products.slug, quantity: products.quantity })
+          .select({
+            id: products.id,
+            slug: products.slug,
+            quantity: products.quantity,
+            stockStatus: products.stockStatus,
+          })
           .from(products)
           .where(eq(products.id, id))
           .for('update')
         if (!existing) return null
         const stock = await resolveStock(id, existing.quantity ?? 0, input, tx)
-        await tx.update(products).set(toProductRow(stock.input)).where(eq(products.id, id))
+        // The form has no stock status field: keep a custom one ("Під замовлення").
+        const stockStatus =
+          input.stockStatus ??
+          (existing.stockStatus === 'Немає в наявності' ? undefined : existing.stockStatus ?? undefined)
+        await tx.update(products).set(toProductRow({ ...stock.input, stockStatus })).where(eq(products.id, id))
         await syncRelations(id, stock.input, tx)
         for (const change of stock.changes) {
           await recordStockMovement({ productId: id, ...change, reason: 'adjust', actor: user.name }, client)

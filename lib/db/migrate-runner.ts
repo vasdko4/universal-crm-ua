@@ -156,6 +156,9 @@ export async function applyMigrations(): Promise<MigrationApplyResult> {
   let applied = 0
   try {
     await client.query("SET statement_timeout = '120s'")
+    await client.query('BEGIN')
+    // Two admins (or a container start next to the button) must not interleave.
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('schema-migrations'))")
     for (const statement of statements) {
       await client.query(statement)
       applied += 1
@@ -167,11 +170,14 @@ export async function applyMigrations(): Promise<MigrationApplyResult> {
        SET migrate_sql_sha256 = EXCLUDED.migrate_sql_sha256, applied_at = now()`,
       [version],
     )
+    await client.query('COMMIT')
     return { ok: true, applied, total: statements.length, version }
   } catch (error) {
+    await client.query('ROLLBACK').catch(() => {})
+    // Nothing is kept from a failed run.
     return {
       ok: false,
-      applied,
+      applied: 0,
       total: statements.length,
       version,
       error: errorMessage(error),

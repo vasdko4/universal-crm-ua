@@ -1,0 +1,62 @@
+'use server'
+
+import { headers } from 'next/headers'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import { db } from '@/lib/db'
+import { products, productVariants } from '@/lib/db/schema'
+import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
+import { CHECKOUT_LIMITS, toIntInRange } from '@/lib/shop/checkout-validation'
+
+export type FreshCartLine = { id: number; variantId: number | null; price: number; maxQuantity: number }
+
+/**
+ * Current price and stock for cart lines: the cart lives in the browser and can
+ * be weeks old, while checkout always charges the price from the database.
+ * Lines that are no longer for sale are left out; checkout explains those.
+ */
+export async function getFreshCartLines(
+  lines: { id: number; variantId?: number | null }[],
+): Promise<FreshCartLine[]> {
+  if (!Array.isArray(lines)) return []
+  if (await isRateLimited('cart-refresh', clientIpFromHeaders(await headers()), 60)) return []
+  const wanted = lines.slice(0, CHECKOUT_LIMITS.maxItems).flatMap((l) => {
+    const id = toIntInRange(l?.id, 1, 2_147_483_647)
+    return id == null ? [] : [{ id, variantId: toIntInRange(l.variantId, 1, 2_147_483_647) }]
+  })
+  if (wanted.length === 0) return []
+  const variantIds = wanted.flatMap((l) => (l.variantId == null ? [] : [l.variantId]))
+  const [rows, variants] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        price: products.price,
+        quantity: products.quantity,
+        variantsEnabled: products.variantsEnabled,
+      })
+      .from(products)
+      .where(
+        and(
+          inArray(products.id, wanted.map((l) => l.id)),
+          isNull(products.deletedAt),
+          eq(products.isVisible, true),
+        ),
+      ),
+    variantIds.length > 0
+      ? db
+          .select({
+            id: productVariants.id,
+            productId: productVariants.productId,
+            price: productVariants.price,
+            quantity: productVariants.quantity,
+          })
+          .from(productVariants)
+          .where(inArray(productVariants.id, variantIds))
+      : [],
+  ])
+  return wanted.flatMap(({ id, variantId }) => {
+    const p = rows.find((r) => r.id === id)
+    // Checkout ignores the variant of a product whose variants are switched off.
+    const v = p?.variantsEnabled && variantId != null ? variants.find((r) => r.id === variantId && r.productId === id) : p
+    return v ? [{ id, variantId, price: Number(v.price), maxQuantity: v.quantity }] : []
+  })
+}

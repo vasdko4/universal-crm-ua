@@ -38,6 +38,8 @@ import {
   isGuestAccessTokenFormat,
   verifyGuestAccessToken,
 } from '@/lib/orders/guest-token'
+import { normalizeUaPhone } from '@/lib/shop/phone'
+import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { mergeCheckoutItems, validateCheckoutInput } from '@/lib/shop/checkout-validation'
 import { resolveOneClickLine, validateOneClickInput } from '@/lib/shop/one-click'
@@ -117,6 +119,15 @@ async function issueGuestAccessToken(orderId: number): Promise<string> {
   await db.update(orders).set({ guestAccessTokenHash: tokenHash }).where(eq(orders.id, orderId))
   await setGuestAccessCookie(token)
   return token
+}
+
+/**
+ * An idempotency key only repeats the shopper's own submit. With another phone
+ * it must not hand over the order (and rotate its owner's access token).
+ */
+function isSameShopper(order: { customerPhone: string | null }, phone: string): boolean {
+  const norm = (v: string) => normalizeUaPhone(v) ?? v.trim()
+  return order.customerPhone != null && norm(order.customerPhone) === norm(phone)
 }
 
 async function canAccessGuestOrder(order: {
@@ -398,7 +409,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   // has no payment URL and the shopper would be stuck. The retry creates a
   // fresh order instead, and the key is released from the cancelled row
   // inside the creation transaction below.
-  const idempotencyKey = input.idempotencyKey ?? null
+  let idempotencyKey = input.idempotencyKey ?? null
   if (idempotencyKey) {
     const [existing] = await db
       .select({
@@ -410,11 +421,14 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
         promoCode: orders.promoCode,
         paymentMethod: orders.paymentMethod,
         status: orders.status,
+        customerPhone: orders.customerPhone,
       })
       .from(orders)
       .where(eq(orders.idempotencyKey, idempotencyKey))
       .limit(1)
-    if (existing && existing.status !== 'cancelled') {
+    if (existing && !isSameShopper(existing, input.phone)) {
+      idempotencyKey = null
+    } else if (existing && existing.status !== 'cancelled') {
       // A3: the order may have been cancelled while we waited for its
       // invoice (null) — fall through to a fresh order; the key is
       // released from the cancelled row inside the creation transaction.
@@ -525,6 +539,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
       if ((!v.isInStock || v.quantity < qty) && !isPreorder) {
         return { success: false, error: fillTemplate(t.variantOutOfStock, { name: p.name, label }) }
       }
+      if (!(Number(v.price) > 0)) return { success: false, error: t.invalidPrice }
       lineItems.push({
         productId: p.id,
         variantId: v.id,
@@ -547,6 +562,8 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
     if ((!p.isInStock || p.quantity < qty) && !isPreorder) {
       return { success: false, error: fillTemplate(t.productOutOfStock, { name: p.name }) }
     }
+    // Same as one-click: an unpriced product is not a free one.
+    if (!(Number(p.price) > 0)) return { success: false, error: t.invalidPrice }
     lineItems.push({
       productId: p.id,
       variantId: null,
@@ -824,11 +841,12 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           promoCode: orders.promoCode,
           paymentMethod: orders.paymentMethod,
           status: orders.status,
+          customerPhone: orders.customerPhone,
         })
         .from(orders)
         .where(eq(orders.idempotencyKey, idempotencyKey))
         .limit(1)
-      if (winner && winner.status !== 'cancelled') {
+      if (winner && winner.status !== 'cancelled' && isSameShopper(winner, input.phone)) {
         // A3: null means the winner was cancelled while we waited for its
         // invoice — fall through to the generic error below (the shopper
         // retries with a fresh key), same as for a cancelled winner.
@@ -1027,17 +1045,26 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
   // must be positive integers. See lib/shop/one-click.ts.
   const validated = validateOneClickInput(input, locale)
   if (!validated.ok) return { success: false, error: validated.error }
-  const { productId, variantId, name, phone, idempotencyKey } = validated.value
+  const { productId, variantId, name, phone } = validated.value
+  let { idempotencyKey } = validated.value
 
   // Idempotency: a retried submit (double-tap on slow network) carries the
   // same key — return the already-created order instead of a duplicate.
   if (idempotencyKey) {
     const [existing] = await db
-      .select({ id: orders.id, orderNumber: orders.orderNumber, total: orders.total, itemsTotal: orders.itemsTotal })
+      .select({
+        id: orders.id,
+        orderNumber: orders.orderNumber,
+        total: orders.total,
+        itemsTotal: orders.itemsTotal,
+        customerPhone: orders.customerPhone,
+      })
       .from(orders)
       .where(eq(orders.idempotencyKey, idempotencyKey))
       .limit(1)
-    if (existing) {
+    if (existing && !isSameShopper(existing, phone)) {
+      idempotencyKey = undefined
+    } else if (existing) {
       await issueGuestAccessToken(existing.id)
       return {
         success: true,
@@ -1144,7 +1171,14 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     }
   }
 
-  const { total } = computeOrderTotals({ itemsTotal, discount: 0, deliveryCost: 0 })
+  // The product page advertises the automatic promotion: apply it here too.
+  const autoPromo = await findBestAutomaticDiscount([
+    { productId, price: item.price, quantity: 1, salesType: p.salesType ?? 'retail' },
+  ])
+  const discount = autoPromo.ok ? autoPromo.discount : 0
+  const autoDiscountId = autoPromo.ok ? autoPromo.promotionId : null
+  const autoDiscountAmount = autoPromo.ok ? autoPromo.discount.toFixed(2) : null
+  const { total } = computeOrderTotals({ itemsTotal, discount, deliveryCost: 0 })
   const orderNumber = await generateUniqueOrderNumber()
   const shopUser = await getShopUser()
   const customerEmail = shopUser?.email?.trim() || null
@@ -1206,7 +1240,9 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
           paymentStatus: 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
           deliveryCost: '0',
-          discountTotal: '0',
+          discountTotal: discount.toFixed(2),
+          autoDiscountId,
+          autoDiscountAmount,
           total: total.toFixed(2),
           itemsCount: 1,
           currency: 'UAH',
@@ -1238,6 +1274,22 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
         actor: name,
       })
 
+      const { reservePromoUsageForOrder } = await import('@/lib/shop/promo-usage')
+      await reservePromoUsageForOrder(
+        {
+          orderId: created.id,
+          orderNumber,
+          customerName: name,
+          promoCode: null,
+          discountTotal: discount.toFixed(2),
+          autoDiscountId,
+          autoDiscountAmount,
+          total: total.toFixed(2),
+        },
+        client,
+        { strict: true },
+      )
+
       // COD-equivalent: finalized right away like cash/requisite orders
       // (stock reservation, promo usage, analytics side effects). Strict
       // stock mode: a lost stock race rolls the whole transaction back.
@@ -1251,15 +1303,24 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     if (e instanceof InsufficientStockError) {
       return { success: false, error: t.someItemsUnavailable }
     }
+    if ((e as Error).message === 'promo-limit') {
+      return { success: false, error: t.promoUsageLimitReached }
+    }
     // Idempotency race: a parallel submit with the same key won the insert.
     // Return the winner instead of an error.
     if (idempotencyKey && isUniqueViolation(e)) {
       const [winner] = await db
-        .select({ id: orders.id, orderNumber: orders.orderNumber, total: orders.total, itemsTotal: orders.itemsTotal })
+        .select({
+          id: orders.id,
+          orderNumber: orders.orderNumber,
+          total: orders.total,
+          itemsTotal: orders.itemsTotal,
+          customerPhone: orders.customerPhone,
+        })
         .from(orders)
         .where(eq(orders.idempotencyKey, idempotencyKey))
         .limit(1)
-      if (winner) {
+      if (winner && isSameShopper(winner, phone)) {
         await issueGuestAccessToken(winner.id)
         return {
           success: true,
@@ -1288,30 +1349,6 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     total,
     itemsTotal,
   }
-}
-
-// Demo online payment confirmation. A real gateway would confirm via webhook;
-// here we mark the order + payment record as paid and log history.
-//
-// SECURITY: this is a public server action reachable directly over the
-// network with nothing but an order number — it is NOT limited to the
-// storefront's own "demo payment" button. It must never be able to settle an
-// order that actually went through a real gateway (WayForPay/Monobank),
-// otherwise anyone who learns/guesses an order number could call it directly
-// and get that order marked paid — and fulfilled (stock shipped) — for free,
-// bypassing payment entirely. createStorefrontOrder records a `payments` row
-// for every "online" order, but only real gateways use gatewayCode
-// 'wayforpay'/'monobank' (the demo fallback uses 'online', see
-// createStorefrontOrder) — if a real one is found, the order must be settled
-// by that gateway's webhook/status check (settlePayment) instead, so refuse.
-const REAL_GATEWAY_CODES = ['wayforpay', 'monobank', 'liqpay']
-
-export async function markOrderPaid(_orderNumber: string) {
-  const t = getDictionary(await getLocale()).serverErrors
-  // Demo payments are disabled; orders are settled only via gateway
-  // webhooks / status checks. Kept as a stub so old /checkout/pay pages
-  // fail closed instead of fulfilling for free.
-  return { success: false, error: t.orderPaidViaGateway }
 }
 
 // Guest order-confirmation / pay-page lookup. The 12-digit order number is
@@ -1365,7 +1402,7 @@ export async function checkOrderPaymentStatus(
 ): Promise<{ ok: boolean; status: string; message?: string }> {
   // Public action that triggers outbound gateway API calls — rate-limit so it
   // cannot be scripted to hammer WayForPay/Monobank with our credentials.
-  if (await isRateLimited('payment-status', await actionClientIp(), 10)) {
+  if (await isRateLimited('payment-status', await actionClientIp(), 30)) {
     return { ok: false, status: 'unknown', message: 'Слишком много запросов, попробуйте позже' }
   }
   const [order] = await db.select().from(orders).where(eq(orders.orderNumber, orderNumber)).limit(1)
@@ -1474,7 +1511,7 @@ function orderOwnership(userId: string) {
   return eq(orders.userId, userId)
 }
 
-export async function getMyOrders() {
+export async function getMyOrders(page = 1) {
   const user = await getShopUser()
   if (!user) return []
   try {
@@ -1488,8 +1525,9 @@ export async function getMyOrders() {
       .select(myOrderColumns)
       .from(orders)
       .where(and(ownership, ne(orders.status, 'pending_payment')))
-      .orderBy(desc(orders.createdAt))
-      .limit(50)
+      .orderBy(desc(orders.createdAt), desc(orders.id))
+      .limit(MY_ORDERS_PAGE_SIZE)
+      .offset((Math.min(1000, Math.max(1, Math.trunc(Number(page)) || 1)) - 1) * MY_ORDERS_PAGE_SIZE)
     if (rows.length === 0) return []
     const allItems = await db
       .select(myOrderItemColumns)

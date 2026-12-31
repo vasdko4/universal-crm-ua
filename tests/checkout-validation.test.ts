@@ -123,6 +123,16 @@ describe('validateCheckoutInput', () => {
     expect(validateCheckoutInput(base({ deliveryMethod: 'nova_poshta', paymentMethod: 'cod' })).ok).toBe(true)
     expect(validateCheckoutInput(base({ deliveryMethod: 'ukrposhta', paymentMethod: 'cod' })).ok).toBe(true)
   })
+
+  it('requires a destination for the chosen delivery', () => {
+    const ok = (o: Record<string, unknown>) => validateCheckoutInput(base({ paymentMethod: 'online', ...o })).ok
+    expect(ok({ deliveryMethod: 'nova_poshta', deliveryCity: undefined })).toBe(false)
+    expect(ok({ deliveryMethod: 'ukrposhta', deliveryBranch: ' ', deliveryAddress: undefined })).toBe(false)
+    const none = { deliveryCity: undefined, deliveryBranch: undefined, deliveryAddress: undefined }
+    expect(ok({ ...none, deliveryMethod: 'courier' })).toBe(false)
+    expect(ok({ ...none, deliveryMethod: 'courier', deliveryAddress: 'Київ, Хрещатик 1' })).toBe(true)
+    expect(ok({ ...none, deliveryMethod: 'pickup' })).toBe(true)
+  })
 })
 
 describe('mergeCheckoutItems', () => {

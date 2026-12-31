@@ -90,12 +90,16 @@ export async function checkPhoneAvailable(phone: string) {
 export async function finalizeCustomerRole(phone: string) {
   const user = await getShopUser()
   if (!user) return { success: false }
-  // The customer role must be set unconditionally — never leave a storefront
-  // sign-up with the default staff role, even if the phone step fails.
+  // The sign-up hook in lib/auth.ts already creates shoppers as customers. A
+  // direct call by a signed-in owner or manager must not strip their role.
   // Locale follows the storefront language the shopper registered in, not
   // the Better Auth additionalFields default.
   const locale = await getLocale().catch(() => 'uk' as const)
-  await pool.query(`UPDATE "user" SET role='customer', locale=$2 WHERE id=$1`, [user.id, locale])
+  const updated = await pool.query(
+    `UPDATE "user" SET role='customer', locale=$2 WHERE id=$1 AND COALESCE(role, 'customer')='customer'`,
+    [user.id, locale],
+  )
+  if (!updated.rowCount) return { success: false }
   const norm = normalizeUaPhone(phone ?? '')
   if (!norm) return { success: false, error: 'Введите корректный номер телефона' }
   if (await phoneTakenByOther(norm, user.id)) {

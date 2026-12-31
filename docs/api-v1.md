@@ -139,6 +139,9 @@
 }
 ```
 
+Для `nova_poshta` і `ukrposhta` обов'язкові `city` та `branch` (або `address`), для
+`courier` — `address`. Без них замовлення відхиляється.
+
 - `variantId`, `note`, `idempotencyKey` — опційні. `items`: 1–50 позицій,
   `quantity` 1–99. Методи доставки/оплати — тільки активні коди з
   `/api/v1/store`; невідомий → 400 зі списком допустимих.

@@ -192,10 +192,12 @@ export async function updateModalAd(id: number, input: ModalAdInput) {
   const user = await assertWritePermission('modal_ads')
   const error = validate(input)
   if (error) return { success: false, error }
-  await db
+  const updated = await db
     .update(modalAds)
     .set({ ...toValues(input), updatedAt: new Date() })
     .where(eq(modalAds.id, id))
+    .returning({ id: modalAds.id })
+  if (updated.length === 0) return { success: false, error: 'Кампанию не знайдено' }
   void auditLog({
     userId: user.id, userName: user.name, userEmail: user.email,
     action: 'update', entity: 'modal_ad', entityId: id,
@@ -207,7 +209,9 @@ export async function updateModalAd(id: number, input: ModalAdInput) {
 
 export async function toggleModalAdActive(id: number, isActive: boolean) {
   const user = await assertWritePermission('modal_ads')
-  await db.update(modalAds).set({ isActive, updatedAt: new Date() }).where(eq(modalAds.id, id))
+  const updated = await db.update(modalAds).set({ isActive, updatedAt: new Date() }).where(eq(modalAds.id, id))
+    .returning({ id: modalAds.id })
+  if (updated.length === 0) return { success: false, error: 'Кампанию не знайдено' }
   void auditLog({
     userId: user.id, userName: user.name, userEmail: user.email,
     action: 'toggle', entity: 'modal_ad', entityId: id,

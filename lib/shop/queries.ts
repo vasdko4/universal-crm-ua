@@ -154,15 +154,12 @@ function characteristicFilterCondition(filters: CharFilter[] | undefined): SQL |
   }
   const parts: SQL[] = []
   for (const [name, values] of byName) {
-    const namePat = likePattern(name)
-    const valueMatch =
-      values.length === 1
-        ? sql`pc.value ILIKE ${likePattern(values[0])}`
-        : or(...values.map((v) => sql`pc.value ILIKE ${likePattern(v)}`))!
+    // The value comes from the facet list as is: "42" must not match "420".
+    const valueMatch = or(...values.map((v) => sql`lower(trim(pc.value)) = lower(${v})`))!
     parts.push(sql`EXISTS (
       SELECT 1 FROM product_characteristics pc
       WHERE pc.product_id = ${products.id}
-        AND pc.name ILIKE ${namePat}
+        AND lower(trim(pc.name)) = lower(${name})
         AND ${valueMatch}
     )`)
   }
@@ -344,6 +341,11 @@ function uniqueSizes(...groups: string[][]): string[] {
   return out
 }
 
+/** A preorder product sells every variant at zero stock, as checkout does. */
+function purchasableVariants(product: ShopProduct, variants: ProductVariant[]): ProductVariant[] {
+  return product.availabilityMode === 'preorder' ? variants.map((v) => ({ ...v, inStock: true })) : variants
+}
+
 /** Listing cards only look at `sizes` / `variantsEnabled`. Older Prom rows
  *  stored the axis on characteristics or variant keys instead. */
 function applySizeFallbacks(
@@ -351,13 +353,13 @@ function applySizeFallbacks(
   chars: { name: string; value: string }[] = [],
   variants: ProductVariant[] = [],
 ): ShopProduct {
-  const sizes = uniqueSizes(product.sizes, sizesFromCharacteristics(chars), sizesFromVariantRows(variants))
-  const hasVariantRows = variants.length > 0
+  // Switched-off variants stay in the table but are not for sale: checkout
+  // charges the product price, so the storefront must not show theirs.
+  const active = product.variantsEnabled ? purchasableVariants(product, variants) : []
   return {
     ...product,
-    sizes,
-    variants: product.variantsEnabled || hasVariantRows ? (product.variants.length > 0 ? product.variants : variants) : [],
-    variantsEnabled: product.variantsEnabled || hasVariantRows,
+    sizes: uniqueSizes(product.sizes, sizesFromCharacteristics(chars), sizesFromVariantRows(active)),
+    variants: product.variants.length > 0 ? product.variants : active,
   }
 }
 
@@ -620,7 +622,12 @@ async function _getCatalogProducts(params: CatalogParams = {}) {
   if (searchWhere) conditions.push(searchWhere)
   if (params.minPrice != null) conditions.push(sql`${products.price} >= ${params.minPrice}`)
   if (params.maxPrice != null) conditions.push(sql`${products.price} <= ${params.maxPrice}`)
-  if (params.inStockOnly) conditions.push(sql`${products.quantity} > 0`)
+  if (params.inStockOnly) {
+    // Same rule as `inStock` in toShopProduct.
+    conditions.push(
+      sql`((${products.quantity} > 0 AND ${products.isInStock}) OR ${products.availabilityMode} = 'preorder')`,
+    )
+  }
   if (params.discountOnly) {
     // "Акції" is not only oldPrice cuts: a product targeted by a live
     // automatic discount gets its discount at checkout (see
@@ -918,7 +925,7 @@ function mapVariantRow(v: typeof productVariants.$inferSelect): ProductVariant {
 // Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml).
 // Products + characteristics + variants — three queries total, not one per
 // product. extractBrand() matches the product page's JSON-LD.
-export async function getFeedProducts(locale: Locale = 'uk', limit = 5000): Promise<FeedProduct[]> {
+export async function getFeedProducts(locale: Locale = 'uk', limit = 20_000): Promise<FeedProduct[]> {
   const { extractBrand } = await import('@/lib/seo')
   const productSelect = buildProductSelect(locale)
   const rows = await db
@@ -1085,7 +1092,7 @@ async function _getProductByWhere(whereClause: SQL | undefined, locale: Locale =
   const product = applySizeFallbacks(toShopProduct(row as Record<string, unknown>), chars, mappedVariants)
   product.image = galleryMediaPath(product.image)
   product.images = galleryMediaPathList(product.images ?? [])
-  product.variants = product.variantsEnabled ? mappedVariants.filter(hasChoiceOptions) : []
+  product.variants = product.variants.filter(hasChoiceOptions)
   return {
     product,
     characteristics: chars,
@@ -1151,10 +1158,13 @@ async function _getFrequentlyBoughtTogether(id: number, limit = 4, locale: Local
     .limit(limit * 2)
 
   const order = new Map(ids.map((pid, i) => [pid, i]))
-  return rows
+  const cards = rows
     .map((r) => toShopProduct(r as Record<string, unknown>))
+    .filter((p) => p.inStock)
     .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
     .slice(0, limit)
+  // With the variants: the bundle button must skip products that need a size.
+  return (await withListingSizes(cards)).map(toListingCard)
 }
 
 async function _getRelatedProducts(
@@ -1457,7 +1467,8 @@ export async function getSitemapProducts() {
     .from(products)
     .where(baseWhere)
     .orderBy(desc(products.updatedAt))
-    .limit(5000)
+    // Two URLs per product: 20 000 stay under the 50 000 a sitemap may hold.
+    .limit(20_000)
 }
 
 /** Minimal visible category rows for the sitemap. */
@@ -1645,7 +1656,7 @@ function toActivePromotion(row: typeof promotions.$inferSelect): ActivePromotion
 
 // An automatic promotion that is live right now: active, started, not ended
 // (an endsAt of null means open-ended). Display-time targeting deliberately
-// ignores cart-level rules (minOrderAmount, usageLimit, excludeWholesale):
+// ignores cart-level rules (minOrderAmount, excludeWholesale):
 // those are enforced authoritatively at checkout, so a product shown as
 // "on promotion" is one the promotion CAN apply to, not a promise about a
 // specific cart.
@@ -1656,6 +1667,8 @@ function activeAutoDiscountWhere() {
     eq(promotions.isActive, true),
     lte(promotions.startsAt, now),
     or(isNull(promotions.endsAt), gt(promotions.endsAt, now)),
+    // A used-up promotion gives nothing at checkout.
+    sql`(${promotions.usageLimit} IS NULL OR ${promotions.usedCount} < ${promotions.usageLimit})`,
   )
 }
 

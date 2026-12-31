@@ -318,6 +318,9 @@ export type Dictionary = {
     errBranch: string
     errUkrCity: string
     errUkrIndex: string
+    courierAddress: string
+    courierAddressPlaceholder: string
+    errCourierAddress: string
     errPayment: string
     errGeneric: string
     secureCheckout: string
@@ -336,12 +339,6 @@ export type Dictionary = {
     checkStatus: string
     backToCheckout: string
     gatewayNote: string
-    cardPaymentSubtitle: string
-    cardNumber: string
-    cardExpiry: string
-    cardCvv: string
-    payButton: string
-    processing: string
     demoNote: string
     statusFailed: string
     statusPending: string
@@ -434,6 +431,8 @@ export type Dictionary = {
     discount: string
     grandTotal: string
     ordersLoadError: string
+    newerOrders: string
+    olderOrders: string
     tryAgain: string
     ordersDescription: string
     addressesDescription: string
@@ -558,6 +557,7 @@ export type Dictionary = {
     invalidPhone: string
     invalidEmail: string
     deliveryMethodRequired: string
+    deliveryPlaceRequired: string
     paymentMethodRequired: string
     invalidDeliveryMethod: string
     invalidPaymentMethod: string
@@ -946,6 +946,9 @@ const uk: Dictionary = {
     errBranch: 'Вкажіть відділення',
     errUkrCity: 'Введіть місто',
     errUkrIndex: 'Введіть поштовий індекс відділення',
+    courierAddress: 'Адреса доставки',
+    courierAddressPlaceholder: 'Місто, вулиця, будинок, квартира',
+    errCourierAddress: 'Введіть адресу для кур’єра',
     errPayment: 'Оберіть спосіб оплати',
     errGeneric: 'Не вдалося оформити замовлення',
     secureCheckout: 'Безпечне оформлення',
@@ -970,12 +973,6 @@ const uk: Dictionary = {
     backToCheckout: 'Повернутися до оформлення замовлення',
     gatewayNote:
       'Після оплати статус замовлення оновиться автоматично. Замовлення буде оформлено лише після успішної оплати.',
-    cardPaymentSubtitle: 'Безпечна оплата карткою',
-    cardNumber: 'Номер картки',
-    cardExpiry: 'Термін',
-    cardCvv: 'CVV',
-    payButton: 'Сплатити',
-    processing: 'Обробка…',
     demoNote: 'Демо-режим платіжного шлюзу. Замовлення оформиться після оплати.',
     statusFailed: 'Оплата не пройшла. Спробуйте сплатити ще раз.',
     statusPending: 'Оплата ще не надійшла. Якщо ви вже сплатили — зачекайте хвилину та перевірте знову.',
@@ -1067,6 +1064,8 @@ const uk: Dictionary = {
     discount: 'Знижка',
     grandTotal: 'Разом',
     ordersLoadError: 'Не вдалося завантажити замовлення. Спробуйте ще раз.',
+    newerOrders: 'Новіші замовлення',
+    olderOrders: 'Старіші замовлення',
     tryAgain: 'Спробувати ще раз',
     ordersDescription: 'Історія ваших покупок і статус доставки.',
     addressesDescription: 'Збережені адреси для швидкого оформлення замовлень.',
@@ -1184,6 +1183,7 @@ const uk: Dictionary = {
     invalidPhone: 'Вкажіть коректний номер телефону',
     invalidEmail: 'Вкажіть коректний email',
     deliveryMethodRequired: 'Оберіть спосіб доставки',
+    deliveryPlaceRequired: 'Вкажіть місто та відділення або адресу доставки',
     paymentMethodRequired: 'Оберіть спосіб оплати',
     invalidDeliveryMethod: 'Невідомий спосіб доставки',
     invalidPaymentMethod: 'Невідомий спосіб оплати',
@@ -1577,6 +1577,9 @@ const ru: Dictionary = {
     errBranch: 'Укажите отделение',
     errUkrCity: 'Введите город',
     errUkrIndex: 'Введите почтовый индекс отделения',
+    courierAddress: 'Адрес доставки',
+    courierAddressPlaceholder: 'Город, улица, дом, квартира',
+    errCourierAddress: 'Введите адрес для курьера',
     errPayment: 'Выберите способ оплаты',
     errGeneric: 'Не удалось оформить заказ',
     secureCheckout: 'Безопасное оформление',
@@ -1601,12 +1604,6 @@ const ru: Dictionary = {
     backToCheckout: 'Вернуться к оформлению заказа',
     gatewayNote:
       'После оплаты статус заказа обновится автоматически. Заказ будет оформлен только после успешной оплаты.',
-    cardPaymentSubtitle: 'Безопасная оплата картой',
-    cardNumber: 'Номер карты',
-    cardExpiry: 'Срок',
-    cardCvv: 'CVV',
-    payButton: 'Оплатить',
-    processing: 'Обработка…',
     demoNote: 'Демо-режим платёжного шлюза. Заказ оформится после оплаты.',
     statusFailed: 'Оплата не прошла. Попробуйте оплатить ещё раз.',
     statusPending: 'Оплата ещё не поступила. Если вы уже оплатили — подождите минуту и проверьте снова.',
@@ -1698,6 +1695,8 @@ const ru: Dictionary = {
     discount: 'Скидка',
     grandTotal: 'Итого',
     ordersLoadError: 'Не удалось загрузить заказы. Попробуйте ещё раз.',
+    newerOrders: 'Более новые заказы',
+    olderOrders: 'Более старые заказы',
     tryAgain: 'Попробовать ещё раз',
     ordersDescription: 'История ваших покупок и статус доставки.',
     addressesDescription: 'Сохранённые адреса для быстрого оформления заказов.',
@@ -1815,6 +1814,7 @@ const ru: Dictionary = {
     invalidPhone: 'Укажите корректный номер телефона',
     invalidEmail: 'Укажите корректный email',
     deliveryMethodRequired: 'Выберите способ доставки',
+    deliveryPlaceRequired: 'Укажите город и отделение или адрес доставки',
     paymentMethodRequired: 'Выберите способ оплаты',
     invalidDeliveryMethod: 'Неизвестный способ доставки',
     invalidPaymentMethod: 'Неизвестный способ оплаты',

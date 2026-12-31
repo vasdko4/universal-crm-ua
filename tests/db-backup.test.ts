@@ -167,6 +167,6 @@ describe('audit P2 (3.4.108): backup files are private (0600)', () => {
 
   it('chmods the final file to 0600 after the atomic rename (covers crashed-run leftovers)', () => {
     expect(src).toContain('await chmod(pathname, 0o600)')
-    expect(src).toContain("import { chmod, mkdir, readdir, rename, unlink } from 'node:fs/promises'")
+    expect(src).toContain("import { chmod, mkdir, readdir, rename, stat, unlink } from 'node:fs/promises'")
   })
 })

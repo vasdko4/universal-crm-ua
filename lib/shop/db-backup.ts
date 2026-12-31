@@ -25,7 +25,7 @@
  * legacy plaintext `.jsonl.gz` backups still restore unchanged.
  */
 import { createGzip } from 'node:zlib'
-import { chmod, mkdir, readdir, rename, unlink } from 'node:fs/promises'
+import { chmod, mkdir, readdir, rename, stat, unlink } from 'node:fs/promises'
 import { createWriteStream } from 'node:fs'
 import { join, basename } from 'node:path'
 import { once } from 'node:events'
@@ -119,6 +119,21 @@ async function listBackupFilenames(): Promise<string[]> {
   } catch {
     return []
   }
+}
+
+export type BackupFile = { name: string; bytes: number; createdAt: string }
+
+/** Local backups, newest first, for the admin cron page. */
+export async function listBackups(): Promise<BackupFile[]> {
+  const files = await Promise.all(
+    (await listBackupFilenames()).map(async (name) => {
+      const date = parseBackupDate(name)
+      // The nightly prune may remove a file between readdir and stat.
+      const info = await stat(join(BACKUP_DIR, name)).catch(() => null)
+      return date && info ? [{ name, bytes: info.size, createdAt: date.toISOString() }] : []
+    }),
+  )
+  return files.flat().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
 export async function pruneOldBackups(

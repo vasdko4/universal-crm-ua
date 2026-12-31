@@ -16,6 +16,7 @@ import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/config'
 import { looksLikeEmail } from '@/lib/text'
 import { toUuid } from '@/lib/shop/one-click'
+import { normalizeUaPhone } from '@/lib/shop/phone'
 
 export const CHECKOUT_DELIVERY_METHODS = ['nova_poshta', 'ukrposhta', 'courier', 'pickup'] as const
 export const CHECKOUT_PAYMENT_METHODS = ['online', 'cod', 'prepay', 'cash', 'requisites'] as const
@@ -137,6 +138,14 @@ export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru
     return { ok: false, error: t.codRequiresBranchDelivery }
   }
 
+  // Without these the parcel has no destination.
+  const city = cap(input.deliveryCity, L.city)
+  const place = cap(input.deliveryBranch, L.branch) ?? cap(input.deliveryAddress, L.address)
+  const needsBranch = (CHECKOUT_COD_DELIVERY as readonly string[]).includes(deliveryMethod)
+  if ((needsBranch && (!city || !place)) || (deliveryMethod === 'courier' && !place)) {
+    return { ok: false, error: t.deliveryPlaceRequired }
+  }
+
   const cartTokenRaw = cap(input.cartToken, L.cartToken)
 
   return {
@@ -144,10 +153,11 @@ export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru
     value: {
       firstName,
       lastName,
-      phone: phoneRaw,
+      // One format, so the same shopper does not become several customers.
+      phone: normalizeUaPhone(phoneRaw) ?? phoneRaw,
       email,
       deliveryMethod,
-      deliveryCity: cap(input.deliveryCity, L.city),
+      deliveryCity: city,
       deliveryCityRef: cap(input.deliveryCityRef, L.cityRef),
       deliveryBranch: cap(input.deliveryBranch, L.branch),
       deliveryWarehouseRef: cap(input.deliveryWarehouseRef, L.cityRef),

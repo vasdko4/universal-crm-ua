@@ -110,7 +110,11 @@ export function PagesManager({ initialData }: { initialData: ListData }) {
 
   function handleToggle(p: Page) {
     startTransition(async () => {
-      await togglePageStatus(p.id, p.status === 'published' ? 'draft' : 'published')
+      const res = await togglePageStatus(p.id, p.status === 'published' ? 'draft' : 'published')
+      if (!res.success) {
+        toast.error(res.error ?? dict.common.actionFailed)
+        return
+      }
       toast.success(p.status === 'published' ? t.toastUnpublished : t.toastPublished)
       router.refresh()
     })

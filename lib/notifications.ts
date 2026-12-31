@@ -750,6 +750,12 @@ export async function processNotificationOutbox(
           `UPDATE notification_outbox SET status = 'dead', attempts = $2, last_error = 'max attempts reached', updated_at = NOW() WHERE id = $1`,
           [row.id, attempts],
         )
+        // Nobody retries it from here on: the admin has to know.
+        void reportError(
+          'notify.outbox-dead',
+          new Error(`${row.kind} via ${row.channel} was not delivered after ${attempts} attempts`),
+          { context: { orderId: row.order_id }, alertAdmin: true },
+        )
       } else {
         const delayMin = nextAttemptDelayMs(attempts) / 60_000
         await pool.query(

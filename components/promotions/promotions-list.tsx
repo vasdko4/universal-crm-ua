@@ -110,7 +110,11 @@ export function PromotionsList({
 
   function handleToggle(id: number, value: boolean) {
     startTransition(async () => {
-      await togglePromotionActive(id, value)
+      const res = await togglePromotionActive(id, value)
+      if (!res.success) {
+        toast.error(res.error ?? t.common.actionFailed)
+        return
+      }
       toast.success(value ? t.promotions.toastActivated : t.promotions.toastDeactivated)
       router.refresh()
     })
@@ -121,7 +125,11 @@ export function PromotionsList({
     const id = deleteId
     setDeleteId(null)
     startTransition(async () => {
-      await deletePromotion(id)
+      const res = await deletePromotion(id)
+      if (!res.success) {
+        toast.error(res.error ?? t.common.actionFailed)
+        return
+      }
       toast.success(t.promotions.toastDeleted)
       router.refresh()
     })
