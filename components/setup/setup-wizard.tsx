@@ -142,6 +142,17 @@ export function SetupWizard() {
   const handleFinish = async () => {
     setError(null)
     setLoading(true)
+    try {
+      await finish()
+    } catch (e) {
+      // A dropped connection left the button spinning with no explanation.
+      console.error('[setup]', e)
+      setError(t.nav.setupFailed)
+      setLoading(false)
+    }
+  }
+
+  const finish = async () => {
     const res = await runSetup({
       admin: { name: name.trim(), email: email.trim().toLowerCase(), password },
       store: {

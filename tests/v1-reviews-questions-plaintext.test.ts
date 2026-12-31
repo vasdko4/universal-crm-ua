@@ -92,7 +92,7 @@ describe('shared delegates store plain text (source)', () => {
 
   it('admin replies/answers are left alone (trusted admin, separate columns)', () => {
     const src = source('app/actions/feedback.ts')
-    expect(src).toContain('adminReply: reply')
+    expect(src).toContain("const adminReply = String(reply ?? '').trim() || null")
     expect(src).toContain('answer: answer.trim()')
     // Slice each admin function only up to the NEXT exported function —
     // replyToReview sits before createQuestion in file order, so a naive

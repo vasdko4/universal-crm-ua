@@ -187,12 +187,12 @@ export async function getPayments(params: PaymentPageParams = {}) {
   // shared list helper, so defaults and bounds match every other admin list.
   const { page, pageSize, offset, limit } = normalizePaymentPage(params)
   const [rows, [totals]] = await Promise.all([
-    db.select().from(payments).orderBy(desc(payments.createdAt)).limit(limit).offset(offset),
+    db.select().from(payments).orderBy(desc(payments.createdAt), desc(payments.id)).limit(limit).offset(offset),
     db
       .select({
         value: count(),
-        paid: sql<number>`COALESCE(SUM(${payments.amount}) FILTER (WHERE ${payments.status} IN ('paid', 'partially_refunded')), 0)::float8`,
-        refunded: sql<number>`COALESCE(SUM(${payments.refundedAmount}), 0)::float8`,
+        paid: sql<number>`COALESCE(SUM(${payments.amount}) FILTER (WHERE ${payments.status} IN ('paid', 'partially_refunded') AND ${payments.currency} = 'UAH'), 0)::float8`,
+        refunded: sql<number>`COALESCE(SUM(${payments.refundedAmount}) FILTER (WHERE ${payments.currency} = 'UAH'), 0)::float8`,
         pending: sql<number>`(COUNT(*) FILTER (WHERE ${payments.status} IN ('pending', 'created')))::int`,
       })
       .from(payments),
@@ -204,7 +204,8 @@ export async function getPayments(params: PaymentPageParams = {}) {
     page,
     pageSize,
     totalPages: totalPages(total, pageSize),
-    // Over all payments, not over the page on the screen.
+    // Over all payments, not over the page on the screen. The cards are in
+    // hryvnias, so invoices issued in USD or EUR are not added to them.
     stats: { paid: totals?.paid ?? 0, refunded: totals?.refunded ?? 0, pending: totals?.pending ?? 0 },
   }
 }

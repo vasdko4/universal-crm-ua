@@ -39,6 +39,7 @@ type TrashedProduct = {
   nameUk: string | null
   sku: string | null
   price: string
+  currency: string | null
   quantity: number
   deletedAt: Date | null
 }
@@ -50,6 +51,7 @@ export function TrashManager({ products }: { products: TrashedProduct[] }) {
   const t = dict.trash
   const productName = (p: TrashedProduct) => pickLocalized(locale, p.nameUk, p.nameRu) || t.noName
   const [selected, setSelected] = useState<number[]>([])
+  const [purging, setPurging] = useState<TrashedProduct | null>(null)
   const [isPending, startTransition] = useAdminTransition()
 
   const allSelected = products.length > 0 && selected.length === products.length
@@ -210,7 +212,7 @@ export function TrashManager({ products }: { products: TrashedProduct[] }) {
                     {p.sku ? <Badge variant="outline">{p.sku}</Badge> : <span className="text-muted-foreground">—</span>}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {formatPrice(Number(p.price), "UAH", locale)}
+                    {formatPrice(Number(p.price), p.currency || "UAH", locale)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{p.quantity}</TableCell>
                   <TableCell className="text-muted-foreground">
@@ -233,7 +235,7 @@ export function TrashManager({ products }: { products: TrashedProduct[] }) {
                           variant="ghost"
                           size="icon"
                           className="size-8 text-destructive"
-                          onClick={() => handleDelete([p.id])}
+                          onClick={() => setPurging(p)}
                           disabled={isPending}
                           aria-label={t.deleteForeverAria}
                         >
@@ -248,6 +250,29 @@ export function TrashManager({ products }: { products: TrashedProduct[] }) {
           </TableBody>
         </Table>
       </div>
+
+      <AlertDialog open={purging !== null} onOpenChange={(open) => !open && setPurging(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.deleteOneTitle}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {purging ? `«${productName(purging)}». ` : ""}
+              {t.deleteSelectedDescription}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (purging) handleDelete([purging.id])
+                setPurging(null)
+              }}
+            >
+              {t.deleteForever}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

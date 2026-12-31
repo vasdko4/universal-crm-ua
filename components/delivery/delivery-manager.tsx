@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { COD_MODES, parseCodMode, type CodMode } from '@/lib/delivery/ttn'
+import { COD_MODES, parseCodMode, parseWeightKg, type CodMode } from '@/lib/delivery/ttn'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Save, Truck, PackageCheck, Lock } from 'lucide-react'
@@ -58,12 +58,17 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
       toast.success(
         result.refs.senderName
           ? `${result.refs.senderName}${result.refs.senderAddress ? ` · ${result.refs.senderAddress}` : ''}`
-          : 'Реквізити відправника підтягнуто',
+          : t.delivery.npSenderPulled,
       )
     })
   }
 
   function handleSave() {
+    const weight = parseWeightKg(defaultWeight)
+    if (defaultWeight.trim() && weight === null) {
+      toast.error(t.delivery.npWeightInvalid)
+      return
+    }
     startTransition(async () => {
       const result = await updateDeliveryMethod('nova_poshta', {
         isActive: true,
@@ -74,12 +79,14 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           senderAddressRef,
           contactSenderRef,
           senderPhone,
-          defaultWeight,
+          defaultWeight: weight === null ? '' : String(weight),
           codMode: codMode ?? '',
         },
       })
       if (result.ok) {
         toast.success(result.message)
+        // Stored now; a key left in the field would be written again on every save.
+        setApiKey('')
         router.refresh()
       } else {
         toast.error(result.message)
@@ -145,7 +152,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           </div>
           <div className="flex flex-col gap-1.5">
             <Label>{t.delivery.npDefaultWeightLabel}</Label>
-            <Input value={defaultWeight} onChange={(e) => setDefaultWeight(e.target.value)} disabled={!canEdit} />
+            <Input inputMode="decimal" value={defaultWeight} onChange={(e) => setDefaultWeight(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <Label htmlFor="np-cod-mode">{t.delivery.npCodLabel}</Label>

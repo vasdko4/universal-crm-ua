@@ -200,10 +200,11 @@ function MerchantFeedUrl({ siteUrl, t }: { siteUrl: string; t: AdminDictionary['
               variant="outline"
               size="sm"
               onClick={() => {
-                navigator.clipboard.writeText(url).catch(() => {
-                  /* clipboard unavailable — the URL stays visible for manual copy */
-                })
-                toast.success(t.toastCopied)
+                // Without HTTPS there is no clipboard; the URL stays visible for manual copy.
+                Promise.resolve()
+                  .then(() => navigator.clipboard.writeText(url))
+                  .then(() => toast.success(t.toastCopied))
+                  .catch(() => toast.error(t.toastCopyFailed))
               }}
             >
               {t.copyButton}

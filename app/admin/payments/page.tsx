@@ -3,6 +3,7 @@ import { getPaymentMethods } from '@/app/actions/settings'
 import { PaymentsManager } from '@/components/payments/payments-manager'
 import { requirePermission } from '@/lib/session'
 import { parsePage } from '@/lib/api/helpers'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,5 +19,6 @@ export default async function PaymentsPage({
     getPayments({ page: parsePage(sp.page) }),
     getPaymentMethods(),
   ])
+  redirectPastLastPage('/admin/payments', sp, paymentList.page, paymentList.totalPages)
   return <PaymentsManager gateways={gateways} payments={paymentList} methods={methods} />
 }

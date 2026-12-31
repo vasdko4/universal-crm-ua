@@ -17,6 +17,7 @@ export function DbSchemaPanel() {
   const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('system_updates')
   const [status, setStatus] = useState<MigrationStatus | null>(null)
+  const [failed, setFailed] = useState(false)
   const [isPending, startTransition] = useAdminTransition()
 
   function refresh() {
@@ -29,7 +30,13 @@ export function DbSchemaPanel() {
 
   useEffect(() => {
     startTransition(async () => {
-      setStatus(await getDbMigrationStatus())
+      try {
+        setStatus(await getDbMigrationStatus())
+      } catch (e) {
+        // Without this the panel said "checking" forever.
+        setFailed(true)
+        throw e
+      }
     })
   }, [startTransition])
 
@@ -63,12 +70,12 @@ export function DbSchemaPanel() {
           </div>
         </div>
 
-        {status == null || isPending ? (
+        {(status == null && !failed) || isPending ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
             {t.updates.dbChecking}
           </div>
-        ) : !status.ok ? (
+        ) : status == null || !status.ok ? (
           <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             <span>{t.updates.dbCheckError}</span>
           </div>

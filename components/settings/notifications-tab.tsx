@@ -75,6 +75,8 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
       const res = await sendTestTelegram()
       if (res.success) toast.success(t.toastTelegramSent)
       else toast.error(res.error ?? t.toastTelegramError)
+    } catch {
+      toast.error(t.toastTelegramError)
     } finally {
       setTesting(false)
     }

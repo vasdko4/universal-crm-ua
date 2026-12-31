@@ -67,7 +67,8 @@ export function GoogleAuthSection({ data, setData, t }: SectionProps) {
   const set = (patch: Partial<StoreSettingsData['googleAuth']>) =>
     setData((d) => ({ ...d, googleAuth: { ...d.googleAuth, ...patch } }))
   const [showSecret, setShowSecret] = useState(false)
-  const configured = Boolean(g.clientId.trim() && g.clientSecret.trim())
+  const secretSaved = data.secretsSaved?.googleAuth === true
+  const configured = Boolean(g.clientId.trim() && (g.clientSecret.trim() || secretSaved))
 
   return (
     <div className="flex max-w-xl flex-col gap-5">
@@ -125,7 +126,7 @@ export function GoogleAuthSection({ data, setData, t }: SectionProps) {
             name="google-oauth-client-secret"
             type={showSecret ? 'text' : 'password'}
             value={g.clientSecret}
-            placeholder="GOCSPX-..."
+            placeholder={secretSaved ? '••••••••' : 'GOCSPX-...'}
             autoComplete="new-password"
             data-1p-ignore
             data-lpignore="true"
@@ -144,6 +145,9 @@ export function GoogleAuthSection({ data, setData, t }: SectionProps) {
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">{t.secretHint}</p>
+        {secretSaved && !g.clientSecret.trim() && (
+          <p className="text-xs text-muted-foreground">{t.secretSavedHint}</p>
+        )}
       </div>
 
       <div className="rounded-lg border border-border bg-muted/50 p-4">

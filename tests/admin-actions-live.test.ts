@@ -368,6 +368,19 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       const { rows } = await pool.query(`SELECT price::float FROM products WHERE name_uk = 'Пром'`)
       expect(rows).toEqual([{ price: 12 }])
     })
+    it('keeps one history record for a file sent in batches, with the row numbers of the file', async () => {
+      const { runImport } = await import('@/app/actions/import')
+      const first = await runImport('batch.csv', 'csv', [{ name_uk: 'B1', sku: 'B-1', price: '10' }, { name_uk: 'B2', sku: 'B-2', price: '' }])
+      const next = { taskId: first.taskId!, offset: 2 }
+      await runImport('batch.csv', 'csv', [{ name_uk: 'B3', sku: 'B-3', price: 'abc' }], next)
+      const { rows } = await pool.query(`SELECT * FROM import_tasks WHERE file_name = 'batch.csv'`)
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toMatchObject({ status: 'completed', total_items: 3, processed_items: 3, success_items: 1, failed_items: 2 })
+      expect(rows[0].error_log).toMatch(/Строка 2: .*\nСтрока 3: /)
+      // Somebody else's record is not continued.
+      await runImport('other.csv', 'csv', [{ name_uk: 'B4', sku: 'B-4', price: '10' }], next)
+      expect((await one(`SELECT total_items FROM import_tasks WHERE file_name = 'other.csv'`)).total_items).toBe(1)
+    })
     it('puts one piece in stock when the feed only says "available"', async () => {
       const { runImport } = await import('@/app/actions/import')
       const row = (sku: string) => one(`SELECT quantity, is_in_stock FROM products WHERE sku = $1`, [sku])
@@ -600,6 +613,44 @@ describe.skipIf(!available)('admin actions on a live database', () => {
         `INSERT INTO orders (order_number, status, payment_method, payment_status, total) VALUES ('COD-F1', 'done', 'cod', 'unpaid', 10) RETURNING id`,
       )
       expect(await paid()).toBe(before + 1)
+    })
+  })
+
+  describe('payments and replies', () => {
+    it('does not add dollars to the hryvnia totals', async () => {
+      const { getPayments } = await import('@/app/actions/payments')
+      const before = (await getPayments()).stats
+      await pool.query(
+        `INSERT INTO payments (gateway_code, order_reference, amount, refunded_amount, currency, status)
+         VALUES ('liqpay', 'CUR-1', 100, 0, 'UAH', 'paid'), ('liqpay', 'CUR-2', 7, 3, 'USD', 'partially_refunded')`,
+      )
+      const after = (await getPayments()).stats
+      expect([after.paid - before.paid, after.refunded - before.refunded]).toEqual([100, 0])
+    })
+    it('shows every product exactly once across the pages of a list with equal prices', async () => {
+      const { getProducts } = await import('@/app/actions/products')
+      const ids: number[] = []
+      for (let i = 0; i < 25; i++) ids.push(await product({ sku: `TIE-${i}`, price: 5 }))
+      await pool.query(`UPDATE products SET name_uk = name_uk WHERE sku IN ('TIE-3', 'TIE-9', 'TIE-20')`)
+      const seen: number[] = []
+      for (const page of [1, 2, 3]) {
+        seen.push(...(await getProducts({ search: 'TIE-', sort: 'price_asc', page, perPage: 10 })).items.map((p) => p.id))
+        await pool.query(`UPDATE products SET name_uk = name_uk WHERE sku = 'TIE-${page * 5}'`)
+      }
+      expect(seen).toEqual([...ids].sort((a, b) => b - a))
+    })
+    it('takes a published reply down', async () => {
+      const { replyToReview } = await import('@/app/actions/feedback')
+      const p = await product({})
+      const { id } = await one(
+        `INSERT INTO product_reviews (product_id, author_name, rating, body, status) VALUES ($1, 'A', 5, 'ok', 'approved') RETURNING id`,
+        [p],
+      )
+      const reply = async () => (await one(`SELECT admin_reply FROM product_reviews WHERE id = $1`, [id])).admin_reply
+      await replyToReview(Number(id), ' Дякуємо ')
+      expect(await reply()).toBe('Дякуємо')
+      await replyToReview(Number(id), '')
+      expect(await reply()).toBeNull()
     })
   })
 

@@ -2,6 +2,7 @@ import { getPromotions, getPromotionsCount } from '@/app/actions/promotions'
 import { PromotionsList } from '@/components/promotions/promotions-list'
 import { requirePermission } from '@/lib/session'
 import { parsePage } from '@/lib/api/helpers'
+import { redirectPastLastPage } from '@/lib/api/last-page'
 
 export default async function PromotionsPage(props: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>
@@ -16,6 +17,7 @@ export default async function PromotionsPage(props: {
     getPromotions({ search, status, page }),
     getPromotionsCount(),
   ])
+  redirectPastLastPage('/admin/promotions', sp, data.page, data.totalPages)
 
   return (
     <PromotionsList

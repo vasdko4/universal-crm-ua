@@ -102,7 +102,7 @@ export async function getProducts(filters: ProductFilters = {}) {
       .select()
       .from(products)
       .where(where)
-      .orderBy(orderBy)
+      .orderBy(orderBy, desc(products.id))
       .limit(perPage)
       .offset((page - 1) * perPage),
     db.select({ count: sql<number>`count(*)::int` }).from(products).where(where),
@@ -139,7 +139,7 @@ export async function getProduct(id: number) {
       .select()
       .from(productCharacteristics)
       .where(eq(productCharacteristics.productId, id))
-      .orderBy(asc(productCharacteristics.sortOrder)),
+      .orderBy(asc(productCharacteristics.sortOrder), asc(productCharacteristics.id)),
     db
       .select()
       .from(productVariants)

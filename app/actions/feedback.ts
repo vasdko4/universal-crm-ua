@@ -42,7 +42,7 @@ export async function getReviews(params: ReviewListParams = {}) {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const where = status !== 'all' ? eq(productReviews.status, status) : undefined
   const [rows, totalRows] = await Promise.all([
-    db.select().from(productReviews).where(where).orderBy(desc(productReviews.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(productReviews).where(where).orderBy(desc(productReviews.createdAt), desc(productReviews.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productReviews).where(where),
   ])
   const items = await attachProductNames(rows, normalizeLocale(user.locale))
@@ -78,7 +78,7 @@ export async function getPublicApprovedReviews(params: { page?: number; pageSize
       })
       .from(productReviews)
       .where(where)
-      .orderBy(desc(productReviews.createdAt))
+      .orderBy(desc(productReviews.createdAt), desc(productReviews.id))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productReviews).where(where),
@@ -169,7 +169,9 @@ export async function setReviewStatus(id: number, status: Status) {
 
 export async function replyToReview(id: number, reply: string) {
   await assertWritePermission('reviews')
-  const updated = await db.update(productReviews).set({ adminReply: reply, updatedAt: new Date() }).where(eq(productReviews.id, id))
+  // An empty reply takes the published one down.
+  const adminReply = String(reply ?? '').trim() || null
+  const updated = await db.update(productReviews).set({ adminReply, updatedAt: new Date() }).where(eq(productReviews.id, id))
     .returning({ id: productReviews.id })
   if (updated.length === 0) return { success: false, error: 'Отзыв не найден' }
   revalidatePath('/admin/reviews')
@@ -200,7 +202,7 @@ export async function getQuestions(params: QuestionListParams = {}) {
   const { page, pageSize } = normPageParams(rawPage, rawPageSize)
   const where = status !== 'all' ? eq(productQuestions.status, status) : undefined
   const [rows, totalRows] = await Promise.all([
-    db.select().from(productQuestions).where(where).orderBy(desc(productQuestions.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
+    db.select().from(productQuestions).where(where).orderBy(desc(productQuestions.createdAt), desc(productQuestions.id)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productQuestions).where(where),
   ])
   const items = await attachProductNames(rows, normalizeLocale(user.locale))
@@ -231,7 +233,7 @@ export async function getPublicAnsweredQuestions(params: { page?: number; pageSi
       })
       .from(productQuestions)
       .where(where)
-      .orderBy(desc(productQuestions.createdAt))
+      .orderBy(desc(productQuestions.createdAt), desc(productQuestions.id))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(productQuestions).where(where),

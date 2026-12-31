@@ -89,7 +89,7 @@ export function CronManager({ initial, t }: { initial: CronJobAdminRow[]; t: Cro
   const toggle = async (job: CronJobAdminRow, enabled: boolean) => {
     setTogglingId(job.id)
     setJobs((prev) => prev.map((j) => (j.id === job.id ? { ...j, enabled } : j)))
-    const res = await setCronJobEnabledAction(job.id, enabled)
+    const res = await setCronJobEnabledAction(job.id, enabled).catch(() => ({ ok: false }))
     setTogglingId(null)
     if (!res.ok) {
       // Revert the optimistic switch flip so the UI matches the DB.
@@ -103,7 +103,7 @@ export function CronManager({ initial, t }: { initial: CronJobAdminRow[]; t: Cro
   const runNow = async (job: CronJobAdminRow) => {
     if (!window.confirm(t.runNowTitle)) return
     setRunningId(job.id)
-    const res = await runCronJobNow(job.id)
+    const res = await runCronJobNow(job.id).catch(() => ({ ok: false, error: dict.common.actionFailed }))
     setRunningId(null)
     if (!res.ok) {
       toast.error(res.error ?? t.toggleError)

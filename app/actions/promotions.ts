@@ -213,7 +213,7 @@ export async function getPromotions(params: PromotionListParams = {}) {
       .select()
       .from(promotions)
       .where(where)
-      .orderBy(desc(promotions.createdAt))
+      .orderBy(desc(promotions.createdAt), desc(promotions.id))
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(promotions).where(where),

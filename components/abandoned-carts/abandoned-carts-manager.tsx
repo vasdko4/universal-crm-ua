@@ -85,8 +85,9 @@ export function AbandonedCartsManager({
   const dismiss = (id: number) => {
     setBusyId(id)
     startTransition(async () => {
-      await dismissAbandonedCarts([id])
+      const res = await dismissAbandonedCarts([id])
       setBusyId(null)
+      if (!res.success) setNotice(t.common.actionFailed)
       router.refresh()
     })
   }
