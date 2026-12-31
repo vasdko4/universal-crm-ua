@@ -38,7 +38,7 @@ function decodeRun(run: string): string {
   try {
     return decodeURIComponent(run)
   } catch {
-    return run.replace(/%([0-9a-f]{2})/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    return run.replace(/%([0-9a-f]{2})/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))
   }
 }
 
@@ -54,7 +54,8 @@ function decodeRepeated(value: string): string {
     if (next === out) break
     out = next
   }
-  return out.toLowerCase()
+  // A decoded zero byte is put back as text, so that rules can name it.
+  return out.replaceAll('\0', '%00').toLowerCase()
 }
 
 // Files this engine never serves: it is Next.js, without PHP or WordPress.
@@ -90,20 +91,20 @@ const SQLI = [
   /\binformation_schema\b|\bpg_sleep\s*\(|\bsleep\s*\(\s*\d|\bbenchmark\s*\(\s*\d|\bwaitfor\s+delay\b/,
   /(['"])\s*(?:or|and)\s+(['"]?)\d+\2\s*=\s*\2?\d+/,
   /\bor\s+1\s*=\s*1\b/,
-  /['"]\s*\)*\s*--\s*(?:$|&)/,
+  /['"][\s)]{0,10}--\s{0,10}(?:$|&)/,
   /\/\*!?\d*\s*(?:union|select)\b/,
 ]
 
 const XSS = [
   /<\s*(?:script|iframe|object|embed)\b/,
-  /<\s*[a-z][^<>]{0,200}\bon[a-z]{3,20}\s*=/,
+  /<\s{0,10}[a-z][^<>]{0,200}\bon[a-z]{3,20}\s{0,10}=/,
   /javascript\s*:\s*(?!void\b)[\w.$[\]]{1,60}\s*[(=`]/,
   /data\s*:\s*text\/html/,
   /\bon(?:error|load|click|mouseover|focus|toggle)\s*=\s*["']?\s*(?:alert|prompt|confirm|eval|fetch|document)\b/,
   /\balert\s*\(\s*document\./,
 ]
 
-const TRAVERSAL = [/\/etc\/(?:passwd|shadow)\b|\b(?:boot|win)\.ini\b/, /\.\.[/\\]|\.\.;\/|\x00/]
+const TRAVERSAL = [/\/etc\/(?:passwd|shadow)\b|\b(?:boot|win)\.ini\b/, /\.\.[/\\]|\.\.;\/|%00/]
 
 const RCE = [
   /[;|`]\s*(?:cat|curl|wget|bash|sh|nc)\s+[-/.h]/,

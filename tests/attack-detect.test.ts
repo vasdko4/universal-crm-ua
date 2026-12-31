@@ -40,6 +40,7 @@ describe('detectAttack: attacks are caught', () => {
     ['/catalog', '?a=%&q=%3Cscript%3Ealert(1)'],
     ['/catalog', '?a=%ff&q=%3Cscript%3Ealert(1)'],
     ['/catalog', '?q=%253Cscript%253E'],
+    ['/catalog', '?file=photo.jpg%00.txt'],
     ['/.svn/entries', ''],
     ['/.aws/credentials', ''],
     ['/actuator/env', ''],

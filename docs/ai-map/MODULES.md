@@ -9,7 +9,7 @@
 | [i18n](#i18n) | 15 | 10479 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
 | [setup](#setup) | 10 | 1768 | 34 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, system и ещё 4 |
 | [auth](#auth) | 36 | 4813 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
-| [security](#security) | 20 | 2515 | 102 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, auth, i18n, db, shared, system |
+| [security](#security) | 20 | 2516 | 102 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, auth, i18n, db, shared, system |
 | [db](#db) | 53 | 6226 | 74 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5675 | 137 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2486 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
@@ -155,7 +155,7 @@
 | [net/storage-origin.ts](../../lib/net/storage-origin.ts) | 56 | 3 |  |
 | [lib/safe-url.ts](../../lib/safe-url.ts) | 54 | 3 | URL / path guards for redirects and window.open(). |
 | [lib/secrets.ts](../../lib/secrets.ts) | 200 | 11 | Encryption at rest for integration secrets stored in the database. |
-| [security/attack-detect.ts](../../lib/security/attack-detect.ts) | 143 | 3 | Attack-pattern detector for the request URL (path + query). |
+| [security/attack-detect.ts](../../lib/security/attack-detect.ts) | 144 | 3 | Attack-pattern detector for the request URL (path + query). |
 | [security/guard.ts](../../lib/security/guard.ts) | 56 | 3 |  |
 | [security/ip-bans.ts](../../lib/security/ip-bans.ts) | 341 | 15 |  |
 | [shop/sanitize.ts](../../lib/shop/sanitize.ts) | 60 | 4 |  |

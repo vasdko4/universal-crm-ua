@@ -638,7 +638,7 @@
 |---|--:|---|--:|---|
 | decodeRun | 37 | function | 1 | Decodes one run of %XX; bytes that are not UTF-8 become Latin-1 characters. |
 | decodeRepeated | 50 | function | 1 | Decode percent-escapes a few rounds. |
-| **detectAttack** | 130 | function | 1 | Inspect a request URL. `pathname` and `search` come from `request.nextUrl` (search includes the leading '?'). |
+| **detectAttack** | 131 | function | 1 | Inspect a request URL. `pathname` and `search` come from `request.nextUrl` (search includes the leading '?'). |
 
 ### lib/security/guard.ts
 
