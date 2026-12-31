@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 52 | 13521 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 11 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16180 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16366 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 16 | 634 | 41 | customers | i18n, db, storefront, analytics |
 
 ## i18n
@@ -966,12 +966,12 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 428 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 447 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
-| [install.sh](../../install.sh) | 703 | 9 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
+| [install.sh](../../install.sh) | 769 | 18 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 90 | 0 | @type {import('next').NextConfig} |
@@ -980,8 +980,8 @@
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 261 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
-| [README.local.md](../../README.local.md) | 114 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 303 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.local.md](../../README.local.md) | 112 | 0 | Universal Magazine — локальный запуск (демо-версия) |
+| [README.md](../../README.md) | 295 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
@@ -989,11 +989,11 @@
 | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) | 60 | 2 | GitLab live-engine check. Hits the deployed shop and fails the job on regressions. |
 | [scripts/seed-demo-content.mjs](../../scripts/seed-demo-content.mjs) | 388 | 6 | Fills the store with realistic demo content: articles, reviews, Q&A, |
 | [scripts/seed-galleries.mjs](../../scripts/seed-galleries.mjs) | 62 | 2 | Fills products.images with multi-photo galleries so the lightbox/zoom can be |
-| [scripts/setup.sh](../../scripts/setup.sh) | 151 | 3 | ───────────────────────────────────────────────────────────────────── Universal Magazine — one-command local setup. |
-| [scripts/vps-install.sh](../../scripts/vps-install.sh) | 283 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — production install on a clean Ubuntu/Debian VPS. |
+| [scripts/setup.sh](../../scripts/setup.sh) | 155 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — one-command local setup. |
+| [scripts/vps-install.sh](../../scripts/vps-install.sh) | 324 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — production install on a clean Ubuntu/Debian VPS. |
 | [server.js](../../server.js) | 62 | 0 | Файл запуска для хостингов с Phusion Passenger (и любых хостингов, |
 | [sonar-project.properties](../../sonar-project.properties) | 12 | 0 |  |
-| [start.sh](../../start.sh) | 356 | 6 | ───────────────────────────────────────────────────────────────────── Universal Magazine 3.0 — запуск в одну команду через Docker Использование: chmod +x start.sh ./start.sh ENABLE_FTP=1 ./start.sh —… |
+| [start.sh](../../start.sh) | 422 | 14 | ───────────────────────────────────────────────────────────────────── Universal Magazine 3.0 — запуск в одну команду через Docker Использование: chmod +x start.sh ./start.sh ENABLE_FTP=1 ./start.sh —… |
 | [tsconfig.json](../../tsconfig.json) | 45 | 0 |  |
 | [vercel.json](../../vercel.json) | 43 | 0 |  |
 

@@ -96,12 +96,16 @@ fi
 DB_PASS="$(grep '^POSTGRES_PASSWORD=' .env | head -1 | cut -d= -f2-)"
 DOCKER_DB_URL="postgres://techno:${DB_PASS}@localhost:5433/techno_store"
 
+# Compose checks the settings of every service, also of the app that is not
+# started here; its real secrets are in .env.local.
+compose_db() { BETTER_AUTH_SECRET=unused CRON_SECRET=unused docker compose "$@"; }
+
 if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then
   say "Starting Postgres (docker compose)"
-  docker compose up -d db
+  compose_db up -d db
   printf 'Waiting for Postgres to be ready'
   for _ in $(seq 1 30); do
-    if docker compose exec -T db pg_isready -U techno -d techno_store >/dev/null 2>&1; then
+    if compose_db exec -T db pg_isready -U techno -d techno_store >/dev/null 2>&1; then
       printf '\n'; ok "Postgres is ready"; break
     fi
     printf '.'; sleep 1
