@@ -100,7 +100,7 @@ A template = palette + fonts + texts on top of one of 7 art directions
 - Layout per template: `lib/shop/template-layouts.ts` picks a first screen
   (`home-hero.tsx`, 14), header (`styled-header.tsx`, 6) and product card (CSS,
   5). Templates of one style never share a first screen (tested).
-- Product photos sit whole in square white tiles; never crop them.
+- Product and category photos sit whole in square white tiles; never crop them.
   `lib/shop/hero-products.ts` keeps the first screen free of repeated photos.
 - `site-header.tsx` is classic only; section order: `lib/shop/home-layout.ts`;
   fonts: `lib/shop/template-fonts.ts`; default texts: `lib/shop/template-copy.ts`

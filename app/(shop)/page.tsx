@@ -275,7 +275,7 @@ export default async function HomePage() {
                 href={lp(cat.slug ? `/category/${cat.slug}` : '/catalog')}
                 className="tpl-cat group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
               >
-                <div className="tpl-cat-media relative aspect-[4/3] overflow-hidden bg-primary/10">
+                <div className="tpl-cat-media relative aspect-square overflow-hidden bg-primary/10">
                   {cat.image ? (
                     <Image
                       src={cat.image}
@@ -283,7 +283,7 @@ export default async function HomePage() {
                       fill
                       sizes={isClassic ? '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw' : '(max-width: 1024px) 50vw, 320px'}
                       unoptimized={isProxiedMedia(cat.image)}
-                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                      className="bg-white object-contain transition duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
                     <span className="flex h-full items-center justify-center text-3xl font-bold text-primary">
