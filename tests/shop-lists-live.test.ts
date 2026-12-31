@@ -82,7 +82,9 @@ describe.skipIf(!live.available)('favourites, searches and reports on a live dat
     const { getMyOrderSummary } = await import('@/app/actions/shop')
     await pool.query(`
       INSERT INTO orders (order_number, user_id, total, status, payment_status) VALUES
-      ('S1', 'u1', 100, 'done', 'paid'), ('S2', 'u1', 50, 'done', 'refunded'), ('S3', 'u1', 30, 'cancelled', 'unpaid')`)
-    expect(await getMyOrderSummary()).toEqual({ ordersCount: 3, totalSpent: 100 })
+      ('S1', 'u1', 100, 'done', 'paid'), ('S2', 'u1', 50, 'done', 'refunded'), ('S3', 'u1', 30, 'cancelled', 'unpaid'),
+      ('S4', 'u1', 80, 'done', 'partially_refunded')`)
+    await pool.query(`INSERT INTO payments (order_reference, gateway_code, amount, refunded_amount, status) VALUES ('S4', 'liqpay', 80, 20, 'partially_refunded')`)
+    expect(await getMyOrderSummary()).toEqual({ ordersCount: 4, totalSpent: 160 })
   })
 })

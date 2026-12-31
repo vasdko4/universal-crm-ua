@@ -24,7 +24,8 @@ export async function adminSearch(query: string): Promise<AdminSearchResults> {
   const [products, orders] = await Promise.all([
     !hasPermission(user.permissions, 'products') ? none : pool.query(
       `SELECT id, COALESCE(NULLIF(name_uk, ''), name_ru) AS name, sku FROM products
-        WHERE deleted_at IS NULL AND (name_uk ILIKE $1 ESCAPE '\\' OR name_ru ILIKE $1 ESCAPE '\\' OR sku ILIKE $1 ESCAPE '\\')
+        WHERE deleted_at IS NULL AND (name_uk ILIKE $1 ESCAPE '\\' OR name_ru ILIKE $1 ESCAPE '\\' OR sku ILIKE $1 ESCAPE '\\'
+          OR EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = products.id AND v.sku ILIKE $1 ESCAPE '\\'))
         ORDER BY id DESC LIMIT 8`,
       [like],
     ),
@@ -46,9 +47,15 @@ export async function adminSearch(query: string): Promise<AdminSearchResults> {
   }
 }
 
-/** Latest order id, for the new-order sound alert in the open admin. */
-export async function latestOrderId(): Promise<number> {
+/**
+ * Number of orders staff can work on, for the new-order sound in the open
+ * admin. An online order counts from its payment: until then there is nothing
+ * to pack, and most of the unpaid ones never become orders.
+ */
+export async function countActiveOrders(): Promise<number> {
   await assertPermission('orders')
-  const { rows } = await pool.query('SELECT COALESCE(MAX(id), 0) AS id FROM orders')
-  return Number(rows[0]?.id ?? 0)
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS c FROM orders WHERE status NOT IN ('pending_payment', 'cancelled')`,
+  )
+  return Number(rows[0]?.c ?? 0)
 }

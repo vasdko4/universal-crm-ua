@@ -27,6 +27,7 @@ import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import { createGuestAccessToken } from '@/lib/orders/guest-token'
+import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { getProductSlugMap } from '@/lib/shop/queries'
 import { cancelRefundedUnshipped, restoreStockOnce, claimStockRededuct, adjustStockForOrder, applyOrderFulfillment, neverFulfilled, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 
@@ -189,6 +190,7 @@ export async function searchProductsForOrder(query: string) {
           ilikeEscaped(products.nameRu, s),
           ilikeEscaped(products.nameUk, s),
           ilikeEscaped(products.sku, s),
+          variantSkuMatches(s),
         ),
       ),
     )
@@ -211,7 +213,10 @@ export async function searchProductsForOrder(query: string) {
   return rows.flatMap(({ variantsEnabled: _variantsEnabled, ...r }) => {
     const vs = byProduct.get(r.id) ?? []
     if (!vs.length) return [{ ...r, variantId: null as number | null, variantLabel: null as string | null }]
-    return vs.map((v) => ({
+    // The whole SKU of one variant was typed: offer that variant, not all of them.
+    const typed = cleaned.trim().toLowerCase()
+    const exact = vs.filter((v) => v.sku?.trim().toLowerCase() === typed)
+    return (exact.length ? exact : vs).map((v) => ({
       id: r.id,
       name: r.name,
       sku: v.sku ?? r.sku,

@@ -17,6 +17,7 @@ import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { matchVariants } from '@/lib/products/match-variants'
+import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
@@ -63,7 +64,8 @@ export async function getProducts(filters: ProductFilters = {}) {
     const searchCond = or(
       ilikeEscaped(products.nameRu, q),
       ilikeEscaped(products.nameUk, q),
-      ilikeEscaped(products.sku, q)
+      ilikeEscaped(products.sku, q),
+      variantSkuMatches(q),
     )
     if (searchCond) conditions.push(searchCond)
   }
@@ -803,6 +805,8 @@ export async function duplicateProduct(id: number) {
             nameRu: rest.nameRu ? withSuffix(rest.nameRu, ' (копия)', ADMIN_MAX_LEN.productName) : null,
             nameUk: rest.nameUk ? withSuffix(rest.nameUk, ' (копія)', ADMIN_MAX_LEN.productName) : null,
             sku: rest.sku ? withSuffix(rest.sku, '-COPY', ADMIN_MAX_LEN.sku) : null,
+            // One GTIN on two offers gets both rejected by Merchant Center.
+            barcode: null,
           })
           .returning({ id: products.id })
         // BUGFIX: syncRelations was called without options/variants, so the
@@ -1215,7 +1219,7 @@ export async function getStockMovements(productId: number, limit = 50) {
   try {
     const res = await pool.query(
       `SELECT id, product_id, variant_id, delta, quantity_after, reason, order_id, actor, note, created_at
-       FROM stock_movements WHERE product_id = $1 ORDER BY created_at DESC LIMIT $2`,
+       FROM stock_movements WHERE product_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2`,
       [productId, Math.min(200, Math.max(1, limit))],
     )
     return res.rows as {

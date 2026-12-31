@@ -15,6 +15,7 @@ import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { escapeLikeWildcards, ilikeEscaped, sanitizeSearch } from '@/lib/api/helpers'
 import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
 import { isUniqueViolation } from '@/lib/db/errors'
+import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { kyivDayBoundary } from '@/lib/shop/promo-dates'
 import { ADMIN_MAX_LEN, INT32_MAX, MONEY_12_2_MAX, adminStringTooLong } from '@/lib/shop/checkout-validation'
 
@@ -276,7 +277,7 @@ export async function searchTargetProducts(query: string) {
     .where(
       and(
         isNull(products.deletedAt),
-        or(ilikeEscaped(products.nameUk, like), ilikeEscaped(products.nameRu, like), ilikeEscaped(products.sku, like)),
+        or(ilikeEscaped(products.nameUk, like), ilikeEscaped(products.nameRu, like), ilikeEscaped(products.sku, like), variantSkuMatches(like)),
       ),
     )
     .orderBy(asc(targetProduct.name), asc(products.id))
