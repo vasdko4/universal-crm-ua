@@ -845,7 +845,7 @@
 {"path":"tests/listing-needs-size.test.ts","module":"tests","lines":135,"packages":["vitest"],"imports":["lib/shop/queries.ts"]}
 {"path":"tests/local-storage-store.test.ts","module":"tests","lines":102,"packages":["vitest"],"imports":["lib/admin/local-storage-store.ts"]}
 {"path":"tests/locale-routing.test.ts","module":"tests","lines":37,"packages":["vitest"],"imports":["lib/i18n/config.ts"]}
-{"path":"tests/login-guard-live.test.ts","module":"tests","lines":86,"env":["TEST_DATABASE_URL"],"packages":["vitest"],"imports":["lib/auth.ts","lib/db/index.ts","lib/security/login-guard.ts"]}
+{"path":"tests/login-guard-live.test.ts","module":"tests","lines":91,"env":["TEST_DATABASE_URL"],"packages":["vitest"],"imports":["lib/auth.ts","lib/db/index.ts","lib/security/login-guard.ts"]}
 {"path":"tests/mailer-fallback.test.ts","module":"tests","lines":108,"packages":["nodemailer","vitest"],"imports":["lib/mailer.ts","lib/server-errors.ts","lib/store-settings.ts"]}
 {"path":"tests/modal-ad-rules.test.ts","module":"tests","lines":81,"packages":["vitest"],"imports":["lib/shop/modal-ad-rules.ts"]}
 {"path":"tests/modal-ad-themes.test.ts","module":"tests","lines":27,"packages":["vitest"],"imports":["lib/shop/modal-ad-themes.ts"]}

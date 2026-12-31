@@ -36,6 +36,8 @@ live('password guessing from many addresses', () => {
   const forget = () => pool.query(`DELETE FROM rate_limits WHERE key LIKE 'login-fail%' OR key LIKE '%198.18.%' OR key LIKE '%203.0.113.%'`)
 
   beforeAll(async () => {
+    // The app does not run without it; the CI database step does not set it.
+    vi.stubEnv('BETTER_AUTH_SECRET', 'login-guard-test-secret-0123456789abcdef')
     await clean()
     const auth = await getAuth()
     for (const [email, role] of [[STAFF, 'admin'], [BUYER, 'customer']]) {
@@ -47,7 +49,10 @@ live('password guessing from many addresses', () => {
     alerts.securityAlert.mockClear()
     await forget()
   })
-  afterAll(clean)
+  afterAll(async () => {
+    await clean()
+    vi.unstubAllEnvs()
+  })
 
   const attack = async (email: string, times: number) => {
     for (let i = 0; i < times; i++) expect((await signIn(email, 'wrong', freshIp())).status).toBe(401)
