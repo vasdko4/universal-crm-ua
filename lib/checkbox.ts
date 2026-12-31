@@ -15,6 +15,7 @@
 import { randomUUID } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { normalizeUaPhone } from '@/lib/shop/phone'
 import type { CheckboxSettings } from '@/lib/store-settings-normalize'
 
 const PROD_API = 'https://api.checkbox.ua/api/v1'
@@ -41,10 +42,13 @@ export type ReceiptPayload = {
   goods: {
     good: { code: string; name: string; price: number }
     quantity: number
+    is_return?: true
     discounts?: { type: 'DISCOUNT'; mode: 'VALUE'; value: number }[]
   }[]
   payments: { type: 'CASHLESS' | 'CASH'; value: number; label?: string }[]
   delivery?: { email?: string; phone?: string }
+  /** Return receipts only: UUID of the sell receipt being refunded. */
+  related_receipt_id?: string
 }
 
 const kopiyky = (uah: number) => Math.round(uah * 100)
@@ -102,9 +106,44 @@ export function buildReceiptPayload(input: {
   }
   const delivery: { email?: string; phone?: string } = {}
   if (input.email?.trim()) delivery.email = input.email.trim()
-  if (input.phone?.trim()) delivery.phone = input.phone.trim()
+  // Checkbox takes 380XXXXXXXXX only and rejects the whole receipt otherwise,
+  // while orders keep the number the way the shopper typed it.
+  const phone = normalizeUaPhone(input.phone ?? '')
+  if (phone) delivery.phone = phone
   if (delivery.email || delivery.phone) payload.delivery = delivery
   return payload
+}
+
+/**
+ * Turn a sell payload into the return receipt for it. A refund of the whole
+ * order returns the same lines. A partial refund is a sum the shop typed in,
+ * with no goods attached, so it becomes one line for exactly that sum.
+ */
+export function buildRefundReceiptPayload(
+  sell: ReceiptPayload,
+  input: { receiptId: string; saleReceiptId: string; amount: number; orderNumber: string },
+): ReceiptPayload {
+  const value = kopiyky(input.amount)
+  const full = value === sell.payments[0].value
+  const goods: ReceiptPayload['goods'] = full
+    ? sell.goods
+    : [
+        {
+          good: {
+            code: 'partial-refund',
+            name: `Часткове повернення коштів, замовлення ${input.orderNumber}`.slice(0, 255),
+            price: value,
+          },
+          quantity: 1000,
+        },
+      ]
+  return {
+    ...sell,
+    id: input.receiptId,
+    related_receipt_id: input.saleReceiptId,
+    goods: goods.map((g) => ({ ...g, is_return: true })),
+    payments: [{ ...sell.payments[0], value }],
+  }
 }
 
 type CheckboxError = Error & { status?: number; code?: string }
@@ -239,6 +278,102 @@ export type FiscalizeResult = {
   final?: boolean
 }
 
+type ReceiptState =
+  | { state: 'done'; fiscalCode: string | null; fiscalUrl: string | null }
+  | { state: 'rejected'; status: string }
+  | { state: 'pending' }
+
+async function readReceipt(s: CheckboxSettings, receiptId: string): Promise<ReceiptState> {
+  const receipt = await asCashier(s, 'GET', `/receipts/${receiptId}`)
+  const status = typeof receipt.status === 'string' ? receipt.status : ''
+  if (status === 'DONE') {
+    return {
+      state: 'done',
+      fiscalCode: typeof receipt.fiscal_code === 'string' ? receipt.fiscal_code : null,
+      fiscalUrl: typeof receipt.tax_url === 'string' ? receipt.tax_url : null,
+    }
+  }
+  if (status === 'ERROR' || status === 'CANCELLED') return { state: 'rejected', status }
+  return { state: 'pending' }
+}
+
+/** Send a receipt and wait briefly for the signature. Safe to repeat with the same UUID. */
+async function sendReceipt(s: CheckboxSettings, payload: ReceiptPayload): Promise<ReceiptState> {
+  if (s.autoOpenShift) await ensureShiftOpen(s)
+  try {
+    await asCashier(s, 'POST', '/receipts/sell', payload)
+  } catch (error) {
+    // A previous attempt may have reached Checkbox although its answer was
+    // lost. If the receipt is there, carry on with it; otherwise report the
+    // original error.
+    const known = await readReceipt(s, payload.id).catch(() => null)
+    if (!known) throw error
+  }
+  // Checkbox signs async: poll briefly, then leave 'pending' for retry.
+  for (let i = 0; i < 8; i++) {
+    const state = await readReceipt(s, payload.id)
+    if (state.state !== 'pending') return state
+    await new Promise((r) => setTimeout(r, 1500))
+  }
+  return { state: 'pending' }
+}
+
+async function loadOrder(orderId: number) {
+  const { rows } = await pool.query(
+    `SELECT id, order_number, payment_method, payment_status, customer_email, customer_phone,
+            items_total, delivery_cost, discount_total, total,
+            fiscal_receipt_id, fiscal_status, fiscal_code, fiscal_url
+       FROM orders WHERE id = $1`,
+    [orderId],
+  )
+  return rows[0]
+}
+
+async function sellPayload(
+  order: Awaited<ReturnType<typeof loadOrder>>,
+  settings: CheckboxSettings,
+  receiptId: string,
+): Promise<ReceiptPayload> {
+  const { rows: items } = await pool.query(
+    'SELECT name, sku, price, quantity FROM order_items WHERE order_id = $1 ORDER BY id',
+    [order.id],
+  )
+  return buildReceiptPayload({
+    receiptId,
+    items: items.map((i) => ({
+      name: String(i.name),
+      sku: i.sku ? String(i.sku) : null,
+      price: Number(i.price),
+      quantity: Number(i.quantity),
+    })),
+    discountTotal: Number(order.discount_total ?? 0),
+    deliveryCost: Number(order.delivery_cost ?? 0),
+    total: Number(order.total),
+    paymentType: order.payment_method === 'cod' ? 'CASH' : 'CASHLESS',
+    paymentLabel: settings.paymentLabel,
+    email: order.customer_email,
+    phone: order.customer_phone,
+  })
+}
+
+async function receiptNote(orderId: number, message: string): Promise<void> {
+  await pool
+    .query(
+      `INSERT INTO order_history (order_id, type, message, actor)
+       VALUES ($1, 'note', $2, 'ПРРО Checkbox')`,
+      [orderId, message],
+    )
+    .catch(() => {})
+}
+
+async function saveSaleDone(orderId: number, fiscalCode: string | null, fiscalUrl: string | null): Promise<void> {
+  await pool.query(
+    `UPDATE orders SET fiscal_status = 'done', fiscal_code = $2, fiscal_url = $3 WHERE id = $1`,
+    [orderId, fiscalCode, fiscalUrl],
+  )
+  await receiptNote(orderId, `Фіскальний чек пробито${fiscalCode ? `: № ${fiscalCode}` : ''}`)
+}
+
 /**
  * Issue (or re-read) the fiscal receipt for an order. Idempotent: the
  * receipt UUID is claimed on the order row before sending, and an order
@@ -252,14 +387,7 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
       return { ok: false, status: 'skipped' }
     }
 
-    const { rows } = await pool.query(
-      `SELECT id, order_number, payment_method, payment_status, customer_email, customer_phone,
-              items_total, delivery_cost, discount_total, total,
-              fiscal_receipt_id, fiscal_status, fiscal_code, fiscal_url
-         FROM orders WHERE id = $1`,
-      [orderId],
-    )
-    const order = rows[0]
+    const order = await loadOrder(orderId)
     if (!order) return { ok: false, status: 'error', error: 'Замовлення не знайдено' }
     if (order.fiscal_status === 'done') {
       return { ok: true, status: 'done', fiscalCode: order.fiscal_code, fiscalUrl: order.fiscal_url }
@@ -286,64 +414,15 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
       }
     }
 
-    const { rows: items } = await pool.query(
-      'SELECT name, sku, price, quantity FROM order_items WHERE order_id = $1 ORDER BY id',
-      [orderId],
-    )
-    const isCash = order.payment_method === 'cod'
-    const payload = buildReceiptPayload({
-      receiptId,
-      items: items.map((i) => ({
-        name: String(i.name),
-        sku: i.sku ? String(i.sku) : null,
-        price: Number(i.price),
-        quantity: Number(i.quantity),
-      })),
-      discountTotal: Number(order.discount_total ?? 0),
-      deliveryCost: Number(order.delivery_cost ?? 0),
-      total: Number(order.total),
-      paymentType: isCash ? 'CASH' : 'CASHLESS',
-      paymentLabel: settings.paymentLabel,
-      email: order.customer_email,
-      phone: order.customer_phone,
-    })
-
-    if (settings.autoOpenShift) await ensureShiftOpen(settings)
-
-    try {
-      await asCashier(settings, 'POST', '/receipts/sell', payload)
-    } catch (error) {
-      // already_exists: a previous attempt reached Checkbox — re-read below.
-      if (!/already_exists/.test((error as CheckboxError).code ?? '')) throw error
+    const sent = await sendReceipt(settings, await sellPayload(order, settings, receiptId))
+    if (sent.state === 'done') {
+      await saveSaleDone(orderId, sent.fiscalCode, sent.fiscalUrl)
+      return { ok: true, status: 'done', fiscalCode: sent.fiscalCode, fiscalUrl: sent.fiscalUrl }
     }
-
-    // Checkbox signs async: poll briefly, then leave 'pending' for retry.
-    for (let i = 0; i < 8; i++) {
-      const receipt = await asCashier(settings, 'GET', `/receipts/${receiptId}`)
-      const status = typeof receipt.status === 'string' ? receipt.status : ''
-      if (status === 'DONE') {
-        const fiscalCode = typeof receipt.fiscal_code === 'string' ? receipt.fiscal_code : null
-        const fiscalUrl = typeof receipt.tax_url === 'string' ? receipt.tax_url : null
-        await pool.query(
-          `UPDATE orders SET fiscal_status = 'done', fiscal_code = $2, fiscal_url = $3 WHERE id = $1`,
-          [orderId, fiscalCode, fiscalUrl],
-        )
-        await pool
-          .query(
-            `INSERT INTO order_history (order_id, type, message, actor)
-             VALUES ($1, 'note', $2, 'ПРРО Checkbox')`,
-            [orderId, `Фіскальний чек пробито${fiscalCode ? `: № ${fiscalCode}` : ''}`],
-          )
-          .catch(() => {})
-        return { ok: true, status: 'done', fiscalCode, fiscalUrl }
-      }
-      if (status === 'ERROR' || status === 'CANCELLED') {
-        await pool.query(`UPDATE orders SET fiscal_status = 'error' WHERE id = $1`, [orderId])
-        return { ok: false, status: 'error', final: true, error: `Checkbox: чек у статусі ${status}` }
-      }
-      await new Promise((r) => setTimeout(r, 1500))
+    if (sent.state === 'rejected') {
+      await pool.query(`UPDATE orders SET fiscal_status = 'error' WHERE id = $1`, [orderId])
+      return { ok: false, status: 'error', final: true, error: `Checkbox: чек у статусі ${sent.status}` }
     }
-
     await pool.query(`UPDATE orders SET fiscal_status = 'pending' WHERE id = $1`, [orderId])
     return { ok: true, status: 'pending' }
   } catch (error) {
@@ -353,6 +432,88 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
         orderId,
       ])
       .catch(() => {})
+    return { ok: false, status: 'error', error: error instanceof Error ? error.message : 'Помилка ПРРО' }
+  }
+}
+
+/** Issue (or re-read) one return receipt from fiscal_refunds. Never throws. */
+export async function fiscalizeRefund(refundId: number): Promise<FiscalizeResult> {
+  const setStatus = (status: string) =>
+    pool.query(`UPDATE fiscal_refunds SET status = $2 WHERE id = $1 AND status <> 'done'`, [refundId, status])
+  try {
+    const settings = (await getStoreSettingsInternal()).checkbox
+    if (!settings.enabled || !isCheckboxConfigured(settings)) {
+      return { ok: false, status: 'skipped', error: 'Checkbox вимкнено в налаштуваннях' }
+    }
+    const { rows } = await pool.query(
+      'SELECT order_id, receipt_id, amount, status, attempts, fiscal_code, fiscal_url FROM fiscal_refunds WHERE id = $1',
+      [refundId],
+    )
+    const refund = rows[0]
+    if (!refund) return { ok: false, status: 'skipped', error: 'Чек повернення не знайдено' }
+    if (refund.status === 'done') {
+      return { ok: true, status: 'done', fiscalCode: refund.fiscal_code, fiscalUrl: refund.fiscal_url }
+    }
+    const order = await loadOrder(refund.order_id)
+
+    // The return must point at a signed sell receipt. Ours may have been sent
+    // moments before the refund, with the answer still unknown here.
+    if (order.fiscal_status !== 'done') {
+      const sale = await readReceipt(settings, order.fiscal_receipt_id).catch((e: CheckboxError) => {
+        if (e.status === 404) return null
+        throw e
+      })
+      if (sale?.state === 'done') {
+        await saveSaleDone(order.id, sale.fiscalCode, sale.fiscalUrl)
+      } else if (order.payment_status === 'refunded' && sale?.state !== 'pending' && refund.attempts > 0) {
+        // Still no sell receipt on a second look, and a refunded order never
+        // gets one: there is nothing to return.
+        await setStatus('not_needed')
+        return { ok: true, status: 'skipped' }
+      } else {
+        await setStatus('pending')
+        return { ok: false, status: 'pending', error: 'Чек продажу ще не пробито' }
+      }
+    }
+
+    const sell = await sellPayload(order, settings, refund.receipt_id)
+    const sent = await sendReceipt(
+      settings,
+      buildRefundReceiptPayload(sell, {
+        receiptId: refund.receipt_id,
+        saleReceiptId: order.fiscal_receipt_id,
+        amount: Number(refund.amount),
+        orderNumber: String(order.order_number),
+      }),
+    )
+    if (sent.state === 'done') {
+      const saved = await pool.query(
+        `UPDATE fiscal_refunds SET status = 'done', fiscal_code = $2, fiscal_url = $3
+          WHERE id = $1 AND status <> 'done'`,
+        [refundId, sent.fiscalCode, sent.fiscalUrl],
+      )
+      if (saved.rowCount) {
+        await receiptNote(
+          order.id,
+          `Чек повернення на ${Number(refund.amount).toFixed(2)} пробито${sent.fiscalCode ? `: № ${sent.fiscalCode}` : ''}`,
+        )
+      }
+      return { ok: true, status: 'done', fiscalCode: sent.fiscalCode, fiscalUrl: sent.fiscalUrl }
+    }
+    if (sent.state === 'rejected') {
+      // This UUID is spent; a manual retry needs a fresh one.
+      await pool.query(
+        `UPDATE fiscal_refunds SET status = 'error', receipt_id = $3
+          WHERE id = $1 AND receipt_id = $2 AND status <> 'done'`,
+        [refundId, refund.receipt_id, randomUUID()],
+      )
+      return { ok: false, status: 'error', final: true, error: `Checkbox: чек у статусі ${sent.status}` }
+    }
+    await setStatus('pending')
+    return { ok: true, status: 'pending' }
+  } catch (error) {
+    console.error('[checkbox] refund receipt failed:', error)
+    await setStatus('error').catch(() => {})
     return { ok: false, status: 'error', error: error instanceof Error ? error.message : 'Помилка ПРРО' }
   }
 }

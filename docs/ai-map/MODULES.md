@@ -6,12 +6,12 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 13 | 9460 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
+| [i18n](#i18n) | 13 | 9466 | 28 | locale_by_ip, user | db, auth, analytics, security, shared |
 | [setup](#setup) | 10 | 1735 | 31 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, security и ещё 3 |
 | [auth](#auth) | 36 | 4745 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, security, settings, system и ещё 4 |
 | [security](#security) | 13 | 1552 | 71 | delivery_methods, payment_gateways, rate_limits, store_settings | db, auth |
-| [db](#db) | 46 | 5709 | 71 | schema_migrations | system, cron, auth, security, media, shared |
-| [payments](#payments) | 28 | 5209 | 117 | order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, system и ещё 9 |
+| [db](#db) | 47 | 5818 | 71 | schema_migrations | system, cron, auth, security, media, shared |
+| [payments](#payments) | 28 | 5479 | 128 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, system и ещё 9 |
 | [delivery](#delivery) | 13 | 2134 | 48 | delivery_methods, notification_outbox, orders, ttn_attempts | security, ui, db, auth, system, settings и ещё 4 |
 | [prom](#prom) | 19 | 4131 | 113 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 3 | db, security, ui, shared, catalog, auth и ещё 10 |
 | [analytics](#analytics) | 25 | 5232 | 131 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, db, shared и ещё 8 |
@@ -20,7 +20,7 @@
 | [notifications](#notifications) | 7 | 1466 | 34 | notification_outbox, order_history | db, security, settings, system, auth, cron и ещё 5 |
 | [cron](#cron) | 8 | 743 | 19 | cron_jobs | ui, db, i18n, auth, security, system и ещё 2 |
 | [cart](#cart) | 14 | 3885 | 56 | abandoned_carts | i18n, ui, storefront, shared, settings, auth и ещё 14 |
-| [orders](#orders) | 29 | 6670 | 103 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
+| [orders](#orders) | 29 | 6731 | 103 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | ui, i18n, db, shared, security, storefront и ещё 12 |
 | [customers](#customers) | 27 | 2818 | 64 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, auth, shared, orders и ещё 5 |
 | [reviews](#reviews) | 14 | 1778 | 50 | product_questions, product_reviews | ui, security, shared, auth, storefront, orders и ещё 3 |
 | [content](#content) | 20 | 3278 | 56 | article_categories, articles, pages | ui, i18n, db, shared, auth, security и ещё 6 |
@@ -49,7 +49,7 @@
 | [actions/locale.ts](../../app/actions/locale.ts) | 60 | 3 |  |
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 66 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6559 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 6565 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 54 | 5 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 1912 | 2 |  |
@@ -167,9 +167,9 @@
 |---|--:|--:|---|
 | [actions/db-migrate.ts](../../app/actions/db-migrate.ts) | 26 | 2 |  |
 | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts) | 72 | 1 |  |
-| [db/migrate.sql](../../db/migrate.sql) | 902 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
+| [db/migrate.sql](../../db/migrate.sql) | 939 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
 | [db/README.md](../../db/README.md) | 65 | 0 | База данных |
-| [db/schema.sql](../../db/schema.sql) | 985 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
+| [db/schema.sql](../../db/schema.sql) | 1022 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
 | [db/seed.sql](../../db/seed.sql) | 183 | 0 | Universal Magazine — seed data (auto-generated) Demo catalog / orders only. |
 | [db/advisory-lock.ts](../../lib/db/advisory-lock.ts) | 49 | 1 |  |
 | [db/config.ts](../../lib/db/config.ts) | 171 | 7 |  |
@@ -206,6 +206,7 @@
 | [migrations/026_modal_ad_themes_and_totp_encryption.sql](../../migrations/026_modal_ad_themes_and_totp_encryption.sql) | 12 | 0 | Visual themes for modal advertisements. |
 | [migrations/027_schema_migrations_tracking.sql](../../migrations/027_schema_migrations_tracking.sql) | 6 | 0 |  |
 | [migrations/028_audit_hardening.sql](../../migrations/028_audit_hardening.sql) | 18 | 0 | Закрытие пунктов аудита 2026-12-30: 2FA, автоповтор чеков, IP посетителей. |
+| [migrations/029_fiscal_refunds.sql](../../migrations/029_fiscal_refunds.sql) | 35 | 0 | Чеки возврата ПРРО Checkbox. |
 | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 566 | 13 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
 | [scripts/db-restore.mjs](../../scripts/db-restore.mjs) | 94 | 3 | Restores the FULL current-database snapshot (schema + all data) from db/dump.sql into the database pointed to by DATABASE_URL. |
 | [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 152 | 5 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
@@ -216,17 +217,17 @@
 
 **Платежи.** WayForPay, Monobank, LiqPay, IBAN-QR, возвраты, чеки, фискализация Checkbox.
 
-- Читает: order_history, order_items, orders, payment_events, payment_gateways, payments
-- Пишет: order_history, orders, payment_events, payment_gateways, payments
-- Зависит от: ui, db, i18n, security, settings, system, orders, shared, promotions, auth, cron, analytics, feeds, storefront, cart
+- Читает: fiscal_refunds, order_history, order_items, orders, payment_events, payment_gateways, payments
+- Пишет: fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments
+- Зависит от: ui, db, i18n, security, settings, system, orders, shared, promotions, auth, storefront, cron, analytics, feeds, cart
 - Используется в: customers, cart, catalog, storefront, orders, notifications, prom, settings, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx) | 45 | 2 |  |
 | [return/route.ts](../../app/%28shop%29/checkout/return/route.ts) | 81 | 4 |  |
-| [actions/checkbox.ts](../../app/actions/checkbox.ts) | 57 | 4 |  |
-| [actions/payments.ts](../../app/actions/payments.ts) | 819 | 16 |  |
+| [actions/checkbox.ts](../../app/actions/checkbox.ts) | 67 | 5 |  |
+| [actions/payments.ts](../../app/actions/payments.ts) | 821 | 16 |  |
 | [payments/page.tsx](../../app/admin/payments/page.tsx) | 22 | 1 |  |
 | [expire-pending/route.ts](../../app/api/cron/expire-pending/route.ts) | 64 | 1 |  |
 | [callback/route.ts](../../app/api/payments/liqpay/callback/route.ts) | 65 | 2 |  |
@@ -240,8 +241,8 @@
 | [shop/pay-form.tsx](../../components/shop/pay-form.tsx) | 266 | 1 |  |
 | [shop/payment-delivery-badges.tsx](../../components/shop/payment-delivery-badges.tsx) | 58 | 2 |  |
 | [ui/checkbox.tsx](../../components/ui/checkbox.tsx) | 30 | 1 |  |
-| [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 99 | 3 | Background issuing and automatic retry of Checkbox receipts. |
-| [lib/checkbox.ts](../../lib/checkbox.ts) | 358 | 13 | Checkbox ПРРО (програмний РРО) fiscalization. |
+| [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 194 | 5 | Background issuing and automatic retry of Checkbox receipts. |
+| [lib/checkbox.ts](../../lib/checkbox.ts) | 519 | 21 | Checkbox ПРРО (програмний РРО) fiscalization. |
 | [payments/clients.ts](../../lib/payments/clients.ts) | 710 | 23 |  |
 | [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 132 | 1 |  |
 | [payments/iban-qr.ts](../../lib/payments/iban-qr.ts) | 45 | 2 |  |
@@ -249,7 +250,7 @@
 | [payments/public-requisites.ts](../../lib/payments/public-requisites.ts) | 163 | 8 |  |
 | [payments/receipt.ts](../../lib/payments/receipt.ts) | 55 | 3 |  |
 | [payments/refund.ts](../../lib/payments/refund.ts) | 42 | 2 | Pure remaining-refund math so the admin card and gateway path stay in lockstep. |
-| [payments/settle.ts](../../lib/payments/settle.ts) | 406 | 2 |  |
+| [payments/settle.ts](../../lib/payments/settle.ts) | 408 | 2 |  |
 | [receipts/build-receipt.ts](../../lib/receipts/build-receipt.ts) | 44 | 1 | Shared, plain (non 'use server') helper for building the printable order |
 
 ## delivery
@@ -468,7 +469,7 @@
 
 **Заказы.** Создание, статусы, состав, история, склад при заказе, публичная страница заказа.
 
-- Читает: customers, order_history, order_items, orders, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
+- Читает: customers, fiscal_refunds, order_history, order_items, orders, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
 - Пишет: abandoned_carts, analytics_events, customers, order_history, order_items, orders, payments, product_questions, product_reviews, product_variants, products, stock_movements
 - Зависит от: ui, i18n, db, shared, security, storefront, payments, auth, system, notifications, cart, promotions, admin, analytics, settings, delivery, customers, prom
 - Используется в: customers, cart, catalog, payments, reviews, notifications, delivery, admin
@@ -476,9 +477,9 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 253 | 2 |  |
-| [actions/orders.ts](../../app/actions/orders.ts) | 894 | 13 |  |
+| [actions/orders.ts](../../app/actions/orders.ts) | 914 | 13 |  |
 | [actions/shop.ts](../../app/actions/shop.ts) | 1619 | 25 |  |
-| [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 25 | 1 |  |
+| [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 26 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 9 | 1 |  |
 | [orders/page.tsx](../../app/admin/orders/page.tsx) | 39 | 1 |  |
 | [orders/route.ts](../../app/api/orders/route.ts) | 69 | 2 |  |
@@ -489,7 +490,7 @@
 | [lookup/route.ts](../../app/api/v1/orders/lookup/route.ts) | 40 | 1 |  |
 | [orders/route.ts](../../app/api/v1/orders/route.ts) | 245 | 5 |  |
 | [orders/order-builder.tsx](../../components/orders/order-builder.tsx) | 456 | 2 |  |
-| [orders/order-detail.tsx](../../components/orders/order-detail.tsx) | 802 | 3 |  |
+| [orders/order-detail.tsx](../../components/orders/order-detail.tsx) | 842 | 3 |  |
 | [orders/order-receipt-section.tsx](../../components/orders/order-receipt-section.tsx) | 78 | 1 |  |
 | [orders/order-receipt.tsx](../../components/orders/order-receipt.tsx) | 141 | 1 |  |
 | [orders/orders-list.tsx](../../components/orders/orders-list.tsx) | 464 | 3 |  |

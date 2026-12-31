@@ -19,6 +19,7 @@ export default async function OrderDetailPage(props: { params: Promise<{ id: str
       items={data.items}
       history={data.history}
       receipt={data.receipt}
+      refundReceipts={data.refundReceipts}
       productSlugs={data.productSlugs}
     />
   )

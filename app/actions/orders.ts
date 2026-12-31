@@ -151,7 +151,15 @@ export async function getOrder(id: number) {
     qrDataUrl: receiptData.qrDataUrl,
     isFiscal: receiptData.isFiscal,
   }
-  return { order, items, history, receipt, productSlugs }
+  const refundReceipts = await pool
+    .query<RefundReceipt>(
+      `SELECT id, amount::float AS amount, status, fiscal_code AS "fiscalCode", fiscal_url AS "fiscalUrl"
+         FROM fiscal_refunds WHERE order_id = $1 AND status <> 'not_needed' ORDER BY id`,
+      [id],
+    )
+    .then((r) => r.rows)
+    .catch(() => []) // table not migrated yet: the order must still open
+  return { order, items, history, receipt, productSlugs, refundReceipts }
 }
 
 // Product search for the order builder.
@@ -267,6 +275,14 @@ export async function getOpsQueue() {
     overdueShipped: row.overdue_shipped,
     pendingReviews,
   }
+}
+
+export type RefundReceipt = {
+  id: number
+  amount: number
+  status: 'pending' | 'done' | 'error' | 'skipped'
+  fiscalCode: string | null
+  fiscalUrl: string | null
 }
 
 export type BulkStatusFailure = { id: number; error: string }
@@ -789,6 +805,10 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
     void notifyNewOrder(result.finalizedOrderId)
     const { reportGa4Purchase } = await import('@/lib/analytics/ga4')
     await reportGa4Purchase(result.orderNumber)
+  }
+  if (paymentStatus === 'refunded') {
+    const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
+    await queueRefundReceipts(id)
   }
   if (result.promoReleased.length > 0) {
     await addHistory(

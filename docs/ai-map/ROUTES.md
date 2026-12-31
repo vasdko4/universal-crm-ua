@@ -23,7 +23,7 @@
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:18](../../app/api/cron/db-backup/route.ts#L18) |
 | GET | /api/cron/delivery-sync | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox, orders | [delivery-sync/route.ts:26](../../app/api/cron/delivery-sync/route.ts#L26) |
-| GET | /api/cron/expire-pending | `authorizeCronRequest` | analytics_events, cron_jobs, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [expire-pending/route.ts:21](../../app/api/cron/expire-pending/route.ts#L21) |
+| GET | /api/cron/expire-pending | `authorizeCronRequest` | analytics_events, cron_jobs, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [expire-pending/route.ts:21](../../app/api/cron/expire-pending/route.ts#L21) |
 | GET | /api/cron/notification-retry | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox | [notification-retry/route.ts:18](../../app/api/cron/notification-retry/route.ts#L18) |
 | GET | /api/cron/prom-sync | `authorizeCronRequest` | cron_jobs, error_logs, product_characteristics, products, store_settings | [prom-sync/route.ts:21](../../app/api/cron/prom-sync/route.ts#L21) |
 | GET | /api/email-image | **нет** | — | [email-image/route.ts:15](../../app/api/email-image/route.ts#L15) |
@@ -38,11 +38,11 @@
 | GET | /api/pages/[id] | **нет** | — | [[id]/route.ts:8](../../app/api/pages/%5Bid%5D/route.ts#L8) |
 | PUT | /api/pages/[id] | `csrfCheck`, `getAdminUserWithWritePermission('pages')` | pages | [[id]/route.ts:24](../../app/api/pages/%5Bid%5D/route.ts#L24) |
 | GET | /api/payments/liqpay/callback | **нет** | — | [callback/route.ts:16](../../app/api/payments/liqpay/callback/route.ts#L16) |
-| POST | /api/payments/liqpay/callback | `isRateLimited('liqpay-webhook-ip')`, `liqpayVerifyCallback` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:27](../../app/api/payments/liqpay/callback/route.ts#L27) |
+| POST | /api/payments/liqpay/callback | `isRateLimited('liqpay-webhook-ip')`, `liqpayVerifyCallback` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:27](../../app/api/payments/liqpay/callback/route.ts#L27) |
 | GET | /api/payments/monobank/callback | **нет** | — | [callback/route.ts:17](../../app/api/payments/monobank/callback/route.ts#L17) |
-| POST | /api/payments/monobank/callback | `isRateLimited('mono-webhook')`, `isRateLimited('mono-webhook-ip')` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:28](../../app/api/payments/monobank/callback/route.ts#L28) |
+| POST | /api/payments/monobank/callback | `isRateLimited('mono-webhook')`, `isRateLimited('mono-webhook-ip')` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:28](../../app/api/payments/monobank/callback/route.ts#L28) |
 | GET | /api/payments/wayforpay/callback | **нет** | — | [callback/route.ts:18](../../app/api/payments/wayforpay/callback/route.ts#L18) |
-| POST | /api/payments/wayforpay/callback | `isRateLimited('wfp-webhook-ip')`, `wayforpayVerifyCallback` | analytics_events, customers, error_logs, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:43](../../app/api/payments/wayforpay/callback/route.ts#L43) |
+| POST | /api/payments/wayforpay/callback | `isRateLimited('wfp-webhook-ip')`, `wayforpayVerifyCallback` | analytics_events, customers, error_logs, fiscal_refunds, notification_outbox, order_history, orders, payment_events, payments, product_variants, products, promotion_reservations, promotion_usages, promotions, stock_movements | [callback/route.ts:43](../../app/api/payments/wayforpay/callback/route.ts#L43) |
 | GET | /api/questions | **нет** | — | [questions/route.ts:6](../../app/api/questions/route.ts#L6) |
 | POST | /api/questions | `csrfCheck`, `isRateLimited('questions')` | product_questions | [questions/route.ts:25](../../app/api/questions/route.ts#L25) |
 | DELETE | /api/questions/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | admin_logs, error_logs, product_questions | [[id]/route.ts:25](../../app/api/questions/%5Bid%5D/route.ts#L25) |
@@ -115,7 +115,7 @@
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
 | /admin/modal-ads | `requirePermission('modal_ads')` | modal_ads | [modal-ads/page.tsx:6](../../app/admin/modal-ads/page.tsx#L6) |
 | /admin/orders | `requirePermission('orders')` | orders | [orders/page.tsx:7](../../app/admin/orders/page.tsx#L7) |
-| /admin/orders/[id] | `requirePermission('orders')` | order_history, order_items, orders, payments, products, store_settings | [[id]/page.tsx:9](../../app/admin/orders/%5Bid%5D/page.tsx#L9) |
+| /admin/orders/[id] | `requirePermission('orders')` | fiscal_refunds, order_history, order_items, orders, payments, products и ещё 1 | [[id]/page.tsx:9](../../app/admin/orders/%5Bid%5D/page.tsx#L9) |
 | /admin/orders/new | `requireWritePermission('orders')` | — | [new/page.tsx:6](../../app/admin/orders/new/page.tsx#L6) |
 | /admin/pages | `requirePermission('pages')` | pages | [pages/page.tsx:8](../../app/admin/pages/page.tsx#L8) |
 | /admin/payments | `requirePermission('payments')` | payment_gateways, payment_methods, payments | [payments/page.tsx:9](../../app/admin/payments/page.tsx#L9) |
@@ -208,9 +208,10 @@
 | updateCategory | `assertWritePermission('categories')` | categories | [actions/categories.ts:146](../../app/actions/categories.ts#L146) |
 | deleteCategory | `assertWritePermission('categories')` | categories, product_category | [actions/categories.ts:208](../../app/actions/categories.ts#L208) |
 | toggleCategoryVisibility | `assertWritePermission('categories')` | categories | [actions/categories.ts:229](../../app/actions/categories.ts#L229) |
-| testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:27](../../app/actions/checkbox.ts#L27) |
-| checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:34](../../app/actions/checkbox.ts#L34) |
-| fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:52](../../app/actions/checkbox.ts#L52) |
+| testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:28](../../app/actions/checkbox.ts#L28) |
+| checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
+| fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
+| fiscalizeRefundAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:62](../../app/actions/checkbox.ts#L62) |
 | getCronJobsAdmin | **нет** | — | [actions/cron.ts:21](../../app/actions/cron.ts#L21) |
 | setCronJobEnabledAction | **нет** | — | [actions/cron.ts:40](../../app/actions/cron.ts#L40) |
 | runCronJobNow | `isRateLimited('cron-run-now')` | — | [actions/cron.ts:66](../../app/actions/cron.ts#L66) |
@@ -280,15 +281,15 @@
 | listOrders | `assertPermission('orders')` | — | [actions/orders.ts:32](../../app/actions/orders.ts#L32) |
 | getOrderStats | `assertPermission('orders')` | — | [actions/orders.ts:123](../../app/actions/orders.ts#L123) |
 | getOrder | `assertPermission('orders')` | — | [actions/orders.ts:136](../../app/actions/orders.ts#L136) |
-| searchProductsForOrder | `assertPermission('orders')` | — | [actions/orders.ts:158](../../app/actions/orders.ts#L158) |
-| getOpsQueue | `assertPermission('dashboard')` | — | [actions/orders.ts:226](../../app/actions/orders.ts#L226) |
-| bulkUpdateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | — | [actions/orders.ts:274](../../app/actions/orders.ts#L274) |
-| refundOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `isRateLimited('order-refund')` | — | [actions/orders.ts:299](../../app/actions/orders.ts#L299) |
-| createOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')` | order_history, order_items, orders | [actions/orders.ts:331](../../app/actions/orders.ts#L331) |
-| updateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:559](../../app/actions/orders.ts#L559) |
-| updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:696](../../app/actions/orders.ts#L696) |
-| updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:811](../../app/actions/orders.ts#L811) |
-| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:883](../../app/actions/orders.ts#L883) |
+| searchProductsForOrder | `assertPermission('orders')` | — | [actions/orders.ts:166](../../app/actions/orders.ts#L166) |
+| getOpsQueue | `assertPermission('dashboard')` | — | [actions/orders.ts:234](../../app/actions/orders.ts#L234) |
+| bulkUpdateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | — | [actions/orders.ts:290](../../app/actions/orders.ts#L290) |
+| refundOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `isRateLimited('order-refund')` | — | [actions/orders.ts:315](../../app/actions/orders.ts#L315) |
+| createOrder | `assertWritePermission('orders')`, `assertWritePermission('payments')` | order_history, order_items, orders | [actions/orders.ts:347](../../app/actions/orders.ts#L347) |
+| updateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:575](../../app/actions/orders.ts#L575) |
+| updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:712](../../app/actions/orders.ts#L712) |
+| updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:831](../../app/actions/orders.ts#L831) |
+| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:903](../../app/actions/orders.ts#L903) |
 | getPages | `assertPermission('pages')` | — | [actions/pages.ts:44](../../app/actions/pages.ts#L44) |
 | getPageById | `assertPermission('pages')` | — | [actions/pages.ts:62](../../app/actions/pages.ts#L62) |
 | getPublicPublishedPages | **нет** | — | [actions/pages.ts:70](../../app/actions/pages.ts#L70) |
@@ -303,8 +304,8 @@
 | getPaymentEvents | `assertPermission('payments')` | — | [actions/payments.ts:201](../../app/actions/payments.ts#L201) |
 | createPayment | `assertWritePermission('payments')`, `isRateLimited('payment-create')` | payments | [actions/payments.ts:230](../../app/actions/payments.ts#L230) |
 | refreshPaymentStatus | `assertWritePermission('payments')`, `isRateLimited('payment-status')` | — | [actions/payments.ts:348](../../app/actions/payments.ts#L348) |
-| refundPayment | `assertWritePermission('payments')`, `isRateLimited('refund-payment')` | — | [actions/payments.ts:526](../../app/actions/payments.ts#L526) |
-| markPaymentPaid | `assertWritePermission('payments')` | — | [actions/payments.ts:785](../../app/actions/payments.ts#L785) |
+| refundPayment | `assertWritePermission('payments')`, `isRateLimited('refund-payment')` | — | [actions/payments.ts:528](../../app/actions/payments.ts#L528) |
+| markPaymentPaid | `assertWritePermission('payments')` | — | [actions/payments.ts:787](../../app/actions/payments.ts#L787) |
 | getProducts | `assertPermission('products')` | — | [actions/products.ts:53](../../app/actions/products.ts#L53) |
 | getProduct | `assertPermission('products')` | — | [actions/products.ts:126](../../app/actions/products.ts#L126) |
 | createProduct | `assertWritePermission('products')` | products | [actions/products.ts:563](../../app/actions/products.ts#L563) |

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1887. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1898. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -37,7 +37,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 6557 | function | 48 |  |
+| **getAdminDictionary** | 6563 | function | 48 |  |
 
 ### lib/i18n/client.tsx
 
@@ -424,7 +424,7 @@
 | **getAdminUserWithPermission** | 408 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 417 | function | 12 |  |
 | **assertOwner** | 424 | function | 13 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 433 | function | 94 |  |
+| **assertWritePermission** | 433 | function | 95 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -667,7 +667,7 @@
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
 | **dbForClient** | 108 | function | 29 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 21 | Run `fn` in a single Postgres transaction on one connection. |
+| **withDbClient** | 117 | function | 22 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -786,10 +786,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| candidate | 18 | function | 1 | Form values with blank secrets filled from the saved settings. |
-| **testCheckbox** | 27 | function | 1 |  |
-| **checkboxShift** | 34 | function | 1 |  |
-| **fiscalizeOrderAction** | 52 | function | 1 | Manual fiscalization from the order card (COD, or retry after an error). |
+| candidate | 19 | function | 1 | Form values with blank secrets filled from the saved settings. |
+| **testCheckbox** | 28 | function | 1 |  |
+| **checkboxShift** | 35 | function | 1 |  |
+| **fiscalizeOrderAction** | 53 | function | 1 | Manual fiscalization from the order card (COD, or retry after an error). |
+| **fiscalizeRefundAction** | 62 | function | 1 | Issue a return receipt by hand: after an error, or for a refund made before receipts existed. |
 
 ### app/actions/payments.ts
 
@@ -807,10 +808,10 @@
 | finalizeRefundReserve | 407 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
 | clearRefundReserve | 428 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
 | completeRefundOrderSideEffects | 446 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
-| reconcilePendingRefundAtGateway | 491 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
-| **refundPayment** | 526 | function | 2 |  |
-| runRefund | 553 | function | 1 |  |
-| **markPaymentPaid** | 785 | function | 1 |  |
+| reconcilePendingRefundAtGateway | 493 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
+| **refundPayment** | 528 | function | 2 |  |
+| runRefund | 555 | function | 1 |  |
+| **markPaymentPaid** | 787 | function | 1 |  |
 
 ### app/admin/payments/page.tsx
 
@@ -912,27 +913,37 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **runFiscalReceipt** | 19 | function | 2 | Issue the receipt and schedule (or cancel) the next attempt. |
-| **queueFiscalReceipt** | 54 | function | 1 | Queue the receipt of a just-paid order and issue it once the response is sent. |
-| **retryDueFiscalReceipts** | 77 | function | 1 | Retry due receipts. Called by the expire-pending cron. |
+| **runFiscalReceipt** | 20 | function | 2 | Issue the receipt and schedule (or cancel) the next attempt. |
+| **queueFiscalReceipt** | 57 | function | 1 | Queue the receipt of a just-paid order and issue it once the response is sent. |
+| **queueRefundReceipts** | 85 | function | 5 | Queue a return receipt for whatever part of the order's refunded money has none yet. |
+| **runRefundReceipt** | 126 | function | 3 | Issue one return receipt and schedule (or cancel) the next attempt. |
+| **retryDueFiscalReceipts** | 156 | function | 1 | Retry due receipts. Called by the expire-pending cron. |
 
 ### lib/checkbox.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **checkboxApiBase** | 23 | function | 2 |  |
-| **isCheckboxConfigured** | 27 | function | 4 |  |
-| kopiyky | 50 | function | 1 |  |
-| **buildReceiptPayload** | 58 | function | 1 | Build a Checkbox sell-receipt payload. |
-| checkboxFetch | 112 | function | 2 |  |
-| cashierToken | 153 | function | 2 |  |
-| asCashier | 165 | function | 4 |  |
-| **getShiftState** | 186 | function | 5 |  |
-| ensureShiftOpen | 197 | function | 2 |  |
-| **openShift** | 209 | function | 1 |  |
-| **closeShift** | 214 | function | 1 |  |
-| **testCheckboxConnection** | 219 | function | 1 |  |
-| **fiscalizeOrder** | 248 | function | 2 | Issue (or re-read) the fiscal receipt for an order. |
+| **checkboxApiBase** | 24 | function | 2 |  |
+| **isCheckboxConfigured** | 28 | function | 6 |  |
+| kopiyky | 54 | function | 2 |  |
+| **buildReceiptPayload** | 62 | function | 1 | Build a Checkbox sell-receipt payload. |
+| **buildRefundReceiptPayload** | 122 | function | 1 | Turn a sell payload into the return receipt for it. |
+| checkboxFetch | 151 | function | 2 |  |
+| cashierToken | 192 | function | 2 |  |
+| asCashier | 204 | function | 5 |  |
+| **getShiftState** | 225 | function | 5 |  |
+| ensureShiftOpen | 236 | function | 2 |  |
+| **openShift** | 248 | function | 1 |  |
+| **closeShift** | 253 | function | 1 |  |
+| **testCheckboxConnection** | 258 | function | 1 |  |
+| readReceipt | 286 | function | 2 |  |
+| sendReceipt | 301 | function | 2 | Send a receipt and wait briefly for the signature. |
+| loadOrder | 321 | function | 3 |  |
+| sellPayload | 332 | function | 2 |  |
+| receiptNote | 359 | function | 2 |  |
+| saveSaleDone | 369 | function | 2 |  |
+| **fiscalizeOrder** | 383 | function | 2 | Issue (or re-read) the fiscal receipt for an order. |
+| **fiscalizeRefund** | 440 | function | 1 | Issue (or re-read) one return receipt from fiscal_refunds. |
 
 ### lib/payments/clients.ts
 
@@ -1015,7 +1026,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **settlePayment** | 17 | function | 7 | Applies a verified gateway status update to the payment record and the linked storefront order (matched by orderReference === orders.orderN… |
-| flagPaidAfterCancel | 384 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
+| flagPaidAfterCancel | 386 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
 
 ### lib/receipts/build-receipt.ts
 
@@ -2155,16 +2166,16 @@
 | **listOrders** | 32 | function | 4 |  |
 | **getOrderStats** | 123 | function | 2 |  |
 | **getOrder** | 136 | function | 2 |  |
-| **searchProductsForOrder** | 158 | function | 1 | Product search for the order builder. |
-| addHistory | 216 | function | 3 |  |
-| **getOpsQueue** | 226 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 274 | function | 1 |  |
-| **refundOrder** | 299 | function | 1 |  |
-| **createOrder** | 331 | function | 2 |  |
-| **updateOrderStatus** | 559 | function | 3 |  |
-| **updateOrderPayment** | 696 | function | 1 |  |
-| **updateOrderDelivery** | 811 | function | 2 |  |
-| **updateOrderNote** | 883 | function | 1 |  |
+| **searchProductsForOrder** | 166 | function | 1 | Product search for the order builder. |
+| addHistory | 224 | function | 3 |  |
+| **getOpsQueue** | 234 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 290 | function | 1 |  |
+| **refundOrder** | 315 | function | 1 |  |
+| **createOrder** | 347 | function | 2 |  |
+| **updateOrderStatus** | 575 | function | 3 |  |
+| **updateOrderPayment** | 712 | function | 1 |  |
+| **updateOrderDelivery** | 831 | function | 2 |  |
+| **updateOrderNote** | 903 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -2272,9 +2283,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 63 | function | 1 |  |
-| formatDate | 69 | function | 1 |  |
-| **OrderDetail** | 81 | component | 1 |  |
+| money | 65 | function | 1 |  |
+| formatDate | 71 | function | 1 |  |
+| **OrderDetail** | 83 | component | 1 |  |
 
 ### components/orders/order-receipt-section.tsx
 
@@ -3646,7 +3657,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 45 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 47 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 141 | function | 3 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -3746,7 +3757,7 @@
 | safeContext | 89 | function | 1 |  |
 | describeError | 116 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 128 | function | 1 |  |
-| **reportError** | 138 | function | 36 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 138 | function | 38 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 
 ### lib/version.ts
 
@@ -3951,7 +3962,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **normalizeUaPhone** | 2 | function | 16 | Ukrainian phone normalization to +380XXXXXXXXX. |
+| **normalizeUaPhone** | 2 | function | 17 | Ukrainian phone normalization to +380XXXXXXXXX. |
 | uaNationalDigits | 12 | function | 1 | National 9-digit subscriber number, if the input looks like a UA number in progress. |
 | **formatUaPhoneInput** | 24 | function | 5 | Live input mask for Ukrainian mobiles: +380 XX XXX XX XX. |
 | **formatUaPhoneDisplay** | 34 | function | 0 |  |

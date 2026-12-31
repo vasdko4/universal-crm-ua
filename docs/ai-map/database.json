@@ -986,7 +986,7 @@
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
    "app/api/orders/[id]/message/route.ts#POST",
-   "lib/checkbox.ts#fiscalizeOrder",
+   "lib/checkbox.ts#receiptNote",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
    "lib/payments/settle.ts#flagPaidAfterCancel",
@@ -1107,7 +1107,7 @@
    "app/actions/ttn.ts#createTtnForOrder",
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
-   "lib/checkbox.ts#fiscalizeOrder",
+   "lib/checkbox.ts#sellPayload",
    "lib/notifications.ts#loadOrderNotificationContext",
    "lib/shop/order-fulfillment.ts#adjustStockForOrder",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
@@ -1459,7 +1459,9 @@
    "lib/analytics/anomaly.ts#runAnomalyCheck",
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
    "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#loadOrder",
    "lib/checkbox.ts#fiscalizeOrder",
    "lib/customers/sales.ts#getCustomerSales",
    "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
@@ -1489,6 +1491,7 @@
    "lib/checkbox-queue.ts#runFiscalReceipt",
    "lib/checkbox-queue.ts#queueFiscalReceipt",
    "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#saveSaleDone",
    "lib/checkbox.ts#fiscalizeOrder",
    "lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking",
    "lib/payments/expire-pending.ts#expirePendingPayments",
@@ -2065,6 +2068,7 @@
    "app/api/payments/monobank/callback/route.ts#POST",
    "app/api/v1/orders/[number]/payment/route.ts#GET",
    "lib/analytics/financial.ts#financialPaymentsJoin",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
    "lib/customers/sales.ts#getCustomerSales",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
@@ -5031,6 +5035,100 @@
    "app/actions/storage.ts#migrateLocalPhotosToS3",
    "lib/media.ts#registerMedia",
    "lib/media.ts#backfillMedia"
+  ]
+ },
+ "fiscal_refunds": {
+  "file": "db/schema.sql",
+  "line": 997,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "order_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "receipt_id",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "amount",
+    "type": "numeric(12,2)",
+    "notNull": true
+   },
+   {
+    "name": "status",
+    "type": "varchar(20)",
+    "notNull": true
+   },
+   {
+    "name": "fiscal_code",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "fiscal_url",
+    "type": "varchar(500)",
+    "notNull": false
+   },
+   {
+    "name": "attempts",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "retry_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "order_id",
+    "references": "orders.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "receipt_id (inline)",
+    "unique": true,
+    "on": "(receipt_id)"
+   },
+   {
+    "name": "fiscal_refunds_order_idx",
+    "unique": false,
+    "on": "(order_id)"
+   },
+   {
+    "name": "fiscal_refunds_retry_idx",
+    "unique": false,
+    "on": "(retry_at) WHERE retry_at IS NOT NULL"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/orders.ts#getOrder",
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#fiscalizeRefund"
+  ],
+  "writtenBy": [
+   "lib/checkbox-queue.ts#queueRefundReceipts",
+   "lib/checkbox-queue.ts#runRefundReceipt",
+   "lib/checkbox-queue.ts#retryDueFiscalReceipts",
+   "lib/checkbox.ts#fiscalizeRefund"
   ]
  }
 }
