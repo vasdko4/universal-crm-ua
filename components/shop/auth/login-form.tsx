@@ -8,6 +8,7 @@ import { authClient } from '@/lib/auth-client'
 import { useAuthDialog } from '@/components/shop/auth/auth-dialog'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
+import { authCallFailed } from '@/lib/shop/action-failed'
 import { safeInternalPath } from '@/lib/safe-url'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,11 +27,14 @@ export function LoginForm() {
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const { error } = await authClient.signIn.email({ email: email.trim().toLowerCase(), password })
+    const { error } = await authClient.signIn
+      .email({ email: email.trim().toLowerCase(), password })
+      .catch(authCallFailed)
     setLoading(false)
     if (error) {
       // 429 = triggered the brute-force protection (5 attempts / 2 minutes).
-      setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidCredentials)
+      if (error.status === 0) setError(t.account.genericError)
+      else setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidCredentials)
       return
     }
     // Honor ?redirect= but only allow same-site paths to prevent open redirects.

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2028. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2039. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 254 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 258 | function | 1 |  |
-| PAIRS | 261 | function | 1 |  |
-| **serverMessage** | 269 | function | 3 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 255 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 259 | function | 1 |  |
+| PAIRS | 262 | function | 1 |  |
+| **serverMessage** | 270 | function | 3 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -343,7 +343,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ForgotPasswordForm** | 13 | component | 1 |  |
+| **ForgotPasswordForm** | 14 | component | 1 |  |
 
 ### components/shop/auth/google-sign-in-button.tsx
 
@@ -356,7 +356,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **LoginForm** | 16 | component | 2 |  |
+| **LoginForm** | 17 | component | 2 |  |
 
 ### components/shop/auth/phone-guard.tsx
 
@@ -368,19 +368,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhoneRequiredDialog** | 18 | component | 1 | Blocking dialog shown to customers without a phone number (e.g. |
+| **PhoneRequiredDialog** | 19 | component | 1 | Blocking dialog shown to customers without a phone number (e.g. |
 
 ### components/shop/auth/register-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **RegisterForm** | 16 | component | 2 |  |
+| **RegisterForm** | 17 | component | 2 |  |
 
 ### components/shop/auth/verify-email-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **VerifyEmailForm** | 13 | component | 1 |  |
+| **VerifyEmailForm** | 14 | component | 1 |  |
 
 ### components/staff-2fa-card.tsx
 
@@ -1191,6 +1191,8 @@
 | **novaPoshtaPrintUrl** | 203 | function | 0 |  |
 | **novaPoshtaPrintUrlMany** | 210 | function | 2 | One PDF with labels for several waybills (bulk print). |
 | **novaPoshtaTrackingUrl** | 216 | function | 1 |  |
+| **carrierTrackingUrl** | 221 | function | 3 | Public tracking page of the carrier; null for a courier or a pickup. |
+| **isNovaPoshtaOrder** | 230 | function | 3 | Orders without a method are old ones: only Nova Poshta gives out waybills here. |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -1980,7 +1982,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendMail** | 27 | function | 12 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
+| **sendMail** | 28 | function | 12 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
 
 ### lib/notifications.ts
 
@@ -2016,12 +2018,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 6 | function | 1 |  |
-| esc | 13 | function | 1 |  |
-| safeUrl | 23 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
-| **isValidOrderMessageKind** | 36 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
-| **isValidOrderMessageChannel** | 47 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
-| **buildOrderMessage** | 64 | function | 4 |  |
+| money | 7 | function | 1 |  |
+| esc | 14 | function | 1 |  |
+| safeUrl | 24 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
+| **isValidOrderMessageKind** | 37 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
+| **isValidOrderMessageChannel** | 48 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
+| **buildOrderMessage** | 65 | function | 4 |  |
 
 ## cron — Планировщик
 
@@ -2502,9 +2504,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| InfoRow | 17 | component | 1 |  |
-| **generateMetadata** | 37 | function | 0 |  |
-| **MyOrderDetailPage** | 43 | component | 0 |  |
+| InfoRow | 18 | component | 1 |  |
+| **generateMetadata** | 38 | function | 0 |  |
+| **MyOrderDetailPage** | 44 | component | 0 |  |
 
 ### app/(shop)/account/(protected)/orders/page.tsx
 
@@ -2778,14 +2780,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductQuestions** | 21 | component | 2 |  |
+| **ProductQuestions** | 22 | component | 2 |  |
 
 ### components/shop/product-reviews.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| Stars | 25 | component | 1 |  |
-| **ProductReviews** | 38 | component | 2 |  |
+| Stars | 26 | component | 1 |  |
+| **ProductReviews** | 39 | component | 2 |  |
 
 ### components/shop/template-preview.tsx
 
@@ -3347,9 +3349,9 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | uploadToBlob | 16 | function | 2 | Removing a photo from a form only drops the link: the form may not be saved and other products may use the file. |
-| **ImageUploader** | 29 | component | 4 |  |
-| **reorderItems** | 131 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
-| **ImageGalleryUploader** | 139 | component | 1 |  |
+| **ImageUploader** | 30 | component | 4 |  |
+| **reorderItems** | 132 | function | 1 | Pure reorder helper for the gallery drag-and-drop: moves the item at `from` to position `to`, shifting the rest. |
+| **ImageGalleryUploader** | 140 | component | 1 |  |
 
 ### components/products/inline-edit-cell.tsx
 
@@ -3610,15 +3612,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getStoreSettings** | 60 | function | 0 | Admin-only: full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
-| **getPublicStoreSettings** | 72 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
-| keepSecret | 81 | function | 1 |  |
-| writeStoreSettings | 86 | function | 1 |  |
-| validateStoreSettingsInput | 234 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
-| **updateStoreSettings** | 271 | function | 1 |  |
-| **clearSiteCache** | 321 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
-| **getGoogleAuthEnabled** | 343 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
-| **sendTestEmail** | 355 | function | 1 | Sends a test email using the current SMTP settings. |
+| **getStoreSettings** | 61 | function | 0 | Admin-only: full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getPublicStoreSettings** | 73 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
+| keepSecret | 82 | function | 1 |  |
+| writeStoreSettings | 87 | function | 1 |  |
+| validateStoreSettingsInput | 252 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
+| **updateStoreSettings** | 289 | function | 1 |  |
+| **clearSiteCache** | 339 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
+| **getGoogleAuthEnabled** | 361 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
+| **sendTestEmail** | 373 | function | 1 | Sends a test email using the current SMTP settings. |
 
 ### app/actions/settings.ts
 
@@ -3677,7 +3679,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **EmailSection** | 64 | component | 1 |  |
+| **EmailSection** | 66 | component | 1 |  |
 
 ### components/settings/general-tab.tsx
 
@@ -3952,9 +3954,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| ViberIcon | 13 | component | 1 | Brand glyphs (lucide has no brand icons). |
-| TelegramIcon | 22 | component | 1 |  |
-| WhatsAppIcon | 30 | component | 1 |  |
+| ViberIcon | 14 | component | 1 | Brand glyphs (lucide has no brand icons). |
+| TelegramIcon | 23 | component | 1 |  |
+| WhatsAppIcon | 31 | component | 1 |  |
 | **ContactWidgetButton** | 77 | component | 1 |  |
 
 ### components/shop/copy-requisites.tsx
@@ -4045,12 +4047,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProfileForm** | 33 | component | 1 |  |
-| SectionHead | 469 | component | 1 |  |
-| Field | 496 | component | 1 |  |
-| StepLabel | 516 | component | 1 |  |
-| LockedNote | 524 | component | 1 |  |
-| Banner | 533 | component | 1 |  |
+| **ProfileForm** | 34 | component | 1 |  |
+| SectionHead | 470 | component | 1 |  |
+| Field | 497 | component | 1 |  |
+| StepLabel | 517 | component | 1 |  |
+| LockedNote | 525 | component | 1 |  |
+| Banner | 534 | component | 1 |  |
 
 ### components/shop/session-expired-redirect.tsx
 
@@ -4082,6 +4084,13 @@
 |---|--:|---|--:|---|
 | **StyledHeader** | 20 | component | 1 | Storefront header of every template except classic (see SiteHeader); the arrangements are described in lib/shop/template-layouts.ts. |
 
+### lib/shop/action-failed.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **actionFailed** | 5 | function | 5 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
+| **authCallFailed** | 8 | function | 3 | The same for the Better Auth client, which answers with `{ error }`. |
+
 ### lib/shop/cache.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4094,6 +4103,16 @@
 |---|--:|---|--:|---|
 | cents | 3 | function | 1 |  |
 | **combineDiscounts** | 13 | function | 2 | How a promo code and an automatic promotion add up on one order. |
+
+### lib/shop/contact-links.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| isUrl | 3 | function | 3 |  |
+| internationalDigits | 6 | function | 3 | Digits with the country code: messengers do not open the local form (067…). |
+| **whatsappHref** | 10 | function | 1 |  |
+| **viberHref** | 17 | function | 1 |  |
+| **telegramHref** | 24 | function | 1 |  |
 
 ### lib/shop/format.ts
 
@@ -4135,7 +4154,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | nationalPart | 5 | function | 1 | The 9 digits after +380. They never start with 0: that is the 0 of the local form (067…) typed after the prefix, or a number that is not co… |
-| **normalizeUaPhone** | 11 | function | 21 | Ukrainian phone normalization to +380XXXXXXXXX. |
+| **normalizeUaPhone** | 11 | function | 22 | Ukrainian phone normalization to +380XXXXXXXXX. |
 | uaNationalDigits | 21 | function | 1 | National 9-digit subscriber number, if the input looks like a UA number in progress. |
 | **formatUaPhoneInput** | 36 | function | 5 | Live input mask for Ukrainian mobiles: +380 XX XXX XX XX. |
 | **formatUaPhoneDisplay** | 46 | function | 0 |  |
@@ -4706,6 +4725,12 @@
 |---|--:|---|--:|---|
 | **keepAlive** | 9 | function | 5 | Keeps a fire-and-forget promise running past the response. |
 
+### lib/pem.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **normalizePem** | 5 | function | 1 | Rebuilds the line breaks of a PEM key. |
+
 ### lib/text.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4719,6 +4744,12 @@
 | **trimQueryJunk** | 62 | function | 1 |  |
 | **stripTags** | 66 | function | 2 |  |
 | **stripScriptAndStyle** | 78 | function | 1 | Drop `&lt;script>` / `&lt;style>` blocks (tags + body) without a backtracking regex. |
+
+### lib/tracking-codes.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **searchConsoleCode** | 2 | function | 1 | What the owner pastes for Search Console: the code itself or the whole meta tag. |
 
 ### lib/utils.ts
 

@@ -60,9 +60,12 @@ export function CatalogCategoriesMobile({
       }))
     }
     const matches = (name: string) => name.toLocaleLowerCase().includes(normalizedQuery)
+    // Every level below: a third-level category could not be found here at all.
+    const descendants = (id: number): HeaderCategory[] =>
+      (childrenOf.get(id) ?? []).flatMap((c) => [c, ...descendants(c.id)])
     const out: { parent: HeaderCategory; children: HeaderCategory[]; matchedChildIds: Set<number> | null }[] = []
     for (const parent of topCategories) {
-      const children = childrenOf.get(parent.id) ?? []
+      const children = descendants(parent.id)
       const parentMatches = matches(parent.name)
       const matchedChildren = children.filter((c) => matches(c.name))
       if (parentMatches || matchedChildren.length > 0) {

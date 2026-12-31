@@ -50,7 +50,7 @@ import {
 } from '@/app/actions/orders'
 import { createTtnForOrder, printTtnForOrder } from '@/app/actions/ttn'
 import { fiscalizeOrderAction, fiscalizeRefundAction } from '@/app/actions/checkbox'
-import { novaPoshtaTrackingUrl } from '@/lib/delivery/ttn'
+import { carrierTrackingUrl, isNovaPoshtaOrder } from '@/lib/delivery/ttn'
 import { safeOpenUrl } from '@/lib/safe-url'
 import {
   getOrderStatusOptions,
@@ -267,6 +267,9 @@ export function OrderDetail({
     })
   }
 
+  const trackingUrl =
+    order.trackingNumber && carrierTrackingUrl(order.deliveryMethod ?? 'nova_poshta', order.trackingNumber)
+
   function printLabel() {
     startTransition(async () => {
       const res = await printTtnForOrder(order.id)
@@ -288,7 +291,7 @@ export function OrderDetail({
           trackingNumber: trimmed,
           // The status belongs to the number: saving the same one again must
           // not turn a delivered parcel back into one on its way.
-          ...(trimmed === (order.trackingNumber ?? '') ? {} : { deliveryStatus: trimmed ? 'В пути' : '' }),
+          ...(trimmed === (order.trackingNumber ?? '') ? {} : { deliveryStatus: trimmed ? 'В дорозі' : '' }),
         })
         if (!res.success) {
           toast.error(res.error ?? t.toastError)
@@ -660,11 +663,11 @@ export function OrderDetail({
                   {getDeliveryMethodLabel(order.deliveryMethod, locale) ?? '—'}
                 </span>
               </div>
-              {(order.deliveryCity || order.deliveryBranch) && (
+              {(order.deliveryCity || order.deliveryBranch || order.deliveryAddress) && (
                 <div className="flex justify-between gap-4">
                   <span className="text-muted-foreground">{t.address}</span>
                   <span className="text-right text-foreground">
-                    {[order.deliveryCity, order.deliveryBranch].filter(Boolean).join(', ')}
+                    {[order.deliveryCity, order.deliveryBranch, order.deliveryAddress].filter(Boolean).join(', ')}
                   </span>
                 </div>
               )}
@@ -682,27 +685,25 @@ export function OrderDetail({
                     {t.saveTracking}
                   </Button>
                 )}
-                {canEdit && !order.trackingNumber && (order.deliveryMethod === 'nova_poshta' || !order.deliveryMethod) && (
+                {canEdit && !order.trackingNumber && isNovaPoshtaOrder(order.deliveryMethod) && (
                   <Button onClick={createTtn} disabled={isPending}>
                     {t.createTtn}
                   </Button>
                 )}
                 {order.trackingNumber && (
                   <>
-                    {canEdit && (
+                    {canEdit && isNovaPoshtaOrder(order.deliveryMethod) && (
                       <Button variant="outline" onClick={printLabel} disabled={isPending}>
                         {t.printTtn}
                       </Button>
                     )}
-                    <Button asChild variant="outline">
-                      <a
-                        href={novaPoshtaTrackingUrl(order.trackingNumber)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.trackTtn}
-                      </a>
-                    </Button>
+                    {trackingUrl && (
+                      <Button asChild variant="outline">
+                        <a href={trackingUrl} target="_blank" rel="noopener noreferrer">
+                          {t.trackTtn}
+                        </a>
+                      </Button>
+                    )}
                   </>
                 )}
               </div>
@@ -792,7 +793,9 @@ export function OrderDetail({
             <h2 className="font-semibold text-foreground">{t.notes}</h2>
             <Textarea
               value={note}
-              onChange={(e) => setNote(e.target.value.slice(0, 300))}
+              onChange={(e) => setNote(e.target.value)}
+              // The note also holds the bank details of the order: the server limit.
+              maxLength={5000}
               placeholder={t.notePlaceholder}
               className="mt-3 min-h-24"
               disabled={!canEdit}

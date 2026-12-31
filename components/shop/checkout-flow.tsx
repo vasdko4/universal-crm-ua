@@ -784,7 +784,7 @@ export function CheckoutFlow({
         deliveryMethods.find((m) => m.code === delivery)?.name ?? t.deliveryGeneric,
       )
       const deliveryPlace = isNova
-        ? [city?.name, `${branchType === 'postomat' ? t.postomat : t.branch}: ${branchQuery.trim()}`]
+        ? [city?.name, warehouse?.name ?? `${branchType === 'postomat' ? t.postomat : t.branch}: ${branchQuery.trim()}`]
             .filter(Boolean)
             .join(', ')
         : isUkr

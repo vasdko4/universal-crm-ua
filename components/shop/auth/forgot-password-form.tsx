@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { CheckCircle2, Loader2, Mail } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { useI18n } from '@/lib/i18n/client'
+import { authCallFailed } from '@/lib/shop/action-failed'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,7 +26,9 @@ export function ForgotPasswordForm() {
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const { error } = await authClient.forgetPassword.emailOtp({ email: email.trim().toLowerCase() })
+    const { error } = await authClient.forgetPassword
+      .emailOtp({ email: email.trim().toLowerCase() })
+      .catch(authCallFailed)
     setLoading(false)
     if (error) {
       setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.couldNotSendCode)
@@ -41,14 +44,13 @@ export function ForgotPasswordForm() {
     if (otp.trim().length !== 6) return setError(t.auth.otpMustBe6Digits)
     if (password.length < 8) return setError(t.auth.passwordTooShort)
     setLoading(true)
-    const { error } = await authClient.emailOtp.resetPassword({
-      email: email.trim().toLowerCase(),
-      otp: otp.trim(),
-      password,
-    })
+    const { error } = await authClient.emailOtp
+      .resetPassword({ email: email.trim().toLowerCase(), otp: otp.trim(), password })
+      .catch(authCallFailed)
     setLoading(false)
     if (error) {
-      setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidOrExpiredCode)
+      if (error.status === 0) setError(t.account.genericError)
+      else setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidOrExpiredCode)
       return
     }
     router.push(localizedPath('/account/login', locale))

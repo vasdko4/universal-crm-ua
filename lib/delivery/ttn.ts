@@ -216,3 +216,17 @@ export function novaPoshtaPrintUrlMany(apiKey: string, ttns: string[]): string {
 export function novaPoshtaTrackingUrl(ttn: string): string {
   return `https://novaposhta.ua/tracking/?cargo_number=${encodeURIComponent(ttn)}`
 }
+
+/** Public tracking page of the carrier; null for a courier or a pickup. */
+export function carrierTrackingUrl(deliveryMethod: string | null, ttn: string): string | null {
+  if (deliveryMethod === 'nova_poshta') return novaPoshtaTrackingUrl(ttn)
+  if (deliveryMethod === 'ukrposhta') {
+    return `https://track.ukrposhta.ua/tracking_UA.html?barcode=${encodeURIComponent(ttn)}`
+  }
+  return null
+}
+
+/** Orders without a method are old ones: only Nova Poshta gives out waybills here. */
+export function isNovaPoshtaOrder(deliveryMethod: string | null): boolean {
+  return !deliveryMethod || deliveryMethod === 'nova_poshta'
+}

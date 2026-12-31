@@ -16,9 +16,10 @@ import { MediaPickerButton } from '@/components/media/media-picker'
 async function uploadToBlob(file: File, fallbackError: string, locale: Locale): Promise<string> {
   const fd = new FormData()
   fd.append('file', file)
-  const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
-  const data = (await res.json()) as { url?: string; error?: string }
-  if (!res.ok || !data.url) throw new Error(data.error ? serverMessage(data.error, locale) : fallbackError)
+  // A photo over the limit of the web server is refused with an HTML page.
+  const res = await fetch('/api/admin/upload', { method: 'POST', body: fd }).catch(() => null)
+  const data = ((await res?.json().catch(() => null)) ?? {}) as { url?: string; error?: string }
+  if (!res?.ok || !data.url) throw new Error(data.error ? serverMessage(data.error, locale) : fallbackError)
   return data.url
 }
 

@@ -97,6 +97,8 @@ export function PayForm({
       } else {
         toast.info(t.statusPending)
       }
+    } catch {
+      toast.error(dict.account.genericError)
     } finally {
       setChecking(false)
     }

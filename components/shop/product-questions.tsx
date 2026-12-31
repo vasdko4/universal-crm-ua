@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { submitQuestion } from '@/app/actions/shop'
 import { useI18n } from '@/lib/i18n/client'
+import { actionFailed } from '@/lib/shop/action-failed'
 
 type Question = {
   id: number
@@ -29,7 +30,7 @@ export function ProductQuestions({ productId, questions }: { productId: number; 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
-    const res = await submitQuestion({ productId, question, authorName: name })
+    const res = await submitQuestion({ productId, question, authorName: name }).catch(actionFailed)
     setBusy(false)
     if (res.success) {
       toast.success(tp.questionSent)

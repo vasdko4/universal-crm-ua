@@ -3,7 +3,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { deliveryMethods, orders } from '@/lib/db/schema'
 import { getAdminUserWithPermission } from '@/lib/session'
-import { NP_LABELS_PER_PDF, novaPoshtaPrintUrlMany } from '@/lib/delivery/ttn'
+import { NP_LABELS_PER_PDF, isNovaPoshtaOrder, novaPoshtaPrintUrlMany } from '@/lib/delivery/ttn'
 import { parsePositiveInt } from '@/lib/api/helpers'
 import { decryptSecret } from '@/lib/secrets'
 import { isRateLimited } from '@/lib/api/rate-limit'
@@ -33,7 +33,8 @@ export async function GET(req: NextRequest) {
   if (ids.length > NP_LABELS_PER_PDF) return new NextResponse(`Max ${NP_LABELS_PER_PDF} labels per file`, { status: 400 })
 
   const rows = await db.select().from(orders).where(inArray(orders.id, ids))
-  const byId = new Map(rows.map((row) => [row.id, row]))
+  // A Ukrposhta barcode among them makes Nova Poshta refuse the whole file.
+  const byId = new Map(rows.filter((row) => isNovaPoshtaOrder(row.deliveryMethod)).map((row) => [row.id, row]))
   const ttns = ids
     .map((id) => (byId.get(id)?.trackingNumber || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32))
     .filter(Boolean)

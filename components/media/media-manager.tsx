@@ -58,7 +58,8 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
       if (fileRef.current) fileRef.current.value = ''
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
       if (!res.ok) {
-        toast.error(dict.settings.uploadErrorDefault)
+        const data = (await res.json().catch(() => ({}))) as { error?: string }
+        toast.error(data.error ?? dict.settings.uploadErrorDefault)
         return
       }
       await reload(search)

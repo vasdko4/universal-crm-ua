@@ -37,6 +37,7 @@ vi.mock('@/lib/session', async () => {
   }
   return {
     getAdminUser: async () => session.user,
+    getAdminUserWithPermission: guard,
     staffTwoFactorSatisfied: async () => true,
     assertPermission: guard,
     assertWritePermission: guard,
@@ -791,6 +792,31 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       expect(await countActiveOrders()).toBe(before)
       await pool.query(`UPDATE orders SET status = 'new', payment_status = 'paid' WHERE id = $1`, [id])
       expect(await countActiveOrders()).toBe(before + 1)
+    })
+  })
+
+  describe('Nova Poshta labels', () => {
+    it('leaves parcels of other carriers out of the file', async () => {
+      process.env.NOVA_POSHTA_API_KEY = 'np-key'
+      const [{ GET }, { printTtnForOrder }, { NextRequest }] = await Promise.all([
+        import('@/app/api/admin/np-label/route'), import('@/app/actions/ttn'), import('next/server'),
+      ])
+      const nova = await order({ delivery_method: 'nova_poshta', tracking_number: '20450000000001' })
+      const ukr = await order({ delivery_method: 'ukrposhta', tracking_number: '0500000000001' })
+      const upstream = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('%PDF'))
+      try {
+        const get = (ids: unknown[]) => GET(new NextRequest(`http://shop/api/admin/np-label?orderIds=${ids.join(',')}`))
+        expect((await get([ukr.id])).status).toBe(404)
+        expect(upstream).not.toHaveBeenCalled()
+        expect((await get([ukr.id, nova.id])).status).toBe(200)
+        expect(String(upstream.mock.calls[0][0])).toContain('20450000000001')
+        expect(String(upstream.mock.calls[0][0])).not.toContain('0500000000001')
+        expect((await printTtnForOrder(Number(ukr.id))).ok).toBe(false)
+        expect((await printTtnForOrder(Number(nova.id))).ok).toBe(true)
+      } finally {
+        upstream.mockRestore()
+        delete process.env.NOVA_POSHTA_API_KEY
+      }
     })
   })
 

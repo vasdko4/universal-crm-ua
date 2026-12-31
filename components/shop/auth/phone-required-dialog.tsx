@@ -6,6 +6,7 @@ import { saveCustomerPhone } from '@/app/actions/shop-auth'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { useI18n } from '@/lib/i18n/client'
 import { accountError } from '@/lib/i18n/account-errors'
+import { actionFailed } from '@/lib/shop/action-failed'
 import { signOut } from '@/lib/auth-client'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
@@ -29,7 +30,7 @@ export function PhoneRequiredDialog() {
     const norm = normalizeUaPhone(phone)
     if (!norm) return setError(t.invalidPhoneFormat)
     setLoading(true)
-    const res = await saveCustomerPhone(norm)
+    const res = await saveCustomerPhone(norm).catch(actionFailed)
     setLoading(false)
     if (!res.success) return setError(accountError(res.error, locale) ?? t.phoneSaveError)
     setDone(true)
@@ -38,7 +39,7 @@ export function PhoneRequiredDialog() {
   }
 
   async function onExit() {
-    await signOut()
+    await signOut().catch(() => undefined)
     window.location.href = localizedPath('/', locale)
   }
 
