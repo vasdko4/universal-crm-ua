@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 1957. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 1963. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1242,8 +1242,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **downloadImageLocally** | 14 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
-| **downloadImagesLocally** | 96 | function | 1 | Download multiple images, preserving order. |
+| **sourceFileBase** | 13 | function | 1 | File name (without extension) made from the source address: importing the same photo again gives the same file, not a copy. |
+| fingerprint | 22 | function | 1 |  |
+| samePicture | 33 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
+| currentPhotos | 44 | function | 1 | Photos the product already has. |
+| **downloadImageLocally** | 70 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
+| **downloadImagesLocally** | 163 | function | 1 | Download multiple images, preserving order. |
 
 ### lib/prom-import/hygiene.ts
 
@@ -2965,8 +2969,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| resolveSafe | 21 | function | 1 |  |
-| **serveLocalUpload** | 30 | function | 1 |  |
+| resolveSafe | 22 | function | 1 |  |
+| **serveLocalUpload** | 31 | function | 1 |  |
 
 ### components/media/media-manager.tsx
 
@@ -3016,35 +3020,38 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 31 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
-| **storefrontMediaUrl** | 41 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
-| **promMediaPath** | 57 | function | 3 | Listing/gallery `&lt;Image>` src. |
-| **promMediaPathList** | 63 | function | 1 |  |
-| **galleryMediaPath** | 68 | function | 5 | Product page gallery — 1000px Prom derivative, same-origin proxy. |
-| **galleryMediaPathList** | 74 | function | 2 |  |
-| **rewritePromHtmlImages** | 84 | function | 1 | Prom import leaves raw `&lt;img src="https://images.prom.ua/...">` in product HTML. |
+| **isProxiedMedia** | 26 | function | 32 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **cardThumbUrl** | 42 | function | 1 | The 400px copy stored next to an imported photo, on the local disk or in the S3 bucket (which has no optimizer, so a card would load the or… |
+| **storefrontMediaUrl** | 52 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
+| **promMediaPath** | 68 | function | 3 | Listing/gallery `&lt;Image>` src. |
+| **promMediaPathList** | 74 | function | 1 |  |
+| **galleryMediaPath** | 79 | function | 5 | Product page gallery — 1000px Prom derivative, same-origin proxy. |
+| **galleryMediaPathList** | 85 | function | 2 |  |
+| **rewritePromHtmlImages** | 95 | function | 1 | Prom import leaves raw `&lt;img src="https://images.prom.ua/...">` in product HTML. |
 
 ### lib/storage.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **generatedFileName** | 25 | function | 1 |  |
-| **isS3Configured** | 29 | function | 5 |  |
+| **isS3Configured** | 29 | function | 7 |  |
 | **storagePublicBase** | 33 | function | 4 |  |
-| **s3ObjectUrl** | 38 | function | 2 | Public URL for an object key in the configured bucket. |
-| **s3KeyFromUrl** | 43 | function | 1 | Object key for a URL previously produced by this driver, or null. |
-| s3Client | 51 | function | 6 |  |
-| **getStorageSettings** | 66 | function | 5 |  |
+| **s3ObjectUrl** | 38 | function | 3 | Public URL for an object key in the configured bucket. |
+| **s3KeyFromUrl** | 43 | function | 2 | Object key for a URL previously produced by this driver, or null. |
+| s3Client | 51 | function | 8 |  |
+| **getStorageSettings** | 66 | function | 7 |  |
 | **putImage** | 76 | function | 1 | Store an already-validated image body and return its public URL. |
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
-| **deleteImage** | 117 | function | 1 | Delete an image previously stored by putImage(). |
-| **testS3Connection** | 144 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
-| **listLocalPhotos** | 163 | function | 4 | Photo files currently on the local disk (for the migration tool). |
-| **deleteLocalPhoto** | 179 | function | 1 | Delete one photo file from the local disk by bare file name. |
-| **copyLocalPhotoToS3** | 190 | function | 1 | Upload one local file to the configured S3 bucket under the same name. |
-| backupBucket | 217 | function | 1 | Off-site copies go to their own bucket (BACKUP_S3_BUCKET) with the photo storage credentials. |
-| listKeys | 229 | function | 1 |  |
-| **uploadBackupOffsite** | 247 | function | 1 | Uploads the finished dump and any local photo the bucket does not have yet, then removes the dumps `staleDumps` picks. |
+| **findStoredImage** | 120 | function | 1 | URL of a photo with this file name when the current storage already has it. |
+| **readStoredImage** | 140 | function | 1 | Bytes of a photo from the local disk or the configured bucket, or null. |
+| **deleteImage** | 157 | function | 1 | Delete an image previously stored by putImage(). |
+| **testS3Connection** | 184 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
+| **listLocalPhotos** | 203 | function | 4 | Photo files currently on the local disk (for the migration tool). |
+| **deleteLocalPhoto** | 219 | function | 1 | Delete one photo file from the local disk by bare file name. |
+| **copyLocalPhotoToS3** | 230 | function | 1 | Upload one local file to the configured S3 bucket under the same name. |
+| backupBucket | 257 | function | 1 | Off-site copies go to their own bucket (BACKUP_S3_BUCKET) with the photo storage credentials. |
+| listKeys | 269 | function | 1 |  |
+| **uploadBackupOffsite** | 287 | function | 1 | Uploads the finished dump and any local photo the bucket does not have yet, then removes the dumps `staleDumps` picks. |
 
 ### scripts/migrate-images-to-blob.mjs
 
@@ -3361,8 +3368,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| thumbUrl | 25 | function | 1 | Get thumbnail URL for product cards (400px, pre-generated during import). |
-| **ProductCard** | 32 | component | 6 |  |
+| **ProductCard** | 23 | component | 6 |  |
 
 ### components/shop/product-gallery.tsx
 
@@ -3946,7 +3952,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **LoadingImage** | 29 | component | 4 | next/image with a visible loading state. |
+| **LoadingImage** | 31 | component | 4 | next/image with a visible loading state. |
 
 ### components/shop/locale-modal.tsx
 

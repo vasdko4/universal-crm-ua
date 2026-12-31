@@ -13,7 +13,7 @@
 | [db](#db) | 47 | 5862 | 72 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5435 | 129 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, i18n, security, settings, shared и ещё 9 |
 | [delivery](#delivery) | 13 | 2255 | 50 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, auth, settings и ещё 4 |
-| [prom](#prom) | 19 | 4359 | 116 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 10 |
+| [prom](#prom) | 19 | 4427 | 120 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, ui, catalog, auth и ещё 10 |
 | [analytics](#analytics) | 25 | 5255 | 132 | abandoned_carts, admin_logs, analytics_events, geo_cache, locale_by_ip, notification_outbox и ещё 6 | i18n, security, system, ui, shared, db и ещё 8 |
 | [feeds](#feeds) | 10 | 884 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 20 | 4680 | 93 | modal_ads, order_history, promotion_reservations, promotion_usages, promotions | ui, i18n, db, shared, storefront, auth и ещё 7 |
@@ -24,14 +24,14 @@
 | [customers](#customers) | 28 | 2860 | 65 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, storefront, shared, auth, orders и ещё 6 |
 | [reviews](#reviews) | 14 | 1894 | 50 | product_questions, product_reviews | ui, security, shared, storefront, auth, orders и ещё 3 |
 | [content](#content) | 20 | 3328 | 58 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
-| [media](#media) | 18 | 1612 | 59 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
-| [catalog](#catalog) | 62 | 11549 | 169 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
+| [media](#media) | 18 | 1664 | 62 | articles, categories, media_library, modal_ads, order_items, pages и ещё 3 | ui, auth, settings, security, db, i18n и ещё 4 |
+| [catalog](#catalog) | 62 | 11547 | 168 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 15 |
 | [settings](#settings) | 23 | 4490 | 61 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, auth и ещё 9 |
 | [system](#system) | 16 | 1680 | 37 | admin_logs, error_logs | ui, i18n, db, shared, auth, security и ещё 2 |
-| [storefront](#storefront) | 38 | 11789 | 165 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
+| [storefront](#storefront) | 38 | 11792 | 165 | — | i18n, shared, ui, catalog, settings, auth и ещё 10 |
 | [admin](#admin) | 17 | 1709 | 34 | — | i18n, ui, auth, catalog, settings, orders и ещё 6 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 52 | 15660 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 52 | 15686 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 10 | 497 | 33 | customers | db, storefront, analytics, i18n |
 
 ## i18n
@@ -296,7 +296,7 @@
 | [prom-sync/route.ts](../../app/api/cron/prom-sync/route.ts) | 60 | 1 |  |
 | [settings/prom-tab.tsx](../../components/settings/prom-tab.tsx) | 213 | 1 |  |
 | [prom-import/category-lock.ts](../../lib/prom-import/category-lock.ts) | 14 | 1 | Advisory-lock identity for Prom-import category creation. |
-| [prom-import/download-images.ts](../../lib/prom-import/download-images.ts) | 110 | 2 |  |
+| [prom-import/download-images.ts](../../lib/prom-import/download-images.ts) | 178 | 6 |  |
 | [prom-import/hygiene.ts](../../lib/prom-import/hygiene.ts) | 109 | 5 | Hygiene for prom.ua imports. |
 | [prom-import/scraper.ts](../../lib/prom-import/scraper.ts) | 528 | 21 | Scrapes a Prom.ua seller's storefront (all products, photos, descriptions, |
 | [prom-import/size-families.ts](../../lib/prom-import/size-families.ts) | 77 | 3 | Prom.ua often lists each size range as its own product ("Ролики 29-33" / "Ролики 34-37") instead of one page with a selector. |
@@ -623,15 +623,15 @@
 | [upload/route.ts](../../app/api/admin/upload/route.ts) | 132 | 2 |  |
 | [media/route.ts](../../app/api/media/route.ts) | 13 | 1 |  |
 | [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) | 17 | 1 |  |
-| [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) | 54 | 2 |  |
+| [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) | 55 | 2 |  |
 | [media/media-manager.tsx](../../components/media/media-manager.tsx) | 201 | 1 |  |
 | [media/media-picker.tsx](../../components/media/media-picker.tsx) | 89 | 1 |  |
 | [api/blob-url.ts](../../lib/api/blob-url.ts) | 18 | 1 | True only for URLs that actually live in this project's Vercel Blob store. |
 | [api/image-kind.ts](../../lib/api/image-kind.ts) | 50 | 3 | Identify an uploaded image from its bytes, never from `File.type` or the original filename. |
 | [api/proxy-image.ts](../../lib/api/proxy-image.ts) | 119 | 2 |  |
 | [lib/media.ts](../../lib/media.ts) | 91 | 4 | Media library registry: every uploaded photo gets a row with alt texts, |
-| [shop/own-image-url.ts](../../lib/shop/own-image-url.ts) | 94 | 9 |  |
-| [lib/storage.ts](../../lib/storage.ts) | 287 | 17 | Product-photo storage driver. |
+| [shop/own-image-url.ts](../../lib/shop/own-image-url.ts) | 105 | 10 |  |
+| [lib/storage.ts](../../lib/storage.ts) | 327 | 19 | Product-photo storage driver. |
 | [scripts/migrate-images-to-blob.mjs](../../scripts/migrate-images-to-blob.mjs) | 85 | 2 | One-off migration: download every external (images.prom.ua) product image, upload it to Vercel Blob and rewrite the URLs in `products.images` and `order_items.image`. |
 | [imports/sample_products.csv](../../uploads/imports/sample_products.csv) | 6 | 0 |  |
 | [imports/sample_products.xml](../../uploads/imports/sample_products.xml) | 59 | 0 |  |
@@ -685,7 +685,7 @@
 | [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 349 | 1 |  |
 | [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 206 | 1 |  |
 | [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 90 | 1 |  |
-| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 294 | 2 |  |
+| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 292 | 1 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 451 | 2 |  |
 | [shop/product-purchase-panel.tsx](../../components/shop/product-purchase-panel.tsx) | 345 | 3 |  |
 | [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 89 | 1 |  |
@@ -799,7 +799,7 @@
 | [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 191 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 628 | 27 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
-| [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 58 | 1 |  |
+| [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 119 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 186 | 1 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 551 | 6 |  |
@@ -909,7 +909,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 131 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 157 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |

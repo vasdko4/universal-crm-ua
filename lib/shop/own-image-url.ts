@@ -35,6 +35,17 @@ export function isProxiedMedia(src: string | null | undefined): boolean {
 }
 
 /**
+ * The 400px copy stored next to an imported photo, on the local disk or in the
+ * S3 bucket (which has no optimizer, so a card would load the original). Photos
+ * uploaded by hand have no copy: the card must fall back to the original.
+ */
+export function cardThumbUrl(src: string): string {
+  const own = src.startsWith('/uploads/') || (/^https?:/i.test(src) && isProxiedMedia(src))
+  if (!own || src.endsWith('-thumb.webp')) return src
+  return src.replace(/(\/products\/[^/?#]+)\.webp$/, '$1-thumb.webp')
+}
+
+/**
  * Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG
  * don't advertise a marketplace CDN. Local and Blob URLs stay as-is.
  */

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   if (process.env.VERCEL) return new NextResponse('Not found', { status: 404 })
-  const { serveLocalUpload } = await import(/* turbopackIgnore: true */ './serve-local')
+  const { serveLocalUpload } = await import('./serve-local')
   const { path } = await context.params
   return serveLocalUpload(path)
 }
