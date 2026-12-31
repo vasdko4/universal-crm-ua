@@ -481,6 +481,8 @@ async function completeRefundOrderSideEffects(
       })
     }
   }
+  const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
+  await queueRefundReceipts(linked.id)
 }
 
 /**

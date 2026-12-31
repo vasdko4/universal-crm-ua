@@ -63,7 +63,7 @@ function parseSchema() {
     // Comments may contain semicolons or apostrophes; blank them, keep offsets.
     const sql = readFileSync(join(ROOT, file), 'utf8').replace(/--[^\n]*/g, (c) => ' '.repeat(c.length))
     const lineAt = (i) => sql.slice(0, i).split('\n').length
-    for (const m of sql.matchAll(new RegExp(`CREATE TABLE IF NOT EXISTS\\s+${name}\\s*\\(\\n([\\s\\S]*?)\\n\\);`, 'gi'))) {
+    for (const m of sql.matchAll(new RegExp(`CREATE TABLE\\s+(?:IF NOT EXISTS\\s+)?${name}\\s*\\(\\n([\\s\\S]*?)\\n\\s*\\);`, 'gi'))) {
       const t = (tables[m[1]] ??= { file, line: lineAt(m.index), columns: [], foreignKeys: [], indexes: [] })
       for (const line of m[2].split('\n')) {
         const def = line.trim().replace(/,$/, '')

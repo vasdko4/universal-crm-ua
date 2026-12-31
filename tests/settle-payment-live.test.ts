@@ -19,7 +19,7 @@ const { ga4, fiscal, ads, report, state } = vi.hoisted(() => ({
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }))
 vi.mock('@/lib/analytics/ga4', () => ({ reportGa4Purchase: ga4 }))
-vi.mock('@/lib/checkbox-queue', () => ({ queueFiscalReceipt: fiscal }))
+vi.mock('@/lib/checkbox-queue', () => ({ queueRefundReceipts: async () => {}, queueFiscalReceipt: fiscal }))
 vi.mock('@/lib/ads/offline-conversions', () => ({ uploadOfflineConversion: ads }))
 vi.mock('@/lib/server-errors', () => ({ reportError: report }))
 vi.mock('@/lib/notifications', () => ({ notifyNewOrder: vi.fn(async () => {}) }))

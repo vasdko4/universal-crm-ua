@@ -370,6 +370,8 @@ export async function settlePayment(
       } else if (releaseGoods) {
         await restoreStockOnce(order.id)
       }
+      const { queueRefundReceipts } = await import('@/lib/checkbox-queue')
+      await queueRefundReceipts(order.id)
     }
   }
 
