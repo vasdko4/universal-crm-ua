@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { storefrontMediaUrl, rewritePromHtmlImages, promMediaPath, isProxiedMedia } from '@/lib/shop/own-image-url'
+import { cardThumbUrl, storefrontMediaUrl, rewritePromHtmlImages, promMediaPath, isProxiedMedia } from '@/lib/shop/own-image-url'
 import { parseAllowedImageUrl } from '@/lib/api/safe-image-url'
 
 describe('storefrontMediaUrl', () => {
@@ -73,5 +73,21 @@ describe('parseAllowedImageUrl extra hosts', () => {
     expect(parseAllowedImageUrl('https://foo.public.blob.vercel-storage.com/a.webp')?.hostname).toBe(
       'foo.public.blob.vercel-storage.com',
     )
+  })
+})
+
+describe('cardThumbUrl', () => {
+  it('uses the small copy on the disk and in the bucket only', () => {
+    expect(cardThumbUrl('/uploads/products/a.webp')).toBe('/uploads/products/a-thumb.webp')
+    expect(cardThumbUrl('https://img.example.com/products/a.webp')).toBe('https://img.example.com/products/a-thumb.webp')
+    for (const same of [
+      '/uploads/products/a-thumb.webp',
+      '/uploads/products/a.gif',
+      '/products/demo.webp',
+      'https://x.public.blob.vercel-storage.com/products/a.webp',
+      '/api/media?src=https%3A%2F%2Fimages.prom.ua%2F1.webp',
+    ]) {
+      expect(cardThumbUrl(same)).toBe(same)
+    }
   })
 })

@@ -15,19 +15,10 @@ import { fillTemplate } from '@/lib/i18n/dictionaries'
 import { pluralize } from '@/lib/i18n/plural'
 import { FavoriteButton } from '@/components/shop/favorite-button'
 import { OneClickBuyButton } from '@/components/shop/one-click-buy'
-import { isProxiedMedia } from '@/lib/shop/own-image-url'
+import { cardThumbUrl, isProxiedMedia } from '@/lib/shop/own-image-url'
 import { cn } from '@/lib/utils'
 
 const IMAGE_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 20vw, 16vw'
-
-/** Get thumbnail URL for product cards (400px, pre-generated during import).
- *  Falls back to original if thumbnail doesn't exist (old imports). */
-function thumbUrl(src: string): string {
-  if (src.startsWith('/uploads/products/') && src.endsWith('.webp') && !src.endsWith('-thumb.webp')) {
-    return src.replace(/\.webp$/, '-thumb.webp')
-  }
-  return src
-}
 
 export function ProductCard({ product, priority = false }: { product: ShopProduct; priority?: boolean }) {
   const { add } = useCart()
@@ -53,6 +44,11 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
   // it is mounted on demand. Rendering it upfront doubled the number of
   // <img> tags (and srcset strings) in every listing page's HTML.
   const [showHover, setShowHover] = useState(false)
+
+  // Not every photo has a small copy.
+  const [noThumb, setNoThumb] = useState<string[]>([])
+  const cardSrc = (src: string) => (noThumb.includes(src) ? src : cardThumbUrl(src))
+  const dropThumb = (src: string) => setNoThumb((list) => (list.includes(src) ? list : [...list, src]))
 
   const nameRef = useRef<HTMLAnchorElement>(null)
   const [truncated, setTruncated] = useState(false)
@@ -120,7 +116,8 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           {primary ? (
             <>
               <LoadingImage
-                src={thumbUrl(primary) || '/placeholder.svg'}
+                src={cardSrc(primary)}
+                onFailed={() => dropThumb(primary)}
                 alt={product.name}
                 fill
                 sizes={IMAGE_SIZES}
@@ -141,7 +138,8 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               />
               {hoverImage && showHover && (
                 <Image
-                  src={thumbUrl(hoverImage)}
+                  src={cardSrc(hoverImage)}
+                  onError={() => dropThumb(hoverImage)}
                   alt=""
                   fill
                   sizes={IMAGE_SIZES}

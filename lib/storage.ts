@@ -10,7 +10,7 @@
 // Server-side only: reads settings (including the decrypted secret key) via
 // getStoreSettingsInternal(). Never import into a client component.
 import { createReadStream } from 'node:fs'
-import { mkdir, writeFile, unlink, readdir, readFile, stat } from 'node:fs/promises'
+import { mkdir, writeFile, unlink, readdir, readFile, stat, utimes } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
@@ -111,6 +111,46 @@ export async function putImageNamed(body: Buffer, fileName: string, contentType:
   await mkdir(LOCAL_UPLOAD_DIR, { recursive: true })
   await writeFile(join(LOCAL_UPLOAD_DIR, fileName), body)
   return `${LOCAL_URL_PREFIX}${fileName}`
+}
+
+/**
+ * URL of a photo with this file name when the current storage already has it.
+ * Vercel Blob adds a random suffix to names, so nothing is ever found there.
+ */
+export async function findStoredImage(fileName: string): Promise<string | null> {
+  const s = await getStorageSettings()
+  try {
+    if (s.driver === 's3' && isS3Configured(s)) {
+      const { HeadObjectCommand } = await import('@aws-sdk/client-s3')
+      const key = `products/${fileName}`
+      await (await s3Client(s)).send(new HeadObjectCommand({ Bucket: s.bucket.trim(), Key: key }))
+      return s3ObjectUrl(s, key)
+    }
+    if (USE_BLOB) return null
+    // The fresh date keeps the unused-photo cleanup away until it is saved.
+    const now = new Date()
+    await utimes(join(LOCAL_UPLOAD_DIR, fileName), now, now)
+    return `${LOCAL_URL_PREFIX}${fileName}`
+  } catch {
+    return null
+  }
+}
+
+/** Bytes of a photo from the local disk or the configured bucket, or null. */
+export async function readStoredImage(url: string): Promise<Buffer | null> {
+  try {
+    if (url.startsWith(LOCAL_URL_PREFIX)) {
+      return await readFile(join(LOCAL_UPLOAD_DIR, basename(url)))
+    }
+    const s = await getStorageSettings()
+    const key = s3KeyFromUrl(s, url)
+    if (!key || !isS3Configured(s)) return null
+    const { GetObjectCommand } = await import('@aws-sdk/client-s3')
+    const res = await (await s3Client(s)).send(new GetObjectCommand({ Bucket: s.bucket.trim(), Key: key }))
+    return res.Body ? Buffer.from(await res.Body.transformToByteArray()) : null
+  } catch {
+    return null
+  }
 }
 
 /** Delete an image previously stored by putImage(). Unknown URLs are ignored. */

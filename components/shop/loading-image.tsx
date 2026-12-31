@@ -12,6 +12,8 @@ type Props = Omit<ImageProps, 'onLoadingComplete' | 'onError'> & {
   /** Called when the current src finishes loading (or fails) — lets the
    *  gallery know it is safe to preload neighbouring photos. */
   onLoaded?: () => void
+  /** Called when the src cannot be loaded, e.g. to show another one. */
+  onFailed?: () => void
 }
 
 /**
@@ -26,7 +28,7 @@ type Props = Omit<ImageProps, 'onLoadingComplete' | 'onError'> & {
  * lightbox — already are). The image itself is rendered untouched, so
  * existing hover/scale transitions keep working.
  */
-export function LoadingImage({ showSpinner = true, onLoaded, className, alt, ...props }: Props) {
+export function LoadingImage({ showSpinner = true, onLoaded, onFailed, className, alt, ...props }: Props) {
   const [loaded, setLoaded] = useState(false)
 
   return (
@@ -40,6 +42,7 @@ export function LoadingImage({ showSpinner = true, onLoaded, className, alt, ...
         }}
         onError={() => {
           setLoaded(true)
+          onFailed?.()
           onLoaded?.()
         }}
         className={className}

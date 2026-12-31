@@ -868,12 +868,12 @@ async function runImportBatch(taskId: number) {
       // Download images to local /uploads — remote URLs are never stored.
       // A re-import keeps the current photos when any download failed: a
       // network hiccup must not leave a product without its pictures.
-      const downloaded = await downloadImagesLocally(p.images || [])
       const current = existing[0]
       const oldImages = Array.isArray(current?.images) ? (current.images as string[]) : []
+      const downloaded = await downloadImagesLocally(p.images || [], oldImages)
       const keepPhotos =
         downloaded.length < Math.max(1, (p.images || []).length) && (oldImages.length > 0 || Boolean(current?.image))
-      const localImages = keepPhotos ? oldImages : downloaded
+      const localImages = keepPhotos ? oldImages : [...new Set(downloaded)]
 
       // A re-import skips the Russian page, so its Russian texts are only
       // Ukrainian copies: they fill empty fields and never replace a translation.

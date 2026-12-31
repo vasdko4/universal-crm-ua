@@ -15,8 +15,9 @@ const MIME: Record<string, string> = {
   ico: 'image/x-icon',
 }
 
-// Docker WORKDIR is /app. Override with UPLOADS_DIR if the volume is mounted elsewhere.
-const UPLOADS_ROOT = process.env.UPLOADS_DIR || '/app/public/uploads'
+// The folder lib/storage.ts writes to (/app/public/uploads in Docker). Override
+// with UPLOADS_DIR if the volume is mounted elsewhere.
+const UPLOADS_ROOT = process.env.UPLOADS_DIR || join(/* turbopackIgnore: true */ process.cwd(), 'public', 'uploads')
 
 function resolveSafe(parts: string[]): string | null {
   if (parts.some((p) => !p || p === '.' || p === '..' || p.includes('\\') || p.includes('\0'))) {
@@ -33,7 +34,7 @@ export async function serveLocalUpload(path: string[] | undefined) {
 
   let info
   try {
-    info = await stat(filePath)
+    info = await stat(/* turbopackIgnore: true */ filePath)
   } catch {
     return new NextResponse('Not found', { status: 404 })
   }
@@ -41,7 +42,7 @@ export async function serveLocalUpload(path: string[] | undefined) {
 
   const ext = filePath.split('.').pop()?.toLowerCase() ?? ''
   const contentType = MIME[ext] ?? 'application/octet-stream'
-  const stream = Readable.toWeb(createReadStream(filePath)) as ReadableStream
+  const stream = Readable.toWeb(createReadStream(/* turbopackIgnore: true */ filePath)) as ReadableStream
   return new NextResponse(stream, {
     status: 200,
     headers: {
