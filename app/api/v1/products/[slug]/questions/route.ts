@@ -21,7 +21,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * React text downstream, never as HTML.
  */
 function stripToPlainText(raw: string): string {
-  return sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} }).trim()
+  // The parser escapes & < > in what is left; React escapes them again on the page.
+  return sanitizeHtml(raw, { allowedTags: [], allowedAttributes: {} })
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+    .trim()
 }
 
 /**

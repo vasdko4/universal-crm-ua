@@ -7,6 +7,7 @@ import { toast } from '@/lib/admin-toast'
 import { updateDeliveryMethod } from '@/app/actions/settings'
 import { loadNovaPoshtaSender } from '@/app/actions/nova-poshta'
 import type { DeliveryMethod } from '@/lib/db/schema'
+import { DeliveryPriceFields, type DeliveryPriceForm } from './delivery-price-fields'
 import { NovaPoshtaSearch } from './nova-poshta-search'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,6 +20,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, Save, Truck, PackageCheck, Lock } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { SecretClear } from '@/components/settings/secret-clear'
+
+function priceFormOf(method: DeliveryMethod): DeliveryPriceForm {
+  const config = (method.config ?? {}) as Record<string, string>
+  return { price: config.price ?? '', freeFrom: config.freeFrom ?? '' }
+}
 
 function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const router = useRouter()
@@ -37,6 +43,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   const [senderPhone, setSenderPhone] = useState(initialConfig.senderPhone ?? '')
   const [defaultWeight, setDefaultWeight] = useState(initialConfig.defaultWeight ?? '0.5')
   const [payerType, setPayerType] = useState(initialConfig.payerType === 'Recipient' ? 'Recipient' : 'Sender')
+  const [ownPrice, setOwnPrice] = useState(priceFormOf(method))
   const [codMode, setCodMode] = useState<CodMode | null>(parseCodMode(initialConfig.codMode))
 
   const codLabels: Record<CodMode, string> = {
@@ -84,6 +91,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
           defaultWeight: weight === null ? '' : String(weight),
           codMode: codMode ?? '',
           payerType,
+          ...ownPrice,
         },
       })
       if (result.ok) {
@@ -188,6 +196,7 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
             <p className="text-xs text-muted-foreground">{t.delivery.npPayerHint}</p>
           </div>
         </div>
+        <DeliveryPriceFields value={ownPrice} onChange={setOwnPrice} disabled={!canEdit} />
         <p className="text-xs text-muted-foreground">{t.delivery.npPullHint}</p>
         <div className="flex flex-wrap justify-end gap-2">
           {canEdit && (
@@ -219,6 +228,20 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
   const canEdit = canWrite('delivery')
   const [isPending, startTransition] = useAdminTransition()
   const [isActive, setIsActive] = useState(method.isActive ?? false)
+
+  const [ownPrice, setOwnPrice] = useState(priceFormOf(method))
+
+  function savePrice() {
+    startTransition(async () => {
+      const result = await updateDeliveryMethod('ukrposhta', { isActive, config: { ...ownPrice } })
+      if (result.ok) {
+        toast.success(result.message)
+        router.refresh()
+      } else {
+        toast.error(result.message)
+      }
+    })
+  }
 
   function handleToggle(next: boolean) {
     setIsActive(next)
@@ -252,7 +275,7 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
           <Badge variant="secondary">{t.delivery.badgeDisabled}</Badge>
         )}
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
         <div className="flex items-center justify-between rounded-lg border p-3">
           <div>
             <Label htmlFor="ukr-active">{t.delivery.ukrToggleLabel}</Label>
@@ -270,6 +293,11 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
             )}
           </div>
         </div>
+        <DeliveryPriceFields value={ownPrice} onChange={setOwnPrice} disabled={!canEdit} />
+        <Button onClick={savePrice} disabled={isPending || !canEdit} className="self-end">
+          <Save className="size-4" />
+          {t.common.save}
+        </Button>
       </CardContent>
     </Card>
   )

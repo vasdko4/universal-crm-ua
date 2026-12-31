@@ -337,6 +337,7 @@ export function ProductsTable({
           { id: 'out_of_stock', label: t.presetOutOfStock, filters: { status: 'out_of_stock' } },
           { id: 'hidden', label: t.presetHidden, filters: { status: 'hidden' } },
           { id: 'popular', label: t.presetPopular, filters: { status: 'popular' } },
+          { id: 'duplicate_sku', label: t.duplicateSku, filters: { status: 'duplicate_sku' } },
         ]}
         currentFilters={{
           search: filters.search,
@@ -403,6 +404,7 @@ export function ProductsTable({
             <SelectItem value="in_stock">{t.inStock}</SelectItem>
             <SelectItem value="out_of_stock">{t.outOfStock}</SelectItem>
             <SelectItem value="popular">{t.popular}</SelectItem>
+            <SelectItem value="duplicate_sku">{t.duplicateSku}</SelectItem>
           </SelectContent>
         </Select>
         <Select

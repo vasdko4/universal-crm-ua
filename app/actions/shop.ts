@@ -51,6 +51,7 @@ import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { decryptConfigSecrets, GATEWAY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { formatPrice } from '@/lib/shop/format'
+import { deliveryPriceOf, quoteDelivery } from '@/lib/shop/delivery-price'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
 import { stripToPlainText, parseStrictRating, safeTextField } from '@/lib/shop/sanitize'
 import { composeCheckoutNote, formatRequisitesNote } from '@/lib/payments/public-requisites'
@@ -632,7 +633,9 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   const autoDiscountId = autoPromo.ok && combined.auto > 0 ? autoPromo.promotionId : null
   const autoDiscountAmount = combined.auto
 
-  const { total } = computeOrderTotals({ itemsTotal, discount, deliveryCost: 0 })
+  const deliveryRow = activeDelivery.find((m) => m.code === input.deliveryMethod)
+  const deliveryQuote = quoteDelivery(deliveryPriceOf(deliveryRow), itemsTotal - discount)
+  const { total, deliveryCost } = computeOrderTotals({ itemsTotal, discount, deliveryCost: deliveryQuote.cost })
   const itemsCount = lineItems.reduce((s, i) => s + i.quantity, 0)
   const orderNumber = await generateUniqueOrderNumber()
   const shopUser = await getShopUser()
@@ -705,7 +708,8 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           paymentMethod: input.paymentMethod,
           paymentStatus: 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
-          deliveryCost: '0',
+          deliveryCost: deliveryCost.toFixed(2),
+          deliveryFree: deliveryQuote.kind === 'free',
           discountTotal: discount.toFixed(2),
           promoCode: appliedPromoCode,
           autoDiscountId,

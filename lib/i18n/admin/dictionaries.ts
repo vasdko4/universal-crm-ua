@@ -341,6 +341,7 @@ export type AdminDictionary = {
     presetOutOfStock: string
     presetHidden: string
     presetPopular: string
+    duplicateSku: string
     bulkChooseAction: string
     bulkActionDiscount: string
     bulkDiscountLabel: string
@@ -942,6 +943,9 @@ export type AdminDictionary = {
     npDefaultWeightLabel: string
     npCodLabel: string
     npPayerLabel: string
+    priceLabel: string
+    freeFromLabel: string
+    priceHint: string
     npPayerSender: string
     npPayerRecipient: string
     npPayerHint: string
@@ -2578,6 +2582,7 @@ const uk: AdminDictionary = {
     presetOutOfStock: 'Немає в наявності',
     presetHidden: 'Приховані',
     presetPopular: 'Популярні',
+    duplicateSku: 'Однакові артикули',
     bulkChooseAction: 'Оберіть дію',
     bulkActionDiscount: 'Знижка, %',
     bulkDiscountLabel: 'Відсоток знижки (0 — скасувати знижку)',
@@ -3203,6 +3208,9 @@ const uk: AdminDictionary = {
     npDefaultWeightLabel: 'Вага за замовч. (кг)',
     npCodLabel: 'Післяплата в ТТН',
     npPayerLabel: 'Хто платить за доставку',
+    priceLabel: 'Ціна доставки для покупця, ₴',
+    freeFromLabel: 'Безкоштовно від суми, ₴',
+    priceHint: 'Ціна додається до суми замовлення, а в ТТН платником стає продавець. Порожньо — покупець платить за тарифами перевізника.',
     npPayerSender: 'Продавець',
     npPayerRecipient: 'Отримувач',
     npPayerHint: 'Покупцеві на сайті показано «за тарифами перевізника». Якщо доставку оплачує він, виберіть «Отримувач». Для окремого замовлення це можна змінити перед створенням ТТН.',
@@ -4852,6 +4860,7 @@ const ru: AdminDictionary = {
     presetOutOfStock: 'Нет в наличии',
     presetHidden: 'Скрытые',
     presetPopular: 'Популярные',
+    duplicateSku: 'Одинаковые артикулы',
     bulkChooseAction: 'Выберите действие',
     bulkActionDiscount: 'Скидка, %',
     bulkDiscountLabel: 'Процент скидки (0 — отменить скидку)',
@@ -5477,6 +5486,9 @@ const ru: AdminDictionary = {
     npDefaultWeightLabel: 'Вес по умолч. (кг)',
     npCodLabel: 'Наложенный платёж в ТТН',
     npPayerLabel: 'Кто платит за доставку',
+    priceLabel: 'Цена доставки для покупателя, ₴',
+    freeFromLabel: 'Бесплатно от суммы, ₴',
+    priceHint: 'Цена добавляется к сумме заказа, а в ТТН плательщиком становится продавец. Пусто — покупатель платит по тарифам перевозчика.',
     npPayerSender: 'Продавец',
     npPayerRecipient: 'Получатель',
     npPayerHint: 'Покупателю на сайте показано «по тарифам перевозчика». Если доставку оплачивает он, выберите «Получатель». Для отдельного заказа это можно изменить перед созданием ТТН.',

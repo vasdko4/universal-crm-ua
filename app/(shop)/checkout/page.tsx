@@ -8,6 +8,7 @@ import {
 import { getLocale, getDictionary } from '@/lib/i18n/server'
 import { getUserAddresses } from '@/app/actions/addresses'
 import { getPublicStoreSettings } from '@/app/actions/settings-store'
+import { deliveryPriceOf } from '@/lib/shop/delivery-price'
 import { getShopUser } from '@/lib/session'
 import { publicRequisitesFromConfig } from '@/lib/payments/public-requisites'
 import { localizedPath } from '@/lib/i18n/config'
@@ -83,6 +84,7 @@ export default async function CheckoutPage({
   const deliveries = delivery.map((d) => ({
     code: d.code,
     name: d.name,
+    deliveryPrice: deliveryPriceOf(d),
   }))
 
   return (

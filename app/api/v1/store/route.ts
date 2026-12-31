@@ -1,3 +1,4 @@
+import { deliveryPriceOf } from '@/lib/shop/delivery-price'
 import { ok, fail } from '@/lib/api/helpers'
 import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
 import {
@@ -28,7 +29,16 @@ export async function GET(request: Request) {
     getActiveGateways(),
   ])
 
-  const deliveryMethods = delivery.map((d) => ({ code: d.code, name: d.name }))
+  const deliveryMethods = delivery.map((d) => {
+    // Only when the shop charges its own price; the order total already includes it.
+    const { price, freeFrom } = deliveryPriceOf(d)
+    return {
+      code: d.code,
+      name: d.name,
+      ...(price !== null ? { price } : {}),
+      ...(freeFrom !== null ? { freeFrom } : {}),
+    }
+  })
   // The web checkout hides the online method when no gateway is configured
   // — it cannot be used. Mirror that here so the app never offers a dead
   // payment method.

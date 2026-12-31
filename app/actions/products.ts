@@ -17,6 +17,7 @@ import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { matchVariants } from '@/lib/products/match-variants'
+import { DUPLICATE_SKU_PRODUCT_IDS, findSkuConflict } from '@/lib/products/sku-conflict'
 import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -46,7 +47,7 @@ export type VariantInput = {
 export type ProductFilters = {
   search?: string
   categoryId?: number
-  status?: 'all' | 'visible' | 'hidden' | 'in_stock' | 'out_of_stock' | 'popular'
+  status?: 'all' | 'visible' | 'hidden' | 'in_stock' | 'out_of_stock' | 'popular' | 'duplicate_sku'
   sort?: 'newest' | 'oldest' | 'price_asc' | 'price_desc' | 'name'
   page?: number
   perPage?: number
@@ -75,6 +76,7 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (status === 'in_stock') conditions.push(sql`${products.quantity} > 0`)
   if (status === 'out_of_stock') conditions.push(eq(products.quantity, 0))
   if (status === 'popular') conditions.push(eq(products.isPopular, true))
+  if (status === 'duplicate_sku') conditions.push(sql`${products.id} IN (${sql.raw(DUPLICATE_SKU_PRODUCT_IDS)})`)
 
   if (categoryId) {
     const rows = await db
@@ -541,9 +543,14 @@ async function syncRelations(
   }
 }
 
+async function skuConflictError(input: ProductInput, id?: number): Promise<string | null> {
+  const taken = await findSkuConflict([input.sku, ...(input.variants ?? []).map((v) => v.sku)], id)
+  return taken && `Артикул «${taken.sku}» вже має товар «${taken.name}»`
+}
+
 export async function createProduct(input: ProductInput) {
   const user = await assertWritePermission('products')
-  const error = validateProduct(input)
+  const error = validateProduct(input) ?? (await skuConflictError(input))
   if (error) return { success: false, error }
 
   const name = input.nameUk || input.nameRu || ''
@@ -587,7 +594,7 @@ export async function createProduct(input: ProductInput) {
 
 export async function updateProduct(id: number, input: ProductInput) {
   const user = await assertWritePermission('products')
-  const error = validateProduct(input)
+  const error = validateProduct(input) ?? (await skuConflictError(input, id))
   if (error) return { success: false, error }
 
   const name = input.nameUk || input.nameRu || ''

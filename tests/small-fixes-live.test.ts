@@ -3,8 +3,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { visiblePages } from '@/components/admin/page-numbers'
 import { savePendingOrder, takePendingOrder } from '@/lib/shop/pending-order'
 import { failFor } from '@/lib/api/localized'
+import { deliveryPriceOf, parseMoneyField, quoteDelivery } from '@/lib/shop/delivery-price'
 import { liveDatabase } from './helpers/live-db'
 
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }))
 vi.mock('@/lib/server-errors', () => ({ reportError: vi.fn(async () => {}) }))
 
 describe('page buttons', () => {
@@ -45,6 +47,19 @@ describe('API errors', () => {
   })
 })
 
+describe('delivery price', () => {
+  it('is empty, fixed or free', () => {
+    const quote = (config: object, goods: number) => quoteDelivery(deliveryPriceOf({ config }), goods)
+    expect(quote({}, 100)).toEqual({ cost: 0, kind: 'carrier' })
+    expect(quote({ price: '80,50' }, 100)).toEqual({ cost: 80.5, kind: 'fixed' })
+    expect(quote({ price: '80', freeFrom: '100' }, 100)).toEqual({ cost: 0, kind: 'free' })
+    expect(quote({ freeFrom: '1500' }, 100)).toEqual({ cost: 0, kind: 'carrier' })
+    expect(quote({ price: '0' }, 1)).toEqual({ cost: 0, kind: 'free' })
+    expect(parseMoneyField('abc')).toBeUndefined()
+    expect(parseMoneyField('-5')).toBeUndefined()
+  })
+})
+
 const live = await liveDatabase('small_fixes')
 
 describe.skipIf(!live.available)('database', () => {
@@ -71,6 +86,44 @@ describe.skipIf(!live.available)('database', () => {
       { o: 2, s: 'dead,pending' },
       { o: 3, s: 'pending' },
     ])
+  })
+
+  it('finds a SKU that belongs to another product', async () => {
+    const { findSkuConflict, DUPLICATE_SKU_PRODUCT_IDS } = await import('@/lib/products/sku-conflict')
+    const add = async (sku: string, deleted = false) =>
+      Number((await pool.query(
+        `INSERT INTO products (name_uk, slug, sku, price, deleted_at) VALUES ($1, $2, $1, 1, $3) RETURNING id`,
+        [sku, `s-${Math.random()}`, deleted ? new Date() : null],
+      )).rows[0].id)
+    const a = await add('AB-1')
+    const b = await add('CD-2')
+    await add('GONE', true)
+    await pool.query(`INSERT INTO product_variants (product_id, options, sku, price) VALUES ($1, '{}', 'V-9', 1)`, [a])
+    expect(await findSkuConflict([' ab-1 '])).toEqual({ sku: 'ab-1', name: 'AB-1' })
+    expect(await findSkuConflict(['AB-1', 'V-9'], a)).toBeNull()
+    expect(await findSkuConflict(['v-9'], b)).toEqual({ sku: 'v-9', name: 'AB-1' })
+    expect(await findSkuConflict(['GONE', null, ''])).toBeNull()
+    // An old duplicate is listed, and still lets its owner be edited.
+    await pool.query(`UPDATE products SET sku = 'ab-1' WHERE id = $1`, [b])
+    expect(await findSkuConflict(['ab-1'], b)).toBeNull()
+    const { rows } = await pool.query(`SELECT id FROM products WHERE id IN (${DUPLICATE_SKU_PRODUCT_IDS}) ORDER BY id`)
+    expect(rows.map((r) => Number(r.id))).toEqual([a, b])
+  })
+
+  it('frees a promo slot once when two cancels meet', async () => {
+    const { releasePromoReservationForOrder, reservePromoUsageForOrder } = await import('@/lib/shop/promo-usage')
+    const promo = Number((await pool.query(
+      `INSERT INTO promotions (name, type, promo_code, usage_limit, used_count) VALUES ('P', 'promocode', 'ONCE', 5, 2) RETURNING id`,
+    )).rows[0].id)
+    const orderId = Number((await pool.query(
+      `INSERT INTO orders (order_number, total) VALUES ('PR-1', 90) RETURNING id`,
+    )).rows[0].id)
+    const order = { orderId, orderNumber: 'PR-1', promoCode: 'ONCE', discountTotal: 10, total: 90 }
+    const used = async () => Number((await pool.query(`SELECT used_count FROM promotions WHERE id = $1`, [promo])).rows[0].used_count)
+    await Promise.all([reservePromoUsageForOrder(order), reservePromoUsageForOrder(order)])
+    expect(await used()).toBe(3)
+    await Promise.all([releasePromoReservationForOrder('PR-1'), releasePromoReservationForOrder('PR-1')])
+    expect(await used()).toBe(2)
   })
 
   it('keeps the reviews account only for the shop it was written for', async () => {

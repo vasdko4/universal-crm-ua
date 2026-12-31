@@ -219,6 +219,7 @@ CREATE TABLE IF NOT EXISTS "orders" (
   "payment_status" varchar(20) DEFAULT 'unpaid'::character varying NOT NULL,
   "items_total" numeric(12,2) DEFAULT 0 NOT NULL,
   "delivery_cost" numeric(12,2) DEFAULT 0 NOT NULL,
+  "delivery_free" boolean DEFAULT false NOT NULL,
   "discount_total" numeric(12,2) DEFAULT 0 NOT NULL,
   "total" numeric(12,2) DEFAULT 0 NOT NULL,
   "items_count" integer DEFAULT 0 NOT NULL,

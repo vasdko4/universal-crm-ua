@@ -68,10 +68,21 @@ async function persistSenderRefs(cfg: NpConfig, sender: NpSenderRefs) {
     .where(eq(deliveryMethods.code, 'nova_poshta'))
 }
 
+/** The buyer must not pay twice: delivery already in the order, or promised free, is on the shop. */
+function defaultPayer(
+  cfg: Record<string, string>,
+  order: { deliveryCost: string; deliveryFree: boolean } | undefined,
+): 'Sender' | 'Recipient' {
+  if (order && (order.deliveryFree || Number(order.deliveryCost) > 0)) return 'Sender'
+  return cfg.payerType === 'Recipient' ? 'Recipient' : 'Sender'
+}
+
 /** Who pays Nova Poshta unless the order card says otherwise (Доставка → Нова Пошта). */
-export async function getDefaultTtnPayer(): Promise<'Sender' | 'Recipient'> {
+export async function getDefaultTtnPayer(
+  order: { deliveryCost: string; deliveryFree: boolean } | undefined,
+): Promise<'Sender' | 'Recipient'> {
   await assertPermission('orders')
-  return (await npConfig()).payerType === 'Recipient' ? 'Recipient' : 'Sender'
+  return defaultPayer(await npConfig(), order)
 }
 
 export async function createTtnForOrder(
@@ -208,7 +219,7 @@ export async function createTtnForOrder(
       seats,
       box: box ?? undefined,
     },
-    payerType: (opts.payerType ?? cfg.payerType) === 'Recipient' ? 'Recipient' : 'Sender',
+    payerType: opts.payerType === 'Recipient' || opts.payerType === 'Sender' ? opts.payerType : defaultPayer(cfg, order),
     cod: collectCash && codMode ? { mode: codMode, amount: Number(order.total) } : undefined,
   })
 

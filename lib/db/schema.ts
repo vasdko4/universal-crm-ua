@@ -634,6 +634,8 @@ export const orders = pgTable('orders', {
   paymentStatus: varchar('payment_status', { length: 20 }).notNull().default('unpaid'),
   itemsTotal: numeric('items_total', { precision: 12, scale: 2 }).notNull().default('0'),
   deliveryCost: numeric('delivery_cost', { precision: 12, scale: 2 }).notNull().default('0'),
+  /** The shop pays for delivery (a cost of 0 alone means "by the carrier's tariff"). */
+  deliveryFree: boolean('delivery_free').notNull().default(false),
   discountTotal: numeric('discount_total', { precision: 12, scale: 2 }).notNull().default('0'),
   promoCode: varchar('promo_code', { length: 80 }),
   // Automatic ("type: discount") promotion applied on top of/instead of the
