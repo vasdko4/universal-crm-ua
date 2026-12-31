@@ -53,11 +53,29 @@ export type ReceiptPayload = {
 
 const kopiyky = (uah: number) => Math.round(uah * 100)
 
+/** Checkbox rejects a receipt whose discount is bigger than the line it is on. */
+function shareDiscount(goods: ReceiptPayload['goods'], discount: number): void {
+  if (discount <= 0 || goods.length === 0) return
+  const sums = goods.map((g) => Math.round((g.good.price * g.quantity) / 1000))
+  const total = sums.reduce((a, b) => a + b, 0)
+  const fitsFirst = discount < sums[0] || total <= 0
+  let left = discount
+  let rest = total
+  goods.forEach((g, i) => {
+    // Each line takes its share of what is left, so the parts add up exactly.
+    const part = fitsFirst ? left : Math.min(sums[i], Math.ceil((left * sums[i]) / Math.max(rest, 1)))
+    rest -= sums[i]
+    left -= part
+    if (part > 0) g.discounts = [{ type: 'DISCOUNT', mode: 'VALUE', value: part }]
+  })
+}
+
 /**
  * Build a Checkbox sell-receipt payload. Prices in kopiyky, quantities in
  * thousandths. The order discount is attached to the first good (Checkbox
- * discount VALUE in kopiyky); delivery is a separate good line so the
- * payments total equals the order total exactly.
+ * discount VALUE in kopiyky), or shared between the goods when it does not
+ * fit there; delivery is a separate good line so the payments total equals
+ * the order total exactly.
  */
 export function buildReceiptPayload(input: {
   receiptId: string
@@ -86,10 +104,7 @@ export function buildReceiptPayload(input: {
     })
   }
 
-  const discount = kopiyky(input.discountTotal)
-  if (discount > 0 && goods.length > 0) {
-    goods[0].discounts = [{ type: 'DISCOUNT', mode: 'VALUE', value: discount }]
-  }
+  shareDiscount(goods, kopiyky(input.discountTotal))
 
   const payload: ReceiptPayload = {
     id: input.receiptId,
@@ -420,7 +435,12 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
       return { ok: true, status: 'done', fiscalCode: sent.fiscalCode, fiscalUrl: sent.fiscalUrl }
     }
     if (sent.state === 'rejected') {
-      await pool.query(`UPDATE orders SET fiscal_status = 'error' WHERE id = $1`, [orderId])
+      // This UUID is spent; a manual retry needs a fresh one.
+      await pool.query(
+        `UPDATE orders SET fiscal_status = 'error', fiscal_receipt_id = $3
+          WHERE id = $1 AND fiscal_receipt_id = $2 AND fiscal_status IS DISTINCT FROM 'done'`,
+        [orderId, receiptId, randomUUID()],
+      )
       return { ok: false, status: 'error', final: true, error: `Checkbox: чек у статусі ${sent.status}` }
     }
     await pool.query(`UPDATE orders SET fiscal_status = 'pending' WHERE id = $1`, [orderId])

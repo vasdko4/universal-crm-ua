@@ -237,6 +237,16 @@ describe.skipIf(!available)('Checkbox return receipts', () => {
     expect(new Set(sent.map((s) => s.id)).size).toBe(2)
   })
 
+  it('a rejected sell receipt can be issued again by hand', async () => {
+    const { fiscalizeOrder } = await import('@/lib/checkbox')
+    const o = await order({ sale: null })
+    nextStatus = 'ERROR'
+    expect(await fiscalizeOrder(o.id)).toMatchObject({ status: 'error', final: true })
+    nextStatus = 'DONE'
+    expect(await fiscalizeOrder(o.id)).toMatchObject({ status: 'done' })
+    expect(new Set(sent.map((s) => s.id)).size).toBe(2)
+  })
+
   it('finds out whether the sell receipt went through before returning it', async () => {
     const signed = await order({ sale: 'pending' })
     await refund(signed.number, 230)

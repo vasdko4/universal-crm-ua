@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CheckCircle2, Loader2, Mail } from 'lucide-react'
 import { confirmEmailVerification, sendEmailVerification } from '@/app/actions/shop-auth'
 import { useI18n } from '@/lib/i18n/client'
+import { accountError } from '@/lib/i18n/account-errors'
 import { localizedPath } from '@/lib/i18n/config'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,7 +25,7 @@ export function VerifyEmailForm({ email }: { email: string }) {
     setLoading(true)
     const res = await confirmEmailVerification(otp.trim())
     setLoading(false)
-    if (!res.success) return setError(res.error ?? t.auth.invalidOrExpiredCode)
+    if (!res.success) return setError(accountError(res.error, locale) ?? t.auth.invalidOrExpiredCode)
     window.location.assign(localizedPath('/account', locale))
   }
 
@@ -33,7 +34,7 @@ export function VerifyEmailForm({ email }: { email: string }) {
     setResending(true)
     const res = await sendEmailVerification()
     setResending(false)
-    if (!res.success) return setError(res.error ?? t.auth.couldNotSendCode)
+    if (!res.success) return setError(accountError(res.error, locale) ?? t.auth.couldNotSendCode)
     if (res.alreadyVerified) {
       window.location.assign(localizedPath('/account', locale))
       return

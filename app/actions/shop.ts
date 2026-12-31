@@ -9,7 +9,6 @@ import {
   orderHistory,
   products,
   productVariants,
-  customers,
   productReviews,
   productQuestions,
   payments,
@@ -41,6 +40,7 @@ import {
 import { normalizeUaPhone } from '@/lib/shop/phone'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
+import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
 import { mergeCheckoutItems, validateCheckoutInput } from '@/lib/shop/checkout-validation'
 import { resolveOneClickLine, validateOneClickInput } from '@/lib/shop/one-click'
 import { isUniqueViolation } from '@/lib/db/errors'
@@ -687,43 +687,11 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           .where(and(eq(orders.idempotencyKey, idempotencyKey), eq(orders.status, 'cancelled')))
       }
 
-      // Upsert a customer record by phone. Unique on phone is not guaranteed
-      // on every install, so a concurrent insert can still collide — retry
-      // by selecting the existing row.
-      let customerId: number | undefined
-      const [existingCustomer] = await tx
-        .select()
-        .from(customers)
-        .where(and(eq(customers.phone, input.phone.trim()), isNull(customers.deletedAt)))
-        .limit(1)
-      if (existingCustomer) {
-        customerId = existingCustomer.id
-      } else {
-        // ON CONFLICT DO NOTHING: a plain failed INSERT aborts the whole
-        // transaction (25P02), so the retry SELECT below would fail too.
-        // With DO NOTHING no error is raised and the SELECT sees the row
-        // the concurrent insert just created.
-        const [c] = await tx
-          .insert(customers)
-          .values({
-            firstName: input.firstName.trim(),
-            lastName: input.lastName?.trim() || null,
-            phone: input.phone.trim(),
-            email: customerEmail,
-          })
-          .onConflictDoNothing()
-          .returning()
-        if (c) {
-          customerId = c.id
-        } else {
-          const [again] = await tx
-            .select()
-            .from(customers)
-            .where(and(eq(customers.phone, input.phone.trim()), isNull(customers.deletedAt)))
-            .limit(1)
-          customerId = again?.id
-        }
-      }
+      const customerId = await findOrCreateCustomerByPhone(tx, {
+        phone: input.phone,
+        name: customerName,
+        email: customerEmail,
+      })
 
       const [created] = await tx
         .insert(orders)
@@ -1195,39 +1163,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
 
-      // Upsert a customer record by phone — the same pattern as the checkout.
-      let customerId: number | undefined
-      const [existingCustomer] = await tx
-        .select()
-        .from(customers)
-        .where(and(eq(customers.phone, phone), isNull(customers.deletedAt)))
-        .limit(1)
-      if (existingCustomer) {
-        customerId = existingCustomer.id
-      } else {
-        // ON CONFLICT DO NOTHING: a plain failed INSERT aborts the whole
-        // transaction (25P02), so the retry SELECT below would fail too.
-        const [c] = await tx
-          .insert(customers)
-          .values({
-            firstName: name,
-            lastName: null,
-            phone,
-            email: customerEmail,
-          })
-          .onConflictDoNothing()
-          .returning()
-        if (c) {
-          customerId = c.id
-        } else {
-          const [again] = await tx
-            .select()
-            .from(customers)
-            .where(and(eq(customers.phone, phone), isNull(customers.deletedAt)))
-            .limit(1)
-          customerId = again?.id
-        }
-      }
+      const customerId = await findOrCreateCustomerByPhone(tx, { phone, name, email: customerEmail })
 
       const [created] = await tx
         .insert(orders)

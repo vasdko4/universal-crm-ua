@@ -372,10 +372,13 @@ export async function requestEmailChange(
     [identifier, JSON.stringify({ email: newEmail, codeHash: hashVerificationCode(code) }), CODE_TTL_MINUTES],
   )
 
+  const uk = (await getLocale().catch(() => 'uk' as const)) !== 'ru'
   const sent = await sendMail({
     to: newEmail,
-    subject: 'Код подтверждения смены email',
-    text: `Ваш код подтверждения: ${code}\n\nКод действует ${CODE_TTL_MINUTES} минут. Если вы не запрашивали смену email, проигнорируйте это письмо.`,
+    subject: uk ? 'Код підтвердження зміни email' : 'Код подтверждения смены email',
+    text: uk
+      ? `Ваш код підтвердження: ${code}\n\nКод діє ${CODE_TTL_MINUTES} хвилин. Якщо ви не запитували зміну email, проігноруйте цей лист.`
+      : `Ваш код подтверждения: ${code}\n\nКод действует ${CODE_TTL_MINUTES} минут. Если вы не запрашивали смену email, проигнорируйте это письмо.`,
   })
   if (!sent.sent) return { success: false, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
 

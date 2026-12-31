@@ -368,20 +368,20 @@
 | getEmailChangeAvailability | `getShopUser` | — | [actions/shop-auth.ts:236](../../app/actions/shop-auth.ts#L236) |
 | requestOldEmailChangeCode | `getShopUser`, `isRateLimited('email-change-old-req')` | verification | [actions/shop-auth.ts:251](../../app/actions/shop-auth.ts#L251) |
 | requestEmailChange | `getShopUser`, `isRateLimited('email-change-req')` | verification | [actions/shop-auth.ts:293](../../app/actions/shop-auth.ts#L293) |
-| confirmEmailChange | `getShopUser`, `isRateLimited('email-change-confirm')` | user, verification | [actions/shop-auth.ts:386](../../app/actions/shop-auth.ts#L386) |
-| getProfileSecurity | `getShopUser` | — | [actions/shop-auth.ts:470](../../app/actions/shop-auth.ts#L470) |
-| requestPasswordChange | `getShopUser`, `isRateLimited('password-change-req')` | verification | [actions/shop-auth.ts:484](../../app/actions/shop-auth.ts#L484) |
-| confirmPasswordChange | `getShopUser`, `isRateLimited('password-change-confirm')` | account, verification | [actions/shop-auth.ts:545](../../app/actions/shop-auth.ts#L545) |
-| createStorefrontOrder | `getShopUser`, `isRateLimited('checkout')`, `isRateLimited('checkout-hourly')` | abandoned_carts, customers, order_history, order_items, orders, payments | [actions/shop.ts:383](../../app/actions/shop.ts#L383) |
-| createOneClickOrder | `getShopUser`, `isRateLimited('one-click')`, `isRateLimited('one-click-hourly')` | customers, order_history, order_items, orders | [actions/shop.ts:1034](../../app/actions/shop.ts#L1034) |
-| getOrderNumberByGuestToken | **нет** | — | [actions/shop.ts:1378](../../app/actions/shop.ts#L1378) |
-| getOrderByNumber | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('order-lookup')` | — | [actions/shop.ts:1388](../../app/actions/shop.ts#L1388) |
-| checkOrderPaymentStatus | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('payment-status')` | — | [actions/shop.ts:1406](../../app/actions/shop.ts#L1406) |
-| getMyOrders | `getShopUser` | — | [actions/shop.ts:1520](../../app/actions/shop.ts#L1520) |
-| getMyOrderSummary | `getShopUser` | — | [actions/shop.ts:1574](../../app/actions/shop.ts#L1574) |
-| getMyOrderDetail | `getShopUser` | — | [actions/shop.ts:1591](../../app/actions/shop.ts#L1591) |
-| submitReview | `getShopUser`, `isRateLimited` | product_reviews | [actions/shop.ts:1636](../../app/actions/shop.ts#L1636) |
-| submitQuestion | `getShopUser`, `isRateLimited` | product_questions | [actions/shop.ts:1676](../../app/actions/shop.ts#L1676) |
+| confirmEmailChange | `getShopUser`, `isRateLimited('email-change-confirm')` | user, verification | [actions/shop-auth.ts:389](../../app/actions/shop-auth.ts#L389) |
+| getProfileSecurity | `getShopUser` | — | [actions/shop-auth.ts:473](../../app/actions/shop-auth.ts#L473) |
+| requestPasswordChange | `getShopUser`, `isRateLimited('password-change-req')` | verification | [actions/shop-auth.ts:487](../../app/actions/shop-auth.ts#L487) |
+| confirmPasswordChange | `getShopUser`, `isRateLimited('password-change-confirm')` | account, verification | [actions/shop-auth.ts:548](../../app/actions/shop-auth.ts#L548) |
+| createStorefrontOrder | `getShopUser`, `isRateLimited('checkout')`, `isRateLimited('checkout-hourly')` | abandoned_carts, order_history, order_items, orders, payments | [actions/shop.ts:383](../../app/actions/shop.ts#L383) |
+| createOneClickOrder | `getShopUser`, `isRateLimited('one-click')`, `isRateLimited('one-click-hourly')` | order_history, order_items, orders | [actions/shop.ts:1002](../../app/actions/shop.ts#L1002) |
+| getOrderNumberByGuestToken | **нет** | — | [actions/shop.ts:1314](../../app/actions/shop.ts#L1314) |
+| getOrderByNumber | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('order-lookup')` | — | [actions/shop.ts:1324](../../app/actions/shop.ts#L1324) |
+| checkOrderPaymentStatus | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('payment-status')` | — | [actions/shop.ts:1342](../../app/actions/shop.ts#L1342) |
+| getMyOrders | `getShopUser` | — | [actions/shop.ts:1456](../../app/actions/shop.ts#L1456) |
+| getMyOrderSummary | `getShopUser` | — | [actions/shop.ts:1510](../../app/actions/shop.ts#L1510) |
+| getMyOrderDetail | `getShopUser` | — | [actions/shop.ts:1527](../../app/actions/shop.ts#L1527) |
+| submitReview | `getShopUser`, `isRateLimited` | product_reviews | [actions/shop.ts:1572](../../app/actions/shop.ts#L1572) |
+| submitQuestion | `getShopUser`, `isRateLimited` | product_questions | [actions/shop.ts:1612](../../app/actions/shop.ts#L1612) |
 | getStaffTwoFactorState | `getAdminUser` | — | [actions/staff-2fa.ts:83](../../app/actions/staff-2fa.ts#L83) |
 | beginStaffTwoFactor | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:127](../../app/actions/staff-2fa.ts#L127) |
 | confirmStaffTwoFactor | `getAdminUser`, `isRateLimited('staff-2fa')` | user | [actions/staff-2fa.ts:171](../../app/actions/staff-2fa.ts#L171) |

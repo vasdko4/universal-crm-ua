@@ -711,8 +711,6 @@
    "app/actions/customers.ts#addCustomerTag",
    "app/actions/customers.ts#removeCustomerTag",
    "app/actions/orders.ts#createOrder",
-   "app/actions/shop.ts#createStorefrontOrder",
-   "app/actions/shop.ts#createOneClickOrder",
    "lib/customers/link.ts#findOrCreateCustomerByPhone",
    "scripts/seed-demo-content.mjs#main"
   ],
@@ -722,8 +720,6 @@
    "app/actions/customers.ts#deleteCustomer",
    "app/actions/customers.ts#addCustomerTag",
    "app/actions/customers.ts#removeCustomerTag",
-   "app/actions/shop.ts#createStorefrontOrder",
-   "app/actions/shop.ts#createOneClickOrder",
    "lib/customers/link.ts#findOrCreateCustomerByPhone",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "scripts/seed-demo-content.mjs#main"

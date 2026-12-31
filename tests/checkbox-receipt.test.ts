@@ -53,6 +53,24 @@ describe('Checkbox receipt payload', () => {
     expect(payload.delivery).toEqual({ email: 'buyer@example.com' })
   })
 
+  it('shares a discount that is bigger than the first good', () => {
+    const parts = (discountTotal: number, prices = [30, 500, 0.05]) =>
+      buildReceiptPayload({
+        receiptId: 'uuid-4',
+        items: prices.map((price) => ({ name: 'Товар', sku: null, price, quantity: 1 })),
+        discountTotal,
+        deliveryCost: 0,
+        total: prices.reduce((a, b) => a + b, 0) - discountTotal,
+        paymentType: 'CASH',
+      }).goods.map((g) => g.discounts?.[0].value ?? 0)
+    for (const d of [30, 53, 100.01, 529.99, 530.05]) {
+      const got = parts(d)
+      expect(got.reduce((a, b) => a + b, 0)).toBe(Math.round(d * 100))
+      expect(got.every((v, i) => v <= [3000, 50000, 5][i])).toBe(true)
+    }
+    expect(parts(20)).toEqual([2000, 0, 0])
+  })
+
   it('sends the phone in the only format Checkbox accepts, or not at all', () => {
     const phone = (value: string) =>
       buildReceiptPayload({
