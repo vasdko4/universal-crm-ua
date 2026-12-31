@@ -175,6 +175,17 @@ export async function listLocalPhotos(): Promise<LocalPhotoFile[]> {
   }
 }
 
+/** Delete one photo file from the local disk by bare file name. */
+export async function deleteLocalPhoto(fileName: string): Promise<boolean> {
+  if (!fileName || fileName.includes('/') || fileName.includes('..')) return false
+  try {
+    await unlink(join(LOCAL_UPLOAD_DIR, fileName))
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Upload one local file to the configured S3 bucket under the same name. */
 export async function copyLocalPhotoToS3(s: StorageSettings, fileName: string): Promise<string> {
   const { PutObjectCommand } = await import('@aws-sdk/client-s3')

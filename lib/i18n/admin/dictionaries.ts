@@ -843,6 +843,11 @@ export type AdminDictionary = {
     storageMigrating: string
     storageMigrateDone: string
     storageMigrateError: string
+    storageCleanupButton: string
+    storageCleanupInfo: string
+    storageCleanupConfirm: string
+    storageCleanupDone: string
+    storageCleanupError: string
     storageSaveFirstHint: string
     navCheckbox: string
     checkboxTitle: string
@@ -2141,6 +2146,7 @@ export type AdminDictionary = {
     selfUpdateStarted: string
     migrationsApplied: string
     photosMigrated: string
+    unusedPhotosDeleted: string
     cartReminderSent: string
     cartsHidden: string
     logsClearedOld: string
@@ -3064,6 +3070,11 @@ const uk: AdminDictionary = {
     storageMigrating: 'Перенесення…',
     storageMigrateDone: 'Скопійовано файлів: {{copied}}, оновлено посилань: {{rewritten}}. Файли на диску збережено.',
     storageMigrateError: 'Помилка перенесення фото',
+    storageCleanupButton: 'Видалити невикористані фото',
+    storageCleanupInfo: 'Невикористаних файлів: {{count}} ({{size}}). Використовується: {{used}}.',
+    storageCleanupConfirm: 'Видалити {{count}} невикористаних файлів фото ({{size}})? Файли, на які посилається магазин, не чіпаються. Дію не можна скасувати.',
+    storageCleanupDone: 'Видалено невикористаних файлів: {{count}}',
+    storageCleanupError: 'Помилка очищення фото',
     storageSaveFirstHint: 'Спочатку збережіть налаштування кнопкою «Зберегти» вгорі, потім переносьте фото.',
     navCheckbox: 'ПРРО Checkbox',
     checkboxTitle: 'ПРРО Checkbox',
@@ -4376,6 +4387,7 @@ const uk: AdminDictionary = {
     selfUpdateStarted: 'Запущено оновлення системи',
     migrationsApplied: 'Застосовано оновлення бази даних',
     photosMigrated: 'Фото перенесено в S3: {{count}}',
+    unusedPhotosDeleted: 'Видалено невикористаних фото: {{count}}',
     cartReminderSent: 'Надіслано нагадування на {{email}}',
     cartsHidden: 'Приховано кошиків: {{count}}',
     logsClearedOld: 'Очищення логів старіших за {{days}} дн. ({{count}})',
@@ -5299,6 +5311,11 @@ const ru: AdminDictionary = {
     storageMigrating: 'Перенос…',
     storageMigrateDone: 'Скопировано файлов: {{copied}}, обновлено ссылок: {{rewritten}}. Файлы на диске сохранены.',
     storageMigrateError: 'Ошибка переноса фото',
+    storageCleanupButton: 'Удалить неиспользуемые фото',
+    storageCleanupInfo: 'Неиспользуемых файлов: {{count}} ({{size}}). Используется: {{used}}.',
+    storageCleanupConfirm: 'Удалить {{count}} неиспользуемых файлов фото ({{size}})? Файлы, на которые ссылается магазин, не трогаются. Действие нельзя отменить.',
+    storageCleanupDone: 'Удалено неиспользуемых файлов: {{count}}',
+    storageCleanupError: 'Ошибка очистки фото',
     storageSaveFirstHint: 'Сначала сохраните настройки кнопкой «Сохранить» вверху, затем переносите фото.',
     navCheckbox: 'ПРРО Checkbox',
     checkboxTitle: 'ПРРО Checkbox',
@@ -6611,6 +6628,7 @@ const ru: AdminDictionary = {
     selfUpdateStarted: 'Запущено обновление системы',
     migrationsApplied: 'Применены обновления базы данных',
     photosMigrated: 'Фото перенесены в S3: {{count}}',
+    unusedPhotosDeleted: 'Удалено неиспользуемых фото: {{count}}',
     cartReminderSent: 'Отправлено напоминание на {{email}}',
     cartsHidden: 'Скрыто корзин: {{count}}',
     logsClearedOld: 'Очистка логов старше {{days}} дн. ({{count}})',
