@@ -536,6 +536,24 @@ describe.skipIf(!available)('admin actions on a live database', () => {
         'https://cdn.example.com/products/b.webp',
       ])
     })
+    it('moves photos inside texts and old orders, but not full addresses', async () => {
+      const { migrateLocalPhotosToS3 } = await import('@/app/actions/storage')
+      const id = await product({
+        description_uk: '<img src="/uploads/products/c.webp"><img src="https://old.example/uploads/products/d.webp">',
+      })
+      const order = await one(`INSERT INTO orders (order_number, total) VALUES ('S3-1', 1) RETURNING id`)
+      await one(
+        `INSERT INTO order_items (order_id, name, price, quantity, total, image) VALUES ($1, 'T', 1, 1, 1, '/uploads/products/e.webp') RETURNING id`,
+        [order.id],
+      )
+      expect((await migrateLocalPhotosToS3()).ok).toBe(true)
+      expect((await one(`SELECT description_uk AS d FROM products WHERE id = $1`, [id])).d).toBe(
+        '<img src="https://cdn.example.com/products/c.webp"><img src="https://old.example/uploads/products/d.webp">',
+      )
+      expect((await one(`SELECT image FROM order_items WHERE order_id = $1`, [order.id])).image).toBe(
+        'https://cdn.example.com/products/e.webp',
+      )
+    })
     it('reports a mail server failure instead of crashing', async () => {
       const { sendCartReminder } = await import('@/app/actions/abandoned-carts')
       const cart = await one(

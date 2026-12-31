@@ -1,5 +1,6 @@
 import { createOneClickOrder } from '@/app/actions/shop'
 import { fail, ok, readJson } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { getDictionary } from '@/lib/i18n/dictionaries'
@@ -36,30 +37,30 @@ export async function POST(request: Request) {
   const csrf = csrfCheck(request)
   if (csrf) return csrf
   if (await isRateLimited('api-v1-one-click', clientIp(request), 10)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(request, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const body = await readJson<Record<string, unknown>>(request)
-  if (!body || typeof body !== 'object') return fail('Некорректный JSON', 400)
+  if (!body || typeof body !== 'object') return failFor(request, 'Некорректный JSON', 400)
 
   const productId = toPositiveInt(body.productId)
-  if (productId == null) return fail('Некорректный productId', 400)
+  if (productId == null) return failFor(request, 'Некорректный productId', 400)
 
   let variantId: number | undefined
   if (body.variantId != null) {
     const parsed = toPositiveInt(body.variantId)
-    if (parsed == null) return fail('Некорректный variantId', 400)
+    if (parsed == null) return failFor(request, 'Некорректный variantId', 400)
     variantId = parsed
   }
 
   if (body.quantity != null) {
     const quantity = toPositiveInt(body.quantity)
-    if (quantity !== 1) return fail('Швидке замовлення — завжди 1 товар', 400)
+    if (quantity !== 1) return failFor(request, 'Швидке замовлення — завжди 1 товар', 400)
   }
 
   let idempotencyKey: string | undefined
   if (body.idempotencyKey != null) {
     const parsed = toUuid(body.idempotencyKey)
-    if (parsed == null) return fail('Некорректный idempotencyKey', 400)
+    if (parsed == null) return failFor(request, 'Некорректный idempotencyKey', 400)
     idempotencyKey = parsed
   }
 

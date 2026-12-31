@@ -43,6 +43,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { toast } from '@/lib/admin-toast'
+import { PageNumbers } from '@/components/admin/page-numbers'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
@@ -232,9 +233,8 @@ export function PromotionsList({
         {/* Пагинация */}
         {data.totalPages > 1 && (
           <div className="mt-6 flex items-center justify-center gap-1.5">
-            {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((n) => (
+            <PageNumbers page={data.page} total={data.totalPages}>{(n) => (
               <button
-                key={n}
                 onClick={() => pushParams({ page: n })}
                 className={`size-9 rounded-xl text-sm font-medium transition-all ${
                   n === data.page
@@ -244,7 +244,7 @@ export function PromotionsList({
               >
                 {n}
               </button>
-            ))}
+            )}</PageNumbers>
           </div>
         )}
       </div>

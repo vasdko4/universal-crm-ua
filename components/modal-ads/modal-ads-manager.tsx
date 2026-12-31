@@ -47,6 +47,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/lib/admin-toast'
+import { PageNumbers } from '@/components/admin/page-numbers'
 import {
   Search,
   Plus,
@@ -503,16 +504,15 @@ export function ModalAdsManager({
       {/* Pagination */}
       {data.totalPages > 1 && (
         <nav className="flex items-center justify-center gap-2" aria-label={t.paginationAria}>
-          {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((p) => (
+          <PageNumbers page={data.page} total={data.totalPages}>{(p) => (
             <Button
-              key={p}
               variant={p === data.page ? 'default' : 'outline'}
               size="sm"
               onClick={() => navigate({ page: String(p) })}
             >
               {p}
             </Button>
-          ))}
+          )}</PageNumbers>
         </nav>
       )}
 

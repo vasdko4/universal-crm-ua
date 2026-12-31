@@ -1,5 +1,6 @@
 import { getMyOrderDetail } from '@/app/actions/shop'
-import { fail, ok, parsePositiveInt } from '@/lib/api/helpers'
+import { ok, parsePositiveInt } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { getShopUser } from '@/lib/session'
 
@@ -22,17 +23,17 @@ const NOT_FOUND = 'Замовлення не знайдено'
  */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (await isRateLimited('api-v1-me-order', clientIp(request), 60)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(request, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const user = await getShopUser()
-  if (!user) return fail('Не авторизован', 401)
+  if (!user) return failFor(request, 'Не авторизован', 401)
 
   const { id } = await params
   const orderId = parsePositiveInt(id)
-  if (orderId == null) return fail(NOT_FOUND, 404)
+  if (orderId == null) return failFor(request, NOT_FOUND, 404)
 
   const detail = await getMyOrderDetail(orderId)
-  if (!detail) return fail(NOT_FOUND, 404)
+  if (!detail) return failFor(request, NOT_FOUND, 404)
 
   const { order, items, productSlugs } = detail
   return ok({

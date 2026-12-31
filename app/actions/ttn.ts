@@ -68,9 +68,15 @@ async function persistSenderRefs(cfg: NpConfig, sender: NpSenderRefs) {
     .where(eq(deliveryMethods.code, 'nova_poshta'))
 }
 
+/** Who pays Nova Poshta unless the order card says otherwise (Доставка → Нова Пошта). */
+export async function getDefaultTtnPayer(): Promise<'Sender' | 'Recipient'> {
+  await assertPermission('orders')
+  return (await npConfig()).payerType === 'Recipient' ? 'Recipient' : 'Sender'
+}
+
 export async function createTtnForOrder(
   orderId: number,
-  opts: { weightKg?: number; seats?: number; description?: string; forceCreate?: boolean } = {},
+  opts: { weightKg?: number; seats?: number; description?: string; forceCreate?: boolean; payerType?: 'Sender' | 'Recipient' } = {},
 ): Promise<{ ok: boolean; ttn?: string; printUrl?: string; error?: string; needsConfirm?: boolean; warning?: string }> {
   const user = await assertWritePermission('orders')
   // Audit #16: creating a TTN calls Nova Poshta with the merchant key — cap
@@ -202,7 +208,7 @@ export async function createTtnForOrder(
       seats,
       box: box ?? undefined,
     },
-    payerType: cfg.payerType === 'Recipient' ? 'Recipient' : 'Sender',
+    payerType: (opts.payerType ?? cfg.payerType) === 'Recipient' ? 'Recipient' : 'Sender',
     cod: collectCash && codMode ? { mode: codMode, amount: Number(order.total) } : undefined,
   })
 

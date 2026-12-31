@@ -167,6 +167,9 @@ export function OrdersList({
     })
   }
 
+  const isPaid = (o: OrderListRow) => o.paymentStatus === 'paid' || o.paymentStatus === 'partially_refunded'
+  const paidSelected = initialData.items.filter((o) => selected.includes(o.id) && isPaid(o)).length
+
   const totalPages = Math.ceil(initialData.total / initialData.perPage)
 
   const statCards = [
@@ -358,6 +361,7 @@ export function OrdersList({
         cancelLabel={c.cancel}
         isPending={isPending}
         confirmDisabled={!bulkStatus}
+        destructive={bulkStatus === 'cancelled'}
         onConfirm={handleBulkStatusConfirm}
       >
         <Select value={bulkStatus} onValueChange={setBulkStatus}>
@@ -372,6 +376,12 @@ export function OrdersList({
             ))}
           </SelectContent>
         </Select>
+        {bulkStatus === 'cancelled' && (
+          <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {t.bulkCancelWarning}
+            {paidSelected > 0 && ` ${t.bulkCancelPaid.replace('{n}', String(paidSelected))}`}
+          </p>
+        )}
       </BulkActionDrawer>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -488,7 +498,10 @@ export function OrdersList({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t.changeConfirmTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{t.changeConfirmCancelled}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t.changeConfirmCancelled}
+              {initialData.items.some((o) => o.id === cancelId && isPaid(o)) && ` ${t.toastRefundDue}`}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t.changeConfirmKeep}</AlertDialogCancel>

@@ -1,5 +1,6 @@
 import { getMyOrders } from '@/app/actions/shop'
-import { fail, ok } from '@/lib/api/helpers'
+import { ok } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { getShopUser } from '@/lib/session'
 
@@ -24,10 +25,10 @@ import { getShopUser } from '@/lib/session'
  */
 export async function GET(request: Request) {
   if (await isRateLimited('api-v1-me-orders', clientIp(request), 60)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(request, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const user = await getShopUser()
-  if (!user) return fail('Не авторизован', 401)
+  if (!user) return failFor(request, 'Не авторизован', 401)
 
   const orders = await getMyOrders()
   return ok({

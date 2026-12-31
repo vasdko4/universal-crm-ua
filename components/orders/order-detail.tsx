@@ -88,6 +88,7 @@ export function OrderDetail({
   receipt,
   productSlugs = {},
   refundReceipts = [],
+  defaultPayer = 'Sender',
 }: {
   order: Order
   items: OrderItem[]
@@ -95,6 +96,7 @@ export function OrderDetail({
   receipt?: { storeName: string; qrDataUrl: string; isFiscal: boolean } | null
   productSlugs?: Record<number, string>
   refundReceipts?: RefundReceipt[]
+  defaultPayer?: 'Sender' | 'Recipient'
 }) {
   const router = useRouter()
   const { locale, dict, canWrite } = useAdminI18n()
@@ -113,6 +115,7 @@ export function OrderDetail({
   // (no waybill found in the NP list / several waybills match) — shown in
   // the confirm dialog; confirming calls createTtnForOrder with forceCreate.
   const [ttnForceDialog, setTtnForceDialog] = useState<string | null>(null)
+  const [payer, setPayer] = useState(defaultPayer)
   const [fiscalizing, setFiscalizing] = useState(false)
 
   async function issueFiscalReceipt(issue: () => Promise<FiscalizeResult>) {
@@ -193,7 +196,7 @@ export function OrderDetail({
 
   function createTtn() {
     startTransition(async () => {
-      const res = await createTtnForOrder(order.id)
+      const res = await createTtnForOrder(order.id, { payerType: payer })
       if (!res.ok) {
         // A7: the server refused to auto-create — ask the admin to confirm
         // instead of silently creating a second waybill.
@@ -211,7 +214,7 @@ export function OrderDetail({
   function createTtnForced() {
     setTtnForceDialog(null)
     startTransition(async () => {
-      const res = await createTtnForOrder(order.id, { forceCreate: true })
+      const res = await createTtnForOrder(order.id, { forceCreate: true, payerType: payer })
       if (!res.ok) {
         toast.error(res.error ?? t.toastError)
         return
@@ -686,9 +689,23 @@ export function OrderDetail({
                   </Button>
                 )}
                 {canEdit && !order.trackingNumber && isNovaPoshtaOrder(order.deliveryMethod) && (
-                  <Button onClick={createTtn} disabled={isPending}>
-                    {t.createTtn}
-                  </Button>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div>
+                      <Label htmlFor="ttn-payer" className="text-xs text-muted-foreground">{dict.delivery.npPayerLabel}</Label>
+                      <Select value={payer} onValueChange={(v) => setPayer(v === 'Recipient' ? 'Recipient' : 'Sender')}>
+                        <SelectTrigger id="ttn-payer" className="mt-1 w-44">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Sender">{dict.delivery.npPayerSender}</SelectItem>
+                          <SelectItem value="Recipient">{dict.delivery.npPayerRecipient}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button onClick={createTtn} disabled={isPending}>
+                      {t.createTtn}
+                    </Button>
+                  </div>
                 )}
                 {order.trackingNumber && (
                   <>

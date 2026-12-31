@@ -179,6 +179,7 @@ describe('projectPublicStoreSettings', () => {
       gaEnabled: true,
       gaMeasurementId: 'G-ABCDEFGH',
       enhancedConversionsEnabled: true,
+      reviewsMerchantId: '',
     })
   })
 

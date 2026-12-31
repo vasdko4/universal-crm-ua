@@ -166,7 +166,7 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
   })
 
   describe('TTN for cash on delivery', () => {
-    async function codOrder(codMode: string | undefined, order: { status?: string; paid?: boolean } = {}) {
+    async function codOrder(codMode: string | undefined, order: { status?: string; payer?: 'Sender' | 'Recipient'; paid?: boolean } = {}) {
       const config = {
         apiKey: 'k', senderCityRef: 'c', senderRef: 's', senderAddressRef: 'a', contactSenderRef: 'p',
         senderPhone: '0670000000', ...(codMode ? { codMode } : {}),
@@ -179,7 +179,7 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
         [order.status ?? 'new', order.paid ? 'paid' : 'unpaid'],
       )
       const { createTtnForOrder } = await import('@/app/actions/ttn')
-      return createTtnForOrder(Number(rows[0].id))
+      return createTtnForOrder(Number(rows[0].id), { payerType: order.payer })
     }
 
     it('is refused until the owner chooses how the money is collected', async () => {
@@ -199,6 +199,11 @@ describe.skipIf(!live.available)('background jobs on a live database', () => {
     it('collects nothing when the order is already paid', async () => {
       expect((await codOrder('transfer', { paid: true })).ok).toBe(true)
       expect(saveTtn.mock.calls[0][1].BackwardDeliveryData).toBeUndefined()
+    })
+
+    it('is paid for by the side chosen in the order, or by the one in the settings', async () => {
+      expect((await codOrder('transfer', { payer: 'Recipient' })).ok).toBe(true)
+      expect(saveTtn.mock.calls[0][1].PayerType).toBe('Recipient')
     })
 
     it('is not created for a cancelled order', async () => {

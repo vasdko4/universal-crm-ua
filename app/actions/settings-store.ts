@@ -124,6 +124,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
         conversionId: (data.googleAds.conversionId ?? '').trim(),
         conversionLabel: (data.googleAds.conversionLabel ?? '').trim(),
         gaMeasurementId: (data.googleAds.gaMeasurementId ?? '').trim(),
+        reviewsMerchantId: String(data.googleAds.reviewsMerchantId ?? '').replace(/\D/g, '').slice(0, 15),
       }
     }
     if (data.seo) {

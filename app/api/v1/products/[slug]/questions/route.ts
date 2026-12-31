@@ -1,7 +1,8 @@
 import sanitizeHtml from 'sanitize-html'
 import { submitQuestion } from '@/app/actions/shop'
 import { getPublicAnsweredQuestions } from '@/app/actions/feedback'
-import { fail, ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
+import { ok, parsePositiveInt, readJson } from '@/lib/api/helpers'
+import { failFor } from '@/lib/api/localized'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { getProductBySlug } from '@/lib/shop/queries'
@@ -43,11 +44,11 @@ function stripToPlainText(raw: string): string {
  */
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   if (await isRateLimited('api-v1-questions', clientIp(request), 60)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(request, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const { slug } = await params
   const resolved = await getProductBySlug(slug)
-  if (!resolved) return fail(NOT_FOUND, 404)
+  if (!resolved) return failFor(request, NOT_FOUND, 404)
   const productId = resolved.product.id
 
   const { searchParams } = new URL(request.url)
@@ -55,14 +56,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   let page = 1
   if (pageRaw != null && pageRaw !== '') {
     const parsed = parsePositiveInt(pageRaw)
-    if (parsed == null) return fail('Некорректный page', 400)
+    if (parsed == null) return failFor(request, 'Некорректный page', 400)
     page = parsed
   }
   const perPageRaw = searchParams.get('perPage')
   let perPage = DEFAULT_PER_PAGE
   if (perPageRaw != null && perPageRaw !== '') {
     const parsed = parsePositiveInt(perPageRaw)
-    if (parsed == null || parsed > MAX_PER_PAGE) return fail('Некорректный perPage', 400)
+    if (parsed == null || parsed > MAX_PER_PAGE) return failFor(request, 'Некорректный perPage', 400)
     perPage = parsed
   }
 
@@ -91,30 +92,30 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const csrf = csrfCheck(request)
   if (csrf) return csrf
   if (await isRateLimited('api-v1-questions-post', clientIp(request), 5)) {
-    return fail('Забагато запитів, спробуйте пізніше', 429)
+    return failFor(request, 'Забагато запитів, спробуйте пізніше', 429)
   }
   const { slug } = await params
   const resolved = await getProductBySlug(slug)
-  if (!resolved) return fail(NOT_FOUND, 404)
+  if (!resolved) return failFor(request, NOT_FOUND, 404)
   const productId = resolved.product.id
 
   const body = await readJson<Record<string, unknown>>(request)
-  if (!body || typeof body !== 'object') return fail('Некорректный JSON', 400)
+  if (!body || typeof body !== 'object') return failFor(request, 'Некорректный JSON', 400)
 
   const authorName = typeof body.authorName === 'string' ? body.authorName.trim().slice(0, 120) : ''
-  if (!authorName) return fail("Ім'я обов'язкове", 400)
+  if (!authorName) return failFor(request, "Ім'я обов'язкове", 400)
 
   const rawText = typeof body.text === 'string' ? body.text : ''
   const text = stripToPlainText(rawText).slice(0, 3000)
   // Markup-only input ('<b></b>') strips to nothing — reject it when it
   // carries no visible text. The stored text is plain text, never HTML.
-  if (!text) return fail('Текст питання обовʼязковий', 400)
+  if (!text) return failFor(request, 'Текст питання обовʼязковий', 400)
 
   let authorEmail: string | undefined
   if (body.email != null && body.email !== '') {
-    if (typeof body.email !== 'string') return fail('Некорректный email', 400)
+    if (typeof body.email !== 'string') return failFor(request, 'Некорректный email', 400)
     const email = body.email.trim().slice(0, 255)
-    if (!EMAIL_RE.test(email)) return fail('Некорректный email', 400)
+    if (!EMAIL_RE.test(email)) return failFor(request, 'Некорректный email', 400)
     authorEmail = email
   }
 
@@ -127,6 +128,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   // submitQuestion's inferred union does not narrow cleanly (the same
   // inference quirk as the checkout route's result type), so guard the
   // error access instead of relying on discriminant narrowing.
-  if (!res.success) return fail(res.error ?? 'Помилка', 400)
+  if (!res.success) return failFor(request, res.error ?? 'Помилка', 400)
   return ok({ status: 'pending' })
 }

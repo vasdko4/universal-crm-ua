@@ -13,12 +13,9 @@ declare global {
   }
 }
 
-// Google Merchant Center account id for PowerFox. The Customer Reviews
-// program is enabled in MC (17.10.2026), and the opt-in module on the order
-// confirmation page is the mandatory step — without it Google reports
-// "couldn't collect data from your website" and no seller ratings are
-// collected for Shopping ads.
-const GCR_MERCHANT_ID = 5871800327
+// The Customer Reviews program must be on in Merchant Center, and this opt-in
+// on the order confirmation page is its mandatory step: without it Google
+// collects no seller ratings. The account id comes from Настройки → Google Ads.
 
 // Realistic delivery estimate: Nova Poshta transit is 1–3 business days
 // plus order handling, so +5 calendar days is a safe promise.
@@ -36,29 +33,32 @@ function estimatedDeliveryDate(from: Date): string {
 // when the order has no customer email (Google requires it to send the
 // survey), e.g. phone-only checkouts.
 export function GoogleReviewsOptIn({
+  merchantId,
   orderId,
   email,
 }: {
+  merchantId?: string
   orderId: string
   email?: string | null
 }) {
   const rendered = useRef(false)
 
   const trimmedEmail = email?.trim()
+  const accountId = Number(merchantId?.trim() || 0)
 
   const renderOptIn = useCallback(() => {
     if (rendered.current) return
     const surveyoptin = window.gapi?.surveyoptin
-    if (!surveyoptin || !trimmedEmail) return
+    if (!surveyoptin || !trimmedEmail || !accountId) return
     rendered.current = true
     surveyoptin.render({
-      merchant_id: GCR_MERCHANT_ID,
+      merchant_id: accountId,
       order_id: orderId,
       email: trimmedEmail,
       delivery_country: 'UA',
       estimated_delivery_date: estimatedDeliveryDate(new Date()),
     })
-  }, [orderId, trimmedEmail])
+  }, [accountId, orderId, trimmedEmail])
 
   useEffect(() => {
     // platform.js calls this global via the ?onload= query parameter.
@@ -68,7 +68,7 @@ export function GoogleReviewsOptIn({
     }
   }, [renderOptIn])
 
-  if (!trimmedEmail) return null
+  if (!trimmedEmail || !accountId) return null
 
   return (
     <Script

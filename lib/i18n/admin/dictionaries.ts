@@ -206,6 +206,8 @@ export type AdminDictionary = {
     changeConfirmKeep: string
     changeConfirmCancelled: string
     toastRefundDue: string
+    bulkCancelWarning: string
+    bulkCancelPaid: string
     changeConfirmRefunded: string
     changeConfirmPartial: string
     refundConfirmTitle: string
@@ -784,6 +786,8 @@ export type AdminDictionary = {
     merchantTitle: string
     merchantDesc: string
     merchantLocaleNote: string
+    reviewsMerchantIdLabel: string
+    reviewsMerchantIdHint: string
     merchantCategoryLabel: string
     merchantCategoryPlaceholder: string
     merchantCategoryHint: string
@@ -2437,6 +2441,8 @@ const uk: AdminDictionary = {
     changeConfirmKeep: 'Ні, залишити',
     changeConfirmCancelled: 'Замовлення буде скасовано, а товар повернеться на склад.',
     toastRefundDue: 'Замовлення оплачене: гроші самі не повернуться, зробіть повернення в картці замовлення.',
+    bulkCancelWarning: 'Замовлення будуть скасовані, а товари повернуться на склад.',
+    bulkCancelPaid: 'Серед них оплачених: {n}. Гроші самі не повернуться, зробіть повернення в картці кожного замовлення.',
     changeConfirmRefunded:
       'Програма лише запише повернення: гроші покупцеві ви повертаєте самі, товар повернеться на склад. Змінити статус назад не можна.',
     changeConfirmPartial:
@@ -3037,6 +3043,8 @@ const uk: AdminDictionary = {
     merchantDesc:
       'Товарний фід для Google Shopping/Merchant Center. Додайте це посилання в Merchant Center (Продукти → Фіди → «Заданий час отримання»), воно оновлюється автоматично:',
     merchantLocaleNote: 'Для окремого фіда російською додайте ?locale=ru до посилання.',
+    reviewsMerchantIdLabel: 'ID Merchant Center для відгуків покупців',
+    reviewsMerchantIdHint: 'Після замовлення Google запропонує покупцеві оцінити магазин. Спершу увімкніть Customer Reviews у Merchant Center. Порожньо — вимкнено.',
     merchantCategoryLabel: 'Категорія товару Google (google_product_category)',
     merchantCategoryPlaceholder: 'Наприклад: Electronics > Communications > Telephony > Mobile Phones',
     merchantCategoryHint:
@@ -3195,9 +3203,9 @@ const uk: AdminDictionary = {
     npDefaultWeightLabel: 'Вага за замовч. (кг)',
     npCodLabel: 'Післяплата в ТТН',
     npPayerLabel: 'Хто платить за доставку',
-    npPayerSender: 'Магазин',
-    npPayerRecipient: 'Покупець при отриманні',
-    npPayerHint: 'Покупцеві на сайті показано «за тарифами перевізника». Якщо доставку оплачує він, виберіть «Покупець при отриманні».',
+    npPayerSender: 'Продавець',
+    npPayerRecipient: 'Отримувач',
+    npPayerHint: 'Покупцеві на сайті показано «за тарифами перевізника». Якщо доставку оплачує він, виберіть «Отримувач». Для окремого замовлення це можна змінити перед створенням ТТН.',
     npCodUnset: 'Не вибрано',
     npCodTransfer: 'Грошовий переказ',
     npCodControl: 'Контроль оплати (за договором з НП)',
@@ -4707,6 +4715,8 @@ const ru: AdminDictionary = {
     changeConfirmKeep: 'Нет, оставить',
     changeConfirmCancelled: 'Заказ будет отменён, а товар вернётся на склад.',
     toastRefundDue: 'Заказ оплачен: деньги сами не вернутся, сделайте возврат в карточке заказа.',
+    bulkCancelWarning: 'Заказы будут отменены, а товары вернутся на склад.',
+    bulkCancelPaid: 'Среди них оплаченных: {n}. Деньги сами не вернутся, сделайте возврат в карточке каждого заказа.',
     changeConfirmRefunded:
       'Программа только запишет возврат: деньги покупателю вы возвращаете сами, товар вернётся на склад. Изменить статус обратно нельзя.',
     changeConfirmPartial:
@@ -5307,6 +5317,8 @@ const ru: AdminDictionary = {
     merchantDesc:
       'Товарный фид для Google Shopping/Merchant Center. Добавьте эту ссылку в Merchant Center (Продукты → Фиды → «Заданное время получения»), она обновляется автоматически:',
     merchantLocaleNote: 'Для отдельного фида на русском добавьте ?locale=ru к ссылке.',
+    reviewsMerchantIdLabel: 'ID Merchant Center для отзывов покупателей',
+    reviewsMerchantIdHint: 'После заказа Google предложит покупателю оценить магазин. Сначала включите Customer Reviews в Merchant Center. Пусто — выключено.',
     merchantCategoryLabel: 'Категория товара Google (google_product_category)',
     merchantCategoryPlaceholder: 'Например: Electronics > Communications > Telephony > Mobile Phones',
     merchantCategoryHint:
@@ -5465,9 +5477,9 @@ const ru: AdminDictionary = {
     npDefaultWeightLabel: 'Вес по умолч. (кг)',
     npCodLabel: 'Наложенный платёж в ТТН',
     npPayerLabel: 'Кто платит за доставку',
-    npPayerSender: 'Магазин',
-    npPayerRecipient: 'Покупатель при получении',
-    npPayerHint: 'Покупателю на сайте показано «по тарифам перевозчика». Если доставку оплачивает он, выберите «Покупатель при получении».',
+    npPayerSender: 'Продавец',
+    npPayerRecipient: 'Получатель',
+    npPayerHint: 'Покупателю на сайте показано «по тарифам перевозчика». Если доставку оплачивает он, выберите «Получатель». Для отдельного заказа это можно изменить перед созданием ТТН.',
     npCodUnset: 'Не выбрано',
     npCodTransfer: 'Денежный перевод',
     npCodControl: 'Контроль оплаты (по договору с НП)',
