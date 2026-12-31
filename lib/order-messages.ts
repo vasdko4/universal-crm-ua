@@ -241,7 +241,7 @@ ${L.footer}`
   const rowsHtml = items
     .map((i) => {
       const img = i.image
-        ? `<img src="${emailImg(i.image)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f2" />`
+        ? `<img src="${esc(emailImg(i.image))}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f2" />`
         : `<div style="width:64px;height:64px;border-radius:8px;background:#f4f4f2"></div>`
       const productUrl =
         siteUrl && i.productId && productSlugs[i.productId] ? `${siteUrl}/product/${productSlugs[i.productId]}` : ''
@@ -263,7 +263,7 @@ ${L.footer}`
     .join('')
 
   const logoHtml = store.logoUrl
-    ? `<img src="${safeUrl(store.logoUrl, store.siteUrl)}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
+    ? `<img src="${esc(safeUrl(store.logoUrl, store.siteUrl))}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
     : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(storeName)}</span>`
 
   const trackingHtml = order.trackingNumber

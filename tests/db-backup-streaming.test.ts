@@ -140,6 +140,34 @@ describe('runDatabaseBackup streams a format-identical dump (A17/A18/A20)', () =
     )
     expect(await readdir(dir)).toEqual([])
   })
+
+  it('leaves no partial file when the database fails in the middle', async () => {
+    const client = makeClient()
+    const query = client.query.getMockImplementation()!
+    client.query.mockImplementation(async (text: string, params?: unknown[]) => {
+      if (/^FETCH/i.test(text)) throw new Error('connection lost')
+      return query(text, params)
+    })
+    mockPool.connect.mockImplementation(async () => client)
+    const mod = await loadBackupModule()
+    await expect(mod.runDatabaseBackup(new Date(Date.UTC(2026, 9, 1, 0, 30, 5)))).rejects.toThrow('connection lost')
+    expect(await readdir(dir)).toEqual([])
+    expect(client.release).toHaveBeenCalled()
+  })
+
+  // Vitest also fails the run on an unhandled rejection.
+  it('reports a file that cannot be written while a table is being read', async () => {
+    const client = makeClient()
+    const query = client.query.getMockImplementation()!
+    client.query.mockImplementation(async (text: string, params?: unknown[]) => {
+      if (/^FETCH/i.test(text)) await new Promise((resolve) => setTimeout(resolve, 100))
+      return query(text, params)
+    })
+    mockPool.connect.mockImplementation(async () => client)
+    const mod = await loadBackupModule()
+    await mkdir(join(dir, '2026-10-01-003005.jsonl.gz.enc.tmp'))
+    await expect(mod.runDatabaseBackup(new Date(Date.UTC(2026, 9, 1, 0, 30, 5)))).rejects.toThrow(/EISDIR/)
+  })
 })
 
 describe('pruneOldBackups counts only successful deletions (A19)', () => {

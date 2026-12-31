@@ -11,6 +11,7 @@ import { socialHrefs } from '@/lib/shop/contact-links'
 import { getTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
+import { heroText } from '@/lib/shop/hero-text'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
 import { CATEGORY_COLUMNS, homeSectionOrder, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
@@ -150,27 +151,12 @@ export default async function HomePage() {
   // Admin-configured hero content (Настройки → Главная страница) overrides
   // the built-in defaults per field; empty values fall back to HOME_CONTENT.
   const heroOverride = settings?.homeHero?.[locale]
-  const cannedHero = new Set([
-    'Преміум електроніка',
-    'Премиум электроника',
-    'Техніка, яка працює на вас',
-    'Техника, которая работает на вас',
-    'Перейти до каталогу',
-    'Перейти в каталог',
-  ])
-  const pickHero = (value: string | undefined, fallback: string) => {
-    const v = value?.trim()
-    if (!v || cannedHero.has(v) || /смартфон|наушник|навушник|преміум електрон|премиум электрон/i.test(v)) {
-      return fallback
-    }
-    return v
-  }
   const niche = templateHeroCopy(template.id, locale)
   const hero = {
-    badge: pickHero(heroOverride?.badge, niche?.badge ?? c.badge),
-    heroTitle: pickHero(heroOverride?.title, niche?.title ?? c.heroTitle),
-    heroText: pickHero(heroOverride?.text, niche?.text ?? c.heroText),
-    toCatalog: pickHero(heroOverride?.buttonText, c.toCatalog),
+    badge: heroText(heroOverride?.badge, niche?.badge ?? c.badge),
+    heroTitle: heroText(heroOverride?.title, niche?.title ?? c.heroTitle),
+    heroText: heroText(heroOverride?.text, niche?.text ?? c.heroText),
+    toCatalog: heroText(heroOverride?.buttonText, c.toCatalog),
     toDiscounts: discounted.length > 0 ? c.discounts : null,
   }
   const rawHeroImage = settings?.homeHero?.imageUrl?.trim() || ''
@@ -320,8 +306,8 @@ export default async function HomePage() {
     benefits: (
       <section className="tpl-section tpl-section-benefits mx-auto max-w-7xl px-3 py-3 sm:px-4 lg:px-8 lg:py-10">
         <div className="tpl-benefits -mx-3 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
-          {benefits.map((b) => (
-            <div key={b.title} className="tpl-benefit flex min-w-[210px] shrink-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)] sm:min-w-0 sm:items-start sm:gap-3 sm:p-4">
+          {benefits.map((b, i) => (
+            <div key={i} className="tpl-benefit flex min-w-[210px] shrink-0 items-center gap-2.5 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-[0_1px_0_rgba(15,23,42,0.04)] sm:min-w-0 sm:items-start sm:gap-3 sm:p-4">
               <div className="tpl-benefit-icon flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary sm:size-12">
                 {b.iconUrl ? (
                   <Image src={b.iconUrl} alt={b.title} width={48} height={48} unoptimized={isProxiedMedia(b.iconUrl)} className="size-full object-cover" />
@@ -415,7 +401,7 @@ export default async function HomePage() {
           <div className="tpl-deal flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:gap-6 sm:p-6">
             <Link
               href={lp(`/product/${deal.product.slug}`)}
-              className="relative mx-auto block aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-muted sm:mx-0 sm:w-64"
+              className="tpl-deal-media relative mx-auto block aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-muted sm:mx-0 sm:w-64"
             >
               {deal.product.image ? (
                 <Image

@@ -65,7 +65,7 @@ flowchart LR
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 9 |
 | [categories](#categories) | categories | 13 | 19 | 8 |
-| [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 3 | 4 |
+| [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 4 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
 | [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 11 | 5 |
@@ -185,7 +185,7 @@ flowchart LR
 
 - Колонки: `id` text, `enabled` boolean, `last_run_at` timestamptz?, `last_status` text?, `last_error` text?, `updated_at` timestamptz
 - Пишут: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#ensureRows`, `lib/cron/store.ts#setCronJobEnabled`, `lib/cron/store.ts#recordCronRun`
-- Читают: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#getCronJobStates`, `lib/cron/store.ts#isCronJobEnabled`
+- Читают: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#getCronJobStates`, `lib/cron/store.ts#isCronJobEnabled`, `lib/cron/store.ts#cronErrorRecordedSince`
 
 ### customer_contacts
 
@@ -326,7 +326,7 @@ flowchart LR
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 12
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#countActiveOrders`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 52
 
 ### pages
 

@@ -4,6 +4,7 @@ import { pool } from '@/lib/db'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { revalidatePath } from 'next/cache'
+import { revalidateStorefront } from '@/lib/shop/cache'
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SLUGS, demoProductSlug } from '@/lib/demo-catalog'
 
 type ActionResult = { ok: boolean; message: string }
@@ -58,6 +59,7 @@ export async function loadDemoCatalog(): Promise<ActionResult> {
     }
     revalidatePath('/admin')
     revalidatePath('/admin/products')
+    revalidateStorefront()
     return {
       ok: true,
       message:
@@ -105,6 +107,7 @@ export async function removeDemoCatalog(): Promise<ActionResult> {
     )
     revalidatePath('/admin')
     revalidatePath('/admin/products')
+    revalidateStorefront()
     return { ok: true, message: `Демо-каталог видалено: ${removed.length} товарів` }
   } catch (e) {
     console.error('[demo-catalog] remove failed:', e)

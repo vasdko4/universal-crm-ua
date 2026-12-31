@@ -55,6 +55,23 @@ describe.skipIf(!live.available)('scheduled jobs on a live database', () => {
     expect(rows[0]).toEqual({ last_status: 'error', last_error: 'S3 upload failed' })
   })
 
+  it('keeps the cause a failed job recorded, not its general answer', async () => {
+    const { runJob } = await import('@/lib/cron/scheduler')
+    const { recordCronRun } = await import('@/lib/cron/store')
+    const state = async () =>
+      (await pool.query(`SELECT last_status, last_error FROM cron_jobs WHERE id = 'db-backup'`)).rows[0]
+    answer(async () => {
+      await recordCronRun('db-backup', 'error', 'no space left on device')
+      return new Response('{"error":"Внутрішня помилка"}', { status: 500 })
+    })
+    await runJob('db-backup')
+    expect(await state()).toEqual({ last_status: 'error', last_error: 'no space left on device' })
+    // The route refused before its own work: the answer is all there is.
+    answer(async () => new Response('denied', { status: 401 }))
+    await runJob('db-backup')
+    expect(await state()).toEqual({ last_status: 'error', last_error: 'HTTP 401: denied' })
+  })
+
   it('the anomaly check waits for working hours', async () => {
     const { tick } = await import('@/lib/cron/scheduler')
     answer(async () => new Response('{}'))

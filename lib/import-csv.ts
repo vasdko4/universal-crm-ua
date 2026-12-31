@@ -140,7 +140,9 @@ export function parseCSV(text: string): ImportRow[] {
       } else {
         field += ch
       }
-    } else if (ch === '"') {
+    } else if (ch === '"' && field.trim() === "") {
+      // Only at the start of a field: in `Телевізор 42"` it is an inch mark.
+      field = ""
       inQuotes = true
     } else if (ch === delimiter) {
       pushField()

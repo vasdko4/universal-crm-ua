@@ -343,6 +343,12 @@ body:has([data-style='minimal']) {
     border-radius: var(--radius-2xl);
     box-shadow: none;
   }
+  & .tpl-deal-media {
+    background: white;
+  }
+  & .tpl-deal-media img {
+    object-fit: contain;
+  }
 
   /* --- footer --- */
   & .tpl-footer {

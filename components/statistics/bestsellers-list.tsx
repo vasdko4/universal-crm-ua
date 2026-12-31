@@ -24,14 +24,18 @@ export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
       toast.error(t.toastNoProduct)
       return
     }
-    setItems((prev) =>
-      prev.map((r) => (r.productId === productId ? { ...r, isPopular: value } : r)),
-    )
+    const show = (isPopular: boolean) =>
+      setItems((prev) => prev.map((r) => (r.productId === productId ? { ...r, isPopular } : r)))
+    show(value)
     startTransition(async () => {
-      const res = await toggleProductPopular(productId, value)
-      if (res.success) {
-        toast.success(value ? t.toastAdded : t.toastRemoved)
+      let saved = false
+      try {
+        saved = (await toggleProductPopular(productId, value)).success
+      } finally {
+        if (!saved) show(!value)
       }
+      if (saved) toast.success(value ? t.toastAdded : t.toastRemoved)
+      else toast.error(dict.common.actionFailed)
     })
   }
 
@@ -71,8 +75,8 @@ export function BestsellersList({ rows }: { rows: BestsellerRow[] }) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                 <th className="px-4 py-3 font-medium">{t.colRank}</th>

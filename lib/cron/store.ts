@@ -80,6 +80,29 @@ export async function setCronJobEnabled(id: string, enabled: boolean): Promise<v
   )
 }
 
+/** Database time, for `cronErrorRecordedSince`: its clock stamps the runs. */
+export async function cronClock(): Promise<string | null> {
+  try {
+    return (await pool.query(`SELECT clock_timestamp()::text AS now`)).rows[0].now
+  } catch {
+    return null
+  }
+}
+
+/** Whether the job itself saved an error after `since`. */
+export async function cronErrorRecordedSince(id: string, since: string | null): Promise<boolean> {
+  try {
+    const { rowCount } = await pool.query(
+      `SELECT 1 FROM cron_jobs WHERE id = $1 AND last_status = 'error'
+         AND last_run_at >= $2::timestamptz`,
+      [id, since],
+    )
+    return (rowCount ?? 0) > 0
+  } catch {
+    return false
+  }
+}
+
 export async function recordCronRun(
   id: string,
   status: 'ok' | 'error',

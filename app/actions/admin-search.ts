@@ -32,7 +32,7 @@ export async function adminSearch(query: string): Promise<AdminSearchResults> {
     !hasPermission(user.permissions, 'orders') ? none : pool.query(
       `SELECT id, order_number, customer_name FROM orders
         WHERE order_number ILIKE $1 ESCAPE '\\' OR customer_name ILIKE $1 ESCAPE '\\' OR customer_phone ILIKE $1 ESCAPE '\\'
-           OR regexp_replace(customer_phone, '\\D', '', 'g') LIKE $2
+           OR ($2 <> '' AND regexp_replace(customer_phone, '\\D', '', 'g') LIKE $2)
         ORDER BY id DESC LIMIT 8`,
       [like, phone],
     ),
@@ -48,14 +48,15 @@ export async function adminSearch(query: string): Promise<AdminSearchResults> {
 }
 
 /**
- * Number of orders staff can work on, for the new-order sound in the open
- * admin. An online order counts from its payment: until then there is nothing
+ * Orders staff can work on, for the new-order sound in the open admin: their
+ * number and the newest one, as a cancellation can hide a new order in the
+ * number alone. An online order counts from its payment: until then there is nothing
  * to pack, and most of the unpaid ones never become orders.
  */
-export async function countActiveOrders(): Promise<number> {
+export async function activeOrdersState(): Promise<{ count: number; newestId: number }> {
   await assertPermission('orders')
   const { rows } = await pool.query(
-    `SELECT COUNT(*)::int AS c FROM orders WHERE status NOT IN ('pending_payment', 'cancelled')`,
+    `SELECT COUNT(*)::int AS count, COALESCE(MAX(id), 0)::int AS newest_id FROM orders WHERE status NOT IN ('pending_payment', 'cancelled')`,
   )
-  return Number(rows[0]?.c ?? 0)
+  return { count: rows[0].count, newestId: rows[0].newest_id }
 }

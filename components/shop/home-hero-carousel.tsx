@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useI18n } from '@/lib/i18n/client'
 import type { HeroSlide } from '@/lib/shop/home-hero-slides'
 
 export function HomeHeroCarousel({
@@ -17,6 +18,7 @@ export function HomeHeroCarousel({
   /** Fill the parent block instead of rendering a full-width page section. */
   embedded?: boolean
 }) {
+  const { dict } = useI18n()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const n = slides.length
@@ -80,7 +82,7 @@ export function HomeHeroCarousel({
               if (!nearby) return null
               return (
               <div
-                key={slide.title}
+                key={i}
                 className={cn(
                   'absolute inset-0 transition-opacity duration-700',
                   i === index ? 'opacity-100' : 'pointer-events-none opacity-0',
@@ -151,7 +153,7 @@ export function HomeHeroCarousel({
                 type="button"
                 onClick={() => go(-1)}
                 className="absolute left-2 top-1/2 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 sm:left-3 sm:flex"
-                aria-label="Previous"
+                aria-label={dict.common.previousPhoto}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -159,14 +161,14 @@ export function HomeHeroCarousel({
                 type="button"
                 onClick={() => go(1)}
                 className="absolute right-2 top-1/2 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm hover:bg-white/25 sm:right-3 sm:flex"
-                aria-label="Next"
+                aria-label={dict.common.nextPhoto}
               >
                 <ChevronRight className="size-5" />
               </button>
               <div className="absolute inset-x-0 bottom-3 z-20 flex justify-center gap-2 sm:bottom-5">
                 {slides.map((s, i) => (
                   <button
-                    key={s.title}
+                    key={i}
                     type="button"
                     onClick={() => setIndex(i)}
                     // The visual dot stays tiny (h-1.5), but the hit area is
