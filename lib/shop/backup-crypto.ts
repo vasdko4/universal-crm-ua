@@ -59,6 +59,16 @@ export function currentBackupKeyId(env: NodeJS.ProcessEnv = process.env): string
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
+/**
+ * Whether BACKUP_ENCRYPTION_KEY made a backup stamped with `keyId`. Without an
+ * explicit id the stamp is only the month of the backup, so the one key there
+ * is fits every month: last month's backup must open in this one too.
+ */
+function isCurrentBackupKeyId(keyId: string, env: NodeJS.ProcessEnv): boolean {
+  const explicit = env[BACKUP_ENCRYPTION_KEY_ID_ENV]?.trim()
+  return explicit ? keyId === explicit : /^\d{4}-\d{2}$/.test(keyId)
+}
+
 function decodeBackupKey(raw: string | undefined, envVar: string): Buffer {
   if (!raw || !raw.trim()) {
     throw new Error(
@@ -94,7 +104,7 @@ export function resolveBackupKey(keyId: string, env: NodeJS.ProcessEnv = process
   const retainedVar = `${BACKUP_ENCRYPTION_KEY_ENV}_${keyId}`
   const retained = env[retainedVar]
   if (retained) return decodeBackupKey(retained, retainedVar)
-  if (keyId === currentBackupKeyId(env)) {
+  if (isCurrentBackupKeyId(keyId, env)) {
     const current = env[BACKUP_ENCRYPTION_KEY_ENV]
     if (current) return decodeBackupKey(current, BACKUP_ENCRYPTION_KEY_ENV)
   }

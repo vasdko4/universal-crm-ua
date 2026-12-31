@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2045. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2047. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -718,21 +718,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **currentBackupKeyId** | 55 | function | 2 | The keyId stamped on backups written with the current key. |
-| decodeBackupKey | 62 | function | 2 |  |
-| **resolveBackupKey** | 90 | function | 1 | Resolve the key for a backup stamped with `keyId`: a retained old key in BACKUP_ENCRYPTION_KEY_&lt;keyId> wins; otherwise the current key in B… |
-| **currentBackupKey** | 115 | function | 1 | The key + keyId the writer uses. |
-| **hasBackupEncryptionKey** | 135 | function | 2 | True when a backup encryption key is configured (3.4.111). |
-| **encodeBackupHeader** | 141 | function | 1 | Serialize a header to its on-disk form (magic + 2-byte length + JSON). |
-| **decodeBackupHeader** | 151 | function | 1 | Parse (and validate) a header from the start of a buffer. |
-| **isEncryptedBackupMagic** | 190 | function | 0 | True when the buffer starts with the encrypted-backup magic. |
-| **BackupEncryptStream._transform** | 212 | method | 0 |  |
-| **BackupEncryptStream._flush** | 225 | method | 0 |  |
-| **BackupDecryptStream._transform** | 257 | method | 0 |  |
-| **BackupDecryptStream._flush** | 276 | method | 0 |  |
-| collect | 291 | function | 2 |  |
-| **encryptBackupBytes** | 298 | function | 0 | Encrypt whole bytes (header + ciphertext + tag). |
-| **decryptBackupBytes** | 305 | function | 0 | Decrypt whole bytes produced by encryptBackupBytes (key resolved by keyId from env). |
+| **currentBackupKeyId** | 55 | function | 1 | The keyId stamped on backups written with the current key. |
+| isCurrentBackupKeyId | 67 | function | 1 | Whether BACKUP_ENCRYPTION_KEY made a backup stamped with `keyId`. |
+| decodeBackupKey | 72 | function | 2 |  |
+| **resolveBackupKey** | 100 | function | 1 | Resolve the key for a backup stamped with `keyId`: a retained old key in BACKUP_ENCRYPTION_KEY_&lt;keyId> wins; otherwise the current key in B… |
+| **currentBackupKey** | 125 | function | 1 | The key + keyId the writer uses. |
+| **hasBackupEncryptionKey** | 145 | function | 2 | True when a backup encryption key is configured (3.4.111). |
+| **encodeBackupHeader** | 151 | function | 1 | Serialize a header to its on-disk form (magic + 2-byte length + JSON). |
+| **decodeBackupHeader** | 161 | function | 1 | Parse (and validate) a header from the start of a buffer. |
+| **isEncryptedBackupMagic** | 200 | function | 0 | True when the buffer starts with the encrypted-backup magic. |
+| **BackupEncryptStream._transform** | 222 | method | 0 |  |
+| **BackupEncryptStream._flush** | 235 | method | 0 |  |
+| **BackupDecryptStream._transform** | 267 | method | 0 |  |
+| **BackupDecryptStream._flush** | 286 | method | 0 |  |
+| collect | 301 | function | 2 |  |
+| **encryptBackupBytes** | 308 | function | 0 | Encrypt whole bytes (header + ciphertext + tag). |
+| **decryptBackupBytes** | 315 | function | 0 | Decrypt whole bytes produced by encryptBackupBytes (key resolved by keyId from env). |
 
 ### lib/shop/db-backup.ts
 
@@ -753,19 +754,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| revive | 49 | function | 1 |  |
-| loadBackup | 60 | function | 1 |  |
-| linesOf | 113 | function | 1 | Audit F2 (3.4.96): split a stream into lines incrementally — the previous gunzipSync + split + byTable Map held ~4-6x the decompressed dump… |
-| gunzippedLines | 131 | function | 1 |  |
-| currentBackupKeyId | 159 | function | 1 |  |
-| decodeBackupKey | 166 | function | 1 |  |
-| resolveBackupKey | 186 | function | 1 | Resolve the key for a backup stamped with `keyId`: a retained old key in BACKUP_ENCRYPTION_KEY_&lt;keyId> wins; otherwise the current key in B… |
-| BackupDecryptStream._transform | 216 | method | 0 |  |
-| BackupDecryptStream._flush | 232 | method | 0 |  |
-| splitStream | 250 | function | 1 | Read exactly `n` bytes from the head of a stream, returning the head plus a stream that replays any surplus and then continues the source. |
-| concatStream | 267 | function | 1 |  |
-| backupLines | 281 | function | 1 | Open the dump as plaintext lines — decrypting first when the file is an encrypted backup. |
-| quoteIdent | 336 | function | 1 |  |
+| latestLocalBackup | 40 | function | 1 | Path of the newest nightly backup on this server, if there is one. |
+| revive | 58 | function | 1 |  |
+| loadBackup | 69 | function | 1 |  |
+| linesOf | 123 | function | 1 | Audit F2 (3.4.96): split a stream into lines incrementally — the previous gunzipSync + split + byTable Map held ~4-6x the decompressed dump… |
+| gunzippedLines | 141 | function | 1 |  |
+| isCurrentBackupKeyId | 171 | function | 1 | Without an explicit id the app stamps the month of the backup, so the one key it has fits every month: last month's backup must open in thi… |
+| decodeBackupKey | 176 | function | 1 |  |
+| resolveBackupKey | 196 | function | 1 | Resolve the key for a backup stamped with `keyId`: a retained old key in BACKUP_ENCRYPTION_KEY_&lt;keyId> wins; otherwise the current key in B… |
+| BackupDecryptStream._transform | 226 | method | 0 |  |
+| BackupDecryptStream._flush | 242 | method | 0 |  |
+| splitStream | 260 | function | 1 | Read exactly `n` bytes from the head of a stream, returning the head plus a stream that replays any surplus and then continues the source. |
+| concatStream | 277 | function | 1 |  |
+| backupLines | 291 | function | 1 | Open the dump as plaintext lines — decrypting first when the file is an encrypted backup. |
+| quoteIdent | 346 | function | 1 |  |
 
 ### scripts/db-restore.mjs
 

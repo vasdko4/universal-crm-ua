@@ -59,7 +59,8 @@ node --env-file=.env.local scripts/db-restore-backup.mjs ./backup.jsonl.gz.enc
 # a local backup file (the normal case — backups live on local disk now)
 node --env-file=.env.local scripts/db-restore-backup.mjs ./backup.jsonl.gz
 
-# newest backup from Blob (only for old backups stored in Vercel Blob)
+# newest backup in BACKUP_DIR (in Docker: docker compose exec app node
+# scripts/db-restore-backup.mjs --latest); without local files, in Blob
 node --env-file=.env.local scripts/db-restore-backup.mjs --latest
 
 # a specific Blob backup
@@ -86,7 +87,9 @@ target schema is empty/outdated (Admin → Updates → «Перевірити в
   header with its `keyId` (e.g. `2026-11`), so a "which key do I need?"
   question is answerable from the backup file alone. The restorer looks
   the key up by that id: `BACKUP_ENCRYPTION_KEY_<keyId>` first, then the
-  current `BACKUP_ENCRYPTION_KEY` when the id is the current one.
+  current `BACKUP_ENCRYPTION_KEY` when the id is the current one. Without
+  `BACKUP_ENCRYPTION_KEY_ID` the id is just the month of the backup, and the
+  current key is tried for any month.
 - **What encryption does NOT protect against:** an attacker with shell/env
   access to the running host (they read the env var), a compromised live
   DB, or a stolen `.env.local`. It protects the realistic case: backup

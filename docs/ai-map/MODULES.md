@@ -10,7 +10,7 @@
 | [setup](#setup) | 10 | 1768 | 34 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, system и ещё 4 |
 | [auth](#auth) | 36 | 4804 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
 | [security](#security) | 14 | 1621 | 74 | delivery_methods, payment_gateways, rate_limits, store_settings | db, i18n, auth |
-| [db](#db) | 48 | 5902 | 72 | schema_migrations | system, cron, auth, security, media, shared |
+| [db](#db) | 48 | 5947 | 74 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5674 | 137 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 13 | 2397 | 54 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
 | [prom](#prom) | 19 | 4436 | 121 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, shared, catalog, ui, settings и ещё 11 |
@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 46 | 12047 | 189 | — | i18n, shared, ui, catalog, settings, auth и ещё 11 |
 | [admin](#admin) | 17 | 1707 | 34 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16000 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16087 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 14 | 577 | 39 | customers | i18n, db, storefront, analytics |
 
 ## i18n
@@ -181,7 +181,7 @@
 | [db/migrate-bundle.ts](../../lib/db/migrate-bundle.ts) | 4 | 0 | GENERATED FILE — do not edit by hand. |
 | [db/migrate-runner.ts](../../lib/db/migrate-runner.ts) | 193 | 5 |  |
 | [db/schema.ts](../../lib/db/schema.ts) | 868 | 1 |  |
-| [shop/backup-crypto.ts](../../lib/shop/backup-crypto.ts) | 313 | 15 | Shared backup encryption helpers (3.4.109). |
+| [shop/backup-crypto.ts](../../lib/shop/backup-crypto.ts) | 323 | 16 | Shared backup encryption helpers (3.4.109). |
 | [shop/db-backup.ts](../../lib/shop/db-backup.ts) | 384 | 10 | Nightly PostgreSQL backup → local disk. |
 | [migrations/003_seo_settings.sql](../../migrations/003_seo_settings.sql) | 4 | 0 | SEO settings for the store: canonical domain, meta title/description, Google Search Console verification token. |
 | [migrations/004_analytics_referrer.sql](../../migrations/004_analytics_referrer.sql) | 4 | 0 | Traffic sources + performance indexes for analytics. |
@@ -211,10 +211,10 @@
 | [migrations/028_audit_hardening.sql](../../migrations/028_audit_hardening.sql) | 18 | 0 | Закрытие пунктов аудита 2026-12-30: 2FA, автоповтор чеков, IP посетителей. |
 | [migrations/029_fiscal_refunds.sql](../../migrations/029_fiscal_refunds.sql) | 35 | 0 | Чеки возврата ПРРО Checkbox. |
 | [migrations/030_order_locale.sql](../../migrations/030_order_locale.sql) | 3 | 0 | Язык, на котором покупатель оформил заказ: письма о заказе уходят на нём. |
-| [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 566 | 13 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
+| [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 588 | 14 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
 | [scripts/db-restore.mjs](../../scripts/db-restore.mjs) | 94 | 3 | Restores the FULL current-database snapshot (schema + all data) from db/dump.sql into the database pointed to by DATABASE_URL. |
 | [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 152 | 5 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
-| [scripts/dump-db.mjs](../../scripts/dump-db.mjs) | 232 | 4 | Standalone PostgreSQL dump utility. |
+| [scripts/dump-db.mjs](../../scripts/dump-db.mjs) | 245 | 4 | Standalone PostgreSQL dump utility. |
 | [scripts/sync-migrate-bundle.mjs](../../scripts/sync-migrate-bundle.mjs) | 20 | 0 | Embeds db/migrate.sql into the application bundle for runtime migrations. |
 
 ## payments
@@ -917,18 +917,18 @@
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
 | [CLAUDE.md](../../CLAUDE.md) | 160 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
-| [docker-compose.yml](../../docker-compose.yml) | 190 | 0 |  |
+| [docker-compose.yml](../../docker-compose.yml) | 205 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 257 | 0 | Store REST API v1 — документація для Android-додатка |
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 342 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 361 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
-| [docs/db-backup.md](../../docs/db-backup.md) | 160 | 0 | Database backups |
+| [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
 | [eslint.config.mjs](../../eslint.config.mjs) | 29 | 0 |  |
-| [install.sh](../../install.sh) | 675 | 9 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
+| [install.sh](../../install.sh) | 703 | 9 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 90 | 0 | @type {import('next').NextConfig} |
@@ -950,7 +950,7 @@
 | [scripts/vps-install.sh](../../scripts/vps-install.sh) | 272 | 3 | ───────────────────────────────────────────────────────────────────── Universal Magazine — production install on a clean Ubuntu/Debian VPS. |
 | [server.js](../../server.js) | 62 | 0 | Файл запуска для хостингов с Phusion Passenger (и любых хостингов, |
 | [sonar-project.properties](../../sonar-project.properties) | 12 | 0 |  |
-| [start.sh](../../start.sh) | 334 | 6 | ───────────────────────────────────────────────────────────────────── Universal Magazine 3.0 — запуск в одну команду через Docker Использование: chmod +x start.sh ./start.sh ENABLE_FTP=1 ./start.sh —… |
+| [start.sh](../../start.sh) | 356 | 6 | ───────────────────────────────────────────────────────────────────── Universal Magazine 3.0 — запуск в одну команду через Docker Использование: chmod +x start.sh ./start.sh ENABLE_FTP=1 ./start.sh —… |
 | [tsconfig.json](../../tsconfig.json) | 45 | 0 |  |
 | [vercel.json](../../vercel.json) | 43 | 0 |  |
 

@@ -21,4 +21,20 @@ describe('scripts agree with the app', () => {
       expect(existsSync(resolve(root, path)), path).toBe(true)
     }
   })
+
+  it('install.sh passes the app the same settings as docker-compose.yml', () => {
+    const appSettings = (text: string) => {
+      const app = text.slice(text.lastIndexOf('\n  app:\n'), text.lastIndexOf('\n  updater:\n'))
+      return [...app.matchAll(/^ {6}([A-Z][A-Z0-9_]+): /gm)].map((m) => m[1]).sort()
+    }
+    const compose = appSettings(source('docker-compose.yml'))
+    expect(compose).toContain('SMTP_PASSWORD')
+    expect(compose).toContain('GA4_API_SECRET')
+    expect(appSettings(source('install.sh'))).toEqual(compose)
+  })
+
+  it('start.sh does not hand out an address the app does not listen on', () => {
+    expect(source('docker-compose.yml')).toContain('"127.0.0.1:3000:3000"')
+    expect(source('start.sh')).not.toContain('PUBLIC_IP}:3000')
+  })
 })

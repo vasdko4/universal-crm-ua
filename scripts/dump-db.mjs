@@ -183,6 +183,19 @@ async function main() {
   }
   out.push('')
 
+  // Backups find the sequence of a column by its owner.
+  const { rows: owned } = await pool.query(
+    `select s.relname as sequence, t.relname as table, a.attname as column
+       from pg_depend d
+       join pg_class s on s.oid = d.objid and s.relkind = 'S'
+       join pg_class t on t.oid = d.refobjid
+       join pg_attribute a on a.attrelid = t.oid and a.attnum = d.refobjsubid
+      where d.classid = 'pg_class'::regclass and d.deptype = 'a' and s.relnamespace = 'public'::regnamespace
+      order by 1`,
+  )
+  for (const s of owned) out.push(`ALTER SEQUENCE ${q(s.sequence)} OWNED BY ${q(s.table)}.${q(s.column)};`)
+  out.push('')
+
   // ---- Constraints (unique / foreign key / check), added after data ----
   out.push('-- ============================================================')
   out.push('-- Constraints (unique, foreign key, check)')

@@ -74,7 +74,7 @@ curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/insta
 | RAM | 2 ГБ (+ swap, инсталятор поставит сам) | 4 ГБ |
 | Диск | 10 ГБ | 20 ГБ |
 | Доступ | root или sudo | |
-| Домен | не обязателен (`http://IP:3000`) | A-запись на IP, порты 80 и 443 |
+| Домен | не обязателен (без него — `http://localhost:3000` через SSH-туннель) | A-запись на IP, порты 80 и 443 |
 
 Другие ОС: поставьте Docker сами, затем тот же `install.sh`.
 
@@ -92,7 +92,7 @@ curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/insta
 
 1. Ставит пакеты, часовой пояс `Europe/Kyiv`, swap 2 ГБ (если RAM < 4 ГБ), UFW.
 2. Ставит Docker + Compose, если их нет (без вопроса Y/n — иначе `curl | bash` зависает).
-3. Спрашивает домен. Enter — магазин на `http://IP:3000`.
+3. Спрашивает домен. Enter — магазин на `http://localhost:3000`, с другого компьютера через SSH-туннель.
 4. Пишет `~/magazine/.env` (секреты auth, пароль БД, FTP).
 5. Тянет `ghcr.io/vasdko4/universal-crm-ua:latest`, поднимает Postgres + приложение.
 6. Если домен указан — поднимает Caddy и выпускает Let's Encrypt (nginx/certbot не нужны).
