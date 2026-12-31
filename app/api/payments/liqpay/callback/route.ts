@@ -8,6 +8,8 @@ import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
 import { decryptSecret } from '@/lib/secrets'
 
 export const dynamic = 'force-dynamic'
+// The fiscal receipt is issued in after(), past the response.
+export const maxDuration = 60
 
 // Browsers may land here with GET if the callback URL is mistakenly used as
 // a redirect URL. Forward the shopper to the proper return page.
@@ -23,8 +25,11 @@ export async function GET(req: Request) {
 // (base64 sha1 of private_key + data + private_key) is verified against
 // the stored private key before anything settles.
 export async function POST(req: Request) {
-  if (await isRateLimited('liqpay-webhook-ip', clientIp(req), 30, 60_000)) {
-    return NextResponse.json({ ok: true, note: 'rate limited' })
+  // 429, not 200: "ok" would tell LiqPay the callback was handled and the
+  // payment status would be lost. All callbacks come from a few gateway IPs,
+  // hence the higher per-IP cap.
+  if (await isRateLimited('liqpay-webhook-ip', clientIp(req), 120, 60_000)) {
+    return NextResponse.json({ error: 'too many requests' }, { status: 429 })
   }
 
   const form = await req.formData().catch(() => null)

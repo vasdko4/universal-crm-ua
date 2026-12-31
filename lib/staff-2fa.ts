@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { stripTrailingChars } from '@/lib/text'
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
@@ -64,16 +64,45 @@ export function totpAt(secretBase32: string, unixSeconds: number, digits = 6, st
 }
 
 export function verifyTotp(secretBase32: string, code: string, now = Date.now(), window = 1): boolean {
+  return matchTotpStep(secretBase32, code, now, window) !== null
+}
+
+/** The 30-second step the code belongs to, or null when it is wrong. */
+export function matchTotpStep(
+  secretBase32: string,
+  code: string,
+  now = Date.now(),
+  window = 1,
+): number | null {
   const trimmed = String(code ?? '').replace(/\s/g, '')
-  if (!/^\d{6}$/.test(trimmed)) return false
+  if (!/^\d{6}$/.test(trimmed)) return null
   const unix = Math.floor(now / 1000)
   const step = 30
   const expected = Buffer.from(trimmed)
   for (let i = -window; i <= window; i++) {
     const candidate = Buffer.from(totpAt(secretBase32, unix + i * step))
-    if (candidate.length === expected.length && timingSafeEqual(candidate, expected)) return true
+    if (candidate.length === expected.length && timingSafeEqual(candidate, expected)) {
+      return Math.floor(unix / step) + i
+    }
   }
-  return false
+  return null
+}
+
+export const RECOVERY_CODE_COUNT = 8
+
+/** One-time codes for a lost phone, 50 random bits each: "ABCDE-FGHIJ". */
+export function generateRecoveryCodes(): string[] {
+  return Array.from({ length: RECOVERY_CODE_COUNT }, () => {
+    const raw = toBase32(randomBytes(7)).slice(0, 10)
+    return `${raw.slice(0, 5)}-${raw.slice(5)}`
+  })
+}
+
+/** Hash for storage, or null when the input is not shaped like a recovery code. */
+export function recoveryCodeHash(code: string): string | null {
+  const clean = String(code ?? '').toUpperCase().replace(/[\s-]/g, '')
+  if (!/^[A-Z2-7]{10}$/.test(clean)) return null
+  return createHash('sha256').update(`staff-2fa-recovery:${clean}`).digest('hex')
 }
 
 export function otpauthUrl(params: { secret: string; account: string; issuer: string }): string {

@@ -59,6 +59,15 @@ function entityLabels(t: AdminDictionary): Record<string, string> {
     category: t.logs.entityCategory,
     logs: t.logs.entityLogs,
     role: t.logs.entityRole,
+    payment: t.logs.entityPayment,
+    delivery: t.logs.entityDelivery,
+    article: t.logs.entityArticle,
+    page: t.logs.entityPage,
+    group: t.logs.entityGroup,
+    customer: t.logs.entityCustomer,
+    review: t.logs.entityReview,
+    media: t.logs.entityMedia,
+    system: t.logs.entitySystem,
   }
 }
 

@@ -79,7 +79,7 @@ export default async function DashboardPage() {
         console.error('[admin] getOpsQueue failed:', e)
         return { data: emptyQueue, failed: true as const }
       }),
-    getStaffTwoFactorState().catch(() => ({ enabled: false, pending: false })),
+    getStaffTwoFactorState(),
   ])
   const stats = statsRes.data
   const analytics = analyticsRes.data
@@ -163,7 +163,12 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      <StaffTwoFactorCard enabled={twoFa.enabled} />
+      <StaffTwoFactorCard
+        enabled={twoFa.enabled}
+        recoveryLeft={twoFa.recoveryLeft}
+        required={twoFa.required}
+        isOwner={user.permissions.includes('*')}
+      />
 
       {onboardingPending && (
         <div className="rounded-xl border border-border bg-card p-4">

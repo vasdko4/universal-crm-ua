@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { assertOwner } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import {
   getMigrationStatus,
   applyMigrations,
@@ -17,8 +18,9 @@ export async function getDbMigrationStatus(): Promise<MigrationStatus> {
 }
 
 export async function applyDbMigrations(): Promise<MigrationApplyResult> {
-  await assertOwner()
+  const user = await assertOwner()
   const result = await applyMigrations()
+  if (result.ok) void auditBy(user, { action: 'update', entity: 'system' }, 'migrationsApplied')
   if (result.ok) revalidatePath('/admin/updates')
   return result
 }

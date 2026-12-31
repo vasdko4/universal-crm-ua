@@ -16,7 +16,7 @@ import { and, asc, desc, eq, inArray, isNull, isNotNull, ne, or, sql, type SQL }
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
-import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
+import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
 import {
@@ -891,10 +891,14 @@ async function deleteTrashed(ids?: number[]) {
 }
 
 export async function permanentlyDeleteProducts(ids: number[]) {
-  await assertWritePermission('trash')
+  const user = await assertWritePermission('trash')
   const unique = uniqueIds(ids)
   if (unique.length === 0) return { success: false, error: 'Ничего не выбрано' }
   await deleteTrashed(unique)
+  void auditBy(user, { action: 'delete', entity: 'product' }, 'productsPurged', {
+    count: unique.length,
+    ids: unique.join(', '),
+  })
   revalidatePath('/admin/trash')
   revalidateStorefront()
   return { success: true }
@@ -928,8 +932,9 @@ export async function getLowStockProducts(threshold = 3, limit = 6) {
 }
 
 export async function emptyTrash() {
-  await assertWritePermission('trash')
+  const user = await assertWritePermission('trash')
   await deleteTrashed()
+  void auditBy(user, { action: 'delete', entity: 'product' }, 'trashEmptied')
   revalidatePath('/admin/trash')
   revalidateStorefront()
   return { success: true }

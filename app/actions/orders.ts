@@ -892,16 +892,3 @@ export async function updateOrderNote(id: number, note: string): Promise<{ succe
   revalidatePath(`/admin/orders/${id}`)
   return { success: true }
 }
-
-export async function updateOrderTags(id: number, tags: string[]) {
-  await assertWritePermission('orders')
-  if (!Number.isInteger(id) || id < 1) {
-    return { success: false, error: 'Некорректний id замовлення' }
-  }
-  if (!Array.isArray(tags) || tags.length > 20 || tags.some((t) => typeof t !== 'string' || t.length > 100)) {
-    return { success: false, error: 'Некоректні теги замовлення' }
-  }
-  await db.update(orders).set({ tags, updatedAt: new Date() }).where(eq(orders.id, id))
-  revalidatePath(`/admin/orders/${id}`)
-  return { success: true }
-}

@@ -235,6 +235,8 @@ export type FiscalizeResult = {
   fiscalCode?: string | null
   fiscalUrl?: string | null
   error?: string
+  /** Checkbox rejected this receipt: repeating the same UUID cannot help. */
+  final?: boolean
 }
 
 /**
@@ -337,7 +339,7 @@ export async function fiscalizeOrder(orderId: number): Promise<FiscalizeResult> 
       }
       if (status === 'ERROR' || status === 'CANCELLED') {
         await pool.query(`UPDATE orders SET fiscal_status = 'error' WHERE id = $1`, [orderId])
-        return { ok: false, status: 'error', error: `Checkbox: чек у статусі ${status}` }
+        return { ok: false, status: 'error', final: true, error: `Checkbox: чек у статусі ${status}` }
       }
       await new Promise((r) => setTimeout(r, 1500))
     }

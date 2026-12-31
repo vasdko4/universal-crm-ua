@@ -46,7 +46,7 @@ pnpm build       # production build
 pnpm test        # vitest
 ```
 
-See `README.local.md` / `УСТАНОВКА.txt` for the full install matrix (Docker,
+See `README.local.md` / `README.docker.md` for the full install matrix (Docker,
 manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
 
 ## Database
@@ -62,7 +62,9 @@ manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
     (`ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`) changes to
     bring an existing production database up to date without touching data.
   - When you add/change a column or index, update **both** `schema.sql` and a
-    new `migrations/00N_*.sql` (+ append to `db/migrate.sql`).
+    new `migrations/00N_*.sql` (+ append to `db/migrate.sql`, then
+    `pnpm db:sync-migrate`). `tests/schema-complete.test.ts` fails when
+    `schema.sql` alone gives a different schema than both files together.
 - Products, categories, pages, articles etc. store **uk/ru bilingual pairs**
   as separate columns (`name_uk`/`name_ru`, not a JSON blob); UI falls back to
   `uk` when `ru` is missing.

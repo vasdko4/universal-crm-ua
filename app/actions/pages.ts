@@ -5,6 +5,7 @@ import { pages } from '@/lib/db/schema'
 import { and, count, desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { escapeLikeWildcards, ilikeEscaped, normPageParams, sanitizeSearch } from '@/lib/api/helpers'
 import { ensureUniqueSlug, validateTitle } from '@/lib/unique-slug'
 import { withSlugRetry } from '@/lib/product-slug'
@@ -224,9 +225,10 @@ export async function togglePageStatus(id: number, status: 'draft' | 'published'
 }
 
 export async function deletePage(id: number) {
-  await assertWritePermission('pages')
+  const user = await assertWritePermission('pages')
   const deleted = await db.delete(pages).where(eq(pages.id, id)).returning({ id: pages.id })
   if (deleted.length === 0) return { success: false, error: 'Страница не найдена' }
+  void auditBy(user, { action: 'delete', entity: 'page', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/pages')
   return { success: true }
 }

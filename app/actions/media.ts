@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { backfillMedia, isMediaInUse, listMedia, type MediaItem } from '@/lib/media'
 import { deleteImage } from '@/lib/storage'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -36,6 +37,7 @@ export async function deleteMedia(id: number): Promise<{ success: boolean; error
   }
   await pool.query('DELETE FROM media_library WHERE id = $1', [id])
   if (url) await deleteImage(url).catch(() => {})
+  void auditBy(user, { action: 'delete', entity: 'media', entityId: id }, 'recordDeleted', { name: url ?? `#${id}` })
   revalidatePath('/admin/media')
   return { success: true }
 }

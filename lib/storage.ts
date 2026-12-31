@@ -9,8 +9,9 @@
 //
 // Server-side only: reads settings (including the decrypted secret key) via
 // getStoreSettingsInternal(). Never import into a client component.
-import { mkdir, writeFile, unlink, readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { createReadStream } from 'node:fs'
+import { mkdir, writeFile, unlink, readdir, readFile, stat } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import type { StorageSettings } from '@/lib/store-settings-normalize'
@@ -193,4 +194,83 @@ export async function copyLocalPhotoToS3(s: StorageSettings, fileName: string): 
     }),
   )
   return s3ObjectUrl(s, key)
+}
+
+/* ------------------------------ Backups ------------------------------ */
+
+/**
+ * Off-site copies go to their own bucket (BACKUP_S3_BUCKET) with the photo
+ * storage credentials. The photo bucket is served publicly, so reusing it
+ * would put a full database dump on a guessable URL — that is refused.
+ */
+function backupBucket(s: StorageSettings): string | null {
+  const bucket = process.env.BACKUP_S3_BUCKET?.trim()
+  if (!bucket) return null
+  if (!s.endpoint.trim() || !s.accessKeyId.trim() || !s.secretAccessKey.trim()) {
+    throw new Error('BACKUP_S3_BUCKET is set but the S3 endpoint or keys are not configured')
+  }
+  if (bucket === s.bucket.trim()) {
+    throw new Error('BACKUP_S3_BUCKET must differ from the public photo bucket')
+  }
+  return bucket
+}
+
+async function listKeys(client: Awaited<ReturnType<typeof s3Client>>, bucket: string, prefix: string) {
+  const { ListObjectsV2Command } = await import('@aws-sdk/client-s3')
+  const keys: string[] = []
+  let token: string | undefined
+  do {
+    const page = await client.send(
+      new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }),
+    )
+    for (const o of page.Contents ?? []) if (o.Key) keys.push(o.Key)
+    token = page.IsTruncated ? page.NextContinuationToken : undefined
+  } while (token)
+  return keys
+}
+
+/**
+ * Uploads the finished dump and any local photo the bucket does not have yet,
+ * then removes the dumps `staleDumps` picks. Returns null when not configured.
+ */
+export async function uploadBackupOffsite(
+  dumpPath: string,
+  staleDumps: (names: string[]) => string[],
+): Promise<{ photos: number; pruned: number } | null> {
+  const s = await getStorageSettings()
+  const bucket = backupBucket(s)
+  if (!bucket) return null
+  const { PutObjectCommand, DeleteObjectCommand } = await import('@aws-sdk/client-s3')
+  const client = await s3Client(s)
+  try {
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: `db/${basename(dumpPath)}`,
+        Body: createReadStream(dumpPath),
+        ContentLength: (await stat(dumpPath)).size,
+        ContentType: 'application/octet-stream',
+      }),
+    )
+    // Photo names are generated once and never rewritten, so a name that is
+    // already there needs no second upload.
+    const uploaded = new Set(await listKeys(client, bucket, 'photos/'))
+    let photos = 0
+    for (const { fileName } of await listLocalPhotos()) {
+      const key = `photos/${fileName}`
+      if (uploaded.has(key)) continue
+      await client.send(
+        new PutObjectCommand({ Bucket: bucket, Key: key, Body: await readFile(join(LOCAL_UPLOAD_DIR, fileName)) }),
+      )
+      photos++
+    }
+    const dumps = (await listKeys(client, bucket, 'db/')).map((k) => k.slice('db/'.length))
+    const stale = staleDumps(dumps)
+    for (const name of stale) {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: `db/${name}` }))
+    }
+    return { photos, pruned: stale.length }
+  } finally {
+    client.destroy()
+  }
 }

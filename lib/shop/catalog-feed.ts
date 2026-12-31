@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { getFeedProducts } from '@/lib/shop/queries'
 import { getCanonicalSiteUrl } from '@/lib/seo'
 import { getStoreSettingsOrNull } from '@/lib/store-settings'
@@ -47,6 +48,28 @@ ${saleTag}      <link>${escapeXml(link)}</link>
 ${additional ? additional + '\n' : ''}${brandTag}    </item>`
 }
 
+const FEED_TTL_MS = 15 * 60_000
+/**
+ * Rendered feeds by format + locale + everything from settings that ends up
+ * in the XML. The promise is stored, so parallel requests share one build.
+ * In-process on purpose: a 5000-product feed exceeds the 2 MB limit of Next's
+ * data cache.
+ */
+const feedCache = new Map<string, { expires: number; xml: Promise<string> }>()
+
+function cachedFeed(key: string, build: () => Promise<string>): Promise<string> {
+  const now = Date.now()
+  for (const [k, v] of feedCache) if (v.expires <= now) feedCache.delete(k)
+  const hit = feedCache.get(key)
+  if (hit) return hit.xml
+  const entry = { expires: now + FEED_TTL_MS, xml: build() }
+  feedCache.set(key, entry)
+  entry.xml.catch(() => {
+    if (feedCache.get(key) === entry) feedCache.delete(key)
+  })
+  return entry.xml
+}
+
 /**
  * Shared catalog feed handler:
  * - google: /feed/google-merchant.xml (Merchant Center)
@@ -59,6 +82,9 @@ export async function catalogFeedResponse(
   req: NextRequest,
   format: CatalogFeedFormat,
 ): Promise<NextResponse> {
+  if (await isRateLimited('catalog-feed', clientIp(req), 30)) {
+    return new NextResponse('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
+  }
   const localeParam = req.nextUrl.searchParams.get('locale')
   const locale: Locale = localeParam === 'ru' ? 'ru' : 'uk'
 
@@ -69,22 +95,27 @@ export async function catalogFeedResponse(
   }
 
   const siteUrl = await getCanonicalSiteUrl()
-  const products = await getFeedProducts(locale)
   const merchant = settings?.merchantFeed ?? {
     googleProductCategory: '',
     shippingPrice: '',
     shippingCountry: 'UA',
   }
 
-  const offers = products.flatMap((p) => expandFeedOffers(p))
-  const items =
-    format === 'tiktok'
-      ? offers.map((offer) => buildTiktokItemXml(offer, siteUrl, locale)).filter(Boolean).join('\n')
-      : offers.map((offer) => buildItemXml(offer, siteUrl, locale, merchant)).filter(Boolean).join('\n')
-
   const storeName = settings?.storeName || 'Online Store'
   const storeDescription = settings?.storeDescription || storeName
-  const xml = buildMerchantRss({ storeName, storeDescription, siteUrl, itemsXml: items })
+  const key = JSON.stringify([format, locale, siteUrl, storeName, storeDescription, merchant])
+  const xml = await cachedFeed(key, async () => {
+    const offers = (await getFeedProducts(locale)).flatMap((p) => expandFeedOffers(p))
+    const items = offers
+      .map((offer) =>
+        format === 'tiktok'
+          ? buildTiktokItemXml(offer, siteUrl, locale)
+          : buildItemXml(offer, siteUrl, locale, merchant),
+      )
+      .filter(Boolean)
+      .join('\n')
+    return buildMerchantRss({ storeName, storeDescription, siteUrl, itemsXml: items })
+  })
 
   return new NextResponse(xml, {
     headers: {

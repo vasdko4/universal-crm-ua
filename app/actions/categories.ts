@@ -5,6 +5,7 @@ import { categories, productCategory } from '@/lib/db/schema'
 import { asc, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { slugify } from '@/lib/text'
 import { ensureUniqueSlug } from '@/lib/unique-slug'
@@ -205,7 +206,7 @@ export async function updateCategory(id: number, input: CategoryInput) {
 }
 
 export async function deleteCategory(id: number) {
-  await assertWritePermission('categories')
+  const user = await assertWritePermission('categories')
   const [child] = await db
     .select({ id: categories.id })
     .from(categories)
@@ -218,6 +219,7 @@ export async function deleteCategory(id: number) {
     return tx.delete(categories).where(eq(categories.id, id)).returning({ id: categories.id })
   })
   if (deleted.length === 0) return { success: false, error: 'Категория не найдена' }
+  void auditBy(user, { action: 'delete', entity: 'category', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/categories')
   revalidatePath('/admin/products')
   revalidateStorefront()

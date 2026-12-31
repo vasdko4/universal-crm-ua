@@ -11,6 +11,7 @@ import {
 import { and, asc, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { auditBy } from '@/lib/audit-log'
 import { slugify } from '@/lib/text'
 import { ensureUniqueSlug } from '@/lib/unique-slug'
 import { withSlugRetry } from '@/lib/product-slug'
@@ -164,7 +165,7 @@ export async function updateGroup(id: number, input: GroupInput) {
 }
 
 export async function deleteGroup(id: number) {
-  await assertWritePermission('groups')
+  const user = await assertWritePermission('groups')
   try {
     const deleted = await db.transaction(async (tx) => {
       // A group targeted by a promotion must not vanish silently: removing
@@ -192,6 +193,7 @@ export async function deleteGroup(id: number) {
       return tx.delete(productGroups).where(eq(productGroups.id, id)).returning({ id: productGroups.id })
     })
     if (deleted.length === 0) return { success: false as const, error: 'Группа не найдена' }
+  void auditBy(user, { action: 'delete', entity: 'group', entityId: id }, 'recordDeleted', { name: `#${id}` })
     revalidatePath('/admin/groups')
     return { success: true as const, error: undefined as string | undefined }
   } catch (e) {

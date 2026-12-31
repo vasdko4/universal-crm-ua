@@ -4,6 +4,8 @@ import { headers } from 'next/headers'
 import { pool } from '@/lib/db'
 import { clientIpFromHeaders } from '@/lib/api/rate-limit'
 import { reportError } from '@/lib/server-errors'
+import { getAdminDictionary, type AdminDictionary } from '@/lib/i18n/admin/dictionaries'
+import type { Locale } from '@/lib/i18n/config'
 
 export type AuditAction = 'login' | 'create' | 'update' | 'delete' | 'toggle' | 'settings' | 'security'
 
@@ -57,4 +59,25 @@ export async function auditLog(entry: AuditEntry): Promise<void> {
   } catch (e) {
     void reportError('audit-log.write', e)
   }
+}
+
+type AuditActor = { id: string; name: string; email: string; locale: Locale }
+
+/**
+ * auditLog() for the common case: the acting admin is known and the message
+ * comes from the `auditLog` dictionary section in that admin's language.
+ */
+export function auditBy(
+  user: AuditActor,
+  entry: Pick<AuditEntry, 'action' | 'entity' | 'entityId'>,
+  key: keyof AdminDictionary['auditLog'],
+  values: Record<string, string | number> = {},
+): Promise<void> {
+  return auditLog({
+    userId: user.id,
+    userName: user.name,
+    userEmail: user.email,
+    ...entry,
+    details: fillAuditTemplate(getAdminDictionary(user.locale).auditLog[key], values),
+  })
 }

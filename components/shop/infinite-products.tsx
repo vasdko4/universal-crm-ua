@@ -53,6 +53,7 @@ export function InfiniteProducts({
     const next = page + 1
     try {
       const res = await loadMoreProducts({ ...params, page: next, perPage })
+      if (!res) return
       setItems((prev) => {
         const merged = [...prev, ...res.items]
         if (res.items.length === 0 || merged.length >= res.total) setDone(true)
