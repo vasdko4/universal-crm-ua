@@ -136,7 +136,7 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
                             width={40}
                             height={40}
                             unoptimized={isProxiedMedia(c.image)}
-                            className="size-full object-cover"
+                            className="size-full bg-white object-contain"
                           />
                         ) : (
                           <span className="flex size-full items-center justify-center bg-primary/10 text-base font-bold text-primary">

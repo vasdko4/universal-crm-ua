@@ -229,3 +229,16 @@ describe('first screen products', () => {
     expect(pickHeroProducts(list, 4).map((x) => x.id)).toEqual([1, 4, 2, 3])
   })
 })
+
+describe('category tiles', () => {
+  it('show the whole photo in a square tile', () => {
+    const page = readFileSync('app/(shop)/page.tsx', 'utf8')
+    const tile = page.slice(page.indexOf('tpl-cat-media'), page.indexOf('tpl-cat-label'))
+    expect(tile).toContain('aspect-square')
+    expect(tile).toContain('object-contain')
+    const css = readFileSync('app/(shop)/shop-styles.css', 'utf8')
+    for (const [, body] of css.matchAll(/\.tpl-cat-media\s*\{([^}]*)\}/g)) {
+      expect(body).not.toMatch(/aspect-ratio:(?!\s*1;)/)
+    }
+  })
+})

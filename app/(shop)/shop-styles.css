@@ -1047,9 +1047,6 @@ body:has([data-style='minimal']) {
   & .tpl-cat {
     border: 0;
   }
-  & .tpl-cat-media {
-    aspect-ratio: 4 / 3;
-  }
   & .tpl-cat-label {
     padding: 0.5rem 0.625rem;
   }
