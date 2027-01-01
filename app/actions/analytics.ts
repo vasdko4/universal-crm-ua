@@ -241,20 +241,24 @@ export async function getStatsSummary(
   // not-yet-paid online orders, consistent with the rest of this file).
   const [trafficRes, ordersRes] = await Promise.all([
     pool.query(
+      // The window is worked out once in `w`: inside FILTER it would be computed again
+      // for every event (time zone arithmetic, several hundred thousand rows a month).
       `SELECT
-        COUNT(*) FILTER (WHERE type = 'pageview' AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS page_views,
-        COUNT(*) FILTER (WHERE type = 'product_view' AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS product_views,
-        COUNT(*) FILTER (WHERE type = 'add_to_cart' AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS add_to_carts,
-        COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND session_id IS NOT NULL AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS visitors,
+        COUNT(*) FILTER (WHERE type = 'pageview' AND created_at >= w.start_ts)::int AS page_views,
+        COUNT(*) FILTER (WHERE type = 'product_view' AND created_at >= w.start_ts)::int AS product_views,
+        COUNT(*) FILTER (WHERE type = 'add_to_cart' AND created_at >= w.start_ts)::int AS add_to_carts,
+        COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND created_at >= w.start_ts)::int AS visitors,
         -- Funnel stages are counted in unique sessions, not raw events, so
         -- "visitor -> product view" and "product view -> cart" compare like
         -- with like (see lib/analytics/funnel.ts).
-        COUNT(DISTINCT session_id) FILTER (WHERE type = 'product_view' AND session_id IS NOT NULL AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS product_view_sessions,
-        COUNT(DISTINCT session_id) FILTER (WHERE type = 'add_to_cart' AND session_id IS NOT NULL AND created_at >= ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS cart_sessions,
-        COUNT(*) FILTER (WHERE type = 'pageview' AND created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND created_at < ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS prev_page_views,
-        COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND session_id IS NOT NULL AND created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND created_at < ${kyivWindowStart('$1')} AND ($2::boolean OR NOT is_bot))::int AS prev_visitors
+        COUNT(DISTINCT session_id) FILTER (WHERE type = 'product_view' AND created_at >= w.start_ts)::int AS product_view_sessions,
+        COUNT(DISTINCT session_id) FILTER (WHERE type = 'add_to_cart' AND created_at >= w.start_ts)::int AS cart_sessions,
+        COUNT(*) FILTER (WHERE type = 'pageview' AND created_at < w.start_ts)::int AS prev_page_views,
+        COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND created_at < w.start_ts)::int AS prev_visitors
        FROM analytics_events
-       WHERE created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval)`,
+       CROSS JOIN (SELECT ${kyivWindowStart('$1')} AS start_ts OFFSET 0) w
+       WHERE created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval)
+         AND ($2::boolean OR NOT is_bot)`,
       [days, includeBots],
     ),
     pool.query(

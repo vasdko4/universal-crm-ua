@@ -1539,30 +1539,30 @@
 | trend | 191 | function | 1 |  |
 | kyivWindowStart | 212 | function | 16 | SQL fragment: start of the statistics window — midnight Europe/Kyiv (days - 1) days ago, as an absolute timestamp. |
 | **getStatsSummary** | 221 | function | 2 |  |
-| **getTopReferrers** | 373 | function | 1 | Where visitors come from: normalized referrer hosts ("direct" if none). |
-| **getTimeseries** | 397 | function | 1 |  |
-| **getTopPaths** | 460 | function | 1 |  |
-| **getVisitorSplit** | 518 | function | 1 | Humans vs bots, counted from pageview events. |
-| **getTopBots** | 543 | function | 1 | Top bots by hits, classified with the same patterns as the tracker (lib/analytics/visitor.ts) so the dashboard and the data agree. |
-| **getGeoStats** | 578 | function | 1 | Geography of HUMAN pageview traffic (bots skew geo, so they are excluded). |
-| **trackEvent** | 638 | function | 1 | Public tracker (called from storefront or other apps via API). |
-| **getRevenueTimeseries** | 709 | function | 1 | Daily revenue/profit/orders from real orders (not analytics events). |
-| **getOrderStatusBreakdown** | 754 | function | 1 |  |
-| **getDeliveryBreakdown** | 770 | function | 1 |  |
-| **getPaymentBreakdown** | 786 | function | 1 |  |
-| **getTopProductsPeriod** | 812 | function | 1 | Top products by revenue for the selected period. |
-| **getCategorySales** | 852 | function | 1 | Revenue per category over the period (products may sit in multiple categories — we attribute the sale to each linked category once). |
-| **getCustomerInsights** | 888 | function | 1 |  |
-| **getWeekdayActivity** | 958 | function | 1 | Orders per day of week (1 = Monday ... |
-| **getAbandonedCartStats** | 980 | function | 1 |  |
-| **resetAnalyticsTraffic** | 1011 | function | 1 | Clears collected storefront traffic statistics: every analytics_events row, the geo cache, and the denormalized per-product view counters. |
-| **getProductAnalytics** | 1058 | function | 1 | Aggregated funnel for a single product over the given period (days). |
-| **getProductViewCounts** | 1106 | function | 0 | Views per product over the period — used for the admin products table column. |
-| validDateStr | 1131 | function | 1 |  |
-| parseDateRange | 1145 | function | 3 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
-| **getCampaignReport** | 1181 | function | 1 | Campaign -> orders -> ROAS report. |
-| **saveCampaignSpend** | 1228 | function | 1 | Saves the ad spend entered for the shown period. |
-| **getCheckoutFunnel** | 1267 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
+| **getTopReferrers** | 377 | function | 1 | Where visitors come from: normalized referrer hosts ("direct" if none). |
+| **getTimeseries** | 401 | function | 1 |  |
+| **getTopPaths** | 464 | function | 1 |  |
+| **getVisitorSplit** | 522 | function | 1 | Humans vs bots, counted from pageview events. |
+| **getTopBots** | 547 | function | 1 | Top bots by hits, classified with the same patterns as the tracker (lib/analytics/visitor.ts) so the dashboard and the data agree. |
+| **getGeoStats** | 582 | function | 1 | Geography of HUMAN pageview traffic (bots skew geo, so they are excluded). |
+| **trackEvent** | 642 | function | 1 | Public tracker (called from storefront or other apps via API). |
+| **getRevenueTimeseries** | 713 | function | 1 | Daily revenue/profit/orders from real orders (not analytics events). |
+| **getOrderStatusBreakdown** | 758 | function | 1 |  |
+| **getDeliveryBreakdown** | 774 | function | 1 |  |
+| **getPaymentBreakdown** | 790 | function | 1 |  |
+| **getTopProductsPeriod** | 816 | function | 1 | Top products by revenue for the selected period. |
+| **getCategorySales** | 856 | function | 1 | Revenue per category over the period (products may sit in multiple categories — we attribute the sale to each linked category once). |
+| **getCustomerInsights** | 892 | function | 1 |  |
+| **getWeekdayActivity** | 962 | function | 1 | Orders per day of week (1 = Monday ... |
+| **getAbandonedCartStats** | 984 | function | 1 |  |
+| **resetAnalyticsTraffic** | 1015 | function | 1 | Clears collected storefront traffic statistics: every analytics_events row, the geo cache, and the denormalized per-product view counters. |
+| **getProductAnalytics** | 1062 | function | 1 | Aggregated funnel for a single product over the given period (days). |
+| **getProductViewCounts** | 1110 | function | 0 | Views per product over the period — used for the admin products table column. |
+| validDateStr | 1135 | function | 1 |  |
+| parseDateRange | 1149 | function | 3 | Normalizes the from/to date filter (YYYY-MM-DD, Europe/Kyiv calendar days). |
+| **getCampaignReport** | 1185 | function | 1 | Campaign -> orders -> ROAS report. |
+| **saveCampaignSpend** | 1232 | function | 1 | Saves the ad spend entered for the shown period. |
+| **getCheckoutFunnel** | 1271 | function | 1 | Measurable checkout funnel: cart sessions -> checkout page sessions -> placed orders -> paid orders -> fulfilled orders. |
 
 ### app/admin/analytics/page.tsx
 
