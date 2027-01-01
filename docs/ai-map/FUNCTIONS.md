@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2895. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2896. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1497,11 +1497,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **sourceFileBase** | 13 | function | 1 | File name (without extension) made from the source address: importing the same photo again gives the same file, not a copy. |
-| fingerprint | 22 | function | 1 |  |
-| samePicture | 33 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
-| currentPhotos | 44 | function | 1 | Photos the product already has. |
-| **downloadImageLocally** | 70 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
-| **downloadImagesLocally** | 163 | function | 2 | Download multiple images, preserving order. |
+| **processImportedImage** | 36 | function | 1 | Marketplace photos often carry wide white margins (a narrow sofa centred on a tall white canvas), so in a square card/gallery the product l… |
+| fingerprint | 81 | function | 1 |  |
+| samePicture | 92 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
+| currentPhotos | 103 | function | 1 | Photos the product already has. |
+| **downloadImageLocally** | 129 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
+| **downloadImagesLocally** | 225 | function | 2 | Download multiple images, preserving order. |
 
 ### lib/prom-import/hygiene.ts
 
@@ -1989,13 +1990,13 @@
 | **toAbsolute** | 62 | function | 8 | Joins a base origin with a path. |
 | **absoluteUrl** | 69 | function | 0 | Build an absolute URL from a path against the site origin (env-based). |
 | **canonicalUrl** | 79 | function | 3 | Async variant of absoluteUrl that honors the domain configured in store settings (Настройки → SEO) over env vars — use this (not `absoluteU… |
-| **resolveOgImageUrl** | 93 | function | 3 | Resolves the absolute URL of an Open Graph image with a fallback chain: the page's own image (category photo, article cover, product photo)… |
-| **buildBreadcrumbLd** | 112 | function | 4 | Builds a BreadcrumbList JSON-LD object from ordered crumb name/path pairs. |
-| **buildFaqPageLd** | 136 | function | 1 | Builds a FAQPage JSON-LD object from the product's answered questions (the "Питання" module, `product_questions` table). |
-| **extractBrand** | 159 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
-| **merchantReturnPolicy** | 174 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
-| **shippingDetails** | 192 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 208 | function | 14 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **resolveOgImageUrl** | 95 | function | 3 | Resolves the absolute URL of an Open Graph image with a fallback chain: the page's own image (category photo, article cover, product photo)… |
+| **buildBreadcrumbLd** | 118 | function | 4 | Builds a BreadcrumbList JSON-LD object from ordered crumb name/path pairs. |
+| **buildFaqPageLd** | 142 | function | 1 | Builds a FAQPage JSON-LD object from the product's answered questions (the "Питання" module, `product_questions` table). |
+| **extractBrand** | 165 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
+| **merchantReturnPolicy** | 180 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
+| **shippingDetails** | 198 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
+| **getPublicSiteUrl** | 214 | function | 14 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -2859,7 +2860,7 @@
 | matchVariant | 26 | function | 1 |  |
 | variantLabel | 33 | function | 1 |  |
 | **OneClickBuyButton** | 55 | component | 2 | "Купити в 1 клік" trigger + modal. |
-| OneClickModal | 108 | component | 1 |  |
+| OneClickModal | 109 | component | 1 |  |
 
 ### lib/shop/cart-context.tsx
 
@@ -5596,7 +5597,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **generateMetadata** | 27 | function | 0 |  |
-| **RootLayout** | 111 | component | 0 |  |
+| **RootLayout** | 113 | component | 0 |  |
 
 ### app/not-found.tsx
 

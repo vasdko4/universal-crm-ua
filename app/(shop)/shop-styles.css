@@ -2083,6 +2083,7 @@ body:has([data-style='minimal']) {
   & .tpl-card-stock {
     grid-area: 2 / 1;
     font-weight: 400;
+    line-height: 1.5rem;
   }
   & .tpl-card-foot > .tpl-card-oneclick {
     display: none;
