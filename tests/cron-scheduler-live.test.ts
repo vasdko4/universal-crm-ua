@@ -36,6 +36,17 @@ describe.skipIf(!live.available)('scheduled jobs on a live database', () => {
     vi.unstubAllGlobals()
   })
 
+  it('jobs start on a shop where nobody has opened the Cron tab', async () => {
+    const { tick } = await import('@/lib/cron/scheduler')
+    answer(async () => new Response('{}'))
+    await tick()
+    expect(calls).toEqual([])
+    const { rows } = await pool.query(`SELECT COUNT(*)::int AS n FROM cron_jobs WHERE last_run_at IS NOT NULL`)
+    expect(rows[0].n).toBeGreaterThan(5)
+    await tick(Date.now() + 25 * 3_600_000)
+    await vi.waitFor(() => expect(calls).toContain('db-backup'))
+  })
+
   function answer(respond: () => Promise<Response>) {
     vi.stubGlobal('fetch', async (url: string) => {
       calls.push(String(url).split('/').pop() ?? '')

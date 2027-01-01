@@ -1,3 +1,4 @@
+import { isFileDeleted } from '@/lib/deleted-files'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
@@ -93,6 +94,7 @@ export async function proxy(request: NextRequest) {
   // IP blacklist + attack detector, see lib/security/guard.ts.
   const refusal = await guardRequest(request)
   if (refusal) return withSecurityHeaders(refusal)
+  if (isFileDeleted(pathname)) return withSecurityHeaders(new NextResponse(null, { status: 404 }))
   // Only guarded: these need neither a language nor a CSP nonce.
   if (pathname.startsWith('/api/auth/') || pathname.startsWith('/_next/')) return NextResponse.next()
 

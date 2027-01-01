@@ -25,6 +25,10 @@
       "schedule": "30 0 * * *"
     },
     {
+      "path": "/api/cron/demo-cleanup",
+      "schedule": "45 2 * * *"
+    },
+    {
       "path": "/api/cron/prom-sync",
       "schedule": "15 2 * * *"
     }
