@@ -42,7 +42,7 @@ import { cents, combineDiscounts } from '@/lib/shop/combine-discounts'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
-import { mergeCheckoutItems, validateCheckoutInput } from '@/lib/shop/checkout-validation'
+import { mergeCheckoutItems, stockVariantId, validateCheckoutInput } from '@/lib/shop/checkout-validation'
 import { resolveOneClickLine, validateOneClickInput } from '@/lib/shop/one-click'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
@@ -574,7 +574,8 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
 
     // Added to the cart before the product got sizes: the order would not say
     // which one to ship, and its stock would come off the wrong row.
-    if (p.variantsEnabled && needsVariantChoice(p.options, variantRows.filter((v) => v.productId === p.id).length)) {
+    const own = p.variantsEnabled ? variantRows.filter((v) => v.productId === p.id) : []
+    if (needsVariantChoice(p.options, own.length)) {
       return { success: false, error: fillTemplate(t.variantUnavailable, { name: p.name }) }
     }
     if ((!p.isInStock || p.quantity < qty) && !isPreorder) {
@@ -584,7 +585,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
     if (!(Number(p.price) > 0)) return { success: false, error: t.invalidPrice }
     lineItems.push({
       productId: p.id,
-      variantId: null,
+      variantId: stockVariantId(p.quantity, own, qty),
       variantLabel: null,
       name: p.name,
       sku: p.sku,
@@ -1092,15 +1093,16 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
     image: string | null
     options: Record<string, unknown> | null
   } | null = null
+  let stockFrom: number | null = null
   if (p.variantsEnabled) {
     const found = await db
       .select()
       .from(productVariants)
       .where(variantId != null ? eq(productVariants.id, variantId) : eq(productVariants.productId, productId))
-      .limit(2)
     if (variantId == null && needsVariantChoice(p.options, found.length)) {
       return { success: false, error: t.invalidVariant }
     }
+    if (variantId == null) stockFrom = stockVariantId(p.quantity, found, 1)
     // Without an id: only a single variant can be taken for the shopper.
     const v = found.length === 1 ? found[0] : undefined
     variantRow = v
@@ -1198,7 +1200,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
       await tx.insert(orderItems).values({
         orderId: created.id,
         productId: item.productId,
-        variantId: item.variantId,
+        variantId: item.variantId ?? stockFrom,
         variantLabel: item.variantLabel,
         name: item.name,
         sku: item.sku,

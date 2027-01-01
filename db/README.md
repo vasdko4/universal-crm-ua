@@ -21,7 +21,7 @@
 ## Чистая установка (рекомендуется)
 
 ```bash
-pnpm setup --schema     # env + deps + Postgres в Docker + пустая схема
+pnpm run setup --schema     # env + deps + Postgres в Docker + пустая схема
 pnpm dev
 ```
 
@@ -31,7 +31,7 @@ pnpm dev
 ## Демо-данные
 
 ```bash
-pnpm setup --seed       # схема + фейковые товары/заказы
+pnpm run setup --seed       # схема + фейковые товары/заказы
 # Адміністратора створюєте через майстер установки в браузері
 ```
 

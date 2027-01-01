@@ -39,6 +39,7 @@ vi.mock('@/lib/session', async () => {
     getAdminUser: async () => session.user,
     getAdminUserWithPermission: guard,
     staffTwoFactorSatisfied: async () => true,
+    mustEnrollTwoFactor: async () => false,
     assertPermission: guard,
     assertWritePermission: guard,
     requirePermission: guard,

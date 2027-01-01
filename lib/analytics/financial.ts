@@ -17,9 +17,9 @@
  * never fans rows out: COUNT(*) stays exact and SUM(p.refunded_amount)
  * counts each order's refund exactly once.
  *
- * Item-level aggregates (units sold, per-item revenue/profit) use the
- * predicate but cannot be netted: per-line refund amounts are not tracked
- * anywhere, so a partial refund cannot be allocated to lines. The
+ * Item-level sales (units, revenue per product or category) use the predicate
+ * but are not netted: per-line refund amounts are not tracked anywhere. Only
+ * profit spreads a partial refund over the lines by price (itemRefund). The
  * order-level figures are the authoritative money numbers.
  */
 
@@ -51,6 +51,15 @@ export function financialPaymentsJoin(orderAlias: string, paymentAlias: string):
  */
 export function netOrderTotal(orderAlias: string, paymentAlias: string): string {
   return `(${orderAlias}.total - COALESCE(${paymentAlias}.refunded_amount, 0))`
+}
+
+/**
+ * Part of the order's refund that falls on one line, by its price. Without it a
+ * refund was taken from the profit even when the line's own profit is unknown
+ * (no purchase price) and was never counted.
+ */
+export function itemRefund(itemAlias: string, orderAlias: string, paymentAlias: string): string {
+  return `(COALESCE(${paymentAlias}.refunded_amount, 0) * CASE WHEN ${orderAlias}.items_total > 0 THEN ${itemAlias}.total / ${orderAlias}.items_total ELSE 0 END)`
 }
 
 /**

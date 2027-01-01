@@ -193,7 +193,8 @@ export const bee: Arcade<BeeWorld> = {
     w.flower.age += dt
     const want = Math.atan2(input.y - w.y, input.x - w.x)
     if (!near(input, w, 3)) {
-      const off = ((want - w.turn + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+      // The shorter way round, however many circles the bee has made.
+      const off = Math.atan2(Math.sin(want - w.turn), Math.cos(want - w.turn))
       w.turn += clamp(off, -5.2 * dt, 5.2 * dt)
     }
     const pace = byLevel(w.level, 27, 32, 37) + w.score * 0.45

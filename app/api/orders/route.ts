@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const res = await createOrder(body as Parameters<typeof createOrder>[0])
+    if (!res.success) return fail(res.error ?? 'Не удалось создать заказ', 400)
     return ok(res)
   } catch {
     return fail('Не удалось создать заказ', 500)

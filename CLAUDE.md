@@ -40,7 +40,7 @@ Audit and backlog: `docs/audits/2026-12-30-project-audit.md`.
 ## Local Development
 
 ```bash
-pnpm setup       # one-command: env + deps + Docker Postgres + full DB snapshot
+pnpm run setup   # one-command: env + deps + Docker Postgres + full DB snapshot
 pnpm dev         # dev server
 pnpm build       # production build
 pnpm test        # vitest
@@ -172,7 +172,7 @@ checkout→pay→stock pipeline).
 
 `pnpm test:e2e` runs Playwright against a live Next server (home, catalog,
 empty cart/checkout, admin sign-in). Needs Postgres + schema (CI applies
-`db/schema.sql` + `db/seed.sql`). Locally: `pnpm setup` then `pnpm test:e2e`
+`db/schema.sql` + `db/seed.sql`). Locally: `pnpm run setup` then `pnpm test:e2e`
 (reuses `pnpm dev` if already running).
 
 Nova Poshta: create TTN from the order card (`InternetDocument.save`). After

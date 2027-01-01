@@ -45,6 +45,8 @@ export function UpdatesPanel({
         toast.error(t.updates.updaterNotConfigured)
       } else if (res.error === 'backup_failed') {
         toast.error(t.updates.updateErrorTitle, { description: t.updates.updateBackupFailed })
+      } else if (res.error === 'backup_running') {
+        toast.error(t.updates.updateErrorTitle, { description: t.updates.updateBackupRunning })
       } else {
         toast.error(t.updates.updateErrorTitle, { description: t.updates.updateErrorDesc })
       }

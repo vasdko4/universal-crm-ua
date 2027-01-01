@@ -47,7 +47,7 @@ export type VariantInput = {
 export type ProductFilters = {
   search?: string
   categoryId?: number
-  status?: 'all' | 'visible' | 'hidden' | 'in_stock' | 'out_of_stock' | 'popular' | 'duplicate_sku'
+  status?: 'all' | 'visible' | 'hidden' | 'in_stock' | 'out_of_stock' | 'low_stock' | 'popular' | 'duplicate_sku'
   sort?: 'newest' | 'oldest' | 'price_asc' | 'price_desc' | 'name'
   page?: number
   perPage?: number
@@ -75,6 +75,8 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (status === 'hidden') conditions.push(eq(products.isVisible, false))
   if (status === 'in_stock') conditions.push(sql`${products.quantity} > 0`)
   if (status === 'out_of_stock') conditions.push(eq(products.quantity, 0))
+  // The same goods as in the dashboard card.
+  if (status === 'low_stock') conditions.push(eq(products.isVisible, true), sql`${products.quantity} <= 3`)
   if (status === 'popular') conditions.push(eq(products.isPopular, true))
   if (status === 'duplicate_sku') conditions.push(sql`${products.id} IN (${sql.raw(DUPLICATE_SKU_PRODUCT_IDS)})`)
 
@@ -965,7 +967,14 @@ async function splitVariantProducts(ids: number[]): Promise<{ plain: number[]; s
   const rows = await db
     .select({ id: products.id })
     .from(products)
-    .where(and(inArray(products.id, ids), eq(products.variantsEnabled, true)))
+    .where(
+      and(
+        inArray(products.id, ids),
+        eq(products.variantsEnabled, true),
+        // Switched on but none created yet: the product still sells by its own price and stock.
+        sql`EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = "products"."id")`,
+      ),
+    )
   const variantIds = new Set(rows.map((r) => r.id))
   return { plain: ids.filter((id) => !variantIds.has(id)), skipped: variantIds.size }
 }

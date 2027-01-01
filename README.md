@@ -210,9 +210,9 @@ HTTPS: `apt install certbot python3-certbot-nginx && certbot --nginx -d shop.exa
 Нужны Node.js 22+, pnpm, Docker (только для Postgres).
 
 ```bash
-pnpm setup          # .env.local, зависимости, Postgres, пустая схема
+pnpm run setup      # .env.local, зависимости, Postgres, пустая схема
 pnpm dev            # http://localhost:3000 — мастер установки
-pnpm setup --seed   # вместо первой команды: то же + демо-каталог
+pnpm run setup --seed   # вместо первой команды: то же + демо-каталог
 pnpm test
 ```
 

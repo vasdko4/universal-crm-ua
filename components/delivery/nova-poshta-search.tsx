@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
+import { toast } from '@/lib/admin-toast'
 import { npSearchCities, npSearchWarehouses } from '@/app/actions/settings'
 import type { NpCity, NpWarehouse } from '@/lib/delivery/nova-poshta'
 import { Input } from '@/components/ui/input'
@@ -32,7 +33,8 @@ export function NovaPoshtaSearch() {
       if (res.ok) {
         setCities(res.cities)
         setDemo(res.demo)
-      }
+        if (res.cities.length === 0) toast.info(t.delivery.searchNothingFound)
+      } else toast.error(res.message)
     })
   }
 
@@ -40,6 +42,7 @@ export function NovaPoshtaSearch() {
     setSelectedCity(city)
     setCities([])
     setCityQuery(city.name)
+    setWhQuery('')
     setWarehouses([])
     setSearched(false)
     loadWarehouses(city, type, '')
@@ -57,7 +60,7 @@ export function NovaPoshtaSearch() {
         setWarehouses(res.items)
         setDemo(res.demo)
         setSearched(true)
-      }
+      } else toast.error(res.message)
     })
   }
 

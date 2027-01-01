@@ -316,7 +316,7 @@ export const staffTwoFactorRequired = cache(async function staffTwoFactorRequire
 })
 
 /** True when 2FA is mandatory and this user has not enabled it yet. */
-async function mustEnrollTwoFactor(userId: string): Promise<boolean> {
+export async function mustEnrollTwoFactor(userId: string): Promise<boolean> {
   if (!(await staffTwoFactorRequired())) return false
   const { rows } = await pool.query<{ two_factor_enabled: boolean }>(
     `SELECT two_factor_enabled FROM "user" WHERE id = $1`,

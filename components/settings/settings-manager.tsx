@@ -127,10 +127,13 @@ function secretStored(sent: string, before: boolean | undefined): boolean {
   return sent === CLEAR_SECRET ? false : before === true || Boolean(sent.trim())
 }
 
-function withoutSecrets(d: StoreSettingsData): StoreSettingsData {
+/** What the form shows after a save. The SMTP login is not hidden: an empty field looked like a lost one. */
+export function withoutSecrets(d: StoreSettingsData, savedUser: string): StoreSettingsData {
+  const { smtpUser } = d.emailSettings
+  const login = smtpUser === CLEAR_SECRET ? '' : smtpUser.trim() ? smtpUser : savedUser
   return {
     ...d,
-    emailSettings: { ...d.emailSettings, smtpUser: '', smtpPassword: '', dkimPrivateKey: '' },
+    emailSettings: { ...d.emailSettings, smtpUser: login, smtpPassword: '', dkimPrivateKey: '' },
     notifications: { ...d.notifications, telegramBotToken: '', telegramChatId: '' },
     googleAuth: { ...d.googleAuth, clientSecret: '' },
     prom: { ...d.prom, apiToken: '' },
@@ -162,9 +165,10 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
       if (res.success) {
         // The secrets are stored now: empty the fields, so that the next save
         // does not write (or erase) them again.
-        setSaved(withoutSecrets(data))
+        const savedUser = saved.emailSettings.smtpUser
+        setSaved(withoutSecrets(data, savedUser))
         setData((d) => ({
-          ...withoutSecrets(d),
+          ...withoutSecrets(d, savedUser),
           secretsSaved: {
             googleAuth: secretStored(data.googleAuth.clientSecret, d.secretsSaved?.googleAuth),
             prom: secretStored(data.prom.apiToken, d.secretsSaved?.prom),

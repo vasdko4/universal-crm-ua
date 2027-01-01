@@ -75,34 +75,68 @@ export async function adjustStockForOrder(orderId: number, sign: 1 | -1, client?
       `SELECT product_id, variant_id, quantity FROM order_items WHERE order_id = $1`,
       [orderId],
     )
+    const missing: string[] = []
     for (const item of items.rows) {
       const productId = Number(item.product_id)
       if (!productId) continue
-      await bumpProductStock(q, {
+      const line = {
         productId,
         variantId: item.variant_id != null ? Number(item.variant_id) : null,
         qty: Number(item.quantity),
         sign,
         orderId,
-      })
+      }
+      const moved = await bumpProductStock(q, line)
+      if (sign === -1 && moved < line.qty) missing.push(await shortageLabel(q, line, moved))
     }
+    await noteShortage(q, orderId, missing)
     return
   }
+  const missing: string[] = []
   for (const row of rows) {
-    await bumpProductStock(q, {
+    const line = {
       productId: Number(row.product_id),
       variantId: row.variant_id != null ? Number(row.variant_id) : null,
       qty: Number(row.qty),
       sign,
       orderId,
-    })
+    }
+    const moved = await bumpProductStock(q, line)
+    if (sign === -1 && moved < line.qty) missing.push(await shortageLabel(q, line, moved))
   }
+  await noteShortage(q, orderId, missing)
 }
 
+async function shortageLabel(
+  q: QueryExecutor,
+  line: { orderId: number; productId: number; variantId: number | null; qty: number },
+  taken: number,
+): Promise<string> {
+  const { rows } = await q.query<{ name: string; variant_label: string | null }>(
+    `SELECT name, variant_label FROM order_items
+      WHERE order_id = $1 AND product_id = $2
+      ORDER BY (variant_id IS NOT DISTINCT FROM $3::int) DESC, id LIMIT 1`,
+    [line.orderId, line.productId, line.variantId],
+  )
+  const name = rows[0]?.name ?? `#${line.productId}`
+  const variant = rows[0]?.variant_label ? ` (${rows[0].variant_label})` : ''
+  return `«${name}»${variant}: нужно ${line.qty}, списано ${taken}`
+}
+
+/** A reopened order takes what is left; the person who packs it has to know that it is not all. */
+async function noteShortage(q: QueryExecutor, orderId: number, missing: string[]) {
+  if (!missing.length) return
+  await q.query(`INSERT INTO order_history (order_id, type, message, actor) VALUES ($1, 'note', $2, 'System')`, [
+    orderId,
+    `⚠ Недостаточно остатка на складе при возобновлении заказа: ${missing.join(', ')}. Проверьте наличие перед отправкой.`,
+  ])
+}
+
+/** Returns how many pieces really moved: a write-off stops at zero. */
 async function bumpProductStock(
   q: QueryExecutor,
   input: { productId: number; variantId: number | null; qty: number; sign: 1 | -1; orderId: number },
-) {
+): Promise<number> {
   const { productId, variantId, qty, sign, orderId } = input
   // The product may have been switched to "no variants" after the sale: its own
   // quantity is the stock now, and the sum of its variants is nothing.
@@ -151,7 +185,7 @@ async function bumpProductStock(
       },
       q,
     )
-    return
+    return actualQty
   }
   // Same atomic read-modify-write as the variant branch above.
   const { rows } = await q.query<{ before_qty: string; after_qty: string }>(
@@ -185,6 +219,7 @@ async function bumpProductStock(
     },
     q,
   )
+  return actualProdQty
 }
 
 /** Writes off what a preorder line can take from the shelf, down to zero. */

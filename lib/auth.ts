@@ -327,6 +327,10 @@ function buildAuth(google: GoogleCreds) {
           // ctx.request and is correctly exempt from this rule.
           before: async (user, ctx) => {
             if (ctx?.request) {
+              // Any account tells the setup wizard that the shop is ready, so
+              // a stranger's sign-up on a fresh install would lock the owner out.
+              const { rows } = await pool.query('SELECT EXISTS (SELECT 1 FROM "user") AS installed')
+              if (!rows[0]?.installed) throw new APIError('FORBIDDEN', { message: 'The shop is not set up yet' })
               // A direct sign-up request skips the form's phone check. A number
               // that is wrong or taken is dropped; the shop then asks for one.
               const phone = normalizeUaPhone(String((user as { phone?: unknown }).phone ?? ''))

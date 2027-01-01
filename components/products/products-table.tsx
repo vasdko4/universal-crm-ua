@@ -403,6 +403,7 @@ export function ProductsTable({
             <SelectItem value="hidden">{t.hidden}</SelectItem>
             <SelectItem value="in_stock">{t.inStock}</SelectItem>
             <SelectItem value="out_of_stock">{t.outOfStock}</SelectItem>
+            <SelectItem value="low_stock">{t.lowStock}</SelectItem>
             <SelectItem value="popular">{t.popular}</SelectItem>
             <SelectItem value="duplicate_sku">{t.duplicateSku}</SelectItem>
           </SelectContent>

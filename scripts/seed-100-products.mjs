@@ -10,9 +10,12 @@ function trimQueryJunk(url) {
 }
 
 const cs = trimQueryJunk(process.env.DATABASE_URL.replace(/([?&])(sslmode|channel_binding)=[^&]*/gi, '$1'))
+const requiresSsl =
+  /[?&]sslmode=(require|verify-ca|verify-full)/.test(process.env.DATABASE_URL) ||
+  /\b(neon\.tech|supabase\.co|amazonaws\.com|render\.com|azure\.com|cockroachlabs\.cloud)\b/.test(process.env.DATABASE_URL)
 const pool = new Pool({
   connectionString: cs,
-  ssl: { rejectUnauthorized: false }, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
+  ssl: requiresSsl ? { rejectUnauthorized: false } : false, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
 })
 
 // Deterministic PRNG so reruns produce the same data.
@@ -121,19 +124,19 @@ async function main() {
 
       const res = await pool.query(
         `INSERT INTO products (name_uk, name_ru, description_uk, description_ru, sku, price, old_price, currency,
-           quantity, unit, stock_status, image, images, sizes, options, is_visible, is_in_stock, is_popular,
+           quantity, unit, stock_status, image, images, sizes, options, variants_enabled, is_visible, is_in_stock, is_popular,
            sort_order, weight, meta_title_uk, meta_title_ru, created_at, updated_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,'UAH',$8,'шт',$9,$10,$11,'[]',$12,true,$13,$14,$15,$16,$17,$18,NOW(),NOW())
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'UAH',$8,'шт',$9,$10,$11,'[]',$12,$19,true,$13,$14,$15,$16,$17,$18,NOW(),NOW())
          RETURNING id`,
         [
           fullUk, fullRu,
           `${fullUk} — надійна модель з гарантією 12 місяців. Офіційна поставка, швидка доставка по Україні.`,
           `${fullRu} — надежная модель с гарантией 12 месяцев. Официальная поставка, быстрая доставка по Украине.`,
           sku, price, oldPrice, quantity,
-          inStock ? 'in_stock' : 'out_of_stock',
+          inStock ? 'В наявності' : 'Немає в наявності',
           image, JSON.stringify([image]),
           JSON.stringify(options), inStock, isPopular,
-          created, (0.2 + rnd() * 2).toFixed(2), fullUk, fullRu,
+          created, (0.2 + rnd() * 2).toFixed(2), fullUk, fullRu, options.length > 0,
         ],
       )
       const pid = res.rows[0].id
@@ -154,6 +157,12 @@ async function main() {
           )
           vi++
         }
+        // The stock of a product with variants is the sum of theirs.
+        await pool.query(
+          `UPDATE products SET quantity = v.total, is_in_stock = v.total > 0
+             FROM (SELECT SUM(quantity)::int AS total FROM product_variants WHERE product_id = $1) v WHERE id = $1`,
+          [pid],
+        )
       }
 
       // Characteristics.

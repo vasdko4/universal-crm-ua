@@ -401,7 +401,7 @@ export default async function HomePage() {
           <div className="tpl-deal flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:gap-6 sm:p-6">
             <Link
               href={lp(`/product/${deal.product.slug}`)}
-              className="tpl-deal-media relative mx-auto block aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-muted sm:mx-0 sm:w-64"
+              className="tpl-deal-media relative mx-auto block aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-white sm:mx-0 sm:w-64"
             >
               {deal.product.image ? (
                 <Image
@@ -410,7 +410,7 @@ export default async function HomePage() {
                   fill
                   sizes="280px"
                   unoptimized={isProxiedMedia(deal.product.image)}
-                  className="object-cover"
+                  className="object-contain"
                 />
               ) : (
                 <span className="flex h-full items-center justify-center text-3xl font-bold text-primary">

@@ -65,7 +65,7 @@ export async function setCronJobEnabledAction(
  */
 export async function runCronJobNow(
   id: string,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; stillRunning?: boolean; error?: string }> {
   try {
     const me = await assertOwner()
     // Manual triggers hit the live job endpoint — 10/min per admin.
@@ -89,9 +89,15 @@ export async function runCronJobNow(
         headers: { Authorization: `Bearer ${secret}` },
         signal: ctrl.signal,
       })
+      // 409: another trigger is running it right now.
+      if (res.status === 409) return { ok: true, stillRunning: true }
       const body = (await res.text()).slice(0, 300)
       revalidatePath('/admin/cron')
       return res.ok ? { ok: true } : { ok: false, error: `HTTP ${res.status}: ${body}` }
+    } catch (e) {
+      // Only the waiting ends here: the job goes on and records its own result.
+      if (ctrl.signal.aborted) return { ok: true, stillRunning: true }
+      throw e
     } finally {
       clearTimeout(timer)
     }

@@ -67,8 +67,8 @@ function numberTag(locale: string) {
   return locale === 'ru' ? 'ru-RU' : 'uk-UA'
 }
 
-function formatMoney(v: number, locale: string = 'uk') {
-  return new Intl.NumberFormat(numberTag(locale), { maximumFractionDigits: 0 }).format(v)
+function formatMoney(v: number, locale: string = 'uk', maximumFractionDigits = 0) {
+  return new Intl.NumberFormat(numberTag(locale), { maximumFractionDigits }).format(v)
 }
 
 function formatDate(d: Date | string | null, locale: string = 'uk') {
@@ -338,7 +338,7 @@ function PromotionCard({
   const discount =
     p.discountType === 'percentage'
       ? `${Number(p.discountValue)}%`
-      : `${formatMoney(Number(p.discountValue), locale)} ₴`
+      : `${formatMoney(Number(p.discountValue), locale, 2)} ₴`
   const targetLabel =
     p.targetType === 'all'
       ? t.promotions.targetAll

@@ -12,6 +12,7 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/session', () => ({
   getAdminUser: async () => ({ id: 'o', name: 'Owner', email: 'o@example.com', permissions: ['*'], locale: 'uk' }),
   staffTwoFactorSatisfied: async () => true,
+  mustEnrollTwoFactor: async () => false,
 }))
 vi.mock('@/lib/audit-log', () => ({ auditBy: vi.fn(), auditLog: vi.fn(), fillAuditTemplate: (t: string) => t }))
 vi.mock('@/lib/server-errors', () => ({ reportError: vi.fn() }))

@@ -190,16 +190,8 @@ export async function runSetup(input: SetupInput) {
         }
       }
 
-      // 3) Create the administrator account via Better Auth, then promote it.
-      const auth = await getAuth()
-      await auth.api.signUpEmail({
-        body: { name: input.admin.name.trim(), email, password: input.admin.password },
-      })
-      await pool.query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [email])
-
-      // 4) Save store settings: name/description, auto-detected domain and SEO.
-      // Written directly with SQL — runSetup is already guarded by isSetupNeeded
-      // above, and the demo seed may add users which would trip other guards.
+      // 3) Save store settings: name/description, auto-detected domain and SEO.
+      // Written directly with SQL: nobody is signed in yet.
       const siteUrl = await detectSiteUrl()
       const seoJson = JSON.stringify({
         siteUrl,
@@ -229,7 +221,6 @@ export async function runSetup(input: SetupInput) {
           seoJson,
         ],
       )
-      revalidateTag('store-settings', 'max')
       const npKey = input.store.novaPoshtaApiKey.trim()
       if (npKey) {
         // SECURITY: encrypt the API key at rest — lib/secrets.ts.
@@ -239,6 +230,22 @@ export async function runSetup(input: SetupInput) {
         )
       }
 
+      // 4) Create the administrator account via Better Auth, then promote it.
+      // Last, because an existing user ends the setup: after a failure of any
+      // other step the wizard must still accept a retry.
+      const auth = await getAuth()
+      try {
+        await auth.api.signUpEmail({
+          body: { name: input.admin.name.trim(), email, password: input.admin.password },
+        })
+        await pool.query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [email])
+      } catch (e) {
+        // There were no users before: what is there now is the half-made admin.
+        await pool.query(`DELETE FROM "user" WHERE email = $1 AND role <> 'admin'`, [email]).catch(() => {})
+        throw e
+      }
+
+      revalidateTag('store-settings', 'max')
       revalidatePath('/', 'layout')
       // Setup is complete: the first admin exists, so the install token has
       // served its purpose. Revoke it now — a token that leaked during the

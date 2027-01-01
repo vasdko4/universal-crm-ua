@@ -38,7 +38,9 @@ export async function triggerSelfUpdate(): Promise<{ ok: boolean; error?: string
   // dashboard already warns about that.
   if (hasBackupEncryptionKey()) {
     try {
-      await withCronLock('db-backup', () => runDatabaseBackup())
+      const backup = await withCronLock('db-backup', () => runDatabaseBackup())
+      // The restart would cut the running backup short and leave no copy at all.
+      if (!backup.acquired) return { ok: false, error: 'backup_running' }
     } catch (e) {
       await reportError('system-update.backup', e, { alertAdmin: true })
       return { ok: false, error: 'backup_failed' }

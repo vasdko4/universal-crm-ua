@@ -51,6 +51,7 @@ import type {
   GeoStats,
 } from '@/app/actions/analytics'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { getOrderStatusLabel, getPaymentMethodLabel } from '@/lib/order-status'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
@@ -76,6 +77,7 @@ function statusLabels(t: AdminDictionary): Record<string, string> {
 
 const STATUS_COLORS: Record<string, string> = {
   new: 'var(--color-info)',
+  accepted: 'color-mix(in srgb, var(--color-info), var(--color-primary))',
   processing: 'var(--color-warning)',
   shipped: 'var(--color-primary)',
   done: 'var(--color-success)',
@@ -219,7 +221,8 @@ export function StatsDashboard({
   const WEEKDAY_LABELS = weekdayLabels(t)
 
   function methodLabel(m: string) {
-    return METHOD_LABELS[m] ?? m
+    // Payment codes the checkout really writes (online, prepay) are named in order-status.
+    return METHOD_LABELS[m] ?? getPaymentMethodLabel(m, locale) ?? m
   }
 
   function sourceLabel(source: string) {
@@ -661,7 +664,7 @@ export function StatsDashboard({
                         )
                         return [
                           `${v} (${((v / totalStatusCount) * 100).toFixed(0)}%)`,
-                          STATUS_LABELS[status] ?? status,
+                          STATUS_LABELS[status] ?? getOrderStatusLabel(status, locale),
                         ]
                       }}
                     />
@@ -676,7 +679,7 @@ export function StatsDashboard({
                         className="size-2.5 rounded-full"
                         style={{ background: STATUS_COLORS[s.status] ?? 'var(--color-muted-foreground)' }}
                       />
-                      {STATUS_LABELS[s.status] ?? s.status}
+                      {STATUS_LABELS[s.status] ?? getOrderStatusLabel(s.status, locale)}
                     </span>
                     <span className="text-muted-foreground">
                       {s.count} · {money(s.total, locale)}
