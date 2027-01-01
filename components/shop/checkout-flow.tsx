@@ -1,5 +1,6 @@
 'use client'
 
+import { cartLineNote } from '@/lib/shop/preorder'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { looksLikeEmail } from '@/lib/text'
@@ -142,6 +143,7 @@ export function CheckoutFlow({
     buyNowItem,
     setBuyNowQuantity,
     clearBuyNow,
+    preorderDays,
   } = useCart()
 
   // In express "Купить сейчас" mode we check out ONLY the buy-now item and never
@@ -832,7 +834,7 @@ export function CheckoutFlow({
           price: i.price,
           quantity: i.quantity,
           image: i.image,
-          variantLabel: i.variantLabel,
+          variantLabel: [i.variantLabel, cartLineNote(i, preorderDays, locale)].filter(Boolean).join('; ') || null,
         })),
         deliveryLabel,
         deliveryPlace: deliveryPlace || undefined,
@@ -1367,6 +1369,9 @@ export function CheckoutFlow({
                         {i.variantLabel ? (
                           <span className="block text-[11px] text-muted-foreground">{i.variantLabel}</span>
                         ) : null}
+                        {!i.unavailable && cartLineNote(i, preorderDays, locale) && (
+                          <span className="block text-[11px] font-medium text-primary">{cartLineNote(i, preorderDays, locale)}</span>
+                        )}
                         {i.unavailable && (
                           <span className="block text-[11px] font-medium text-destructive">{dict.cart.unavailable}</span>
                         )}

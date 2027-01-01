@@ -1,5 +1,7 @@
 'use client'
 
+import type { CartItem } from '@/lib/shop/cart-context'
+import { cartLineNote } from '@/lib/shop/preorder'
 import Link from 'next/link'
 import Image from 'next/image'
 import { type ReactNode } from 'react'
@@ -19,8 +21,9 @@ import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
 
 export function CartDrawer({ children }: { children: ReactNode }) {
-  const { items, total, count, setQuantity, remove, drawerOpen, setDrawerOpen } = useCart()
+  const { items, total, count, setQuantity, remove, drawerOpen, setDrawerOpen, preorderDays } = useCart()
   const { dict, locale } = useI18n()
+  const note = (item: CartItem) => cartLineNote(item, preorderDays, locale)
   const lp = (p: string) => localizedPath(p, locale)
   const t = dict.cart
   const tp = dict.product
@@ -64,6 +67,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                     {item.variantLabel ? (
                       <span className="text-xs text-muted-foreground">{item.variantLabel}</span>
                     ) : null}
+                    {note(item) && <span className="text-xs font-medium text-primary">{note(item)}</span>}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1">
                         <Button

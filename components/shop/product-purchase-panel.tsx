@@ -1,5 +1,6 @@
 'use client'
 
+import { preorderLabel } from '@/lib/shop/preorder'
 import { useMemo, useRef, useState } from 'react'
 import { CreditCard, Flame, Minus, Plus, ShoppingCart, Star, ShieldCheck, Truck } from 'lucide-react'
 import { toast } from 'sonner'
@@ -82,7 +83,7 @@ export function ProductPurchasePanel({
   stockAlerts?: boolean
   inside: ProductInside
 }) {
-  const { add } = useCart()
+  const { add, preorderDays } = useCart()
   const { dict, locale } = useI18n()
   const tp = dict.product
   const [qty, setQty] = useState(1)
@@ -98,12 +99,14 @@ export function ProductPurchasePanel({
   // Effective price / stock: from the chosen variant, else the product aggregate.
   const price = selectedVariant?.price ?? product.price
   const oldPrice = selectedVariant ? selectedVariant.oldPrice : product.oldPrice
-  const maxQty = purchaseLimit(product, selectedVariant?.quantity ?? product.quantity)
+  // One size may be sold out and made to order while the others are in stock.
+  const isPreorder = product.isPreorder || (product.availabilityMode === 'preorder' && selectedVariant?.quantity === 0)
+  const maxQty = purchaseLimit({ isPreorder }, selectedVariant?.quantity ?? product.quantity)
   const available = hasVariants ? (selectedVariant ? selectedVariant.inStock : product.inStock) : product.inStock
 
   // Availability is shown as a band, never the exact count: under 10 shows
   // the low-stock wording, 10 or more shows "10+".
-  const isLowStockBand = !product.isPreorder && maxQty != null && maxQty >= 1 && maxQty < 10
+  const isLowStockBand = !isPreorder && maxQty != null && maxQty >= 1 && maxQty < 10
   const stockBandLabel = isLowStockBand
     ? tp.lowStockBand
     : maxQty != null && maxQty >= 10
@@ -158,6 +161,7 @@ export function ProductPurchasePanel({
       price,
       image: selectedVariant?.image ?? product.image,
       maxQuantity: maxQty,
+      preorder: isPreorder ? { days: product.preorderDays, stock: 0 } : undefined,
       variantId: selectedVariant?.id ?? null,
       variantLabel: selectedVariant ? variantLabel(selectedVariant) : null,
     }
@@ -212,7 +216,7 @@ export function ProductPurchasePanel({
           )}
           <span
             className={
-              product.isPreorder
+              isPreorder
                 ? 'text-sm font-medium text-primary'
                 : product.isComingSoon
                   ? 'text-sm font-medium text-warning'
@@ -221,8 +225,8 @@ export function ProductPurchasePanel({
                     : 'text-sm text-destructive'
             }
           >
-            {product.isPreorder
-              ? tp.preorder
+            {isPreorder
+              ? preorderLabel(product.preorderDays ?? preorderDays, locale)
               : product.isComingSoon
                 ? tp.comingSoon
                 : available
@@ -310,7 +314,7 @@ export function ProductPurchasePanel({
                   <Plus className="size-4" />
                 </Button>
               </div>
-              {(!hasVariants || selectedVariant) && available && (
+              {(!hasVariants || selectedVariant) && available && !isPreorder && (
                 <span
                   className={cn(
                     'whitespace-nowrap text-sm',
@@ -325,7 +329,7 @@ export function ProductPurchasePanel({
             <div className="flex flex-col gap-2.5">
               <div className="flex items-stretch gap-2 sm:gap-3">
                 <Button size="lg" className="tpl-cta h-11 min-w-0 flex-1 rounded-full text-base" data-testid="add-to-cart" onClick={addToCart}>
-                  <ShoppingCart className="mr-1 size-5" /> {product.isPreorder ? tp.preorderCta : tp.addToCart}
+                  <ShoppingCart className="mr-1 size-5" /> {isPreorder ? tp.preorderCta : tp.addToCart}
                 </Button>
                 <FavoriteButton productId={product.id} size="lg" className="h-11 shrink-0" />
               </div>
@@ -386,7 +390,7 @@ export function ProductPurchasePanel({
       image={galleryMediaPath(selectedVariant?.image ?? product.image)}
       price={formatPrice(displayPrice, product.currency, locale)}
       oldPrice={displayOldPrice ? formatPrice(displayOldPrice, product.currency, locale) : null}
-      buyLabel={product.isPreorder ? tp.preorderCta : tp.addToCart}
+      buyLabel={isPreorder ? tp.preorderCta : tp.addToCart}
       canBuy={available}
       onBuy={addToCart}
     />

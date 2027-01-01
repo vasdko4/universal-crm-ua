@@ -1,3 +1,4 @@
+import { shopPreorderDays } from '@/lib/shop/preorder-lines'
 import { NextRequest, NextResponse } from 'next/server'
 import { clientIp, isRateLimited } from '@/lib/api/rate-limit'
 import { getFeedProducts } from '@/lib/shop/queries'
@@ -107,9 +108,10 @@ export async function catalogFeedResponse(
 
   const storeName = settings?.storeName || 'Online Store'
   const storeDescription = settings?.storeDescription || storeName
-  const key = JSON.stringify([format, locale, siteUrl, storeName, storeDescription, merchant])
+  const shopDays = await shopPreorderDays()
+  const key = JSON.stringify([shopDays, format, locale, siteUrl, storeName, storeDescription, merchant])
   const xml = await cachedFeed(key, async () => {
-    const offers = (await getFeedProducts(locale)).flatMap((p) => expandFeedOffers(p))
+    const offers = (await getFeedProducts(locale)).flatMap((p) => expandFeedOffers({ ...p, preorderDays: p.preorderDays ?? shopDays }))
     const items = offers
       .map((offer) =>
         format === 'tiktok'

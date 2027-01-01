@@ -1,3 +1,4 @@
+import { orderLineDetails } from '@/lib/shop/preorder'
 import { letterFooter, PLAIN_LETTER, type LetterLook } from '@/lib/design/letter-look'
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
@@ -204,7 +205,7 @@ export function buildOrderMessage(
   const itemLines = items
     .map(
       (i) =>
-        `• ${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''} — ${i.quantity} ${L.qty} × ${money(i.price, order.currency, loc)}`,
+        `• ${i.name}${orderLineDetails(i, loc) ? ` (${orderLineDetails(i, loc)})` : ''} — ${i.quantity} ${L.qty} × ${money(i.price, order.currency, loc)}`,
     )
     .join('\n')
 
@@ -265,7 +266,7 @@ ${L.footer}`
         <td style="padding:12px 0;border-bottom:1px solid #ececea;width:76px;vertical-align:top">${img}</td>
         <td style="padding:12px 12px;border-bottom:1px solid #ececea;vertical-align:top">
           ${nameHtml}
-          ${i.variantLabel ? `<div style="font-size:13px;color:#6b6b68;margin-top:2px">${esc(i.variantLabel)}</div>` : ''}
+          ${orderLineDetails(i, loc) ? `<div style="font-size:13px;color:#6b6b68;margin-top:2px">${esc(orderLineDetails(i, loc))}</div>` : ''}
           <div style="font-size:13px;color:#6b6b68;margin-top:4px">${i.quantity} ${L.qty} × ${money(i.price, order.currency, loc)}</div>
         </td>
         <td style="padding:12px 0;border-bottom:1px solid #ececea;text-align:right;vertical-align:top;white-space:nowrap;font-weight:600">${money(i.total ?? Number(i.price) * i.quantity, order.currency, loc)}</td>

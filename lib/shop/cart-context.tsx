@@ -7,6 +7,7 @@ import { trackAddToCart } from '@/components/shop/google-ads'
 import { saveLastSubmit } from '@/lib/shop/last-submit'
 import { cents } from '@/lib/shop/combine-discounts'
 import { useIsClient } from '@/lib/hooks/use-client-only'
+import type { CartPreorder } from '@/lib/shop/preorder'
 import { getFreshCartLines, type FreshCartLine } from '@/app/actions/cart'
 
 export type CartItem = {
@@ -25,6 +26,7 @@ export type CartItem = {
   variantId?: number | null
   // Human-readable variant, e.g. "42" or "Blue / 256 ГБ".
   variantLabel?: string | null
+  preorder?: CartPreorder
   /** Sold out or taken off sale since it was added. */
   unavailable?: boolean
 }
@@ -38,6 +40,8 @@ type CartContextValue = {
   count: number
   total: number
   isReady: boolean
+  /** Days to make a preorder product that has no term of its own. */
+  preorderDays: number | null
   add: (item: Omit<CartItem, 'quantity' | 'key'>, quantity?: number) => void
   remove: (key: string) => void
   setQuantity: (key: string, quantity: number) => void
@@ -72,10 +76,11 @@ export function withFreshPrices(items: CartItem[], fresh: FreshCartLine[]): Cart
       changed = true
       return { ...i, unavailable: true }
     }
-    if (!i.unavailable && f.price === i.price && f.maxQuantity === i.maxQuantity) return i
+    const sameTerm = i.preorder?.days === f.preorder?.days && i.preorder?.stock === f.preorder?.stock
+    if (!i.unavailable && f.price === i.price && f.maxQuantity === i.maxQuantity && sameTerm) return i
     changed = true
     const quantity = clampQty(i.quantity, f.maxQuantity)
-    return { ...i, price: f.price, maxQuantity: f.maxQuantity, quantity, unavailable: undefined }
+    return { ...i, price: f.price, maxQuantity: f.maxQuantity, preorder: f.preorder, quantity, unavailable: undefined }
   })
   return changed ? next : items
 }
@@ -161,7 +166,7 @@ export function addCartLine(item: Omit<CartItem, 'quantity' | 'key'>, quantity: 
           i.key === key
             // Refresh the line's price and stock cap from the fresh
             // product data — a re-add must not keep a stale price.
-            ? { ...i, price: item.price, maxQuantity: item.maxQuantity, quantity: nextQty, unavailable: undefined }
+            ? { ...i, price: item.price, maxQuantity: item.maxQuantity, preorder: item.preorder, quantity: nextQty, unavailable: undefined }
             : i,
         )
       : [...current, { ...item, key, quantity: nextQty }],
@@ -182,11 +187,13 @@ export function CartProvider({
   children,
   gaId,
   openCartAfterAdd = true,
+  preorderDays = null,
 }: {
   children: ReactNode
   gaId?: string
   /** When false, adding an item does not auto-open the slide-over cart. */
   openCartAfterAdd?: boolean
+  preorderDays?: number | null
 }) {
   const items = useSyncExternalStore(subscribeCart, getCartSnapshot, getServerCartSnapshot)
   const isReady = useIsClient()
@@ -235,6 +242,7 @@ export function CartProvider({
       count,
       total,
       isReady,
+      preorderDays,
       add: (item, quantity = 1) => {
         const added = addCartLine(item, quantity)
         if (openCartAfterAdd) setDrawerOpen(true)
@@ -289,7 +297,7 @@ export function CartProvider({
         }
       },
     }
-  }, [items, buyNowItem, isReady, drawerOpen, gaId, openCartAfterAdd])
+  }, [items, buyNowItem, isReady, drawerOpen, gaId, openCartAfterAdd, preorderDays])
 
   return (
     <CartContext.Provider value={value}>

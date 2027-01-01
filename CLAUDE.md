@@ -153,6 +153,9 @@ A template = palette + fonts + texts on top of one of 7 art directions
   Sizes come from characteristics only, read by `lib/shop/dimensions.ts` (mm, cm, m, "ШхВхГ"); the
   parcel sizes of the product form are never shown. `pdSizes` = scheme and "does it fit",
   `ctFurniture` = range and material filters, `coServices` = services that go into the order note.
+- Preorder (`availability_mode = 'preorder'`): days in `products.preorder_days`, else `pdPreorderDays`
+  of the constructor. Wording only in `lib/shop/preorder.ts`; `markPreorderLines()` writes
+  `order_items.preorder_days` in every path that creates an order, before the stock is written off.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server

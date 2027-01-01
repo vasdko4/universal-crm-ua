@@ -1,3 +1,4 @@
+import { preorderTerm } from '@/lib/shop/preorder'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { decodeHtmlEntities } from '@/lib/html-entities'
 import { storefrontMediaUrl } from '@/lib/shop/own-image-url'
@@ -45,6 +46,7 @@ export type FeedProduct = {
   variantsEnabled: boolean
   variants: FeedVariant[]
   isPreorder: boolean
+  preorderDays?: number | null
   brand: string | null
 }
 
@@ -140,6 +142,7 @@ export type MerchantOffer = {
   brand: string | null
   weight: number | null
   isPreorder: boolean
+  preorderDays?: number | null
   color?: string
   size?: string
 }
@@ -165,6 +168,7 @@ export function expandFeedOffers(p: FeedProduct): MerchantOffer[] {
     brand: p.brand,
     weight: p.weight,
     isPreorder: p.isPreorder,
+    preorderDays: p.preorderDays,
   }
 
   if (p.variantsEnabled && p.variants.length > 0) {
@@ -232,6 +236,11 @@ export function buildItemXml(
     .join('\n')
 
   const availability = offer.isPreorder ? 'preorder' : 'in stock'
+  // Google asks for the date with every preorder offer.
+  const term = offer.isPreorder ? preorderTerm(offer.preorderDays) : null
+  const dateTag = term
+    ? `      <g:availability_date>${new Date(Date.now() + term * 86_400_000).toISOString().slice(0, 16)}+0000</g:availability_date>\n`
+    : ''
   const description = htmlToPlainText(offer.description ?? offer.name)
   const gtin = normalizeGtin(offer.barcode)
   const brand = offer.brand?.trim() || ''
@@ -277,7 +286,7 @@ ${groupTag}      <title>${escapeXml(offer.name)}</title>
       <link>${escapeXml(link)}</link>
       <g:image_link>${escapeXml(image)}</g:image_link>
 ${additionalImages ? additionalImages + '\n' : ''}      <g:availability>${availability}</g:availability>
-${saleTag}${brandTag}${gtinTag}${identifierExists}${categoryTag}${shippingTag}${weightTag}${colorTag}${sizeTag}      <g:condition>new</g:condition>
+${dateTag}${saleTag}${brandTag}${gtinTag}${identifierExists}${categoryTag}${shippingTag}${weightTag}${colorTag}${sizeTag}      <g:condition>new</g:condition>
     </item>`
 }
 

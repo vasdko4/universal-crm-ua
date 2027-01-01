@@ -1,3 +1,4 @@
+import { preorderTerm } from '@/lib/shop/preorder'
 import type React from 'react'
 import { redirect } from 'next/navigation'
 import { CartProvider } from '@/lib/shop/cart-context'
@@ -106,6 +107,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <CartProvider
         gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
         openCartAfterAdd={settings?.openCartAfterAdd ?? true}
+        preorderDays={preorderTerm(design.shop.pdPreorderDays)}
       >
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>

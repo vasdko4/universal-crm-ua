@@ -1065,6 +1065,11 @@
     "notNull": false
    },
    {
+    "name": "preorder_days",
+    "type": "integer",
+    "notNull": false
+   },
+   {
     "name": "created_at",
     "type": "timestamptz",
     "notNull": false
@@ -1131,12 +1136,13 @@
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
    "lib/demo-cleanup.ts#deleteDemoRows",
+   "lib/shop/preorder-lines.ts#markPreorderLines",
    "scripts/seed-demo-content.mjs#main"
   ]
  },
  "orders": {
   "file": "db/schema.sql",
-  "line": 202,
+  "line": 203,
   "columns": [
    {
     "name": "id",
@@ -1545,7 +1551,7 @@
  },
  "stock_movements": {
   "file": "db/schema.sql",
-  "line": 247,
+  "line": 248,
   "columns": [
    {
     "name": "id",
@@ -1638,7 +1644,7 @@
  },
  "pages": {
   "file": "db/schema.sql",
-  "line": 263,
+  "line": 264,
   "columns": [
    {
     "name": "id",
@@ -1772,7 +1778,7 @@
  },
  "payment_events": {
   "file": "db/schema.sql",
-  "line": 288,
+  "line": 289,
   "columns": [
    {
     "name": "id",
@@ -1834,7 +1840,7 @@
  },
  "payment_gateways": {
   "file": "db/schema.sql",
-  "line": 301,
+  "line": 302,
   "columns": [
    {
     "name": "id",
@@ -1913,7 +1919,7 @@
  },
  "payment_methods": {
   "file": "db/schema.sql",
-  "line": 316,
+  "line": 317,
   "columns": [
    {
     "name": "id",
@@ -1982,7 +1988,7 @@
  },
  "payments": {
   "file": "db/schema.sql",
-  "line": 330,
+  "line": 331,
   "columns": [
    {
     "name": "id",
@@ -2136,7 +2142,7 @@
  },
  "product_category": {
   "file": "db/schema.sql",
-  "line": 352,
+  "line": 353,
   "columns": [
    {
     "name": "id",
@@ -2212,7 +2218,7 @@
  },
  "product_characteristics": {
   "file": "db/schema.sql",
-  "line": 362,
+  "line": 363,
   "columns": [
    {
     "name": "id",
@@ -2292,7 +2298,7 @@
  },
  "product_group_items": {
   "file": "db/schema.sql",
-  "line": 374,
+  "line": 375,
   "columns": [
    {
     "name": "id",
@@ -2356,7 +2362,7 @@
  },
  "product_groups": {
   "file": "db/schema.sql",
-  "line": 385,
+  "line": 386,
   "columns": [
    {
     "name": "id",
@@ -2436,7 +2442,7 @@
  },
  "product_images": {
   "file": "db/schema.sql",
-  "line": 400,
+  "line": 401,
   "columns": [
    {
     "name": "id",
@@ -2483,7 +2489,7 @@
  },
  "product_questions": {
   "file": "db/schema.sql",
-  "line": 411,
+  "line": 412,
   "columns": [
    {
     "name": "id",
@@ -2574,7 +2580,7 @@
  },
  "product_reviews": {
   "file": "db/schema.sql",
-  "line": 426,
+  "line": 427,
   "columns": [
    {
     "name": "id",
@@ -2703,7 +2709,7 @@
  },
  "products": {
   "file": "db/schema.sql",
-  "line": 446,
+  "line": 447,
   "columns": [
    {
     "name": "id",
@@ -2874,6 +2880,11 @@
     "name": "availability_mode",
     "type": "varchar(20)",
     "notNull": true
+   },
+   {
+    "name": "preorder_days",
+    "type": "integer",
+    "notNull": false
    },
    {
     "name": "is_popular",
@@ -3056,6 +3067,7 @@
    "lib/shop/backfill-feed-titles.ts#run",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/preorder-lines.ts#markPreorderLines",
    "lib/shop/queries.ts#catalogConditions",
    "lib/shop/queries.ts#_getCatalogProducts",
    "lib/shop/queries.ts#readDimensions",
@@ -3118,7 +3130,7 @@
  },
  "product_variants": {
   "file": "db/schema.sql",
-  "line": 504,
+  "line": 506,
   "columns": [
    {
     "name": "id",
@@ -3213,6 +3225,7 @@
    "lib/reminders/stock-alerts.ts#sendStockAlerts",
    "lib/shop/order-fulfillment.ts#bumpProductStock",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
+   "lib/shop/preorder-lines.ts#markPreorderLines",
    "lib/shop/queries.ts#withListingSizes",
    "lib/shop/queries.ts#getFeedProducts",
    "lib/shop/queries.ts#_getProductByWhere",
@@ -3231,7 +3244,7 @@
  },
  "admin_logs": {
   "file": "db/schema.sql",
-  "line": 521,
+  "line": 523,
   "columns": [
    {
     "name": "id",
@@ -3316,7 +3329,7 @@
  },
  "modal_ads": {
   "file": "db/schema.sql",
-  "line": 538,
+  "line": 540,
   "columns": [
    {
     "name": "id",
@@ -3453,7 +3466,7 @@
  },
  "discount_wheel": {
   "file": "db/schema.sql",
-  "line": 566,
+  "line": 568,
   "columns": [
    {
     "name": "id",
@@ -3529,7 +3542,7 @@
  },
  "wheel_spins": {
   "file": "db/schema.sql",
-  "line": 582,
+  "line": 584,
   "columns": [
    {
     "name": "id",
@@ -3593,7 +3606,7 @@
  },
  "design_versions": {
   "file": "db/schema.sql",
-  "line": 594,
+  "line": 596,
   "columns": [
    {
     "name": "id",
@@ -3649,7 +3662,7 @@
  },
  "design_templates": {
   "file": "db/schema.sql",
-  "line": 605,
+  "line": 607,
   "columns": [
    {
     "name": "id",
@@ -3693,7 +3706,7 @@
  },
  "design_plans": {
   "file": "db/schema.sql",
-  "line": 614,
+  "line": 616,
   "columns": [
    {
     "name": "id",
@@ -3749,7 +3762,7 @@
  },
  "design_fonts": {
   "file": "db/schema.sql",
-  "line": 625,
+  "line": 627,
   "columns": [
    {
     "name": "id",
@@ -3798,7 +3811,7 @@
  },
  "design_clicks": {
   "file": "db/schema.sql",
-  "line": 635,
+  "line": 637,
   "columns": [
    {
     "name": "block_id",
@@ -3834,7 +3847,7 @@
  },
  "festive_settings": {
   "file": "db/schema.sql",
-  "line": 644,
+  "line": 646,
   "columns": [
    {
     "name": "id",
@@ -3865,7 +3878,7 @@
  },
  "promotion_usages": {
   "file": "db/schema.sql",
-  "line": 650,
+  "line": 652,
   "columns": [
    {
     "name": "id",
@@ -3928,7 +3941,7 @@
  },
  "promotions": {
   "file": "db/schema.sql",
-  "line": 661,
+  "line": 663,
   "columns": [
    {
     "name": "id",
@@ -4079,7 +4092,7 @@
  },
  "roles": {
   "file": "db/schema.sql",
-  "line": 690,
+  "line": 692,
   "columns": [
    {
     "name": "id",
@@ -4147,7 +4160,7 @@
  },
  "session": {
   "file": "db/schema.sql",
-  "line": 704,
+  "line": 706,
   "columns": [
    {
     "name": "id",
@@ -4216,7 +4229,7 @@
  },
  "site_groups": {
   "file": "db/schema.sql",
-  "line": 718,
+  "line": 720,
   "columns": [
    {
     "name": "id",
@@ -4270,7 +4283,7 @@
  },
  "store_settings": {
   "file": "db/schema.sql",
-  "line": 731,
+  "line": 733,
   "columns": [
    {
     "name": "id",
@@ -4451,7 +4464,7 @@
  },
  "user": {
   "file": "db/schema.sql",
-  "line": 759,
+  "line": 761,
   "columns": [
    {
     "name": "id",
@@ -4601,7 +4614,7 @@
  },
  "verification": {
   "file": "db/schema.sql",
-  "line": 779,
+  "line": 781,
   "columns": [
    {
     "name": "id",
@@ -4653,7 +4666,7 @@
  },
  "import_tasks": {
   "file": "db/schema.sql",
-  "line": 790,
+  "line": 792,
   "columns": [
    {
     "name": "id",
@@ -4757,7 +4770,7 @@
  },
  "rate_limits": {
   "file": "db/schema.sql",
-  "line": 809,
+  "line": 811,
   "columns": [
    {
     "name": "key",
@@ -4790,7 +4803,7 @@
  },
  "user_favorites": {
   "file": "db/schema.sql",
-  "line": 818,
+  "line": 820,
   "columns": [
    {
     "name": "id",
@@ -4851,7 +4864,7 @@
  },
  "user_addresses": {
   "file": "db/schema.sql",
-  "line": 833,
+  "line": 835,
   "columns": [
    {
     "name": "id",
@@ -4963,7 +4976,7 @@
  },
  "abandoned_carts": {
   "file": "db/schema.sql",
-  "line": 893,
+  "line": 895,
   "columns": [
    {
     "name": "id",
@@ -5063,7 +5076,7 @@
  },
  "locale_by_ip": {
   "file": "db/schema.sql",
-  "line": 925,
+  "line": 927,
   "columns": [
    {
     "name": "ip",
@@ -5094,7 +5107,7 @@
  },
  "schema_migrations": {
   "file": "db/schema.sql",
-  "line": 931,
+  "line": 933,
   "columns": [
    {
     "name": "id",
@@ -5127,7 +5140,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 973,
+  "line": 975,
   "columns": [
    {
     "name": "id",
@@ -5189,7 +5202,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 983,
+  "line": 985,
   "columns": [
    {
     "name": "id",
@@ -5277,7 +5290,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 998,
+  "line": 1000,
   "columns": [
    {
     "name": "ip_hash",
@@ -5320,7 +5333,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 1005,
+  "line": 1007,
   "columns": [
    {
     "name": "id",
@@ -5373,7 +5386,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 1013,
+  "line": 1015,
   "columns": [
    {
     "name": "id",
@@ -5456,7 +5469,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 1027,
+  "line": 1029,
   "columns": [
    {
     "name": "id",
@@ -5545,7 +5558,7 @@
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 1042,
+  "line": 1044,
   "columns": [
    {
     "name": "id",
@@ -5596,7 +5609,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 1084,
+  "line": 1086,
   "columns": [
    {
     "name": "id",
@@ -5690,7 +5703,7 @@
  },
  "ip_bans": {
   "file": "db/schema.sql",
-  "line": 1115,
+  "line": 1117,
   "columns": [
    {
     "name": "id",
@@ -5757,7 +5770,7 @@
  },
  "ip_ban_settings": {
   "file": "db/schema.sql",
-  "line": 1129,
+  "line": 1131,
   "columns": [
    {
     "name": "id",
@@ -5808,7 +5821,7 @@
  },
  "stock_alerts": {
   "file": "db/schema.sql",
-  "line": 1142,
+  "line": 1144,
   "columns": [
    {
     "name": "id",
@@ -5884,7 +5897,7 @@
  },
  "mail_optouts": {
   "file": "db/schema.sql",
-  "line": 1156,
+  "line": 1158,
   "columns": [
    {
     "name": "email",
@@ -5911,7 +5924,7 @@
  },
  "chat_threads": {
   "file": "db/schema.sql",
-  "line": 1171,
+  "line": 1173,
   "columns": [
    {
     "name": "id",
@@ -6004,7 +6017,7 @@
  },
  "chat_messages": {
   "file": "db/schema.sql",
-  "line": 1187,
+  "line": 1189,
   "columns": [
    {
     "name": "id",
@@ -6076,7 +6089,7 @@
  },
  "chat_operators": {
   "file": "db/schema.sql",
-  "line": 1199,
+  "line": 1201,
   "columns": [
    {
     "name": "id",
@@ -6190,7 +6203,7 @@
  },
  "chat_telegram_messages": {
   "file": "db/schema.sql",
-  "line": 1219,
+  "line": 1221,
   "columns": [
    {
     "name": "telegram_chat_id",

@@ -1,3 +1,4 @@
+import { orderLineDetails } from '@/lib/shop/preorder'
 import { announceOrder, mainChatExtras } from '@/lib/bot/notify'
 import { pool } from '@/lib/db'
 import type { Order, OrderItem } from '@/lib/db/schema'
@@ -125,10 +126,16 @@ function orderDiscount(order: Order): { label: string; value: string } | null {
   }
 }
 
+/** Variant and preorder mark after the name. */
+function lineNote(i: OrderItem): string {
+  const details = orderLineDetails(i)
+  return details && ` (${details})`
+}
+
 /** Plain-text version for the admin alert email. */
 function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string): string {
   const lines = items
-    .map((i) => `• ${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''} — ${i.quantity} шт. × ${money(i.price, order.currency, 'uk')}`)
+    .map((i) => `• ${i.name}${lineNote(i)} — ${i.quantity} шт. × ${money(i.price, order.currency, 'uk')}`)
     .join('\n')
   const delivery = [
     getDeliveryMethodLabel(order.deliveryMethod, 'uk'),
@@ -175,7 +182,7 @@ export function buildAdminOrderHtml(
       const thumb = img
         ? `<img src="${escHtml(img)}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;object-fit:contain;border-radius:8px;background:#f4f4f2" />`
         : `<div style="width:56px;height:56px;border-radius:8px;background:#f4f4f2"></div>`
-      const name = `${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''}`
+      const name = `${i.name}${lineNote(i)}`
       const productUrl =
         siteUrl && i.productId && productSlugs[i.productId]
           ? safeUrl(`${siteUrl}/product/${productSlugs[i.productId]}`)
@@ -266,11 +273,11 @@ export function buildAdminOrderTelegramHtml(
   // Telegram refuses messages over 4096 characters: a big order would never
   // be reported at all, so its tail is only counted.
   let room = 2800
-  const shown = items.filter((i) => (room -= i.name.length + (i.variantLabel?.length ?? 0) + 40) > 0)
+  const shown = items.filter((i) => (room -= i.name.length + lineNote(i).length + 40) > 0)
   const hidden = items.length - shown.length
   const lines = shown
     .map((i) => {
-      const name = escHtml(`${i.name}${i.variantLabel ? ` (${i.variantLabel})` : ''}`)
+      const name = escHtml(`${i.name}${lineNote(i)}`)
       const label =
         siteUrl && i.productId && productSlugs[i.productId]
           ? `<a href="${escHtml(`${siteUrl}/product/${productSlugs[i.productId]}`)}">${name}</a>`
@@ -371,7 +378,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
       [orderId],
     ),
     pool.query(
-      `SELECT id, order_id, product_id, name, sku, image, price, quantity, total, variant_label
+      `SELECT id, order_id, product_id, name, sku, image, price, quantity, total, variant_label, preorder_days
          FROM order_items WHERE order_id = $1`,
       [orderId],
     ),
@@ -636,7 +643,7 @@ function normalizeOrder(r: Record<string, unknown>): Order {
 }
 
 function normalizeItem(r: Record<string, unknown>): OrderItem {
-  return { ...r, variantLabel: r.variant_label, productId: r.product_id } as OrderItem
+  return { ...r, variantLabel: r.variant_label, preorderDays: r.preorder_days, productId: r.product_id } as OrderItem
 }
 
 /** Email the customer when a TTN appears (admin entered it or NP sync). */

@@ -55,6 +55,7 @@ export default async function EditProductPage({
       product.availabilityMode === 'coming_soon' || product.availabilityMode === 'preorder'
         ? product.availabilityMode
         : 'default',
+    preorderDays: product.preorderDays ? String(product.preorderDays) : '',
     siteGroupId: product.siteGroupId ? String(product.siteGroupId) : '',
     marketplaceCategoryId: product.marketplaceCategoryId
       ? String(product.marketplaceCategoryId)
