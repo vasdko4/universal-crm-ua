@@ -134,9 +134,8 @@ export async function getStoreSettingsInternal(): Promise<StoreSettingsData> {
 /**
  * Settings read that distinguishes "no row yet" (fresh store → DEFAULTS,
  * indexable) from "row unreadable" (DB error → null). Public surfaces
- * (robots.txt, Merchant Center feed) use this to fail closed: when settings
- * can't be read at all, the store hides from crawlers instead of serving
- * content with default-open settings.
+ * (robots.txt, sitemap, product feeds) use this to answer with a temporary
+ * error: neither default-open settings nor "the shop is gone".
  */
 export async function getStoreSettingsOrNull(): Promise<StoreSettingsData | null> {
   try {

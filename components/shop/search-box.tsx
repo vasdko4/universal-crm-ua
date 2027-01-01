@@ -25,7 +25,11 @@ type SearchItem = {
 
 type SearchResponse = { items: SearchItem[]; total: number }
 
-const fetcher = (url: string) => fetch(url).then((r) => r.json() as Promise<SearchResponse>)
+const fetcher = (url: string) => fetch(url).then((r) => {
+  // Without this a 429 or 500 reads as "nothing found".
+  if (!r.ok) throw new Error(`search ${r.status}`)
+  return r.json() as Promise<SearchResponse>
+})
 
 export function SearchBox({
   onNavigate,
@@ -55,7 +59,7 @@ export function SearchBox({
     return () => clearTimeout(t)
   }, [query])
 
-  const { data, isLoading } = useSWR<SearchResponse>(
+  const { data, error, isLoading } = useSWR<SearchResponse>(
     debounced.length >= 2 ? `/api/search?q=${encodeURIComponent(debounced)}&locale=${locale}` : null,
     fetcher,
     { keepPreviousData: true, revalidateOnFocus: false, dedupingInterval: 5000 },
@@ -93,8 +97,8 @@ export function SearchBox({
   }
 
   const showDropdown = open && debounced.length >= 2
-  const items = data?.items ?? []
-  const total = data?.total ?? 0
+  const items = error ? [] : (data?.items ?? [])
+  const total = error ? 0 : (data?.total ?? 0)
 
   return (
     <div ref={rootRef} className="relative w-full">
@@ -147,7 +151,9 @@ export function SearchBox({
           id="search-suggestions"
           className="absolute left-0 right-0 top-full z-50 mt-2 flex max-h-[min(24rem,calc(100dvh-11rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-lg"
         >
-          {isLoading && items.length === 0 ? (
+          {error ? (
+            <p role="alert" className="px-4 py-3 text-sm text-muted-foreground">{dict.common.loadFailed}</p>
+          ) : isLoading && items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{dict.common.loading}</p>
           ) : items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{dict.nav.searchNoResults}</p>

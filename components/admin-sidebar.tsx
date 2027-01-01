@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Store, LogOut, ChevronDown, ShieldCheck, X } from 'lucide-react'
 import { clearStaffTwoFactorCookie } from '@/app/actions/staff-2fa'
@@ -96,8 +97,14 @@ export function AdminSidebar({
 
   const handleSignOut = async () => {
     setSigningOut(true)
-    await authClient.signOut()
-    await clearStaffTwoFactorCookie()
+    try {
+      await authClient.signOut()
+      await clearStaffTwoFactorCookie()
+    } catch {
+      setSigningOut(false)
+      toast.error(dict.common.actionFailed)
+      return
+    }
     router.push('/sign-in')
     router.refresh()
   }

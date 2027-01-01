@@ -51,7 +51,7 @@ export function DatabaseSetup() {
       mode === 'url'
         ? { mode: 'url', url, setupToken }
         : { mode: 'fields', host, port, database, user, password, ssl, setupToken },
-    )
+    ).catch(() => ({ ok: false as const, error: d.saveFailed, schemaApplied: false }))
     setSaving(false)
     if (!res.ok) {
       setError(res.error ?? d.saveFailed)
@@ -64,7 +64,7 @@ export function DatabaseSetup() {
   const handleRecheck = async () => {
     setError(null)
     setChecking(true)
-    const status = await getDatabaseStatus()
+    const status = await getDatabaseStatus().catch(() => ({ connected: false, schemaReady: false }))
     setChecking(false)
     if (status.connected && status.schemaReady) {
       router.refresh()

@@ -9,11 +9,13 @@ export const dynamic = 'force-dynamic'
 // Uses the domain configured in store settings; honors the global indexing
 // switch (pre-launch stores can stay fully hidden from crawlers).
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const base = await getCanonicalSiteUrl()
-  // Fail closed: when settings can't be read at all (DB error), hide the
-  // store from crawlers instead of serving a default-open robots.txt.
+  // Unreadable settings (DB error) are a 500: crawlers stop and come back
+  // later. Serving "Disallow: /" instead got cached for a day and asked
+  // search engines to leave the whole shop because of a short outage.
   const s = await getStoreSettingsOrNull()
-  const indexable = s != null && s.seo?.indexingEnabled !== false
+  if (s == null) throw new Error('Store settings are unreadable')
+  const base = await getCanonicalSiteUrl()
+  const indexable = s.seo?.indexingEnabled !== false
 
   // Private/transactional areas, disallowed for both the default (unprefixed,
   // 'uk') storefront and its /ru counterpart — a bare "/cart" rule only

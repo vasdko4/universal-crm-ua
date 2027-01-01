@@ -27,7 +27,7 @@ export async function generateMetadata({
     // old URL indexed under "Page with redirect" and never consolidated
     // it onto the canonical product URL.) Slugs matching neither a page
     // nor a product still 404 for real.
-    const data = await getProductBySlug(slug, locale).catch(() => null)
+    const data = await getProductBySlug(slug, locale)
     if (data) permanentRedirect(localizedPath(`/product/${data.product.slug || slug}`, locale), 'replace')
     notFound()
   }
@@ -62,7 +62,7 @@ export default async function InfoPage({
     // so a legacy /p/<product-slug> link (via the proxy's /p/ → /<slug> hop)
     // goes on to the canonical product URL with a 308 permanent redirect
     // instead of a dead 404 (see above: redirect() was a 307 here).
-    const data = await getProductBySlug(slug, locale).catch(() => null)
+    const data = await getProductBySlug(slug, locale)
     if (data) permanentRedirect(localizedPath(`/product/${data.product.slug || slug}`, locale), 'replace')
     notFound()
   }

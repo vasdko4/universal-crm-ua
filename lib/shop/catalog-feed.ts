@@ -89,8 +89,12 @@ export async function catalogFeedResponse(
   const locale: Locale = localeParam === 'ru' ? 'ru' : 'uk'
 
   const settings = await getStoreSettingsOrNull()
-  // Same fail-closed indexing switch as robots/sitemap/google feed.
-  if (settings == null || settings.seo?.indexingEnabled === false) {
+  // A 404 would tell the ad service the catalog is gone; a 503 is retried.
+  if (settings == null) {
+    return new NextResponse('Store settings are unreadable', { status: 503, headers: { 'Retry-After': '300' } })
+  }
+  // Same indexing switch as robots/sitemap.
+  if (settings.seo?.indexingEnabled === false) {
     return new NextResponse('Store indexing is disabled', { status: 404 })
   }
 

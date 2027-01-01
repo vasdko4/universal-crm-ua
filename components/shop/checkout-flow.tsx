@@ -357,6 +357,8 @@ export function CheckoutFlow({
       } else {
         toast.error(dict.account.genericError)
       }
+    } catch {
+      toast.error(dict.account.genericError)
     } finally {
       setDeletingAddressId(null)
     }

@@ -31,6 +31,7 @@ import { formatShippingPrice, normalizeGtin } from '@/lib/shop/google-merchant-f
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { stripPromMarketplaceCopy } from '@/lib/prom-import/scraper'
 import { storefrontMediaUrl, rewritePromHtmlImages } from '@/lib/shop/own-image-url'
+import { toRowId } from '@/lib/shop/row-id'
 import { stripTags } from '@/lib/text'
 import { REVIEWS_SHOWN, summarizeReviews } from '@/lib/shop/review-summary'
 
@@ -88,8 +89,9 @@ function buildUniqueSeoDescription(opts: {
 // permanent redirect (not redirect(), which sends a 307 temporary one
 // that Google refuses to consolidate onto the canonical URL).
 async function resolveLegacyNumericSlug(slug: string, locale: 'uk' | 'ru'): Promise<never | void> {
-  if (!/^\d+$/.test(slug)) return
-  const resolved = await getProductSlugById(Number(slug)).catch(() => null)
+  const id = toRowId(slug)
+  if (!id) return
+  const resolved = await getProductSlugById(id)
   if (!resolved) notFound()
   permanentRedirect(localizedPath(`/product/${resolved}`, locale))
 }
@@ -97,7 +99,7 @@ async function resolveLegacyNumericSlug(slug: string, locale: 'uk' | 'ru'): Prom
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const data = await loadProduct(slug, locale).catch(() => null)
+  const data = await loadProduct(slug, locale)
   if (!data) notFound()
   const { product, characteristics, categories } = data
   const title = stripPromMarketplaceCopy(product.metaTitle?.trim() || '') || product.name
