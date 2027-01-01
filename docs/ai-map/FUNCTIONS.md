@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2277. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2279. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -533,9 +533,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| openFreshCopy | 19 | function | 1 | A plain reload is not enough behind Cloudflare with a "cache everything" rule: it returns the same old page. |
-| mayReload | 26 | function | 1 | True once per ten minutes, so that a page which stays broken does not reload forever. |
-| **StaleVersionNotice** | 42 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
+| **StaleVersionNotice** | 19 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
 
 ### lib/api/csrf.ts
 
@@ -4318,14 +4316,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRuPath | 7 | function | 1 |  |
-| **ErrorPage** | 34 | component | 0 |  |
+| isRuPath | 8 | function | 1 |  |
+| **ErrorPage** | 35 | component | 0 |  |
 
 ### app/global-error.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GlobalError** | 5 | component | 0 |  |
+| **GlobalError** | 6 | component | 0 |  |
 
 ### app/layout.tsx
 
@@ -5238,6 +5236,15 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **normalizePem** | 5 | function | 1 | Rebuilds the line breaks of a PEM key. |
+
+### lib/stale-version.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **openFreshCopy** | 9 | function | 3 | A plain reload is not enough behind Cloudflare with a "cache everything" rule: it returns the same old page. |
+| **mayReload** | 16 | function | 2 | True once per ten minutes, so that a page which stays broken does not reload forever. |
+| **isMissingScript** | 27 | function | 2 | The page asks for a script of a build that is no longer on the server. |
+| **recoverFromMissingScript** | 32 | function | 2 | For error pages: whatever was on the screen is gone already, so nobody is asked. |
 
 ### lib/text.ts
 

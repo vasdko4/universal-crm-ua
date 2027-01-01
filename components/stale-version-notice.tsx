@@ -3,34 +3,11 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { toast } from 'sonner'
+import { FRESH, mayReload, openFreshCopy } from '@/lib/stale-version'
 
-const RELOADED = 'stale-version-reloaded'
 const TEXT = {
   uk: { message: 'Магазин оновився. Оновіть сторінку, щоб продовжити.', button: 'Оновити' },
   ru: { message: 'Магазин обновился. Обновите страницу, чтобы продолжить.', button: 'Обновить' },
-}
-
-const FRESH = '_fresh'
-
-/**
- * A plain reload is not enough behind Cloudflare with a "cache everything"
- * rule: it returns the same old page. An address it has not seen does not.
- */
-function openFreshCopy() {
-  const url = new URL(window.location.href)
-  url.searchParams.set(FRESH, Date.now().toString(36))
-  window.location.replace(url)
-}
-
-/** True once per ten minutes, so that a page which stays broken does not reload forever. */
-function mayReload(): boolean {
-  try {
-    if (Date.now() - Number(sessionStorage.getItem(RELOADED) ?? 0) < 600_000) return false
-    sessionStorage.setItem(RELOADED, String(Date.now()))
-    return true
-  } catch {
-    return false
-  }
 }
 
 /**
