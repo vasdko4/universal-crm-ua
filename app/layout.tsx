@@ -53,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
     : [sd.defaultKeyword, name]
   const indexable = seo?.indexingEnabled !== false
   // Store logo before the stock hero: a shop that never set an OG image
-  // must not share links with the "techno store" preview picture.
-  const ogImage = seo?.ogImageUrl?.trim() || s?.logoUrl?.trim() || '/og-techno-store.png'
+  // must not share links with the stock preview picture.
+  const ogImage = seo?.ogImageUrl?.trim() || s?.logoUrl?.trim() || '/og-universalcrm.png'
 
   return {
     metadataBase: new URL(siteUrl),

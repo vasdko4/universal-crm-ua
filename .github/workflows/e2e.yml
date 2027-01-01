@@ -17,19 +17,19 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: techno
+          POSTGRES_USER: universalcrm
           # Unique per run — never a committed production password.
           POSTGRES_PASSWORD: ${{ github.run_id }}
-          POSTGRES_DB: techno_store
+          POSTGRES_DB: universalcrm
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U techno -d techno_store"
+          --health-cmd "pg_isready -U universalcrm -d universalcrm"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://techno:${{ github.run_id }}@localhost:5432/techno_store
+      DATABASE_URL: postgres://universalcrm:${{ github.run_id }}@localhost:5432/universalcrm
       BETTER_AUTH_SECRET: e2e-better-auth-secret-not-for-prod-use-32b
       BETTER_AUTH_URL: http://127.0.0.1:3000
       CRON_SECRET: e2e-cron-secret-not-for-prod-use-32bytes

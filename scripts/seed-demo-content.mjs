@@ -326,14 +326,14 @@ async function main() {
     console.log('abandoned carts:', carts)
 
     // ---------- Promo ----------
-    await client.query(`DELETE FROM promotions WHERE promo_code IN ('WELCOME10', 'TECHNO15')`)
+    await client.query(`DELETE FROM promotions WHERE promo_code IN ('WELCOME10', 'UNICRM15')`)
     await client.query(
       `INSERT INTO promotions (type, name, discount_type, discount_value, promo_code, target_type, usage_limit, min_order_amount, is_active, starts_at, ends_at)
        VALUES
          ('promocode','Welcome 10%','percentage',10,'WELCOME10','all',200,500,true,NOW() - INTERVAL '14 days', NOW() + INTERVAL '90 days'),
-         ('promocode','Techno 15%','percentage',15,'TECHNO15','all',80,1500,true,NOW() - INTERVAL '7 days', NOW() + INTERVAL '45 days')`,
+         ('promocode','Universalcrm 15%','percentage',15,'UNICRM15','all',80,1500,true,NOW() - INTERVAL '7 days', NOW() + INTERVAL '45 days')`,
     )
-    console.log('promos inserted: WELCOME10, TECHNO15')
+    console.log('promos inserted: WELCOME10, UNICRM15')
 
     // Refresh customer aggregates
     await client.query(`

@@ -86,7 +86,7 @@ export async function canonicalUrl(path = '/'): Promise<string> {
  * the page's own image (category photo, article cover, product photo) →
  * the store-wide default from Настройки → SEO → ogImageUrl → the store
  * logo → the stock hero. The logo step keeps a shop that never set an OG
- * image from sharing links with the stock "techno store" preview.
+ * image from sharing links with the stock preview.
  *
  * Per-page `openGraph.images` overrides the root layout's global OG image,
  * so pages must always resolve an image themselves instead of leaving the
@@ -100,7 +100,7 @@ export function resolveOgImageUrl(
 ): string {
   return storefrontMediaUrl(
     siteOrigin,
-    pageImage?.trim() || storeOgImage?.trim() || storeLogo?.trim() || '/og-techno-store.png',
+    pageImage?.trim() || storeOgImage?.trim() || storeLogo?.trim() || '/og-universalcrm.png',
   )
 }
 

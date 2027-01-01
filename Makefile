@@ -39,7 +39,7 @@ status: ## Показать статус контейнеров
 backup: ## Сделать бэкап базы данных
 	@mkdir -p backups
 	@BACKUP_FILE="backups/db-backup-$$(date +%Y%m%d-%H%M%S).sql"; \
-	docker compose exec -T db pg_dump -U techno --clean --if-exists techno_store > "$$BACKUP_FILE" && \
+	docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" --clean --if-exists "$$POSTGRES_DB"' > "$$BACKUP_FILE" && \
 	echo "✓ Бэкап сохранён: $$BACKUP_FILE"
 
 restore: ## Восстановить БД из последнего бэкапа
@@ -49,7 +49,7 @@ restore: ## Восстановить БД из последнего бэкапа
 		exit 1; \
 	fi; \
 	echo "Восстановление из: $$LATEST"; \
-	docker compose exec -T db psql -U techno -d techno_store < "$$LATEST" && \
+	docker compose exec -T db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"' < "$$LATEST" && \
 	echo "✓ База восстановлена"
 
 rebuild: ## Пересобрать и перезапустить

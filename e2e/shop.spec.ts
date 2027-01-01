@@ -26,7 +26,7 @@ async function dismissPromoPopup(page: import('@playwright/test').Page) {
 async function cartItemCount(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
     try {
-      const raw = localStorage.getItem('techno-cart-v1')
+      const raw = localStorage.getItem('universalcrm-cart-v1')
       const items = raw ? JSON.parse(raw) : []
       return Array.isArray(items) ? items.length : 0
     } catch {

@@ -346,6 +346,7 @@ NEXT_PUBLIC_SITE_URL=${PUBLIC_URL}
 BETTER_AUTH_SECRET=$(gen_secret)
 CRON_SECRET=$(gen_secret)
 SETUP_TOKEN=${SETUP_TOKEN_VALUE}
+DB_USER=universalcrm
 POSTGRES_PASSWORD=$(gen_password)
 ${FTP_USER_LINE}
 ${FTP_PASSWORD_LINE}
@@ -535,13 +536,15 @@ services:
     container_name: magazine-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: techno
+      # В .env без DB_USER остаётся имя, которое было до 3.4.132: Postgres создаёт
+      # роль один раз, с новым именем работающий магазин не откроет свою базу.
+      POSTGRES_USER: \${DB_USER:-techno}
       POSTGRES_PASSWORD: \${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: magazine
     volumes:
       - magazine_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U techno -d magazine"]
+      test: ["CMD-SHELL", "pg_isready -U \$\$POSTGRES_USER -d magazine"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -565,7 +568,7 @@ services:
       # Полный путь: сайдкар updater видит этот каталог как /workspace.
       - ${PWD}/.setup-token:/app/.setup-token:ro
     environment:
-      DATABASE_URL: postgres://techno:\${POSTGRES_PASSWORD}@db:5432/magazine
+      DATABASE_URL: postgres://\${DB_USER:-techno}:\${POSTGRES_PASSWORD}@db:5432/magazine
       BETTER_AUTH_SECRET: \${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
       # Dedicated key for backup encryption (3.4.109). Passthrough only —
       # backups fail closed when unset, but the container must receive the

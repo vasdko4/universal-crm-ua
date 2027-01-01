@@ -1,7 +1,9 @@
+import { BROWSER_KEYS } from '@/lib/shop/browser-keys'
+
 // Plain localStorage-backed "recently viewed products" list. Client-only,
 // per-browser (no account sync needed — unlike favorites, this is a soft
 // merchandising nudge, not user data worth persisting server-side).
-const STORAGE_KEY = 'techno-recently-viewed-v1'
+const STORAGE_KEY = BROWSER_KEYS.recentlyViewed
 const MAX_ITEMS = 12
 
 function readIds(): number[] {

@@ -58,7 +58,7 @@ describe('honest purchase counter (fix #1)', () => {
 })
 
 // Live test: needs a reachable Postgres. Run locally with e.g.
-//   TEST_DATABASE_URL=postgresql://techno:techno_e2e_local@localhost:5432/techno_counter pnpm test tests/purchase-count.test.ts
+//   TEST_DATABASE_URL=postgresql://universalcrm:e2e_local@localhost:5432/universalcrm_counter pnpm test tests/purchase-count.test.ts
 // (or leave TEST_DATABASE_URL unset and have DATABASE_URL point at a scratch
 // database). The test only ever touches rows it creates itself (slug prefix
 // `test-purchase-count-`) and deletes them afterwards — CI has no Postgres

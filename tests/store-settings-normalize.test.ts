@@ -16,7 +16,7 @@ describe('normalizeStoreSettingsRow', () => {
   it('fills missing columns from a live SELECT * that predates later ALTERs', () => {
     const row = {
       id: 1,
-      store_name: 'Techno',
+      store_name: 'Universalcrm',
       store_description: null,
       logo_url: null,
       favicon_url: null,
@@ -34,7 +34,7 @@ describe('normalizeStoreSettingsRow', () => {
       home_benefits: {},
     }
     const s = normalizeStoreSettingsRow(row)
-    expect(s.storeName).toBe('Techno')
+    expect(s.storeName).toBe('Universalcrm')
     expect(s.localePromptMode).toBe('browser')
     expect(s.storefrontCacheEnabled).toBe(false)
     expect(s.minOrder).toEqual({ enabled: false, amount: 0 })

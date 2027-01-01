@@ -7,7 +7,7 @@
 #
 # On every version tag (v1.0.0, v2.3.4, ...):
 #   1. Builds the production Docker image and pushes it to GitHub Container
-#      Registry: ghcr.io/<owner>/techno-store:<version> (+ :latest).
+#      Registry: ghcr.io/<owner>/universal-crm-ua:<version> (+ :latest).
 #      Если в секретах репозитория заданы DOCKERHUB_USERNAME/DOCKERHUB_TOKEN,
 #      образ дополнительно публикуется на Docker Hub (jastindle/magazineuakraine).
 #   2. Generates SLSA v1.0 build provenance for the image digest with the
@@ -15,8 +15,8 @@
 #      and uploads the .intoto.jsonl attestation to the GitHub release.
 #
 # Verifying a release on your server before deploying:
-#   slsa-verifier verify-artifact --provenance-path techno-store.intoto.jsonl \
-#     --source-uri github.com/<owner>/techno-store <artifact>
+#   slsa-verifier verify-artifact --provenance-path universal-crm-ua.intoto.jsonl \
+#     --source-uri github.com/<owner>/universal-crm-ua <artifact>
 #
 # Creating a release:
 #   git tag v1.0.0 && git push origin v1.0.0
@@ -125,4 +125,4 @@ jobs:
     with:
       base64-subjects: ${{ needs.build.outputs.hashes }}
       upload-assets: true
-      provenance-name: techno-store.intoto.jsonl
+      provenance-name: universal-crm-ua.intoto.jsonl

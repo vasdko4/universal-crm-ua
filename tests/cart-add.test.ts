@@ -10,7 +10,7 @@ vi.stubGlobal('localStorage', {
   getItem: (k: string) => store.get(k) ?? null,
   setItem: (k: string, v: string) => void store.set(k, v),
 })
-const cart = () => JSON.parse(store.get('techno-cart-v1') ?? '[]') as { id: number; quantity: number; price: number }[]
+const cart = () => JSON.parse(store.get('universalcrm-cart-v1') ?? '[]') as { id: number; quantity: number; price: number }[]
 const item = (id: number, maxQuantity = 5, price = 100) => ({ id, name: `P${id}`, price, image: null, maxQuantity })
 
 beforeEach(() => store.clear())
