@@ -111,6 +111,7 @@ export async function SiteFooter({
   festive = false,
   about,
   hideCategories = false,
+  hidePayments = false,
 }: {
   storeName: string
   phones?: string[]
@@ -127,6 +128,7 @@ export async function SiteFooter({
   /** Own text about the shop, set in the constructor. */
   about?: string
   hideCategories?: boolean
+  hidePayments?: boolean
 }) {
   const lp = (p: string) => localizedPath(p, locale)
   const activePhones = phones.filter((p) => p && p.trim())
@@ -140,7 +142,7 @@ export async function SiteFooter({
   ].filter((s) => s.url)
   // Real payment methods from the same DB source as checkout
   // (getActivePaymentMethods), labelled exactly as checkout shows them.
-  const [methods, gateways] = await Promise.all([getActivePaymentMethods(), getActiveGateways()])
+  const [methods, gateways] = hidePayments ? [[], []] : await Promise.all([getActivePaymentMethods(), getActiveGateways()])
   const paymentRows = methods.filter((m) => m.code !== 'online' || gateways.length > 0)
   const paymentLabels = paymentRows.map((m) => {
     if (m.code === 'cod') return dict.checkout.mCod
