@@ -125,7 +125,7 @@
 | /admin/design | `requirePermission('design')` | categories, design_clicks, design_fonts, design_plans, design_templates, design_versions и ещё 10 | [design/page.tsx:5](../../app/admin/design/page.tsx#L5) |
 | /admin/error-logs | `requireOwner('logs')` | error_logs, store_settings, user | [error-logs/page.tsx:8](../../app/admin/error-logs/page.tsx#L8) |
 | /admin/groups | `requirePermission('groups')` | product_group_items, product_groups, products | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
-| /admin/import | `requirePermission('import')` | import_tasks | [import/page.tsx:8](../../app/admin/import/page.tsx#L8) |
+| /admin/import | `requirePermission('import')` | import_tasks | [import/page.tsx:9](../../app/admin/import/page.tsx#L9) |
 | /admin/ip-bans | `requireOwner('ip_bans')` | ip_ban_settings, ip_bans, store_settings, user | [ip-bans/page.tsx:8](../../app/admin/ip-bans/page.tsx#L8) |
 | /admin/logs | `requireOwner('logs')` | admin_logs, store_settings, user | [logs/page.tsx:7](../../app/admin/logs/page.tsx#L7) |
 | /admin/media | `requirePermission('products')` | media_library | [media/page.tsx:7](../../app/admin/media/page.tsx#L7) |
@@ -409,6 +409,9 @@
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
 | requestStockAlert | `isRateLimited('stock-alert')` | stock_alerts | [actions/reminders.ts:16](../../app/actions/reminders.ts#L16) |
 | unsubscribe | **нет** | — | [actions/reminders.ts:51](../../app/actions/reminders.ts#L51) |
+| startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:66](../../app/actions/rozetka-import.ts#L66) |
+| continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:187](../../app/actions/rozetka-import.ts#L187) |
+| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:464](../../app/actions/rozetka-import.ts#L464) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
 | updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:291](../../app/actions/settings-store.ts#L291) |

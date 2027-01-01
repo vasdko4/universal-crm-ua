@@ -1650,6 +1650,11 @@ export type AdminDictionary = {
     deleteSuccess: string
     deleteTitle: string
     skipExistingLabel: string
+    rozetkaCardTitle: string
+    rozetkaCardDescription: string
+    rozetkaUrlPlaceholder: string
+    rozetkaUnfinishedTitle: string
+    rozetkaCompleteToast: string
   }
   feedback: {
     pageTitle: string
@@ -4322,6 +4327,11 @@ const uk: AdminDictionary = {
     deleteSuccess: 'Запис видалено',
     deleteTitle: 'Видалити запис',
     skipExistingLabel: 'Пропускати товари, які вже є в каталозі (швидше)',
+    rozetkaCardTitle: 'Імпорт з Rozetka',
+    rozetkaCardDescription: 'Вставте посилання на сторінку товарів продавця на Rozetka (rozetka.com.ua/ua/seller/…/goods/) — товари, фото, описи, ціни та наявність будуть імпортовані у ваш каталог. Товари, які вже імпортувалися, оновляться, а не задублюються.',
+    rozetkaUrlPlaceholder: 'https://rozetka.com.ua/ua/seller/example/goods/',
+    rozetkaUnfinishedTitle: 'Незавершені імпорти з Rozetka',
+    rozetkaCompleteToast: 'Імпорт з Rozetka завершено',
   },
   feedback: {
     pageTitle: 'Відгуки та запитання',
@@ -7012,6 +7022,11 @@ const ru: AdminDictionary = {
     deleteSuccess: 'Запись удалена',
     deleteTitle: 'Удалить запись',
     skipExistingLabel: 'Пропускать товары, которые уже есть в каталоге (быстрее)',
+    rozetkaCardTitle: 'Импорт с Rozetka',
+    rozetkaCardDescription: 'Вставьте ссылку на страницу товаров продавца на Rozetka (rozetka.com.ua/ua/seller/…/goods/) — товары, фото, описания, цены и наличие будут импортированы в ваш каталог. Товары, которые уже импортировались, обновятся, а не задублируются.',
+    rozetkaUrlPlaceholder: 'https://rozetka.com.ua/ua/seller/example/goods/',
+    rozetkaUnfinishedTitle: 'Незавершённые импорты с Rozetka',
+    rozetkaCompleteToast: 'Импорт с Rozetka завершён',
   },
   feedback: {
     pageTitle: 'Отзывы и вопросы',
