@@ -1,5 +1,6 @@
 'use server'
 
+import { markPreorderLines, shopPreorderDays } from '@/lib/shop/preorder-lines'
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { db, pool, withDbClient, dbForClient } from '@/lib/db'
@@ -490,6 +491,7 @@ export async function createOrder(input: {
 
   let order
   try {
+    const shopDays = await shopPreorderDays()
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
       // Like the checkout: without the link the order is missing from the
@@ -560,6 +562,7 @@ export async function createOrder(input: {
             }
           }),
         )
+        await markPreorderLines(client, created.id, shopDays)
         // Same stock/variant/analytics path as the storefront so admin-created
         // orders cannot silently skip variant quantities or is_in_stock.
         // Strict: insufficient stock aborts the creation instead of leaving an

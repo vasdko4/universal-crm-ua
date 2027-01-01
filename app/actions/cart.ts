@@ -1,5 +1,6 @@
 'use server'
 
+import { type CartPreorder, preorderTerm } from '@/lib/shop/preorder'
 import { headers } from 'next/headers'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -10,7 +11,7 @@ import { CHECKOUT_LIMITS, toIntInRange } from '@/lib/shop/checkout-validation'
 /** Above the checkout limit: a line missing from the answer is shown as no longer for sale. */
 const MAX_LINES = 200
 
-export type FreshCartLine = { id: number; variantId: number | null; price: number; maxQuantity: number }
+export type FreshCartLine = { id: number; variantId: number | null; price: number; maxQuantity: number; preorder?: CartPreorder }
 
 /**
  * Current price and stock for cart lines: the cart lives in the browser and can
@@ -36,6 +37,7 @@ export async function getFreshCartLines(
         quantity: products.quantity,
         isInStock: products.isInStock,
         availabilityMode: products.availabilityMode,
+        preorderDays: products.preorderDays,
         variantsEnabled: products.variantsEnabled,
       })
       .from(products)
@@ -65,8 +67,10 @@ export async function getFreshCartLines(
     const v = p?.variantsEnabled && variantId != null ? variants.find((r) => r.id === variantId && r.productId === id) : p
     if (!p || !v) return []
     // Preorder sells beyond the stock, as checkout does.
-    const maxQuantity =
-      p.availabilityMode === 'preorder' ? CHECKOUT_LIMITS.maxQuantityPerLine : v.isInStock ? v.quantity : 0
-    return [{ id, variantId, price: Number(v.price), maxQuantity }]
+    const stock = v.isInStock ? v.quantity : 0
+    const line = { id, variantId, price: Number(v.price) }
+    return p.availabilityMode === 'preorder'
+      ? [{ ...line, maxQuantity: CHECKOUT_LIMITS.maxQuantityPerLine, preorder: { days: preorderTerm(p.preorderDays), stock } }]
+      : [{ ...line, maxQuantity: stock }]
   })
 }

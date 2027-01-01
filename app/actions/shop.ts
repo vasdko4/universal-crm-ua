@@ -1,5 +1,6 @@
 'use server'
 
+import { markPreorderLines, shopPreorderDays } from '@/lib/shop/preorder-lines'
 import { cookies, headers } from 'next/headers'
 import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { db, pool, withDbClient, dbForClient } from '@/lib/db'
@@ -668,6 +669,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
 
   let order: { id: number }
   try {
+    const shopDays = await shopPreorderDays()
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
 
@@ -742,6 +744,8 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           total: (i.price * i.quantity).toFixed(2),
         })),
       )
+
+      await markPreorderLines(client, created.id, shopDays)
 
       await tx.insert(orderHistory).values({
         orderId: created.id,
@@ -1162,6 +1166,7 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
 
   let order: { id: number }
   try {
+    const shopDays = await shopPreorderDays()
     order = await withDbClient(async (client) => {
       const tx = dbForClient(client)
 
@@ -1212,6 +1217,8 @@ export async function createOneClickOrder(input: OneClickOrderInput): Promise<On
         quantity: 1,
         total: item.price.toFixed(2),
       })
+
+      await markPreorderLines(client, created.id, shopDays)
 
       await tx.insert(orderHistory).values({
         orderId: created.id,
@@ -1433,6 +1440,7 @@ const myOrderItemColumns = {
   price: orderItems.price,
   total: orderItems.total,
   variantLabel: orderItems.variantLabel,
+  preorderDays: orderItems.preorderDays,
 }
 
 // Order history is keyed by the account only. The phone number is NOT

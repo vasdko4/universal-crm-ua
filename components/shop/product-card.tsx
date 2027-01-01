@@ -1,5 +1,6 @@
 'use client'
 
+import { preorderTermText } from '@/lib/shop/preorder'
 import Link from 'next/link'
 import Image from 'next/image'
 import { LoadingImage } from '@/components/shop/loading-image'
@@ -22,7 +23,7 @@ import { cn } from '@/lib/utils'
 const IMAGE_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 20vw, 16vw'
 
 export function ProductCard({ product, priority = false }: { product: ShopProduct; priority?: boolean }) {
-  const { add } = useCart()
+  const { add, preorderDays } = useCart()
   const router = useRouter()
   const { dict, locale } = useI18n()
   const href = localizedPath(`/product/${product.slug}`, locale)
@@ -92,6 +93,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
         price: product.price,
         image: product.image,
         maxQuantity: purchaseLimit(product, product.quantity),
+        preorder: product.isPreorder ? { days: product.preorderDays, stock: 0 } : undefined,
       },
       1,
     )
@@ -245,8 +247,8 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               {formatPrice(product.price, product.currency, locale)}
             </span>
           </div>
-          {/* Stock line — only for regular listings; preorder / coming-soon
-              already carry their own badge, so they keep an empty line to
+          {/* Stock line — only for regular listings; preorder shows its term,
+              coming-soon already carries a badge and keeps an empty line to
               keep the buy buttons aligned across the row. */}
           <span
             className={cn(
@@ -254,7 +256,9 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               product.inStock ? 'text-success' : 'text-muted-foreground',
             )}
           >
-            {product.isPreorder || product.isComingSoon
+            {product.isPreorder
+              ? preorderTermText(product.preorderDays ?? preorderDays, locale)
+              : product.isComingSoon
               ? ''
               : product.inStock
                 ? locale === 'ru'

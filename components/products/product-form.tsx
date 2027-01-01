@@ -49,6 +49,7 @@ export type ProductFormData = {
   quantity: string
   unit: string
   availabilityMode: 'default' | 'coming_soon' | 'preorder'
+  preorderDays: string
   siteGroupId: string
   marketplaceCategoryId: string
   width: string
@@ -92,6 +93,7 @@ export const emptyProduct: ProductFormData = {
   quantity: '0',
   unit: 'шт',
   availabilityMode: 'default',
+  preorderDays: '',
   siteGroupId: '',
   marketplaceCategoryId: '',
   width: '',
@@ -203,6 +205,7 @@ export function ProductForm({
       initialQuantity: isEdit ? Number(initial.quantity) : undefined,
       unit: form.unit,
       availabilityMode: form.availabilityMode,
+      preorderDays: form.preorderDays,
       siteGroupId: form.siteGroupId ? Number(form.siteGroupId) : null,
       marketplaceCategoryId: form.marketplaceCategoryId ? Number(form.marketplaceCategoryId) : null,
       width: form.width || null,
@@ -607,6 +610,20 @@ export function ProductForm({
                 </Select>
                 <p className="text-xs text-muted-foreground">{t.availabilityModeHint}</p>
               </div>
+              {form.availabilityMode === 'preorder' && (
+                <div className="flex flex-col gap-2 md:col-span-2">
+                  <Label htmlFor="preorderDays">{t.preorderDaysLabel}</Label>
+                  <Input
+                    id="preorderDays"
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={form.preorderDays}
+                    onChange={(e) => set('preorderDays', e.target.value)}
+                  />
+                  <p className="text-xs text-muted-foreground">{t.preorderDaysHint}</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

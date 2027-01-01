@@ -1,3 +1,4 @@
+import { preorderTerm } from '@/lib/shop/preorder'
 import { toRowId } from '@/lib/shop/row-id'
 import 'server-only'
 import { unstable_cache } from 'next/cache'
@@ -287,6 +288,8 @@ export type ShopProduct = {
   availabilityMode: 'default' | 'coming_soon' | 'preorder'
   /** True when quantity is 0 but the admin marked it "coming soon" (visible, not purchasable). */
   isComingSoon: boolean
+  /** Own days to make the product to order; null = the term of the shop. */
+  preorderDays: number | null
   /** True when quantity is 0 but the admin enabled pre-orders (visible, purchasable). */
   isPreorder: boolean
   /**
@@ -512,6 +515,7 @@ function toShopProduct(r: Record<string, unknown>): ShopProduct {
     metaDescription: decodeHtmlEntities((r.meta_description as string) || '') || null,
     purchasedCount: Number(r.orders_count ?? 0),
     availabilityMode,
+    preorderDays: preorderTerm(r.preorder_days),
     isComingSoon,
     isPreorder,
   }
@@ -583,6 +587,7 @@ function buildProductSelect(locale: Locale = 'uk') {
     is_in_stock: products.isInStock,
     stock_status: products.stockStatus,
     availability_mode: products.availabilityMode,
+    preorder_days: products.preorderDays,
     image: products.image,
     images: products.images,
     sizes: products.sizes,

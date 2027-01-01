@@ -1,3 +1,4 @@
+import { orderLineDetails } from '@/lib/shop/preorder'
 import { createTtnForOrder } from '@/app/actions/ttn'
 import { getOrder, listOrders, updateOrderDelivery, updateOrderPayment, updateOrderStatus, type OrderListRow } from '@/app/actions/orders'
 import { can, type BotUser } from '@/lib/bot/access'
@@ -60,7 +61,7 @@ export async function orderScreen(user: BotUser, rawId: string): Promise<Screen>
     o.customerEmail && `✉️ ${esc(o.customerEmail)}`,
     before,
     '',
-    ...items.slice(0, 25).map((i) => `▪️ ${esc(cut(i.name, 90))}${i.variantLabel ? ` (${esc(cut(i.variantLabel, 60))})` : ''} — ${i.quantity} × ${uah(i.price)}`),
+    ...items.slice(0, 25).map((i) => `▪️ ${esc(cut(i.name, 90))}${orderLineDetails(i) ? ` (${esc(cut(orderLineDetails(i), 90))})` : ''} — ${i.quantity} × ${uah(i.price)}`),
     items.length > 25 && `… та ще ${items.length - 25}`,
     '',
     Number(o.discountTotal) > 0 && `🏷 Знижка${o.promoCode ? ` (${esc(o.promoCode)})` : ''}: −${uah(o.discountTotal)}`,

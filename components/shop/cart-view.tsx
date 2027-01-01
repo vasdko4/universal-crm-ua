@@ -1,5 +1,7 @@
 'use client'
 
+import type { CartItem } from '@/lib/shop/cart-context'
+import { cartLineNote } from '@/lib/shop/preorder'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Package, RotateCcw, ShieldCheck } from 'lucide-react'
@@ -13,8 +15,9 @@ export function CartView({
   minOrder,
   ownDeliveryPrice = false,
 }: { minOrder?: { enabled: boolean; amount: number }; ownDeliveryPrice?: boolean } = {}) {
-  const { items, setQuantity, remove, total, count, isReady } = useCart()
+  const { items, setQuantity, remove, total, count, isReady, preorderDays } = useCart()
   const { locale, dict } = useI18n()
+  const note = (item: CartItem) => cartLineNote(item, preorderDays, locale)
   const t = dict.cart
   const tc = dict.checkout
   const lp = (p: string) => localizedPath(p, locale)
@@ -87,9 +90,10 @@ export function CartView({
                 <p className="mt-1 text-xs font-medium text-destructive">{t.unavailable}</p>
               ) : item.variantLabel ? (
                 <p className="mt-1 text-xs text-muted-foreground">{item.variantLabel}</p>
-              ) : (
+              ) : note(item) ? null : (
                 <p className="mt-1 text-xs text-muted-foreground">{t.inStock}</p>
               )}
+              {!item.unavailable && note(item) && <p className="mt-1 text-xs font-medium text-primary">{note(item)}</p>}
 
               <div className="mt-auto flex items-center justify-between pt-2">
                 <div className="flex items-center rounded-lg border border-border">

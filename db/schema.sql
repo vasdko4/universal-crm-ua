@@ -193,6 +193,7 @@ CREATE TABLE IF NOT EXISTS "order_items" (
   "quantity" integer DEFAULT 1 NOT NULL,
   "total" numeric(12,2) DEFAULT 0 NOT NULL,
   "cost_price" numeric(12,2),
+  "preorder_days" integer,
   "created_at" timestamptz DEFAULT now(),
   PRIMARY KEY ("id")
 );
@@ -478,6 +479,7 @@ CREATE TABLE IF NOT EXISTS "products" (
   "is_visible" boolean DEFAULT true,
   "is_in_stock" boolean DEFAULT true,
   "availability_mode" varchar(20) DEFAULT 'default'::character varying NOT NULL,
+  "preorder_days" integer,
   "is_popular" boolean DEFAULT false,
   "sort_order" integer DEFAULT 0,
   "views_count" integer DEFAULT 0,

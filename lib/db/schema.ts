@@ -98,6 +98,8 @@ export const products = pgTable('products', {
   // and reported to Google Merchant with g:availability=preorder instead
   // of being dropped from the feed.
   availabilityMode: varchar('availability_mode', { length: 20 }).notNull().default('default'),
+  /** Days to make a preorder product; null = the term of the whole shop. */
+  preorderDays: integer('preorder_days'),
   isPopular: boolean('is_popular').default(false),
   sortOrder: integer('sort_order').default(0),
   viewsCount: integer('views_count').default(0),
@@ -841,6 +843,8 @@ export const orderItems = pgTable('order_items', {
   costPrice: numeric('cost_price', { precision: 12, scale: 2 }),
   quantity: integer('quantity').notNull().default(1),
   total: numeric('total', { precision: 12, scale: 2 }).notNull().default('0'),
+  /** Made to order: promised days, 0 = without a term, null = an ordinary line. */
+  preorderDays: integer('preorder_days'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   })
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { orderLineDetails, preorderLabel } from '@/lib/shop/preorder'
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Link from 'next/link'
@@ -437,6 +438,11 @@ export function OrderDetail({
                         {item.variantLabel}
                       </span>
                     ) : null}
+                    {item.preorderDays == null ? null : (
+                      <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                        {preorderLabel(item.preorderDays, locale)}
+                      </span>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {item.sku ? `${t.sku}: ${item.sku} · ` : ''}
                       {money(item.price, locale)} × {item.quantity} {t.units}
@@ -460,7 +466,7 @@ export function OrderDetail({
               {items.map((i) => (
                 <li key={i.id}>
                   {i.name}
-                  {i.variantLabel ? ` (${i.variantLabel})` : ''} × {i.quantity}
+                  {orderLineDetails(i, locale) ? ` (${orderLineDetails(i, locale)})` : ''} × {i.quantity}
                   {i.sku ? ` · ${i.sku}` : ''}
                 </li>
               ))}

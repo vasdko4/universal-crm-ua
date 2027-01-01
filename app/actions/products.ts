@@ -17,6 +17,7 @@ import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { matchVariants } from '@/lib/products/match-variants'
+import { preorderTerm } from '@/lib/shop/preorder'
 import { DUPLICATE_SKU_PRODUCT_IDS, findSkuConflict } from '@/lib/products/sku-conflict'
 import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { auditBy, auditLog, fillAuditTemplate } from '@/lib/audit-log'
@@ -185,10 +186,13 @@ export type ProductInput = {
    * Admin-set status shown only while quantity is 0: 'coming_soon' keeps the
    * product visible on the storefront but not purchasable; 'preorder' keeps
    * it visible and purchasable, and reports g:availability=preorder to
-   * Google Merchant instead of dropping it from the feed. Ignored (forced
-   * back to 'default') once the product actually has stock again.
+   * Google Merchant instead of dropping it from the feed. 'coming_soon' is
+   * forced back to 'default' once there is stock; 'preorder' stays, so that
+   * furniture with one piece on show can be ordered after it is sold.
    */
   availabilityMode?: 'default' | 'coming_soon' | 'preorder'
+  /** Days to make a preorder product. */
+  preorderDays?: string | number | null
   siteGroupId?: number | null
   marketplaceCategoryId?: number | null
   width?: string | null
@@ -370,14 +374,11 @@ function toProductRow(input: ProductInput) {
     images: (input.images || []).filter(Boolean),
     isVisible: input.isVisible ?? true,
     isInStock: aggQty > 0,
-    // Only meaningful while genuinely out of stock — a product that has
-    // stock is just "in stock", regardless of whatever was selected here.
     availabilityMode:
-      aggQty > 0
-        ? 'default'
-        : input.availabilityMode === 'coming_soon' || input.availabilityMode === 'preorder'
-          ? input.availabilityMode
-          : 'default',
+      input.availabilityMode === 'preorder' || (input.availabilityMode === 'coming_soon' && aggQty <= 0)
+        ? input.availabilityMode
+        : 'default',
+    preorderDays: preorderTerm(input.preorderDays),
     isPopular: input.isPopular ?? false,
     purchasesBoost: Math.max(0, Math.trunc(input.purchasesBoost ?? 0)),
     metaTitleUk: input.metaTitleUk || null,

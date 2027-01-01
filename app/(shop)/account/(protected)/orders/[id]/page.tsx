@@ -1,3 +1,4 @@
+import { preorderLabel } from '@/lib/shop/preorder'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -201,6 +202,11 @@ export default async function MyOrderDetailPage({
                       {it.variantLabel}
                     </span>
                   ) : null}
+                  {it.preorderDays == null ? null : (
+                    <span className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                      {preorderLabel(it.preorderDays, locale)}
+                    </span>
+                  )}
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {it.quantity} × {formatPrice(Number(it.price), 'UAH', locale)}
                   </p>
