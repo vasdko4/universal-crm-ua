@@ -170,6 +170,7 @@ describe('P3 source guards', () => {
       'app/api/cron/db-backup/route.ts',
       'app/api/cron/delivery-sync/route.ts',
       'app/api/cron/demo-cleanup/route.ts',
+      'app/api/cron/design-plans/route.ts',
       'app/api/cron/expire-pending/route.ts',
       'app/api/cron/notification-retry/route.ts',
       'app/api/cron/prom-sync/route.ts',
@@ -183,6 +184,8 @@ describe('P3 source guards', () => {
   it('csrfCheck is wired into the state-changing routes', () => {
     for (const f of [
       'app/api/admin/upload/route.ts',
+      'app/api/admin/design-font/route.ts',
+      'app/api/design-stat/route.ts',
       'app/api/articles/route.ts',
       'app/api/articles/[id]/route.ts',
       'app/api/pages/route.ts',

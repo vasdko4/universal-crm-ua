@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import Link from 'next/link'
-import { CatalogToolbar } from '@/components/shop/catalog-toolbar'
-import { InfiniteProducts } from '@/components/shop/infinite-products'
+import { CatalogView } from '@/components/shop/catalog-view'
+import { getDesign } from '@/lib/design/current'
 import { JsonLd } from '@/components/shop/json-ld'
 import { getCatalogProducts, getCatalogFacets, getPriceBounds, getShopCategories, type CatalogParams } from '@/lib/shop/queries'
 import { catalogSearchQuery, parseCharFilters } from '@/lib/shop/catalog-search'
@@ -89,7 +89,8 @@ export default async function CatalogPage({
     getPriceBounds(params),
     getCatalogFacets(params),
   ])
-  const topCategories = categories.filter((c) => !c.parentId)
+  const { shop } = await getDesign()
+  const topCategories = shop.ctNoChips === true ? [] : categories.filter((c) => !c.parentId)
 
   // Admin SEO settings (if configured) take priority over env vars, matching
   // the domain used by sitemap.xml / robots.txt / metadataBase.
@@ -170,21 +171,15 @@ export default async function CatalogPage({
             </div>
           )}
 
-          <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} />
-
-          {items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border py-20 text-center">
-              <p className="text-muted-foreground">{dict.catalog.nothingFound}</p>
-            </div>
-          ) : (
-            <InfiniteProducts
-              gridClassName="product-grid"
-              key={`${locale}|${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
-              initialItems={items}
-              total={total}
-              params={{ ...params, page: undefined, perPage, locale }}
-            />
-          )}
+          <CatalogView
+            total={total}
+            priceBounds={priceBounds}
+            facets={facets}
+            items={items}
+            params={{ ...params, page: undefined, perPage, locale }}
+            gridClassName="product-grid"
+            listKey={`${locale}|${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
+          />
         </div>
       </div>
     </PageBlocks>

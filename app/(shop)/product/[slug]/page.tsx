@@ -1,5 +1,5 @@
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
-import { cache } from 'react'
+import { cache, Fragment, type ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -11,6 +11,9 @@ import { ProductPurchasePanel } from '@/components/shop/product-purchase-panel'
 import { RecentlyViewed } from '@/components/shop/recently-viewed'
 import { JsonLd } from '@/components/shop/json-ld'
 import { ProductViewTracker } from '@/components/shop/analytics-tracker'
+import { getDesign } from '@/lib/design/current'
+import { reader } from '@/lib/design/fields'
+import { productParts, productTabs } from '@/lib/design/shop-fields'
 import { formatPrice } from '@/lib/shop/format'
 import {
   getProductBySlug,
@@ -216,6 +219,18 @@ export default async function ProductPage({
       : {}),
   }
 
+  // What the owner chose to show; search engines are told only about that.
+  const { shop } = await getDesign()
+  const inside = reader(shop, locale)
+  const order = productParts(shop)
+  const tabs = productTabs(shop)
+  // The letter asking for a review leads to the form even in a shop that hides reviews.
+  if (typeof orderKey === 'string') {
+    if (!order.includes('info')) order.unshift('info')
+    if (!tabs.includes('reviews')) tabs.push('reviews')
+  }
+  const shows = (tab: string) => order.includes('info') && tabs.includes(tab)
+
   const productLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -246,7 +261,7 @@ export default async function ProductPage({
       hasMerchantReturnPolicy: merchantReturnPolicy(),
       shippingDetails: shippingLd,
     },
-    ...(summary.count > 0
+    ...(summary.count > 0 && shows('reviews')
       ? {
           aggregateRating: {
             '@type': 'AggregateRating',
@@ -258,7 +273,7 @@ export default async function ProductPage({
         }
       : {}),
     // Individual reviews (limited) enrich the product rich result.
-    ...(reviews.length > 0
+    ...(reviews.length > 0 && shows('reviews')
       ? {
           review: reviews.slice(0, 5).map((r) => ({
             '@type': 'Review',
@@ -282,7 +297,59 @@ export default async function ProductPage({
   )
 
   // FAQ structured data from the Q&A section — improves product rich results.
-  const faqLd = buildFaqPageLd(questions)
+  const faqLd = shows('questions') ? buildFaqPageLd(questions) : null
+
+  const parts: Record<string, ReactNode> = {
+    info: tabs.length > 0 && (
+      <div className="mt-6 lg:mt-12">
+        <ProductTabs
+          productId={product.id}
+          parts={tabs}
+          view={inside.str('pdView')}
+          orderKey={typeof orderKey === 'string' ? orderKey : undefined}
+          description={
+            product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
+          }
+          characteristics={characteristics}
+          reviewCount={summary.count}
+          reviews={reviews.map((r) => ({
+            id: r.id,
+            authorName: r.authorName,
+            rating: r.rating,
+            body: r.body,
+            pros: r.pros,
+            cons: r.cons,
+            adminReply: r.adminReply,
+            images: r.images,
+            isVerifiedPurchase: r.isVerifiedPurchase,
+            createdAt: r.createdAt,
+          }))}
+          questions={questions.map((q) => ({
+            id: q.id,
+            authorName: q.authorName,
+            question: q.question,
+            answer: q.answer,
+            createdAt: q.createdAt,
+          }))}
+        />
+      </div>
+    ),
+    // Frequently bought together — bundle builder with real co-purchase data
+    bought: boughtTogether.length > 0 && <FrequentlyBoughtTogether main={product} items={boughtTogether} />,
+    // Related — hidden when fewer than 2 items: a single lonely card looks broken, and the query deliberately
+    // has no "popular from the whole shop" fallback (it mixed inverters with rollers).
+    related: related.length >= 2 && (
+      <section className="mt-8 lg:mt-14">
+        <h2 className="mb-3 text-lg font-bold tracking-tight text-foreground lg:mb-5 lg:text-2xl">{dict.product.relatedProducts}</h2>
+        <div className="product-grid">
+          {related.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+    ),
+    recent: <RecentlyViewed productId={product.id} />,
+  }
 
   return (
     <PageBlocks page="product" locale={locale}>
@@ -325,61 +392,14 @@ export default async function ProductPage({
           deliveryMethods={deliveryMethods}
           paymentMethods={paymentMethods}
           promo={promo}
+          inside={{
+            gallery: inside.str('pdGallery'), photo: inside.str('pdPhoto'), note: inside.text('pdNote'), noOneClick: inside.on('pdNoOneClick'),
+            noSku: inside.on('pdNoSku'), noSold: inside.on('pdNoSold'), noTrust: inside.on('pdNoTrust'), noPay: inside.on('pdNoPay'),
+          }}
           stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}
         />
 
-        {/* Tabs */}
-        <div className="mt-6 lg:mt-12">
-          <ProductTabs
-            productId={product.id}
-            orderKey={typeof orderKey === 'string' ? orderKey : undefined}
-            description={
-              product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
-            }
-            characteristics={characteristics}
-            reviewCount={summary.count}
-            reviews={reviews.map((r) => ({
-              id: r.id,
-              authorName: r.authorName,
-              rating: r.rating,
-              body: r.body,
-              pros: r.pros,
-              cons: r.cons,
-              adminReply: r.adminReply,
-              images: r.images,
-              isVerifiedPurchase: r.isVerifiedPurchase,
-              createdAt: r.createdAt,
-            }))}
-            questions={questions.map((q) => ({
-              id: q.id,
-              authorName: q.authorName,
-              question: q.question,
-              answer: q.answer,
-              createdAt: q.createdAt,
-            }))}
-          />
-        </div>
-
-        {/* Frequently bought together — bundle builder with real co-purchase data */}
-        {boughtTogether.length > 0 && (
-          <FrequentlyBoughtTogether main={product} items={boughtTogether} />
-        )}
-
-        {/* Related — hidden when fewer than 2 items: a single lonely card
-            looks broken, and the query deliberately has no "popular from the
-            whole shop" fallback (it mixed inverters with rollers). */}
-        {related.length >= 2 && (
-          <section className="mt-8 lg:mt-14">
-            <h2 className="mb-3 text-lg font-bold tracking-tight text-foreground lg:mb-5 lg:text-2xl">{dict.product.relatedProducts}</h2>
-            <div className="product-grid">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <RecentlyViewed productId={product.id} />
+        {order.map((id) => <Fragment key={id}>{parts[id]}</Fragment>)}
       </div>
     </PageBlocks>
   )

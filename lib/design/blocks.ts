@@ -335,6 +335,10 @@ export const LOOK_FIELDS: readonly Field[] = [
     key: 'colsMobile', kind: 'select', label: ['Колонок на телефоні', 'Колонок на телефоне'],
     options: [['', ['Як у блоку', 'Как у блока']], ['1', ['Одна', 'Одна']], ['2', ['Дві', 'Две']]],
   },
+  {
+    key: 'colsTablet', kind: 'select', label: ['Колонок на планшеті', 'Колонок на планшете'],
+    options: [['', ['Як у блоку', 'Как у блока']], ['1', ['Одна', 'Одна']], ['2', ['Дві', 'Две']], ['3', ['Три', 'Три']], ['4', ['Чотири', 'Четыре']]],
+  },
   { key: 'center', kind: 'switch', label: ['Заголовок по центру', 'Заголовок по центру'] },
   {
     key: 'titleSize', kind: 'select', label: ['Розмір заголовка', 'Размер заголовка'],
@@ -380,19 +384,23 @@ function normalizeBlock(raw: unknown): Block | null {
   }
 }
 
-/** Whether the block can stand on the home page or on the other ones. */
-export const fitsPage = (type: BlockType, home: boolean) => {
+/** The home page, an ordinary one, or a page where nothing may lead the buyer away from the order. */
+export type PageKind = 'home' | 'page' | 'quiet'
+const QUIET: readonly BlockType[] = ['content', 'text', 'features', 'steps', 'stats', 'faq', 'reviews', 'logos', 'contacts', 'spacer']
+
+export const fitsPage = (type: BlockType, kind: PageKind) => {
   const { builtin, page } = BLOCK_DEFS[type]
-  return home ? !page : !builtin || Boolean(page)
+  if (kind === 'quiet') return QUIET.includes(type)
+  return kind === 'home' ? !page : !builtin || Boolean(page)
 }
 
 /** Unknown blocks are dropped, ids stay unique, a ready-made section appears once. */
-export function normalizeBlocks(raw: unknown, home = true): Block[] {
+export function normalizeBlocks(raw: unknown, kind: PageKind = 'home'): Block[] {
   const seen = new Set<string>()
   const out: Block[] = []
   for (const item of Array.isArray(raw) ? raw : []) {
     const block = normalizeBlock(item)
-    if (!block || !fitsPage(block.type, home)) continue
+    if (!block || !fitsPage(block.type, kind)) continue
     if (BLOCK_DEFS[block.type].builtin) {
       if (seen.has(block.type)) continue
       seen.add(block.type)

@@ -50,13 +50,14 @@ const items = [
 // Audit #8 (3.4.109): prom-sync was the only cron route without the
 // kill-switch + single-flight lock.
 describe('prom-sync cron guards (audit #8)', () => {
-  it('all 8 cron routes have auth -> kill-switch -> lock ordering', () => {
+  it('every cron routes have auth -> kill-switch -> lock ordering', () => {
     for (const id of [
       'analytics-retention',
       'anomaly-alert',
       'db-backup',
       'delivery-sync',
       'demo-cleanup',
+      'design-plans',
       'expire-pending',
       'notification-retry',
       'reminders',

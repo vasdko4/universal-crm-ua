@@ -12,6 +12,8 @@ import {
   jsonb,
   check,
   customType,
+  date,
+  primaryKey,
 } from 'drizzle-orm/pg-core'
 
 /** A choice axis on a product, e.g. Цвет / Размер / Память. */
@@ -447,6 +449,39 @@ export const designTemplates = pgTable('design_templates', {
   author: varchar('author', { length: 120 }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// Оформление по расписанию; пустой последний день = насовсем.
+export const designPlans = pgTable('design_plans', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  config: jsonb('config').notNull().default({}),
+  startsOn: varchar('starts_on', { length: 10 }).notNull(),
+  endsOn: varchar('ends_on', { length: 10 }).notNull().default(''),
+  author: varchar('author', { length: 120 }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+// Свои шрифты конструктора, файл в base64.
+export const designFonts = pgTable('design_fonts', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 60 }).notNull(),
+  format: varchar('format', { length: 10 }).notNull(),
+  variable: boolean('variable').notNull().default(false),
+  data: text('data').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+// Показы и нажатия блоков витрины по дням.
+export const designClicks = pgTable(
+  'design_clicks',
+  {
+    blockId: varchar('block_id', { length: 24 }).notNull(),
+    day: date('day').notNull(),
+    views: integer('views').notNull().default(0),
+    clicks: integer('clicks').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.blockId, t.day] })],
+)
 
 // Модальная реклама (попапы) на витрине: баннер с настройками показа,
 // таргетингом по страницам и встроенной аналитикой (показы/клики/закрытия).

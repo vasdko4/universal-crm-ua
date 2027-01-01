@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, CloudOff, Loader2, Redo2, Rocket, Undo2 } from 'lucide-react'
-import { discardDesignDraft, openDesignVersion, publishDesignDraft, saveDesignDraft, setDesignOff, type DesignAdminData } from '@/app/actions/design'
+import { discardDesignDraft, openDesignVersion, publishDesignDraft, reloadDesignDraft, saveDesignDraft, setDesignOff, type DesignAdminData } from '@/app/actions/design'
 import { BlockForm } from '@/components/design/block-form'
-import { BlockList } from '@/components/design/block-list'
+import { BlockList, StatsLine } from '@/components/design/block-list'
 import { CodeForm } from '@/components/design/code-form'
 import { FieldList } from '@/components/design/inputs'
+import { LetterSample } from '@/components/design/letter-sample'
 import { MenuForm } from '@/components/design/menu-form'
+import { PageOptions, type PageChoice } from '@/components/design/page-options'
 import { PreviewPane } from '@/components/design/preview-pane'
 import { TemplatesTab } from '@/components/design/templates-tab'
 import { ThemeForm } from '@/components/design/theme-form'
@@ -18,7 +20,10 @@ import { Switch } from '@/components/ui/switch'
 import { toast } from '@/lib/admin-toast'
 import { templateBlocks, type Block } from '@/lib/design/blocks'
 import { BAR_FIELDS, type DesignConfig } from '@/lib/design/config'
-import { contentBlock, infoPage, SHOP_PAGES, type ShopPage } from '@/lib/design/pages'
+import { categoryPage, contentBlock, infoPage, isCategoryPage, pageKind, SHOP_PAGES, type ShopPage } from '@/lib/design/pages'
+import { activePlan } from '@/lib/design/plan-days'
+import { CATALOG_BANNER, SHOP_GROUPS } from '@/lib/design/shop-fields'
+import type { DesignConflict } from '@/lib/design/store'
 import { themeLayout } from '@/lib/design/theme'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
@@ -43,13 +48,20 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
   const [state, setState] = useState<SaveState>('saved')
   const [saved, setSaved] = useState(0)
   const [busy, run] = useAdminTransition()
+  const [fonts, setFonts] = useState(data.fonts)
+  const [plans, setPlans] = useState(data.plans)
+  /** Somebody else changed the design: nothing is stored until the person chooses. */
+  const [conflict, setConflict] = useState<DesignConflict | null>(null)
+  const stamp = useRef<string | null>(data.stamp)
 
   const templateId = config.template ?? live.template
   const template = getTemplate(templateId)
   const theme = config.themes[templateId] ?? {}
   const home = page === 'home'
   const own = home ? config.blocks : (config.pages[page] ?? null)
-  const blocks = own ?? (home ? templateBlocks(template.style, themeLayout(template, theme)?.hero) : [contentBlock()])
+  // A category starts from the blocks of all categories: that is what it shows until changed.
+  const given = isCategoryPage(page) ? config.pages.category : undefined
+  const blocks = own ?? (home ? templateBlocks(template.style, themeLayout(template, theme)?.hero) : (given ?? [contentBlock()]))
   const block = blocks.find((b) => b.id === picked)
 
   // --- the draft is stored a moment after the last change, one request at a time ---
@@ -60,7 +72,12 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
       if (stored.current === next) return
       setState('saving')
       try {
-        await saveDesignDraft(next)
+        const res = await saveDesignDraft(next, stamp.current)
+        if (res.conflict) {
+          setConflict(res.conflict)
+          return setState('failed')
+        }
+        stamp.current = res.stamp
         stored.current = next
         setState('saved')
         setSaved((n) => n + 1)
@@ -72,10 +89,10 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
     return queue.current
   }, [])
   useEffect(() => {
-    if (disabled || stored.current === config) return
+    if (disabled || conflict || stored.current === config) return
     const timer = setTimeout(() => void save(config), 500)
     return () => clearTimeout(timer)
-  }, [config, disabled, save])
+  }, [config, conflict, disabled, save])
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => stored.current !== config && !disabled && e.preventDefault()
     window.addEventListener('beforeunload', onLeave)
@@ -109,7 +126,8 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
     if (pick !== undefined) setPicked(pick || null)
   }
   /** What the server answered is already stored: no need to send it back. */
-  const replace = (next: DesignConfig) => {
+  const replace = ({ config: next, stamp: now }: { config: DesignConfig; stamp: string }) => {
+    stamp.current = now
     stored.current = next
     set(() => next)
     setPicked(null)
@@ -123,8 +141,11 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
   const publish = () =>
     run(async () => {
       await queue.current
-      const res = await publishDesignDraft(config)
+      const res = await publishDesignDraft(config, stamp.current)
+      if (res.conflict) return setConflict(res.conflict)
+      stamp.current = res.stamp
       stored.current = config
+      setState('saved')
       setLive({ template: templateId, versions: res.versions, draft: false, off: false })
       toast.success(t.publishedToast)
     })
@@ -135,6 +156,20 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
       replace(await discardDesignDraft())
       setLive((l) => ({ ...l, draft: false }))
     })
+  }
+  const takeTheirs = () =>
+    run(async () => {
+      await queue.current
+      const now = await reloadDesignDraft()
+      replace(now)
+      setLive((l) => ({ ...l, draft: now.draft, versions: now.versions }))
+      setConflict(null)
+      setState('saved')
+    })
+  const keepMine = () => {
+    stamp.current = null
+    setConflict(null)
+    void save(config)
   }
   const openVersion = (id: number) =>
     run(async () => {
@@ -161,12 +196,24 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
   const lang = locale === 'ru' ? 1 : 0
   const where: Record<ShopPage, string | null> = {
     catalog: '/catalog', category: data.samples.category, product: data.samples.product, promotions: '/promotions', articles: '/articles', cart: '/cart',
+    checkout: '/checkout', account: '/account',
   }
-  const pages = [
-    { key: 'home', label: t.pageHome, href: '/' },
-    ...(Object.keys(SHOP_PAGES) as ShopPage[]).flatMap((key) => (where[key] ? [{ key: key as string, label: SHOP_PAGES[key][lang], href: where[key] }] : [])),
-    ...data.infoPages.map((p) => ({ key: infoPage(p.slug) as string, label: p.title, href: `/${p.slug}` })),
+  const changed = (key: string, label: string) => (config.pages[key] ? `${label} •` : label)
+  const pages: PageChoice[] = [
+    { key: 'home', label: t.pageHome, href: '/', group: t.pagesShop },
+    ...(Object.keys(SHOP_PAGES) as ShopPage[]).flatMap((key) => (where[key] ? [{ key, label: changed(key, SHOP_PAGES[key][lang]), href: where[key], group: t.pagesShop }] : [])),
+    ...data.infoPages.map(({ slug, title }) => ({ key: infoPage(slug), label: changed(infoPage(slug), title), href: `/${slug}`, group: t.pagesInfo })),
+    ...data.categories.map(({ id, name, slug }) => ({ key: categoryPage(id), label: changed(categoryPage(id), name), href: `/category/${slug}`, group: t.pagesCategories })),
   ]
+  const shopForm = (group: (typeof SHOP_GROUPS)[number]) => (
+    <FieldList
+      fields={group.fields} values={config.shop} categories={data.categories} textLocale={textLocale} disabled={disabled}
+      onChange={(key, v) => set((c) => ({ ...c, shop: { ...c.shop, [key]: v } }), `shop.${key}`)}
+    />
+  )
+  const inside = SHOP_GROUPS.find((g) => g.pages.includes(isCategoryPage(page) ? 'category' : page))
+  const pageNote = (isCategoryPage(page) && t.categoryHint) || (pageKind(page) === 'quiet' && t.quietHint) || t.pageHint
+  const activeNow = activePlan(plans, new Date())
   const names: Record<Tab, string> = { blocks: t.tabBlocks, theme: t.tabTheme, bar: t.tabBar, code: t.tabCode, versions: t.tabTemplates }
   const toggle = 'rounded px-2.5 py-1 text-xs font-medium'
 
@@ -207,6 +254,18 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
           ))}
         </div>
       </header>
+      {conflict && (
+        <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-warning/15 px-3 py-2 text-sm text-foreground">
+          <span className="min-w-0 flex-1 basis-60">
+            <strong className="font-semibold">{(conflict.published ? t.conflictPublished : t.conflict).replace('{who}', conflict.author ?? t.conflictSomeone)}.</strong> {t.conflictHint}
+          </span>
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={takeTheirs}>{t.conflictTheirs}</Button>
+          <Button type="button" size="sm" disabled={busy} onClick={keepMine}>{t.conflictMine}</Button>
+        </div>
+      )}
+      {activeNow && !live.off && (
+        <p className="border-b border-border bg-primary/10 px-3 py-2 text-sm text-foreground">{t.planNowHint} <strong className="font-semibold">{activeNow.name}</strong></p>
+      )}
 
       <div className="flex min-h-0 flex-1">
         <aside className={cn('w-full shrink-0 flex-col border-r border-border bg-background lg:flex lg:w-[22rem]', phoneView === 'form' ? 'flex' : 'hidden')}>
@@ -226,19 +285,28 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
               <label className="flex flex-col gap-1.5 text-sm font-medium">
                 {t.page}
                 <select value={page} onChange={(e) => choosePage(e.target.value)} className="h-9 rounded-md border border-input bg-background px-2.5 text-sm font-normal">
-                  {pages.map((p) => <option key={p.key} value={p.key}>{p.label}{p.key !== 'home' && config.pages[p.key] ? ' •' : ''}</option>)}
+                  <PageOptions pages={pages} />
                 </select>
-                {!home && <span className="text-xs font-normal leading-snug text-muted-foreground">{t.pageHint} <Link href="/admin/pages" className="text-primary underline">{t.pageNew}</Link></span>}
+                {!home && <span className="text-xs font-normal leading-snug text-muted-foreground">{pageNote}{pageNote === t.pageHint && <> <Link href="/admin/pages" className="text-primary underline">{t.pageNew}</Link></>}</span>}
               </label>
               <BlockList
-                key={page} page={page} blocks={blocks} picked={picked} disabled={disabled} custom={own !== null}
+                key={page} page={page} blocks={blocks} picked={picked} disabled={disabled} custom={own !== null} stats={data.stats}
                 onPick={setPicked} onChange={setBlocks} onReset={() => { putBlocks(null); setPicked(null) }}
               />
+              {inside && (
+                <details key={`inside-${inside.id}`} open className="rounded-lg border border-border">
+                  <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-foreground">{inside.label[lang]}</summary>
+                  <div className="flex flex-col gap-4 border-t border-border p-3">
+                    {inside.id === 'catalog' && <StatsLine stats={data.stats[CATALOG_BANNER]} label={t.bannerStats} />}
+                    {shopForm(inside)}
+                  </div>
+                </details>
+              )}
               </div>
             ))}
             {tab === 'theme' && (
               <ThemeForm
-                template={templateId} theme={theme} disabled={disabled} textLocale={textLocale}
+                template={templateId} theme={theme} disabled={disabled} textLocale={textLocale} fonts={fonts} onFonts={setFonts}
                 onTemplate={(id) => set((c) => ({ ...c, template: id }))}
                 onTheme={(next, mark) => set((c) => ({ ...c, themes: { ...c.themes, [templateId]: next } }), mark)}
               />
@@ -253,6 +321,10 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
                   fields={BAR_FIELDS} values={config.bar} categories={[]} textLocale={textLocale} disabled={disabled}
                   onChange={(key, v) => set((c) => ({ ...c, bar: { ...c.bar, [key]: v } }), `bar.${key}`)}
                 />
+                <h3 className="border-t border-border pt-4 text-sm font-semibold text-foreground">{t.lettersTitle}</h3>
+                <p className="text-xs text-muted-foreground">{t.lettersHint}</p>
+                {shopForm(SHOP_GROUPS.find((g) => g.id === 'letters')!)}
+                <LetterSample config={config} />
               </div>
             )}
             {tab === 'code' && (
@@ -264,7 +336,7 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
             )}
             {tab === 'versions' && (
               <TemplatesTab
-                config={config} template={templateId} initial={data.ownTemplates} versions={live.versions} disabled={disabled} busy={busy}
+                config={config} template={templateId} initial={data.ownTemplates} plans={plans} onPlans={setPlans} versions={live.versions} disabled={disabled} busy={busy}
                 onOpen={openConfig} onVersion={openVersion}
               />
             )}

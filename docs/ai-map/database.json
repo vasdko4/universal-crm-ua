@@ -3607,6 +3607,7 @@
   "readBy": [
    "lib/design/store.ts#readLiveRow",
    "lib/design/store.ts#readDraftDesign",
+   "lib/design/store.ts#write",
    "lib/design/store.ts#publishDesign",
    "lib/design/store.ts#listVersions",
    "lib/design/store.ts#readVersion",
@@ -3663,9 +3664,150 @@
    "lib/design/store.ts#deleteOwnTemplate"
   ]
  },
- "festive_settings": {
+ "design_plans": {
   "file": "db/schema.sql",
   "line": 614,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(80)",
+    "notNull": true
+   },
+   {
+    "name": "config",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "starts_on",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "ends_on",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "author",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "designPlans",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/design/plans.ts#readPlanRows",
+   "lib/design/plans.ts#listPlans",
+   "lib/design/plans.ts#addPlan",
+   "lib/design/plans.ts#readPlan",
+   "lib/design/settle-plans.ts#settlePlans"
+  ],
+  "writtenBy": [
+   "lib/design/plans.ts#addPlan",
+   "lib/design/plans.ts#deletePlan"
+  ]
+ },
+ "design_fonts": {
+  "file": "db/schema.sql",
+  "line": 625,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(60)",
+    "notNull": true
+   },
+   {
+    "name": "format",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "variable",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "data",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "designFonts",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/design/fonts.ts#listFonts",
+   "lib/design/fonts.ts#addFont",
+   "lib/design/fonts.ts#readFontFile"
+  ],
+  "writtenBy": [
+   "lib/design/fonts.ts#addFont",
+   "lib/design/fonts.ts#deleteFont"
+  ]
+ },
+ "design_clicks": {
+  "file": "db/schema.sql",
+  "line": 635,
+  "columns": [
+   {
+    "name": "block_id",
+    "type": "varchar(24)",
+    "notNull": true
+   },
+   {
+    "name": "day",
+    "type": "date",
+    "notNull": true
+   },
+   {
+    "name": "views",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "clicks",
+    "type": "integer",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [],
+  "drizzle": "designClicks",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/design/clicks.ts#readBlockStats"
+  ],
+  "writtenBy": [
+   "lib/design/clicks.ts#countBlocks"
+  ]
+ },
+ "festive_settings": {
+  "file": "db/schema.sql",
+  "line": 644,
   "columns": [
    {
     "name": "id",
@@ -3696,7 +3838,7 @@
  },
  "promotion_usages": {
   "file": "db/schema.sql",
-  "line": 620,
+  "line": 650,
   "columns": [
    {
     "name": "id",
@@ -3759,7 +3901,7 @@
  },
  "promotions": {
   "file": "db/schema.sql",
-  "line": 631,
+  "line": 661,
   "columns": [
    {
     "name": "id",
@@ -3910,7 +4052,7 @@
  },
  "roles": {
   "file": "db/schema.sql",
-  "line": 660,
+  "line": 690,
   "columns": [
    {
     "name": "id",
@@ -3978,7 +4120,7 @@
  },
  "session": {
   "file": "db/schema.sql",
-  "line": 674,
+  "line": 704,
   "columns": [
    {
     "name": "id",
@@ -4047,7 +4189,7 @@
  },
  "site_groups": {
   "file": "db/schema.sql",
-  "line": 688,
+  "line": 718,
   "columns": [
    {
     "name": "id",
@@ -4101,7 +4243,7 @@
  },
  "store_settings": {
   "file": "db/schema.sql",
-  "line": 701,
+  "line": 731,
   "columns": [
    {
     "name": "id",
@@ -4282,7 +4424,7 @@
  },
  "user": {
   "file": "db/schema.sql",
-  "line": 729,
+  "line": 759,
   "columns": [
    {
     "name": "id",
@@ -4431,7 +4573,7 @@
  },
  "verification": {
   "file": "db/schema.sql",
-  "line": 749,
+  "line": 779,
   "columns": [
    {
     "name": "id",
@@ -4483,7 +4625,7 @@
  },
  "import_tasks": {
   "file": "db/schema.sql",
-  "line": 760,
+  "line": 790,
   "columns": [
    {
     "name": "id",
@@ -4582,7 +4724,7 @@
  },
  "rate_limits": {
   "file": "db/schema.sql",
-  "line": 779,
+  "line": 809,
   "columns": [
    {
     "name": "key",
@@ -4615,7 +4757,7 @@
  },
  "user_favorites": {
   "file": "db/schema.sql",
-  "line": 788,
+  "line": 818,
   "columns": [
    {
     "name": "id",
@@ -4676,7 +4818,7 @@
  },
  "user_addresses": {
   "file": "db/schema.sql",
-  "line": 803,
+  "line": 833,
   "columns": [
    {
     "name": "id",
@@ -4788,7 +4930,7 @@
  },
  "abandoned_carts": {
   "file": "db/schema.sql",
-  "line": 863,
+  "line": 893,
   "columns": [
    {
     "name": "id",
@@ -4888,7 +5030,7 @@
  },
  "locale_by_ip": {
   "file": "db/schema.sql",
-  "line": 895,
+  "line": 925,
   "columns": [
    {
     "name": "ip",
@@ -4919,7 +5061,7 @@
  },
  "schema_migrations": {
   "file": "db/schema.sql",
-  "line": 901,
+  "line": 931,
   "columns": [
    {
     "name": "id",
@@ -4952,7 +5094,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 943,
+  "line": 973,
   "columns": [
    {
     "name": "id",
@@ -5014,7 +5156,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 953,
+  "line": 983,
   "columns": [
    {
     "name": "id",
@@ -5101,7 +5243,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 968,
+  "line": 998,
   "columns": [
    {
     "name": "ip_hash",
@@ -5144,7 +5286,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 975,
+  "line": 1005,
   "columns": [
    {
     "name": "id",
@@ -5196,7 +5338,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 983,
+  "line": 1013,
   "columns": [
    {
     "name": "id",
@@ -5277,7 +5419,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 997,
+  "line": 1027,
   "columns": [
    {
     "name": "id",
@@ -5366,7 +5508,7 @@
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 1012,
+  "line": 1042,
   "columns": [
    {
     "name": "id",
@@ -5417,7 +5559,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 1054,
+  "line": 1084,
   "columns": [
    {
     "name": "id",
@@ -5511,7 +5653,7 @@
  },
  "ip_bans": {
   "file": "db/schema.sql",
-  "line": 1085,
+  "line": 1115,
   "columns": [
    {
     "name": "id",
@@ -5577,7 +5719,7 @@
  },
  "ip_ban_settings": {
   "file": "db/schema.sql",
-  "line": 1099,
+  "line": 1129,
   "columns": [
    {
     "name": "id",
@@ -5628,7 +5770,7 @@
  },
  "stock_alerts": {
   "file": "db/schema.sql",
-  "line": 1112,
+  "line": 1142,
   "columns": [
    {
     "name": "id",
@@ -5704,7 +5846,7 @@
  },
  "mail_optouts": {
   "file": "db/schema.sql",
-  "line": 1126,
+  "line": 1156,
   "columns": [
    {
     "name": "email",
@@ -5731,7 +5873,7 @@
  },
  "chat_threads": {
   "file": "db/schema.sql",
-  "line": 1141,
+  "line": 1171,
   "columns": [
    {
     "name": "id",
@@ -5823,7 +5965,7 @@
  },
  "chat_messages": {
   "file": "db/schema.sql",
-  "line": 1157,
+  "line": 1187,
   "columns": [
    {
     "name": "id",
@@ -5895,7 +6037,7 @@
  },
  "chat_operators": {
   "file": "db/schema.sql",
-  "line": 1169,
+  "line": 1199,
   "columns": [
    {
     "name": "id",
@@ -5964,7 +6106,7 @@
  },
  "chat_telegram_messages": {
   "file": "db/schema.sql",
-  "line": 1180,
+  "line": 1210,
   "columns": [
    {
     "name": "telegram_chat_id",

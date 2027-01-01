@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2579. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2647. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 109 |  |
+| **useAdminI18n** | 59 | hook | 114 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7783 | function | 57 |  |
+| **getAdminDictionary** | 7906 | function | 60 |  |
 
 ### lib/i18n/client.tsx
 
@@ -70,8 +70,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 2020 | function | 42 |  |
-| **fillTemplate** | 2030 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 2029 | function | 42 |  |
+| **fillTemplate** | 2039 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 281 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 285 | function | 1 |  |
-| PAIRS | 288 | function | 1 |  |
-| **serverMessage** | 296 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 284 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 288 | function | 1 |  |
+| PAIRS | 291 | function | 1 |  |
+| **serverMessage** | 299 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -100,7 +100,7 @@
 |---|--:|---|--:|---|
 | **getLocale** | 18 | function | 54 | Resolves the active locale for the current request (server components / actions / route handlers). |
 | **hasLocaleCookie** | 27 | function | 1 | Whether the visitor has explicitly chosen a locale (drives the first-visit modal). |
-| **getServerDictionary** | 32 | function | 24 |  |
+| **getServerDictionary** | 32 | function | 25 |  |
 
 ### lib/i18n/setup-locale.ts
 
@@ -253,24 +253,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| codeSent | 27 | function | 4 | False when the code did not leave: the mail server's refusal must not become an error page. |
-| isGoogleLinked | 36 | function | 8 |  |
-| requireVerifiedCurrentEmail | 59 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
-| **checkPhoneAvailable** | 70 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
-| **finalizeCustomerRole** | 87 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
-| **sendEmailVerification** | 111 | function | 3 |  |
-| **confirmEmailVerification** | 157 | function | 1 |  |
-| **saveCustomerPhone** | 194 | function | 1 | After a Google sign-up the account has no phone yet. |
-| **updateCustomerProfile** | 212 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
-| **getEmailChangeAvailability** | 232 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
-| **requestOldEmailChangeCode** | 247 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
-| **requestEmailChange** | 289 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
-| **confirmEmailChange** | 385 | function | 1 | Step 2: user submits the code — verify and swap the email. |
-| hasCredentialPassword | 460 | function | 4 |  |
-| **getProfileSecurity** | 469 | function | 0 | Google-only accounts cannot change email or password. |
-| **requestPasswordChange** | 483 | function | 1 |  |
-| revokeOtherSessions | 533 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
-| **confirmPasswordChange** | 544 | function | 1 |  |
+| codeSent | 28 | function | 4 | False when the code did not leave: the mail server's refusal must not become an error page. |
+| isGoogleLinked | 37 | function | 8 |  |
+| requireVerifiedCurrentEmail | 60 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
+| **checkPhoneAvailable** | 71 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
+| **finalizeCustomerRole** | 88 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
+| **sendEmailVerification** | 112 | function | 3 |  |
+| **confirmEmailVerification** | 159 | function | 1 |  |
+| **saveCustomerPhone** | 196 | function | 1 | After a Google sign-up the account has no phone yet. |
+| **updateCustomerProfile** | 214 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
+| **getEmailChangeAvailability** | 234 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
+| **requestOldEmailChangeCode** | 249 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
+| **requestEmailChange** | 291 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
+| **confirmEmailChange** | 387 | function | 1 | Step 2: user submits the code — verify and swap the email. |
+| hasCredentialPassword | 462 | function | 4 |  |
+| **getProfileSecurity** | 471 | function | 0 | Google-only accounts cannot change email or password. |
+| **requestPasswordChange** | 485 | function | 1 |  |
+| revokeOtherSessions | 535 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
+| **confirmPasswordChange** | 546 | function | 1 |  |
 
 ### app/actions/staff-2fa.ts
 
@@ -420,12 +420,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **trustedAuthProxies** | 41 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
-| readGoogleCreds | 69 | function | 1 |  |
-| emailOf | 100 | function | 1 |  |
-| buildAuth | 103 | function | 2 |  |
-| **getAuth** | 425 | function | 11 |  |
-| **invalidateAuthCache** | 440 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **trustedAuthProxies** | 42 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
+| readGoogleCreds | 70 | function | 1 |  |
+| emailOf | 101 | function | 1 |  |
+| buildAuth | 104 | function | 2 |  |
+| **getAuth** | 427 | function | 11 |  |
+| **invalidateAuthCache** | 442 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -461,19 +461,19 @@
 | **requirePermission** | 381 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 405 | function | 73 | Guard a server action or API route by permission. |
+| **assertPermission** | 405 | function | 76 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 415 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
-| **getAdminUserWithWritePermission** | 424 | function | 14 |  |
+| **getAdminUserWithWritePermission** | 424 | function | 15 |  |
 | **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 440 | function | 116 |  |
+| **assertWritePermission** | 440 | function | 119 |  |
 
 ### lib/shop/auth-emails.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| esc | 16 | function | 1 |  |
-| **codeMailHtml** | 24 | function | 2 |  |
-| **buildPasswordResetMail** | 77 | function | 1 | Password-recovery OTP email (better-auth `forget-password` flow). |
+| esc | 20 | function | 1 |  |
+| **codeMailHtml** | 28 | function | 2 |  |
+| **buildPasswordResetMail** | 85 | function | 1 | Password-recovery OTP email (better-auth `forget-password` flow). |
 
 ### lib/shop/auth-shortcuts.ts
 
@@ -560,7 +560,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **csrfCheck** | 36 | function | 22 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
+| **csrfCheck** | 36 | function | 24 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
 | originOf | 43 | function | 2 |  |
 | **configuredAllowedOrigins** | 52 | function | 1 | Configured public origins, read at call time (mirrors lib/auth.ts trustedOrigins). |
 | matchesAllowedOrigin | 69 | function | 1 |  |
@@ -574,8 +574,8 @@
 | isValidIp | 49 | function | 1 |  |
 | **clientIpFromHeaders** | 59 | function | 22 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
-| **clientIp** | 101 | function | 32 |  |
-| **isRateLimited** | 105 | function | 77 |  |
+| **clientIp** | 101 | function | 33 |  |
+| **isRateLimited** | 105 | function | 79 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 3 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -599,7 +599,7 @@
 |---|--:|---|--:|---|
 | **isUsableCronSecret** | 49 | function | 2 | True when the value is a real secret rather than missing, blank, too short or one of the well-known placeholders shipped in example env fil… |
 | secretsMatch | 59 | function | 1 | Constant-time comparison so a wrong header can't be brute-forced by timing. |
-| **authorizeCronRequest** | 72 | function | 9 | Authorizes a cron request against the configured secret. |
+| **authorizeCronRequest** | 72 | function | 10 | Authorizes a cron request against the configured secret. |
 
 ### lib/http.ts
 
@@ -848,7 +848,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 930 | function | 0 |  |
+| **designClicks** | 475 | function | 0 | Показы и нажатия блоков витрины по дням. |
+| **schemaMigrations** | 965 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1589,7 +1590,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 59 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
+| **GET** | 60 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
 
 ### app/api/cron/anomaly-alert/route.ts
 
@@ -1766,7 +1767,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **detectBot** | 63 | function | 2 |  |
+| **detectBot** | 63 | function | 3 |  |
 | **botName** | 71 | function | 1 |  |
 | **hashIp** | 75 | function | 3 |  |
 | geoBudgetAvailable | 86 | function | 1 |  |
@@ -2305,7 +2306,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **kyivDayBoundary** | 15 | function | 5 |  |
+| **kyivDayBoundary** | 15 | function | 7 |  |
 
 ### lib/shop/promo-usage.ts
 
@@ -2410,7 +2411,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **POST** | 20 | route-handler | 0 |  |
+| **POST** | 21 | route-handler | 0 |  |
 
 ### components/settings/reminders-card.tsx
 
@@ -2440,43 +2441,43 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 14 | function | 5 |  |
-| **sendTelegramMessage** | 26 | function | 6 | Sends a Telegram message via the Bot API. |
-| **sendTelegramPhoto** | 55 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
-| escHtml | 93 | function | 2 |  |
-| safeUrl | 107 | function | 1 | URL sanitizer for href/src attributes. |
-| orderDiscount | 115 | function | 3 | The discount that explains why the lines add up to more than the total. |
-| buildAdminOrderText | 124 | function | 1 | Plain-text version for the admin alert email. |
-| **buildAdminOrderHtml** | 156 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
-| **buildAdminOrderTelegramHtml** | 255 | function | 1 |  |
-| **nextAttemptDelayMs** | 316 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 330 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 358 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
-| sendNewOrderCustomerEmail | 422 | function | 2 | One channel of the new-order notification. |
-| sendNewOrderAdminEmail | 457 | function | 2 |  |
-| sendNewOrderTelegram | 482 | function | 2 |  |
-| sendShippedOrderEmail | 502 | function | 2 |  |
-| sendDeliveryStatusEmail | 536 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 571 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| sendNewOrderNotifications | 575 | function | 1 |  |
-| normalizeOrder | 600 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 624 | function | 1 |  |
-| **notifyShippedOrder** | 629 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 633 | function | 1 |  |
-| sendOutboxRow | 649 | function | 1 |  |
-| reapStaleOutboxClaims | 689 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 727 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| money | 15 | function | 5 |  |
+| **sendTelegramMessage** | 27 | function | 6 | Sends a Telegram message via the Bot API. |
+| **sendTelegramPhoto** | 56 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
+| escHtml | 94 | function | 2 |  |
+| safeUrl | 108 | function | 1 | URL sanitizer for href/src attributes. |
+| orderDiscount | 116 | function | 3 | The discount that explains why the lines add up to more than the total. |
+| buildAdminOrderText | 125 | function | 1 | Plain-text version for the admin alert email. |
+| **buildAdminOrderHtml** | 157 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
+| **buildAdminOrderTelegramHtml** | 256 | function | 1 |  |
+| **nextAttemptDelayMs** | 317 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 331 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 359 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| sendNewOrderCustomerEmail | 424 | function | 2 | One channel of the new-order notification. |
+| sendNewOrderAdminEmail | 459 | function | 2 |  |
+| sendNewOrderTelegram | 484 | function | 2 |  |
+| sendShippedOrderEmail | 504 | function | 2 |  |
+| sendDeliveryStatusEmail | 538 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 573 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 577 | function | 1 |  |
+| normalizeOrder | 602 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 626 | function | 1 |  |
+| **notifyShippedOrder** | 631 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 635 | function | 1 |  |
+| sendOutboxRow | 651 | function | 1 |  |
+| reapStaleOutboxClaims | 691 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 729 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 7 | function | 1 |  |
-| esc | 14 | function | 1 |  |
-| safeUrl | 24 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
-| **isValidOrderMessageKind** | 37 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
-| **isValidOrderMessageChannel** | 48 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
-| **buildOrderMessage** | 65 | function | 4 |  |
+| money | 8 | function | 1 |  |
+| esc | 15 | function | 1 |  |
+| safeUrl | 25 | function | 1 | URL sanitizer for href/src attributes in email HTML. |
+| **isValidOrderMessageKind** | 38 | function | 2 | Runtime allowlist: kind arrives unchecked from the admin message route — reject anything else with 400 there, never render a mystery kind. |
+| **isValidOrderMessageChannel** | 49 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
+| **buildOrderMessage** | 68 | function | 4 |  |
 
 ### lib/reminders/carts.ts
 
@@ -2496,11 +2497,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **letterShop** | 33 | function | 4 |  |
-| **letterMoney** | 44 | function | 2 |  |
-| esc | 47 | function | 1 |  |
-| **renderLetter** | 51 | function | 1 | Names may come from a shopper's own cart: everything is escaped here. |
-| **deliver** | 133 | function | 3 |  |
+| **letterShop** | 35 | function | 5 |  |
+| **letterMoney** | 47 | function | 2 |  |
+| esc | 50 | function | 1 |  |
+| **renderLetter** | 54 | function | 2 | Names may come from a shopper's own cart: everything is escaped here. |
+| **deliver** | 139 | function | 3 |  |
 
 ### lib/reminders/low-stock.ts
 
@@ -2556,6 +2557,12 @@
 |---|--:|---|--:|---|
 | **AdminCronPage** | 9 | component | 0 |  |
 
+### app/api/cron/design-plans/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 17 | route-handler | 0 | Removes demo goods and pictures from a shop that has its own products (lib/design-plans.ts). |
+
 ### components/cron/cron-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2575,7 +2582,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CRON_JOB_IDS** | 86 | function | 0 |  |
+| **CRON_JOB_IDS** | 92 | function | 0 |  |
 
 ### lib/cron/scheduler.ts
 
@@ -2592,17 +2599,17 @@
 |---|--:|---|--:|---|
 | ensureRows | 18 | function | 1 |  |
 | **getCronJobStates** | 35 | function | 1 |  |
-| **isCronJobEnabled** | 63 | function | 10 |  |
+| **isCronJobEnabled** | 63 | function | 11 |  |
 | **setCronJobEnabled** | 75 | function | 1 |  |
 | **cronClock** | 84 | function | 1 | Database time, for `cronErrorRecordedSince`: its clock stamps the runs. |
 | **cronErrorRecordedSince** | 93 | function | 1 | Whether the job itself saved an error after `since`. |
-| **recordCronRun** | 106 | function | 10 |  |
+| **recordCronRun** | 106 | function | 11 |  |
 
 ### lib/cron/with-cron-lock.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withCronLock** | 38 | function | 10 | Run `fn` under the per-job advisory lock. |
+| **withCronLock** | 38 | function | 11 | Run `fn` under the per-job advisory lock. |
 
 ## cart — Корзина и оформление
 
@@ -2617,8 +2624,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 18 | function | 0 |  |
-| **CheckoutPage** | 28 | component | 0 |  |
+| **generateMetadata** | 21 | function | 0 |  |
+| **CheckoutPage** | 31 | component | 0 |  |
 
 ### app/actions/abandoned-carts.ts
 
@@ -2677,10 +2684,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 66 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 85 | component | 1 |  |
-| SectionHeader | 1541 | component | 1 |  |
-| Field | 1565 | component | 1 |  |
-| OptionCard | 1590 | component | 1 |  |
-| OrderSuccess | 1631 | component | 1 |  |
+| OwnerNote | 1547 | component | 1 |  |
+| SectionHeader | 1551 | component | 1 |  |
+| Field | 1575 | component | 1 |  |
+| OptionCard | 1600 | component | 1 |  |
+| OrderSuccess | 1641 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2875,25 +2883,52 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDesignAdmin** | 36 | function | 1 |  |
-| **saveDesignDraft** | 67 | function | 1 | Called after every change in the editor; visitors see nothing of it. |
-| log | 73 | function | 3 |  |
-| refreshShop | 78 | function | 2 | At once, not "stale while revalidate": the owner opens the shop right after this. |
-| **setDesignOff** | 85 | function | 1 | Everything made in the constructor is kept; only visitors stop seeing it. |
-| **saveDesignTemplate** | 94 | function | 1 |  |
-| **getDesignTemplate** | 106 | function | 1 |  |
-| **deleteDesignTemplate** | 111 | function | 1 |  |
-| **publishDesignDraft** | 117 | function | 1 |  |
-| **discardDesignDraft** | 130 | function | 1 | Back to what is on the site now. |
-| **openDesignVersion** | 137 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
-| **findDesignProducts** | 144 | function | 1 |  |
-| **getDesignProducts** | 153 | function | 1 | Names of the products already chosen in a block. |
+| **getDesignAdmin** | 48 | function | 1 |  |
+| stampOf | 89 | function | 2 | A state the editor saw, or null to write over what another person did. |
+| **saveDesignDraft** | 92 | function | 1 | Called after every change in the editor; visitors see nothing of it. |
+| **reloadDesignDraft** | 98 | function | 1 | What is stored now, for an editor that fell behind another one. |
+| log | 104 | function | 5 |  |
+| refreshShop | 109 | function | 4 | At once, not "stale while revalidate": the owner opens the shop right after this. |
+| **setDesignOff** | 116 | function | 1 | Everything made in the constructor is kept; only visitors stop seeing it. |
+| **saveDesignTemplate** | 125 | function | 1 |  |
+| **getDesignTemplate** | 134 | function | 1 |  |
+| **deleteDesignTemplate** | 139 | function | 1 |  |
+| complete | 146 | function | 4 | The version names its template, so a later return brings back both. |
+| **publishDesignDraft** | 152 | function | 1 |  |
+| **addDesignPlan** | 165 | function | 1 | A design for some days; without the last day it stays. |
+| **removeDesignPlan** | 179 | function | 1 |  |
+| **getDesignPlan** | 189 | function | 1 |  |
+| **deleteDesignFont** | 194 | function | 1 |  |
+| **previewDesignLetter** | 201 | function | 1 | A letter with the colours of this draft, to look at before publishing. |
+| **discardDesignDraft** | 220 | function | 1 | Back to what is on the site now. |
+| **openDesignVersion** | 228 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
+| **findDesignProducts** | 235 | function | 1 |  |
+| **getDesignProducts** | 244 | function | 1 | Names of the products already chosen in a block. |
 
 ### app/admin/design/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DesignPage** | 5 | component | 0 |  |
+
+### app/api/admin/design-font/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| refuse | 8 | function | 1 |  |
+| **POST** | 11 | route-handler | 0 | Font for the constructor: what it is comes from the bytes, not from the name. |
+
+### app/api/design-font/[id]/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 5 | route-handler | 0 | A font uploaded in the constructor. |
+
+### app/api/design-stat/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **POST** | 13 | route-handler | 0 | Blocks seen and pressed during one visit of a page. |
 
 ### components/design/block-form.tsx
 
@@ -2905,9 +2940,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **BlockList** | 15 | component | 1 |  |
-| ChoiceCard | 151 | component | 1 |  |
-| PickedActions | 160 | component | 1 |  |
+| **BlockList** | 16 | component | 1 |  |
+| **StatsLine** | 155 | component | 2 | Views and presses for the last month; nothing until the block was seen. |
+| ChoiceCard | 165 | component | 1 |  |
+| PickedActions | 174 | component | 1 |  |
 
 ### components/design/code-form.tsx
 
@@ -2919,26 +2955,39 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignEditor** | 32 | component | 1 |  |
+| **DesignEditor** | 37 | component | 1 |  |
+
+### components/design/fonts-box.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **FontsBox** | 13 | component | 1 | Uploaded fonts; they stand in the font lists of the theme. |
 
 ### components/design/inputs.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **FieldList** | 22 | component | 4 | Draws any list of fields described in lib/design. |
-| FieldRow | 34 | component | 1 |  |
-| Control | 65 | component | 1 |  |
-| DraftInput | 138 | component | 2 | Sends the value when the typing is over: half an address is not an address. |
-| ColorInput | 149 | component | 1 |  |
-| DraftHex | 167 | component | 1 |  |
-| ImageInput | 182 | component | 1 |  |
-| ProductsInput | 229 | component | 1 |  |
+| **FieldList** | 25 | component | 4 | Draws any list of fields described in lib/design. |
+| FieldRow | 37 | component | 1 |  |
+| Control | 68 | component | 1 |  |
+| PartsInput | 148 | component | 1 | Order and presence of the parts of a page. |
+| DraftInput | 178 | component | 2 | Sends the value when the typing is over: half an address is not an address. |
+| ColorInput | 189 | component | 1 |  |
+| DraftHex | 207 | component | 1 |  |
+| ImageInput | 222 | component | 1 |  |
+| ProductsInput | 269 | component | 1 |  |
 
 ### components/design/item-button.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ItemButton** | 6 | component | 2 | A button that may sit inside &lt;summary>: the click must not fold the card. |
+| **ItemButton** | 6 | component | 3 | A button that may sit inside &lt;summary>: the click must not fold the card. |
+
+### components/design/letter-sample.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **LetterSample** | 13 | component | 1 | The letter as it would leave with this draft. |
 
 ### components/design/menu-form.tsx
 
@@ -2947,24 +2996,36 @@
 | link | 11 | function | 1 |  |
 | **MenuForm** | 15 | component | 1 |  |
 
+### components/design/page-options.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PageOptions** | 4 | component | 2 | Options of a page select, grouped: a shop may have a hundred categories. |
+
+### components/design/plans-box.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PlansBox** | 18 | component | 1 | Designs for some days: what is open in the editor now is put on the calendar. |
+
 ### components/design/preview-pane.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PreviewPane** | 17 | component | 1 | The real shop page with the draft, in a frame as wide as the chosen device and scaled down to fit. |
+| **PreviewPane** | 18 | component | 1 | The real shop page with the draft, in a frame as wide as the chosen device and scaled down to fit. |
 
 ### components/design/templates-tab.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **TemplatesTab** | 16 | component | 1 | Own templates, a design file and the published versions. |
+| **TemplatesTab** | 18 | component | 1 | Own templates, a design file and the published versions. |
 
 ### components/design/theme-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ThemeForm** | 17 | component | 1 | Template and everything that can be changed on top of it. |
-| WheelSample | 90 | component | 1 | The page never shows the wheel by itself, so it is drawn here. |
+| **ThemeForm** | 19 | component | 1 | Template and everything that can be changed on top of it. |
+| WheelSample | 95 | component | 1 | The page never shows the wheel by itself, so it is drawn here. |
 
 ### components/design/use-history.ts
 
@@ -2978,6 +3039,12 @@
 |---|--:|---|--:|---|
 | **AnnouncementBar** | 9 | component | 1 | Strip above the header, set in the constructor. |
 
+### components/shop/blocks/block-stats.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **BlockStats** | 15 | component | 1 | Which blocks of the constructor were seen and pressed on this page, sent once when the visitor leaves it. |
+
 ### components/shop/blocks/countdown.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2989,7 +3056,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | emptyNote | 7 | function | 1 | Said in the preview in place of a block that has nothing to show yet. |
-| **BlockFrame** | 15 | component | 2 | Background, spacing, width and audience of a block. |
+| **BlockFrame** | 16 | component | 2 | Background, spacing, width and audience of a block. |
 
 ### components/shop/blocks/index.tsx
 
@@ -3015,17 +3082,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PageBlocks** | 10 | component | 7 | Blocks of the constructor around a page; a page nobody changed is printed as it is. |
+| **PageBlocks** | 10 | component | 9 | Blocks of the constructor around a page; a page nobody changed is printed as it is. |
 
 ### components/shop/blocks/parts.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **SmartLink** | 15 | component | 4 | A page of the shop in the language of the visitor, or an outside address in a new tab. |
-| **MaybeLink** | 28 | component | 5 | Wraps the content in a link only when the owner gave an address. |
+| **MaybeLink** | 28 | component | 6 | Wraps the content in a link only when the owner gave an address. |
 | **BlockButton** | 33 | component | 5 |  |
 | **Section** | 45 | component | 18 | Section of the page with the heading of the template. |
-| **Photo** | 59 | component | 7 |  |
+| **Photo** | 59 | component | 8 |  |
 | bold | 63 | function | 1 |  |
 | **RichText** | 67 | component | 6 | Paragraphs, "- " lists and **bold**: plain text in, no HTML. |
 
@@ -3090,18 +3157,26 @@
 | startingWith | 58 | function | 2 | Puts the usual choice of a block first: the first option is the default. |
 | view | 59 | function | 1 |  |
 | ratio | 63 | function | 1 |  |
-| **isBlockType** | 356 | function | 1 |  |
-| record | 357 | function | 1 |  |
-| **newId** | 360 | function | 4 | Not crypto.randomUUID: a shop opened by IP has no secure context. |
-| **emptyItem** | 362 | function | 1 |  |
-| **newBlock** | 364 | function | 8 |  |
-| normalizeBlock | 368 | function | 3 |  |
-| **fitsPage** | 384 | function | 2 | Whether the block can stand on the home page or on the other ones. |
-| **normalizeBlocks** | 390 | function | 2 | Unknown blocks are dropped, ids stay unique, a ready-made section appears once. |
-| **templateBlocks** | 409 | function | 2 | The home page as the template builds it. |
-| **isShown** | 413 | function | 2 |  |
-| **isPlain** | 416 | function | 1 | A block nobody restyled is printed without a wrapper, exactly as the template does it. |
-| **isSection** | 420 | function | 1 |  |
+| **isBlockType** | 360 | function | 1 |  |
+| record | 361 | function | 1 |  |
+| **newId** | 364 | function | 4 | Not crypto.randomUUID: a shop opened by IP has no secure context. |
+| **emptyItem** | 366 | function | 1 |  |
+| **newBlock** | 368 | function | 8 |  |
+| normalizeBlock | 372 | function | 3 |  |
+| **fitsPage** | 391 | function | 2 |  |
+| **normalizeBlocks** | 398 | function | 2 | Unknown blocks are dropped, ids stay unique, a ready-made section appears once. |
+| **templateBlocks** | 417 | function | 2 | The home page as the template builds it. |
+| **isShown** | 421 | function | 2 |  |
+| **isPlain** | 424 | function | 1 | A block nobody restyled is printed without a wrapper, exactly as the template does it. |
+| **isSection** | 428 | function | 1 |  |
+
+### lib/design/clicks.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **cleanIds** | 10 | function | 1 |  |
+| **countBlocks** | 14 | function | 1 | One visit of a page; ids are checked against the design by the caller. |
+| **readBlockStats** | 26 | function | 1 | The last month; a database without the table yet has no numbers. |
 
 ### lib/design/code.ts
 
@@ -3127,47 +3202,108 @@
 | **contrast** | 36 | function | 3 |  |
 | **mix** | 42 | function | 3 | `share` of the second colour over the first. |
 | **isDark** | 47 | function | 1 |  |
-| **inkOn** | 50 | function | 4 | Text for a surface: a tinted ink or white, whichever reads better. |
-| **readable** | 62 | function | 1 | The same colour, darkened or lightened just enough to be read on every given surface. |
+| **inkOn** | 50 | function | 5 | Text for a surface: a tinted ink or white, whichever reads better. |
+| **readable** | 62 | function | 2 | The same colour, darkened or lightened just enough to be read on every given surface. |
 
 ### lib/design/config.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **normalizeDesign** | 56 | function | 10 | The only way a stored or received design gets in: unknown parts are dropped. |
-| **isBarShown** | 81 | function | 1 |  |
+| **normalizeDesign** | 59 | function | 11 | The only way a stored or received design gets in: unknown parts are dropped. |
+| **isBarShown** | 85 | function | 1 |  |
+
+### lib/design/current-letter.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **currentLetterLook** | 6 | function | 5 | A letter must leave whatever happens to the design. |
 
 ### lib/design/current.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDesign** | 42 | function | 3 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=1) opens… |
+| **getDesign** | 46 | function | 9 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=1) opens… |
 
 ### lib/design/fields.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRecord | 48 | function | 3 |  |
-| str | 49 | function | 2 |  |
-| **cleanLink** | 52 | function | 1 | Pages of the shop and ordinary links; a script address never gets through. |
-| **defaultValue** | 58 | function | 4 |  |
-| cleanValue | 78 | function | 1 |  |
-| **cleanValues** | 118 | function | 7 | Keeps only known fields, each of them valid. |
-| **sameValue** | 123 | function | 1 |  |
-| **reader** | 126 | function | 5 | Typed readers: a block component must not care how a value is stored. |
-| **inDates** | 144 | function | 2 | Dates are whole Kyiv days: from 00:00 of the first to 23:59:59 of the last. |
+| isRecord | 53 | function | 3 |  |
+| str | 54 | function | 2 |  |
+| **partsOf** | 57 | function | 3 | Every part once: first as the owner put them, then the ones added to the shop later. |
+| **cleanLink** | 69 | function | 1 | Pages of the shop and ordinary links; a script address never gets through. |
+| **defaultValue** | 75 | function | 4 |  |
+| cleanValue | 96 | function | 1 |  |
+| **cleanValues** | 141 | function | 7 | Keeps only known fields, each of them valid. |
+| **sameValue** | 146 | function | 1 |  |
+| **reader** | 149 | function | 9 | Typed readers: a block component must not care how a value is stored. |
+| **inDates** | 167 | function | 4 | Dates are whole Kyiv days: from 00:00 of the first to 23:59:59 of the last. |
+
+### lib/design/font-file.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| tag | 13 | function | 3 |  |
+| u16 | 14 | function | 2 |  |
+| u32 | 15 | function | 1 |  |
+| **readFont** | 18 | function | 1 | Null when the file is not a font. |
+| plainTables | 31 | function | 1 |  |
+| woff2Tables | 37 | function | 1 |  |
+
+### lib/design/font-value.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **fontValue** | 2 | function | 1 | How a theme names an uploaded font, see OWN_FONT in fields.ts. |
+
+### lib/design/fonts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **listFonts** | 11 | function | 3 |  |
+| **addFont** | 17 | function | 1 | Null when there are too many already. |
+| **readFontFile** | 26 | function | 1 |  |
+| **deleteFont** | 32 | function | 1 |  |
+
+### lib/design/letter-look.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **letterLook** | 23 | function | 2 |  |
+| **letterFooter** | 38 | function | 3 | Own text at the bottom of a letter, one language falling back to the other. |
 
 ### lib/design/pages.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **infoPage** | 19 | function | 2 |  |
-| isInfoPage | 20 | function | 2 |  |
-| isPageKey | 21 | function | 1 |  |
-| **contentBlock** | 24 | function | 2 | The page itself; the same id everywhere, the preview finds it by it. |
-| **canHideContent** | 27 | function | 2 | Only a page written by the owner may give way to blocks: a shop page without goods is broken. |
-| **normalizePage** | 29 | function | 1 |  |
-| **normalizePages** | 37 | function | 1 | Pages nobody added anything to are not kept. |
+| **infoPage** | 22 | function | 2 |  |
+| **categoryPage** | 23 | function | 2 |  |
+| isInfoPage | 24 | function | 2 |  |
+| **isCategoryPage** | 25 | function | 3 |  |
+| isPageKey | 26 | function | 1 |  |
+| **pageKind** | 28 | function | 3 |  |
+| **contentBlock** | 34 | function | 2 | The page itself; the same id everywhere, the preview finds it by it. |
+| **canHideContent** | 37 | function | 2 | Only a page written by the owner may give way to blocks: a shop page without goods is broken. |
+| **normalizePage** | 39 | function | 1 |  |
+| **normalizePages** | 50 | function | 1 | Pages nobody added anything to are not kept. |
+| **pageBlocks** | 61 | function | 1 | Blocks of the first of these pages that has its own: the category, its parent, all categories. |
+
+### lib/design/plan-days.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **planProblem** | 7 | function | 1 | What is wrong with the days of a new plan, null when nothing. |
+| **activePlan** | 13 | function | 3 | Of several plans of one day the one that started last is shown. |
+
+### lib/design/plans.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **readPlanRows** | 15 | function | 1 | The newest first: of two plans with the same days it is the one shown. |
+| **listPlans** | 20 | function | 3 |  |
+| **addPlan** | 26 | function | 1 | Null when there are too many already. |
+| **readPlan** | 35 | function | 1 |  |
+| **deletePlan** | 40 | function | 2 |  |
 
 ### lib/design/presets.ts
 
@@ -3188,53 +3324,74 @@
 |---|--:|---|--:|---|
 | **getBestReviews** | 9 | function | 1 | Approved reviews with a text, newest first, about products still on sale. |
 
+### lib/design/settle-plans.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **settlePlans** | 9 | function | 1 | Publishes the started plans without the last day and removes the finished ones. |
+
+### lib/design/shop-fields.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| hide | 6 | function | 1 |  |
+| hasBanner | 40 | function | 1 |  |
+| letters | 82 | function | 1 |  |
+| **SHOP_FIELDS** | 99 | function | 2 |  |
+| shown | 104 | function | 2 |  |
+| **productParts** | 105 | function | 1 |  |
+| **productTabs** | 106 | function | 1 |  |
+
 ### lib/design/store.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readLiveRow | 12 | function | 1 |  |
-| **readLiveDesign** | 22 | function | 1 | What visitors see. A database without the table yet shows the template as it is. |
-| **readDraftDesign** | 32 | function | 3 | The draft, or the live version when nothing is being changed. |
-| UPSERT | 41 | function | 2 |  |
-| **writeDraft** | 46 | function | 2 |  |
-| **deleteDraft** | 50 | function | 1 |  |
-| **publishDesign** | 58 | function | 1 | Puts a version on the site in one transaction: the live one becomes an old one, the template of the version is switched on, the draft is go… |
-| **listVersions** | 91 | function | 2 |  |
-| **readVersion** | 99 | function | 1 |  |
-| **switchDesign** | 105 | function | 1 | The switch of the constructor acts at once: it is the way out of a broken design. |
-| **isDesignOff** | 110 | function | 1 | Whether visitors see the template without the constructor. |
-| **listOwnTemplates** | 119 | function | 3 |  |
-| **saveOwnTemplate** | 133 | function | 1 | A new template, or the chosen one written over. |
-| **readOwnTemplate** | 143 | function | 1 |  |
-| **deleteOwnTemplate** | 148 | function | 1 |  |
+| readLiveRow | 15 | function | 1 |  |
+| **readShownDesign** | 33 | function | 3 | What visitors see: the plan of these days over the live version. |
+| **readDraftDesign** | 46 | function | 4 | The draft, or the live version when nothing is being changed. |
+| UPSERT | 55 | function | 2 |  |
+| **designStamp** | 69 | function | 4 |  |
+| write | 74 | function | 2 | One writer at a time; nothing is written when the stamp is old. |
+| **writeDraft** | 98 | function | 2 |  |
+| **deleteDraft** | 103 | function | 1 |  |
+| **publishDesign** | 111 | function | 2 | Puts a version on the site in one transaction: the live one becomes an old one, the template of the version is switched on, the draft is go… |
+| **listVersions** | 134 | function | 3 |  |
+| **readVersion** | 142 | function | 1 |  |
+| **switchDesign** | 148 | function | 1 | The switch of the constructor acts at once: it is the way out of a broken design. |
+| **isDesignOff** | 153 | function | 1 | Whether visitors see the template without the constructor. |
+| **listOwnTemplates** | 162 | function | 3 |  |
+| **saveOwnTemplate** | 176 | function | 1 | A new template, or the chosen one written over. |
+| **readOwnTemplate** | 186 | function | 1 |  |
+| **deleteOwnTemplate** | 191 | function | 1 |  |
 
 ### lib/design/theme-extra.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | hide | 10 | function | 1 |  |
-| options | 93 | function | 1 |  |
-| sector | 94 | function | 1 |  |
-| **themeWheel** | 106 | function | 2 | The wheel of the template with the owner's choice on top. |
-| **extraCss** | 122 | function | 1 | CSS of the fields above; `page` is the shop wrapper, `body` the page with it. |
+| options | 114 | function | 1 |  |
+| sector | 115 | function | 1 |  |
+| **themeWheel** | 127 | function | 2 | The wheel of the template with the owner's choice on top. |
+| **extraCss** | 143 | function | 1 | CSS of the fields above; `page` is the shop wrapper, `body` the page with it. |
 
 ### lib/design/theme.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | options | 53 | function | 1 |  |
-| THEME_FIELDS | 131 | function | 1 |  |
-| **themeFieldsFor** | 135 | function | 1 |  |
-| **normalizeTheme** | 139 | function | 2 | Only what the owner changed: everything else keeps following the template. |
-| color | 144 | function | 2 |  |
-| **themePalette** | 153 | function | 6 | CSS variables for the chosen colours. |
-| **adjustedColors** | 203 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
-| **themeScheme** | 216 | function | 2 |  |
-| **themeLayout** | 223 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
-| **themeMobileScale** | 234 | function | 1 | Headline size on top of the one the font needs. |
-| **themeTitleScale** | 235 | function | 1 |  |
-| **themeTemplate** | 238 | function | 1 | The template with the owner's fonts, for templateFontCss. |
-| **themeCss** | 270 | function | 2 | CSS of the changed settings; empty when nothing was changed. |
+| THEME_FIELDS | 132 | function | 1 |  |
+| **themeFieldsFor** | 136 | function | 1 |  |
+| **normalizeTheme** | 140 | function | 2 | Only what the owner changed: everything else keeps following the template. |
+| color | 145 | function | 2 |  |
+| **themePalette** | 154 | function | 7 | CSS variables for the chosen colours. |
+| **adjustedColors** | 204 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
+| **themeScheme** | 217 | function | 2 |  |
+| **themeLayout** | 224 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
+| **themeMobileScale** | 235 | function | 1 | Headline size on top of the one the font needs. |
+| **themeTabletScale** | 236 | function | 1 |  |
+| **themeTitleScale** | 237 | function | 1 |  |
+| **themeTemplate** | 240 | function | 1 | The template with the owner's fonts, for templateFontCss. |
+| **themeCss** | 272 | function | 2 | CSS of the changed settings; empty when nothing was changed. |
 
 ### lib/design/video.ts
 
@@ -3531,7 +3688,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AccountLayout** | 12 | component | 0 |  |
+| **AccountLayout** | 15 | component | 0 |  |
 
 ### app/(shop)/account/(protected)/orders/[id]/page.tsx
 
@@ -4199,20 +4356,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadCategory | 18 | function | 2 |  |
-| **generateMetadata** | 20 | function | 0 |  |
-| **CategoryPage** | 69 | component | 0 |  |
+| loadCategory | 19 | function | 2 |  |
+| **generateMetadata** | 21 | function | 0 |  |
+| **CategoryPage** | 70 | component | 0 |  |
 
 ### app/(shop)/product/[slug]/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadProduct | 42 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
-| plainText | 44 | function | 2 |  |
-| buildUniqueSeoDescription | 55 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
-| resolveLegacyNumericSlug | 92 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 100 | function | 0 |  |
-| **ProductPage** | 141 | component | 0 |  |
+| loadProduct | 45 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
+| plainText | 47 | function | 2 |  |
+| buildUniqueSeoDescription | 58 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
+| resolveLegacyNumericSlug | 95 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
+| **generateMetadata** | 103 | function | 0 |  |
+| **ProductPage** | 144 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -4471,7 +4628,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CatalogToolbar** | 21 | component | 2 |  |
+| **CatalogToolbar** | 23 | component | 1 |  |
+
+### components/shop/catalog-view.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **CatalogView** | 15 | component | 2 | Filters and goods of the catalog and of a category, laid out as chosen in the constructor. |
 
 ### components/shop/category-mega-menu.tsx
 
@@ -4483,7 +4646,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **InfiniteProducts** | 21 | component | 3 | Renders a product grid with a "Show more" button. |
+| **InfiniteProducts** | 21 | component | 2 | Renders a product grid with a "Show more" button. |
 
 ### components/shop/product-card.tsx
 
@@ -4501,8 +4664,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductGallery** | 19 | component | 1 |  |
-| Lightbox | 269 | component | 1 |  |
+| **ProductGallery** | 21 | component | 1 |  |
+| Lightbox | 295 | component | 1 |  |
 
 ### components/shop/product-purchase-panel.tsx
 
@@ -4510,7 +4673,7 @@
 |---|--:|---|--:|---|
 | **variantLabel** | 32 | function | 1 |  |
 | matchVariant | 39 | function | 1 | Finds the variant matching every selected axis, if fully chosen. |
-| **ProductPurchasePanel** | 46 | component | 1 |  |
+| **ProductPurchasePanel** | 63 | component | 1 |  |
 
 ### components/shop/product-sticky-buy-bar.tsx
 
@@ -4522,7 +4685,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductTabs** | 17 | component | 1 |  |
+| **ProductTabs** | 18 | component | 1 |  |
 
 ### components/shop/product-variant-selector.tsx
 
@@ -4627,6 +4790,12 @@
 | unescapeFacet | 97 | function | 1 |  |
 | **parseCharFilters** | 100 | function | 3 | URL form: `Розмір:29-33,34-37;Бренд:Bosch` (values comma-separated per name). |
 | **serializeCharFilters** | 127 | function | 1 |  |
+
+### lib/shop/catalog-view.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **rememberCatalogView** | 5 | function | 1 |  |
 
 ### lib/shop/category-aliases.ts
 
@@ -4964,7 +5133,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **fillAuditTemplate** | 30 | function | 15 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 38 | function | 26 | Fire-and-forget audit logging for the admin center. |
+| **auditLog** | 38 | function | 27 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 42 | function | 1 |  |
 | **auditBy** | 82 | function | 39 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
@@ -4978,7 +5147,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 47 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 48 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -4995,7 +5164,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 52 | component | 0 |  |
+| **ShopLayout** | 54 | component | 0 |  |
 
 ### app/(shop)/not-found.tsx
 
@@ -5369,7 +5538,7 @@
 | **listingNeedsSizeChoice** | 528 | function | 1 | Slims a product down to what a listing card actually renders. |
 | **toListingCard** | 536 | function | 5 |  |
 | buildProductSelect | 550 | function | 10 |  |
-| **getCatalogProducts** | 637 | function | 9 |  |
+| **getCatalogProducts** | 637 | function | 10 |  |
 | catalogConditions | 642 | function | 3 | Everything the shopper filtered by; null conditions mean nothing can match. |
 | _getCatalogProducts | 716 | function | 1 |  |
 | filterParams | 785 | function | 2 | Min/max price across the products the price filter actually applies to (same visibility + category scope as getCatalogProducts, minus the p… |
@@ -5457,7 +5626,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **templateFontCss** | 84 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
+| ownFont | 80 | function | 3 | "own:3v" of the constructor: a file of design_fonts, see lib/design/fonts.ts. |
+| family | 81 | function | 1 |  |
+| look | 86 | function | 1 | A file with one weight is shown as it was drawn; one with all of them carries a bold headline. |
+| ownFontFace | 90 | function | 1 |  |
+| **templateFontCss** | 102 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
 
 ### lib/shop/template-layouts.ts
 
@@ -5626,7 +5799,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 120 |  |
+| **Button** | 42 | component | 123 |  |
 
 ### components/ui/card.tsx
 
@@ -5644,11 +5817,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DialogOverlay** | 17 | component | 2 |  |
-| **DialogContent** | 32 | component | 24 |  |
-| **DialogHeader** | 56 | component | 18 |  |
+| **DialogContent** | 32 | component | 25 |  |
+| **DialogHeader** | 56 | component | 19 |  |
 | **DialogFooter** | 70 | component | 11 |  |
-| **DialogTitle** | 84 | component | 25 |  |
-| **DialogDescription** | 99 | component | 15 |  |
+| **DialogTitle** | 84 | component | 26 |  |
+| **DialogDescription** | 99 | component | 16 |  |
 
 ### components/ui/dropdown-menu.tsx
 
@@ -5668,7 +5841,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 80 |  |
+| **Input** | 5 | component | 81 |  |
 
 ### components/ui/label.tsx
 
@@ -5867,7 +6040,7 @@
 | **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
 | **normPageParams** | 85 | function | 11 | Normalize page/pageSize for list actions. |
 | **parseListParams** | 98 | function | 4 |  |
-| **readJson** | 134 | function | 19 | Parse a JSON body without using Request.json(). |
+| **readJson** | 134 | function | 20 | Parse a JSON body without using Request.json(). |
 | concatBytes | 176 | function | 1 |  |
 
 ### lib/api/last-page.ts
@@ -5899,7 +6072,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 52 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 55 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -5968,7 +6141,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 145 |  |
+| **cn** | 4 | function | 148 |  |
 
 ### lib/uuid.ts
 

@@ -1,6 +1,9 @@
 import { unstable_cache } from 'next/cache'
+import type { PoolClient } from 'pg'
 import { pool, withDbClient } from '@/lib/db'
 import { EMPTY_DESIGN, normalizeDesign, type DesignConfig } from '@/lib/design/config'
+import { activePlan } from '@/lib/design/plan-days'
+import { readPlanRows, type PlanRow } from '@/lib/design/plans'
 import { themePalette } from '@/lib/design/theme'
 import { getTemplate, type TemplateId } from '@/lib/shop/templates'
 
@@ -10,21 +13,32 @@ export const DESIGN_TAG = 'design'
 const KEEP_OLD = 20
 
 const readLiveRow = unstable_cache(
-  async (): Promise<unknown> => {
-    const { rows } = await pool.query(`SELECT config FROM design_versions WHERE state = 'live'`)
-    return rows[0]?.config ?? null
+  async (): Promise<{ live: unknown; plans: PlanRow[] }> => {
+    const [{ rows }, plans] = await Promise.all([
+      pool.query(`SELECT config FROM design_versions WHERE state = 'live'`),
+      // A database not updated yet has no plans; the live design must still show.
+      readPlanRows().catch(() => []),
+    ])
+    return { live: rows[0]?.config ?? null, plans }
   },
-  ['design-live'],
+  ['design-live-plans'],
   { tags: [DESIGN_TAG], revalidate: 3600 },
 )
 
-/** What visitors see. A database without the table yet shows the template as it is. */
-export async function readLiveDesign(): Promise<DesignConfig> {
+/**
+ * What visitors see: the plan of these days over the live version. Only a plan
+ * names its template, the live one follows the settings. A database without the
+ * tables yet shows the template as it is.
+ */
+export async function readShownDesign(now = new Date()): Promise<{ config: DesignConfig; planned: boolean }> {
   try {
-    return normalizeDesign(await readLiveRow())
+    const { live, plans } = await readLiveRow()
+    const config = normalizeDesign(live)
+    const plan = activePlan(plans, now)
+    return plan ? { config: { ...normalizeDesign(plan.config), off: config.off }, planned: !config.off } : { config, planned: false }
   } catch (e) {
     console.error('[design] read failed:', (e as Error).message)
-    return EMPTY_DESIGN
+    return { config: EMPTY_DESIGN, planned: false }
   }
 }
 
@@ -39,13 +53,52 @@ export async function readDraftDesign(): Promise<{ config: DesignConfig; draft: 
 }
 
 const UPSERT = (state: 'draft' | 'live') => `
-  INSERT INTO design_versions (state, config, author, updated_at) VALUES ('${state}', $1::jsonb, $2, now())
+  INSERT INTO design_versions (state, config, author, updated_at) VALUES ('${state}', $1::jsonb, $2, clock_timestamp())
   ON CONFLICT (state) WHERE state IN ('draft', 'live')
-  DO UPDATE SET config = EXCLUDED.config, author = EXCLUDED.author, updated_at = now()`
+  DO UPDATE SET config = EXCLUDED.config, author = EXCLUDED.author, updated_at = clock_timestamp()`
 
-export async function writeDraft(config: DesignConfig, author: string): Promise<void> {
-  await pool.query(UPSERT('draft'), [JSON.stringify(config), author])
+/** Somebody else changed the draft or published since this editor read it. */
+export type DesignConflict = { author: string | null; at: string; published: boolean }
+/** `stamp` names the state the editor last saw; null = write over whatever is there. */
+export type Written = { stamp: string; conflict?: undefined } | { stamp?: undefined; conflict: DesignConflict }
+
+const STAMP = `
+  SELECT COALESCE(string_agg(state || ':' || id || ':' || extract(epoch FROM updated_at), ' ' ORDER BY state), 'new') AS stamp
+    FROM design_versions WHERE state IN ('draft', 'live')`
+
+export async function designStamp(db: Pick<PoolClient, 'query'> = pool): Promise<string> {
+  return (await db.query<{ stamp: string }>(STAMP)).rows[0].stamp
 }
+
+/** One writer at a time; nothing is written when the stamp is old. */
+async function write(stamp: string | null, change: (client: PoolClient) => Promise<void>): Promise<Written> {
+  return withDbClient(async (client) => {
+    await client.query('BEGIN')
+    try {
+      await client.query('LOCK TABLE design_versions IN SHARE ROW EXCLUSIVE MODE')
+      if (stamp !== null && stamp !== (await designStamp(client))) {
+        const { rows } = await client.query<{ state: string; author: string | null; updated_at: Date }>(
+          `SELECT state, author, updated_at FROM design_versions WHERE state IN ('draft', 'live') ORDER BY updated_at DESC LIMIT 1`,
+        )
+        await client.query('ROLLBACK')
+        const last = rows[0]
+        return { conflict: { author: last?.author ?? null, at: new Date(last?.updated_at ?? Date.now()).toISOString(), published: last?.state === 'live' } }
+      }
+      await change(client)
+      const next = await designStamp(client)
+      await client.query('COMMIT')
+      return { stamp: next }
+    } catch (e) {
+      await client.query('ROLLBACK')
+      throw e
+    }
+  })
+}
+
+export const writeDraft = (config: DesignConfig, author: string, stamp: string | null = null): Promise<Written> =>
+  write(stamp, async (client) => {
+    await client.query(UPSERT('draft'), [JSON.stringify(config), author])
+  })
 
 export async function deleteDraft(): Promise<void> {
   await pool.query(`DELETE FROM design_versions WHERE state = 'draft'`)
@@ -55,36 +108,26 @@ export async function deleteDraft(): Promise<void> {
  * Puts a version on the site in one transaction: the live one becomes an old
  * one, the template of the version is switched on, the draft is gone.
  */
-export async function publishDesign(config: DesignConfig, author: string): Promise<void> {
-  await withDbClient(async (client) => {
-    await client.query('BEGIN')
-    try {
-      // Two people publishing at once must not lose a version.
-      await client.query('LOCK TABLE design_versions IN SHARE ROW EXCLUSIVE MODE')
-      // The first version remembers the shop as it was before the constructor.
-      await client.query(
-        `INSERT INTO design_versions (state, config, author, updated_at)
-         SELECT 'old', jsonb_build_object('template', s.active_template), NULL, now()
-           FROM store_settings s
-          WHERE s.id = 1 AND NOT EXISTS (SELECT 1 FROM design_versions WHERE state = 'live')`,
-      )
-      await client.query(`UPDATE design_versions SET state = 'old' WHERE state = 'live'`)
-      await client.query(UPSERT('live'), [JSON.stringify(config), author])
-      if (config.template) {
-        await client.query('UPDATE store_settings SET active_template = $1 WHERE id = 1', [config.template])
-      }
-      await client.query(`DELETE FROM design_versions WHERE state = 'draft'`)
-      await client.query(
-        `DELETE FROM design_versions WHERE state = 'old' AND id NOT IN (
-           SELECT id FROM design_versions WHERE state = 'old' ORDER BY updated_at DESC, id DESC LIMIT ${KEEP_OLD})`,
-      )
-      await client.query('COMMIT')
-    } catch (e) {
-      await client.query('ROLLBACK')
-      throw e
+export const publishDesign = (config: DesignConfig, author: string, { stamp = null, keepDraft = false }: { stamp?: string | null; keepDraft?: boolean } = {}): Promise<Written> =>
+  write(stamp, async (client) => {
+    // The first version remembers the shop as it was before the constructor.
+    await client.query(
+      `INSERT INTO design_versions (state, config, author, updated_at)
+       SELECT 'old', jsonb_build_object('template', s.active_template), NULL, now()
+         FROM store_settings s
+        WHERE s.id = 1 AND NOT EXISTS (SELECT 1 FROM design_versions WHERE state = 'live')`,
+    )
+    await client.query(`UPDATE design_versions SET state = 'old' WHERE state = 'live'`)
+    await client.query(UPSERT('live'), [JSON.stringify(config), author])
+    if (config.template) {
+      await client.query('UPDATE store_settings SET active_template = $1 WHERE id = 1', [config.template])
     }
+    if (!keepDraft) await client.query(`DELETE FROM design_versions WHERE state = 'draft'`)
+    await client.query(
+      `DELETE FROM design_versions WHERE state = 'old' AND id NOT IN (
+         SELECT id FROM design_versions WHERE state = 'old' ORDER BY updated_at DESC, id DESC LIMIT ${KEEP_OLD})`,
+    )
   })
-}
 
 export type DesignVersion = { id: number; live: boolean; author: string | null; at: string }
 

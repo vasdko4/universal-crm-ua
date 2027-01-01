@@ -8,6 +8,7 @@ import { StyledHeader } from '@/components/shop/styled-header'
 import { SiteFooter, formatWorkingHours } from '@/components/shop/site-footer'
 import { ContactWidgetButton } from '@/components/shop/contact-widget'
 import { MobileBottomNav } from '@/components/shop/mobile-bottom-nav'
+import { BlockStats } from '@/components/shop/blocks/block-stats'
 import { AnalyticsTracker } from '@/components/shop/analytics-tracker'
 import { PhoneGuard } from '@/components/shop/auth/phone-guard'
 import { AuthDialogProvider } from '@/components/shop/auth/auth-dialog'
@@ -46,6 +47,7 @@ import './festive.css'
 import './games.css'
 import './popup-motion.css'
 import './blocks.css'
+import './page-parts.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -116,6 +118,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             ) : (
               <>
                 <AnalyticsTracker />
+                <BlockStats />
                 <GoogleTag
                   adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
                   gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}

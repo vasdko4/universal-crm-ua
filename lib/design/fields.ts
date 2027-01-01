@@ -12,7 +12,7 @@ import type { Locale } from '@/lib/i18n/config'
 export type Text = readonly [uk: string, ru: string]
 /** Text typed by the owner. */
 export type Localized = { uk: string; ru: string }
-export type Value = string | number | boolean | number[] | Localized
+export type Value = string | number | boolean | number[] | string[] | Localized
 export type Values = Record<string, Value>
 export type Option = readonly [value: string, label: Text]
 
@@ -31,7 +31,10 @@ export type Field = Base &
     | { kind: 'plain'; max?: number; pattern?: RegExp }
     | { kind: 'image' }
     | { kind: 'link' }
-    | { kind: 'select'; options: readonly Option[] }
+    /** `fonts`: the fonts uploaded by the owner are offered too. */
+    | { kind: 'select'; options: readonly Option[]; fonts?: boolean }
+    /** Parts of a page in the order of the owner, a hidden one starts with "-"; empty = as they are. */
+    | { kind: 'parts'; options: readonly Option[] }
     | { kind: 'number'; min: number; max: number; step?: number; def: number; unit?: string; asis?: boolean }
     | { kind: 'switch'; def?: boolean }
     | { kind: 'date' }
@@ -43,10 +46,24 @@ export type Field = Base &
 
 const MAX_IDS = 24
 const HEX = /^#[0-9a-f]{6}$/i
+/** A font of design_fonts: "own:3", with "v" when one file holds every weight. */
+export const OWN_FONT = /^own:[1-9]\d{0,8}v?$/
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+/** Every part once: first as the owner put them, then the ones added to the shop later. */
+export function partsOf(options: readonly Option[], value: unknown): { id: string; hidden: boolean }[] {
+  const rest = new Set(options.map(([id]) => id))
+  const out: { id: string; hidden: boolean }[] = []
+  for (const item of Array.isArray(value) ? value : []) {
+    const hidden = typeof item === 'string' && item.startsWith('-')
+    const id = hidden ? item.slice(1) : item
+    if (rest.delete(id)) out.push({ id, hidden })
+  }
+  return [...out, ...[...rest].map((id) => ({ id, hidden: false }))]
+}
 
 /** Pages of the shop and ordinary links; a script address never gets through. */
 export function cleanLink(raw: unknown): string {
@@ -69,6 +86,7 @@ export function defaultValue(field: Field): Value {
       return 0
     case 'categories':
     case 'products':
+    case 'parts':
       return []
     default:
       return ''
@@ -91,7 +109,12 @@ function cleanValue(field: Field, raw: unknown): Value {
     case 'link':
       return cleanLink(raw)
     case 'select':
-      return field.options.some(([v]) => v === raw) ? (raw as string) : fallback
+      return field.options.some(([v]) => v === raw) || (field.fonts && typeof raw === 'string' && OWN_FONT.test(raw)) ? (raw as string) : fallback
+    case 'parts': {
+      const parts = partsOf(field.options, raw)
+      const asis = parts.every((p, i) => !p.hidden && p.id === field.options[i][0])
+      return asis ? [] : parts.map((p) => (p.hidden ? `-${p.id}` : p.id))
+    }
     case 'number': {
       if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback
       const step = field.step ?? 1

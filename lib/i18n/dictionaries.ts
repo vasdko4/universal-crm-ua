@@ -85,6 +85,9 @@ export type Dictionary = {
     sortNew: string
     sortPriceAsc: string
     sortPriceDesc: string
+    view: string
+    viewGrid: string
+    viewList: string
     found: string
     priceFrom: string
     priceTo: string
@@ -758,6 +761,9 @@ const uk: Dictionary = {
     sortNew: 'Новинки',
     sortPriceAsc: 'Спочатку дешевші',
     sortPriceDesc: 'Спочатку дорожчі',
+    view: 'Вигляд товарів',
+    viewGrid: 'Сітка',
+    viewList: 'Список',
     found: 'Знайдено товарів',
     priceFrom: 'Ціна від',
     priceTo: 'Ціна до',
@@ -1429,6 +1435,9 @@ const ru: Dictionary = {
     sortNew: 'Новинки',
     sortPriceAsc: 'Сначала дешёвые',
     sortPriceDesc: 'Сначала дорогие',
+    view: 'Вид товаров',
+    viewGrid: 'Сетка',
+    viewList: 'Список',
     found: 'Найдено товаров',
     priceFrom: 'Цена от',
     priceTo: 'Цена до',

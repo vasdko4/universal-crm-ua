@@ -146,7 +146,7 @@ describe('blocks', () => {
   })
 
   it('start from presets and starters that survive cleaning, in both languages', () => {
-    const starters = (Object.keys(BLOCK_DEFS) as BlockType[]).filter((type) => fitsPage(type, true)).map(starterBlock)
+    const starters = (Object.keys(BLOCK_DEFS) as BlockType[]).filter((type) => fitsPage(type, 'home')).map(starterBlock)
     for (const list of [starters, ...PRESETS.map((p) => p.build())]) {
       expect(normalizeBlocks(list)).toEqual(list)
       for (const b of list) {

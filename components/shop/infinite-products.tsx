@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,7 @@ export function InfiniteProducts({
   params,
   gridClassName = 'product-grid',
   priorityInitialImages = true,
+  between,
 }: {
   initialItems: ShopProduct[]
   total: number
@@ -37,6 +38,8 @@ export function InfiniteProducts({
    * turn this off so below-the-fold cards do not compete for bandwidth.
    */
   priorityInitialImages?: boolean
+  /** Banner after every `after` goods, or once. `stat`: its name in the statistics of blocks. */
+  between?: { node: ReactNode; after: number; again: boolean; wide: boolean; stat?: string }
 }) {
   const { dict } = useI18n()
   const perPage = params.perPage ?? 24
@@ -85,12 +88,20 @@ export function InfiniteProducts({
   return (
     <div className="space-y-6">
       <div className={gridClassName}>
-        {items.map((p, i) => (
+        {items.map((p, i) => {
+          const place = between && (i + 1) % between.after === 0 && (between.again || i + 1 === between.after)
           // On catalogue pages the first row can be the LCP. The homepage
           // passes false because its hero is the LCP and this grid is far
           // below the fold.
-          <ProductCard key={p.id} product={p} priority={priorityInitialImages && i < 2} />
-        ))}
+          const card = <ProductCard key={p.id} product={p} priority={priorityInitialImages && i < 2} />
+          if (!place) return card
+          return (
+            <Fragment key={p.id}>
+              {card}
+              <div data-stat={between.stat} className={between.wide ? 'col-span-full' : undefined}>{between.node}</div>
+            </Fragment>
+          )
+        })}
       </div>
 
       {!done && (

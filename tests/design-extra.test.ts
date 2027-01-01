@@ -6,7 +6,7 @@ import { contrast } from '@/lib/design/color'
 import { MAX_MENU, normalizeDesign } from '@/lib/design/config'
 import { infoPage, normalizePages } from '@/lib/design/pages'
 import { normalizeTheme, themeCss } from '@/lib/design/theme'
-import { FOOTER, HEADER, MOBILE, themeWheel } from '@/lib/design/theme-extra'
+import { FOOTER, HEADER, MOBILE, TABLET, themeWheel } from '@/lib/design/theme-extra'
 import { getTemplate, TEMPLATES } from '@/lib/shop/templates'
 import { segmentTone, WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 
@@ -85,17 +85,17 @@ describe('menu, header, footer and phone', () => {
 
   it('every setting of a select or switch changes something', () => {
     const layout = read('app/(shop)/layout.tsx')
-    for (const field of [...HEADER, ...FOOTER, ...MOBILE]) {
+    for (const field of [...HEADER, ...FOOTER, ...MOBILE, ...TABLET]) {
       const value = field.kind === 'switch' ? true : field.kind === 'number' ? field.max : field.kind === 'select' ? field.options[1][0] : { uk: 'x', ru: '' }
       const theme = normalizeTheme({ [field.key]: value })
       expect(Object.keys(theme), field.key).toEqual([field.key])
-      if (field.key === 'mbTitle') continue
+      if (field.key === 'mbTitle' || field.key === 'tbTitle') continue
       expect(themeCss(getTemplate('warm'), theme) !== '' || layout.includes(`'${field.key}'`), field.key).toBe(true)
     }
   })
 
   it('points only at classes the components have', () => {
-    const all = Object.fromEntries([...HEADER, ...FOOTER, ...MOBILE].map((f) => [f.key, f.kind === 'switch' ? true : f.kind === 'number' ? f.max : f.kind === 'select' ? f.options[1][0] : '']))
+    const all = Object.fromEntries([...HEADER, ...FOOTER, ...MOBILE, ...TABLET].map((f) => [f.key, f.kind === 'switch' ? true : f.kind === 'number' ? f.max : f.kind === 'select' ? f.options[1][0] : '']))
     const css = themeCss(getTemplate('warm'), normalizeTheme(all))
     const source = ['site-header', 'styled-header', 'site-footer', 'mobile-bottom-nav', 'contact-widget', 'product-card', 'blocks/parts', 'blocks/media-blocks']
       .map((f) => read(`components/shop/${f}.tsx`)).join('\n')
