@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { toast } from '@/lib/admin-toast'
 import { templateBlocks, type Block } from '@/lib/design/blocks'
+import type { Preset } from '@/lib/design/presets'
 import { BAR_FIELDS, type DesignConfig } from '@/lib/design/config'
 import { categoryPage, contentBlock, infoPage, isCategoryPage, pageKind, SHOP_PAGES, type ShopPage } from '@/lib/design/pages'
 import { activePlan } from '@/lib/design/plan-days'
@@ -167,6 +168,10 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
   const setBlocks = (next: Block[], pick?: string) => {
     putBlocks(next)
     if (pick !== undefined) setPicked(pick || null)
+  }
+  const applyPreset = ({ build, kit }: Preset) => {
+    set((c) => ({ ...c, blocks: build(), ...(kit && { template: kit.template, shop: { ...c.shop, ...kit.shop } }) }))
+    setPicked(null)
   }
   /** What the server answered is already stored: no need to send it back. */
   const replace = ({ config: next, stamp: now }: { config: DesignConfig; stamp: string }) => {
@@ -338,7 +343,7 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
               </label>
               <BlockList
                 key={page} page={page} blocks={blocks} picked={picked} disabled={disabled} custom={own !== null} stats={data.stats} empty={empty}
-                onPick={setPicked} onChange={setBlocks} onReset={() => { putBlocks(null); setPicked(null) }}
+                onPick={setPicked} onChange={setBlocks} onPreset={applyPreset} onReset={() => { putBlocks(null); setPicked(null) }}
               />
               {inside && (
                 <details key={`inside-${inside.id}`} open className="rounded-lg border border-border">

@@ -41,7 +41,7 @@ export type Design = {
 
 /**
  * Design of this request. The draft is shown only to staff allowed to edit it:
- * the header alone (set by proxy.ts for ?design-preview=1) opens nothing.
+ * the header alone (set by proxy.ts for ?design-preview=<value>) opens nothing.
  */
 export const getDesign = cache(async (): Promise<Design> => {
   const asked = (await headers()).get(PREVIEW_HEADER) === '1'

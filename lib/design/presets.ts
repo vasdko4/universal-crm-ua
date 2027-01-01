@@ -1,5 +1,6 @@
 import { newBlock, type Block } from '@/lib/design/blocks'
-import type { Localized, Text } from '@/lib/design/fields'
+import type { Localized, Text, Values } from '@/lib/design/fields'
+import type { TemplateId } from '@/lib/shop/templates'
 
 /**
  * Ready home pages to start from. Texts promise nothing the shop may not keep:
@@ -8,7 +9,11 @@ import type { Localized, Text } from '@/lib/design/fields'
 
 const t = (uk: string, ru: string): Localized => ({ uk, ru })
 
-export type Preset = { id: string; label: Text; about: Text; build: () => Block[] }
+export type Preset = {
+  id: string; label: Text; about: Text; build: () => Block[]
+  /** A trade with its own needs: the template and the insides of the pages come along with the blocks. */
+  kit?: { template: TemplateId; shop: Values }
+}
 
 const steps = () =>
   newBlock('steps', { title: t('Як замовити', 'Как заказать') }, [
@@ -65,6 +70,45 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'compact', label: ['Коротка', 'Короткая'], about: ['Одразу до товарів, для повторних покупців', 'Сразу к товарам, для постоянных покупателей'],
     build: () => [newBlock('categories'), newBlock('recent'), newBlock('popular'), fresh('scroll'), newBlock('discounts'), newBlock('all')],
+  },
+  {
+    id: 'furniture', label: ['Меблевий магазин', 'Мебельный магазин'],
+    about: [
+      'Шаблон «Меблі», головна, фільтри за розмірами, схема розмірів у товарі, збірка та підйом у замовленні',
+      'Шаблон «Мебель», главная, фильтры по размерам, схема размеров в товаре, сборка и подъём в заказе',
+    ],
+    build: () => [
+      newBlock('hero'), newBlock('categories'), newBlock('popular'),
+      look(newBlock('media', {
+        eyebrow: t('Підбір', 'Подбор'), title: t('Допоможемо вписати меблі у вашу кімнату', 'Поможем вписать мебель в вашу комнату'),
+        text: t(
+          'Надішліть розміри кімнати або фото місця. Підкажемо, що стане за габаритами та пасуватиме за кольором.',
+          'Пришлите размеры комнаты или фото места. Подскажем, что станет по габаритам и подойдёт по цвету.',
+        ),
+        button: t('Написати нам', 'Написать нам'), link: '/kontakty',
+      }), { bg: 'soft' }),
+      fresh(),
+      newBlock('steps', { title: t('Як купити меблі', 'Как купить мебель') }, [
+        { title: t('Зніміть розміри', 'Снимите размеры'), text: t('Виміряйте місце, двері та ліфт: великі речі мають пройти', 'Измерьте место, двери и лифт: крупные вещи должны пройти') },
+        { title: t('Оберіть модель', 'Выберите модель'), text: t('У каталозі є фільтри за шириною, висотою та глибиною', 'В каталоге есть фильтры по ширине, высоте и глубине') },
+        { title: t('Узгодьте деталі', 'Согласуйте детали'), text: t('Уточнимо наявність, колір, доставку та збірку', 'Уточним наличие, цвет, доставку и сборку') },
+        { title: t('Огляньте й прийміть', 'Осмотрите и примите'), text: t('Перевірте комплект і поверхні під час отримання', 'Проверьте комплект и поверхности при получении') },
+      ]),
+      newBlock('discounts'), reviews(),
+      newBlock('faq', { title: t('Питання про меблі', 'Вопросы о мебели') }, [
+        { title: t('Чи поміститься річ у мене вдома?', 'Поместится ли вещь у меня дома?'), text: t('На сторінці товару впишіть розміри свого місця, і сайт порівняє їх із розмірами меблів.', 'На странице товара впишите размеры своего места, и сайт сравнит их с размерами мебели.') },
+        { title: t('Чи можна замовити збірку?', 'Можно ли заказать сборку?'), text: t('Позначте потрібні послуги під час оформлення замовлення. Вартість підтвердить менеджер.', 'Отметьте нужные услуги при оформлении заказа. Стоимость подтвердит менеджер.') },
+        { title: t('Чи такий колір, як на фото?', 'Такой ли цвет, как на фото?'), text: t('Екрани показують колір по-різному. Якщо відтінок важливий, напишіть нам до замовлення.', 'Экраны показывают цвет по-разному. Если оттенок важен, напишите нам до заказа.') },
+      ]),
+      look(question(), { bg: 'primary' }),
+    ],
+    kit: {
+      template: 'furniture',
+      shop: {
+        pdSizes: true, pdPhoto: 'wide', pdView: 'open', ctFurniture: true, ctFilters: 'side',
+        coServices: t('Збірка меблів\nПідйом на поверх', 'Сборка мебели\nПодъём на этаж'),
+      },
+    },
   },
 ]
 

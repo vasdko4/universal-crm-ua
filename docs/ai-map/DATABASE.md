@@ -108,14 +108,14 @@ flowchart LR
 | [payment_methods](#payment_methods) | paymentMethods | 8 | 8 | 1 |
 | [payments](#payments) | payments | 19 | 19 | 10 |
 | [product_category](#product_category) | productCategory | 4 | 12 | 8 |
-| [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
+| [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 13 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 6 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 16 | 11 | 8 |
 | [product_variants](#product_variants) | productVariants | 11 | 24 | 8 |
-| [products](#products) | products | 49 | 86 | 32 |
+| [products](#products) | products | 49 | 87 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
@@ -535,7 +535,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_characteristics_product_id` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#runImportBatch`, `lib/prom/sync.ts#applyCharacteristics`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/products.ts#getProduct`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/api/admin/products/export/route.ts#GET`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/queries.ts#legacyProductSearchCondition`, `lib/shop/queries.ts#productSearchCondition`, `lib/shop/queries.ts#characteristicFilterCondition`, `lib/shop/queries.ts#withListingSizes` и ещё 4
+- Читают: `app/actions/products.ts#getProduct`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/api/admin/products/export/route.ts#GET`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/queries.ts#legacyProductSearchCondition`, `lib/shop/queries.ts#productSearchCondition`, `lib/shop/queries.ts#characteristicFilterCondition`, `lib/shop/queries.ts#withListingSizes` и ещё 5
 
 ### product_group_items
 
@@ -601,7 +601,7 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#duplicateProduct` и ещё 20
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/design.ts#getDesignProducts` и ещё 78
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/design.ts#getDesignProducts` и ещё 79
 
 ### promotion_reservations
 

@@ -5,7 +5,8 @@ import { singleFlight } from '@/lib/cache/single-flight'
 import { and, asc, desc, eq, gt, ilike, inArray, isNotNull, isNull, lte, ne, notInArray, or, sql, type SQL } from 'drizzle-orm'
 import type { Locale } from '@/lib/i18n/config'
 import { sanitizeSearch } from '@/lib/api/helpers'
-import { searchTokens, type CharFilter, type CatalogFacet, type CatalogFacetValue } from '@/lib/shop/catalog-search'
+import { searchTokens, type CharFilter, type CatalogFacet, type CatalogFacetValue, FURNITURE_KEYS } from '@/lib/shop/catalog-search'
+import { productDimensions, sideLabel, sideOfFacet, SIZE_RANGES, SIZE_SIDES, sizeRange, type Dimensions } from '@/lib/shop/dimensions'
 import { REVIEWS_SHOWN } from '@/lib/shop/review-summary'
 import { DEMO_SLUGS } from '@/lib/demo-catalog'
 import { variantSkuMatches } from '@/lib/products/variant-sku-match'
@@ -629,6 +630,8 @@ export type CatalogParams = {
   hideOutOfStock?: boolean
   /** Prom characteristic facets, e.g. size / voltage / brand. */
   charFilters?: CharFilter[]
+  /** Also offer the filters of a furniture shop (sizes, upholstery, doors). */
+  furniture?: boolean
   page?: number
   perPage?: number
   locale?: Locale
@@ -670,8 +673,14 @@ async function catalogConditions(params: CatalogParams): Promise<{ conditions: (
       conditions.push(oldPriceCond)
     }
   }
-  const charWhere = characteristicFilterCondition(params.charFilters)
+  const charWhere = characteristicFilterCondition(params.charFilters?.filter((f) => !sideOfFacet(f.name)))
   if (charWhere) conditions.push(charWhere)
+  const sizes = params.charFilters?.filter((f) => sideOfFacet(f.name)) ?? []
+  if (sizes.length > 0) {
+    const ids = [...(await readDimensions())].filter(([, own]) => hasSizes(own, sizes)).map(([id]) => id)
+    if (ids.length === 0) return { conditions: null, popularFallback: false }
+    conditions.push(inArray(products.id, ids))
+  }
 
   // "Popular" is meant to be manually curated (admin center), but imports
   // (e.g. Prom.ua) never set this flag, so a strict filter here would leave
@@ -782,12 +791,12 @@ async function _getCatalogProducts(params: CatalogParams = {}) {
  * available bounds instead of empty placeholders.
  */
 /** Only what filters the list, so that sorting and paging share one cache entry. */
-function filterParams({ categoryId, search, charFilters, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }: CatalogParams): CatalogParams {
-  return { categoryId, search, charFilters, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }
+function filterParams({ categoryId, search, charFilters, furniture, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }: CatalogParams): CatalogParams {
+  return { categoryId, search, charFilters, furniture, minPrice, maxPrice, inStockOnly, discountOnly, popularOnly }
 }
 
 export function getPriceBounds(params: CatalogParams = {}) {
-  const own = filterParams({ ...params, minPrice: undefined, maxPrice: undefined })
+  const own = filterParams({ ...params, furniture: undefined, minPrice: undefined, maxPrice: undefined })
   return cachedQuery(['price-bounds', JSON.stringify(own)], [CACHE_TAGS.catalog], () => _getPriceBounds(own))
 }
 
@@ -807,16 +816,56 @@ async function _getCatalogFacets(params: CatalogParams = {}): Promise<CatalogFac
   const key = (name: string) => name.trim().toLowerCase()
   const chosen = [...new Set(filters.map((f) => key(f.name)))]
   const [narrowed, ...own] = await Promise.all([
-    countCatalogFacets(params),
+    countFacets(params),
     ...chosen.map(async (name) => {
       const others = filters.filter((f) => key(f.name) !== name)
-      const facets = await countCatalogFacets({ ...params, charFilters: others })
+      const facets = await countFacets({ ...params, charFilters: others })
       return facets.filter((f) => key(f.name) === name)
     }),
   ])
-  return [...own.flat(), ...narrowed.filter((f) => !chosen.includes(key(f.name)))].sort((a, b) =>
-    a.name.localeCompare(b.name, 'uk'),
+  // Sizes go first, in the order people name them.
+  const place = (f: CatalogFacet) => {
+    const side = sideOfFacet(f.name)
+    return side ? SIZE_SIDES.indexOf(side) : SIZE_SIDES.length
+  }
+  return [...own.flat(), ...narrowed.filter((f) => !chosen.includes(key(f.name)))].sort(
+    (a, b) => place(a) - place(b) || a.name.localeCompare(b.name, 'uk'),
   )
+}
+
+const countFacets = async (params: CatalogParams): Promise<CatalogFacet[]> =>
+  params.furniture
+    ? (await Promise.all([countCatalogFacets(params), countSizeFacets(params)])).flat()
+    : countCatalogFacets(params)
+
+/** Sizes of every product that names them; the ways of writing them are read in lib/shop/dimensions.ts. */
+async function readDimensions(where?: SQL): Promise<Map<number, Dimensions>> {
+  const rows = await db
+    .select({ id: products.id, name: productCharacteristics.name, value: productCharacteristics.value })
+    .from(productCharacteristics)
+    .innerJoin(products, eq(products.id, productCharacteristics.productId))
+    .where(and(where ?? baseWhere, sql`${productCharacteristics.name} ~* '(ширина|висота|высота|глибина|глубина|довжина|длина|розмір|размер|габарит)'`))
+  const byProduct = new Map<number, { name: string; value: string }[]>()
+  for (const { id, ...row } of rows) byProduct.set(id, [...(byProduct.get(id) ?? []), row])
+  return new Map([...byProduct].map(([id, list]) => [id, productDimensions(list)]))
+}
+
+/** Ranges of one side are alternatives, different sides must all match. */
+function hasSizes(own: Dimensions, filters: CharFilter[]): boolean {
+  const ofSide = (f: CharFilter) => own[sideOfFacet(f.name)!]
+  const matches = (f: CharFilter) => ofSide(f) !== undefined && sizeRange(ofSide(f)!) === f.value
+  return filters.every((f) => filters.some((other) => sideOfFacet(other.name) === sideOfFacet(f.name) && matches(other)))
+}
+
+async function countSizeFacets(params: CatalogParams): Promise<CatalogFacet[]> {
+  const { conditions } = await catalogConditions(params)
+  if (!conditions) return []
+  const all = [...(await readDimensions(and(...conditions))).values()]
+  return SIZE_SIDES.flatMap((side) => {
+    const ranges = all.flatMap((own) => (own[side] ? [sizeRange(own[side])] : []))
+    const values = SIZE_RANGES.map((value) => ({ value, count: ranges.filter((r) => r === value).length })).filter((v) => v.count > 0)
+    return values.length > 0 ? [{ name: sideLabel(side, 'uk'), values }] : []
+  })
 }
 
 async function countCatalogFacets(params: CatalogParams): Promise<CatalogFacet[]> {
@@ -841,6 +890,7 @@ async function countCatalogFacets(params: CatalogParams): Promise<CatalogFacet[]
           'колір','цвет','color',
           'потужність','мощность',
           'матеріал','материал'
+          ${params.furniture ? sql`, ${sql.join(FURNITURE_KEYS.map((k) => sql`${k}`), sql`, `)}` : sql``}
         )`,
         sql`${productCharacteristics.value} <> ''`,
       ),
@@ -848,7 +898,7 @@ async function countCatalogFacets(params: CatalogParams): Promise<CatalogFacet[]
     .groupBy(productCharacteristics.name, productCharacteristics.value)
     .having(sql`count(DISTINCT ${products.id}) >= 2`)
     .orderBy(productCharacteristics.name, desc(sql`count(DISTINCT ${products.id})`), productCharacteristics.value)
-    .limit(80)
+    .limit(params.furniture ? 240 : 80)
   const grouped = new Map<string, CatalogFacetValue[]>()
   for (const row of rows) {
     const name = String(row.name ?? '').trim()

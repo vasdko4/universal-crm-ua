@@ -149,6 +149,10 @@ A template = palette + fonts + texts on top of one of 7 art directions
   reason comes from `lib/action-failure.ts` and a silent server is asked again by itself.
   Own fonts: `design_fonts`, named `own:<id>` in the theme. Views and presses of blocks:
   `data-stat` + `block-stats.tsx` → `design_clicks`, numbers per day, nothing about people.
+- Furniture shop: preset `furniture` in `presets.ts` carries a `kit` (template + `config.shop`).
+  Sizes come from characteristics only, read by `lib/shop/dimensions.ts` (mm, cm, m, "ШхВхГ"); the
+  parcel sizes of the product form are never shown. `pdSizes` = scheme and "does it fit",
+  `ctFurniture` = range and material filters, `coServices` = services that go into the order note.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server

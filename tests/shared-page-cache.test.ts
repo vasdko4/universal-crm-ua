@@ -19,6 +19,8 @@ describe('pages a CDN may keep for everybody', () => {
     const [a, b] = [value(), value()]
     expect(a).not.toBe(b)
     expect(isPreviewValue(a)).toBe(true)
+    // Without https the browser has no crypto.randomUUID, and the constructor did not open.
+    expect(read('lib/design/preview.ts')).not.toContain('crypto.randomUUID()')
     expect([null, '', 'a b', 'x'.repeat(41)].some(isPreviewValue)).toBe(false)
   })
 })

@@ -91,6 +91,7 @@ export default async function CheckoutPage({
   }))
 
   const own = reader((await getDesign()).shop, locale)
+  const lines = (key: string, max: number) => [...new Set(own.text(key).split('\n').map((l) => l.trim()).filter(Boolean))].slice(0, max)
 
   return (
     <PageBlocks page="checkout" locale={locale}>
@@ -99,7 +100,7 @@ export default async function CheckoutPage({
       <CheckoutFlow
         texts={{
           delivery: own.text('coDelivery'), payment: own.text('coPayment'),
-          trust: own.on('coNoTrust') ? null : own.text('coTrust').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3),
+          trust: own.on('coNoTrust') ? null : lines('coTrust', 3), services: lines('coServices', 6),
         }}
         deliveryMethods={deliveries}
         paymentMethods={payments}

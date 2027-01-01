@@ -83,13 +83,13 @@ export default async function CatalogPage({
   const sp = await searchParams
   const { locale, dict } = await getServerDictionary()
   const params = { ...parseParams(sp), page: 1 }
+  const { shop } = await getDesign()
   const [{ items, total, page, perPage }, categories, priceBounds, facets] = await Promise.all([
     getCatalogProducts({ ...params, locale }),
     getShopCategories(locale),
     getPriceBounds(params),
-    getCatalogFacets(params),
+    getCatalogFacets({ ...params, furniture: shop.ctFurniture === true }),
   ])
-  const { shop } = await getDesign()
   const topCategories = shop.ctNoChips === true ? [] : categories.filter((c) => !c.parentId)
 
   // Admin SEO settings (if configured) take priority over env vars, matching

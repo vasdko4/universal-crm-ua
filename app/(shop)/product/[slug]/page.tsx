@@ -4,6 +4,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ProductDescription } from '@/components/shop/product-description'
+import { ProductDimensions } from '@/components/shop/product-dimensions'
+import { productDimensions } from '@/lib/shop/dimensions'
 import { ProductTabs } from '@/components/shop/product-tabs'
 import { ProductCard } from '@/components/shop/product-card'
 import { FrequentlyBoughtTogether } from '@/components/shop/frequently-bought-together'
@@ -229,6 +231,7 @@ export default async function ProductPage({
     if (!order.includes('info')) order.unshift('info')
     if (!tabs.includes('reviews')) tabs.push('reviews')
   }
+  const sizes = inside.on('pdSizes') ? productDimensions(characteristics) : {}
   const shows = (tab: string) => order.includes('info') && tabs.includes(tab)
 
   const productLd = {
@@ -399,6 +402,7 @@ export default async function ProductPage({
           stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}
         />
 
+        {Object.keys(sizes).length > 0 && <ProductDimensions sizes={sizes} />}
         {order.map((id) => <Fragment key={id}>{parts[id]}</Fragment>)}
       </div>
     </PageBlocks>

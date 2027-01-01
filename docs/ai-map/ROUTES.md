@@ -160,7 +160,7 @@
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
 | /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:74](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L74) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
-| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:144](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L144) |
+| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:146](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L146) |
 | /promotions | **нет** | design_plans, design_versions, order_items, orders, product_characteristics, product_group_items и ещё 4 | [promotions/page.tsx:60](../../app/%28shop%29/promotions/page.tsx#L60) |
 | /setup | **нет** | user | [setup/page.tsx:16](../../app/setup/page.tsx#L16) |
 | /sign-in | `getAdminUser`, `staffTwoFactorSatisfied` | store_settings, user | [sign-in/page.tsx:21](../../app/sign-in/page.tsx#L21) |
