@@ -94,7 +94,7 @@ export async function saveUserAddress(
   }
   if (
     input.deliveryMethod != null &&
-    !['nova_poshta', 'ukrposhta', 'courier', 'pickup'].includes(input.deliveryMethod)
+    !['nova_poshta', 'np_courier', 'ukrposhta', 'courier', 'pickup'].includes(input.deliveryMethod)
   ) {
     return { ok: false, error: 'invalid' }
   }

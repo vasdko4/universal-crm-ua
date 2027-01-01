@@ -37,7 +37,9 @@ INSERT INTO "customers" ("id", "first_name", "last_name", "phone", "email", "rel
 INSERT INTO "customers" ("id", "first_name", "last_name", "phone", "email", "reliability_score", "orders_count", "total_turnover", "last_order_date", "tags", "note", "created_at", "updated_at", "deleted_at") VALUES (7, 'Ivan', 'Petrenko', '380671112233', NULL, 100, 1, '44999.00', '2026-07-09T21:53:48.117Z', '[]'::jsonb, NULL, '2026-07-09T21:53:48.036Z', '2026-07-09T21:53:48.036Z', NULL) ON CONFLICT DO NOTHING;
 INSERT INTO "customers" ("id", "first_name", "last_name", "phone", "email", "reliability_score", "orders_count", "total_turnover", "last_order_date", "tags", "note", "created_at", "updated_at", "deleted_at") VALUES (8, 'Oleh', 'Shevchenko', '380671234567', NULL, 100, 1, '9999.00', '2026-07-09T22:06:38.567Z', '[]'::jsonb, NULL, '2026-07-09T22:06:38.504Z', '2026-07-09T22:06:38.504Z', NULL) ON CONFLICT DO NOTHING;
 
--- delivery_methods (2 rows)
+-- delivery_methods (4 rows)
+INSERT INTO "delivery_methods" ("id", "code", "name", "is_active", "is_removable", "config", "sort_order") VALUES (4, 'np_courier', 'Кур''єр Нової Пошти', false, true, '{}'::jsonb, 4) ON CONFLICT DO NOTHING;
+INSERT INTO "delivery_methods" ("id", "code", "name", "is_active", "is_removable", "config", "sort_order") VALUES (3, 'courier', 'Кур''єр', false, true, '{}'::jsonb, 3) ON CONFLICT DO NOTHING;
 INSERT INTO "delivery_methods" ("id", "code", "name", "is_active", "is_removable", "config", "sort_order", "created_at", "updated_at") VALUES (2, 'ukrposhta', 'Укрпошта', false, true, '{}'::jsonb, 2, '2026-07-09T18:28:52.957Z', '2026-07-09T18:28:52.957Z') ON CONFLICT DO NOTHING;
 INSERT INTO "delivery_methods" ("id", "code", "name", "is_active", "is_removable", "config", "sort_order", "created_at", "updated_at") VALUES (1, 'nova_poshta', 'Нова Пошта', true, false, '{"apiKey":""}'::jsonb, 1, '2026-07-09T18:28:52.957Z', '2026-07-09T18:28:52.957Z') ON CONFLICT DO NOTHING;
 

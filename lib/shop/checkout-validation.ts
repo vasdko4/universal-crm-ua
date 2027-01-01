@@ -18,9 +18,9 @@ import { looksLikeEmail } from '@/lib/text'
 import { toUuid } from '@/lib/shop/one-click'
 import { normalizeUaPhone } from '@/lib/shop/phone'
 
-export const CHECKOUT_DELIVERY_METHODS = ['nova_poshta', 'ukrposhta', 'courier', 'pickup'] as const
+export const CHECKOUT_DELIVERY_METHODS = ['nova_poshta', 'np_courier', 'ukrposhta', 'courier', 'pickup'] as const
 export const CHECKOUT_PAYMENT_METHODS = ['online', 'cod', 'prepay', 'cash', 'requisites'] as const
-export const CHECKOUT_COD_DELIVERY = ['nova_poshta', 'ukrposhta'] as const
+export const CHECKOUT_COD_DELIVERY = ['nova_poshta', 'np_courier', 'ukrposhta'] as const
 
 export const CHECKOUT_LIMITS = {
   maxItems: 50,
@@ -53,6 +53,7 @@ export type SanitizedCheckout = {
   deliveryBranch: string | null
   deliveryWarehouseRef: string | null
   deliveryAddress: string | null
+  deliveryFlat: string | null
   paymentMethod: string
   note: string | null
   promoCode: string | null
@@ -82,7 +83,7 @@ export function toIntInRange(v: unknown, min: number, max: number): number | nul
   return n
 }
 
-export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru'): CheckoutValidation {
+export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru', courierCash = false): CheckoutValidation {
   const L = CHECKOUT_LIMITS
   const t = getDictionary(locale).serverErrors
 
@@ -134,8 +135,8 @@ export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru
   if (!(CHECKOUT_PAYMENT_METHODS as readonly string[]).includes(paymentMethod)) {
     return { ok: false, error: t.invalidPaymentMethod }
   }
-  // Cash-on-delivery is only offered for branch deliveries (Nova / Ukrposhta).
-  if (paymentMethod === 'cod' && !(CHECKOUT_COD_DELIVERY as readonly string[]).includes(deliveryMethod)) {
+  // Cash on delivery: a post office, or the courier when the owner allowed it.
+  if (paymentMethod === 'cod' && !(deliveryMethod === 'courier' && courierCash) && !(CHECKOUT_COD_DELIVERY as readonly string[]).includes(deliveryMethod)) {
     return { ok: false, error: t.codRequiresBranchDelivery }
   }
 
@@ -163,6 +164,7 @@ export function validateCheckoutInput(input: CheckoutInput, locale: Locale = 'ru
       deliveryBranch: cap(input.deliveryBranch, L.branch),
       deliveryWarehouseRef: cap(input.deliveryWarehouseRef, L.cityRef),
       deliveryAddress: cap(input.deliveryAddress, L.address),
+      deliveryFlat: cap(input.deliveryFlat, 90),
       paymentMethod,
       note: cap(input.note, L.note),
       promoCode: cap(input.promoCode, L.promoCode),

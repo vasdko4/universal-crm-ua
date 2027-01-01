@@ -52,6 +52,9 @@ import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { decryptConfigSecrets, GATEWAY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { formatPrice } from '@/lib/shop/format'
+import { courierZone } from '@/lib/delivery/courier-zone'
+import { parseDoorAddress } from '@/lib/delivery/door-address'
+import { courierOptions } from '@/lib/delivery/google-places'
 import { deliveryPriceOf, quoteDelivery } from '@/lib/shop/delivery-price'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
 import { orderForReview } from '@/lib/reminders/reviews'
@@ -236,6 +239,8 @@ export type CheckoutInput = {
   deliveryBranch?: string
   deliveryWarehouseRef?: string
   deliveryAddress?: string
+  /** Kept apart from the address: the zone of the courier is asked about the house. */
+  deliveryFlat?: string
   paymentMethod: string
   note?: string
   promoCode?: string
@@ -403,7 +408,8 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   // plausible phone/email, rejects NaN / non-integer / oversized quantities
   // (NaN used to slip past the stock check: `p.quantity < NaN` is false) and
   // caps the number of cart lines. See lib/shop/checkout-validation.ts.
-  const validated = validateCheckoutInput(input, locale)
+  const courier = (await getActiveDeliveryMethods()).find((m) => m.code === 'courier')
+  const validated = validateCheckoutInput(input, locale, courierOptions(courier).cash)
   if (!validated.ok) return { success: false, error: validated.error }
   // Sanitized values are already trimmed/capped; null vs undefined is
   // equivalent for every downstream `?.` / `||` use in this function.
@@ -470,6 +476,16 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   }
   if (!activePayment.some((m) => m.code === input.paymentMethod)) {
     return { success: false, error: t.invalidPaymentMethod }
+  }
+
+  // The form asks the same, but an order can be sent without it.
+  let zoneUnknown = false
+  if (input.deliveryMethod === 'courier') {
+    const street = parseDoorAddress(input.deliveryAddress ?? '').street
+    const at = input.deliveryCityRef ? { cityRef: input.deliveryCityRef, street } : { address: input.deliveryAddress }
+    const { status } = await courierZone(courier, at, ip)
+    if (status === 'outside') return { success: false, error: t.courierOutside }
+    zoneUnknown = status === 'unknown'
   }
 
   // Load real products to compute authoritative prices and check availability.
@@ -711,7 +727,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
           deliveryCityRef: input.deliveryCityRef || null,
           deliveryBranch: input.deliveryBranch || null,
           deliveryWarehouseRef: input.deliveryWarehouseRef || null,
-          deliveryAddress: input.deliveryAddress || null,
+          deliveryAddress: [input.deliveryAddress, input.deliveryFlat].filter(Boolean).join(', ') || null,
           paymentMethod: input.paymentMethod,
           paymentStatus: 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
@@ -753,6 +769,14 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
         message: `Заказ оформлен через сайт (№${orderNumber})`,
         actor: customerName,
       })
+      if (zoneUnknown) {
+        await tx.insert(orderHistory).values({
+          orderId: created.id,
+          type: 'delivery',
+          message: 'Не вдалося перевірити, чи адреса в зоні кур\'єра: уточніть у покупця',
+          actor: 'Система',
+        })
+      }
 
       // 3.4.109: reserve the promo slots in the SAME transaction as the
       // order insert, on the same client (FIX-11: a pool connection cannot

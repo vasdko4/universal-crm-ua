@@ -346,6 +346,27 @@ export type Dictionary = {
     errBranch: string
     errUkrCity: string
     errUkrIndex: string
+    mCourier: string
+    mNpCourier: string
+    npCourierSubtitle: string
+    npCourierFixed: string
+    street: string
+    streetPlaceholder: string
+    house: string
+    errStreet: string
+    errHouse: string
+    zoneChecking: string
+    zoneInside: string
+    zoneUnknown: string
+    zoneOutside: string
+    zoneNpCourier: string
+    zoneNpBranch: string
+    mCodCourier: string
+    codCourierSubtitle: string
+    courierSubtitle: string
+    courierPriceLater: string
+    courierFlat: string
+    courierFlatPlaceholder: string
     courierAddress: string
     courierAddressPlaceholder: string
     errCourierAddress: string
@@ -610,6 +631,7 @@ export type Dictionary = {
     invalidEmail: string
     deliveryMethodRequired: string
     deliveryPlaceRequired: string
+    courierOutside: string
     paymentMethodRequired: string
     invalidDeliveryMethod: string
     invalidPaymentMethod: string
@@ -1026,8 +1048,29 @@ const uk: Dictionary = {
     errBranch: 'Вкажіть відділення',
     errUkrCity: 'Введіть місто',
     errUkrIndex: 'Введіть поштовий індекс відділення',
+    mCourier: "Кур'єр",
+    mNpCourier: "Кур'єр Нової Пошти",
+    npCourierFixed: 'За адресою по всій Україні',
+    npCourierSubtitle: 'За адресою по всій Україні. Доставку оплачуєте ви за тарифом Нової Пошти',
+    street: 'Вулиця',
+    streetPlaceholder: 'Почніть вводити назву',
+    house: 'Будинок',
+    errStreet: 'Введіть вулицю',
+    errHouse: 'Введіть номер будинку',
+    zoneChecking: 'Перевіряємо адресу',
+    zoneInside: "Наш кур'єр доставляє за цією адресою",
+    zoneUnknown: "Не вдалося перевірити адресу. Менеджер уточнить, чи доставляє туди наш кур'єр",
+    zoneOutside: "Наш кур'єр не доставляє за цією адресою. Виберіть доставку Новою Поштою",
+    zoneNpCourier: "Доставити кур'єром Нової Пошти",
+    zoneNpBranch: 'Доставити у відділення Нової Пошти',
+    mCodCourier: "Оплата кур'єру",
+    codCourierSubtitle: 'Коли отримаєте замовлення',
+    courierSubtitle: 'Привеземо за вашою адресою',
+    courierPriceLater: 'повідомить менеджер',
+    courierFlat: "Квартира, під'їзд, поверх",
+    courierFlatPlaceholder: "кв. 12, 2 під'їзд, 5 поверх",
     courierAddress: 'Адреса доставки',
-    courierAddressPlaceholder: 'Місто, вулиця, будинок, квартира',
+    courierAddressPlaceholder: 'Місто, вулиця, будинок',
     errCourierAddress: 'Введіть адресу для кур’єра',
     errPayment: 'Оберіть спосіб оплати',
     noPaymentMethods: 'Для цього способу доставки зараз немає способу оплати. Оберіть іншу доставку або зв’яжіться з нами.',
@@ -1288,6 +1331,7 @@ const uk: Dictionary = {
     invalidEmail: 'Вкажіть коректний email',
     deliveryMethodRequired: 'Оберіть спосіб доставки',
     deliveryPlaceRequired: 'Вкажіть місто та відділення або адресу доставки',
+    courierOutside: "Наш кур'єр не доставляє за цією адресою. Виберіть доставку Новою Поштою",
     paymentMethodRequired: 'Оберіть спосіб оплати',
     invalidDeliveryMethod: 'Невідомий спосіб доставки',
     invalidPaymentMethod: 'Невідомий спосіб оплати',
@@ -1709,8 +1753,29 @@ const ru: Dictionary = {
     errBranch: 'Укажите отделение',
     errUkrCity: 'Введите город',
     errUkrIndex: 'Введите почтовый индекс отделения',
+    mCourier: 'Курьер',
+    mNpCourier: 'Курьер Новой Почты',
+    npCourierFixed: 'По адресу по всей Украине',
+    npCourierSubtitle: 'По адресу по всей Украине. Доставку оплачиваете вы по тарифу Новой Почты',
+    street: 'Улица',
+    streetPlaceholder: 'Начните вводить название',
+    house: 'Дом',
+    errStreet: 'Введите улицу',
+    errHouse: 'Введите номер дома',
+    zoneChecking: 'Проверяем адрес',
+    zoneInside: 'Наш курьер доставляет по этому адресу',
+    zoneUnknown: 'Не удалось проверить адрес. Менеджер уточнит, доставляет ли туда наш курьер',
+    zoneOutside: 'Наш курьер не доставляет по этому адресу. Выберите доставку Новой Почтой',
+    zoneNpCourier: 'Доставить курьером Новой Почты',
+    zoneNpBranch: 'Доставить в отделение Новой Почты',
+    mCodCourier: 'Оплата курьеру',
+    codCourierSubtitle: 'Когда получите заказ',
+    courierSubtitle: 'Привезём по вашему адресу',
+    courierPriceLater: 'сообщит менеджер',
+    courierFlat: 'Квартира, подъезд, этаж',
+    courierFlatPlaceholder: 'кв. 12, 2 подъезд, 5 этаж',
     courierAddress: 'Адрес доставки',
-    courierAddressPlaceholder: 'Город, улица, дом, квартира',
+    courierAddressPlaceholder: 'Город, улица, дом',
     errCourierAddress: 'Введите адрес для курьера',
     errPayment: 'Выберите способ оплаты',
     noPaymentMethods: 'Для этого способа доставки сейчас нет способа оплаты. Выберите другую доставку или свяжитесь с нами.',
@@ -1971,6 +2036,7 @@ const ru: Dictionary = {
     invalidEmail: 'Укажите корректный email',
     deliveryMethodRequired: 'Выберите способ доставки',
     deliveryPlaceRequired: 'Укажите город и отделение или адрес доставки',
+    courierOutside: 'Наш курьер не доставляет по этому адресу. Выберите доставку Новой Почтой',
     paymentMethodRequired: 'Выберите способ оплаты',
     invalidDeliveryMethod: 'Неизвестный способ доставки',
     invalidPaymentMethod: 'Неизвестный способ оплаты',

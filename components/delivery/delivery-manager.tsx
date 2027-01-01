@@ -8,6 +8,7 @@ import { updateDeliveryMethod } from '@/app/actions/settings'
 import { loadNovaPoshtaSender } from '@/app/actions/nova-poshta'
 import type { DeliveryMethod } from '@/lib/db/schema'
 import { DeliveryPriceFields, type DeliveryPriceForm } from './delivery-price-fields'
+import { CourierCard } from './courier-card'
 import { NovaPoshtaSearch } from './nova-poshta-search'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -222,7 +223,11 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
   )
 }
 
-function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
+/** A method with nothing but a switch and a price. */
+function SimpleCard({ method, texts }: {
+  method: DeliveryMethod
+  texts: { title: string; desc: string; toggle: string; toggleDesc: string; on: string; off: string; priceHint?: string }
+}) {
   const router = useRouter()
   const { dict: t, canWrite } = useAdminI18n()
   const canEdit = canWrite('delivery')
@@ -233,7 +238,7 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
 
   function savePrice() {
     startTransition(async () => {
-      const result = await updateDeliveryMethod('ukrposhta', { isActive, config: { ...ownPrice } })
+      const result = await updateDeliveryMethod(method.code, { isActive, config: { ...ownPrice } })
       if (result.ok) {
         toast.success(result.message)
         router.refresh()
@@ -246,9 +251,9 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
   function handleToggle(next: boolean) {
     setIsActive(next)
     startTransition(async () => {
-      const result = await updateDeliveryMethod('ukrposhta', { isActive: next, config: {} })
+      const result = await updateDeliveryMethod(method.code, { isActive: next, config: {} })
       if (result.ok) {
-        toast.success(next ? t.delivery.toastUkrEnabled : t.delivery.toastUkrDisabled)
+        toast.success(next ? texts.on : texts.off)
         router.refresh()
       } else {
         toast.error(result.message)
@@ -265,8 +270,8 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
             <Truck className="size-5" />
           </div>
           <div>
-            <CardTitle className="text-base">{method.name}</CardTitle>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t.delivery.ukrDesc}</p>
+            <CardTitle className="text-base">{texts.title}</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground">{texts.desc}</p>
           </div>
         </div>
         {isActive ? (
@@ -278,14 +283,14 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-center justify-between rounded-lg border p-3">
           <div>
-            <Label htmlFor="ukr-active">{t.delivery.ukrToggleLabel}</Label>
-            <p className="text-xs text-muted-foreground">{t.delivery.ukrToggleDesc}</p>
+            <Label htmlFor={`${method.code}-active`}>{texts.toggle}</Label>
+            <p className="text-xs text-muted-foreground">{texts.toggleDesc}</p>
           </div>
           <div className="flex items-center gap-2">
             {isPending && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
             {canEdit && (
               <Switch
-                id="ukr-active"
+                id={`${method.code}-active`}
                 checked={isActive}
                 disabled={isPending}
                 onCheckedChange={handleToggle}
@@ -293,7 +298,7 @@ function UkrPoshtaCard({ method }: { method: DeliveryMethod }) {
             )}
           </div>
         </div>
-        <DeliveryPriceFields value={ownPrice} onChange={setOwnPrice} disabled={!canEdit} />
+        <DeliveryPriceFields value={ownPrice} onChange={setOwnPrice} disabled={!canEdit} hint={texts.priceHint} />
         <Button onClick={savePrice} disabled={isPending || !canEdit} className="self-end">
           <Save className="size-4" />
           {t.common.save}
@@ -308,6 +313,9 @@ export function DeliveryManager({ methods }: { methods: DeliveryMethod[] }) {
   const canEdit = canWrite('delivery')
   const novaPoshta = methods.find((m) => m.code === 'nova_poshta')
   const ukrPoshta = methods.find((m) => m.code === 'ukrposhta')
+  const npCourier = methods.find((m) => m.code === 'np_courier')
+  const d = t.delivery
+  const courier = methods.find((m) => m.code === 'courier')
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
@@ -320,7 +328,25 @@ export function DeliveryManager({ methods }: { methods: DeliveryMethod[] }) {
       </header>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {novaPoshta && <NovaPoshtaCard method={novaPoshta} />}
-        {ukrPoshta && <UkrPoshtaCard method={ukrPoshta} />}
+        {ukrPoshta && (
+          <SimpleCard
+            method={ukrPoshta}
+            texts={{
+              title: ukrPoshta.name, desc: d.ukrDesc, toggle: d.ukrToggleLabel, toggleDesc: d.ukrToggleDesc,
+              on: d.toastUkrEnabled, off: d.toastUkrDisabled,
+            }}
+          />
+        )}
+        {npCourier && (
+          <SimpleCard
+            method={npCourier}
+            texts={{
+              title: d.npCourierTitle, desc: d.npCourierDesc, toggle: d.npCourierToggle, toggleDesc: d.npCourierToggleDesc,
+              on: d.npCourierOn, off: d.npCourierOff, priceHint: d.npCourierPriceHint,
+            }}
+          />
+        )}
+        {courier && <CourierCard method={courier} />}
       </div>
     </div>
   )

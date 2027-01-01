@@ -177,6 +177,7 @@ export function buildOrderMessage(
 
   const CARRIERS: Record<string, { label: string }> = {
     nova_poshta: { label: L.nova },
+    np_courier: { label: getDeliveryMethodLabel('np_courier', loc) ?? '' },
     ukrposhta: { label: L.ukr },
     courier: { label: getDeliveryMethodLabel('courier', loc) ?? '' },
     pickup: { label: getDeliveryMethodLabel('pickup', loc) ?? '' },

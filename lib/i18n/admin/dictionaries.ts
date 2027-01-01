@@ -456,6 +456,7 @@ export type AdminDictionary = {
     nova_poshta: string
     ukrposhta: string
     courier: string
+    np_courier: string
     pickup: string
   }
   messengers: {
@@ -1224,6 +1225,43 @@ export type AdminDictionary = {
     npSenderRef: string
     npSenderAddressRef: string
     npContactSenderRef: string
+    courierTitle: string
+    zoneTitle: string
+    mapCloser: string
+    mapFarther: string
+    zoneAll: string
+    zoneCircle: string
+    zoneArea: string
+    zoneCircleHint: string
+    zoneAreaHint: string
+    zoneKm: string
+    zoneUndo: string
+    zoneNote: string
+    zoneCircleInvalid: string
+    zoneAreaInvalid: string
+    npCourierTitle: string
+    npCourierDesc: string
+    npCourierToggle: string
+    npCourierToggleDesc: string
+    npCourierOn: string
+    npCourierOff: string
+    npCourierPriceHint: string
+    courierDesc: string
+    courierToggle: string
+    courierCash: string
+    courierCashHint: string
+    courierNoteUk: string
+    courierNoteRu: string
+    courierNoteHint: string
+    courierPriceHint: string
+    courierGoogle: string
+    courierGoogleHint: string
+    courierKey: string
+    courierDaily: string
+    courierDailyHint: string
+    courierDailyInvalid: string
+    courierCheck: string
+    courierKeyWorks: string
     ukrDesc: string
     ukrToggleLabel: string
     ukrToggleDesc: string
@@ -3109,6 +3147,7 @@ const uk: AdminDictionary = {
     nova_poshta: 'Нова Пошта',
     ukrposhta: 'Укрпошта',
     courier: "Кур'єр",
+    np_courier: "Кур'єр Нової Пошти",
     pickup: 'Самовивіз',
   },
   messengers: {
@@ -3912,6 +3951,43 @@ const uk: AdminDictionary = {
     npSenderRef: 'Ref відправника',
     npSenderAddressRef: 'Ref адреси відправника',
     npContactSenderRef: 'Ref контакту відправника',
+    courierTitle: "Кур'єр",
+    mapCloser: 'Ближче',
+    mapFarther: 'Далі',
+    zoneTitle: "Куди доставляє кур'єр",
+    zoneAll: 'Будь-куди',
+    zoneCircle: 'Точка й відстань',
+    zoneArea: 'Область на карті',
+    zoneCircleHint: "Натисніть на карті, звідки їде кур'єр, і вкажіть відстань.",
+    zoneAreaHint: 'Натискайте на карті точку за точкою навколо області, щонайменше три.',
+    zoneKm: 'Відстань, км',
+    zoneUndo: 'Прибрати останню точку',
+    zoneNote: 'За межами цієї зони сайт запропонує Нову Пошту. Без ключа Google перевіряється вулиця загалом, із ключем і конкретний будинок.',
+    zoneCircleInvalid: 'Поставте точку на карті й вкажіть відстань у кілометрах',
+    zoneAreaInvalid: 'Поставте на карті щонайменше три точки',
+    npCourierTitle: "Кур'єр Нової Пошти",
+    npCourierDesc: 'Додому по всій Україні',
+    npCourierToggle: "Показувати кур'єра Нової Пошти",
+    npCourierToggleDesc: 'ТТН для таких замовлень сайт не створює: оформіть її самі й впишіть номер у замовлення.',
+    npCourierOn: "Кур'єра Нової Пошти увімкнено",
+    npCourierOff: "Кур'єра Нової Пошти вимкнено",
+    npCourierPriceHint: 'Порожньо: покупець платить Новій Пошті за її тарифом.',
+    courierDesc: "Ваш кур'єр або служба доставки за адресою покупця",
+    courierToggle: "Показувати кур'єра при оформленні",
+    courierCash: "Оплата кур'єру при отриманні",
+    courierCashHint: 'Працює, якщо в «Платежі» увімкнено накладений платіж.',
+    courierNoteUk: 'Де й коли возить, українською',
+    courierNoteRu: 'Те саме російською',
+    courierNoteHint: 'Покупець бачить це під назвою способу. Наприклад: «Київ, щодня з 10 до 20».',
+    courierPriceHint: 'Порожньо: покупець бачить, що ціну доставки повідомить менеджер.',
+    courierGoogle: 'Підказки адрес Google',
+    courierGoogleHint: 'Покупець починає вводити вулицю й вибирає адресу зі списку. Потрібен ключ з увімкненим Places API (New) і платіжним акаунтом. Обмежте ключ цим API та IP-адресою сервера. Без ключа адресу вводять вручну.',
+    courierKey: 'Ключ Google',
+    courierDaily: 'Запитів на добу, не більше',
+    courierDailyHint: 'Google дає 10 000 безкоштовних на місяць, 300 на добу їх не перевищать.',
+    courierDailyInvalid: 'Вкажіть кількість запитів цілим числом',
+    courierCheck: 'Перевірити ключ',
+    courierKeyWorks: 'Ключ працює: {address}',
     ukrDesc: 'Доставка поштовими відділеннями Укрпошти',
     ukrToggleLabel: 'Доставка Укрпоштою',
     ukrToggleDesc: 'Клієнти зможуть обрати доставку Укрпоштою під час оформлення',
@@ -5818,6 +5894,7 @@ const ru: AdminDictionary = {
     nova_poshta: 'Нова Пошта',
     ukrposhta: 'Укрпошта',
     courier: 'Курьер',
+    np_courier: 'Курьер Новой Почты',
     pickup: 'Самовывоз',
   },
   messengers: {
@@ -6621,6 +6698,43 @@ const ru: AdminDictionary = {
     npSenderRef: 'Ref отправителя',
     npSenderAddressRef: 'Ref адреса отправителя',
     npContactSenderRef: 'Ref контакта отправителя',
+    courierTitle: 'Курьер',
+    mapCloser: 'Ближе',
+    mapFarther: 'Дальше',
+    zoneTitle: 'Куда доставляет курьер',
+    zoneAll: 'Куда угодно',
+    zoneCircle: 'Точка и расстояние',
+    zoneArea: 'Область на карте',
+    zoneCircleHint: 'Нажмите на карте, откуда едет курьер, и укажите расстояние.',
+    zoneAreaHint: 'Нажимайте на карте точку за точкой вокруг области, минимум три.',
+    zoneKm: 'Расстояние, км',
+    zoneUndo: 'Убрать последнюю точку',
+    zoneNote: 'За пределами этой зоны сайт предложит Новую Почту. Без ключа Google проверяется улица в целом, с ключом и конкретный дом.',
+    zoneCircleInvalid: 'Поставьте точку на карте и укажите расстояние в километрах',
+    zoneAreaInvalid: 'Поставьте на карте минимум три точки',
+    npCourierTitle: 'Курьер Новой Почты',
+    npCourierDesc: 'На дом по всей Украине',
+    npCourierToggle: 'Показывать курьера Новой Почты',
+    npCourierToggleDesc: 'ТТН для таких заказов сайт не создаёт: оформите её сами и впишите номер в заказ.',
+    npCourierOn: 'Курьер Новой Почты включён',
+    npCourierOff: 'Курьер Новой Почты выключен',
+    npCourierPriceHint: 'Пусто: покупатель платит Новой Почте по её тарифу.',
+    courierDesc: 'Ваш курьер или служба доставки по адресу покупателя',
+    courierToggle: 'Показывать курьера при оформлении',
+    courierCash: 'Оплата курьеру при получении',
+    courierCashHint: 'Работает, если в «Платежи» включён наложенный платёж.',
+    courierNoteUk: 'Где и когда возит, на украинском',
+    courierNoteRu: 'То же на русском',
+    courierNoteHint: 'Покупатель видит это под названием способа. Например: «Киев, ежедневно с 10 до 20».',
+    courierPriceHint: 'Пусто: покупатель видит, что цену доставки сообщит менеджер.',
+    courierGoogle: 'Подсказки адресов Google',
+    courierGoogleHint: 'Покупатель начинает вводить улицу и выбирает адрес из списка. Нужен ключ с включённым Places API (New) и платёжным аккаунтом. Ограничьте ключ этим API и IP-адресом сервера. Без ключа адрес вводят вручную.',
+    courierKey: 'Ключ Google',
+    courierDaily: 'Запросов в сутки, не больше',
+    courierDailyHint: 'Google даёт 10 000 бесплатных в месяц, 300 в сутки их не превысят.',
+    courierDailyInvalid: 'Укажите количество запросов целым числом',
+    courierCheck: 'Проверить ключ',
+    courierKeyWorks: 'Ключ работает: {address}',
     ukrDesc: 'Доставка почтовыми отделениями Укрпошты',
     ukrToggleLabel: 'Доставка Укрпоштой',
     ukrToggleDesc: 'Клиенты смогут выбрать доставку Укрпоштой при оформлении',

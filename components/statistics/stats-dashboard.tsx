@@ -88,6 +88,7 @@ const STATUS_COLORS: Record<string, string> = {
 function methodLabels(t: AdminDictionary): Record<string, string> {
   return {
     nova_poshta: t.statistics.methodNovaPoshta,
+    np_courier: t.deliveryMethods.np_courier,
     ukrposhta: t.statistics.methodUkrposhta,
     pickup: t.statistics.methodPickup,
     courier: t.statistics.methodCourier,

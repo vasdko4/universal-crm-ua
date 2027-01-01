@@ -47,6 +47,10 @@ import { cn } from '@/lib/utils'
 import { GoogleAdsPurchase, trackBeginCheckout, trackAddShippingInfo, trackAddPaymentInfo } from '@/components/shop/google-ads'
 import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
 import { latestCode } from '@/lib/shop/wheel-storage'
+import { checkCourierZone, searchCourierAddress, searchStreets } from '@/app/actions/courier'
+import type { ZoneAnswer } from '@/lib/delivery/courier-zone'
+import { formatDoorAddress, parseDoorAddress } from '@/lib/delivery/door-address'
+import { AddressInput } from '@/components/shop/address-input'
 import { quoteDelivery, type DeliveryPrice } from '@/lib/shop/delivery-price'
 import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
@@ -78,6 +82,7 @@ type Method = {
   name: string
   requisites?: import('@/lib/payments/public-requisites').PublicRequisites | null
   deliveryPrice?: DeliveryPrice
+  courier?: { cash: boolean; search: boolean; note: string; zone: boolean }
 }
 
 type NpCity = { ref: string; name: string; area: string; deliveryCityRef: string }
@@ -123,11 +128,20 @@ export function CheckoutFlow({
   const lp = (p: string) => localizedPath(p, locale)
 
   // Localize well-known delivery/payment methods by code; fall back to the DB name for custom ones.
+  const [delivery, setDelivery] = useState<string>(deliveryMethods[0]?.code ?? '')
+  const isCourier = delivery === 'courier'
+  const courier = deliveryMethods.find((m) => m.code === 'courier')?.courier
+  const courierSearch = !!courier?.search
+  // With a price of the shop the buyer does not pay Nova Poshta.
+  const npCourierText = deliveryMethods.some((m) => m.code === 'np_courier' && m.deliveryPrice?.price == null && m.deliveryPrice?.freeFrom == null) ? t.npCourierSubtitle : t.npCourierFixed
+  const npFallback = ['np_courier', 'nova_poshta'].find((code) => deliveryMethods.some((m) => m.code === code)) ?? delivery
   const methodLabel = (code: string, fallback: string) => {
     const map: Record<string, string> = {
       nova_poshta: t.mNovaPoshta,
       ukrposhta: t.mUkrposhta,
-      cod: t.mCod,
+      courier: t.mCourier,
+      np_courier: t.mNpCourier,
+      cod: isCourier ? t.mCodCourier : t.mCod,
       online: t.mOnline,
       requisites: t.mRequisites,
     }
@@ -237,7 +251,6 @@ export function CheckoutFlow({
   // the total the customer will actually pay.
   const combined = combineDiscounts(subtotal, applied, autoDiscount)
   const discount = combined.total
-  const [delivery, setDelivery] = useState<string>(deliveryMethods[0]?.code ?? '')
   const deliveryQuote = quoteDelivery(
     deliveryMethods.find((m) => m.code === delivery)?.deliveryPrice ?? { price: null, freeFrom: null },
     cents(subtotal - discount),
@@ -347,6 +360,11 @@ export function CheckoutFlow({
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null)
   const [saveAddr, setSaveAddr] = useState(false)
   const [courierAddress, setCourierAddress] = useState('')
+  const [courierFlat, setCourierFlat] = useState('')
+  const [street, setStreet] = useState('')
+  const [house, setHouse] = useState('')
+  /** The last answer about the zone and the address it was about. */
+  const [zone, setZone] = useState<{ at: string; answer: ZoneAnswer | null } | null>(null)
 
   // Locally managed copy of saved addresses so we can remove one without a
   // full page reload.
@@ -383,6 +401,15 @@ export function CheckoutFlow({
     if (a.deliveryMethod === 'ukrposhta') {
       setUpCity(a.city || '')
       setUpIndex(a.postIndex || '')
+    } else if (a.deliveryMethod === 'courier' || a.deliveryMethod === 'np_courier') {
+      const parts = parseDoorAddress(a.branch || '')
+      setCourierAddress([a.city, a.branch].filter(Boolean).join(', '))
+      setStreet(parts.street)
+      setHouse(parts.house)
+      // The line for Google already holds the flat.
+      setCourierFlat(courierSearch ? '' : parts.flat)
+      setCityQuery(a.city || '')
+      setCity(a.city ? { ref: a.cityRef || '', name: a.city, area: a.city, deliveryCityRef: '' } : null)
     } else {
       // Nova Poshta: prefill the free-text city + branch fields.
       // A branch picked for the previous address must not go with this one.
@@ -427,16 +454,51 @@ export function CheckoutFlow({
 
   const isNova = delivery === 'nova_poshta'
   const isUkr = delivery === 'ukrposhta'
-  const isCourier = delivery === 'courier'
+  const isNpCourier = delivery === 'np_courier'
+  // City, street and house from the Nova Poshta directory: always for its own courier, for ours when there is no Google.
+  const isDoorForm = isNpCourier || (isCourier && !courierSearch)
+  const toDoor = isNpCourier || isCourier
+  const needsNpCity = isNova || isDoorForm
+  const doorLine = isDoorForm ? formatDoorAddress({ street, house, flat: '' }) : courierAddress.trim()
+  const doorPlace = [doorLine, courierFlat.trim()].filter(Boolean).join(', ')
+  const doorFilled = isDoorForm ? !!city && !!street.trim() && !!house.trim() : !!courierAddress.trim()
+  const zoneAt = isDoorForm ? `${city?.ref ?? ''}|${street.trim()}` : courierAddress.trim()
+  const zoneAnswer = isCourier && courier?.zone && zone?.at === zoneAt ? zone.answer : null
+  const isOutside = zoneAnswer?.status === 'outside'
+
+  /** Asks once about each address; the order is checked again by the server. */
+  async function askZone(at = zoneAt, streetNow = street): Promise<ZoneAnswer | null> {
+    if (!isCourier || !courier?.zone || at.length < 4) return null
+    if (zone?.at === at && zone.answer) return zone.answer
+    setZone({ at, answer: null })
+    const place = isDoorForm ? { cityRef: city?.ref, street: streetNow } : { address: at }
+    const answer = await checkCourierZone(place).catch((): ZoneAnswer => ({ status: 'unknown' }))
+    setZone((z) => (z?.at === at ? { at, answer } : z))
+    return answer
+  }
+
+  /** Outside of our zone the same address goes to Nova Poshta. */
+  function sendByNovaPoshta() {
+    if (!isDoorForm && zoneAnswer) {
+      setStreet(zoneAnswer.street ?? '')
+      setHouse(zoneAnswer.house ?? '')
+      setCity(null)
+      setCityQuery(zoneAnswer.city ?? '')
+    }
+    setFieldErrors({})
+    setError(null)
+    setDelivery(npFallback)
+  }
 
   // A delivery is "branch based" when it ships to a Nova Poshta / Ukrposhta
   // office. Cash-on-delivery (наложенный платёж) is only allowed for those.
-  const branchDelivery = delivery === 'nova_poshta' || delivery === 'ukrposhta'
+  const branchDelivery = delivery === 'nova_poshta' || delivery === 'np_courier' || delivery === 'ukrposhta'
 
-  // Cash-on-delivery is only offered for branch deliveries.
+  // And for the courier when the owner lets them take money.
+  const allowsCod = branchDelivery || (isCourier && !!courier?.cash)
   const availablePayments = useMemo(() => {
-    return paymentMethods.filter((m) => (m.code === 'cod' ? branchDelivery : true))
-  }, [paymentMethods, branchDelivery])
+    return paymentMethods.filter((m) => (m.code === 'cod' ? allowsCod : true))
+  }, [paymentMethods, allowsCod])
 
   // Pick a sane default payment, and clear an invalid one when rules change.
   // Adjusted during render (idempotent: only fires when the current value is
@@ -455,7 +517,7 @@ export function CheckoutFlow({
   const step2Done =
     step1Done &&
     !!delivery &&
-    (isNova ? !!city && !!branchQuery.trim() : isUkr ? !!upCity.trim() && !!upIndex.trim() : !isCourier || !!courierAddress.trim())
+    (isNova ? !!city && !!branchQuery.trim() : isUkr ? !!upCity.trim() && !!upIndex.trim() : !toDoor || (doorFilled && !isOutside))
   const step3Done = step2Done && !!payment
 
   // GA4 add_shipping_info: fired once per checkout-page visit when the
@@ -499,7 +561,7 @@ export function CheckoutFlow({
   // Debounced city search for Nova Poshta.
   const cityTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
-    if (!isNova) return
+    if (!needsNpCity) return
     if (city && cityQuery === city.name) return
     if (cityTimer.current) clearTimeout(cityTimer.current)
     if (cityQuery.trim().length < 2) {
@@ -524,7 +586,7 @@ export function CheckoutFlow({
       stale = true
       if (cityTimer.current) clearTimeout(cityTimer.current)
     }
-  }, [cityQuery, isNova, city])
+  }, [cityQuery, needsNpCity, city])
 
   const isPostomatName = (n: string) => /поштомат|почтомат/i.test(n)
   const branchSuggestions = useMemo(() => {
@@ -683,7 +745,17 @@ export function CheckoutFlow({
         firstErrorField ??= 'ukr-index'
       }
     }
-    if (isCourier && !courierAddress.trim()) {
+    if (isDoorForm) {
+      const need = (empty: boolean, key: string, text: string, id: string) => {
+        if (!empty) return
+        errors[key] = text
+        firstError ??= text
+        firstErrorField ??= id
+      }
+      need(!city, 'city', t.errCity, 'np-city')
+      need(!street.trim(), 'street', t.errStreet, 'door-street')
+      need(!house.trim(), 'house', t.errHouse, 'door-house')
+    } else if (isCourier && !courierAddress.trim()) {
       errors.courierAddress = t.errCourierAddress
       firstError ??= t.errCourierAddress
       firstErrorField ??= 'courier-address'
@@ -708,6 +780,31 @@ export function CheckoutFlow({
     return firstError
   }
 
+  const flatField = (
+    <Field label={t.courierFlat}>
+      <Input id="courier-flat" value={courierFlat} onChange={(e) => setCourierFlat(e.target.value)} placeholder={t.courierFlatPlaceholder} maxLength={90} />
+    </Field>
+  )
+  const zoneBox = isCourier && courier?.zone && (
+    <div id="courier-zone" role="status">
+      {isOutside ? (
+        <div className="flex flex-col items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
+          <p className="text-sm text-foreground">{t.zoneOutside}</p>
+          {npFallback !== delivery && (
+            <Button type="button" size="sm" onClick={sendByNovaPoshta}>
+              <Truck className="size-4" /> {npFallback === 'np_courier' ? t.zoneNpCourier : t.zoneNpBranch}
+            </Button>
+          )}
+          {npFallback === 'np_courier' && <p className="text-xs text-muted-foreground">{npCourierText}</p>}
+        </div>
+      ) : zoneAnswer ? (
+        <p className="text-sm text-muted-foreground">{zoneAnswer.status === 'inside' ? t.zoneInside : t.zoneUnknown}</p>
+      ) : zone?.at === zoneAt ? (
+        <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {t.zoneChecking}</p>
+      ) : null}
+    </div>
+  )
+
   async function handleSubmit() {
     const v = validate()
     if (v) {
@@ -717,14 +814,19 @@ export function CheckoutFlow({
     setError(null)
     setSubmitting(true)
     try {
+      if ((await askZone())?.status === 'outside') {
+        setError(t.zoneOutside)
+        document.getElementById('courier-zone')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        return
+      }
       const order = {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           phone: normalizeUaPhone(phone) ?? phone.trim(),
           email: email.trim() || undefined,
           deliveryMethod: delivery,
-          deliveryCity: isNova ? city?.name : isUkr ? upCity.trim() : undefined,
-          deliveryCityRef: isNova ? (city?.deliveryCityRef || city?.ref) : undefined,
+          deliveryCity: needsNpCity ? city?.name : isUkr ? upCity.trim() : undefined,
+          deliveryCityRef: isNova ? (city?.deliveryCityRef || city?.ref) : isDoorForm ? city?.ref || undefined : undefined,
           deliveryBranch: isNova
             ? warehouse
               ? warehouse.name
@@ -733,7 +835,8 @@ export function CheckoutFlow({
               ? `${t.indexPrefix} ${upIndex.trim()}`
               : undefined,
           deliveryWarehouseRef: isNova ? warehouse?.ref : undefined,
-          deliveryAddress: isCourier ? courierAddress.trim() : undefined,
+          deliveryAddress: toDoor ? doorLine : undefined,
+          deliveryFlat: toDoor ? courierFlat.trim() || undefined : undefined,
           paymentMethod: payment,
           // The staff read the same note, so the chosen services stand first in it.
           note: [services.length > 0 && `${t.services}: ${services.join('; ')}`, note.trim()].filter(Boolean).join('\n') || undefined,
@@ -786,16 +889,16 @@ export function CheckoutFlow({
       setPaymentLinkPending(null)
       res = finalRes
       // Optionally persist this address to the customer's account for next time.
-      if (isLoggedIn && saveAddr && (isNova || isUkr)) {
+      if (isLoggedIn && saveAddr && (isNova || isUkr || toDoor)) {
         try {
           await saveUserAddress({
             firstName: firstName.trim(),
             lastName: lastName.trim() || null,
             phone: normalizeUaPhone(phone) ?? phone.trim(),
             deliveryMethod: delivery,
-            city: isNova ? city?.name ?? null : upCity.trim() || null,
-            cityRef: isNova ? city?.deliveryCityRef || city?.ref || null : null,
-            branch: isNova ? branchQuery.trim() || null : null,
+            city: needsNpCity ? city?.name ?? null : isUkr ? upCity.trim() || null : null,
+            cityRef: isNova ? city?.deliveryCityRef || city?.ref || null : isDoorForm ? city?.ref || null : null,
+            branch: isNova ? branchQuery.trim() || null : toDoor ? doorPlace : null,
             branchType: isNova ? branchType : null,
             postIndex: isUkr ? upIndex.trim() || null : null,
           })
@@ -824,8 +927,8 @@ export function CheckoutFlow({
             .join(', ')
         : isUkr
           ? [upCity.trim(), upIndex.trim() ? `${t.indexPrefix} ${upIndex.trim()}` : ''].filter(Boolean).join(', ')
-          : isCourier
-            ? courierAddress.trim()
+          : toDoor
+            ? [isDoorForm && city?.name, doorPlace].filter(Boolean).join(', ')
             : undefined
       setOrderSnapshot({
         items: items.map((i) => ({
@@ -992,7 +1095,7 @@ export function CheckoutFlow({
                       className="text-left"
                     >
                       <span className="block font-medium text-foreground">
-                        {a.label || a.city || t.savedAddresses}
+                        {a.label || a.city || (a.deliveryMethod === 'courier' ? t.mCourier : t.savedAddresses)}
                       </span>
                       <span className="block">
                         {[a.city, a.branch || a.postIndex].filter(Boolean).join(', ')}
@@ -1070,7 +1173,6 @@ export function CheckoutFlow({
                 active={delivery === m.code}
                 onClick={() => {
                   setDelivery(m.code)
-                  // COD only allows branch delivery (Nova Poshta / Ukrposhta), which is always the case here.
                 }}
                 title={methodLabel(m.code, m.name)}
                 subtitle={
@@ -1078,12 +1180,16 @@ export function CheckoutFlow({
                     ? t.npSubtitle
                     : m.code === 'ukrposhta'
                       ? t.ukrSubtitle
-                      : t.deliveryGeneric
+                      : m.code === 'courier'
+                        ? m.courier?.note || t.courierSubtitle
+                        : m.code === 'np_courier'
+                          ? npCourierText
+                          : t.deliveryGeneric
                 }
               />
             ))}
 
-            {isNova && (
+            {needsNpCity && (
               <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4">
                 <Field label={t.city} required error={fieldErrors.city}>
                   <div className="relative">
@@ -1134,7 +1240,33 @@ export function CheckoutFlow({
                   )}
                 </Field>
 
-                {city && (
+                {isDoorForm && (
+                  <>
+                    <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+                      <Field label={t.street} required error={fieldErrors.street}>
+                        <AddressInput
+                          key={city?.ref ?? ''}
+                          id="door-street"
+                          value={street}
+                          onChange={(v) => { setStreet(v); clearFieldError('street') }}
+                          onSettled={(v) => void askZone(`${city?.ref ?? ''}|${v.trim()}`, v)}
+                          search={city?.ref ? (q) => searchStreets(city.ref, q) : undefined}
+                          min={2}
+                          label={t.street}
+                          placeholder={t.streetPlaceholder}
+                          invalid={!!fieldErrors.street}
+                        />
+                      </Field>
+                      <Field label={t.house} required error={fieldErrors.house}>
+                        <Input id="door-house" value={house} onChange={(e) => { setHouse(e.target.value); clearFieldError('house') }} placeholder="12А" maxLength={20} />
+                      </Field>
+                    </div>
+                    {flatField}
+                    {zoneBox}
+                  </>
+                )}
+
+                {isNova && city && (
                   <>
                     <Field label={t.branchType} required>
                       <div className="grid grid-cols-2 gap-2">
@@ -1239,22 +1371,28 @@ export function CheckoutFlow({
               </div>
             )}
 
-            {isCourier && (
-              <div className="mt-1 rounded-xl bg-muted/40 p-4">
+            {isCourier && !isDoorForm && (
+              <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4">
                 <Field label={t.courierAddress} required error={fieldErrors.courierAddress}>
-                  <Input
+                  <AddressInput
                     id="courier-address"
                     value={courierAddress}
-                    onChange={(e) => { setCourierAddress(e.target.value); clearFieldError('courierAddress') }}
+                    onChange={(v) => { setCourierAddress(v); clearFieldError('courierAddress') }}
+                    onSettled={(v) => void askZone(v.trim())}
+                    search={(q) => searchCourierAddress(q, locale)}
+                    min={4}
+                    google
+                    label={t.courierAddress}
                     placeholder={t.courierAddressPlaceholder}
-                    autoComplete="street-address"
-                    maxLength={500}
+                    invalid={!!fieldErrors.courierAddress}
                   />
                 </Field>
+                {flatField}
+                {zoneBox}
               </div>
             )}
 
-            {isLoggedIn && (isNova || isUkr) && (
+            {isLoggedIn && (isNova || isUkr || toDoor) && (
               <label className="mt-1 flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -1289,7 +1427,7 @@ export function CheckoutFlow({
                 }
                 subtitle={
                   m.code === 'cod'
-                    ? t.codSubtitle
+                    ? isCourier ? t.codCourierSubtitle : t.codSubtitle
                     : m.code === 'online'
                       ? t.onlineSubtitle
                       : t.requisitesSubtitle
@@ -1502,7 +1640,7 @@ export function CheckoutFlow({
                 ? formatPrice(deliveryQuote.cost, 'UAH', locale)
                 : deliveryQuote.kind === 'free'
                   ? t.deliveryFree
-                  : t.deliveryByCarrier}
+                  : isCourier ? t.courierPriceLater : t.deliveryByCarrier}
             </span>
           </div>
           <div className="mt-4 flex justify-between border-t border-border pt-4">

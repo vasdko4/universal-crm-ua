@@ -183,6 +183,19 @@ anonymous visitor: an automatic letter takes names and prices from `products`, n
 from the cart. Every such letter has a signed unsubscribe link (`mail_optouts`).
 Review photos: `app/api/reviews/[id]/photos`. `/admin/attention`: `lib/orders/attention.ts`.
 
+## Courier
+
+Two rows of `delivery_methods`: `courier` (the shop's own) and `np_courier` (Nova Poshta to the door, paid
+by the buyer). For `np_courier` no waybill is ever made by the shop: staff type the number in; only
+tracking knows it. The config of `courier` is read by `courierOptions()` in `lib/delivery/google-places.ts`;
+only `publicCourier()` of the checkout page goes to the browser.
+
+Zone: a circle or a drawn area (`lib/delivery/zone.ts`), map in `components/delivery/courier-map.tsx`.
+`courierZone()` answers `inside`, `outside` or `unknown` for the form and again for the order; `unknown`
+takes the order and writes it to its history. Without a key of Google the address is city + street of the
+Nova Poshta directory, whose streets have coordinates for free. Google requests are paid: every one goes
+through `spend()`, and "Google Maps" must stay under the suggestions.
+
 ## Live Chat
 
 `lib/chat/`, switches and operators in Настройки → Онлайн-чат, inbox `/admin/chat`. The
