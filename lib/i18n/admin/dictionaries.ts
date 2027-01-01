@@ -142,6 +142,47 @@ export type AdminDictionary = {
   }
   navSections: Record<string, string>
   design: {
+    tabCode: string
+    tabTemplates: string
+    isOn: string
+    isOff: string
+    offHint: string
+    offConfirm: string
+    switchedOff: string
+    switchedOn: string
+    resetPage: string
+    pageHint: string
+    pageNew: string
+    menuTitle: string
+    menuHint: string
+    menuItem: string
+    menuOwn: string
+    barTitle: string
+    codeTitle: string
+    codeHint: string
+    codeBraces: string
+    codeImport: string
+    codeOutside: string
+    codeExample: string
+    codeExampleNote: string
+    codeNames: string
+    codeMade: string
+    codeNothing: string
+    jsonTitle: string
+    jsonHint: string
+    jsonBad: string
+    apply: string
+    cancel: string
+    ownTemplates: string
+    ownTemplate: string
+    ownTemplatesHint: string
+    templateName: string
+    templateSave: string
+    templateSaved: string
+    templateNotSaved: string
+    templateOpened: string
+    templateDelete: string
+    templateOverwrite: string
     title: string
     tabBlocks: string
     tabTheme: string
@@ -202,10 +243,6 @@ export type AdminDictionary = {
     phone: string
     page: string
     pageHome: string
-    pageCatalog: string
-    pageCategory: string
-    pageProduct: string
-    pageCart: string
     openTab: string
   }
   navItems: Record<string, string>
@@ -2633,10 +2670,51 @@ const uk: AdminDictionary = {
     Система: 'Система',
   },
   design: {
+    tabCode: 'Код',
+    tabTemplates: 'Шаблони',
+    isOn: 'Увімкнено',
+    isOff: 'Вимкнено',
+    offHint: 'Вимкнений конструктор нічого не стирає: покупці бачать чистий шаблон',
+    offConfirm: 'Покупці побачать чистий шаблон без ваших змін. Усе зроблене збережеться. Вимкнути?',
+    switchedOff: 'Конструктор вимкнено',
+    switchedOn: 'Конструктор увімкнено',
+    resetPage: 'Прибрати блоки зі сторінки',
+    pageHint: 'Блоки стають над вмістом сторінки або під ним. Для акції створіть окрему сторінку:',
+    pageNew: 'Сторінки',
+    menuTitle: 'Меню',
+    menuHint: 'Порожньо: стандартне меню. Вигляд шапки: Оформлення → Шапка',
+    menuItem: 'Пункт',
+    menuOwn: 'Своє меню',
+    barTitle: 'Смуга над шапкою',
+    codeTitle: 'CSS шаблону',
+    codeHint: 'Ваші правила йдуть останніми і діють лише для цього шаблону',
+    codeBraces: 'Код не працює: перевірте дужки, лапки та коментарі',
+    codeImport: 'Код не працює: @import заборонено',
+    codeOutside: 'Код не працює: адреси інших сайтів заборонено. Завантажте фото в медіатеку',
+    codeExample: 'Вставити приклад',
+    codeExampleNote: 'Рамка товару та заголовки по центру на телефоні',
+    codeNames: 'Класи та кольори',
+    codeMade: 'Код ваших налаштувань',
+    codeNothing: 'Змін немає',
+    jsonTitle: 'Усе оформлення як код',
+    jsonHint: 'Блоки, меню, кольори та CSS одним текстом. Невідоме відкидається',
+    jsonBad: 'Помилка в коді, нічого не змінено',
+    apply: 'Застосувати',
+    cancel: 'Скасувати зміни в коді',
+    ownTemplates: 'Мої шаблони',
+    ownTemplate: 'Свій шаблон',
+    ownTemplatesHint: 'Зберігається все: блоки, кольори, меню та код. Магазин зміниться лише після публікації',
+    templateName: 'Назва шаблону',
+    templateSave: 'Зберегти',
+    templateSaved: 'Шаблон збережено',
+    templateNotSaved: 'Шаблон не знайдено або вже є 50 шаблонів',
+    templateOpened: 'Шаблон відкрито як чернетку',
+    templateDelete: 'Видалити шаблон',
+    templateOverwrite: 'Перезаписати',
     title: 'Конструктор',
-    tabBlocks: 'Головна',
+    tabBlocks: 'Блоки',
     tabTheme: 'Оформлення',
-    tabBar: 'Смуга',
+    tabBar: 'Меню',
     tabVersions: 'Версії',
     asIs: 'Як у шаблоні',
     wholeCatalog: 'Весь каталог',
@@ -2693,10 +2771,6 @@ const uk: AdminDictionary = {
     phone: 'Телефон',
     page: 'Сторінка',
     pageHome: 'Головна',
-    pageCatalog: 'Каталог',
-    pageCategory: 'Категорія',
-    pageProduct: 'Товар',
-    pageCart: 'Кошик',
     openTab: 'Відкрити окремо',
   },
   navItems: {
@@ -5218,10 +5292,51 @@ const ru: AdminDictionary = {
     Система: 'Система',
   },
   design: {
+    tabCode: 'Код',
+    tabTemplates: 'Шаблоны',
+    isOn: 'Включён',
+    isOff: 'Выключен',
+    offHint: 'Выключенный конструктор ничего не стирает: покупатели видят чистый шаблон',
+    offConfirm: 'Покупатели увидят чистый шаблон без ваших изменений. Всё сделанное сохранится. Выключить?',
+    switchedOff: 'Конструктор выключен',
+    switchedOn: 'Конструктор включён',
+    resetPage: 'Убрать блоки со страницы',
+    pageHint: 'Блоки встают над содержимым страницы или под ним. Для акции создайте отдельную страницу:',
+    pageNew: 'Страницы',
+    menuTitle: 'Меню',
+    menuHint: 'Пусто: стандартное меню. Вид шапки: Оформление → Шапка',
+    menuItem: 'Пункт',
+    menuOwn: 'Своё меню',
+    barTitle: 'Полоса над шапкой',
+    codeTitle: 'CSS шаблона',
+    codeHint: 'Ваши правила идут последними и действуют только для этого шаблона',
+    codeBraces: 'Код не работает: проверьте скобки, кавычки и комментарии',
+    codeImport: 'Код не работает: @import запрещён',
+    codeOutside: 'Код не работает: адреса других сайтов запрещены. Загрузите фото в медиатеку',
+    codeExample: 'Вставить пример',
+    codeExampleNote: 'Рамка товара и заголовки по центру на телефоне',
+    codeNames: 'Классы и цвета',
+    codeMade: 'Код ваших настроек',
+    codeNothing: 'Изменений нет',
+    jsonTitle: 'Всё оформление как код',
+    jsonHint: 'Блоки, меню, цвета и CSS одним текстом. Неизвестное отбрасывается',
+    jsonBad: 'Ошибка в коде, ничего не изменено',
+    apply: 'Применить',
+    cancel: 'Отменить изменения в коде',
+    ownTemplates: 'Мои шаблоны',
+    ownTemplate: 'Свой шаблон',
+    ownTemplatesHint: 'Сохраняется всё: блоки, цвета, меню и код. Магазин изменится только после публикации',
+    templateName: 'Название шаблона',
+    templateSave: 'Сохранить',
+    templateSaved: 'Шаблон сохранён',
+    templateNotSaved: 'Шаблон не найден или уже есть 50 шаблонов',
+    templateOpened: 'Шаблон открыт как черновик',
+    templateDelete: 'Удалить шаблон',
+    templateOverwrite: 'Перезаписать',
     title: 'Конструктор',
-    tabBlocks: 'Главная',
+    tabBlocks: 'Блоки',
     tabTheme: 'Оформление',
-    tabBar: 'Полоса',
+    tabBar: 'Меню',
     tabVersions: 'Версии',
     asIs: 'Как в шаблоне',
     wholeCatalog: 'Весь каталог',
@@ -5278,10 +5393,6 @@ const ru: AdminDictionary = {
     phone: 'Телефон',
     page: 'Страница',
     pageHome: 'Главная',
-    pageCatalog: 'Каталог',
-    pageCategory: 'Категория',
-    pageProduct: 'Товар',
-    pageCart: 'Корзина',
     openTab: 'Открыть отдельно',
   },
   navItems: {

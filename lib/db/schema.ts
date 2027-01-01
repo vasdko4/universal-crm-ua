@@ -439,6 +439,15 @@ export const designVersions = pgTable('design_versions', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+// Свои шаблоны конструктора: снимок оформления, блоков и кода под своим именем.
+export const designTemplates = pgTable('design_templates', {
+  id: serial('id').primaryKey(),
+  name: varchar('name', { length: 80 }).notNull(),
+  config: jsonb('config').notNull().default({}),
+  author: varchar('author', { length: 120 }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 // Модальная реклама (попапы) на витрине: баннер с настройками показа,
 // таргетингом по страницам и встроенной аналитикой (показы/клики/закрытия).
 export const modalAds = pgTable('modal_ads', {

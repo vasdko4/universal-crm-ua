@@ -118,7 +118,11 @@ A template = palette + fonts + texts on top of one of 7 art directions
   empty for an untouched one; colours are shifted to stay AA, tested). `getDesign()` is
   the only way pages read the design. Versions are rows of `design_versions` (`draft`,
   `live`, `old`); the draft is seen only with `?design-preview=1` by staff with the
-  permission, and only that answer may be framed (`proxy.ts`).
+  permission, and only that answer may be framed (`proxy.ts`). Header, footer, phone and
+  wheel settings: `theme-extra.ts`, over hook classes `hd-*`, `ft-*`, `mb-*`. Own CSS per
+  template: `code.ts` refuses broken code and other sites. `off` in the live row hides all
+  of it from visitors at once. Blocks of other pages: `pages.ts`, printed by `PageBlocks`
+  around the page (`content` block). Own templates: table `design_templates`.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server

@@ -114,7 +114,7 @@ export function ContactWidgetButton({ widget, chat }: { widget: ContactWidget; c
     {chat && <ChatPanel chat={chat} open={chatOpen} onOpenChange={setChatOpen} onUnread={setUnread} />}
     <div
       className={cn(
-        'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 transition-all duration-300 lg:bottom-5 lg:right-5',
+        'tpl-contact fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 transition-all duration-300 lg:bottom-5 lg:right-5',
         ((hidden && !open && unread === 0) || chatOpen) && 'pointer-events-none translate-y-24 opacity-0',
       )}
     >

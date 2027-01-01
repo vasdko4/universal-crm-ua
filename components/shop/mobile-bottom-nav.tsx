@@ -165,7 +165,7 @@ export function MobileBottomNav({
           <span>{dict.common.cart}</span>
         </button>
 
-        <Link href={lp(favoritesHref)} className={itemClass(isActive('/favorites') || isActive('/account/favorites'))}>
+        <Link href={lp(favoritesHref)} className={cn('mb-fav', itemClass(isActive('/favorites') || isActive('/account/favorites')))}>
           <span className="relative">
             <Heart className="size-5" />
             {badge(favCount)}

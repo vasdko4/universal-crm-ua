@@ -4,15 +4,18 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, GripVertical, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { BLOCK_DEFS, BLOCK_GROUPS, MAX_BLOCKS, newId, type Block, type BlockType } from '@/lib/design/blocks'
+import { canHideContent } from '@/lib/design/pages'
+import { BLOCK_DEFS, BLOCK_GROUPS, fitsPage, MAX_BLOCKS, newId, type Block, type BlockType } from '@/lib/design/blocks'
 import { PRESETS, starterBlock } from '@/lib/design/presets'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
 const iconButton = 'flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30'
 
-export function BlockList({ blocks, picked, disabled, custom, onPick, onChange, onReset }: {
+export function BlockList({ blocks, page, picked, disabled, custom, onPick, onChange, onReset }: {
   blocks: Block[]
+  /** 'home' or a key of lib/design/pages.ts. */
+  page: string
   picked: string | null
   disabled: boolean
   /** The page differs from the one of the template. */
@@ -24,6 +27,9 @@ export function BlockList({ blocks, picked, disabled, custom, onPick, onChange, 
   const { dict, locale } = useAdminI18n()
   const t = dict.design
   const lang = locale === 'ru' ? 1 : 0
+  const home = page === 'home'
+  /** The page itself stays; only the owner's own page may be replaced by blocks. */
+  const fixed = (b: Block) => b.type === 'content' && !canHideContent(page)
   const [dialog, setDialog] = useState<'add' | 'presets' | null>(null)
   const [dragged, setDragged] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
@@ -88,7 +94,7 @@ export function BlockList({ blocks, picked, disabled, custom, onPick, onChange, 
             </button>
             <button type="button" className={cn(iconButton, 'md:hidden')} disabled={disabled || i === 0} aria-label={t.up} onClick={() => move(i, i - 1)}><ArrowUp className="size-4" /></button>
             <button type="button" className={cn(iconButton, 'md:hidden')} disabled={disabled || i === blocks.length - 1} aria-label={t.down} onClick={() => move(i, i + 1)}><ArrowDown className="size-4" /></button>
-            <button type="button" className={iconButton} disabled={disabled} aria-label={b.hidden ? t.show : t.hide} title={b.hidden ? t.show : t.hide} onClick={() => patch(b.id, { hidden: !b.hidden })}>
+            <button type="button" className={iconButton} disabled={disabled || fixed(b)} aria-label={b.hidden ? t.show : t.hide} title={b.hidden ? t.show : t.hide} onClick={() => patch(b.id, { hidden: !b.hidden })}>
               {b.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </li>
@@ -101,12 +107,12 @@ export function BlockList({ blocks, picked, disabled, custom, onPick, onChange, 
         />
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className={cn('grid gap-2', home && 'grid-cols-2')}>
         <Button type="button" disabled={disabled || blocks.length >= MAX_BLOCKS} onClick={() => setDialog('add')}><Plus className="size-4" /> {t.addBlock}</Button>
-        <Button type="button" variant="outline" disabled={disabled} onClick={() => setDialog('presets')}><Sparkles className="size-4" /> {t.presets}</Button>
+        {home && <Button type="button" variant="outline" disabled={disabled} onClick={() => setDialog('presets')}><Sparkles className="size-4" /> {t.presets}</Button>}
       </div>
       {custom && !disabled && (
-        <Button type="button" variant="ghost" size="sm" onClick={onReset}><RotateCcw className="size-4" /> {t.resetBlocks}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onReset}><RotateCcw className="size-4" /> {home ? t.resetBlocks : t.resetPage}</Button>
       )}
 
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
@@ -130,7 +136,7 @@ export function BlockList({ blocks, picked, disabled, custom, onPick, onChange, 
                 <h3 className="text-sm font-semibold text-foreground">{label[lang]}</h3>
                 <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
                   {(Object.keys(BLOCK_DEFS) as BlockType[])
-                    .filter((type) => BLOCK_DEFS[type].group === group && !(BLOCK_DEFS[type].builtin && blocks.some((b) => b.type === type)))
+                    .filter((type) => BLOCK_DEFS[type].group === group && fitsPage(type, home) && !(BLOCK_DEFS[type].builtin && blocks.some((b) => b.type === type)))
                     .map((type) => <ChoiceCard key={type} title={BLOCK_DEFS[type].label[lang]} text={BLOCK_DEFS[type].about[lang]} onClick={() => add(type)} />)}
                 </div>
               </div>
@@ -163,7 +169,7 @@ function PickedActions({ block, index, total, disabled, onMove, onCopy, onRemove
       {!BLOCK_DEFS[block.type].builtin && (
         <button type="button" className={iconButton} disabled={disabled || total >= MAX_BLOCKS} aria-label={t.copy} title={t.copy} onClick={() => onCopy(block)}><Copy className="size-4" /></button>
       )}
-      <button type="button" className={cn(iconButton, 'ml-auto hover:text-destructive')} disabled={disabled} aria-label={t.remove} title={t.remove} onClick={() => onRemove(block.id)}><Trash2 className="size-4" /></button>
+      <button type="button" className={cn(iconButton, 'ml-auto hover:text-destructive')} disabled={disabled || block.type === 'content'} aria-label={t.remove} title={t.remove} onClick={() => onRemove(block.id)}><Trash2 className="size-4" /></button>
     </div>
   )
 }

@@ -73,7 +73,7 @@ function Control({ field, value, onChange, disabled, categories, textLocale, id,
         id, disabled, value: text[textLocale], maxLength: field.max ?? 200, placeholder: other.split('\n')[0].slice(0, 80),
         onChange: (e: { target: { value: string } }) => onChange({ ...text, [textLocale]: e.target.value }),
       }
-      return field.lines ? <Textarea rows={field.lines} {...props} /> : <Input {...props} />
+      return field.lines ? <Textarea rows={field.lines} {...props} spellCheck={!field.code} className={field.code ? 'font-mono text-xs' : undefined} /> : <Input {...props} />
     }
     case 'plain':
     case 'link':

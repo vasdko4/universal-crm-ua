@@ -33,6 +33,8 @@ import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
 import { getDesign } from '@/lib/design/current'
 import { AnnouncementBar } from '@/components/shop/blocks/announcement-bar'
 import { PreviewBridge } from '@/components/shop/blocks/preview-bridge'
+import { reader } from '@/lib/design/fields'
+import { themeWheel } from '@/lib/design/theme-extra'
 import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
@@ -75,6 +77,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'
   const { template, layout, preview } = design
+  const own = reader(design.theme, locale)
+  const ownMenu = design.menu
+    .map((m) => reader(m, locale))
+    .filter((m) => m.text('title') && m.str('link'))
+    .map((m) => ({ href: m.str('link'), label: m.text('title'), accent: m.on('accent') }))
   // No windows over the page in the preview of the constructor, and no statistics.
   const chosenLocale = cookieLocale && !preview
   const Header = template.style === 'classic' ? SiteHeader : StyledHeader
@@ -102,6 +109,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {design.css && <style dangerouslySetInnerHTML={{ __html: design.css }} />}
+          {design.code && <style dangerouslySetInnerHTML={{ __html: design.code }} />}
           <div data-template={template.id} data-style={template.style} data-header={layout?.header} data-card={layout?.card} data-scheme={design.scheme} data-reveal={design.reveal} className="flex min-h-screen flex-col bg-background text-foreground">
             {preview ? (
               <PreviewBridge />
@@ -126,6 +134,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               faviconUrl={settings?.faviconUrl ?? null}
               categories={categories}
               menuPages={menuPages}
+              ownMenu={ownMenu.length > 0 ? ownMenu : null}
+              note={own.text('hdNote')}
+              hideCategoryLinks={own.on('hdNoCats')}
               googleAuthEnabled={googleAuthEnabled}
               phone={settings?.contact.phones?.[0] ?? null}
               workingHoursShort={
@@ -150,6 +161,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               legalLinks={legalLinks}
               locale={locale}
               festive={Boolean(festive.effect)}
+              about={own.text('ftText')}
+              hideCategories={own.on('ftNoCats')}
             />
           </div>
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
@@ -164,7 +177,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           {chosenLocale && modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} themed={template.style !== 'classic'} />}
           {chosenLocale && festive.game && <GameHost game={festive.game} style={template.style} />}
           {/* One floating prize button at a time: a holiday game takes the place of the wheel. */}
-          {chosenLocale && wheel && !festive.game && <WheelHost wheel={wheel} look={WHEEL_LOOKS[template.id]} style={template.style} />}
+          {chosenLocale && wheel && !festive.game && <WheelHost wheel={wheel} look={themeWheel(WHEEL_LOOKS[template.id], design.theme)} style={template.style} />}
           {chosenLocale && process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
             <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
           )}

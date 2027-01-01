@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
+import { infoPage } from '@/lib/design/pages'
 import { notFound, permanentRedirect } from 'next/navigation'
 import sanitizeHtml from 'sanitize-html'
 import { RICH_TEXT_SANITIZE_OPTIONS } from '@/lib/shop/sanitize'
@@ -70,12 +72,14 @@ export default async function InfoPage({
   const html = sanitizeHtml(page.content || '', RICH_TEXT_SANITIZE_OPTIONS)
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{page.title}</h1>
-      <div
-        className="prose prose-sm max-w-none sm:prose-base dark:prose-invert"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </div>
+    <PageBlocks page={infoPage(slug)} locale={locale}>
+      <div className="container mx-auto max-w-3xl px-4 py-8">
+        <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{page.title}</h1>
+        <div
+          className="prose prose-sm max-w-none sm:prose-base dark:prose-invert"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </div>
+    </PageBlocks>
   )
 }

@@ -16,6 +16,11 @@ export function BlockFrame({ block, preview, locale, children }: { block: Block;
   if (isPlain(block) && !preview) return children
   const { look } = block
   const custom = look.bg === 'custom' && typeof look.bgColor === 'string' && look.bgColor ? look.bgColor : null
+  const photo = look.bg === 'photo' && typeof look.bgImage === 'string' ? look.bgImage : ''
+  const style = {
+    ...(custom && { '--blk-bg': custom, '--blk-fg': inkOn(custom) }),
+    ...(photo && { '--blk-photo': `url(${JSON.stringify(photo)})`, '--blk-shade': `${look.bgShade}%` }),
+  } as CSSProperties
   const flag = (key: string) => (look[key] ? String(look[key]) : undefined)
   return (
     <div
@@ -23,13 +28,16 @@ export function BlockFrame({ block, preview, locale, children }: { block: Block;
       className="blk"
       data-block={preview ? block.id : undefined}
       data-empty={preview ? emptyNote(block, locale) : undefined}
-      data-bg={look.bg === 'custom' && !custom ? undefined : flag('bg')}
+      data-bg={(look.bg === 'custom' && !custom) || (look.bg === 'photo' && !photo) ? undefined : flag('bg')}
       data-boxed={flag('boxed')}
       data-pad={flag('pad')}
+      data-pad-mobile={flag('padMobile')}
+      data-cols-mobile={flag('colsMobile')}
+      data-title={flag('titleSize')}
       data-width={flag('width')}
       data-center={flag('center')}
       data-device={flag('device')}
-      style={custom ? ({ '--blk-bg': custom, '--blk-fg': inkOn(custom) } as CSSProperties) : undefined}
+      style={custom || photo ? style : undefined}
     >
       {children}
     </div>

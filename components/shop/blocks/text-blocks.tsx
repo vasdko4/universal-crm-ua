@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import sanitizeHtml from 'sanitize-html'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { ArticleCard } from '@/components/shop/article-card'
@@ -6,6 +7,7 @@ import { Countdown } from '@/components/shop/blocks/countdown'
 import { BlockButton, RichText, Section, type BlockProps } from '@/components/shop/blocks/parts'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { getPublishedArticles } from '@/lib/shop/articles'
+import { RICH_TEXT_SANITIZE_OPTIONS } from '@/lib/shop/sanitize'
 import { kyivDayBoundary } from '@/lib/shop/promo-dates'
 
 const columns = (v: BlockProps['v']) => ({ '--blk-cols': v.num('columns') }) as CSSProperties
@@ -20,6 +22,22 @@ export function TextBlock({ v, locale }: BlockProps) {
       <div className="blk-actions mt-5 empty:hidden"><BlockButton v={v} locale={locale} /></div>
     </Section>
   )
+}
+
+/** Markup of the owner; scripts, styles and frames never get through. */
+export function HtmlBlock({ v }: BlockProps) {
+  const html = sanitizeHtml(v.text('html'), HTML_OPTIONS)
+  if (!html.trim()) return null
+  return (
+    <Section title={v.text('title')}>
+      <div className="blk-html" dangerouslySetInnerHTML={{ __html: html }} />
+    </Section>
+  )
+}
+const HTML_OPTIONS: sanitizeHtml.IOptions = {
+  ...RICH_TEXT_SANITIZE_OPTIONS,
+  allowedTags: [...(RICH_TEXT_SANITIZE_OPTIONS.allowedTags || []), 'details', 'summary'],
+  allowedAttributes: { ...RICH_TEXT_SANITIZE_OPTIONS.allowedAttributes, img: ['src', 'alt', 'width', 'height', 'loading'], td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'], details: ['open'], '*': ['class', 'title'] },
 }
 
 export function StepsBlock({ v, items }: BlockProps) {

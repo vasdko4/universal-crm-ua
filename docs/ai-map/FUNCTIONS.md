@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2539. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2579. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 106 |  |
+| **useAdminI18n** | 59 | hook | 109 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7672 | function | 55 |  |
+| **getAdminDictionary** | 7783 | function | 57 |  |
 
 ### lib/i18n/client.tsx
 
@@ -60,7 +60,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 7 |  |
-| **localizedPath** | 23 | function | 87 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 88 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
@@ -461,11 +461,11 @@
 | **requirePermission** | 381 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 405 | function | 72 | Guard a server action or API route by permission. |
+| **assertPermission** | 405 | function | 73 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 415 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 424 | function | 14 |  |
 | **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 440 | function | 113 |  |
+| **assertWritePermission** | 440 | function | 116 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -848,7 +848,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 921 | function | 0 |  |
+| **schemaMigrations** | 930 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1896,8 +1896,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 15 | function | 0 |  |
-| **PromotionsPage** | 59 | component | 0 |  |
+| **generateMetadata** | 16 | function | 0 |  |
+| **PromotionsPage** | 60 | component | 0 |  |
 
 ### app/actions/customer-promos.ts
 
@@ -2216,7 +2216,7 @@
 | slice | 40 | function | 1 |  |
 | Dots | 47 | component | 1 |  |
 | Label | 139 | component | 1 | Label along the radius of its segment, two lines when it is long. |
-| **WheelGraphic** | 161 | component | 2 |  |
+| **WheelGraphic** | 161 | component | 3 |  |
 
 ### components/shop/wheel-host.tsx
 
@@ -2336,8 +2336,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| look | 31 | function | 1 |  |
-| **segmentTone** | 130 | function | 1 | Colour of a segment; the last one never repeats the colour of the first. |
+| look | 75 | function | 1 |  |
+| **segmentTone** | 174 | function | 1 | Colour of a segment; the last one never repeats the colour of the first. |
 
 ### lib/shop/wheel-storage.ts
 
@@ -2610,8 +2610,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 10 | function | 0 |  |
-| **CartPage** | 20 | component | 0 |  |
+| **generateMetadata** | 11 | function | 0 |  |
+| **CartPage** | 21 | component | 0 |  |
 
 ### app/(shop)/checkout/page.tsx
 
@@ -2875,14 +2875,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDesignAdmin** | 28 | function | 1 |  |
-| **saveDesignDraft** | 53 | function | 1 | Called after every change in the editor; visitors see nothing of it. |
-| log | 59 | function | 1 |  |
-| **publishDesignDraft** | 63 | function | 1 |  |
-| **discardDesignDraft** | 79 | function | 1 | Back to what is on the site now. |
-| **openDesignVersion** | 86 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
-| **findDesignProducts** | 93 | function | 1 |  |
-| **getDesignProducts** | 102 | function | 1 | Names of the products already chosen in a block. |
+| **getDesignAdmin** | 36 | function | 1 |  |
+| **saveDesignDraft** | 67 | function | 1 | Called after every change in the editor; visitors see nothing of it. |
+| log | 73 | function | 3 |  |
+| refreshShop | 78 | function | 2 | At once, not "stale while revalidate": the owner opens the shop right after this. |
+| **setDesignOff** | 85 | function | 1 | Everything made in the constructor is kept; only visitors stop seeing it. |
+| **saveDesignTemplate** | 94 | function | 1 |  |
+| **getDesignTemplate** | 106 | function | 1 |  |
+| **deleteDesignTemplate** | 111 | function | 1 |  |
+| **publishDesignDraft** | 117 | function | 1 |  |
+| **discardDesignDraft** | 130 | function | 1 | Back to what is on the site now. |
+| **openDesignVersion** | 137 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
+| **findDesignProducts** | 144 | function | 1 |  |
+| **getDesignProducts** | 153 | function | 1 | Names of the products already chosen in a block. |
 
 ### app/admin/design/page.tsx
 
@@ -2894,28 +2899,33 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **BlockForm** | 11 | component | 1 | Settings of one block: its content, its repeated parts, its look. |
-| ItemButton | 76 | component | 1 | A button inside &lt;summary>: the click must not fold the card. |
+| **BlockForm** | 12 | component | 1 | Settings of one block: its content, its repeated parts, its look. |
 
 ### components/design/block-list.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **BlockList** | 14 | component | 1 |  |
-| ChoiceCard | 145 | component | 1 |  |
-| PickedActions | 154 | component | 1 |  |
+| **BlockList** | 15 | component | 1 |  |
+| ChoiceCard | 151 | component | 1 |  |
+| PickedActions | 160 | component | 1 |  |
+
+### components/design/code-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **CodeForm** | 20 | component | 1 | Own CSS of the template, and the whole design as text. |
 
 ### components/design/editor.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignEditor** | 26 | component | 1 |  |
+| **DesignEditor** | 32 | component | 1 |  |
 
 ### components/design/inputs.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **FieldList** | 22 | component | 3 | Draws any list of fields described in lib/design. |
+| **FieldList** | 22 | component | 4 | Draws any list of fields described in lib/design. |
 | FieldRow | 34 | component | 1 |  |
 | Control | 65 | component | 1 |  |
 | DraftInput | 138 | component | 2 | Sends the value when the typing is over: half an address is not an address. |
@@ -2924,17 +2934,37 @@
 | ImageInput | 182 | component | 1 |  |
 | ProductsInput | 229 | component | 1 |  |
 
+### components/design/item-button.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ItemButton** | 6 | component | 2 | A button that may sit inside &lt;summary>: the click must not fold the card. |
+
+### components/design/menu-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| link | 11 | function | 1 |  |
+| **MenuForm** | 15 | component | 1 |  |
+
 ### components/design/preview-pane.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **PreviewPane** | 17 | component | 1 | The real shop page with the draft, in a frame as wide as the chosen device and scaled down to fit. |
 
+### components/design/templates-tab.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **TemplatesTab** | 16 | component | 1 | Own templates, a design file and the published versions. |
+
 ### components/design/theme-form.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ThemeForm** | 13 | component | 1 | Template and everything that can be changed on top of it. |
+| **ThemeForm** | 17 | component | 1 | Template and everything that can be changed on top of it. |
+| WheelSample | 90 | component | 1 | The page never shows the wheel by itself, so it is drawn here. |
 
 ### components/design/use-history.ts
 
@@ -2959,13 +2989,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | emptyNote | 7 | function | 1 | Said in the preview in place of a block that has nothing to show yet. |
-| **BlockFrame** | 15 | component | 1 | Background, spacing, width and audience of a block. |
+| **BlockFrame** | 15 | component | 2 | Background, spacing, width and audience of a block. |
 
 ### components/shop/blocks/index.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignBlock** | 37 | component | 1 | A block added in the constructor. |
+| **DesignBlock** | 40 | component | 2 | A block added in the constructor. |
 
 ### components/shop/blocks/media-blocks.tsx
 
@@ -2981,14 +3011,20 @@
 | **VideoBlock** | 112 | component | 1 |  |
 | **LogosBlock** | 124 | component | 1 |  |
 
+### components/shop/blocks/page-blocks.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PageBlocks** | 10 | component | 7 | Blocks of the constructor around a page; a page nobody changed is printed as it is. |
+
 ### components/shop/blocks/parts.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SmartLink** | 15 | component | 3 | A page of the shop in the language of the visitor, or an outside address in a new tab. |
+| **SmartLink** | 15 | component | 4 | A page of the shop in the language of the visitor, or an outside address in a new tab. |
 | **MaybeLink** | 28 | component | 5 | Wraps the content in a link only when the owner gave an address. |
 | **BlockButton** | 33 | component | 5 |  |
-| **Section** | 45 | component | 17 | Section of the page with the heading of the template. |
+| **Section** | 45 | component | 18 | Section of the page with the heading of the template. |
 | **Photo** | 59 | component | 7 |  |
 | bold | 63 | function | 1 |  |
 | **RichText** | 67 | component | 6 | Paragraphs, "- " lists and **bold**: plain text in, no HTML. |
@@ -3018,14 +3054,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| columns | 11 | function | 1 |  |
-| **TextBlock** | 13 | component | 1 |  |
-| **StepsBlock** | 25 | component | 1 |  |
-| **TickerBlock** | 43 | component | 1 |  |
-| **CountdownBlock** | 60 | component | 1 |  |
-| **CtaBlock** | 75 | component | 1 |  |
-| **SpacerBlock** | 93 | component | 1 |  |
-| **ArticlesBlock** | 106 | component | 1 |  |
+| columns | 13 | function | 1 |  |
+| **TextBlock** | 15 | component | 1 |  |
+| **HtmlBlock** | 28 | component | 1 | Markup of the owner; scripts, styles and frames never get through. |
+| **StepsBlock** | 43 | component | 1 |  |
+| **TickerBlock** | 61 | component | 1 |  |
+| **CountdownBlock** | 78 | component | 1 |  |
+| **CtaBlock** | 93 | component | 1 |  |
+| **SpacerBlock** | 111 | component | 1 |  |
+| **ArticlesBlock** | 124 | component | 1 |  |
 
 ### components/shop/blocks/trust-blocks.tsx
 
@@ -3048,22 +3085,34 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| count | 48 | function | 1 |  |
-| columns | 51 | function | 1 |  |
-| startingWith | 55 | function | 2 | Puts the usual choice of a block first: the first option is the default. |
-| view | 56 | function | 1 |  |
-| ratio | 60 | function | 1 |  |
-| **isBlockType** | 316 | function | 1 |  |
-| record | 317 | function | 1 |  |
-| **newId** | 320 | function | 4 | Not crypto.randomUUID: a shop opened by IP has no secure context. |
-| **emptyItem** | 322 | function | 1 |  |
-| **newBlock** | 324 | function | 7 |  |
-| normalizeBlock | 328 | function | 3 |  |
-| **normalizeBlocks** | 344 | function | 1 | Unknown blocks are dropped, ids stay unique, a ready-made section appears once. |
-| **templateBlocks** | 363 | function | 2 | The home page as the template builds it. |
-| **isShown** | 367 | function | 1 |  |
-| **isPlain** | 370 | function | 1 | A block nobody restyled is printed without a wrapper, exactly as the template does it. |
-| **isSection** | 374 | function | 1 |  |
+| count | 51 | function | 1 |  |
+| columns | 54 | function | 1 |  |
+| startingWith | 58 | function | 2 | Puts the usual choice of a block first: the first option is the default. |
+| view | 59 | function | 1 |  |
+| ratio | 63 | function | 1 |  |
+| **isBlockType** | 356 | function | 1 |  |
+| record | 357 | function | 1 |  |
+| **newId** | 360 | function | 4 | Not crypto.randomUUID: a shop opened by IP has no secure context. |
+| **emptyItem** | 362 | function | 1 |  |
+| **newBlock** | 364 | function | 8 |  |
+| normalizeBlock | 368 | function | 3 |  |
+| **fitsPage** | 384 | function | 2 | Whether the block can stand on the home page or on the other ones. |
+| **normalizeBlocks** | 390 | function | 2 | Unknown blocks are dropped, ids stay unique, a ready-made section appears once. |
+| **templateBlocks** | 409 | function | 2 | The home page as the template builds it. |
+| **isShown** | 413 | function | 2 |  |
+| **isPlain** | 416 | function | 1 | A block nobody restyled is printed without a wrapper, exactly as the template does it. |
+| **isSection** | 420 | function | 1 |  |
+
+### lib/design/code.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| unescapeCss | 11 | function | 1 | Escapes like `\75rl(` read as the browser reads them. |
+| withoutComments | 19 | function | 1 |  |
+| isBalanced | 22 | function | 1 | An unclosed string, comment or block would swallow the rules after it. |
+| **codeProblem** | 42 | function | 2 |  |
+| **codeCss** | 55 | function | 1 | What the page prints; nothing at all when the code is broken. |
+| **cleanCode** | 61 | function | 1 |  |
 
 ### lib/design/color.ts
 
@@ -3078,21 +3127,21 @@
 | **contrast** | 36 | function | 3 |  |
 | **mix** | 42 | function | 3 | `share` of the second colour over the first. |
 | **isDark** | 47 | function | 1 |  |
-| **inkOn** | 50 | function | 3 | Text for a surface: a tinted ink or white, whichever reads better. |
+| **inkOn** | 50 | function | 4 | Text for a surface: a tinted ink or white, whichever reads better. |
 | **readable** | 62 | function | 1 | The same colour, darkened or lightened just enough to be read on every given surface. |
 
 ### lib/design/config.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **normalizeDesign** | 36 | function | 6 | The only way a stored or received design gets in: unknown parts are dropped. |
-| **isBarShown** | 52 | function | 1 |  |
+| **normalizeDesign** | 56 | function | 10 | The only way a stored or received design gets in: unknown parts are dropped. |
+| **isBarShown** | 81 | function | 1 |  |
 
 ### lib/design/current.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDesign** | 32 | function | 2 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=1) opens… |
+| **getDesign** | 42 | function | 3 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=1) opens… |
 
 ### lib/design/fields.ts
 
@@ -3103,10 +3152,22 @@
 | **cleanLink** | 52 | function | 1 | Pages of the shop and ordinary links; a script address never gets through. |
 | **defaultValue** | 58 | function | 4 |  |
 | cleanValue | 78 | function | 1 |  |
-| **cleanValues** | 118 | function | 5 | Keeps only known fields, each of them valid. |
+| **cleanValues** | 118 | function | 7 | Keeps only known fields, each of them valid. |
 | **sameValue** | 123 | function | 1 |  |
-| **reader** | 126 | function | 4 | Typed readers: a block component must not care how a value is stored. |
+| **reader** | 126 | function | 5 | Typed readers: a block component must not care how a value is stored. |
 | **inDates** | 144 | function | 2 | Dates are whole Kyiv days: from 00:00 of the first to 23:59:59 of the last. |
+
+### lib/design/pages.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **infoPage** | 19 | function | 2 |  |
+| isInfoPage | 20 | function | 2 |  |
+| isPageKey | 21 | function | 1 |  |
+| **contentBlock** | 24 | function | 2 | The page itself; the same id everywhere, the preview finds it by it. |
+| **canHideContent** | 27 | function | 2 | Only a page written by the owner may give way to blocks: a shop page without goods is broken. |
+| **normalizePage** | 29 | function | 1 |  |
+| **normalizePages** | 37 | function | 1 | Pages nobody added anything to are not kept. |
 
 ### lib/design/presets.ts
 
@@ -3131,32 +3192,49 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readLiveRow | 10 | function | 1 |  |
-| **readLiveDesign** | 20 | function | 1 | What visitors see. A database without the table yet shows the template as it is. |
-| **readDraftDesign** | 30 | function | 3 | The draft, or the live version when nothing is being changed. |
-| UPSERT | 39 | function | 2 |  |
-| **writeDraft** | 44 | function | 2 |  |
-| **deleteDraft** | 48 | function | 1 |  |
-| **publishDesign** | 56 | function | 1 | Puts a version on the site in one transaction: the live one becomes an old one, the template of the version is switched on, the draft is go… |
-| **listVersions** | 89 | function | 2 |  |
-| **readVersion** | 97 | function | 1 |  |
+| readLiveRow | 12 | function | 1 |  |
+| **readLiveDesign** | 22 | function | 1 | What visitors see. A database without the table yet shows the template as it is. |
+| **readDraftDesign** | 32 | function | 3 | The draft, or the live version when nothing is being changed. |
+| UPSERT | 41 | function | 2 |  |
+| **writeDraft** | 46 | function | 2 |  |
+| **deleteDraft** | 50 | function | 1 |  |
+| **publishDesign** | 58 | function | 1 | Puts a version on the site in one transaction: the live one becomes an old one, the template of the version is switched on, the draft is go… |
+| **listVersions** | 91 | function | 2 |  |
+| **readVersion** | 99 | function | 1 |  |
+| **switchDesign** | 105 | function | 1 | The switch of the constructor acts at once: it is the way out of a broken design. |
+| **isDesignOff** | 110 | function | 1 | Whether visitors see the template without the constructor. |
+| **listOwnTemplates** | 119 | function | 3 |  |
+| **saveOwnTemplate** | 133 | function | 1 | A new template, or the chosen one written over. |
+| **readOwnTemplate** | 143 | function | 1 |  |
+| **deleteOwnTemplate** | 148 | function | 1 |  |
+
+### lib/design/theme-extra.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| hide | 10 | function | 1 |  |
+| options | 93 | function | 1 |  |
+| sector | 94 | function | 1 |  |
+| **themeWheel** | 106 | function | 2 | The wheel of the template with the owner's choice on top. |
+| **extraCss** | 122 | function | 1 | CSS of the fields above; `page` is the shop wrapper, `body` the page with it. |
 
 ### lib/design/theme.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| options | 52 | function | 1 |  |
-| THEME_FIELDS | 130 | function | 1 |  |
-| **themeFieldsFor** | 134 | function | 1 |  |
-| **normalizeTheme** | 138 | function | 2 | Only what the owner changed: everything else keeps following the template. |
-| color | 143 | function | 2 |  |
-| **themePalette** | 152 | function | 3 | CSS variables for the chosen colours. |
-| **adjustedColors** | 202 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
-| **themeScheme** | 215 | function | 2 |  |
-| **themeLayout** | 222 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
-| **themeTitleScale** | 233 | function | 1 | Headline size on top of the one the font needs. |
-| **themeTemplate** | 236 | function | 1 | The template with the owner's fonts, for templateFontCss. |
-| **themeCss** | 268 | function | 1 | CSS of the changed settings; empty when nothing was changed. |
+| options | 53 | function | 1 |  |
+| THEME_FIELDS | 131 | function | 1 |  |
+| **themeFieldsFor** | 135 | function | 1 |  |
+| **normalizeTheme** | 139 | function | 2 | Only what the owner changed: everything else keeps following the template. |
+| color | 144 | function | 2 |  |
+| **themePalette** | 153 | function | 6 | CSS variables for the chosen colours. |
+| **adjustedColors** | 203 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
+| **themeScheme** | 216 | function | 2 |  |
+| **themeLayout** | 223 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
+| **themeMobileScale** | 234 | function | 1 | Headline size on top of the one the font needs. |
+| **themeTitleScale** | 235 | function | 1 |  |
+| **themeTemplate** | 238 | function | 1 | The template with the owner's fonts, for templateFontCss. |
+| **themeCss** | 270 | function | 2 | CSS of the changed settings; empty when nothing was changed. |
 
 ### lib/design/video.ts
 
@@ -3800,8 +3878,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 13 | function | 0 |  |
-| **InfoPage** | 52 | component | 0 |  |
+| **generateMetadata** | 15 | function | 0 |  |
+| **InfoPage** | 54 | component | 0 |  |
 
 ### app/(shop)/articles/[slug]/page.tsx
 
@@ -3814,8 +3892,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 13 | function | 0 |  |
-| **ArticlesPage** | 25 | component | 0 |  |
+| **generateMetadata** | 14 | function | 0 |  |
+| **ArticlesPage** | 26 | component | 0 |  |
 
 ### app/(shop)/p/[slug]/page.tsx
 
@@ -4113,28 +4191,28 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 15 | function | 0 |  |
-| parseParams | 56 | function | 1 |  |
-| **CatalogPage** | 77 | component | 0 |  |
+| **generateMetadata** | 16 | function | 0 |  |
+| parseParams | 57 | function | 1 |  |
+| **CatalogPage** | 78 | component | 0 |  |
 
 ### app/(shop)/category/[slug]/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadCategory | 17 | function | 2 |  |
-| **generateMetadata** | 19 | function | 0 |  |
-| **CategoryPage** | 68 | component | 0 |  |
+| loadCategory | 18 | function | 2 |  |
+| **generateMetadata** | 20 | function | 0 |  |
+| **CategoryPage** | 69 | component | 0 |  |
 
 ### app/(shop)/product/[slug]/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadProduct | 41 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
-| plainText | 43 | function | 2 |  |
-| buildUniqueSeoDescription | 54 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
-| resolveLegacyNumericSlug | 91 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 99 | function | 0 |  |
-| **ProductPage** | 140 | component | 0 |  |
+| loadProduct | 42 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
+| plainText | 44 | function | 2 |  |
+| buildUniqueSeoDescription | 55 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
+| resolveLegacyNumericSlug | 92 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
+| **generateMetadata** | 100 | function | 0 |  |
+| **ProductPage** | 141 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -4799,7 +4877,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 61 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 62 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -4917,7 +4995,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 50 | component | 0 |  |
+| **ShopLayout** | 52 | component | 0 |  |
 
 ### app/(shop)/not-found.tsx
 
@@ -4929,8 +5007,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 109 | function | 0 |  |
-| **HomePage** | 120 | component | 0 |  |
+| **generateMetadata** | 110 | function | 0 |  |
+| **HomePage** | 121 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -5006,33 +5084,33 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHero** | 51 | component | 1 | Home page first screen. The template picks a composition (template-layouts), the art direction paints it. |
-| headlineFit | 87 | function | 1 | A long title from the settings gets a smaller size, so the buttons stay on the first screen. |
-| Headline | 94 | component | 7 |  |
-| HeroCopy | 103 | component | 8 | Badge, headline, text and buttons; the same block in most layouts. |
-| Field | 115 | component | 7 | Painted surface of a layout; its colours and shape come from the art direction. |
-| heroTiles | 128 | function | 11 | Photos of a layout: the owner's picture first when there is one. |
-| Ticker | 133 | component | 1 |  |
-| HeroActions | 148 | component | 7 |  |
-| Shot | 164 | component | 11 | Photo tile: the owner's hero image, or a product with a link to it. |
-| SplitHero | 217 | component | 1 | Magazine spread: text on the left, a framed photo on a tinted page. |
-| PanelHero | 243 | component | 1 | Rounded pastel panel with a photo bubble. |
-| SquareTrio | 266 | component | 2 | One large square and two small ones that add up to the same height. |
-| BentoHero | 281 | component | 1 | Bento grid: one text block and square product tiles. |
-| PosterHero | 299 | component | 1 | Poster: huge headline on a dark field and a slanted photo. |
-| MarketHero | 325 | component | 1 | Marketplace: category list, banner and two product tiles in one row. |
-| ArchesHero | 389 | component | 1 | Calm composition with arched photos. |
-| TypeHero | 414 | component | 1 | Large type and thin rules, photos in a strict grid. |
-| StageHero | 432 | component | 1 | Centred text above three photos, the middle one is the star. |
-| Figure | 449 | component | 1 | Photo with the name and price under it. |
-| LineupHero | 465 | component | 1 | Headline across the page, a shelf of products right under it. |
-| MosaicHero | 491 | component | 1 | Text next to a staggered block of four photos. |
-| ShowcaseHero | 509 | component | 1 | One product presented large on the left, its price tag inside the text. |
-| categoryPath | 537 | function | 2 |  |
-| CategoryThumb | 539 | component | 2 |  |
-| IndexHero | 549 | component | 1 | Contents page: the categories themselves are the first screen. |
-| FinderHero | 572 | component | 1 | Search first: for shops where people come with a name or a part number. |
-| FanHero | 614 | component | 1 | A hand of three cards next to the text. |
+| **HomeHero** | 54 | component | 1 | Home page first screen. The template picks a composition (template-layouts), the art direction paints it. |
+| headlineFit | 90 | function | 1 | A long title from the settings gets a smaller size, so the buttons stay on the first screen. |
+| Headline | 97 | component | 7 |  |
+| HeroCopy | 106 | component | 8 | Badge, headline, text and buttons; the same block in most layouts. |
+| Field | 118 | component | 7 | Painted surface of a layout; its colours and shape come from the art direction. |
+| heroTiles | 131 | function | 11 | Photos of a layout: the owner's picture first when there is one. |
+| Ticker | 136 | component | 1 |  |
+| HeroActions | 151 | component | 7 |  |
+| Shot | 167 | component | 11 | Photo tile: the owner's hero image, or a product with a link to it. |
+| SplitHero | 220 | component | 1 | Magazine spread: text on the left, a framed photo on a tinted page. |
+| PanelHero | 246 | component | 1 | Rounded pastel panel with a photo bubble. |
+| SquareTrio | 269 | component | 2 | One large square and two small ones that add up to the same height. |
+| BentoHero | 284 | component | 1 | Bento grid: one text block and square product tiles. |
+| PosterHero | 302 | component | 1 | Poster: huge headline on a dark field and a slanted photo. |
+| MarketHero | 328 | component | 1 | Marketplace: category list, banner and two product tiles in one row. |
+| ArchesHero | 392 | component | 1 | Calm composition with arched photos. |
+| TypeHero | 417 | component | 1 | Large type and thin rules, photos in a strict grid. |
+| StageHero | 435 | component | 1 | Centred text above three photos, the middle one is the star. |
+| Figure | 452 | component | 1 | Photo with the name and price under it. |
+| LineupHero | 468 | component | 1 | Headline across the page, a shelf of products right under it. |
+| MosaicHero | 494 | component | 1 | Text next to a staggered block of four photos. |
+| ShowcaseHero | 512 | component | 1 | One product presented large on the left, its price tag inside the text. |
+| categoryPath | 540 | function | 2 |  |
+| CategoryThumb | 542 | component | 2 |  |
+| IndexHero | 552 | component | 1 | Contents page: the categories themselves are the first screen. |
+| FinderHero | 575 | component | 1 | Search first: for shops where people come with a name or a part number. |
+| FanHero | 617 | component | 1 | A hand of three cards next to the text. |
 
 ### components/shop/json-ld.tsx
 
@@ -5097,8 +5175,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HeaderActions** | 36 | component | 2 | Favorites, account and cart buttons of the desktop header. |
-| **SiteHeader** | 108 | component | 1 |  |
+| **HeaderActions** | 38 | component | 2 | Favorites, account and cart buttons of the desktop header. |
+| **menuLinks** | 118 | function | 2 | Standard links of the main menu, or the owner's own. |
+| **menuHref** | 128 | function | 2 | The owner may link to another site: that address takes no language prefix. |
+| **SiteHeader** | 130 | component | 1 |  |
 
 ### components/shop/styled-header.tsx
 
@@ -5300,7 +5380,7 @@
 | _getPriceBounds | 864 | function | 1 |  |
 | **getPopularProducts** | 878 | function | 1 |  |
 | _getPopularProducts | 882 | function | 1 |  |
-| **getProductsByIds** | 904 | function | 3 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
+| **getProductsByIds** | 904 | function | 4 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
 | hasChoiceOptions | 923 | function | 2 | True when a variant still has at least one purchasable choice axis. |
 | mapVariantRow | 927 | function | 3 |  |
 | **getFeedProducts** | 950 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
@@ -5391,7 +5471,7 @@
 |---|--:|---|--:|---|
 | **TEMPLATE_IDS** | 833 | function | 1 |  |
 | **isTemplateId** | 835 | function | 1 |  |
-| **getTemplate** | 840 | function | 11 | Resolve a template preset by id, falling back to "classic". |
+| **getTemplate** | 840 | function | 14 | Resolve a template preset by id, falling back to "classic". |
 | **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
 ## admin — Админка: каркас
@@ -5546,7 +5626,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 117 |  |
+| **Button** | 42 | component | 120 |  |
 
 ### components/ui/card.tsx
 
@@ -5588,7 +5668,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 79 |  |
+| **Input** | 5 | component | 80 |  |
 
 ### components/ui/label.tsx
 
@@ -5642,7 +5722,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 36 |  |
+| **Switch** | 8 | component | 37 |  |
 
 ### components/ui/table.tsx
 
@@ -5669,7 +5749,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Textarea** | 5 | component | 23 |  |
+| **Textarea** | 5 | component | 24 |  |
 
 ## devops — Сборка, деплой, скрипты
 
@@ -5819,7 +5899,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 51 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 52 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -5888,7 +5968,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 144 |  |
+| **cn** | 4 | function | 145 |  |
 
 ### lib/uuid.ts
 

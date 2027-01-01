@@ -7,7 +7,7 @@ import { Clock, Phone, Truck } from 'lucide-react'
 import { SearchBox } from '@/components/shop/search-box'
 import { CategoryMegaMenu } from '@/components/shop/category-mega-menu'
 import { LocaleSwitcher } from '@/components/shop/locale-switcher'
-import { HeaderActions, UTILITY_DELIVERY, type SiteHeaderProps } from '@/components/shop/site-header'
+import { HeaderActions, menuHref, menuLinks, UTILITY_DELIVERY, type SiteHeaderProps } from '@/components/shop/site-header'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
 import { cn } from '@/lib/utils'
@@ -26,13 +26,16 @@ export function StyledHeader({
   googleAuthEnabled = false,
   phone = null,
   workingHoursShort = null,
+  ownMenu,
+  note,
+  hideCategoryLinks = false,
 }: SiteHeaderProps) {
   const { dict, locale } = useI18n()
   const lp = (p: string) => localizedPath(p, locale)
   const tel = phone?.trim() ? `tel:${phone.replace(/\s/g, '')}` : null
 
   const logo = (
-    <Link href={lp('/')} className="tpl-logo flex min-w-0 items-center">
+    <Link href={lp('/')} className="tpl-logo hd-logo flex min-w-0 items-center">
       {logoUrl ? (
         <Image src={logoUrl} alt={storeName} unoptimized={isProxiedMedia(logoUrl)} width={180} height={44} className="h-9 w-auto object-contain lg:h-11" />
       ) : (
@@ -41,26 +44,25 @@ export function StyledHeader({
     </Link>
   )
 
-  const menu = [
-    { href: '/catalog', label: dict.nav.allProducts },
-    { href: '/catalog?discount=1', label: dict.nav.promotions, accent: true },
-    { href: '/articles', label: dict.nav.articles },
-    ...menuPages.map((page) => ({ href: `/${page.slug}`, label: page.title })),
-  ]
-  const categoryLinks = categories
+  const menu = menuLinks(dict, menuPages, ownMenu)
+  const categoryLinks = (hideCategoryLinks ? [] : categories)
     .filter((c) => !c.parentId && c.slug)
     .slice(0, 9)
     .map((c) => ({ href: `/category/${c.slug}`, label: c.name, accent: false }))
   const links = (items: { href: string; label: string; accent?: boolean }[]) =>
     items.map((item) => (
-      <Link key={item.href} href={lp(item.href)} className="tpl-nav-link" data-accent={item.accent || undefined}>
+      <Link key={item.href + item.label} href={menuHref(item.href, locale)} className="tpl-nav-link" data-accent={item.accent || undefined}>
         {item.label}
       </Link>
     ))
 
-  const catalog = <CategoryMegaMenu categories={categories} />
+  const catalog = (
+    <div className="hd-catalog flex shrink-0">
+      <CategoryMegaMenu categories={categories} />
+    </div>
+  )
   const actions = (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="hd-actions flex shrink-0 items-center gap-1">
       <HeaderActions googleAuthEnabled={googleAuthEnabled} />
     </div>
   )
@@ -68,25 +70,25 @@ export function StyledHeader({
   return (
     <>
       {/* Contacts and language scroll away; only the main rows stay on top. */}
-      <div className="tpl-utility hidden lg:block">
+      <div className="tpl-utility hd-top hidden lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-5 px-8 py-1.5 text-xs">
           {tel && (
-            <a href={tel} className="flex items-center gap-1.5 font-semibold hover:underline">
+            <a href={tel} className="hd-phone flex items-center gap-1.5 font-semibold hover:underline">
               <Phone className="size-3.5" aria-hidden="true" />
               {phone}
             </a>
           )}
           {workingHoursShort?.trim() && (
-            <span className="flex min-w-0 items-center gap-1.5 truncate">
+            <span className="hd-hours flex min-w-0 items-center gap-1.5 truncate">
               <Clock className="size-3.5 shrink-0" aria-hidden="true" />
               {workingHoursShort}
             </span>
           )}
-          <span className="flex items-center gap-1.5">
+          <span className="hd-note flex items-center gap-1.5">
             <Truck className="size-3.5" aria-hidden="true" />
-            {UTILITY_DELIVERY[locale] ?? UTILITY_DELIVERY.uk}
+            {note || (UTILITY_DELIVERY[locale] ?? UTILITY_DELIVERY.uk)}
           </span>
-          <span className="ml-auto flex items-center">
+          <span className="hd-lang ml-auto flex items-center">
             <LocaleSwitcher />
           </span>
         </div>
@@ -97,15 +99,17 @@ export function StyledHeader({
         {logo}
         <div className="flex shrink-0 items-center gap-2">
           {tel && (
-            <a href={tel} aria-label={phone ?? undefined} className="flex size-9 items-center justify-center rounded-full border border-current/25">
+            <a href={tel} aria-label={phone ?? undefined} className="hd-phone flex size-9 items-center justify-center rounded-full border border-current/25">
               <Phone className="size-4" aria-hidden="true" />
             </a>
           )}
-          <LocaleSwitcher />
+          <span className="hd-lang flex">
+            <LocaleSwitcher />
+          </span>
         </div>
       </div>
 
-      <header className="tpl-header sticky top-0 z-40">
+      <header className="tpl-header hd-main sticky top-0 z-40">
         <div className="px-3 py-2 sm:px-4 lg:hidden">
           <SearchBox />
         </div>
@@ -145,11 +149,11 @@ export function StyledHeader({
         )}
 
         {(layout === 'inline' || layout === 'float') && (
-          <div className="tpl-header-row mx-auto hidden max-w-7xl items-center gap-5 px-8 py-3 lg:flex">
+          <div className="tpl-header-row hd-row mx-auto hidden max-w-7xl items-center gap-5 px-8 py-3 lg:flex">
             {logo}
             {catalog}
             <nav className={cn(ROW, 'mx-0 min-w-0 gap-x-5 px-0')}>{links(menu)}</nav>
-            <div className="ml-auto min-w-44 max-w-sm flex-1">
+            <div className="hd-search ml-auto min-w-44 max-w-sm flex-1">
               <SearchBox />
             </div>
             {actions}
@@ -158,10 +162,10 @@ export function StyledHeader({
 
         {layout === 'stack' && (
           <div className="hidden lg:block">
-            <div className="mx-auto flex max-w-7xl items-center gap-5 px-8 py-3">
+            <div className="hd-row mx-auto flex max-w-7xl items-center gap-5 px-8 py-3">
               {logo}
               {catalog}
-              <div className="min-w-0 flex-1">
+              <div className="hd-search min-w-0 flex-1">
                 <SearchBox />
               </div>
               {actions}
@@ -174,9 +178,9 @@ export function StyledHeader({
 
         {layout === 'band' && (
           <div className="hidden lg:block">
-            <div className="mx-auto flex max-w-7xl items-center gap-8 px-8 py-3">
+            <div className="hd-row mx-auto flex max-w-7xl items-center gap-8 px-8 py-3">
               {logo}
-              <div className="min-w-0 flex-1">
+              <div className="hd-search min-w-0 flex-1">
                 <SearchBox />
               </div>
               {actions}

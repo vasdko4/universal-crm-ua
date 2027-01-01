@@ -182,7 +182,7 @@ export function WheelGraphic({
       {RIMS[look.rim]()}
       <g style={turning}>
         {labels.map((label, i) => {
-          const tone = segmentTone(look.paint, i, count)
+          const tone = segmentTone(look.paint, i, count, look.colors)
           return (
             <g key={i}>
               <path d={slice(i, count)} fill={tone.fill} stroke="var(--border)" strokeWidth="0.6" />
@@ -193,11 +193,11 @@ export function WheelGraphic({
         <circle r={R} fill="none" stroke="var(--primary)" strokeWidth="1" />
       </g>
       <g fill="var(--card)" stroke="var(--primary)" strokeWidth="1.6">
-        {HUB_SHAPES[WHEEL_HUBS[style]]}
+        {HUB_SHAPES[look.hub ?? WHEEL_HUBS[style]]}
       </g>
       <Icon x="-11" y="-11" width="22" height="22" color="var(--card-foreground)" strokeWidth={1.75} />
       <path
-        d={POINTER_SHAPES[WHEEL_POINTERS[style]]}
+        d={POINTER_SHAPES[look.pointer ?? WHEEL_POINTERS[style]]}
         fill="var(--card-foreground)"
         stroke="var(--card)"
         strokeWidth="2"

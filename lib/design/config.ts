@@ -1,3 +1,5 @@
+import { cleanCode } from '@/lib/design/code'
+import { normalizePages } from '@/lib/design/pages'
 import { normalizeBlocks, type Block } from '@/lib/design/blocks'
 import { cleanValues, inDates, type Field, type Values } from '@/lib/design/fields'
 import { normalizeTheme } from '@/lib/design/theme'
@@ -20,7 +22,17 @@ export const BAR_FIELDS: readonly Field[] = [
   { key: 'to', kind: 'date', label: ['Показувати до', 'Показывать до'] },
 ]
 
+/** A link of the main menu. */
+export const MENU_FIELDS: readonly Field[] = [
+  { key: 'title', kind: 'text', label: ['Назва', 'Название'], max: 40 },
+  { key: 'link', kind: 'link', label: ['Посилання', 'Ссылка'] },
+  { key: 'accent', kind: 'switch', label: ['Виділити кольором', 'Выделить цветом'] },
+]
+export const MAX_MENU = 12
+
 export type DesignConfig = {
+  /** The constructor is switched off: visitors see the template as it is. */
+  off: boolean
   /** Template to switch on with this version; null = the one from the settings. */
   template: TemplateId | null
   /** Home page; null = as the template builds it. */
@@ -28,9 +40,17 @@ export type DesignConfig = {
   /** Changes of the look, kept per template: another template starts clean. */
   themes: Partial<Record<TemplateId, Values>>
   bar: Values
+  /** Own CSS, kept per template like the themes. */
+  codes: Partial<Record<TemplateId, string>>
+  /** Blocks around the content of other pages. */
+  pages: Record<string, Block[]>
+  /** Main menu; empty = the standard one. */
+  menu: Values[]
 }
 
-export const EMPTY_DESIGN: DesignConfig = { template: null, blocks: null, themes: {}, bar: cleanValues(BAR_FIELDS, {}) }
+export const EMPTY_DESIGN: DesignConfig = {
+  off: false, template: null, blocks: null, themes: {}, bar: cleanValues(BAR_FIELDS, {}), codes: {}, pages: {}, menu: [],
+}
 
 /** The only way a stored or received design gets in: unknown parts are dropped. */
 export function normalizeDesign(raw: unknown): DesignConfig {
@@ -40,12 +60,21 @@ export function normalizeDesign(raw: unknown): DesignConfig {
     const clean = isTemplateId(id) ? normalizeTheme(theme) : {}
     if (Object.keys(clean).length > 0) themes[id as TemplateId] = clean
   }
+  const codes: DesignConfig['codes'] = {}
+  for (const [id, code] of Object.entries((source.codes as object | null) ?? {})) {
+    const clean = isTemplateId(id) ? cleanCode(code) : ''
+    if (clean.trim()) codes[id as TemplateId] = clean
+  }
   const template = typeof source.template === 'string' && isTemplateId(source.template) ? (source.template as TemplateId) : null
   return {
+    off: source.off === true,
     template,
     blocks: Array.isArray(source.blocks) ? normalizeBlocks(source.blocks) : null,
     themes,
     bar: cleanValues(BAR_FIELDS, source.bar),
+    codes,
+    pages: normalizePages(source.pages),
+    menu: Array.isArray(source.menu) ? source.menu.slice(0, MAX_MENU).map((m) => cleanValues(MENU_FIELDS, m)) : [],
   }
 }
 

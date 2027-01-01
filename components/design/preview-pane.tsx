@@ -14,16 +14,17 @@ const ICONS = { desktop: Monitor, tablet: Tablet, phone: Smartphone }
  * The real shop page with the draft, in a frame as wide as the chosen device
  * and scaled down to fit. `saved` grows when the draft was stored.
  */
-export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
+export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, onPick }: {
   saved: number
   picked: string | null
   textLocale: 'uk' | 'ru'
-  samples: { product: string | null; category: string | null }
+  pages: { key: string; label: string; href: string }[]
+  page: string
+  onPage: (key: string) => void
   onPick: (id: string) => void
 }) {
   const t = useAdminI18n().dict.design
   const [device, setDevice] = useState<Device>('desktop')
-  const [page, setPage] = useState(0)
   const [box, setBox] = useState({ width: 0, height: 0 })
   const boxRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -68,10 +69,7 @@ export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
 
   const width = DEVICES[device]
   const scale = box.width ? Math.min(1, box.width / width) : 1
-  const pages: [string, string | null][] = [
-    [t.pageHome, '/'], [t.pageCatalog, '/catalog'], [t.pageCategory, samples.category], [t.pageProduct, samples.product], [t.pageCart, '/cart'],
-  ]
-  const href = pages[page]?.[1] ?? '/'
+  const href = pages.find((p) => p.key === page)?.href ?? '/'
   const ruPath = href === '/' ? '/ru' : `/ru${href}`
   const path = textLocale === 'ru' ? ruPath : href
 
@@ -88,8 +86,8 @@ export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
             )
           })}
         </div>
-        <select aria-label={t.page} value={page} onChange={(e) => setPage(Number(e.target.value))} className="h-8 rounded-md border border-input bg-background px-2 text-sm">
-          {pages.map(([label, to], i) => to && <option key={to} value={i}>{label}</option>)}
+        <select aria-label={t.page} value={page} onChange={(e) => onPage(e.target.value)} className="h-8 max-w-52 rounded-md border border-input bg-background px-2 text-sm">
+          {pages.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
         </select>
         <a href={`${path}?${PREVIEW_PARAM}=1`} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ExternalLink className="size-4" /> <span className="hidden sm:inline">{t.openTab}</span>

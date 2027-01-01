@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import type { TemplateStyle } from '@/lib/shop/templates'
 import type { HeroLayout } from '@/lib/shop/template-layouts'
+import { SmartLink } from '@/components/shop/blocks/parts'
 import { SearchBox } from '@/components/shop/search-box'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { HomeHeroCarousel } from '@/components/shop/home-hero-carousel'
@@ -18,6 +19,8 @@ export type HeroContent = {
   heroTitle: string
   heroText: string
   toCatalog: string
+  /** Where the main button leads. */
+  href?: string
   /** Label of the second button; null when nothing is discounted. */
   toDiscounts: string | null
 }
@@ -148,9 +151,9 @@ function Ticker({ phrases }: { phrases: string[] }) {
 function HeroActions({ content: c, locale, className }: Pick<HeroProps, 'content' | 'locale'> & { className?: string }) {
   return (
     <div className={cn('tpl-actions flex flex-wrap items-center gap-3', className)}>
-      <Link href={localizedPath('/catalog', locale)} className="tpl-btn tpl-btn-main">
+      <SmartLink href={c.href || '/catalog'} locale={locale} className="tpl-btn tpl-btn-main">
         {c.toCatalog} <ArrowRight className="size-4" aria-hidden="true" />
-      </Link>
+      </SmartLink>
       {c.toDiscounts && (
         <Link href={localizedPath('/catalog?discount=1', locale)} className="tpl-btn tpl-btn-alt">
           {c.toDiscounts}

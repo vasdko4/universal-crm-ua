@@ -1,4 +1,5 @@
 import { contrast, inkOn, isDark, luminance, mix, readable, toHex } from '@/lib/design/color'
+import { extraCss, FOOTER, HEADER, MOBILE, WHEEL } from '@/lib/design/theme-extra'
 import { cleanValues, defaultValue, sameValue, type Field, type Option, type Values } from '@/lib/design/fields'
 import { isDarkTemplate, type TemplateFont, type TemplatePreset } from '@/lib/shop/templates'
 import { templateLayout, type CardLayout, type HeaderLayout, type HeroLayout, type TemplateLayout } from '@/lib/shop/template-layouts'
@@ -107,10 +108,6 @@ const CARD: Field[] = [
   { key: 'productCard', kind: 'select', label: ['Вигляд картки товару', 'Вид карточки товара'], options: options(CARDS) },
   { key: 'columns', kind: 'number', label: ['Товарів у ряд на комп’ютері', 'Товаров в ряд на компьютере'], min: 1, max: 6, def: 1, asis: true },
   {
-    key: 'mobileColumns', kind: 'select', label: ['Товарів у ряд на телефоні', 'Товаров в ряд на телефоне'],
-    options: [ASIS, ['1', ['Один', 'Один']], ['2', ['Два', 'Два']]],
-  },
-  {
     key: 'hover', kind: 'select', label: ['Наведення на картку', 'Наведение на карточку'],
     options: [ASIS, ['none', ['Без руху', 'Без движения']], ['lift', ['Піднімається', 'Поднимается']], ['glow', ['Кольорова рамка', 'Цветная рамка']]],
   },
@@ -126,11 +123,15 @@ export const THEME_GROUPS: readonly { id: string; label: [string, string]; field
   { id: 'layout', label: ['Розташування', 'Расположение'], fields: LAYOUT },
   { id: 'shapes', label: ['Форма і фон', 'Форма и фон'], fields: SHAPES },
   { id: 'card', label: ['Картка товару', 'Карточка товара'], fields: CARD },
+  { id: 'header', label: ['Шапка', 'Шапка'], fields: HEADER },
+  { id: 'footer', label: ['Футер', 'Подвал'], fields: FOOTER },
+  { id: 'mobile', label: ['Телефон', 'Телефон'], fields: MOBILE },
+  { id: 'wheel', label: ['Рулетка', 'Рулетка'], fields: WHEEL },
 ]
 const THEME_FIELDS = THEME_GROUPS.flatMap((g) => g.fields)
 
 /** The classic template has its own header, banner and card, and no painted surfaces. */
-const NOT_FOR_CLASSIC = new Set(['header', 'hero', 'productCard', 'deep', 'pop', 'titleScale'])
+const NOT_FOR_CLASSIC = new Set(['header', 'hero', 'productCard', 'deep', 'pop', 'titleScale', 'mbTitle', 'mbNoBrand', 'hdNoCats'])
 export const themeFieldsFor = (templateId: string, fields: readonly Field[]) =>
   templateId !== 'classic' ? fields : fields.filter((f) => !NOT_FOR_CLASSIC.has(f.key))
 
@@ -230,6 +231,7 @@ export function themeLayout(template: TemplatePreset, theme: Values): TemplateLa
 }
 
 /** Headline size on top of the one the font needs. */
+export const themeMobileScale = (theme: Values) => (typeof theme.mbTitle === 'number' ? theme.mbTitle / 100 : 1)
 export const themeTitleScale = (theme: Values) => (typeof theme.titleScale === 'number' ? theme.titleScale / 100 : 1)
 
 /** The template with the owner's fonts, for templateFontCss. Classic keeps the site font unless asked. */
@@ -263,7 +265,7 @@ const BUTTONS: Record<string, string> = { square: '0px', round: '.75rem', pill: 
 /**
  * CSS of the changed settings; empty when nothing was changed. Values come from
  * normalizeTheme (hex colours, numbers, known options), so nothing typed by a
- * person reaches the style sheet.
+ * person reaches the style sheet. The owner's own CSS is lib/design/code.ts.
  */
 export function themeCss(template: TemplatePreset, theme: Values): string {
   const page = `[data-template='${template.id}'][data-template]`
@@ -318,5 +320,5 @@ export function themeCss(template: TemplatePreset, theme: Values): string {
   const columns = (n: number) => `grid-template-columns:repeat(${n},minmax(0,1fr))`
   if (theme.mobileColumns) add(`@media(max-width:639.98px){${grid}`, `${columns(Number(theme.mobileColumns))}}`)
   if (typeof theme.columns === 'number') add(`@media(min-width:1024px){${grid}`, `${columns(Math.max(2, theme.columns))}}`)
-  return rules.join('')
+  return rules.join('') + extraCss(page, body, theme)
 }
