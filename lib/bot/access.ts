@@ -45,11 +45,17 @@ export type Need = PermissionKey | 'owner' | null
 type Row = { id: number; name: string; telegram_chat_id: string; user_id: string | null; prefs: unknown }
 
 /** Null when the account behind the row may not enter the admin center any more. */
+/** The account as it is now: switched off, without rights or without its second step = nobody. */
+export async function staffOf(userId: string): Promise<AdminUser | null> {
+  const staff = await loadStaff(userId)
+  return !staff || staff.permissions.length === 0 || (await mustEnrollTwoFactor(staff.id)) ? null : staff
+}
+
 async function toUser(row: Row): Promise<BotUser | null> {
   const base = { id: row.id, chatId: row.telegram_chat_id, prefs: readPrefs(row.prefs) }
   if (!row.user_id) return { ...base, name: row.name, staff: null }
-  const staff = await loadStaff(row.user_id)
-  if (!staff || staff.permissions.length === 0 || (await mustEnrollTwoFactor(staff.id))) return null
+  const staff = await staffOf(row.user_id)
+  if (!staff) return null
   return { ...base, name: staff.name, staff }
 }
 

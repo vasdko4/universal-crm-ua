@@ -4457,6 +4457,7 @@
    "app/actions/settings-store.ts#writeStoreSettings",
    "app/actions/setup.ts#runSetup",
    "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
+   "lib/chat/webhook.ts#moveMainChat",
    "lib/design/store.ts#publishDesign",
    "lib/prom/sync.ts#runSyncPromProducts",
    "scripts/encrypt-secrets.mjs#main"
@@ -6182,6 +6183,7 @@
    "app/actions/chat.ts#getChatSetup",
    "app/actions/chat.ts#addChatOperator",
    "app/actions/chat.ts#getMyBot",
+   "app/actions/chat.ts#isMyLinkUsed",
    "lib/bot/access.ts#botUser",
    "lib/bot/access.ts#botUsers",
    "lib/bot/router.ts#typed",
@@ -6198,7 +6200,8 @@
    "lib/bot/router.ts#askFor",
    "lib/bot/router.ts#typed",
    "lib/bot/settings.ts#setReport",
-   "lib/chat/webhook.ts#link"
+   "lib/chat/webhook.ts#link",
+   "lib/chat/webhook.ts#linkGroup"
   ]
  },
  "chat_telegram_messages": {

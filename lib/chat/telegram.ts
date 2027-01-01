@@ -61,8 +61,8 @@ export type BotStatus = {
 }
 
 /** With `connect` also points the bot at this shop, unless another program uses it. */
-export async function botStatus(connect = false): Promise<BotStatus> {
-  const token = await botToken()
+export async function botStatus(connect = false, newToken?: string): Promise<BotStatus> {
+  const token = newToken ?? (await botToken())
   if (!token) return { state: 'no_token', username: null }
   const me = await callBot<{ username: string }>(token, 'getMe')
   if (!me.ok) return { state: me.error === 'network' ? 'network' : 'bad_token', username: null }

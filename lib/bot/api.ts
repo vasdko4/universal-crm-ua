@@ -9,8 +9,10 @@ export async function botToken(): Promise<string> {
 
 /** `error` is Telegram's own words, or 'network'. */
 export async function callBot<T>(token: string, method: string, body: object = {}): Promise<{ ok: true; result: T } | { ok: false; error: string }> {
+  // The token may come from a form: it must stay one segment of the path.
+  const [id, secret = ''] = token.split(':')
   try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(id)}:${encodeURIComponent(secret)}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

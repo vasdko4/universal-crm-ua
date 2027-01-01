@@ -62,7 +62,7 @@
 | PATCH | /api/reviews/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | product_reviews | [[id]/route.ts:8](../../app/api/reviews/%5Bid%5D/route.ts#L8) |
 | POST | /api/reviews/[id]/photos | `csrfCheck`, `isRateLimited('review-photos')` | product_reviews | [photos/route.ts:18](../../app/api/reviews/%5Bid%5D/photos/route.ts#L18) |
 | GET | /api/search | `isRateLimited('search')` | — | [search/route.ts:7](../../app/api/search/route.ts#L7) |
-| POST | /api/telegram/chat | **нет** | admin_logs, chat_messages, chat_operators, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:11](../../app/api/telegram/chat/route.ts#L11) |
+| POST | /api/telegram/chat | **нет** | chat_messages, chat_operators, chat_telegram_messages, chat_threads, error_logs, store_settings | [chat/route.ts:11](../../app/api/telegram/chat/route.ts#L11) |
 | POST | /api/track | `csrfCheck`, `isRateLimited('track')` | analytics_events, geo_cache, products | [track/route.ts:10](../../app/api/track/route.ts#L10) |
 | GET | /api/v1/categories | `isRateLimited('v1-categories')` | — | [categories/route.ts:14](../../app/api/v1/categories/route.ts#L14) |
 | GET | /api/v1/delivery/nova-poshta/cities | `isRateLimited('v1-np-cities')` | — | [cities/route.ts:16](../../app/api/v1/delivery/nova-poshta/cities/route.ts#L16) |
@@ -228,17 +228,18 @@
 | updateCategory | `assertWritePermission('categories')` | categories | [actions/categories.ts:216](../../app/actions/categories.ts#L216) |
 | deleteCategory | `assertWritePermission('categories')` | categories, product_category | [actions/categories.ts:272](../../app/actions/categories.ts#L272) |
 | toggleCategoryVisibility | `assertWritePermission('categories')` | categories | [actions/categories.ts:295](../../app/actions/categories.ts#L295) |
-| replyInChat | `assertWritePermission('chat')` | — | [actions/chat.ts:15](../../app/actions/chat.ts#L15) |
-| closeChat | `assertWritePermission('chat')` | — | [actions/chat.ts:24](../../app/actions/chat.ts#L24) |
-| deleteChat | `assertWritePermission('chat')` | chat_threads | [actions/chat.ts:29](../../app/actions/chat.ts#L29) |
-| getChatSetup | `assertPermission('settings')`, `assertWritePermission('settings')` | — | [actions/chat.ts:38](../../app/actions/chat.ts#L38) |
-| connectChatBot | `assertWritePermission('settings')` | — | [actions/chat.ts:62](../../app/actions/chat.ts#L62) |
-| addChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:67](../../app/actions/chat.ts#L67) |
-| setChatOperatorActive | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:78](../../app/actions/chat.ts#L78) |
-| removeChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:83](../../app/actions/chat.ts#L83) |
-| getMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/chat.ts:99](../../app/actions/chat.ts#L99) |
-| linkMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:109](../../app/actions/chat.ts#L109) |
-| unlinkMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:120](../../app/actions/chat.ts#L120) |
+| replyInChat | `assertWritePermission('chat')` | — | [actions/chat.ts:16](../../app/actions/chat.ts#L16) |
+| closeChat | `assertWritePermission('chat')` | — | [actions/chat.ts:25](../../app/actions/chat.ts#L25) |
+| deleteChat | `assertWritePermission('chat')` | chat_threads | [actions/chat.ts:30](../../app/actions/chat.ts#L30) |
+| getChatSetup | `assertPermission('settings')`, `assertWritePermission('settings')` | — | [actions/chat.ts:39](../../app/actions/chat.ts#L39) |
+| connectChatBot | `assertWritePermission('settings')` | — | [actions/chat.ts:63](../../app/actions/chat.ts#L63) |
+| addChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:68](../../app/actions/chat.ts#L68) |
+| setChatOperatorActive | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:79](../../app/actions/chat.ts#L79) |
+| removeChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:84](../../app/actions/chat.ts#L84) |
+| getMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/chat.ts:100](../../app/actions/chat.ts#L100) |
+| linkMyBot | `assertWritePermission('settings')`, `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:114](../../app/actions/chat.ts#L114) |
+| isMyLinkUsed | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/chat.ts:128](../../app/actions/chat.ts#L128) |
+| unlinkMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:133](../../app/actions/chat.ts#L133) |
 | testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:28](../../app/actions/checkbox.ts#L28) |
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
@@ -335,7 +336,9 @@
 | resetModalAdStats | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:236](../../app/actions/modal-ads.ts#L236) |
 | getActiveModalAds | **нет** | — | [actions/modal-ads.ts:275](../../app/actions/modal-ads.ts#L275) |
 | trackModalAdEvent | `isRateLimited('modal-ad-track')` | modal_ads | [actions/modal-ads.ts:312](../../app/actions/modal-ads.ts#L312) |
-| sendTestTelegram | `assertWritePermission('settings')`, `isRateLimited('telegram-test')` | — | [actions/notifications.ts:25](../../app/actions/notifications.ts#L25) |
+| sendTestTelegram | `assertWritePermission('settings')`, `isRateLimited('telegram-test')` | — | [actions/notifications.ts:28](../../app/actions/notifications.ts#L28) |
+| getTelegramSetup | `assertPermission('settings')` | — | [actions/notifications.ts:67](../../app/actions/notifications.ts#L67) |
+| connectTelegramBot | `assertWritePermission('settings')`, `isRateLimited('telegram-connect')` | — | [actions/notifications.ts:75](../../app/actions/notifications.ts#L75) |
 | searchCities | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:53](../../app/actions/nova-poshta.ts#L53) |
 | loadNovaPoshtaSender | `assertWritePermission('delivery')` | delivery_methods | [actions/nova-poshta.ts:75](../../app/actions/nova-poshta.ts#L75) |
 | searchWarehouses | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:116](../../app/actions/nova-poshta.ts#L116) |
@@ -414,10 +417,10 @@
 | getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:464](../../app/actions/rozetka-import.ts#L464) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
-| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:291](../../app/actions/settings-store.ts#L291) |
-| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:361](../../app/actions/settings-store.ts#L361) |
-| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:383](../../app/actions/settings-store.ts#L383) |
-| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:395](../../app/actions/settings-store.ts#L395) |
+| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:292](../../app/actions/settings-store.ts#L292) |
+| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:362](../../app/actions/settings-store.ts#L362) |
+| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:384](../../app/actions/settings-store.ts#L384) |
+| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:396](../../app/actions/settings-store.ts#L396) |
 | getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:49](../../app/actions/settings.ts#L49) |
 | updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:68](../../app/actions/settings.ts#L68) |
 | npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:139](../../app/actions/settings.ts#L139) |

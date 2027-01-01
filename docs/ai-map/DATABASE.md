@@ -72,7 +72,7 @@ flowchart LR
 | [articles](#articles) | articles | 21 | 10 | 8 |
 | [categories](#categories) | categories | 13 | 22 | 8 |
 | [chat_messages](#chat_messages) | — (сырой SQL) | 7 | 4 | 2 |
-| [chat_operators](#chat_operators) | — (сырой SQL) | 12 | 7 | 11 |
+| [chat_operators](#chat_operators) | — (сырой SQL) | 12 | 8 | 12 |
 | [chat_telegram_messages](#chat_telegram_messages) | — (сырой SQL) | 3 | 1 | 2 |
 | [chat_threads](#chat_threads) | — (сырой SQL) | 11 | 6 | 7 |
 | [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 5 | 4 |
@@ -126,7 +126,7 @@ flowchart LR
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
 | [stock_alerts](#stock_alerts) | stockAlerts | 7 | 2 | 3 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
-| [store_settings](#store_settings) | storeSettings | 30 | 10 | 7 |
+| [store_settings](#store_settings) | storeSettings | 30 | 10 | 8 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 31 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
@@ -218,8 +218,8 @@ flowchart LR
 - Колонки: `id` serial, `name` varchar(80), `link_code` varchar(64)?, `telegram_chat_id` varchar(32)?, `telegram_name` varchar(120)?, `is_active` boolean, `created_at` timestamptz, `user_id` text?, `prefs` jsonb, `pending` jsonb?, `report_on` date?, `link_until` timestamptz?
 - Внешние ключи: user_id → user.id (CASCADE)
 - Индексы: `link_code (inline)` UNIQUE (link_code); `telegram_chat_id (inline)` UNIQUE (telegram_chat_id); `chat_operators_user_key` UNIQUE (user_id)
-- Пишут: `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#setChatOperatorActive`, `app/actions/chat.ts#removeChatOperator`, `app/actions/chat.ts#linkMyBot`, `app/actions/chat.ts#unlinkMyBot`, `lib/bot/access.ts#savePrefs`, `lib/bot/notify.ts#sendReports`, `lib/bot/router.ts#askFor`, `lib/bot/router.ts#typed`, `lib/bot/settings.ts#setReport`, `lib/chat/webhook.ts#link`
-- Читают: `app/actions/chat.ts#getChatSetup`, `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#getMyBot`, `lib/bot/access.ts#botUser`, `lib/bot/access.ts#botUsers`, `lib/bot/router.ts#typed`, `lib/chat/webhook.ts#link`
+- Пишут: `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#setChatOperatorActive`, `app/actions/chat.ts#removeChatOperator`, `app/actions/chat.ts#linkMyBot`, `app/actions/chat.ts#unlinkMyBot`, `lib/bot/access.ts#savePrefs`, `lib/bot/notify.ts#sendReports`, `lib/bot/router.ts#askFor`, `lib/bot/router.ts#typed`, `lib/bot/settings.ts#setReport`, `lib/chat/webhook.ts#link`, `lib/chat/webhook.ts#linkGroup`
+- Читают: `app/actions/chat.ts#getChatSetup`, `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#getMyBot`, `app/actions/chat.ts#isMyLinkUsed`, `lib/bot/access.ts#botUser`, `lib/bot/access.ts#botUsers`, `lib/bot/router.ts#typed`, `lib/chat/webhook.ts#link`
 
 ### chat_telegram_messages
 
@@ -699,7 +699,7 @@ flowchart LR
 [db/schema.sql:733](../../db/schema.sql#L733)
 
 - Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean, `chat` jsonb
-- Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `lib/design/store.ts#publishDesign`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
+- Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `lib/chat/webhook.ts#moveMainChat`, `lib/design/store.ts#publishDesign`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
 - Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/design/store.ts#publishDesign`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired` и ещё 2
 
 ### ttn_attempts

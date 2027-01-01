@@ -75,7 +75,9 @@ export type AdminDictionary = {
     open: string,
     linked: string,
     unlink: string,
-    refresh: string,
+    waiting: string,
+    groupHint: string,
+    qr: string,
   }
   twoFactor: {
     recoveryTitle: string
@@ -999,12 +1001,22 @@ export type AdminDictionary = {
     telegramTitle: string
     telegramDesc: string
     telegramTokenLabel: string
-    telegramTokenHint: string
+    tgTokenSteps: string
+    tgConnect: string
+    tgChangeToken: string
+    tgBotOn: string
+    tgBadToken: string
+    tgWhere: string
+    tgGroup: string
+    tgNobody: string
+    tgUnreachable: string
+    tgLinkGroup: string
+    tgManual: string
+    tgDone: string
     telegramChatIdLabel: string
     telegramChatIdHint: string
     telegramChatIdPlaceholder: string
     testButton: string
-    testNote: string
     remindersTitle: string
     remindersDesc: string
     remindersMailOff: string
@@ -2664,13 +2676,15 @@ const uk: AdminDictionary = {
   staffBot: {
     title: 'Мій Telegram',
     desc: 'Керуйте магазином із бота: замовлення, чат, залишки, ціни, відгуки, промокоди, звіти. Бот має ті самі права, що й ви тут. Сповіщення й щоденний підсумок налаштовуються в самому боті.',
-    notReady: 'Бота ще не підключено. Збережіть його токен у «Налаштування → Сповіщення» і натисніть «Підключити» в «Налаштування → Онлайн-чат».',
+    notReady: 'Бота ще не підключено. Зробіть це в «Налаштування → Сповіщення → Telegram».',
     link: 'Підключити мій Telegram',
-    linkHint: 'Відкрийте посилання й натисніть «Старт». Воно діє 30 хвилин і лише один раз. Нікому його не надсилайте: за ним можна увійти від вашого імені.',
+    linkHint: 'Відкрийте посилання або наведіть камеру телефона на код і натисніть «Старт». Воно діє 30 хвилин і лише один раз. Нікому його не надсилайте: за ним можна увійти від вашого імені.',
     open: 'Відкрити бота',
     linked: 'Підключено',
     unlink: 'Відключити',
-    refresh: 'Уже натиснули «Старт»',
+    waiting: 'Чекаємо, поки натиснете «Старт». Сторінка оновиться сама.',
+    groupHint: 'Відкрийте посилання й оберіть групу: бот додасться до неї сам. Посилання діє 30 хвилин і лише один раз.',
+    qr: 'QR-код: наведіть камеру телефона',
   },
   twoFactor: {
     recoveryTitle: 'Резервні коди',
@@ -3664,13 +3678,23 @@ const uk: AdminDictionary = {
     telegramTitle: 'Telegram адміністратору',
     telegramDesc: 'Миттєве повідомлення про замовлення в особисті або групу',
     telegramTokenLabel: 'Токен бота',
-    telegramTokenHint: 'Створіть бота в @BotFather у Telegram і вставте сюди його токен',
+    tgTokenSteps: 'Напишіть /newbot і скопіюйте сюди токен, який дасть',
+    tgConnect: 'Підключити бота',
+    tgChangeToken: 'Замінити бота',
+    tgBotOn: 'бота підключено.',
+    tgBadToken: 'Telegram не приймає збережений токен. Вставте новий.',
+    tgWhere: 'Куди приходять замовлення й попередження',
+    tgGroup: 'Група',
+    tgNobody: 'Ще нікуди. Підключіть свій Telegram або групу.',
+    tgUnreachable: 'Бот не може писати в збережений чат. Підключіть його знову.',
+    tgLinkGroup: 'Підключити групу',
+    tgManual: 'Канал, Chat ID вручну, заміна бота',
+    tgDone: 'Готово! Сповіщення приходитимуть сюди.',
     telegramChatIdLabel: 'Chat ID',
     telegramChatIdHint:
-      'Напишіть боту /start, потім дізнайтесь свій ID у @userinfobot. Для групи додайте бота до групи.',
-    telegramChatIdPlaceholder: '123456789 або -100123456789 (група)',
+      'Потрібен лише для каналу: додайте бота адміністратором і впишіть @назву каналу. Потім натисніть «Зберегти».',
+    telegramChatIdPlaceholder: '@my_channel або -100123456789',
     testButton: 'Надіслати тест',
-    testNote: 'Тест використовує збережені налаштування — спочатку збережіть токен і Chat ID.',
     remindersTitle: 'Автоматичні повідомлення',
     remindersDesc: 'Магазин надсилає їх сам, перевірка кожні 15 хвилин. У кожному листі є посилання «не отримувати».',
     remindersMailOff: 'Листи вимкнено у вкладці Email, тому покупцям нічого не надсилається.',
@@ -5361,13 +5385,15 @@ const ru: AdminDictionary = {
   staffBot: {
     title: 'Мой Telegram',
     desc: 'Управляйте магазином из бота: заказы, чат, остатки, цены, отзывы, промокоды, отчёты. У бота те же права, что и у вас здесь. Уведомления и ежедневный итог настраиваются в самом боте.',
-    notReady: 'Бот ещё не подключён. Сохраните его токен в «Настройки → Уведомления» и нажмите «Подключить» в «Настройки → Онлайн-чат».',
+    notReady: 'Бот ещё не подключён. Сделайте это в «Настройки → Уведомления → Telegram».',
     link: 'Подключить мой Telegram',
-    linkHint: 'Откройте ссылку и нажмите «Старт». Она действует 30 минут и только один раз. Никому её не отправляйте: по ней можно войти от вашего имени.',
+    linkHint: 'Откройте ссылку или наведите камеру телефона на код и нажмите «Старт». Она действует 30 минут и только один раз. Никому её не отправляйте: по ней можно войти от вашего имени.',
     open: 'Открыть бота',
     linked: 'Подключено',
     unlink: 'Отключить',
-    refresh: 'Уже нажали «Старт»',
+    waiting: 'Ждём, пока нажмёте «Старт». Страница обновится сама.',
+    groupHint: 'Откройте ссылку и выберите группу: бот добавится в неё сам. Ссылка действует 30 минут и только один раз.',
+    qr: 'QR-код: наведите камеру телефона',
   },
   twoFactor: {
     recoveryTitle: 'Резервные коды',
@@ -6361,13 +6387,23 @@ const ru: AdminDictionary = {
     telegramTitle: 'Telegram администратору',
     telegramDesc: 'Мгновенное сообщение о заказе в личку или группу',
     telegramTokenLabel: 'Токен бота',
-    telegramTokenHint: 'Создайте бота у @BotFather в Telegram и вставьте сюда его токен',
+    tgTokenSteps: 'Напишите /newbot и скопируйте сюда токен, который даст',
+    tgConnect: 'Подключить бота',
+    tgChangeToken: 'Заменить бота',
+    tgBotOn: 'бот подключён.',
+    tgBadToken: 'Telegram не принимает сохранённый токен. Вставьте новый.',
+    tgWhere: 'Куда приходят заказы и предупреждения',
+    tgGroup: 'Группа',
+    tgNobody: 'Пока никуда. Подключите свой Telegram или группу.',
+    tgUnreachable: 'Бот не может писать в сохранённый чат. Подключите его снова.',
+    tgLinkGroup: 'Подключить группу',
+    tgManual: 'Канал, Chat ID вручную, замена бота',
+    tgDone: 'Готово! Уведомления будут приходить сюда.',
     telegramChatIdLabel: 'Chat ID',
     telegramChatIdHint:
-      'Напишите боту /start, затем узнайте свой ID у @userinfobot. Для группы добавьте бота в группу.',
-    telegramChatIdPlaceholder: '123456789 или -100123456789 (группа)',
+      'Нужен только для канала: добавьте бота администратором и впишите @название канала. Затем нажмите «Сохранить».',
+    telegramChatIdPlaceholder: '@my_channel или -100123456789',
     testButton: 'Отправить тест',
-    testNote: 'Тест использует сохранённые настройки — сначала сохраните токен и Chat ID.',
     remindersTitle: 'Автоматические сообщения',
     remindersDesc: 'Магазин отправляет их сам, проверка каждые 15 минут. В каждом письме есть ссылка «не получать».',
     remindersMailOff: 'Письма отключены во вкладке Email, поэтому покупателям ничего не отправляется.',
