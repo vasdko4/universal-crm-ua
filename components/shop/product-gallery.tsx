@@ -1,13 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import Image from 'next/image'
-import { PhotoFill } from '@/components/shop/photo-fill'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ShopPhoto } from '@/components/shop/photo-fill'
 import { LoadingImage } from '@/components/shop/loading-image'
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/lib/i18n/client'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
+import { PHOTO_FRAMES, type PhotoFrame } from '@/lib/shop/photo-frame'
 
 type Props = {
   images: string[]
@@ -17,9 +17,11 @@ type Props = {
   selectedImage?: string | null
   /** Chosen in the constructor: '' thumbnails beside, 'bottom' under the photo, 'none', 'grid' every photo at once on a computer. */
   view?: string
+  /** Shape of the big photo in the card layout with rooms, taken from the first photo. */
+  frame?: PhotoFrame
 }
 
-export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, selectedImage, view = '' }: Props) {
+export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, selectedImage, view = '', frame = '4x3' }: Props) {
   const { dict } = useI18n()
   const gallery = images.filter(Boolean)
   const [active, setActive] = useState(0)
@@ -114,10 +116,9 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
               setActive(i)
               setLightboxOpen(true)
             }}
-            className={cn('relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white dark:bg-card', src === selectedImage ? 'border-primary ring-2 ring-primary/25' : 'border-border', i === 0 && count % 2 === 1 && 'col-span-2')}
+            className={cn('tpl-gallery-thumb relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white dark:bg-card', src === selectedImage ? 'border-primary ring-2 ring-primary/25' : 'border-border', i === 0 && count % 2 === 1 && 'col-span-2')}
           >
-            <PhotoFill src={src} />
-            <LoadingImage src={src} alt="" fill quality={85} sizes={i === 0 && count % 2 === 1 ? '50vw' : '25vw'} unoptimized={isProxiedMedia(src)} className="object-contain" />
+            <ShopPhoto spinner frame="1x1" src={src} alt="" fill quality={85} sizes={i === 0 && count % 2 === 1 ? '50vw' : '25vw'} unoptimized={isProxiedMedia(src)} className="object-contain" />
           </button>
         ))}
       </div>
@@ -146,20 +147,20 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
               aria-label={`${alt} — ${i + 1}`}
               aria-current={i === safeActive}
               className={cn(
-                'relative size-14 shrink-0 overflow-hidden rounded-lg border bg-muted/40 transition sm:size-16 lg:size-[68px]',
+                'tpl-gallery-thumb relative size-14 shrink-0 overflow-hidden rounded-lg border bg-muted/40 transition sm:size-16 lg:size-[68px]',
                 i === safeActive
                   ? 'border-primary ring-2 ring-primary/25'
                   : 'border-transparent opacity-70 hover:border-border hover:opacity-100',
               )}
             >
-              <LoadingImage
+              <ShopPhoto
                 src={src || '/placeholder.svg'}
+                frame="1x1"
                 alt=""
                 fill
                 sizes="68px"
                 quality={75}
                 unoptimized={isProxiedMedia(src)}
-                showSpinner={false}
                 className="object-cover"
               />
             </button>
@@ -171,6 +172,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
         role="region"
         aria-label={alt}
         aria-roledescription="carousel"
+        style={{ '--frame': PHOTO_FRAMES[frame] } as CSSProperties}
         className={cn('tpl-gallery group relative order-1 min-w-0 flex-1 aspect-square overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-card sm:aspect-[4/3]', beside ? 'lg:order-2' : 'flex-none')}
       >
         {current ? (
@@ -183,8 +185,9 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
             className="relative block h-full w-full cursor-zoom-in touch-pan-y"
             aria-label={`${alt} — ${dict.product.enlargePhoto}`}
           >
-            <PhotoFill src={current} />
-            <LoadingImage
+            <ShopPhoto
+              spinner
+              frame={frame}
               src={current || '/placeholder.svg'}
               alt={alt}
               fill
@@ -226,7 +229,8 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
             {gallery.map((src, i) =>
               i === safeActive ? null : (
                 <div key={src + i} className="relative h-px w-px">
-                  <Image
+                  <ShopPhoto
+                    frame={frame}
                     src={src || '/placeholder.svg'}
                     alt=""
                     fill

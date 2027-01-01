@@ -26,6 +26,7 @@ const nextConfig = {
     // HTML never names images.prom.ua. remotePatterns stay for Blob/Unsplash.
     localPatterns: [
       { pathname: '/api/media' },
+      { pathname: '/api/photo' },
       { pathname: '/api/email-image' },
       { pathname: '/uploads/**' },
       { pathname: '/images/**' },
@@ -58,6 +59,7 @@ const nextConfig = {
     : {
         outputFileTracingIncludes: {
           '/api/admin/upload': SHARP_FILES,
+          '/api/photo': SHARP_FILES,
           '/api/reviews/*/photos': SHARP_FILES,
         },
       }),

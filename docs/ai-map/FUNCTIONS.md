@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2896. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2914. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -3469,7 +3469,7 @@
 | **MaybeLink** | 28 | component | 6 | Wraps the content in a link only when the owner gave an address. |
 | **BlockButton** | 33 | component | 5 |  |
 | **Section** | 45 | component | 18 | Section of the page with the heading of the template. |
-| **Photo** | 59 | component | 8 |  |
+| **Photo** | 59 | component | 7 |  |
 | bold | 63 | function | 1 |  |
 | **RichText** | 67 | component | 6 | Paragraphs, "- " lists and **bold**: plain text in, no HTML. |
 
@@ -3489,10 +3489,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductRow** | 22 | component | 1 |  |
-| **ProductsBlock** | 30 | component | 1 |  |
-| **ChosenCategoriesBlock** | 60 | component | 1 |  |
-| **RecentBlock** | 86 | component | 1 |  |
+| **ProductRow** | 24 | component | 1 |  |
+| **ProductsBlock** | 32 | component | 1 |  |
+| **ChosenCategoriesBlock** | 62 | component | 1 |  |
+| **RecentBlock** | 88 | component | 1 |  |
 
 ### components/shop/blocks/text-blocks.tsx
 
@@ -4647,7 +4647,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isOwnBlobUrl** | 10 | function | 1 | True only for URLs that actually live in this project's Vercel Blob store. |
+| **isOwnBlobUrl** | 10 | function | 2 | True only for URLs that actually live in this project's Vercel Blob store. |
 
 ### lib/api/image-kind.ts
 
@@ -4661,7 +4661,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fetchAllowedImage** | 24 | function | 1 | Fetch an allow-listed image for `/api/media` (and email). |
+| **fetchAllowedImage** | 24 | function | 2 | Fetch an allow-listed image for `/api/media` (and email). |
 | **proxyImageResponse** | 99 | function | 2 | Shared GET handler for the image-proxy routes (/api/media, /api/email-image). |
 
 ### lib/media.ts
@@ -4679,7 +4679,7 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 36 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **isProxiedMedia** | 26 | function | 37 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
 | **cardThumbUrl** | 42 | function | 1 | The 400px copy stored next to an imported photo, on the local disk or in the S3 bucket (which has no optimizer, so a card would load the or… |
 | **storefrontMediaUrl** | 52 | function | 5 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 68 | function | 3 | Listing/gallery `&lt;Image>` src. |
@@ -4702,7 +4702,7 @@
 | **putImage** | 76 | function | 2 | Store an already-validated image body and return its public URL. |
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
 | **findStoredImage** | 120 | function | 1 | URL of a photo with this file name when the current storage already has it. |
-| **readStoredImage** | 140 | function | 1 | Bytes of a photo from the local disk or the configured bucket, or null. |
+| **readStoredImage** | 140 | function | 2 | Bytes of a photo from the local disk or the configured bucket, or null. |
 | **deleteImage** | 157 | function | 3 | Delete an image previously stored by putImage(). |
 | **testS3Connection** | 184 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
 | **listLocalPhotos** | 203 | function | 4 | Photo files currently on the local disk (for the migration tool). |
@@ -4748,12 +4748,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadProduct | 47 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
-| plainText | 49 | function | 2 |  |
-| buildUniqueSeoDescription | 60 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
-| resolveLegacyNumericSlug | 97 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 105 | function | 0 |  |
-| **ProductPage** | 146 | component | 0 |  |
+| loadProduct | 48 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
+| plainText | 50 | function | 2 |  |
+| buildUniqueSeoDescription | 61 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
+| resolveLegacyNumericSlug | 98 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
+| **generateMetadata** | 106 | function | 0 |  |
+| **ProductPage** | 147 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -5037,7 +5037,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductCard** | 26 | component | 8 |  |
+| **ProductCard** | 25 | component | 8 |  |
 
 ### components/shop/product-description.tsx
 
@@ -5056,16 +5056,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductGallery** | 22 | component | 1 |  |
-| Lightbox | 298 | component | 1 |  |
+| **ProductGallery** | 24 | component | 1 |  |
+| Lightbox | 302 | component | 1 |  |
 
 ### components/shop/product-purchase-panel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **variantLabel** | 33 | function | 1 |  |
-| matchVariant | 40 | function | 1 | Finds the variant matching every selected axis, if fully chosen. |
-| **ProductPurchasePanel** | 64 | component | 1 |  |
+| **variantLabel** | 34 | function | 1 |  |
+| matchVariant | 41 | function | 1 | Finds the variant matching every selected axis, if fully chosen. |
+| **ProductPurchasePanel** | 66 | component | 1 |  |
 
 ### components/shop/product-sticky-buy-bar.tsx
 
@@ -5579,6 +5579,13 @@
 | **generateMetadata** | 101 | function | 0 |  |
 | **HomePage** | 112 | component | 0 |  |
 
+### app/api/photo/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| make | 15 | function | 1 |  |
+| **GET** | 34 | route-handler | 0 | A photo of the shop without its empty margins, fitted to a frame: a room fills it, goods on white lose the background. |
+
 ### app/error.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -5700,7 +5707,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **LoadingImage** | 31 | component | 4 | next/image with a visible loading state. |
+| **LoadingImage** | 31 | component | 3 | next/image with a visible loading state. |
 
 ### components/shop/locale-modal.tsx
 
@@ -5725,9 +5732,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhotoFillProvider** | 10 | component | 1 | Card layout "room": photos of interiors, so a white rest of the tile would look like a broken frame. |
-| **photoShape** | 15 | function | 1 | How the photo sits in its tile; both are width to height. |
-| **PhotoFill** | 24 | component | 4 | The same photo, tiny and blurred, behind the whole one: the tile is full and nothing of the goods is cut. |
+| **PhotoFillProvider** | 13 | component | 1 | Card layout "room": photos of interiors, so a white rest of the tile would look like a broken frame. |
+| **photoShape** | 18 | function | 1 | How the photo sits in its tile; both are width to height. |
+| PhotoFill | 27 | component | 1 | The same photo, tiny and blurred, behind the whole one: the tile is full and nothing of the goods is cut. |
+| **ShopPhoto** | 57 | component | 5 | Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its edges, goods on white have a clear backgro… |
 
 ### components/shop/profile-form.tsx
 
@@ -5945,6 +5953,36 @@
 | uaNationalDigits | 21 | function | 1 | National 9-digit subscriber number, if the input looks like a UA number in progress. |
 | **formatUaPhoneInput** | 36 | function | 5 | Live input mask for Ukrainian mobiles: +380 XX XXX XX XX. |
 | **formatUaPhoneDisplay** | 46 | function | 0 |  |
+
+### lib/shop/photo-cutout.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| readRaw | 14 | function | 1 |  |
+| trimClear | 26 | function | 1 | Cuts off rows and columns where nothing is visible. |
+| darkest | 48 | function | 2 |  |
+| isBackground | 53 | function | 1 | White, light grey or already clear. |
+| edgePixels | 59 | function | 1 |  |
+| clearWhite | 71 | function | 1 | Goods on a white sheet: most of the edge is white. |
+| **preparePhoto** | 141 | function | 2 | Photo without empty margins; `cutout` says that its background is clear. |
+| **frameOf** | 150 | function | 1 | The frame the big photo of a product page should have. |
+| **fitToFrame** | 155 | function | 1 | A room fills the frame to its edges; goods cut out of white lie whole in the middle. |
+
+### lib/shop/photo-frame.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isPhotoFrame** | 5 | function | 1 |  |
+| **nearestFrame** | 10 | function | 1 | The frame that cuts the least of a photo with these proportions. |
+| **framedPhotoUrl** | 19 | function | 1 | Address of the photo fitted to a frame, or null for a file the shop does not keep itself. |
+
+### lib/shop/photo-source.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **readShopPhoto** | 10 | function | 2 | Bytes of a photo kept by the shop: on its disk, in its bucket or in Vercel Blob. |
+| measure | 17 | function | 1 | A failure throws, so it is not remembered. |
+| **photoFrame** | 28 | function | 1 | Shape of the big photo on the product page, so that it is neither cut much nor framed by empty stripes. |
 
 ### lib/shop/preorder-lines.ts
 
@@ -6614,7 +6652,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 153 |  |
+| **cn** | 4 | function | 154 |  |
 
 ### lib/uuid.ts
 

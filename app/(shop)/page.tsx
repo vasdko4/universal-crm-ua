@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { ArrowRight, BadgePercent, ChevronRight, Flame, LayoutGrid, Truck, ShieldCheck, CreditCard, Headphones } from 'lucide-react'
 import { ProductCard } from '@/components/shop/product-card'
 import { PromoTimer } from '@/components/shop/promo-timer'
-import { PhotoFill } from '@/components/shop/photo-fill'
+import { ShopPhoto } from '@/components/shop/photo-fill'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { socialHrefs } from '@/lib/shop/contact-links'
@@ -299,13 +299,14 @@ export default async function HomePage() {
                 <div className="tpl-cat-media relative aspect-square overflow-hidden bg-primary/10">
                   {cat.image ? (
                     <>
-                    <Image
+                    <ShopPhoto
+                      frame="3x2"
                       src={cat.image}
                       alt=""
                       fill
                       sizes={isClassic ? '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw' : '(max-width: 1024px) 50vw, 320px'}
                       unoptimized={isProxiedMedia(cat.image)}
-                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                      className={cn('object-contain transition duration-500 group-hover:scale-[1.03]', !room && 'bg-white')}
                     />
                     </>
                   ) : (
@@ -491,8 +492,8 @@ export default async function HomePage() {
       <section className="tpl-section tpl-section-spotlight mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
         <div className="tpl-spotlight">
           <Link href={lp(`/product/${spotlight.slug}`)} className="tpl-spotlight-media group">
-            <PhotoFill src={spotlight.image} />
-            <Image
+            <ShopPhoto
+              frame="4x3"
               src={spotlight.image || '/placeholder.svg'}
               alt={spotlight.name}
               fill

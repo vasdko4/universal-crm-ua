@@ -9,6 +9,7 @@ import { productDimensions } from '@/lib/shop/dimensions'
 import { ProductTabs } from '@/components/shop/product-tabs'
 import { ProductCard } from '@/components/shop/product-card'
 import { FrequentlyBoughtTogether } from '@/components/shop/frequently-bought-together'
+import { photoFrame } from '@/lib/shop/photo-source'
 import { ProductPurchasePanel } from '@/components/shop/product-purchase-panel'
 import { RecentlyViewed } from '@/components/shop/recently-viewed'
 import { JsonLd } from '@/components/shop/json-ld'
@@ -222,7 +223,8 @@ export default async function ProductPage({
   }
 
   // What the owner chose to show; search engines are told only about that.
-  const { shop } = await getDesign()
+  const { shop, layout } = await getDesign()
+  const frame = layout?.card === 'room' ? await photoFrame(product.images[0] ?? product.image) : undefined
   const inside = reader(shop, locale)
   const order = productParts(shop)
   const tabs = productTabs(shop)
@@ -396,7 +398,7 @@ export default async function ProductPage({
           paymentMethods={paymentMethods}
           promo={promo}
           inside={{
-            gallery: inside.str('pdGallery'), photo: inside.str('pdPhoto'), note: inside.text('pdNote'), noOneClick: inside.on('pdNoOneClick'),
+            gallery: inside.str('pdGallery'), frame, photo: inside.str('pdPhoto'), note: inside.text('pdNote'), noOneClick: inside.on('pdNoOneClick'),
             noSku: inside.on('pdNoSku'), noSold: inside.on('pdNoSold'), noTrust: inside.on('pdNoTrust'), noPay: inside.on('pdNoPay'),
           }}
           stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}

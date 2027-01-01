@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react'
 import { CreditCard, Flame, Minus, Plus, ShoppingCart, Star, ShieldCheck, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import type { PhotoFrame } from '@/lib/shop/photo-frame'
 import { ProductGallery } from '@/components/shop/product-gallery'
 import { ProductStickyBuyBar } from '@/components/shop/product-sticky-buy-bar'
 import { ProductVariantSelector } from '@/components/shop/product-variant-selector'
@@ -47,6 +48,7 @@ function matchVariant(variants: ProductVariant[], selected: Record<string, strin
 /** What the owner chose for this page in the constructor (lib/design/shop-fields.ts). */
 export type ProductInside = {
   gallery: string
+  frame?: PhotoFrame
   photo: string
   note: string
   noOneClick: boolean
@@ -181,6 +183,7 @@ export function ProductPurchasePanel({
         discount={discount}
         noPhotoLabel={labels.noPhoto}
         view={inside.gallery}
+        frame={inside.frame}
         selectedImage={selectedVariant?.image ? galleryMediaPath(selectedVariant.image) : null}
       />
 
