@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2268. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2277. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7188 | function | 52 |  |
+| **getAdminDictionary** | 7194 | function | 53 |  |
 
 ### lib/i18n/client.tsx
 
@@ -130,10 +130,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **loadDemoCatalog** | 13 | function | 1 | Loads the demo catalog (idempotent by SKU/slug). |
-| DEMO_SKUS | 77 | function | 2 | Rows created by loadDemoCatalog: a shop may use its own DEMO-* SKUs. |
-| **countDemoProducts** | 80 | function | 1 |  |
-| **removeDemoCatalog** | 87 | function | 1 | Removes exactly the demo products and their (now empty) categories. |
+| **loadDemoCatalog** | 14 | function | 1 | Loads the demo catalog (idempotent by SKU/slug). |
+| **countDemoProducts** | 77 | function | 1 |  |
+| **removeDemoCatalog** | 83 | function | 1 | Removes the demo products nobody has edited and their (now empty) categories. |
 
 ### app/actions/setup.ts
 
@@ -187,7 +186,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **demoProductSlug** | 81 | function | 2 |  |
-| **DEMO_SLUGS** | 85 | function | 3 |  |
+| **DEMO_SLUGS** | 85 | function | 1 |  |
 
 ### lib/setup-token.ts
 
@@ -580,7 +579,7 @@
 |---|--:|---|--:|---|
 | **isUsableCronSecret** | 49 | function | 1 | True when the value is a real secret rather than missing, blank, too short or one of the well-known placeholders shipped in example env fil… |
 | secretsMatch | 59 | function | 1 | Constant-time comparison so a wrong header can't be brute-forced by timing. |
-| **authorizeCronRequest** | 72 | function | 7 | Authorizes a cron request against the configured secret. |
+| **authorizeCronRequest** | 72 | function | 8 | Authorizes a cron request against the configured secret. |
 
 ### lib/http.ts
 
@@ -734,12 +733,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 12 | function | 1 |  |
-| hasSessionCookie | 23 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 39 | function | 1 |  |
-| contentSecurityPolicy | 45 | function | 1 |  |
-| withSecurityHeaders | 81 | function | 1 |  |
-| **proxy** | 90 | function | 0 |  |
+| isProtectedAccountPath | 13 | function | 1 |  |
+| hasSessionCookie | 24 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 40 | function | 1 |  |
+| contentSecurityPolicy | 46 | function | 1 |  |
+| withSecurityHeaders | 82 | function | 1 |  |
+| **proxy** | 91 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -807,7 +806,7 @@
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
 | **dbForClient** | 108 | function | 31 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 27 | Run `fn` in a single Postgres transaction on one connection. |
+| **withDbClient** | 117 | function | 28 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -2424,6 +2423,12 @@
 |---|--:|---|--:|---|
 | **AdminCronPage** | 9 | component | 0 |  |
 
+### app/api/cron/demo-cleanup/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 15 | route-handler | 0 | Removes demo goods and pictures from a shop that has its own products (lib/demo-cleanup.ts). |
+
 ### components/cron/cron-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2443,7 +2448,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CRON_JOB_IDS** | 74 | function | 0 |  |
+| **CRON_JOB_IDS** | 80 | function | 0 |  |
 
 ### lib/cron/scheduler.ts
 
@@ -2452,7 +2457,7 @@
 | baseUrl | 48 | function | 1 |  |
 | **runJob** | 53 | function | 1 |  |
 | **tick** | 108 | function | 1 |  |
-| **startCronScheduler** | 149 | function | 1 | Start the minute-tick. Idempotent; never throws. |
+| **startCronScheduler** | 151 | function | 1 | Start the minute-tick. Idempotent; never throws. |
 
 ### lib/cron/store.ts
 
@@ -2460,17 +2465,17 @@
 |---|--:|---|--:|---|
 | ensureRows | 18 | function | 1 |  |
 | **getCronJobStates** | 35 | function | 1 |  |
-| **isCronJobEnabled** | 63 | function | 8 |  |
+| **isCronJobEnabled** | 63 | function | 9 |  |
 | **setCronJobEnabled** | 75 | function | 1 |  |
 | **cronClock** | 84 | function | 1 | Database time, for `cronErrorRecordedSince`: its clock stamps the runs. |
 | **cronErrorRecordedSince** | 93 | function | 1 | Whether the job itself saved an error after `since`. |
-| **recordCronRun** | 106 | function | 8 |  |
+| **recordCronRun** | 106 | function | 9 |  |
 
 ### lib/cron/with-cron-lock.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withCronLock** | 38 | function | 8 | Run `fn` under the per-job advisory lock. |
+| **withCronLock** | 38 | function | 9 | Run `fn` under the per-job advisory lock. |
 
 ## cart — Корзина и оформление
 
@@ -4268,8 +4273,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fillAuditTemplate** | 30 | function | 14 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 38 | function | 24 | Fire-and-forget audit logging for the admin center. |
+| **fillAuditTemplate** | 30 | function | 15 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
+| **auditLog** | 38 | function | 25 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 42 | function | 1 |  |
 | **auditBy** | 82 | function | 38 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
@@ -4283,7 +4288,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 40 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 41 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -4531,7 +4536,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **revalidateStorefront** | 11 | function | 32 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
+| **revalidateStorefront** | 11 | function | 33 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
 
 ### lib/shop/combine-discounts.ts
 
@@ -5175,6 +5180,25 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCustomerSales** | 14 | function | 1 | Sales of the given customers, from their linked orders. |
+
+### lib/deleted-files.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **markFileDeleted** | 8 | function | 1 |  |
+| **isFileDeleted** | 12 | function | 1 |  |
+
+### lib/demo-cleanup.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **countDemoRows** | 27 | function | 1 |  |
+| hasOwnProducts | 33 | function | 1 | The shop sells something of its own. |
+| **deleteDemoRows** | 48 | function | 2 | Deletes demo products with everything attached, then demo categories left empty. |
+| **usedDemoImages** | 97 | function | 1 | Demo pictures that some product, category, article, order or setting still shows. |
+| ownsPublicFiles | 115 | function | 1 | Only the server's own copy is cleaned, never a developer's git checkout. |
+| **deleteUnusedDemoImages** | 120 | function | 2 | Deletes demo pictures nothing refers to. |
+| **runDemoCleanup** | 151 | function | 1 | The files are looked at once per start (an update brings them back) and again whenever demo products were removed: the check reads every co… |
 
 ### lib/hooks/use-admin-transition.ts
 

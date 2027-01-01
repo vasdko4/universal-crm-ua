@@ -1,7 +1,7 @@
 /**
  * Cron job registry for the admin Cron tab and the in-process scheduler.
  *
- * The 6 jobs below are also declared in vercel.json (for Vercel Cron) and
+ * The 7 jobs below are also declared in vercel.json (for Vercel Cron) and
  * exposed as GET /api/cron/<id> endpoints (CRON_SECRET protected). On the
  * Docker VPS there is no Vercel Cron, so lib/cron/scheduler.ts ticks every
  * minute and triggers due jobs over HTTP to localhost.
@@ -68,6 +68,12 @@ export const CRON_JOBS: CronJobDef[] = [
     intervalMs: DAY,
     nameKey: 'dbBackupName',
     descKey: 'dbBackupDesc',
+  },
+  {
+    id: 'demo-cleanup',
+    intervalMs: HOUR,
+    nameKey: 'demoCleanupName',
+    descKey: 'demoCleanupDesc',
   },
 ]
 

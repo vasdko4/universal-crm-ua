@@ -121,13 +121,15 @@ export async function tick(now = Date.now()): Promise<void> {
       const lastRaw = states.get(job.id)
       const last = lastRaw ? Date.parse(lastRaw) : NaN
       if (!Number.isFinite(last)) {
-        // Never ran and no timestamp (e.g. row created before the
-        // last_run_at=NOW() default): stamp now and wait for the next
-        // interval instead of firing everything at once. Status stays
-        // empty — the job hasn't actually run yet.
+        // Never ran: no row yet (rows used to appear only when somebody opened
+        // the Cron tab, so nothing ran before that) or no timestamp. Stamp now
+        // and wait for the next interval instead of firing everything at once.
+        // Status stays empty — the job hasn't actually run yet.
         try {
           await pool.query(
-            `UPDATE cron_jobs SET last_run_at = NOW(), updated_at = NOW() WHERE id = $1`,
+            `INSERT INTO cron_jobs (id, enabled, last_run_at) VALUES ($1, true, NOW())
+             ON CONFLICT (id) DO UPDATE SET last_run_at = NOW(), updated_at = NOW()
+             WHERE cron_jobs.last_run_at IS NULL`,
             [job.id],
           )
         } catch {

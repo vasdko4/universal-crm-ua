@@ -169,6 +169,7 @@ describe('P3 source guards', () => {
       'app/api/cron/anomaly-alert/route.ts',
       'app/api/cron/db-backup/route.ts',
       'app/api/cron/delivery-sync/route.ts',
+      'app/api/cron/demo-cleanup/route.ts',
       'app/api/cron/expire-pending/route.ts',
       'app/api/cron/notification-retry/route.ts',
       'app/api/cron/prom-sync/route.ts',

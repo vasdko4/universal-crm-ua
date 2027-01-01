@@ -58,6 +58,10 @@ manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
   - `db/seed.sql` — optional demo catalog/orders applied by `pnpm db:setup --seed`
     / the setup wizard. There is no committed `db/dump.sql`: `pnpm db:dump`
     writes a local snapshot (gitignored) for `pnpm db:restore`.
+  - Demo goods leave on their own: `lib/demo-cleanup.ts` (cron `demo-cleanup`) deletes
+    unedited demo products once the shop has its own, and demo pictures nothing refers to.
+    When you change `db/seed.sql` or add a picture for it, update the lists in
+    `lib/demo-catalog.ts` (tested). Never show a picture from `DEMO_IMAGES` in code.
   - `db/migrate.sql` + `migrations/00N_*.sql` — additive, idempotent
     (`ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`) changes to
     bring an existing production database up to date without touching data.

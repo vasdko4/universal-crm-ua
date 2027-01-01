@@ -134,6 +134,7 @@ describe('CSRF exclusions (deliberate, audit #5)', () => {
       'anomaly-alert',
       'db-backup',
       'delivery-sync',
+      'demo-cleanup',
       'expire-pending',
       'notification-retry',
       'prom-sync',
