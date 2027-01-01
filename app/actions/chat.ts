@@ -8,7 +8,7 @@ import { announceStaff, botStatus, type BotStatus } from '@/lib/chat/telegram'
 import { MAX_STAFF_TEXT, type ChatMessage } from '@/lib/chat/types'
 import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { assertPermission, assertWritePermission, getAdminUser, mustEnrollTwoFactor, staffTwoFactorSatisfied } from '@/lib/session'
 
 const isId = (id: unknown): id is number => Number.isInteger(id) && (id as number) > 0 && (id as number) <= 2147483647
 
@@ -33,14 +33,17 @@ export async function deleteChat(threadId: number): Promise<void> {
 
 /* Settings → Live chat */
 
-export type ChatOperator = { id: number; name: string; active: boolean; linked: boolean; telegramName: string | null; code: string | null }
+export type ChatOperator = { id: number; name: string; active: boolean; linked: boolean; telegramName: string | null; code: string | null; /** A staff member who linked their own Telegram. */ staff: boolean }
 
 export async function getChatSetup(): Promise<{ bot: BotStatus; operators: ChatOperator[] }> {
   const user = await assertPermission('settings')
   // The link makes its holder an operator, so read-only staff do not get it.
   const mayLink = await assertWritePermission('settings').then(() => true, () => false)
   void user
-  const [bot, { rows }] = await Promise.all([botStatus(), pool.query(`SELECT * FROM chat_operators ORDER BY id`)])
+  const [bot, { rows }] = await Promise.all([botStatus(), pool.query(
+    `SELECT o.*, COALESCE(u.name, o.name) AS name FROM chat_operators o LEFT JOIN "user" u ON u.id = o.user_id
+      WHERE o.user_id IS NULL OR o.telegram_chat_id IS NOT NULL ORDER BY o.id`,
+  )])
   return {
     bot,
     operators: rows.map((r) => ({
@@ -49,7 +52,9 @@ export async function getChatSetup(): Promise<{ bot: BotStatus; operators: ChatO
       active: r.is_active,
       linked: r.telegram_chat_id != null,
       telegramName: r.telegram_name,
-      code: mayLink ? r.link_code : null,
+      // A staff member's own link gives their rights: nobody else sees it.
+      code: mayLink && !r.user_id ? r.link_code : null,
+      staff: r.user_id != null,
     })),
   }
 }
@@ -64,7 +69,7 @@ export async function addChatOperator(name: string): Promise<void> {
   const clean = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 80) : ''
   if (!clean) return
   await pool.query(
-    `INSERT INTO chat_operators (name, link_code) SELECT $1::text, $2::text WHERE (SELECT COUNT(*) FROM chat_operators) < 30`,
+    `INSERT INTO chat_operators (name, link_code) SELECT $1::text, $2::text WHERE (SELECT COUNT(*) FROM chat_operators WHERE user_id IS NULL) < 30`,
     [clean, randomBytes(16).toString('base64url')],
   )
   revalidatePath('/admin/settings')
@@ -78,4 +83,41 @@ export async function setChatOperatorActive(id: number, active: boolean): Promis
 export async function removeChatOperator(id: number): Promise<void> {
   await assertWritePermission('settings')
   if (isId(id)) await pool.query(`DELETE FROM chat_operators WHERE id = $1`, [id])
+}
+
+/* My own Telegram: every staff member links only theirs, so nobody gets rights they do not have. */
+
+export type MyBot = { username: string | null; ready: boolean; telegramName: string | null; linked: boolean }
+
+async function me() {
+  const user = await getAdminUser()
+  if (!user || user.permissions.length === 0) throw new Error('Не авторизовано')
+  if (!(await staffTwoFactorSatisfied(user.id)) || (await mustEnrollTwoFactor(user.id))) throw new Error('Потрібен код 2FA')
+  return user
+}
+
+export async function getMyBot(): Promise<MyBot> {
+  const user = await me()
+  const [bot, { rows }] = await Promise.all([
+    botStatus(),
+    pool.query(`SELECT telegram_name FROM chat_operators WHERE user_id = $1 AND telegram_chat_id IS NOT NULL`, [user.id]),
+  ])
+  return { username: bot.username, ready: bot.state === 'on', linked: rows.length > 0, telegramName: rows[0]?.telegram_name ?? null }
+}
+
+/** A link for the bot, good for half an hour and one use. The old Telegram keeps working until the new one is linked. */
+export async function linkMyBot(): Promise<string> {
+  const user = await me()
+  const code = randomBytes(24).toString('base64url')
+  await pool.query(
+    `INSERT INTO chat_operators (name, user_id, link_code, link_until) VALUES ($1, $2, $3, NOW() + INTERVAL '30 minutes')
+     ON CONFLICT (user_id) DO UPDATE SET link_code = EXCLUDED.link_code, link_until = EXCLUDED.link_until`,
+    [user.name.slice(0, 80), user.id, code],
+  )
+  return code
+}
+
+export async function unlinkMyBot(): Promise<void> {
+  const user = await me()
+  await pool.query(`DELETE FROM chat_operators WHERE user_id = $1`, [user.id])
 }

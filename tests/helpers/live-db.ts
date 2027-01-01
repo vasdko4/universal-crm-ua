@@ -43,6 +43,10 @@ export async function liveDatabase(prefix: string) {
     async create() {
       vi.stubEnv('DATABASE_URL', await createEmpty())
       ;({ pool } = await import('@/lib/db'))
+      // Imported by the test before this line, lib/db would work with the
+      // database of .env.local, and the test would wipe its real orders.
+      const { rows } = await pool.query('SELECT current_database() AS db')
+      if (rows[0].db !== name) throw new Error(`lib/db was loaded too early and uses the database ${rows[0].db}: import it inside the tests`)
       for (const file of ['db/schema.sql', 'db/migrate.sql']) {
         await pool.query(readFileSync(resolve(import.meta.dirname, '../..', file), 'utf8'))
       }

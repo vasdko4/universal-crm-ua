@@ -168,6 +168,17 @@ Telegram: the bot of Настройки → Уведомления, webhook `/ap
 (`chat_telegram_messages` maps it to the conversation). Never call `setWebhook` over
 another program's address. Chat answers are `no-store`: they must not reach a CDN cache.
 
+## Staff Bot
+
+`lib/bot/`: the same bot runs the shop for staff. A row of `chat_operators` with `user_id`
+is a staff member, linked only by themselves (`MyBotCard`, code for 30 minutes); without it,
+a chat-only operator. `access.ts` reads the account again on every update. `router.ts` checks
+`need`/`write` of each button, then runs it inside `actAs()` (`lib/staff-context.ts`), so the
+usual server actions check rights and sign the journal; never call `actAs` elsewhere. A new
+section = a `Section` of handlers in its own file + its button in `homeScreen`. Button data is
+at most 64 bytes; text goes through `esc()`; `n:` in front answers with a new message. What is
+paid, cancelled or deleted asks first. News: `notify.ts`; daily summary: cron `bot-report`.
+
 ## Google Ads
 
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in

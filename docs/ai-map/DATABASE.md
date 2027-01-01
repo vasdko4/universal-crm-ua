@@ -19,6 +19,7 @@ flowchart LR
   articles["articles"] -.->|category_id| article_categories["article_categories"]
   categories["categories"] -.->|parent_id| categories["categories"]
   chat_messages["chat_messages"] -->|thread_id| chat_threads["chat_threads"]
+  chat_operators["chat_operators"] -->|user_id| user["user"]
   chat_telegram_messages["chat_telegram_messages"] -->|thread_id| chat_threads["chat_threads"]
   customer_contacts["customer_contacts"] -.->|customer_id| customers["customers"]
   fiscal_refunds["fiscal_refunds"] -->|order_id| orders["orders"]
@@ -66,15 +67,15 @@ flowchart LR
 | [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 4 | 6 |
 | [account](#account) | — (сырой SQL) | 13 | 7 | 3 |
 | [admin_logs](#admin_logs) | adminLogs | 10 | 2 | 3 |
-| [analytics_events](#analytics_events) | analyticsEvents | 14 | 12 | 5 |
+| [analytics_events](#analytics_events) | analyticsEvents | 14 | 14 | 5 |
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 8 |
 | [categories](#categories) | categories | 13 | 21 | 7 |
 | [chat_messages](#chat_messages) | — (сырой SQL) | 7 | 4 | 2 |
-| [chat_operators](#chat_operators) | — (сырой SQL) | 7 | 5 | 4 |
+| [chat_operators](#chat_operators) | — (сырой SQL) | 12 | 7 | 11 |
 | [chat_telegram_messages](#chat_telegram_messages) | — (сырой SQL) | 3 | 1 | 2 |
-| [chat_threads](#chat_threads) | — (сырой SQL) | 11 | 5 | 7 |
-| [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 4 | 4 |
+| [chat_threads](#chat_threads) | — (сырой SQL) | 11 | 6 | 7 |
+| [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 5 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
 | [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 11 | 5 |
@@ -85,22 +86,22 @@ flowchart LR
 | [design_versions](#design_versions) | designVersions | 5 | 7 | 4 |
 | [discount_wheel](#discount_wheel) | discountWheel | 12 | 1 | 1 |
 | [discounts](#discounts) | — (сырой SQL) | 10 | 0 | 0 |
-| [error_logs](#error_logs) | — (сырой SQL) | 9 | 3 | 3 |
+| [error_logs](#error_logs) | — (сырой SQL) | 9 | 5 | 3 |
 | [festive_settings](#festive_settings) | festiveSettings | 3 | 1 | 1 |
 | [fiscal_refunds](#fiscal_refunds) | — (сырой SQL) | 10 | 4 | 4 |
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
 | [import_tasks](#import_tasks) | importTasks | 15 | 6 | 4 |
 | [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 7 | 1 | 1 |
-| [ip_bans](#ip_bans) | ipBans | 8 | 3 | 3 |
+| [ip_bans](#ip_bans) | ipBans | 8 | 4 | 3 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
 | [mail_optouts](#mail_optouts) | mailOptouts | 2 | 2 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 6 |
-| [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
+| [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 3 | 5 |
 | [order_history](#order_history) | orderHistory | 6 | 3 | 16 |
-| [order_items](#order_items) | orderItems | 13 | 25 | 5 |
-| [orders](#orders) | orders | 49 | 66 | 25 |
+| [order_items](#order_items) | orderItems | 13 | 26 | 5 |
+| [orders](#orders) | orders | 49 | 71 | 25 |
 | [pages](#pages) | pages | 20 | 10 | 4 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
@@ -111,10 +112,10 @@ flowchart LR
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
-| [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
-| [product_reviews](#product_reviews) | productReviews | 16 | 9 | 8 |
-| [product_variants](#product_variants) | productVariants | 11 | 23 | 8 |
-| [products](#products) | products | 49 | 81 | 32 |
+| [product_questions](#product_questions) | productQuestions | 10 | 6 | 5 |
+| [product_reviews](#product_reviews) | productReviews | 16 | 11 | 8 |
+| [product_variants](#product_variants) | productVariants | 11 | 24 | 8 |
+| [products](#products) | products | 49 | 86 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
@@ -127,7 +128,7 @@ flowchart LR
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
 | [store_settings](#store_settings) | storeSettings | 30 | 10 | 7 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
-| [user](#user) | — (сырой SQL) | 16 | 30 | 19 |
+| [user](#user) | — (сырой SQL) | 16 | 32 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
 | [user_favorites](#user_favorites) | userFavorites | 4 | 1 | 4 |
 | [verification](#verification) | — (сырой SQL) | 6 | 1 | 7 |
@@ -169,7 +170,7 @@ flowchart LR
 - Логические связи: product_id → products.id, order_id → orders.id
 - Индексы: `idx_analytics_events_created_at` (created_at); `idx_analytics_events_type_created` (type, created_at); `idx_ae_product_type_created` (product_id, type, created_at); `idx_ae_type_created` (type, created_at); `idx_analytics_events_is_bot` (is_bot); `idx_analytics_events_country` (country); `idx_analytics_events_region` (region)
 - Пишут: `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/api/cron/analytics-retention/route.ts#GET`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTopReferrers`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getVisitorSplit`, `app/actions/analytics.ts#getTopBots`, `app/actions/analytics.ts#getGeoStats`, `app/actions/analytics.ts#getProductAnalytics` и ещё 4
+- Читают: `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTopReferrers`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getVisitorSplit`, `app/actions/analytics.ts#getTopBots`, `app/actions/analytics.ts#getGeoStats`, `app/actions/analytics.ts#getProductAnalytics` и ещё 6
 
 ### article_categories
 
@@ -214,20 +215,21 @@ flowchart LR
 
 [db/schema.sql:1199](../../db/schema.sql#L1199)
 
-- Колонки: `id` serial, `name` varchar(80), `link_code` varchar(64)?, `telegram_chat_id` varchar(32)?, `telegram_name` varchar(120)?, `is_active` boolean, `created_at` timestamptz
-- Индексы: `link_code (inline)` UNIQUE (link_code); `telegram_chat_id (inline)` UNIQUE (telegram_chat_id)
-- Пишут: `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#setChatOperatorActive`, `app/actions/chat.ts#removeChatOperator`, `lib/chat/webhook.ts#link`
-- Читают: `app/actions/chat.ts#getChatSetup`, `app/actions/chat.ts#addChatOperator`, `lib/chat/telegram.ts#toOperators`, `lib/chat/webhook.ts#operatorOf`, `lib/chat/webhook.ts#link`
+- Колонки: `id` serial, `name` varchar(80), `link_code` varchar(64)?, `telegram_chat_id` varchar(32)?, `telegram_name` varchar(120)?, `is_active` boolean, `created_at` timestamptz, `user_id` text?, `prefs` jsonb, `pending` jsonb?, `report_on` date?, `link_until` timestamptz?
+- Внешние ключи: user_id → user.id (CASCADE)
+- Индексы: `link_code (inline)` UNIQUE (link_code); `telegram_chat_id (inline)` UNIQUE (telegram_chat_id); `chat_operators_user_key` UNIQUE (user_id)
+- Пишут: `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#setChatOperatorActive`, `app/actions/chat.ts#removeChatOperator`, `app/actions/chat.ts#linkMyBot`, `app/actions/chat.ts#unlinkMyBot`, `lib/bot/access.ts#savePrefs`, `lib/bot/notify.ts#sendReports`, `lib/bot/router.ts#askFor`, `lib/bot/router.ts#typed`, `lib/bot/settings.ts#setReport`, `lib/chat/webhook.ts#link`
+- Читают: `app/actions/chat.ts#getChatSetup`, `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#getMyBot`, `lib/bot/access.ts#botUser`, `lib/bot/access.ts#botUsers`, `lib/bot/router.ts#typed`, `lib/chat/webhook.ts#link`
 
 ### chat_telegram_messages
 
-[db/schema.sql:1210](../../db/schema.sql#L1210)
+[db/schema.sql:1217](../../db/schema.sql#L1217)
 
 - Колонки: `telegram_chat_id` varchar(32), `message_id` bigint, `thread_id` integer
 - Внешние ключи: thread_id → chat_threads.id (CASCADE)
 - Индексы: `idx_chat_telegram_thread` (thread_id)
-- Пишут: `lib/chat/telegram.ts#toOperators`, `lib/chat/webhook.ts#handleUpdate`
-- Читают: `lib/chat/webhook.ts#handleUpdate`
+- Пишут: `lib/bot/router.ts#remember`, `lib/chat/telegram.ts#toOperators`
+- Читают: `lib/bot/router.ts#typed`
 
 ### chat_threads
 
@@ -236,7 +238,7 @@ flowchart LR
 - Колонки: `id` serial, `token_hash` varchar(64), `name` varchar(80)?, `contact` varchar(120)?, `locale` varchar(5), `page` varchar(300)?, `closed_at` timestamptz?, `seen_at` timestamptz, `staff_read_id` integer, `created_at` timestamptz, `updated_at` timestamptz
 - Индексы: `token_hash (inline)` UNIQUE (token_hash); `idx_chat_threads_updated` (updated_at DESC)
 - Пишут: `app/actions/chat.ts#deleteChat`, `lib/chat/store.ts#createThread`, `lib/chat/store.ts#addVisitorMessage`, `lib/chat/store.ts#addStaffMessage`, `lib/chat/store.ts#markVisitorSeen`, `lib/chat/store.ts#markStaffRead`, `lib/chat/store.ts#closeThread`
-- Читают: `lib/chat/store.ts#findThread`, `lib/chat/store.ts#addStaffMessage`, `lib/chat/store.ts#listThreads`, `lib/chat/store.ts#countUnread`, `lib/chat/store.ts#threadInfo`
+- Читают: `lib/bot/router.ts#remember`, `lib/chat/store.ts#findThread`, `lib/chat/store.ts#addStaffMessage`, `lib/chat/store.ts#listThreads`, `lib/chat/store.ts#countUnread`, `lib/chat/store.ts#threadInfo`
 
 ### cron_jobs
 
@@ -244,7 +246,7 @@ flowchart LR
 
 - Колонки: `id` text, `enabled` boolean, `last_run_at` timestamptz?, `last_status` text?, `last_error` text?, `updated_at` timestamptz
 - Пишут: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#ensureRows`, `lib/cron/store.ts#setCronJobEnabled`, `lib/cron/store.ts#recordCronRun`
-- Читают: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#getCronJobStates`, `lib/cron/store.ts#isCronJobEnabled`, `lib/cron/store.ts#cronErrorRecordedSince`
+- Читают: `lib/bot/system.ts#state`, `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#getCronJobStates`, `lib/cron/store.ts#isCronJobEnabled`, `lib/cron/store.ts#cronErrorRecordedSince`
 
 ### customer_contacts
 
@@ -335,7 +337,7 @@ flowchart LR
 - Колонки: `id` serial, `created_at` timestamptz, `tag` text, `message` text, `context` jsonb?, `occurrences` integer, `first_seen` timestamptz, `last_seen` timestamptz, `resolved` boolean
 - Индексы: `idx_error_logs_created_at` (created_at DESC); `idx_error_logs_tag` (tag); `idx_error_logs_resolved` (resolved)
 - Пишут: `app/actions/error-logs.ts#setErrorLogResolved`, `app/actions/error-logs.ts#clearResolvedErrorLogs`, `lib/server-errors.ts#persistErrorLog`
-- Читают: `app/actions/error-logs.ts#getErrorLogs`, `app/actions/error-logs.ts#getErrorLogTags`, `lib/server-errors.ts#persistErrorLog`
+- Читают: `app/actions/error-logs.ts#getErrorLogs`, `app/actions/error-logs.ts#getErrorLogTags`, `lib/bot/system.ts#state`, `lib/bot/system.ts#errors`, `lib/server-errors.ts#persistErrorLog`
 
 ### festive_settings
 
@@ -386,7 +388,7 @@ flowchart LR
 - Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?, `hits` integer
 - Индексы: `ip_bans_ip_key` UNIQUE ("ip")
 - Пишут: `lib/security/ip-bans.ts#autoBanIp`, `lib/security/ip-bans.ts#addManualBan`, `lib/security/ip-bans.ts#removeBan`
-- Читают: `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#alertOnWave`, `lib/security/ip-bans.ts#listIpBans`
+- Читают: `lib/bot/system.ts#state`, `lib/security/ip-bans.ts#load`, `lib/security/ip-bans.ts#alertOnWave`, `lib/security/ip-bans.ts#listIpBans`
 
 ### locale_by_ip
 
@@ -437,7 +439,7 @@ flowchart LR
 - Логические связи: order_id → orders.id
 - Индексы: `notification_outbox_due_idx` (status, next_attempt_at); `notification_outbox_pending_unique_idx` UNIQUE (kind, channel, order_id) WHERE status = 'pending'
 - Пишут: `app/api/cron/analytics-retention/route.ts#GET`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/notifications.ts#enqueueNotification`, `lib/notifications.ts#reapStaleOutboxClaims`, `lib/notifications.ts#processNotificationOutbox`
-- Читают: `lib/notifications.ts#reapStaleOutboxClaims`, `lib/notifications.ts#processNotificationOutbox`
+- Читают: `lib/bot/system.ts#state`, `lib/notifications.ts#reapStaleOutboxClaims`, `lib/notifications.ts#processNotificationOutbox`
 
 ### order_history
 
@@ -457,7 +459,7 @@ flowchart LR
 - Логические связи: order_id → orders.id, product_id → products.id, variant_id → product_variants.id
 - Индексы: `idx_order_items_order_id` (order_id); `idx_order_items_product` (product_id)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `lib/demo-cleanup.ts#deleteDemoRows`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 17
+- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 18
 
 ### orders
 
@@ -467,7 +469,7 @@ flowchart LR
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 13
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 58
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 63
 
 ### pages
 
@@ -569,7 +571,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_questions_product_status` (product_id, status); `idx_product_questions_status_created` (status, created_at DESC)
 - Пишут: `app/actions/feedback.ts#createQuestion`, `app/actions/feedback.ts#answerQuestion`, `app/actions/feedback.ts#deleteQuestion`, `app/actions/shop.ts#submitQuestion`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getQuestions`, `app/actions/feedback.ts#getPublicAnsweredQuestions`, `app/actions/feedback.ts#getQuestionsStats`, `lib/shop/queries.ts#getAnsweredQuestions`
+- Читают: `app/actions/feedback.ts#getQuestions`, `app/actions/feedback.ts#getPublicAnsweredQuestions`, `app/actions/feedback.ts#getQuestionsStats`, `lib/bot/reviews.ts#pendingFeedback`, `lib/bot/reviews.ts#questionScreen`, `lib/shop/queries.ts#getAnsweredQuestions`
 
 ### product_reviews
 
@@ -579,7 +581,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_reviews_product_status` (product_id, status); `idx_product_reviews_status_created` (status, created_at DESC)
 - Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#removeReviewPhoto`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `app/api/reviews/[id]/photos/route.ts#POST`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `app/api/reviews/[id]/photos/route.ts#POST`, `lib/design/reviews.ts#getBestReviews`, `lib/reminders/reviews.ts#requestReviews`, `lib/shop/queries.ts#getApprovedReviews` и ещё 1
+- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `app/api/reviews/[id]/photos/route.ts#POST`, `lib/bot/reviews.ts#pendingFeedback`, `lib/bot/reviews.ts#reviewScreen`, `lib/design/reviews.ts#getBestReviews` и ещё 3
 
 ### product_variants
 
@@ -589,7 +591,7 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 15
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 16
 
 ### products
 
@@ -599,7 +601,7 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#duplicateProduct` и ещё 20
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/design.ts#getDesignProducts` и ещё 73
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/design.ts#getDesignProducts` и ещё 78
 
 ### promotion_reservations
 
@@ -645,7 +647,7 @@ flowchart LR
 - Колонки: `id` serial, `code` varchar(40), `name` varchar(120), `description` text?, `permissions` jsonb, `is_system` boolean, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `roles_code_key` UNIQUE (code)
 - Пишут: `app/actions/users.ts#saveRole`, `app/actions/users.ts#deleteRole`
-- Читают: `app/actions/users.ts#requireExistingRole`, `app/actions/users.ts#updateUserRole`, `app/actions/users.ts#listRoles`, `app/actions/users.ts#saveRole`, `app/actions/users.ts#deleteRole`, `lib/session.ts#getAdminUserInner`
+- Читают: `app/actions/users.ts#requireExistingRole`, `app/actions/users.ts#updateUserRole`, `app/actions/users.ts#listRoles`, `app/actions/users.ts#saveRole`, `app/actions/users.ts#deleteRole`, `lib/session.ts#toAdminUser`
 
 ### schema_migrations
 
@@ -717,7 +719,7 @@ flowchart LR
 - Колонки: `id` text, `name` text, `email` text, `emailVerified` boolean, `image` text?, `role` text, `is_active` boolean, `createdAt` timestamptz, `updatedAt` timestamptz, `phone` varchar(50)?, `locale` varchar(5), `two_factor_secret` varchar(255)?, `two_factor_enabled` boolean, `two_factor_pending_secret` varchar(255)?, `two_factor_last_step` bigint?, `two_factor_recovery_codes` jsonb
 - Индексы: `user_email_key` UNIQUE (email)
 - Пишут: `app/actions/admin-locale.ts#setAdminLocale`, `app/actions/setup.ts#runSetup`, `app/actions/shop-auth.ts#finalizeCustomerRole`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#saveCustomerPhone`, `app/actions/shop-auth.ts#updateCustomerProfile`, `app/actions/shop-auth.ts#confirmEmailChange`, `app/actions/staff-2fa.ts#consumeCode`, `app/actions/staff-2fa.ts#beginStaffTwoFactor`, `app/actions/staff-2fa.ts#confirmStaffTwoFactor`, `app/actions/staff-2fa.ts#disableStaffTwoFactor` и ещё 7
-- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange` и ещё 22
+- Читают: `app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage`, `app/actions/chat.ts#getChatSetup`, `app/actions/db-config.ts#saveDatabaseConfig`, `app/actions/setup.ts#isSetupNeeded`, `app/actions/shop-auth.ts#requireVerifiedCurrentEmail`, `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestEmailChange` и ещё 24
 
 ### user_addresses
 

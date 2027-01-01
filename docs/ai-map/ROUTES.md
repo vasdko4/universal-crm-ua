@@ -24,6 +24,7 @@
 | POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:41](../../app/api/chat/route.ts#L41) |
 | GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:60](../../app/api/cron/analytics-retention/route.ts#L60) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
+| GET | /api/cron/bot-report | `authorizeCronRequest` | chat_operators, cron_jobs, error_logs | [bot-report/route.ts:12](../../app/api/cron/bot-report/route.ts#L12) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:18](../../app/api/cron/db-backup/route.ts#L18) |
 | GET | /api/cron/delivery-sync | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox, order_history, orders | [delivery-sync/route.ts:26](../../app/api/cron/delivery-sync/route.ts#L26) |
 | GET | /api/cron/demo-cleanup | `authorizeCronRequest` | admin_logs, categories, cron_jobs, error_logs, order_items, products | [demo-cleanup/route.ts:15](../../app/api/cron/demo-cleanup/route.ts#L15) |
@@ -61,7 +62,7 @@
 | PATCH | /api/reviews/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | product_reviews | [[id]/route.ts:8](../../app/api/reviews/%5Bid%5D/route.ts#L8) |
 | POST | /api/reviews/[id]/photos | `csrfCheck`, `isRateLimited('review-photos')` | product_reviews | [photos/route.ts:18](../../app/api/reviews/%5Bid%5D/photos/route.ts#L18) |
 | GET | /api/search | `isRateLimited('search')` | — | [search/route.ts:7](../../app/api/search/route.ts#L7) |
-| POST | /api/telegram/chat | **нет** | chat_messages, chat_operators, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:10](../../app/api/telegram/chat/route.ts#L10) |
+| POST | /api/telegram/chat | **нет** | admin_logs, chat_messages, chat_operators, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:11](../../app/api/telegram/chat/route.ts#L11) |
 | POST | /api/track | `csrfCheck`, `isRateLimited('track')` | analytics_events, geo_cache, products | [track/route.ts:10](../../app/api/track/route.ts#L10) |
 | GET | /api/v1/categories | `isRateLimited('v1-categories')` | — | [categories/route.ts:14](../../app/api/v1/categories/route.ts#L14) |
 | GET | /api/v1/delivery/nova-poshta/cities | `isRateLimited('v1-np-cities')` | — | [cities/route.ts:16](../../app/api/v1/delivery/nova-poshta/cities/route.ts#L16) |
@@ -143,7 +144,7 @@
 | /admin/promotions/[id]/edit | `requireWritePermission('promotions')` | product_groups, products, promotions | [edit/page.tsx:8](../../app/admin/promotions/%5Bid%5D/edit/page.tsx#L8) |
 | /admin/promotions/new | `requireWritePermission('promotions')` | product_groups, products | [new/page.tsx:5](../../app/admin/promotions/new/page.tsx#L5) |
 | /admin/reviews | `requirePermission('reviews')` | product_questions, product_reviews, products | [reviews/page.tsx:14](../../app/admin/reviews/page.tsx#L14) |
-| /admin/security | `requireAdmin` | store_settings, user | [security/page.tsx:8](../../app/admin/security/page.tsx#L8) |
+| /admin/security | `requireAdmin` | store_settings, user | [security/page.tsx:9](../../app/admin/security/page.tsx#L9) |
 | /admin/settings | `requirePermission('settings')` | store_settings | [settings/page.tsx:7](../../app/admin/settings/page.tsx#L7) |
 | /admin/statistics | `getAdminUserWithWritePermission('settings')`, `requirePermission('statistics')` | abandoned_carts, analytics_events, categories, order_items, orders, payments и ещё 4 | [statistics/page.tsx:41](../../app/admin/statistics/page.tsx#L41) |
 | /admin/trash | `requirePermission('trash')` | products | [trash/page.tsx:7](../../app/admin/trash/page.tsx#L7) |
@@ -231,10 +232,13 @@
 | closeChat | `assertWritePermission('chat')` | — | [actions/chat.ts:24](../../app/actions/chat.ts#L24) |
 | deleteChat | `assertWritePermission('chat')` | chat_threads | [actions/chat.ts:29](../../app/actions/chat.ts#L29) |
 | getChatSetup | `assertPermission('settings')`, `assertWritePermission('settings')` | — | [actions/chat.ts:38](../../app/actions/chat.ts#L38) |
-| connectChatBot | `assertWritePermission('settings')` | — | [actions/chat.ts:57](../../app/actions/chat.ts#L57) |
-| addChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:62](../../app/actions/chat.ts#L62) |
-| setChatOperatorActive | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:73](../../app/actions/chat.ts#L73) |
-| removeChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:78](../../app/actions/chat.ts#L78) |
+| connectChatBot | `assertWritePermission('settings')` | — | [actions/chat.ts:62](../../app/actions/chat.ts#L62) |
+| addChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:67](../../app/actions/chat.ts#L67) |
+| setChatOperatorActive | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:78](../../app/actions/chat.ts#L78) |
+| removeChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:83](../../app/actions/chat.ts#L83) |
+| getMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/chat.ts:99](../../app/actions/chat.ts#L99) |
+| linkMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:109](../../app/actions/chat.ts#L109) |
+| unlinkMyBot | `getAdminUser`, `staffTwoFactorSatisfied` | chat_operators | [actions/chat.ts:120](../../app/actions/chat.ts#L120) |
 | testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:28](../../app/actions/checkbox.ts#L28) |
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
@@ -283,20 +287,20 @@
 | removeFavorite | `getShopUser` | user_favorites | [actions/favorites.ts:55](../../app/actions/favorites.ts#L55) |
 | getUnavailableFavoriteIds | **нет** | — | [actions/favorites.ts:66](../../app/actions/favorites.ts#L66) |
 | mergeFavorites | `getShopUser` | user_favorites | [actions/favorites.ts:79](../../app/actions/favorites.ts#L79) |
-| getReviews | `assertPermission('reviews')` | — | [actions/feedback.ts:40](../../app/actions/feedback.ts#L40) |
-| getPublicApprovedReviews | **нет** | — | [actions/feedback.ts:60](../../app/actions/feedback.ts#L60) |
-| getReviewsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:93](../../app/actions/feedback.ts#L93) |
-| createReview | `isRateLimited('feedback-create')` | product_reviews | [actions/feedback.ts:122](../../app/actions/feedback.ts#L122) |
-| setReviewStatus | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:162](../../app/actions/feedback.ts#L162) |
-| replyToReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:172](../../app/actions/feedback.ts#L172) |
-| removeReviewPhoto | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:192](../../app/actions/feedback.ts#L192) |
-| deleteReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:205](../../app/actions/feedback.ts#L205) |
-| getQuestions | `assertPermission('reviews')` | — | [actions/feedback.ts:223](../../app/actions/feedback.ts#L223) |
-| getPublicAnsweredQuestions | **нет** | — | [actions/feedback.ts:241](../../app/actions/feedback.ts#L241) |
-| getQuestionsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:270](../../app/actions/feedback.ts#L270) |
-| createQuestion | `isRateLimited('feedback-create')` | product_questions | [actions/feedback.ts:284](../../app/actions/feedback.ts#L284) |
-| answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:312](../../app/actions/feedback.ts#L312) |
-| deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:326](../../app/actions/feedback.ts#L326) |
+| getReviews | `assertPermission('reviews')` | — | [actions/feedback.ts:42](../../app/actions/feedback.ts#L42) |
+| getPublicApprovedReviews | **нет** | — | [actions/feedback.ts:62](../../app/actions/feedback.ts#L62) |
+| getReviewsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:95](../../app/actions/feedback.ts#L95) |
+| createReview | `isRateLimited('feedback-create')` | product_reviews | [actions/feedback.ts:124](../../app/actions/feedback.ts#L124) |
+| setReviewStatus | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:165](../../app/actions/feedback.ts#L165) |
+| replyToReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:175](../../app/actions/feedback.ts#L175) |
+| removeReviewPhoto | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:195](../../app/actions/feedback.ts#L195) |
+| deleteReview | `assertWritePermission('reviews')` | product_reviews | [actions/feedback.ts:208](../../app/actions/feedback.ts#L208) |
+| getQuestions | `assertPermission('reviews')` | — | [actions/feedback.ts:226](../../app/actions/feedback.ts#L226) |
+| getPublicAnsweredQuestions | **нет** | — | [actions/feedback.ts:244](../../app/actions/feedback.ts#L244) |
+| getQuestionsStats | `assertPermission('reviews')` | — | [actions/feedback.ts:273](../../app/actions/feedback.ts#L273) |
+| createQuestion | `isRateLimited('feedback-create')` | product_questions | [actions/feedback.ts:287](../../app/actions/feedback.ts#L287) |
+| answerQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:316](../../app/actions/feedback.ts#L316) |
+| deleteQuestion | `assertWritePermission('reviews')` | product_questions | [actions/feedback.ts:330](../../app/actions/feedback.ts#L330) |
 | getPublicFestive | **нет** | — | [actions/festive.ts:28](../../app/actions/festive.ts#L28) |
 | playGame | **нет** | — | [actions/festive.ts:55](../../app/actions/festive.ts#L55) |
 | getFestiveAdmin | `assertPermission('modal_ads')` | — | [actions/festive.ts:72](../../app/actions/festive.ts#L72) |
@@ -486,7 +490,7 @@
 | `BETTER_AUTH_URL` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [chat/route.ts](../../app/api/chat/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) и ещё 4 |
 | `BLOB_READ_WRITE_TOKEN` | да | [upload/route.ts](../../app/api/admin/upload/route.ts), [lib/storage.ts](../../lib/storage.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `CI` | **нет** | [next.config.mjs](../../next.config.mjs), [playwright.config.ts](../../playwright.config.ts) |
-| `CRON_SECRET` | да | [actions/cron.ts](../../app/actions/cron.ts), [analytics-retention/route.ts](../../app/api/cron/analytics-retention/route.ts), [anomaly-alert/route.ts](../../app/api/cron/anomaly-alert/route.ts), [db-backup/route.ts](../../app/api/cron/db-backup/route.ts) и ещё 9 |
+| `CRON_SECRET` | да | [actions/cron.ts](../../app/actions/cron.ts), [analytics-retention/route.ts](../../app/api/cron/analytics-retention/route.ts), [anomaly-alert/route.ts](../../app/api/cron/anomaly-alert/route.ts), [bot-report/route.ts](../../app/api/cron/bot-report/route.ts) и ещё 10 |
 | `DATABASE_URL` | да | [db/config.ts](../../lib/db/config.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs), [scripts/db-restore.mjs](../../scripts/db-restore.mjs), [scripts/db-setup.mjs](../../scripts/db-setup.mjs) и ещё 10 |
 | `DB_POOL_CONNECT_MS` | да | [db/index.ts](../../lib/db/index.ts) |
 | `DB_POOL_IDLE_MS` | да | [db/index.ts](../../lib/db/index.ts) |

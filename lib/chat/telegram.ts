@@ -1,9 +1,10 @@
+import { botToken, callBot, sendTo } from '@/lib/bot/api'
+import { botUsers, can } from '@/lib/bot/access'
+import { btn } from '@/lib/bot/ui'
+import { threadInfo } from '@/lib/chat/store'
 import { pool } from '@/lib/db'
 import { signLink } from '@/lib/reminders/optout'
 import { getPublicSiteUrl } from '@/lib/seo'
-import { reportError } from '@/lib/server-errors'
-import { getStoreSettingsInternal } from '@/lib/store-settings'
-import { threadInfo } from '@/lib/chat/store'
 import { escapeHtml } from '@/lib/text'
 
 /*
@@ -16,53 +17,21 @@ const WEBHOOK_PATH = '/api/telegram/chat'
 /** Telegram sends it back with every update, so nobody else can post "replies". */
 export const webhookSecret = (botToken: string) => signLink('telegram-chat', botToken)
 
-export async function botToken(): Promise<string> {
-  return (await getStoreSettingsInternal()).notifications.telegramBotToken.trim()
-}
-
-/** `error` is Telegram's own words, or 'network'. */
-export async function callBot<T>(token: string, method: string, body: object = {}): Promise<{ ok: true; result: T } | { ok: false; error: string }> {
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
-    })
-    const data = (await res.json()) as { ok: boolean; result: T; description?: string }
-    return data.ok ? { ok: true, result: data.result } : { ok: false, error: data.description ?? String(res.status) }
-  } catch {
-    return { ok: false, error: 'network' }
-  }
-}
-
-/** Sends to the linked operators and remembers each copy, so that any of them can be answered. */
+/** Sends to everybody who answers the chat and remembers each copy, so that any of them can be answered. */
 async function toOperators(threadId: number, text: string, except?: string): Promise<void> {
   const token = await botToken()
   if (!token) return
-  const { rows } = await pool.query<{ telegram_chat_id: string }>(
-    `SELECT telegram_chat_id FROM chat_operators WHERE is_active AND telegram_chat_id IS NOT NULL`,
-  )
+  const users = (await botUsers()).filter((u) => u.chatId !== except && can(u, 'chat') && !u.prefs.mute.includes('chat'))
+  const rows = [[btn('📖 Діалог', 'n', 't', threadId), btn('⚡ Швидка відповідь', 'n', 'tq', threadId)], [btn('Завершити діалог', 'close', threadId)]]
   await Promise.all(
-    rows
-      .filter((r) => r.telegram_chat_id !== except)
-      .map(async ({ telegram_chat_id: chatId }) => {
-        const res = await callBot<{ message_id: number }>(token, 'sendMessage', {
-          chat_id: chatId,
-          text,
-          parse_mode: 'HTML',
-          link_preview_options: { is_disabled: true },
-          reply_markup: { inline_keyboard: [[{ text: 'Завершити діалог', callback_data: `close:${threadId}` }]] },
-        })
-        if (!res.ok) {
-          void reportError('telegram.chat', new Error(res.error))
-          return
-        }
-        await pool.query(
-          `INSERT INTO chat_telegram_messages (telegram_chat_id, message_id, thread_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
-          [chatId, res.result.message_id, threadId],
-        )
-      }),
+    users.map(async (u) => {
+      const messageId = await sendTo(token, u, { text, rows })
+      if (messageId === null) return
+      await pool.query(
+        `INSERT INTO chat_telegram_messages (telegram_chat_id, message_id, thread_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+        [u.chatId, messageId, threadId],
+      )
+    }),
   )
 }
 

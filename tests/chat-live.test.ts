@@ -16,7 +16,7 @@ vi.mock('next/headers', () => ({
 }))
 vi.mock('@/lib/store-settings', () => ({ getStoreSettingsInternal: async () => settings }))
 vi.mock('@/lib/seo', () => ({ getPublicSiteUrl: async () => 'https://shop.test' }))
-vi.mock('@/lib/session', () => ({ getShopUser: async () => null }))
+vi.mock('@/lib/session', () => ({ getShopUser: async () => null, loadStaff: async () => null, mustEnrollTwoFactor: async () => false }))
 vi.mock('@/lib/server-errors', () => ({ reportError: async () => undefined }))
 vi.mock('@/lib/api/rate-limit', () => ({ clientIp: () => '1', isRateLimited: async () => limited.on, isRateLimitedHot: async () => false }))
 

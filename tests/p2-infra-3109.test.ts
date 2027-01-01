@@ -58,6 +58,7 @@ describe('prom-sync cron guards (audit #8)', () => {
       'delivery-sync',
       'demo-cleanup',
       'design-plans',
+      'bot-report',
       'expire-pending',
       'notification-retry',
       'reminders',

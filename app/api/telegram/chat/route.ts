@@ -1,12 +1,13 @@
 import { timingSafeEqual } from 'node:crypto'
 import { fail, ok, readJson } from '@/lib/api/helpers'
-import { botToken, webhookSecret } from '@/lib/chat/telegram'
+import { botToken } from '@/lib/bot/api'
+import { webhookSecret } from '@/lib/chat/telegram'
 import { handleUpdate, type TelegramUpdate } from '@/lib/chat/webhook'
 import { reportError } from '@/lib/server-errors'
 
 export const dynamic = 'force-dynamic'
 
-/** Replies of the chat operators. Only Telegram knows the secret (setWebhook). */
+/** The bot: chat operators and staff (lib/bot). Only Telegram knows the secret (setWebhook). */
 export async function POST(req: Request) {
   const token = await botToken()
   const given = Buffer.from(req.headers.get('x-telegram-bot-api-secret-token') ?? '')

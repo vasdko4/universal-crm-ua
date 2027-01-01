@@ -87,6 +87,12 @@ export const CRON_JOBS: CronJobDef[] = [
     nameKey: 'designPlansName',
     descKey: 'designPlansDesc',
   },
+  {
+    id: 'bot-report',
+    intervalMs: QUARTER_HOUR,
+    nameKey: 'botReportName',
+    descKey: 'botReportDesc',
+  },
 ]
 
 export const CRON_JOB_IDS = CRON_JOBS.map((j) => j.id)

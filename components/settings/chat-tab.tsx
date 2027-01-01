@@ -10,6 +10,7 @@ import {
   setChatOperatorActive,
   type ChatOperator,
 } from '@/app/actions/chat'
+import { MyBotCard } from '@/components/my-bot-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -125,6 +126,9 @@ export function ChatSection({ data, setData, t }: SectionProps) {
         )}
       </section>
 
+      {/* Another bot state means another answer about my link. */}
+      <MyBotCard key={bot?.state} />
+
       <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
         <div>
           <p className="text-sm font-medium text-foreground">{t.chatOperators}</p>
@@ -135,7 +139,7 @@ export function ChatSection({ data, setData, t }: SectionProps) {
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{o.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{o.linked ? (o.telegramName || t.chatLinked) : t.chatNotLinked}</p>
+                <p className="truncate text-xs text-muted-foreground">{o.linked ? (o.telegramName || t.chatLinked) : t.chatNotLinked}{o.staff && ` · ${t.chatStaff}`}</p>
               </div>
               <Switch aria-label={`${t.chatOperatorActive}: ${o.name}`} checked={o.active} disabled={busy || !canEdit} onCheckedChange={(v) => run(() => setChatOperatorActive(o.id, v))} />
               <Button type="button" variant="ghost" size="icon" disabled={busy || !canEdit} onClick={() => run(() => removeChatOperator(o.id))} aria-label={`${t.chatOperatorRemove}: ${o.name}`}>

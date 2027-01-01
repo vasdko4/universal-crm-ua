@@ -8,8 +8,10 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { CACHE_TAGS } from '@/lib/shop/queries'
 import { assertPermission, assertWritePermission } from '@/lib/session'
+import { announceFeedback } from '@/lib/bot/notify'
 import { auditBy } from '@/lib/audit-log'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
+import { keepAlive } from '@/lib/keep-alive'
 import { normPageParams } from '@/lib/api/helpers'
 import { normalizeLocale, type Locale } from '@/lib/i18n/config'
 import { stripToPlainText } from '@/lib/shop/sanitize'
@@ -144,7 +146,7 @@ export async function createReview(input: {
   if (!body) return { success: false, error: 'Текст отзыва обязателен' }
   const rating = parseRating(input.rating)
   if (rating == null) return { success: false, error: 'Оценка должна быть целым числом от 1 до 5' }
-  await db.insert(productReviews).values({
+  const [row] = await db.insert(productReviews).values({
     productId: product.id,
     authorName: input.authorName.trim().slice(0, 120),
     authorEmail: input.authorEmail?.trim().slice(0, 255) || null,
@@ -154,7 +156,8 @@ export async function createReview(input: {
     pros: (typeof input.pros === 'string' ? stripToPlainText(input.pros).slice(0, 2000) : '') || null,
     cons: (typeof input.cons === 'string' ? stripToPlainText(input.cons).slice(0, 2000) : '') || null,
     status: 'pending',
-  })
+  }).returning({ id: productReviews.id })
+  void keepAlive(announceFeedback('review', row.id, input.authorName.trim(), body, rating))
   revalidatePath('/admin/reviews')
   return { success: true }
 }
@@ -298,13 +301,14 @@ export async function createQuestion(input: {
   // 3.4.109 #7: store plain text, not raw HTML — see createReview above.
   const question = stripToPlainText(typeof input.question === 'string' ? input.question : '')
   if (!question) return { success: false, error: 'Текст вопроса обязателен' }
-  await db.insert(productQuestions).values({
+  const [row] = await db.insert(productQuestions).values({
     productId: product.id,
     authorName: input.authorName.trim().slice(0, 120),
     authorEmail: input.authorEmail?.trim().slice(0, 255) || null,
     question: question.slice(0, 3000),
     status: 'pending',
-  })
+  }).returning({ id: productQuestions.id })
+  void keepAlive(announceFeedback('question', row.id, input.authorName.trim(), question))
   revalidatePath('/admin/reviews')
   return { success: true }
 }
