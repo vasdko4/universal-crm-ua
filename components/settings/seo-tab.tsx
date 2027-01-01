@@ -130,6 +130,7 @@ export function SeoSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.indexingDesc}</p>
         </div>
         <Switch
+          aria-label={t.indexingTitle}
           checked={seo.indexingEnabled}
           disabled={!canEdit}
           onCheckedChange={(v) => setSeo({ indexingEnabled: v })}

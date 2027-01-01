@@ -331,6 +331,7 @@ export function ArticleEditorDialog({
                 <p className="text-xs text-muted-foreground">{t.publishHint}</p>
               </div>
               <Switch
+                aria-label={t.publishLabel}
                 checked={form.status === 'published'}
                 onCheckedChange={(c) => set('status', c ? 'published' : 'draft')}
               />
@@ -340,7 +341,7 @@ export function ArticleEditorDialog({
                 <p className="text-sm font-medium text-foreground">{t.featuredLabel}</p>
                 <p className="text-xs text-muted-foreground">{t.featuredHint}</p>
               </div>
-              <Switch checked={form.isFeatured} onCheckedChange={(c) => set('isFeatured', c)} />
+              <Switch aria-label={t.featuredLabel} checked={form.isFeatured} onCheckedChange={(c) => set('isFeatured', c)} />
             </div>
           </TabsContent>
 

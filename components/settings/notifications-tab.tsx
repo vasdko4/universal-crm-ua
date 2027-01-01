@@ -96,6 +96,7 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.customerEmailDesc}</p>
         </div>
         <Switch
+          aria-label={t.customerEmailTitle}
           checked={n.customerEmailEnabled}
           disabled={!canEdit}
           onCheckedChange={(v) => set({ customerEmailEnabled: v })}
@@ -108,7 +109,7 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
             <p className="text-sm font-medium text-foreground">{t.adminEmailTitle}</p>
             <p className="text-xs text-muted-foreground">{t.adminEmailDesc}</p>
           </div>
-          <Switch checked={n.adminEmailEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ adminEmailEnabled: v })} />
+          <Switch aria-label={t.adminEmailTitle} checked={n.adminEmailEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ adminEmailEnabled: v })} />
         </div>
         {n.adminEmailEnabled && (
           <div className="flex flex-col gap-2">
@@ -129,7 +130,7 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
             <p className="text-sm font-medium text-foreground">{t.telegramTitle}</p>
             <p className="text-xs text-muted-foreground">{t.telegramDesc}</p>
           </div>
-          <Switch checked={n.telegramEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ telegramEnabled: v })} />
+          <Switch aria-label={t.telegramTitle} checked={n.telegramEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ telegramEnabled: v })} />
         </div>
         {n.telegramEnabled && (
           <>

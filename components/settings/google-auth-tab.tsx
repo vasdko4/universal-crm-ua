@@ -97,6 +97,7 @@ export function GoogleAuthSection({ data, setData, t }: SectionProps) {
           </p>
         </div>
         <Switch
+          aria-label={t.googleAuthToggleTitle}
           checked={g.enabled}
           disabled={!canEdit || (!configured && !g.enabled)}
           onCheckedChange={(v) => set({ enabled: v })}

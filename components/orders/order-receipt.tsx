@@ -40,7 +40,7 @@ export function OrderReceipt({
   total: number
   currency: string
   isFiscal: boolean
-  qrDataUrl: string
+  qrDataUrl: string | null
   locale: Locale
   dict: Dictionary['receipt']
 }) {
@@ -118,9 +118,10 @@ export function OrderReceipt({
         <div className="my-3 border-t border-dashed border-neutral-400" />
 
         <div className="flex flex-col items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- inline
-              data: URL, Next/Image's optimizer can't handle it and it isn't needed for a tiny 240px QR. */}
-          <img src={qrDataUrl} alt="QR" className="size-28" />
+          {qrDataUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- inline data: URL, Next/Image cannot handle it
+            <img src={qrDataUrl} alt="QR" className="size-28" />
+          )}
           <p className="text-center text-[10px] uppercase tracking-wide text-neutral-500">
             {isFiscal ? dict.fiscalLabel : dict.nonFiscalLabel}
           </p>

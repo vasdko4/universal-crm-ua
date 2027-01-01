@@ -52,8 +52,9 @@ async function validateSessionBinding(
       return true
     }
 
-    // User-Agent must match exactly — browsers don't change it spontaneously.
-    if (boundUa && currentUa !== boundUa) {
+    // The browser and the system must match, their versions need not: a browser
+    // updates itself every few weeks, and that is not a theft.
+    if (boundUa && browserOf(currentUa) !== browserOf(boundUa)) {
       await killSession(session.session.id, 'user-agent mismatch')
       return false
     }
@@ -132,6 +133,11 @@ function parseIPv6(value: string): number[] | null {
   const nums = groups.map((g) => (/^[0-9a-f]{1,4}$/.test(g) ? parseInt(g, 16) : NaN))
   if (nums.some((n) => Number.isNaN(n))) return null
   return nums
+}
+
+/** A User-Agent without its version numbers. */
+export function browserOf(userAgent: string): string {
+  return userAgent.replace(/\d+(?:[._]\d+)*/g, '')
 }
 
 async function killSession(sessionId: string, reason: string): Promise<void> {

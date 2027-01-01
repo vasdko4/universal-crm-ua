@@ -71,6 +71,7 @@ export function SocialSection({ data, setData }: SectionProps) {
           <div className="flex items-center justify-between">
             <Label>{label}</Label>
             <Switch
+              aria-label={label}
               checked={data.social[key].enabled}
               disabled={!canEdit}
               onCheckedChange={(v) =>

@@ -132,7 +132,7 @@
 | /admin/reviews | `requirePermission('reviews')` | product_questions, product_reviews, products | [reviews/page.tsx:14](../../app/admin/reviews/page.tsx#L14) |
 | /admin/security | `requireAdmin` | store_settings, user | [security/page.tsx:8](../../app/admin/security/page.tsx#L8) |
 | /admin/settings | `requirePermission('settings')` | store_settings | [settings/page.tsx:7](../../app/admin/settings/page.tsx#L7) |
-| /admin/statistics | `getAdminUserWithPermission('settings')`, `requirePermission('statistics')` | abandoned_carts, analytics_events, categories, order_items, orders, payments и ещё 4 | [statistics/page.tsx:41](../../app/admin/statistics/page.tsx#L41) |
+| /admin/statistics | `getAdminUserWithWritePermission('settings')`, `requirePermission('statistics')` | abandoned_carts, analytics_events, categories, order_items, orders, payments и ещё 4 | [statistics/page.tsx:41](../../app/admin/statistics/page.tsx#L41) |
 | /admin/trash | `requirePermission('trash')` | products | [trash/page.tsx:7](../../app/admin/trash/page.tsx#L7) |
 | /admin/updates | `requireOwner('system_updates')` | — | [updates/page.tsx:31](../../app/admin/updates/page.tsx#L31) |
 | /admin/users | `requireOwner('users')` | roles, store_settings, user | [users/page.tsx:7](../../app/admin/users/page.tsx#L7) |

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2307. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2308. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -395,8 +395,8 @@
 | **UsersManager** | 65 | component | 1 |  |
 | UsersTab | 124 | component | 1 |  |
 | UserRow | 288 | component | 1 |  |
-| RolesTab | 412 | component | 1 |  |
-| RoleDialog | 511 | component | 1 |  |
+| RolesTab | 413 | component | 1 |  |
+| RoleDialog | 512 | component | 1 |  |
 
 ### lib/auth.ts
 
@@ -427,26 +427,27 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | validateSessionBinding | 22 | function | 2 | Anti-stealer protection: binds the session to the IP and User-Agent it was created with. |
-| **sameSubnet24** | 83 | function | 1 | Same-subnet check for session binding: IPv4 tolerates a /24 rotation, IPv6 a /64 rotation (privacy extensions rotate the interface ID routi… |
-| parseIPv4 | 100 | function | 1 | Dotted quad, or an IPv4-mapped IPv6 address (::ffff:192.0.2.1). |
-| parseIPv6 | 111 | function | 1 | Expands :: compression; returns the eight 16-bit groups, or null for anything that is not a plain IPv6 address (zone ids are stripped). |
-| killSession | 137 | function | 1 |  |
-| **getAdminUser** | 162 | function | 21 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
-| getAdminUserInner | 171 | function | 1 |  |
-| **getShopUser** | 238 | function | 39 | Returns the current logged-in storefront user (any role, including customer). |
-| **getStaffSessionId** | 293 | function | 2 |  |
-| **staffTwoFactorRequired** | 305 | function | 2 | Owner's "2FA is mandatory for staff" switch (Безпека входу). |
-| **mustEnrollTwoFactor** | 319 | function | 7 | True when 2FA is mandatory and this user has not enabled it yet. |
-| **staffTwoFactorSatisfied** | 328 | function | 11 |  |
-| **requireAdmin** | 359 | function | 5 |  |
-| **requirePermission** | 375 | function | 23 | Guard a page by permission. |
-| **requireOwner** | 383 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
-| **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 399 | function | 68 | Guard a server action or API route by permission. |
-| **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
-| **getAdminUserWithWritePermission** | 418 | function | 13 |  |
-| **assertOwner** | 425 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 434 | function | 100 |  |
+| **sameSubnet24** | 84 | function | 1 | Same-subnet check for session binding: IPv4 tolerates a /24 rotation, IPv6 a /64 rotation (privacy extensions rotate the interface ID routi… |
+| parseIPv4 | 101 | function | 1 | Dotted quad, or an IPv4-mapped IPv6 address (::ffff:192.0.2.1). |
+| parseIPv6 | 112 | function | 1 | Expands :: compression; returns the eight 16-bit groups, or null for anything that is not a plain IPv6 address (zone ids are stripped). |
+| **browserOf** | 139 | function | 1 | A User-Agent without its version numbers. |
+| killSession | 143 | function | 1 |  |
+| **getAdminUser** | 168 | function | 21 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
+| getAdminUserInner | 177 | function | 1 |  |
+| **getShopUser** | 244 | function | 39 | Returns the current logged-in storefront user (any role, including customer). |
+| **getStaffSessionId** | 299 | function | 2 |  |
+| **staffTwoFactorRequired** | 311 | function | 2 | Owner's "2FA is mandatory for staff" switch (Безпека входу). |
+| **mustEnrollTwoFactor** | 325 | function | 7 | True when 2FA is mandatory and this user has not enabled it yet. |
+| **staffTwoFactorSatisfied** | 334 | function | 11 |  |
+| **requireAdmin** | 365 | function | 5 |  |
+| **requirePermission** | 381 | function | 23 | Guard a page by permission. |
+| **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
+| **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
+| **assertPermission** | 405 | function | 68 | Guard a server action or API route by permission. |
+| **getAdminUserWithPermission** | 415 | function | 4 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
+| **getAdminUserWithWritePermission** | 424 | function | 14 |  |
+| **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
+| **assertWritePermission** | 440 | function | 100 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -1192,7 +1193,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **buildOrderReceipt** | 22 | function | 1 |  |
+| **buildOrderReceipt** | 23 | function | 1 |  |
 
 ## delivery — Доставка (Нова Пошта)
 
@@ -4083,8 +4084,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdsSection** | 64 | component | 1 |  |
-| MerchantFeedFields | 153 | component | 1 |  |
-| MerchantFeedUrl | 191 | component | 1 |  |
+| MerchantFeedFields | 154 | component | 1 |  |
+| MerchantFeedUrl | 192 | component | 1 |  |
 
 ### components/settings/branding-tab.tsx
 

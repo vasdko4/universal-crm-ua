@@ -271,6 +271,7 @@ export function PageEditorDialog({
                 <p className="text-xs text-muted-foreground">{t.publishHint}</p>
               </div>
               <Switch
+                aria-label={t.publishLabel}
                 checked={form.status === 'published'}
                 onCheckedChange={(c) => set('status', c ? 'published' : 'draft')}
               />
@@ -280,14 +281,14 @@ export function PageEditorDialog({
                 <p className="text-sm font-medium text-foreground">{t.showInMenuLabel}</p>
                 <p className="text-xs text-muted-foreground">{t.showInMenuHint}</p>
               </div>
-              <Switch checked={form.showInMenu} onCheckedChange={(c) => set('showInMenu', c)} />
+              <Switch aria-label={t.showInMenuLabel} checked={form.showInMenu} onCheckedChange={(c) => set('showInMenu', c)} />
             </div>
             <div className="flex items-center justify-between rounded-lg border border-border p-3">
               <div>
                 <p className="text-sm font-medium text-foreground">{t.showInFooterLabel}</p>
                 <p className="text-xs text-muted-foreground">{t.showInFooterHint}</p>
               </div>
-              <Switch checked={form.showInFooter} onCheckedChange={(c) => set('showInFooter', c)} />
+              <Switch aria-label={t.showInFooterLabel} checked={form.showInFooter} onCheckedChange={(c) => set('showInFooter', c)} />
             </div>
             {(form.showInMenu || form.showInFooter) && (
               <div className="grid grid-cols-2 gap-4">

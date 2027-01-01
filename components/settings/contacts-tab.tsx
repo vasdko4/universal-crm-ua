@@ -174,7 +174,7 @@ export function ContactsSection({ data, setData, t }: SectionProps) {
                   </div>
                 )}
                 <div className="flex items-center gap-2">
-                  <Switch checked={day.closed} disabled={!canEdit} onCheckedChange={(v) => updateDay(key, { closed: v })} />
+                  <Switch aria-label={t.dayOff} checked={day.closed} disabled={!canEdit} onCheckedChange={(v) => updateDay(key, { closed: v })} />
                   <span className="text-xs text-muted-foreground">{t.dayOff}</span>
                 </div>
               </div>

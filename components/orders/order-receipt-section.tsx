@@ -31,7 +31,7 @@ export function OrderReceiptSection({
   total: number
   currency: string
   isFiscal: boolean
-  qrDataUrl: string
+  qrDataUrl: string | null
   locale: Locale
   title?: string
 }) {

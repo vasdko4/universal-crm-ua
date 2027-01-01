@@ -392,7 +392,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
                 placeholder={t.newTagPlaceholder}
                 className="h-8"
               />
-              <Button variant="outline" size="sm" onClick={addTag}>
+              <Button variant="outline" size="sm" onClick={addTag} aria-label={dict.customers.addTag}>
                 <Plus className="size-4" />
               </Button>
             </div>

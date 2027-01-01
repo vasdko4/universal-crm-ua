@@ -67,7 +67,7 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
           <Label>{t.checkboxEnabled}</Label>
           <p className="mt-1 text-xs text-muted-foreground">{t.checkboxEnabledHint}</p>
         </div>
-        <Switch checked={c.enabled} onCheckedChange={(v) => set({ enabled: v })} disabled={!canEdit} />
+        <Switch aria-label={t.checkboxEnabled} checked={c.enabled} onCheckedChange={(v) => set({ enabled: v })} disabled={!canEdit} />
       </div>
 
       <div className="flex items-start justify-between gap-4">
@@ -75,7 +75,7 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
           <Label>{t.checkboxTestMode}</Label>
           <p className="mt-1 text-xs text-muted-foreground">{t.checkboxTestModeHint}</p>
         </div>
-        <Switch checked={c.testMode} onCheckedChange={(v) => set({ testMode: v })} disabled={!canEdit} />
+        <Switch aria-label={t.checkboxTestMode} checked={c.testMode} onCheckedChange={(v) => set({ testMode: v })} disabled={!canEdit} />
       </div>
 
       <div className="flex flex-col gap-2">
@@ -110,6 +110,7 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
           <p className="mt-1 text-xs text-muted-foreground">{t.checkboxAutoShiftHint}</p>
         </div>
         <Switch
+          aria-label={t.checkboxAutoShift}
           checked={c.autoOpenShift}
           onCheckedChange={(v) => set({ autoOpenShift: v })}
           disabled={!canEdit}

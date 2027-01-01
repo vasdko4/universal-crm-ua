@@ -102,7 +102,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           <p className="text-sm font-medium text-foreground">{t.emailToggleTitle}</p>
           <p className="text-xs text-muted-foreground">{t.emailToggleDesc}</p>
         </div>
-        <Switch checked={e.enabled} disabled={!canEdit} onCheckedChange={(v) => set({ enabled: v })} />
+        <Switch aria-label={t.emailToggleTitle} checked={e.enabled} disabled={!canEdit} onCheckedChange={(v) => set({ enabled: v })} />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

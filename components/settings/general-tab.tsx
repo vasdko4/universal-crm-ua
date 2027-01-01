@@ -88,6 +88,7 @@ export function GeneralSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.openCartDesc}</p>
         </div>
         <Switch
+          aria-label={t.openCartTitle}
           checked={data.openCartAfterAdd}
           disabled={!canEdit}
           onCheckedChange={(v) => setData((d) => ({ ...d, openCartAfterAdd: v }))}
@@ -100,6 +101,7 @@ export function GeneralSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.storefrontCacheDesc}</p>
         </div>
         <Switch
+          aria-label={t.storefrontCacheTitle}
           checked={data.storefrontCacheEnabled}
           disabled={!canEdit}
           onCheckedChange={(v) => setData((d) => ({ ...d, storefrontCacheEnabled: v }))}
@@ -112,6 +114,7 @@ export function GeneralSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.sessionBindingDesc}</p>
         </div>
         <Switch
+          aria-label={t.sessionBindingTitle}
           checked={data.sessionBindingEnabled}
           disabled={!canEdit}
           onCheckedChange={(v) => setData((d) => ({ ...d, sessionBindingEnabled: v }))}
@@ -125,6 +128,7 @@ export function GeneralSection({ data, setData, t }: SectionProps) {
             <p className="text-xs text-muted-foreground">{t.minOrderDesc}</p>
           </div>
           <Switch
+            aria-label={t.minOrderTitle}
             checked={data.minOrder.enabled}
             disabled={!canEdit}
             onCheckedChange={(v) => setData((d) => ({ ...d, minOrder: { ...d.minOrder, enabled: v } }))}

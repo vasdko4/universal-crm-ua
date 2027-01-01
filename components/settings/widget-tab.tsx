@@ -86,7 +86,7 @@ export function WidgetSection({ data, setData, t }: SectionProps) {
           <p className="text-sm font-medium text-foreground">{t.widgetTitle}</p>
           <p className="text-xs text-muted-foreground">{t.widgetDesc}</p>
         </div>
-        <Switch checked={w.enabled} disabled={!canEdit} onCheckedChange={(v) => setWidget({ enabled: v })} />
+        <Switch aria-label={t.widgetTitle} checked={w.enabled} disabled={!canEdit} onCheckedChange={(v) => setWidget({ enabled: v })} />
       </div>
 
       {/* Bulk actions */}
@@ -108,7 +108,7 @@ export function WidgetSection({ data, setData, t }: SectionProps) {
             <div key={key} className="flex flex-col gap-2 rounded-lg border border-border p-4">
               <div className="flex items-center justify-between">
                 <Label>{label}</Label>
-                <Switch checked={ch.enabled} disabled={!canEdit} onCheckedChange={(v) => setChannel(key, { enabled: v })} />
+                <Switch aria-label={label} checked={ch.enabled} disabled={!canEdit} onCheckedChange={(v) => setChannel(key, { enabled: v })} />
               </div>
               <Input
                 value={ch.value}

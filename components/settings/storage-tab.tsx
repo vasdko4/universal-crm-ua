@@ -48,6 +48,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
   const [cleanupProgress, setCleanupProgress] = useState<{ done: number; total: number } | null>(null)
 
   useEffect(() => {
+    // Counting needs the right to change settings, like the buttons below.
+    if (!canEdit) return
     let cancelled = false
     getLocalPhotosInfo()
       .then((info) => {
@@ -62,7 +64,7 @@ export function StorageSection({ data, setData, t }: SectionProps) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [canEdit])
 
   function testConnection() {
     startTest(async () => {

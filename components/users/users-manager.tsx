@@ -391,6 +391,7 @@ function UserRow({
             variant="ghost"
             size="icon"
             className="size-8 text-muted-foreground hover:text-destructive"
+            aria-label={t.deleteUserConfirm.replace('{name}', user.name)}
             disabled={pending}
             onClick={() => {
               if (!confirm(t.deleteUserConfirm.replace('{name}', user.name))) return
