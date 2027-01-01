@@ -91,6 +91,7 @@ export function PromSection({ data, setData, t }: SectionProps) {
           </p>
         </div>
         <Switch
+          aria-label={t.promToggleTitle}
           checked={p.enabled}
           disabled={!canEdit || (!tokenTyped && !tokenSaved && !p.enabled)}
           onCheckedChange={(v) => set({ enabled: v })}

@@ -24,7 +24,7 @@ import {
 import { StatsDashboard } from '@/components/statistics/stats-dashboard'
 import { AnalyticsDashboard } from '@/components/analytics/analytics-dashboard'
 import { BestsellersList } from '@/components/statistics/bestsellers-list'
-import { requirePermission, getAdminUserWithPermission } from '@/lib/session'
+import { requirePermission, getAdminUserWithWritePermission } from '@/lib/session'
 import { parsePage } from '@/lib/api/helpers'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { cn } from '@/lib/utils'
@@ -84,7 +84,7 @@ async function SalesTab({ daysParam, trafficParam }: { daysParam?: string; traff
   const humansOnly = trafficParam === 'humans'
   // Reset is destructive and gated by 'settings' server-side too; the
   // button is only rendered for users who actually have that permission.
-  const canReset = (await getAdminUserWithPermission('settings')) !== null
+  const canReset = (await getAdminUserWithWritePermission('settings')) !== null
 
   const [
     summary,

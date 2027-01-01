@@ -93,7 +93,7 @@ export function OrderDetail({
   order: Order
   items: OrderItem[]
   history: OrderHistoryEntry[]
-  receipt?: { storeName: string; qrDataUrl: string; isFiscal: boolean } | null
+  receipt?: { storeName: string; qrDataUrl: string | null; isFiscal: boolean } | null
   productSlugs?: Record<number, string>
   refundReceipts?: RefundReceipt[]
   defaultPayer?: 'Sender' | 'Recipient'

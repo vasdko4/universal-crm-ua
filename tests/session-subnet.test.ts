@@ -12,7 +12,7 @@ vi.mock('next/cache', () => ({
 vi.mock('next/headers', () => ({ cookies: vi.fn(), headers: vi.fn() }))
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 
-import { sameSubnet24 } from '@/lib/session'
+import { browserOf, sameSubnet24 } from '@/lib/session'
 
 describe('sameSubnet24 — IPv4 keeps its /24 behavior', () => {
   it('identical addresses match', () => {
@@ -90,5 +90,15 @@ describe('sameSubnet24 — garbage never matches', () => {
 
   it('identical strings still match (fast path)', () => {
     expect(sameSubnet24('not-an-ip', 'not-an-ip')).toBe(true)
+  })
+})
+
+describe('browserOf', () => {
+  const chrome = (system: string, v: string) => `Mozilla/5.0 (${system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${v} Safari/537.36`
+  it('an updated browser is the same one, another browser or system is not', () => {
+    const old = browserOf(chrome('Windows NT 10.0; Win64; x64', '130.0.0.0'))
+    expect(browserOf(chrome('Windows NT 10.0; Win64; x64', '131.0.6778.86'))).toBe(old)
+    expect(browserOf(chrome('X11; Linux x86_64', '130.0.0.0'))).not.toBe(old)
+    expect(browserOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0')).not.toBe(old)
   })
 })

@@ -16,7 +16,8 @@ export type OrderReceiptData = {
   items: OrderItem[]
   isFiscal: boolean
   receiptTargetUrl: string
-  qrDataUrl: string
+  /** Null while the shop has no domain: there is nothing to link to. */
+  qrDataUrl: string | null
 }
 
 export async function buildOrderReceipt(order: Order, items: OrderItem[]): Promise<OrderReceiptData> {
@@ -32,7 +33,7 @@ export async function buildOrderReceipt(order: Order, items: OrderItem[]): Promi
   // anything resembling an official fiscal check — we only link a real
   // fiscal URL when the gateway's own API actually returned one.
   const receiptTargetUrl = isFiscal ? payment!.receiptUrl! : siteUrl
-  const qrDataUrl = await generateReceiptQrDataUrl(receiptTargetUrl)
+  const qrDataUrl = receiptTargetUrl ? await generateReceiptQrDataUrl(receiptTargetUrl) : null
 
   return {
     storeName: settings.storeName,

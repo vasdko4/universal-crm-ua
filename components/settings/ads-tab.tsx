@@ -75,7 +75,7 @@ export function AdsSection({ data, setData, t }: SectionProps) {
           <p className="text-sm font-medium text-foreground">{t.convTitle}</p>
           <p className="text-xs text-muted-foreground">{t.convDesc}</p>
         </div>
-        <Switch checked={g.enabled} disabled={!canEdit} onCheckedChange={(v) => set({ enabled: v })} />
+        <Switch aria-label={t.convTitle} checked={g.enabled} disabled={!canEdit} onCheckedChange={(v) => set({ enabled: v })} />
       </div>
       <div className="flex flex-col gap-2">
         <Label>{t.conversionIdLabel}</Label>
@@ -99,6 +99,7 @@ export function AdsSection({ data, setData, t }: SectionProps) {
           <p className="text-xs text-muted-foreground">{t.enhancedConvDesc}</p>
         </div>
         <Switch
+          aria-label={t.enhancedConvTitle}
           checked={g.enhancedConversionsEnabled}
           disabled={!canEdit}
           onCheckedChange={(v) => set({ enhancedConversionsEnabled: v })}
@@ -111,7 +112,7 @@ export function AdsSection({ data, setData, t }: SectionProps) {
             <p className="text-sm font-medium text-foreground">{t.gaTitle}</p>
             <p className="text-xs text-muted-foreground">{t.gaDesc}</p>
           </div>
-          <Switch checked={g.gaEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ gaEnabled: v })} />
+          <Switch aria-label={t.gaTitle} checked={g.gaEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ gaEnabled: v })} />
         </div>
         <div className="mt-3 flex flex-col gap-2">
           <Label>{t.gaMeasurementLabel}</Label>

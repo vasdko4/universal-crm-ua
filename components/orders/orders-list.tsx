@@ -399,6 +399,7 @@ export function OrdersList({
                   <input
                     type="checkbox"
                     className="size-4 accent-primary"
+                    aria-label={o.orderNumber}
                     checked={selected.includes(o.id)}
                     onChange={() =>
                       setSelected((prev) => (prev.includes(o.id) ? prev.filter((id) => id !== o.id) : [...prev, o.id]))

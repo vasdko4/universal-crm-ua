@@ -415,7 +415,7 @@ export function ProductForm({
             <CardContent className="grid gap-4 md:grid-cols-3">
               <div className="flex flex-col gap-2">
                 <Label>{t.realOrdersLabel}</Label>
-                <Input value={String(form.realOrdersCount)} disabled readOnly />
+                <Input aria-label={t.realOrdersLabel} value={String(form.realOrdersCount)} disabled readOnly />
                 <p className="text-xs text-muted-foreground">{t.realOrdersHint}</p>
               </div>
               <div className="flex flex-col gap-2">

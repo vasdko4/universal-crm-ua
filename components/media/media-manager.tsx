@@ -159,12 +159,14 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t.altUk}</Label>
                   <Input
+                    aria-label={t.altUk}
                     value={alt.uk}
                     disabled={!canEdit}
                     onChange={(e) => setAlts((p) => ({ ...p, [item.id]: { ...alt, uk: e.target.value } }))}
                   />
                   <Label className="text-xs">{t.altRu}</Label>
                   <Input
+                    aria-label={t.altRu}
                     value={alt.ru}
                     disabled={!canEdit}
                     onChange={(e) => setAlts((p) => ({ ...p, [item.id]: { ...alt, ru: e.target.value } }))}
@@ -180,8 +182,11 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      void navigator.clipboard.writeText(item.url)
-                      toast.success(t.urlCopied)
+                      // Without HTTPS there is no clipboard at all, hence the async start.
+                      void Promise.resolve()
+                        .then(() => navigator.clipboard.writeText(item.url))
+                        .then(() => toast.success(t.urlCopied))
+                        .catch(() => toast.error(dict.payments.copyFailedToast))
                     }}
                   >
                     <Copy className="size-4" />
