@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2915. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2920. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 121 |  |
+| **useAdminI18n** | 59 | hook | 124 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8158 | function | 62 |  |
+| **getAdminDictionary** | 8203 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -70,8 +70,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 2122 | function | 42 |  |
-| **fillTemplate** | 2132 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 2125 | function | 42 |  |
+| **fillTemplate** | 2135 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -466,7 +466,7 @@
 | **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 454 | function | 123 |  |
+| **assertWritePermission** | 454 | function | 124 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -1223,13 +1223,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| line | 14 | function | 3 |  |
-| visitor | 15 | function | 3 |  |
-| activeCourier | 16 | function | 2 |  |
-| **searchCourierAddress** | 19 | function | 1 | Public: what the shopper types at checkout → addresses. |
-| **searchStreets** | 26 | function | 1 | Public: streets of the chosen city from the Nova Poshta directory. |
-| **checkCourierZone** | 32 | function | 1 | Public: does our own courier go there? |
-| **checkCourierKey** | 40 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
+| line | 15 | function | 4 |  |
+| visitor | 16 | function | 3 |  |
+| activeCourier | 17 | function | 2 |  |
+| **searchCourierAddress** | 20 | function | 1 | Public: what the shopper types at checkout → addresses. |
+| **searchStreets** | 27 | function | 3 | Public: streets of the chosen city from the Nova Poshta directory. |
+| **checkCourierZone** | 33 | function | 1 | Public: does our own courier go there? |
+| **findCourierStart** | 41 | function | 1 | Where the courier starts, for the distance: a street of the directory and its place. |
+| **checkCourierKey** | 49 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
 
 ### app/actions/nova-poshta.ts
 
@@ -1238,9 +1239,9 @@
 | isNpSearchRateLimited | 16 | function | 2 | SECURITY: these are public server actions that proxy to the Nova Poshta API with the store's key. |
 | getApiKey | 20 | function | 2 |  |
 | npRequest | 30 | function | 2 |  |
-| **searchCities** | 53 | function | 2 |  |
-| **loadNovaPoshtaSender** | 75 | function | 1 |  |
-| **searchWarehouses** | 116 | function | 2 |  |
+| **searchCities** | 54 | function | 3 |  |
+| **loadNovaPoshtaSender** | 76 | function | 1 |  |
+| **searchWarehouses** | 117 | function | 3 |  |
 
 ### app/actions/ttn.ts
 
@@ -1283,26 +1284,27 @@
 |---|--:|---|--:|---|
 | **GET** | 18 | route-handler | 0 | GET /api/v1/delivery/nova-poshta/warehouses?cityRef=&q= — branch list for a city, for the app's checkout. |
 
+### components/delivery/city-input.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **CityInput** | 9 | component | 3 | A settlement typed by hand or taken from the suggestions of Nova Poshta. |
+
 ### components/delivery/courier-card.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **CourierCard** | 24 | component | 1 |  |
 
-### components/delivery/courier-map.tsx
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **CourierMap** | 19 | component | 1 | The map of the courier's zone: tiles of OpenStreetMap and one drawing over them. |
-
 ### components/delivery/courier-zone-field.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **zoneDraft** | 18 | function | 1 |  |
-| kmOf | 24 | function | 2 |  |
-| **zoneOfDraft** | 29 | function | 1 |  |
-| **CourierZoneField** | 35 | component | 1 |  |
+| **zoneDraft** | 29 | function | 1 |  |
+| **zoneOfDraft** | 41 | function | 1 | What to save; null while the zone is not finished. |
+| Cities | 51 | component | 1 |  |
+| Distance | 109 | component | 1 |  |
+| **CourierZoneField** | 165 | component | 1 |  |
 
 ### components/delivery/delivery-manager.tsx
 
@@ -1329,7 +1331,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AddressInput** | 11 | component | 1 | Free text with suggestions: addresses of Google or streets of the Nova Poshta directory. |
+| **AddressInput** | 11 | component | 4 | Free text with suggestions: addresses of Google or streets of the Nova Poshta directory. |
 
 ### lib/delivery/courier-zone.ts
 
@@ -1338,8 +1340,9 @@
 | remember | 18 | function | 2 |  |
 | spend | 24 | function | 2 | Google bills each request to the shop: one visitor may not spend the day's share of everybody. |
 | **googleSuggestions** | 33 | function | 2 |  |
-| locate | 45 | function | 1 |  |
-| **courierZone** | 62 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
+| locate | 45 | function | 2 |  |
+| inCities | 61 | function | 1 |  |
+| **courierZone** | 79 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
 
 ### lib/delivery/door-address.ts
 
@@ -1353,21 +1356,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | toGoogle | 15 | function | 1 |  |
-| **courierOptions** | 21 | function | 6 | What the courier's row in delivery_methods says; the key never leaves the server. |
+| **courierOptions** | 21 | function | 7 | What the courier's row in delivery_methods says; the key never leaves the server. |
 | **courierApiKey** | 36 | function | 3 |  |
 | withoutCountry | 41 | function | 1 | Every address is in Ukraine, so the country only takes room on a parcel. |
 | ask | 45 | function | 2 |  |
 | **suggestAddresses** | 64 | function | 2 |  |
 | **placeDetails** | 94 | function | 1 |  |
-
-### lib/delivery/map-math.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **toPixels** | 11 | function | 2 |  |
-| **toPoint** | 17 | function | 1 |  |
-| **kmToPixels** | 25 | function | 1 |  |
-| **fitZoom** | 30 | function | 1 | The closest zoom at which both corners are on the map. |
 
 ### lib/delivery/nova-poshta.ts
 
@@ -1403,7 +1397,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | bare | 6 | function | 1 | "вул. Хрещатик" → "Хрещатик": the directory is searched by the name alone. |
-| **streetsOf** | 9 | function | 2 | Streets of a settlement in the Nova Poshta directory; public data, answered without a key. |
+| **streetsOf** | 9 | function | 3 | Streets of a settlement in the Nova Poshta directory; public data, answered without a key. |
 
 ### lib/delivery/sync-tracking.ts
 
@@ -1435,14 +1429,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| coordinate | 8 | function | 1 |  |
-| toPoint | 9 | function | 1 |  |
-| **parseZone** | 15 | function | 3 | '' = the courier goes everywhere; undefined = broken text, never treated as "everywhere". |
-| short | 31 | function | 1 | Five digits are a metre; the settings keep up to 2000 characters. |
-| **zoneText** | 32 | function | 1 |  |
-| **distanceKm** | 37 | function | 1 |  |
-| **inZone** | 45 | function | 1 |  |
-| **zoneBounds** | 57 | function | 2 | The rectangle around the zone: Google looks for an address there first. |
+| coordinate | 13 | function | 1 |  |
+| toPoint | 14 | function | 1 |  |
+| **parseZone** | 20 | function | 3 | '' = the courier goes everywhere; undefined = broken text, never treated as "everywhere". |
+| **plainCity** | 43 | function | 3 | "м. Бровари, Броварський р-н, Київська обл." → "бровари". |
+| **hasRegion** | 46 | function | 2 | A name from the directory says its region, one typed by hand may not. |
+| **sameCity** | 47 | function | 2 |  |
+| short | 53 | function | 1 | Five digits are a metre. |
+| **zoneText** | 54 | function | 2 |  |
+| **distanceKm** | 60 | function | 1 |  |
+| **inZone** | 68 | function | 1 |  |
+| **zoneBounds** | 80 | function | 1 | The rectangle around the zone: Google looks for an address there first. |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -2847,11 +2844,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 71 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 91 | component | 1 |  |
-| OwnerNote | 1708 | component | 1 |  |
-| SectionHeader | 1712 | component | 1 |  |
-| Field | 1736 | component | 1 |  |
-| OptionCard | 1761 | component | 1 |  |
-| OrderSuccess | 1802 | component | 1 |  |
+| OwnerNote | 1728 | component | 1 |  |
+| SectionHeader | 1732 | component | 1 |  |
+| Field | 1756 | component | 1 |  |
+| OptionCard | 1781 | component | 1 |  |
+| OrderSuccess | 1822 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3808,7 +3805,7 @@
 | **updateOrderStatus** | 602 | function | 4 |  |
 | **updateOrderPayment** | 754 | function | 2 |  |
 | **updateOrderDelivery** | 896 | function | 3 |  |
-| **updateOrderNote** | 982 | function | 1 |  |
+| **updateOrderNote** | 986 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -3914,20 +3911,28 @@
 | validateV1OrderBody | 85 | function | 1 | Structural validation of the API body + mapping onto CheckoutInput. |
 | **POST** | 187 | route-handler | 0 |  |
 
+### components/orders/delivery-place.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **isDoorDelivery** | 12 | function | 3 | Brought to the door: the place is an address, not a branch. |
+| **placeFields** | 16 | function | 2 |  |
+| **DeliveryPlaceFields** | 22 | component | 2 | City and street or branch of an order: typed by hand, suggestions only help. |
+
 ### components/orders/order-builder.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 61 | function | 1 |  |
-| **OrderBuilder** | 66 | component | 1 |  |
+| money | 62 | function | 1 |  |
+| **OrderBuilder** | 67 | component | 1 |  |
 
 ### components/orders/order-detail.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 67 | function | 1 |  |
-| formatDate | 73 | function | 1 |  |
-| **OrderDetail** | 85 | component | 1 |  |
+| money | 68 | function | 1 |  |
+| formatDate | 74 | function | 1 |  |
+| **OrderDetail** | 86 | component | 1 |  |
 
 ### components/orders/order-receipt-section.tsx
 
@@ -6304,7 +6309,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 129 |  |
+| **Button** | 42 | component | 128 |  |
 
 ### components/ui/card.tsx
 
@@ -6352,7 +6357,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 64 |  |
+| **Label** | 13 | component | 66 |  |
 
 ### components/ui/popover.tsx
 

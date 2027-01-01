@@ -59,7 +59,7 @@ export function AddressInput({ id, value, onChange, onSettled, search, min, goog
     onSettled?.(text)
   }
 
-  const shown = open && found.length > 0
+  const shown = open && found.length > 0 && value.trim().length >= min
   return (
     <div className="relative">
       <Input
@@ -69,6 +69,10 @@ export function AddressInput({ id, value, onChange, onSettled, search, min, goog
         onFocus={() => setOpen(true)}
         onBlur={() => {
           setOpen(false)
+          // An answer that comes now would open the list over the next field.
+          clearTimeout(timer.current)
+          turn.current++
+          setLoading(false)
           if (value.trim()) onSettled?.(value)
         }}
         onKeyDown={(e) => {

@@ -379,6 +379,11 @@ export type AdminDictionary = {
     emailLabel: string
     emailPlaceholder: string
     notSelectedOption: string
+    changeAddress: string
+    addressSaved: string
+    addressEmpty: string
+    doorAddress: string
+    doorPlaceholder: string
     city: string
     branch: string
     tagsHint: string
@@ -1227,18 +1232,27 @@ export type AdminDictionary = {
     npContactSenderRef: string
     courierTitle: string
     zoneTitle: string
-    mapCloser: string
-    mapFarther: string
     zoneAll: string
+    zoneCities: string
     zoneCircle: string
     zoneArea: string
+    zoneCitiesHint: string
+    zoneCity: string
+    zoneCityPlaceholder: string
+    zoneAdd: string
+    zoneRemove: string
+    zoneFull: string
     zoneCircleHint: string
+    zoneStreet: string
+    zoneStreetPlaceholder: string
+    zoneFrom: string
+    zoneFromOld: string
+    zoneNoPlace: string
     zoneAreaHint: string
-    zoneKm: string
-    zoneUndo: string
     zoneNote: string
+    zoneCitiesInvalid: string
     zoneCircleInvalid: string
-    zoneAreaInvalid: string
+    zoneKm: string
     npCourierTitle: string
     npCourierDesc: string
     npCourierToggle: string
@@ -2645,6 +2659,7 @@ export type AdminDictionary = {
     orderCreated: string
     paymentStatusChanged: string
     trackingCreated: string
+    addressChanged: string
     productCreated: string
     productUpdated: string
     productsTrashed: string
@@ -3068,6 +3083,11 @@ const uk: AdminDictionary = {
     emailLabel: 'Email',
     emailPlaceholder: 'email@example.com',
     notSelectedOption: 'Не обрано',
+    changeAddress: 'Змінити адресу',
+    addressSaved: 'Адресу змінено',
+    addressEmpty: 'Введіть адресу або відділення',
+    doorAddress: 'Вулиця, будинок, квартира',
+    doorPlaceholder: 'вул. Хрещатик, буд. 1, кв. 5',
     city: 'Місто',
     branch: 'Відділення / адреса',
     tagsHint: 'Особисті нотатки для фільтрації замовлень',
@@ -3952,19 +3972,28 @@ const uk: AdminDictionary = {
     npSenderAddressRef: 'Ref адреси відправника',
     npContactSenderRef: 'Ref контакту відправника',
     courierTitle: "Кур'єр",
-    mapCloser: 'Ближче',
-    mapFarther: 'Далі',
     zoneTitle: "Куди доставляє кур'єр",
     zoneAll: 'Будь-куди',
-    zoneCircle: 'Точка й відстань',
-    zoneArea: 'Область на карті',
-    zoneCircleHint: "Натисніть на карті, звідки їде кур'єр, і вкажіть відстань.",
-    zoneAreaHint: 'Натискайте на карті точку за точкою навколо області, щонайменше три.',
+    zoneCities: 'Вибрані міста',
+    zoneCircle: 'Відстань від адреси',
+    zoneArea: 'Область, намальована раніше',
+    zoneCitiesHint: 'Впишіть місто або село й натисніть «Додати». Підказки можна не вибирати, назва збережеться так, як ви її ввели.',
+    zoneCity: 'Місто або село',
+    zoneCityPlaceholder: 'Наприклад, Бровари',
+    zoneAdd: 'Додати',
+    zoneRemove: 'Прибрати {city}',
+    zoneFull: 'Забагато міст. Приберіть зайві або задайте відстань від адреси',
+    zoneCircleHint: "Вкажіть вулицю, звідки їде кур'єр, і на яку відстань він доставляє.",
+    zoneStreet: 'Вулиця',
+    zoneStreetPlaceholder: 'Почніть вводити назву',
+    zoneFrom: "Звідки їде кур'єр: {address}",
+    zoneFromOld: "Звідки їде кур'єр: точка, поставлена раніше на карті",
+    zoneNoPlace: 'Не знайшли цю вулицю в довіднику. Виберіть вулицю зі списку підказок',
+    zoneAreaHint: 'Ця область діє й далі. Щоб змінити її, виберіть міста або відстань від адреси.',
+    zoneNote: 'За межами цієї зони сайт запропонує Нову Пошту.',
+    zoneCitiesInvalid: 'Додайте хоча б одне місто',
+    zoneCircleInvalid: 'Вкажіть місто, вулицю й відстань у кілометрах',
     zoneKm: 'Відстань, км',
-    zoneUndo: 'Прибрати останню точку',
-    zoneNote: 'За межами цієї зони сайт запропонує Нову Пошту. Без ключа Google перевіряється вулиця загалом, із ключем і конкретний будинок.',
-    zoneCircleInvalid: 'Поставте точку на карті й вкажіть відстань у кілометрах',
-    zoneAreaInvalid: 'Поставте на карті щонайменше три точки',
     npCourierTitle: "Кур'єр Нової Пошти",
     npCourierDesc: 'Додому по всій Україні',
     npCourierToggle: "Показувати кур'єра Нової Пошти",
@@ -5392,6 +5421,7 @@ const uk: AdminDictionary = {
     orderCreated: 'Замовлення створено (№{{number}})',
     paymentStatusChanged: 'Оплата: {{label}}',
     trackingCreated: 'Створено ЕН {{number}}',
+    addressChanged: 'Адресу доставки змінено: {{address}}',
     productCreated: 'Створено товар «{{name}}»',
     productUpdated: 'Змінено товар «{{name}}»',
     productsTrashed: 'Товари переміщено в кошик: {{ids}}',
@@ -5815,6 +5845,11 @@ const ru: AdminDictionary = {
     emailLabel: 'Email',
     emailPlaceholder: 'email@example.com',
     notSelectedOption: 'Не выбрано',
+    changeAddress: 'Изменить адрес',
+    addressSaved: 'Адрес изменён',
+    addressEmpty: 'Введите адрес или отделение',
+    doorAddress: 'Улица, дом, квартира',
+    doorPlaceholder: 'ул. Крещатик, д. 1, кв. 5',
     city: 'Город',
     branch: 'Отделение / адрес',
     tagsHint: 'Личные заметки для фильтрации заказов',
@@ -6699,19 +6734,28 @@ const ru: AdminDictionary = {
     npSenderAddressRef: 'Ref адреса отправителя',
     npContactSenderRef: 'Ref контакта отправителя',
     courierTitle: 'Курьер',
-    mapCloser: 'Ближе',
-    mapFarther: 'Дальше',
     zoneTitle: 'Куда доставляет курьер',
     zoneAll: 'Куда угодно',
-    zoneCircle: 'Точка и расстояние',
-    zoneArea: 'Область на карте',
-    zoneCircleHint: 'Нажмите на карте, откуда едет курьер, и укажите расстояние.',
-    zoneAreaHint: 'Нажимайте на карте точку за точкой вокруг области, минимум три.',
+    zoneCities: 'Выбранные города',
+    zoneCircle: 'Расстояние от адреса',
+    zoneArea: 'Область, нарисованная раньше',
+    zoneCitiesHint: 'Впишите город или село и нажмите «Добавить». Подсказки можно не выбирать, название сохранится так, как вы его ввели.',
+    zoneCity: 'Город или село',
+    zoneCityPlaceholder: 'Например, Бровары',
+    zoneAdd: 'Добавить',
+    zoneRemove: 'Убрать {city}',
+    zoneFull: 'Слишком много городов. Уберите лишние или задайте расстояние от адреса',
+    zoneCircleHint: 'Укажите улицу, откуда едет курьер, и на какое расстояние он доставляет.',
+    zoneStreet: 'Улица',
+    zoneStreetPlaceholder: 'Начните вводить название',
+    zoneFrom: 'Откуда едет курьер: {address}',
+    zoneFromOld: 'Откуда едет курьер: точка, поставленная раньше на карте',
+    zoneNoPlace: 'Не нашли эту улицу в справочнике. Выберите улицу из списка подсказок',
+    zoneAreaHint: 'Эта область продолжает действовать. Чтобы изменить её, выберите города или расстояние от адреса.',
+    zoneNote: 'За пределами этой зоны сайт предложит Новую Почту.',
+    zoneCitiesInvalid: 'Добавьте хотя бы один город',
+    zoneCircleInvalid: 'Укажите город, улицу и расстояние в километрах',
     zoneKm: 'Расстояние, км',
-    zoneUndo: 'Убрать последнюю точку',
-    zoneNote: 'За пределами этой зоны сайт предложит Новую Почту. Без ключа Google проверяется улица в целом, с ключом и конкретный дом.',
-    zoneCircleInvalid: 'Поставьте точку на карте и укажите расстояние в километрах',
-    zoneAreaInvalid: 'Поставьте на карте минимум три точки',
     npCourierTitle: 'Курьер Новой Почты',
     npCourierDesc: 'На дом по всей Украине',
     npCourierToggle: 'Показывать курьера Новой Почты',
@@ -8139,6 +8183,7 @@ const ru: AdminDictionary = {
     orderCreated: 'Заказ создан (№{{number}})',
     paymentStatusChanged: 'Оплата: {{label}}',
     trackingCreated: 'Создана ЭН {{number}}',
+    addressChanged: 'Адрес доставки изменён: {{address}}',
     productCreated: 'Создан товар «{{name}}»',
     productUpdated: 'Изменён товар «{{name}}»',
     productsTrashed: 'Товары перемещены в корзину: {{ids}}',

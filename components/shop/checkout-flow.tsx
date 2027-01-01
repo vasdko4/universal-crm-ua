@@ -82,7 +82,7 @@ type Method = {
   name: string
   requisites?: import('@/lib/payments/public-requisites').PublicRequisites | null
   deliveryPrice?: DeliveryPrice
-  courier?: { cash: boolean; search: boolean; note: string; zone: boolean }
+  courier?: { cash: boolean; search: boolean; note: string; zone: boolean; cities: string[] }
 }
 
 type NpCity = { ref: string; name: string; area: string; deliveryCityRef: string }
@@ -462,7 +462,8 @@ export function CheckoutFlow({
   const doorLine = isDoorForm ? formatDoorAddress({ street, house, flat: '' }) : courierAddress.trim()
   const doorPlace = [doorLine, courierFlat.trim()].filter(Boolean).join(', ')
   const doorFilled = isDoorForm ? !!city && !!street.trim() && !!house.trim() : !!courierAddress.trim()
-  const zoneAt = isDoorForm ? `${city?.ref ?? ''}|${street.trim()}` : courierAddress.trim()
+  const cityKey = city?.ref || city?.name || ''
+  const zoneAt = isDoorForm ? `${cityKey}|${street.trim()}` : courierAddress.trim()
   const zoneAnswer = isCourier && courier?.zone && zone?.at === zoneAt ? zone.answer : null
   const isOutside = zoneAnswer?.status === 'outside'
 
@@ -471,7 +472,7 @@ export function CheckoutFlow({
     if (!isCourier || !courier?.zone || at.length < 4) return null
     if (zone?.at === at && zone.answer) return zone.answer
     setZone({ at, answer: null })
-    const place = isDoorForm ? { cityRef: city?.ref, street: streetNow } : { address: at }
+    const place = isDoorForm ? { city: city?.name, cityRef: city?.ref, street: streetNow } : { address: at }
     const answer = await checkCourierZone(place).catch((): ZoneAnswer => ({ status: 'unknown' }))
     setZone((z) => (z?.at === at ? { at, answer } : z))
     return answer
@@ -607,6 +608,12 @@ export function CheckoutFlow({
     setWarehouses([])
     setWarehouse(null)
     setBranchQuery('')
+  }
+
+  /** A city that is not in the directory, as the shopper typed it. */
+  function typeCity(name: string) {
+    selectCity({ ref: '', name, area: name, deliveryCityRef: '' })
+    clearFieldError('city')
   }
 
   // Nova Poshta returns one page per request and a big city has thousands of
@@ -784,6 +791,9 @@ export function CheckoutFlow({
     <Field label={t.courierFlat}>
       <Input id="courier-flat" value={courierFlat} onChange={(e) => setCourierFlat(e.target.value)} placeholder={t.courierFlatPlaceholder} maxLength={90} />
     </Field>
+  )
+  const citiesLine = isCourier && !!courier?.cities.length && (
+    <p className="text-sm text-muted-foreground">{t.courierCities.replace('{{cities}}', courier.cities.join(', '))}</p>
   )
   const zoneBox = isCourier && courier?.zone && (
     <div id="courier-zone" role="status">
@@ -1223,16 +1233,24 @@ export function CheckoutFlow({
                             </button>
                           </li>
                         ))}
+                        {isDoorForm && (
+                          <li className="border-t border-border">
+                            <button
+                              type="button"
+                              onClick={() => typeCity(cityQuery.trim())}
+                              className="w-full px-4 py-2 text-left text-sm font-medium text-primary hover:bg-accent"
+                            >
+                              {t.cityManual.replace('{{city}}', cityQuery.trim())}
+                            </button>
+                          </li>
+                        )}
                       </ul>
                     )}
                   </div>
                   {!city && !loadingCities && unknownCity && unknownCity === cityQuery.trim() && (
                     <button
                       type="button"
-                      onClick={() => {
-                        selectCity({ ref: '', name: unknownCity, area: unknownCity, deliveryCityRef: '' })
-                        clearFieldError('city')
-                      }}
+                      onClick={() => typeCity(unknownCity)}
                       className="mt-2 text-left text-sm font-medium text-primary underline underline-offset-2"
                     >
                       {t.cityManual.replace('{{city}}', unknownCity)}
@@ -1249,7 +1267,7 @@ export function CheckoutFlow({
                           id="door-street"
                           value={street}
                           onChange={(v) => { setStreet(v); clearFieldError('street') }}
-                          onSettled={(v) => void askZone(`${city?.ref ?? ''}|${v.trim()}`, v)}
+                          onSettled={(v) => void askZone(`${cityKey}|${v.trim()}`, v)}
                           search={city?.ref ? (q) => searchStreets(city.ref, q) : undefined}
                           min={2}
                           label={t.street}
@@ -1262,6 +1280,7 @@ export function CheckoutFlow({
                       </Field>
                     </div>
                     {flatField}
+                    {citiesLine}
                     {zoneBox}
                   </>
                 )}
@@ -1388,6 +1407,7 @@ export function CheckoutFlow({
                   />
                 </Field>
                 {flatField}
+                {citiesLine}
                 {zoneBox}
               </div>
             )}

@@ -2,10 +2,10 @@ import { isRateLimited } from '@/lib/api/rate-limit'
 import { reportError } from '@/lib/server-errors'
 import { courierApiKey, courierOptions, placeDetails, suggestAddresses, type Place, type Suggestion } from './google-places'
 import { streetsOf } from './np-streets'
-import { inZone, type Point } from './zone'
+import { hasRegion, inZone, sameCity, type Point } from './zone'
 
-/** From the Nova Poshta directory (settlement + street), or one line for Google. */
-export type CourierPlace = { cityRef?: string | null; street?: string | null; address?: string | null }
+/** City and street, `cityRef` when the city is from the Nova Poshta directory, or one line for Google. */
+export type CourierPlace = { city?: string | null; cityRef?: string | null; street?: string | null; address?: string | null }
 /** `unknown`: nobody could tell, the order is taken and the staff see it in its history. */
 export type ZoneAnswer = { status: 'inside' | 'outside' | 'unknown'; city?: string; street?: string; house?: string }
 
@@ -58,11 +58,29 @@ async function locate(courier: Method, text: string, ip: string): Promise<Place 
   return found.place
 }
 
+async function inCities(courier: Method, cities: string[], at: CourierPlace, ip: string): Promise<ZoneAnswer> {
+  const goes = (name: string) => cities.some((c) => sameCity(c, name))
+  const city = at.city?.trim()
+  if (city) {
+    if (goes(city)) return { status: 'inside' }
+    // Typed by hand: it may be a mistake or another language, people will see.
+    return { status: hasRegion(city) ? 'outside' : 'unknown' }
+  }
+  const address = at.address?.trim().slice(0, 400)
+  if (!address) return { status: 'unknown' }
+  // The city often stands in the line itself, then no paid request is needed.
+  if (address.split(',').some(goes)) return { status: 'inside' }
+  const place = courierOptions(courier).hasSearch ? await locate(courier, address, ip) : null
+  if (!place?.city) return { status: 'unknown' }
+  return goes(place.city) ? { status: 'inside' } : { status: 'outside', city: place.city, street: place.street, house: place.house }
+}
+
 /** The same answer for the form and for the order itself: the form can be skipped, the order cannot. */
 export async function courierZone(courier: Method, at: CourierPlace, ip: string): Promise<ZoneAnswer> {
   const { zone, hasSearch } = courierOptions(courier)
   if (zone === null) return { status: 'inside' }
   if (!zone) return { status: 'unknown' }
+  if (zone.type === 'cities') return inCities(courier, zone.cities, at, ip)
   let point: Point | null = null
   let parts: Partial<Place> = {}
   if (at.cityRef && at.street) {

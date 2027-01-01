@@ -195,7 +195,8 @@ by the buyer). For `np_courier` no waybill is ever made by the shop: staff type 
 tracking knows it. The config of `courier` is read by `courierOptions()` in `lib/delivery/google-places.ts`;
 only `publicCourier()` of the checkout page goes to the browser.
 
-Zone: a circle or a drawn area (`lib/delivery/zone.ts`), map in `components/delivery/courier-map.tsx`.
+Zone (`lib/delivery/zone.ts`): a list of cities, or a distance from a street. No map: the owner asked for typing only;
+an area drawn in an older version still works.
 `courierZone()` answers `inside`, `outside` or `unknown` for the form and again for the order; `unknown`
 takes the order and writes it to its history. Without a key of Google the address is city + street of the
 Nova Poshta directory, whose streets have coordinates for free. Google requests are paid: every one goes

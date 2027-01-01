@@ -366,6 +366,7 @@ export type Dictionary = {
     courierSubtitle: string
     courierPriceLater: string
     courierFlat: string
+    courierCities: string
     courierFlatPlaceholder: string
     courierAddress: string
     courierAddressPlaceholder: string
@@ -1067,6 +1068,7 @@ const uk: Dictionary = {
     codCourierSubtitle: 'Коли отримаєте замовлення',
     courierSubtitle: 'Привеземо за вашою адресою',
     courierPriceLater: 'повідомить менеджер',
+    courierCities: "Наш кур'єр доставляє сюди: {{cities}}",
     courierFlat: "Квартира, під'їзд, поверх",
     courierFlatPlaceholder: "кв. 12, 2 під'їзд, 5 поверх",
     courierAddress: 'Адреса доставки',
@@ -1772,6 +1774,7 @@ const ru: Dictionary = {
     codCourierSubtitle: 'Когда получите заказ',
     courierSubtitle: 'Привезём по вашему адресу',
     courierPriceLater: 'сообщит менеджер',
+    courierCities: 'Наш курьер доставляет сюда: {{cities}}',
     courierFlat: 'Квартира, подъезд, этаж',
     courierFlatPlaceholder: 'кв. 12, 2 подъезд, 5 этаж',
     courierAddress: 'Адрес доставки',
