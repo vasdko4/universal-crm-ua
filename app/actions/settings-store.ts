@@ -1,5 +1,6 @@
 'use server'
 
+import { clampReminders } from '@/lib/store-settings-normalize'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { dbForClient, withDbClient } from '@/lib/db'
 import { storeSettings } from '@/lib/db/schema'
@@ -136,8 +137,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
     }
     if (data.notifications) {
       merged.notifications = {
-        ...current.notifications,
-        ...data.notifications,
+        ...clampReminders({ ...current.notifications, ...data.notifications }),
         telegramBotToken: keepSecret(data.notifications.telegramBotToken, current.notifications.telegramBotToken).trim(),
         telegramChatId: keepSecret(data.notifications.telegramChatId, current.notifications.telegramChatId).trim(),
       }

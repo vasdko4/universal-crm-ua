@@ -129,6 +129,15 @@ A template = palette + fonts + texts on top of one of 7 art directions
 - Popups take `themed` and must use palette variables for every template except
   `classic`. `[data-palette='id']` gives a box in the admin the same palette.
 
+## Automatic Letters
+
+`lib/reminders/`, cron job `reminders`, switches in Настройки → Уведомления: back in
+stock, abandoned cart, review request, low stock to Telegram. Each is claimed in the
+database before sending, so a crash never repeats a letter. A cart is written by an
+anonymous visitor: an automatic letter takes names and prices from `products`, never
+from the cart. Every such letter has a signed unsubscribe link (`mail_optouts`).
+Review photos: `app/api/reviews/[id]/photos`. `/admin/attention`: `lib/orders/attention.ts`.
+
 ## Google Ads
 
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in

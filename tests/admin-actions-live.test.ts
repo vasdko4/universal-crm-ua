@@ -83,6 +83,7 @@ describe.skipIf(!available)('admin actions on a live database', () => {
   let seq = 0
 
   beforeAll(async () => {
+    vi.stubEnv('BETTER_AUTH_SECRET', 'test-secret') // signs the unsubscribe link of a letter
     await onServer(`CREATE DATABASE ${DB_NAME}`)
     const url = new URL(ADMIN_URL)
     url.pathname = `/${DB_NAME}`

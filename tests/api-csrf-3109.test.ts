@@ -137,6 +137,7 @@ describe('CSRF exclusions (deliberate, audit #5)', () => {
       'demo-cleanup',
       'expire-pending',
       'notification-retry',
+      'reminders',
       'prom-sync',
     ]) {
       expect(source(`app/api/cron/${id}/route.ts`)).not.toContain('csrfCheck')

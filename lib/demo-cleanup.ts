@@ -89,8 +89,8 @@ export async function deleteDemoRows({ unusedOnly }: { unusedOnly: boolean }): P
 /** Logs, counters and carts: big, and a picture mentioned there is not on the site. */
 const NOT_CONTENT = [
   'abandoned_carts', 'account', 'admin_logs', 'analytics_events', 'cron_jobs', 'error_logs', 'geo_cache', 'import_tasks',
-  'ip_bans', 'locale_by_ip', 'notification_outbox', 'payment_events', 'rate_limits', 'schema_migrations', 'session',
-  'stock_movements', 'ttn_attempts', 'verification',
+  'ip_bans', 'locale_by_ip', 'mail_optouts', 'notification_outbox', 'payment_events', 'rate_limits', 'schema_migrations', 'session',
+  'stock_alerts', 'stock_movements', 'ttn_attempts', 'verification',
 ]
 
 /** Demo pictures that some product, category, article, order or setting still shows. */

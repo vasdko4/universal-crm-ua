@@ -24,6 +24,7 @@ const REGISTRY_JOBS = [
   'anomaly-alert',
   'db-backup',
   'demo-cleanup',
+  'reminders',
 ] as const
 
 // Audit A4/A5 (3.4.93): every registry cron route must serialize on the

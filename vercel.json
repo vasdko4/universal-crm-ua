@@ -29,6 +29,10 @@
       "schedule": "45 2 * * *"
     },
     {
+      "path": "/api/cron/reminders",
+      "schedule": "20 9 * * *"
+    },
+    {
       "path": "/api/cron/prom-sync",
       "schedule": "15 2 * * *"
     }

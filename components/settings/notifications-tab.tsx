@@ -59,6 +59,7 @@ import {
   type WeekDay,
   type WidgetChannelKey,
 } from '@/app/actions/settings-store'
+import { RemindersCard } from './reminders-card'
 import type { SectionProps } from './settings-types'
 
 export function NotificationsSection({ data, setData, t }: SectionProps) {
@@ -176,6 +177,8 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
           </>
         )}
       </div>
+
+      <RemindersCard data={data} setData={setData} t={t} />
     </div>
   )
 }

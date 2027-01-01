@@ -10,6 +10,7 @@ import { ProductVariantSelector } from '@/components/shop/product-variant-select
 import { FavoriteButton } from '@/components/shop/favorite-button'
 import { OneClickBuyButton } from '@/components/shop/one-click-buy'
 import { PaymentDeliveryBadges, type SafeMethod } from '@/components/shop/payment-delivery-badges'
+import { StockAlertForm } from '@/components/shop/stock-alert-form'
 import { PromoTimer } from '@/components/shop/promo-timer'
 import { purchaseLimit } from '@/lib/shop/purchase-limit'
 import { useCart, formatPrice } from '@/lib/shop/cart-context'
@@ -50,6 +51,7 @@ export function ProductPurchasePanel({
   deliveryMethods = [],
   paymentMethods = [],
   promo = null,
+  stockAlerts = false,
 }: {
   product: ShopProduct
   reviewAvg: number
@@ -58,6 +60,8 @@ export function ProductPurchasePanel({
   deliveryMethods?: SafeMethod[]
   paymentMethods?: SafeMethod[]
   promo?: { name: string; endsAt: string | null } | null
+  /** Offer a letter when a sold-out product is back. */
+  stockAlerts?: boolean
 }) {
   const { add } = useCart()
   const { dict, locale } = useI18n()
@@ -315,6 +319,11 @@ export function ProductPurchasePanel({
         ) : (
           <div className={cn('rounded-xl border border-border bg-muted/50 p-4 text-center text-muted-foreground')}>
             {hasVariants && !selectedVariant ? tp.selectVariant : tp.notAvailable}
+            {stockAlerts && (
+              <div className="mt-3">
+                <StockAlertForm key={selectedVariant?.id ?? 0} productId={product.id} variantId={selectedVariant?.id} />
+              </div>
+            )}
             <FavoriteButton productId={product.id} size="lg" className="mx-auto mt-3" />
           </div>
         )}

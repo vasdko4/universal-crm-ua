@@ -53,6 +53,8 @@ import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { formatPrice } from '@/lib/shop/format'
 import { deliveryPriceOf, quoteDelivery } from '@/lib/shop/delivery-price'
 import { computeOrderTotals } from '@/lib/shop/order-totals'
+import { orderForReview } from '@/lib/reminders/reviews'
+import { reviewUploadKey } from '@/lib/shop/review-photos'
 import { stripToPlainText, parseStrictRating, safeTextField } from '@/lib/shop/sanitize'
 import { composeCheckoutNote, formatRequisitesNote } from '@/lib/payments/public-requisites'
 
@@ -1564,7 +1566,9 @@ export async function submitReview(input: {
   cons?: string
   authorName?: string
   authorEmail?: string
-}) {
+  /** From the link in the review-request letter: proves the purchase. */
+  orderKey?: string
+}): Promise<{ success: boolean; error?: string; id?: number; uploadKey?: string }> {
   const locale = await getLocale()
   const dict = getDictionary(locale)
   // Public, unauthenticated write — rate-limit per IP to stop spam floods.
@@ -1583,17 +1587,19 @@ export async function submitReview(input: {
   const productId = resolved.productId
   const rating = parseStrictRating(input.rating)
   if (rating == null) return { success: false, error: 'Оцінка має бути цілим числом від 1 до 5' }
-  await db.insert(productReviews).values({
+  const order = typeof input.orderKey === 'string' ? await orderForReview(input.orderKey, productId) : null
+  const [review] = await db.insert(productReviews).values({
     productId,
     authorName: name,
-    authorEmail: safeTextField(input.authorEmail, 255) ?? safeTextField(user?.email, 255),
+    authorEmail: order?.email ?? safeTextField(input.authorEmail, 255) ?? safeTextField(user?.email, 255),
+    isVerifiedPurchase: order != null,
     rating,
     body: body.slice(0, 5000),
     pros: (typeof input.pros === 'string' ? stripToPlainText(input.pros).slice(0, 2000) : '') || null,
     cons: (typeof input.cons === 'string' ? stripToPlainText(input.cons).slice(0, 2000) : '') || null,
     status: 'pending',
-  })
-  return { success: true }
+  }).returning({ id: productReviews.id })
+  return { success: true, id: review.id, uploadKey: reviewUploadKey(review.id) }
 }
 
 export async function submitQuestion(input: {

@@ -184,11 +184,11 @@
 
 | Функция | На что опирается | Объём |
 |---|---|---|
-| Экран «Требует внимания»: оплаты по отменённым, несовпадение суммы, непробитые чеки | `payment_events`, `orders.fiscal_status` | Малый |
-| Письмо «Товар снова в наличии» | `stock_movements`, `notification_outbox` | Малый |
-| Просьба об отзыве после доставки | `delivery-sync`, `product_reviews` | Малый |
-| Автоматические напоминания о брошенной корзине | `sendCartReminder`, cron | Малый |
-| Оповещение о низком остатке в Telegram | `getLowStockProducts` (сейчас только на дашборде) | Малый |
+| Экран «Требует внимания»: оплаты по отменённым, несовпадение суммы, непробитые чеки | `payment_events`, `orders.fiscal_status` | Сделано (`lib/reminders/`, `lib/orders/attention.ts`) |
+| Письмо «Товар снова в наличии» | `stock_movements`, `notification_outbox` | Сделано (`lib/reminders/`, `lib/orders/attention.ts`) |
+| Просьба об отзыве после доставки | `delivery-sync`, `product_reviews` | Сделано (`lib/reminders/`, `lib/orders/attention.ts`) |
+| Автоматические напоминания о брошенной корзине | `sendCartReminder`, cron | Сделано (`lib/reminders/`, `lib/orders/attention.ts`) |
+| Оповещение о низком остатке в Telegram | `getLowStockProducts` (сейчас только на дашборде) | Сделано (`lib/reminders/`, `lib/orders/attention.ts`) |
 | Заявка на возврат из кабинета покупателя | Кабинет, `refundPayment` | Средний |
 | ТТН Укрпочты | Метод доставки есть, интеграции нет | Средний |
 | SMS или Viber вместо почты | `notification_outbox` уже делит каналы | Средний |
