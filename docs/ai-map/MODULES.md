@@ -6,13 +6,13 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11666 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11672 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4916 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2965 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5787 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
-| [delivery](#delivery) | 24 | 3310 | 96 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, i18n и ещё 6 |
+| [delivery](#delivery) | 25 | 3410 | 100 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3863 | 98 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1198 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5384 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
@@ -35,7 +35,7 @@
 | [storefront](#storefront) | 62 | 14253 | 262 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16961 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 16936 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 18 | 624 | 48 | — | i18n |
 
 ## i18n
@@ -54,7 +54,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 8154 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 8160 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2134 | 2 |  |
@@ -295,7 +295,7 @@
 
 - Читает: delivery_methods, order_history, order_items, orders, products, ttn_attempts
 - Пишет: delivery_methods, notification_outbox, order_history, orders, ttn_attempts
-- Зависит от: ui, security, db, shared, settings, i18n, auth, system, orders, cron, storefront, notifications
+- Зависит от: ui, security, db, shared, i18n, settings, auth, system, orders, cron, storefront, notifications
 - Используется в: customers, cart, orders, notifications, settings, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -309,7 +309,7 @@
 | [cities/route.ts](../../app/api/v1/delivery/nova-poshta/cities/route.ts) | 28 | 1 |  |
 | [warehouses/route.ts](../../app/api/v1/delivery/nova-poshta/warehouses/route.ts) | 30 | 1 |  |
 | [delivery/courier-card.tsx](../../components/delivery/courier-card.tsx) | 153 | 1 |  |
-| [delivery/courier-map.tsx](../../components/delivery/courier-map.tsx) | 63 | 1 |  |
+| [delivery/courier-map.tsx](../../components/delivery/courier-map.tsx) | 127 | 1 |  |
 | [delivery/courier-zone-field.tsx](../../components/delivery/courier-zone-field.tsx) | 99 | 4 |  |
 | [delivery/delivery-manager.tsx](../../components/delivery/delivery-manager.tsx) | 353 | 4 |  |
 | [delivery/delivery-price-fields.tsx](../../components/delivery/delivery-price-fields.tsx) | 46 | 1 |  |
@@ -318,6 +318,7 @@
 | [delivery/courier-zone.ts](../../lib/delivery/courier-zone.ts) | 80 | 5 |  |
 | [delivery/door-address.ts](../../lib/delivery/door-address.ts) | 16 | 2 | An address to the door as one line of an order: "вул. |
 | [delivery/google-places.ts](../../lib/delivery/google-places.ts) | 104 | 7 |  |
+| [delivery/map-math.ts](../../lib/delivery/map-math.ts) | 36 | 4 |  |
 | [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 438 | 11 |  |
 | [delivery/np-sender.ts](../../lib/delivery/np-sender.ts) | 105 | 8 |  |
 | [delivery/np-streets.ts](../../lib/delivery/np-streets.ts) | 33 | 2 |  |
@@ -1201,8 +1202,8 @@
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 94 | 0 | The native part of sharp, which file tracing does not see. |
-| [package.json](../../package.json) | 96 | 0 |  |
-| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9260 | 0 |  |
+| [package.json](../../package.json) | 94 | 0 |  |
+| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |

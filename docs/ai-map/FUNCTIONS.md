@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2885. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2889. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 120 |  |
+| **useAdminI18n** | 59 | hook | 121 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8152 | function | 62 |  |
+| **getAdminDictionary** | 8158 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -1293,7 +1293,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CourierMap** | 12 | component | 1 | The map of the courier's zone. |
+| **CourierMap** | 19 | component | 1 | The map of the courier's zone: tiles of OpenStreetMap and one drawing over them. |
 
 ### components/delivery/courier-zone-field.tsx
 
@@ -1359,6 +1359,15 @@
 | ask | 45 | function | 2 |  |
 | **suggestAddresses** | 64 | function | 2 |  |
 | **placeDetails** | 94 | function | 1 |  |
+
+### lib/delivery/map-math.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **toPixels** | 11 | function | 2 |  |
+| **toPoint** | 17 | function | 1 |  |
+| **kmToPixels** | 25 | function | 1 |  |
+| **fitZoom** | 30 | function | 1 | The closest zoom at which both corners are on the map. |
 
 ### lib/delivery/nova-poshta.ts
 
@@ -1433,7 +1442,7 @@
 | **zoneText** | 32 | function | 1 |  |
 | **distanceKm** | 37 | function | 1 |  |
 | **inZone** | 45 | function | 1 |  |
-| **zoneBounds** | 57 | function | 1 | The rectangle around the zone: Google looks for an address there first. |
+| **zoneBounds** | 57 | function | 2 | The rectangle around the zone: Google looks for an address there first. |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -6239,7 +6248,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 128 |  |
+| **Button** | 42 | component | 129 |  |
 
 ### components/ui/card.tsx
 

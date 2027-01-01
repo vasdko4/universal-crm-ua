@@ -13,6 +13,7 @@ vi.mock('@/lib/server-errors', () => ({ reportError: report }))
 import { checkCourierZone, searchCourierAddress } from '@/app/actions/courier'
 import { formatDoorAddress, parseDoorAddress } from '@/lib/delivery/door-address'
 import { carrierTrackingUrl, isNovaPoshtaOrder } from '@/lib/delivery/ttn'
+import { fitZoom, kmToPixels, toPixels, toPoint } from '@/lib/delivery/map-math'
 import { inZone, parseZone, zoneBounds, zoneText } from '@/lib/delivery/zone'
 import { courierOptions } from '@/lib/delivery/google-places'
 
@@ -95,6 +96,21 @@ describe('the zone of the courier', () => {
     const box = zoneBounds(c)
     expect(box.low.lat).toBeLessThan(KYIV.lat - 0.15)
     expect(box.high.lng).toBeGreaterThan(KYIV.lng + 0.2)
+  })
+
+  it('puts a press on the map where it was made', () => {
+    // Tile 9/299/172 of OpenStreetMap is the centre of Kyiv.
+    const at = toPixels(KYIV, 9)
+    expect([Math.floor(at.x / 256), Math.floor(at.y / 256)]).toEqual([299, 172])
+    const back = toPoint(at, 9)
+    expect(back.lat).toBeCloseTo(KYIV.lat, 6)
+    expect(back.lng).toBeCloseTo(KYIV.lng, 6)
+    // The drawn circle and the check agree: a point on its edge is as far as the settings say.
+    const edge = toPoint({ x: at.x + kmToPixels(20, KYIV.lat, 9), y: at.y }, 9)
+    expect(inZone({ type: 'circle', center: KYIV, km: 20.1 }, edge)).toBe(true)
+    expect(inZone({ type: 'circle', center: KYIV, km: 19.9 }, edge)).toBe(false)
+    const { low, high } = zoneBounds({ type: 'circle', center: KYIV, km: 20 })
+    expect(fitZoom(low, high, 300, 320)).toBe(9)
   })
 
   it('does not take a broken zone for "everywhere"', () => {

@@ -1227,6 +1227,8 @@ export type AdminDictionary = {
     npContactSenderRef: string
     courierTitle: string
     zoneTitle: string
+    mapCloser: string
+    mapFarther: string
     zoneAll: string
     zoneCircle: string
     zoneArea: string
@@ -3950,6 +3952,8 @@ const uk: AdminDictionary = {
     npSenderAddressRef: 'Ref адреси відправника',
     npContactSenderRef: 'Ref контакту відправника',
     courierTitle: "Кур'єр",
+    mapCloser: 'Ближче',
+    mapFarther: 'Далі',
     zoneTitle: "Куди доставляє кур'єр",
     zoneAll: 'Будь-куди',
     zoneCircle: 'Точка й відстань',
@@ -6695,6 +6699,8 @@ const ru: AdminDictionary = {
     npSenderAddressRef: 'Ref адреса отправителя',
     npContactSenderRef: 'Ref контакта отправителя',
     courierTitle: 'Курьер',
+    mapCloser: 'Ближе',
+    mapFarther: 'Дальше',
     zoneTitle: 'Куда доставляет курьер',
     zoneAll: 'Куда угодно',
     zoneCircle: 'Точка и расстояние',
