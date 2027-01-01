@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { ExternalLink, Monitor, Smartphone, Tablet } from 'lucide-react'
-import { PREVIEW_PARAM, type FromPreview, type ToPreview } from '@/lib/design/preview'
+import { previewUrl, type FromPreview, type ToPreview } from '@/lib/design/preview'
 import { PageOptions, type PageChoice } from '@/components/design/page-options'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
@@ -41,7 +41,10 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
   useEffect(() => {
     const el = boxRef.current
     if (!el) return
-    const observer = new ResizeObserver(([entry]) => setBox({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+      // Hidden on a phone while the settings are open: the page in the frame stays.
+      if (width > 0) setBox({ width, height })
+    })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -96,20 +99,27 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
         <select aria-label={t.page} value={page} onChange={(e) => onPage(e.target.value)} className="h-8 max-w-52 rounded-md border border-input bg-background px-2 text-sm">
           <PageOptions pages={pages} />
         </select>
-        <a href={`${path}?${PREVIEW_PARAM}=1`} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <a href={path} onClick={(e) => void (e.currentTarget.href = previewUrl(path))} onAuxClick={(e) => void (e.currentTarget.href = previewUrl(path))} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ExternalLink className="size-4" /> <span className="hidden sm:inline">{t.openTab}</span>
         </a>
       </div>
       <div ref={boxRef} className="min-h-0 flex-1 overflow-hidden bg-muted/50">
-        <iframe
-          key={path} ref={frameRef} src={`${path}?${PREVIEW_PARAM}=1`} title={t.preview}
-          className="mx-auto block origin-top-left border-0 bg-background shadow-lg"
-          style={{
-            width, height: scale ? box.height / scale : box.height, transform: `scale(${scale})`,
-            marginLeft: Math.max(0, (box.width - width * scale) / 2),
-          }}
-        />
+        {/* Drawn in the browser only: the address is new each time. */}
+        {box.width > 0 && (
+          <Frame
+            key={path} ref={frameRef} path={path} title={t.preview}
+            style={{
+              width, height: box.height / scale, transform: `scale(${scale})`,
+              marginLeft: Math.max(0, (box.width - width * scale) / 2),
+            }}
+          />
+        )}
       </div>
     </div>
   )
+}
+
+function Frame({ path, title, style, ref }: { path: string; title: string; style: CSSProperties; ref: Ref<HTMLIFrameElement> }) {
+  const [src] = useState(() => previewUrl(path))
+  return <iframe ref={ref} src={src} title={title} className="mx-auto block origin-top-left border-0 bg-background shadow-lg" style={style} />
 }

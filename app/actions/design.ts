@@ -1,7 +1,7 @@
 'use server'
 
 import { asc, eq, inArray } from 'drizzle-orm'
-import { revalidatePath, updateTag } from 'next/cache'
+import { refresh, revalidatePath, updateTag } from 'next/cache'
 import { db } from '@/lib/db'
 import { pages, products } from '@/lib/db/schema'
 import { auditLog } from '@/lib/audit-log'
@@ -263,4 +263,10 @@ export async function getDesignProducts(ids: number[]): Promise<ProductChoice[]>
     .from(products)
     .where(inArray(products.id, clean))
   return rows.map((r) => ({ id: r.id, name: (user.locale === 'ru' ? r.ru || r.uk : r.uk || r.ru) || `#${r.id}`, image: r.image }))
+}
+
+/** New data for the page in the preview frame. A call like this is a POST, which no CDN keeps. */
+export async function refreshDesignPreview(): Promise<void> {
+  await assertPermission('design')
+  refresh()
 }

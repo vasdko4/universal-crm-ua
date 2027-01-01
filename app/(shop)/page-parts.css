@@ -19,7 +19,8 @@
   border-radius: var(--radius-2xl, 1rem);
   background: var(--muted);
 }
-.ct-banner-row { min-height: clamp(9rem, 20vw, 17rem); }
+/* The list may be the visitor's own choice, made in the browser. */
+:is(.ct-banner-row, .ct-list .ct-banner) { min-height: clamp(9rem, 20vw, 17rem); }
 .ct-banner-text {
   position: relative;
   z-index: 1;

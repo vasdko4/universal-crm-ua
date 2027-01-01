@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
+import { startTransition, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { refreshDesignPreview } from '@/app/actions/design'
 import type { FromPreview, ToPreview } from '@/lib/design/preview'
 
 /**
@@ -38,7 +39,9 @@ export function PreviewBridge() {
     }
     const onMessage = (e: MessageEvent<ToPreview>) => {
       if (e.origin !== origin || e.source !== window.parent) return
-      if (e.data?.type === 'design:refresh') router.refresh()
+      if (e.data?.type === 'design:refresh') startTransition(async () => {
+        await refreshDesignPreview().catch(() => router.refresh())
+      })
       if (e.data?.type === 'design:select') {
         selected = e.data.id
         scrollTo = selected !== null

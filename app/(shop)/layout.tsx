@@ -14,6 +14,7 @@ import { PhoneGuard } from '@/components/shop/auth/phone-guard'
 import { AuthDialogProvider } from '@/components/shop/auth/auth-dialog'
 import { GoogleTag, GoogleAnalyticsPageview } from '@/components/shop/google-ads'
 import { CookieConsentModal } from '@/components/shop/cookie-consent-modal'
+import { AfterLocale } from '@/components/shop/after-locale'
 import { LocaleModal } from '@/components/shop/locale-modal'
 import { ModalAdHost } from '@/components/shop/modal-ad'
 import { PromoPopupHost } from '@/components/shop/promo-popup'
@@ -38,7 +39,7 @@ import { reader } from '@/lib/design/fields'
 import { themeWheel } from '@/lib/design/theme-extra'
 import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 import { headers } from 'next/headers'
-import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
+import { getLocale, getDictionary } from '@/lib/i18n/server'
 import { ensureProductSizesBackfill } from '@/lib/shop/backfill-product-sizes'
 import { ensureFeedTitlesBackfill } from '@/lib/shop/backfill-feed-titles'
 import './shop-styles.css'
@@ -57,10 +58,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   await ensureProductSizesBackfill()
   await ensureFeedTitlesBackfill()
 
-  const [settings, locale, cookieLocale, googleAuthEnabled, design] = await Promise.all([
+  const [settings, locale, googleAuthEnabled, design] = await Promise.all([
     getStoreSettingsInternal().catch(() => null),
     getLocale(),
-    hasLocaleCookie(),
     getGoogleAuthEnabled(),
     getDesign(),
   ])
@@ -85,7 +85,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     .filter((m) => m.text('title') && m.str('link'))
     .map((m) => ({ href: m.str('link'), label: m.text('title'), accent: m.on('accent') }))
   // No windows over the page in the preview of the constructor, and no statistics.
-  const chosenLocale = cookieLocale && !preview
   const Header = template.style === 'classic' ? SiteHeader : StyledHeader
   const categories: HeaderCategory[] = categoriesRaw.map((c) => ({
     id: c.id,
@@ -171,18 +170,22 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
           <PhoneGuard />
           {settings && <ContactWidgetButton widget={settings.contact.widget} chat={chat} />}
-          {!cookieLocale && !preview && (
+          {!preview && (
+            <AfterLocale>
+              {modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} themed={template.style !== 'classic'} />}
+              {festive.game && <GameHost game={festive.game} style={template.style} />}
+              {/* One floating prize button at a time: a holiday game takes the place of the wheel. */}
+              {wheel && !festive.game && <WheelHost wheel={wheel} look={themeWheel(WHEEL_LOOKS[template.id], design.theme)} style={template.style} />}
+              {process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
+                <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
+              )}
+            </AfterLocale>
+          )}
+          {!preview && (
             <LocaleModal
               defaultLocale={settings?.defaultLocale ?? 'uk'}
               mode={settings?.localePromptMode === 'modal' ? 'modal' : 'browser'}
             />
-          )}
-          {chosenLocale && modalAdsList.length > 0 && <ModalAdHost ads={modalAdsList} themed={template.style !== 'classic'} />}
-          {chosenLocale && festive.game && <GameHost game={festive.game} style={template.style} />}
-          {/* One floating prize button at a time: a holiday game takes the place of the wheel. */}
-          {chosenLocale && wheel && !festive.game && <WheelHost wheel={wheel} look={themeWheel(WHEEL_LOOKS[template.id], design.theme)} style={template.style} />}
-          {chosenLocale && process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
-            <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
           )}
           {!preview && ((settings?.googleAds.enabled && settings.googleAds.conversionId) ||
             (settings?.googleAds.gaEnabled && settings.googleAds.gaMeasurementId)) && (

@@ -277,6 +277,7 @@
 | openDesignVersion | `assertWritePermission('design')` | — | [actions/design.ts:241](../../app/actions/design.ts#L241) |
 | findDesignProducts | `assertPermission('design')` | — | [actions/design.ts:248](../../app/actions/design.ts#L248) |
 | getDesignProducts | `assertPermission('design')` | — | [actions/design.ts:257](../../app/actions/design.ts#L257) |
+| refreshDesignPreview | `assertPermission('design')` | — | [actions/design.ts:269](../../app/actions/design.ts#L269) |
 | getErrorLogs | **нет** | — | [actions/error-logs.ts:19](../../app/actions/error-logs.ts#L19) |
 | getErrorLogTags | **нет** | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
 | setErrorLogResolved | **нет** | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |

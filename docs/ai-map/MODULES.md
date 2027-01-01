@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11406 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11400 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2041 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4931 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2959 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
@@ -22,19 +22,19 @@
 | [cart](#cart) | 15 | 4143 | 60 | abandoned_carts | i18n, storefront, ui, shared, db, design и ещё 14 |
 | [staff-bot](#staff-bot) | 16 | 1474 | 103 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, system, settings, feeds и ещё 12 |
 | [chat](#chat) | 16 | 1306 | 53 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
-| [design](#design) | 61 | 5706 | 238 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
+| [design](#design) | 61 | 5732 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3023 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2237 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
 | [content](#content) | 21 | 3376 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1681 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
-| [catalog](#catalog) | 68 | 12329 | 184 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 17 |
+| [catalog](#catalog) | 69 | 12360 | 187 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 17 |
 | [settings](#settings) | 24 | 4757 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 10 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 58 | 14001 | 239 | — | i18n, shared, ui, catalog, promotions, design и ещё 14 |
+| [storefront](#storefront) | 59 | 14030 | 242 | — | i18n, shared, ui, catalog, promotions, design и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16907 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 16914 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 18 | 624 | 48 | — | i18n |
 
 ## i18n
@@ -60,7 +60,7 @@
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
 | [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 313 | 4 |  |
-| [i18n/server.ts](../../lib/i18n/server.ts) | 37 | 3 |  |
+| [i18n/server.ts](../../lib/i18n/server.ts) | 31 | 2 |  |
 | [i18n/setup-locale.ts](../../lib/i18n/setup-locale.ts) | 44 | 4 |  |
 | [i18n/setup.ts](../../lib/i18n/setup.ts) | 506 | 1 |  |
 
@@ -615,8 +615,8 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [(shop)/blocks.css](../../app/%28shop%29/blocks.css) | 297 | 0 |  |
-| [(shop)/page-parts.css](../../app/%28shop%29/page-parts.css) | 46 | 0 |  |
-| [actions/design.ts](../../app/actions/design.ts) | 266 | 21 |  |
+| [(shop)/page-parts.css](../../app/%28shop%29/page-parts.css) | 47 | 0 |  |
+| [actions/design.ts](../../app/actions/design.ts) | 272 | 22 |  |
 | [design/page.tsx](../../app/admin/design/page.tsx) | 8 | 1 |  |
 | [design-font/route.ts](../../app/api/admin/design-font/route.ts) | 28 | 2 |  |
 | [[id]/route.ts](../../app/api/design-font/%5Bid%5D/route.ts) | 17 | 1 |  |
@@ -632,7 +632,7 @@
 | [design/menu-form.tsx](../../components/design/menu-form.tsx) | 73 | 3 |  |
 | [design/page-options.tsx](../../components/design/page-options.tsx) | 10 | 1 |  |
 | [design/plans-box.tsx](../../components/design/plans-box.tsx) | 82 | 1 |  |
-| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 115 | 1 |  |
+| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 125 | 2 |  |
 | [design/templates-tab.tsx](../../components/design/templates-tab.tsx) | 137 | 1 |  |
 | [design/theme-form.tsx](../../components/design/theme-form.tsx) | 104 | 2 |  |
 | [design/unsaved.ts](../../components/design/unsaved.ts) | 24 | 2 |  |
@@ -645,7 +645,7 @@
 | [blocks/media-blocks.tsx](../../components/shop/blocks/media-blocks.tsx) | 141 | 9 |  |
 | [blocks/page-blocks.tsx](../../components/shop/blocks/page-blocks.tsx) | 22 | 1 |  |
 | [blocks/parts.tsx](../../components/shop/blocks/parts.tsx) | 86 | 7 |  |
-| [blocks/preview-bridge.tsx](../../components/shop/blocks/preview-bridge.tsx) | 80 | 1 |  |
+| [blocks/preview-bridge.tsx](../../components/shop/blocks/preview-bridge.tsx) | 83 | 1 |  |
 | [blocks/recent-products.tsx](../../components/shop/blocks/recent-products.tsx) | 32 | 1 |  |
 | [blocks/shop-blocks.tsx](../../components/shop/blocks/shop-blocks.tsx) | 88 | 4 |  |
 | [blocks/text-blocks.tsx](../../components/shop/blocks/text-blocks.tsx) | 142 | 9 |  |
@@ -667,7 +667,7 @@
 | [design/plan-days.ts](../../lib/design/plan-days.ts) | 15 | 2 |  |
 | [design/plans.ts](../../lib/design/plans.ts) | 42 | 5 |  |
 | [design/presets.ts](../../lib/design/presets.ts) | 105 | 8 |  |
-| [design/preview.ts](../../lib/design/preview.ts) | 8 | 0 | Preview of the draft inside the constructor; shared by the proxy, the shop and the editor. |
+| [design/preview.ts](../../lib/design/preview.ts) | 14 | 2 | Preview of the draft inside the constructor; shared by the proxy, the shop and the editor. |
 | [design/reviews.ts](../../lib/design/reviews.ts) | 27 | 1 |  |
 | [design/settle-plans.ts](../../lib/design/settle-plans.ts) | 28 | 1 |  |
 | [design/shop-fields.ts](../../lib/design/shop-fields.ts) | 106 | 7 |  |
@@ -898,10 +898,10 @@
 | [products/products-table.tsx](../../components/products/products-table.tsx) | 977 | 2 |  |
 | [products/stock-history.tsx](../../components/products/stock-history.tsx) | 67 | 1 |  |
 | [shop/catalog-categories-mobile.tsx](../../components/shop/catalog-categories-mobile.tsx) | 213 | 1 |  |
-| [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 396 | 1 |  |
-| [shop/catalog-view.tsx](../../components/shop/catalog-view.tsx) | 68 | 1 |  |
+| [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 397 | 1 |  |
+| [shop/catalog-view.tsx](../../components/shop/catalog-view.tsx) | 67 | 1 |  |
 | [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 215 | 1 |  |
-| [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 117 | 1 |  |
+| [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 124 | 1 |  |
 | [shop/product-card.tsx](../../components/shop/product-card.tsx) | 293 | 1 |  |
 | [shop/product-description.tsx](../../components/shop/product-description.tsx) | 12 | 1 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 477 | 2 |  |
@@ -910,6 +910,7 @@
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 106 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
 | [shop/search-box.tsx](../../components/shop/search-box.tsx) | 209 | 2 |  |
+| [shop/use-catalog-view.ts](../../components/shop/use-catalog-view.ts) | 17 | 2 |  |
 | [components/trash-manager.tsx](../../components/trash-manager.tsx) | 278 | 1 |  |
 | [lib/csv.ts](../../lib/csv.ts) | 15 | 1 | Escape a value for CSV: wrap in quotes and double any inner quotes. |
 | [lib/import-csv.ts](../../lib/import-csv.ts) | 194 | 5 | CSV parsing for the admin product import. |
@@ -922,7 +923,7 @@
 | [shop/backfill-product-sizes.ts](../../lib/shop/backfill-product-sizes.ts) | 118 | 2 |  |
 | [shop/catalog-paging.ts](../../lib/shop/catalog-paging.ts) | 20 | 1 | Pure paging normalization for catalog queries. |
 | [shop/catalog-search.ts](../../lib/shop/catalog-search.ts) | 138 | 8 |  |
-| [shop/catalog-view.ts](../../lib/shop/catalog-view.ts) | 7 | 1 | Grid or list of the catalog, remembered when the owner lets the visitor choose. |
+| [shop/catalog-view.ts](../../lib/shop/catalog-view.ts) | 14 | 2 | Grid or list of the catalog, remembered when the owner lets the visitor choose. |
 | [shop/category-aliases.ts](../../lib/shop/category-aliases.ts) | 46 | 4 | Prom.ua breadcrumbs often use a broader caption than the demo tree ("Техніка та електроніка" vs seeded "Електроніка"). |
 | [shop/hero-products.ts](../../lib/shop/hero-products.ts) | 28 | 2 |  |
 | [shop/product-path.ts](../../lib/shop/product-path.ts) | 14 | 1 | Extracts the product slug from a storefront path recorded in analytics, e.g. |
@@ -1007,7 +1008,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
-| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 196 | 1 |  |
+| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 199 | 1 |  |
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 603 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
@@ -1018,6 +1019,7 @@
 | [app/layout.tsx](../../app/layout.tsx) | 140 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 18 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 350 | 1 |  |
+| [shop/after-locale.tsx](../../components/shop/after-locale.tsx) | 27 | 3 |  |
 | [shop/contact-widget.tsx](../../components/shop/contact-widget.tsx) | 186 | 5 |  |
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
@@ -1026,7 +1028,7 @@
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 631 | 27 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
-| [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 125 | 2 |  |
+| [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 124 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 192 | 1 |  |
 | [shop/not-found-message.tsx](../../components/shop/not-found-message.tsx) | 34 | 1 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
@@ -1146,7 +1148,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 252 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 259 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |

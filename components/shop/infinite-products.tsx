@@ -9,6 +9,9 @@ import { loadMoreProducts } from '@/app/actions/catalog'
 import type { ShopProduct, CatalogParams } from '@/lib/shop/queries'
 import { listShown, recallList, rememberList } from '@/lib/shop/list-memory'
 import { useI18n } from '@/lib/i18n/client'
+import { useCatalogView } from '@/components/shop/use-catalog-view'
+import type { CatalogViewMode } from '@/lib/shop/catalog-view'
+import { cn } from '@/lib/utils'
 
 /**
  * Renders a product grid with a "Show more" button. The first page is rendered
@@ -25,6 +28,7 @@ export function InfiniteProducts({
   gridClassName = 'product-grid',
   priorityInitialImages = true,
   between,
+  view,
 }: {
   initialItems: ShopProduct[]
   total: number
@@ -40,8 +44,11 @@ export function InfiniteProducts({
   priorityInitialImages?: boolean
   /** Banner after every `after` goods, or once. `stat`: its name in the statistics of blocks. */
   between?: { node: ReactNode; after: number; again: boolean; wide: boolean; stat?: string }
+  /** Grid or list; `choice`: the visitor may have another one remembered. */
+  view?: { mode: CatalogViewMode; choice: boolean }
 }) {
   const { dict } = useI18n()
+  const list = useCatalogView(view?.mode ?? 'grid', view?.choice ?? false) === 'list'
   const perPage = params.perPage ?? 24
   const memoryKey = JSON.stringify(params)
   const [saved] = useState(() => recallList<{ items: ShopProduct[]; page: number; done: boolean }>(memoryKey))
@@ -87,7 +94,7 @@ export function InfiniteProducts({
 
   return (
     <div className="space-y-6">
-      <div className={gridClassName}>
+      <div className={cn(gridClassName, list && 'ct-list')}>
         {items.map((p, i) => {
           const place = between && (i + 1) % between.after === 0 && (between.again || i + 1 === between.after)
           // On catalogue pages the first row can be the LCP. The homepage
@@ -98,7 +105,7 @@ export function InfiniteProducts({
           return (
             <Fragment key={p.id}>
               {card}
-              <div data-stat={between.stat} className={between.wide ? 'col-span-full' : undefined}>{between.node}</div>
+              <div data-stat={between.stat} className={between.wide || list ? 'col-span-full' : undefined}>{between.node}</div>
             </Fragment>
           )
         })}
