@@ -29,6 +29,7 @@ const nextConfig = {
       { pathname: '/api/email-image' },
       { pathname: '/uploads/**' },
       { pathname: '/images/**' },
+      { pathname: '/brand/**' },
       { pathname: '/products/**' },
       { pathname: '/placeholder.svg' },
       { pathname: '/hero-electronics.png' },
