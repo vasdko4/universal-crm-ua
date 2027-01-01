@@ -78,15 +78,16 @@ const LOOK: Partial<Record<TemplateFont, { scale?: number; weight?: number; trac
 
 /**
  * CSS that hands the template fonts to <body>, so dialogs, the cart drawer and
- * the mobile bar (portals outside the shop wrapper) use them too.
+ * the mobile bar (portals outside the shop wrapper) use them too. `titleScale`
+ * is the headline size chosen in the constructor.
  */
-export function templateFontCss(template: TemplatePreset): string | null {
+export function templateFontCss(template: TemplatePreset, titleScale = 1): string | null {
   if (!template.fonts) return null
   const { display, text } = template.fonts
   const { scale = 1, weight = 700, tracking = '-0.02em' } = LOOK[display] ?? {}
   return (
     `body:has([data-template='${template.id}']){` +
     `--font-display:${FAMILIES[display]};--font-text:${FAMILIES[text]};` +
-    `--display-scale:${scale};--display-weight:${weight};--display-tracking:${tracking}}`
+    `--display-scale:${Number((scale * titleScale).toFixed(3))};--display-weight:${weight};--display-tracking:${tracking}}`
   )
 }

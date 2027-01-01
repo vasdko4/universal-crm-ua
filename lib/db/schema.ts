@@ -430,6 +430,15 @@ export const festiveSettings = pgTable('festive_settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+/** Storefront constructor: one 'draft', one 'live', the rest are 'old' versions. */
+export const designVersions = pgTable('design_versions', {
+  id: serial('id').primaryKey(),
+  state: varchar('state', { length: 10 }).$type<'draft' | 'live' | 'old'>().notNull(),
+  config: jsonb('config').notNull().default({}),
+  author: varchar('author', { length: 120 }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
 // Модальная реклама (попапы) на витрине: баннер с настройками показа,
 // таргетингом по страницам и встроенной аналитикой (показы/клики/закрытия).
 export const modalAds = pgTable('modal_ads', {

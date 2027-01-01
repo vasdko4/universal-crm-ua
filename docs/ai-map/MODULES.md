@@ -6,11 +6,11 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 10876 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11079 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2041 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4900 | 132 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 5 |
-| [security](#security) | 25 | 2946 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 2 |
-| [db](#db) | 57 | 6533 | 75 | schema_migrations | system, cron, auth, security, media, shared |
+| [auth](#auth) | 36 | 4903 | 132 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 5 |
+| [security](#security) | 25 | 2959 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
+| [db](#db) | 58 | 6574 | 75 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5783 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2491 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
 | [prom](#prom) | 18 | 3863 | 98 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
@@ -21,18 +21,19 @@
 | [cron](#cron) | 8 | 831 | 22 | cron_jobs | db, ui, i18n, auth, shared, security и ещё 4 |
 | [cart](#cart) | 15 | 4119 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, auth и ещё 13 |
 | [chat](#chat) | 16 | 1325 | 52 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, settings, i18n, db, system и ещё 4 |
+| [design](#design) | 33 | 3551 | 138 | design_versions, store_settings | i18n, storefront, ui, shared, db, auth и ещё 8 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3016 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 8 |
 | [reviews](#reviews) | 16 | 2233 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
 | [content](#content) | 21 | 3369 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 6 |
-| [media](#media) | 18 | 1679 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
+| [media](#media) | 18 | 1681 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 66 | 12099 | 182 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 16 |
-| [settings](#settings) | 24 | 4751 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 10 |
+| [settings](#settings) | 24 | 4754 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 10 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 57 | 13856 | 231 | — | i18n, shared, ui, catalog, promotions, settings и ещё 13 |
+| [storefront](#storefront) | 57 | 13884 | 231 | — | i18n, shared, ui, catalog, promotions, settings и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 54 | 16735 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 54 | 16745 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 17 | 610 | 47 | — | i18n |
 
 ## i18n
@@ -42,7 +43,7 @@
 - Читает: locale_by_ip
 - Пишет: locale_by_ip, user
 - Зависит от: db, auth, shared, analytics, security, chat, orders
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, cron, setup, reviews, security, media, delivery, prom, settings, admin, feeds, shared
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, cron, setup, design, reviews, security, media, delivery, prom, settings, admin, feeds, shared
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -51,7 +52,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7471 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7674 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2032 | 2 |  |
@@ -93,7 +94,7 @@
 - Читает: account, roles, store_settings, user, verification
 - Пишет: account, admin_logs, roles, session, store_settings, user, user_addresses, user_favorites, verification
 - Зависит от: i18n, ui, storefront, db, security, shared, settings, system, notifications, feeds, setup
-- Используется в: content, customers, promotions, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, reviews, security, media, delivery, prom, settings, admin
+- Используется в: content, customers, promotions, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, design, reviews, security, media, delivery, prom, settings, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -124,7 +125,7 @@
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
 | [lib/auth.ts](../../lib/auth.ts) | 442 | 6 |  |
-| [lib/permissions.ts](../../lib/permissions.ts) | 229 | 8 |  |
+| [lib/permissions.ts](../../lib/permissions.ts) | 232 | 8 |  |
 | [lib/session.ts](../../lib/session.ts) | 444 | 22 |  |
 | [shop/auth-emails.ts](../../lib/shop/auth-emails.ts) | 103 | 3 | Branded transactional emails that carry a one-time code: password-recovery OTP and email-verification code. |
 | [shop/auth-shortcuts.ts](../../lib/shop/auth-shortcuts.ts) | 17 | 1 | Short / legacy storefront URLs. |
@@ -140,8 +141,8 @@
 
 - Читает: admin_logs, delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings, user
 - Пишет: delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings
-- Зависит от: ui, shared, auth, i18n, db, notifications, settings, system
-- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, reviews, media, delivery, prom, settings, feeds
+- Зависит от: ui, shared, auth, i18n, db, notifications, settings, system, design
+- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, design, reviews, media, delivery, prom, settings, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -167,7 +168,7 @@
 | [security/page-limit.ts](../../lib/security/page-limit.ts) | 45 | 2 |  |
 | [security/search-bot.ts](../../lib/security/search-bot.ts) | 50 | 3 |  |
 | [shop/sanitize.ts](../../lib/shop/sanitize.ts) | 60 | 4 |  |
-| [proxy.ts](../../proxy.ts) | 210 | 6 |  |
+| [proxy.ts](../../proxy.ts) | 223 | 6 |  |
 | [scripts/encrypt-secrets.mjs](../../scripts/encrypt-secrets.mjs) | 201 | 7 | One-time migration: encrypt plaintext integration secrets already stored in the database (AES-256-GCM, see lib/secrets.ts). |
 | [scripts/refresh-cloudflare-ips.mjs](../../scripts/refresh-cloudflare-ips.mjs) | 86 | 3 | Refresh lib/net/cloudflare-ips.ts from Cloudflare's published lists. |
 
@@ -178,15 +179,15 @@
 - Читает: schema_migrations
 - Пишет: schema_migrations
 - Зависит от: system, cron, auth, security, media, shared
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, reviews, security, media, delivery, prom, settings, admin, feeds
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, design, reviews, security, media, delivery, prom, settings, admin, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/db-migrate.ts](../../app/actions/db-migrate.ts) | 26 | 2 |  |
 | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts) | 72 | 1 |  |
-| [db/migrate.sql](../../db/migrate.sql) | 1129 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
+| [db/migrate.sql](../../db/migrate.sql) | 1140 | 0 | ============================================================ Безопасная миграция существующей продакшен-базы до актуальной схемы. |
 | [db/README.md](../../db/README.md) | 65 | 0 | База данных |
-| [db/schema.sql](../../db/schema.sql) | 1166 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
+| [db/schema.sql](../../db/schema.sql) | 1177 | 0 | Universal Magazine — full schema (auto-generated) Postgres 15+ |
 | [db/seed.sql](../../db/seed.sql) | 183 | 0 | Universal Magazine — seed data (auto-generated) Demo catalog / orders only. |
 | [db/advisory-lock.ts](../../lib/db/advisory-lock.ts) | 49 | 1 |  |
 | [db/config.ts](../../lib/db/config.ts) | 171 | 7 |  |
@@ -195,7 +196,7 @@
 | [db/migrate-bundle.ts](../../lib/db/migrate-bundle.ts) | 4 | 0 | GENERATED FILE — do not edit by hand. |
 | [db/migrate-runner.ts](../../lib/db/migrate-runner.ts) | 193 | 5 |  |
 | [db/not-installed.ts](../../lib/db/not-installed.ts) | 17 | 1 | PostgreSQL answers that mean "nothing is installed here yet": no such database, wrong login or password, no `user` table. |
-| [db/schema.ts](../../lib/db/schema.ts) | 959 | 1 |  |
+| [db/schema.ts](../../lib/db/schema.ts) | 968 | 1 |  |
 | [shop/backup-crypto.ts](../../lib/shop/backup-crypto.ts) | 323 | 16 | Shared backup encryption helpers (3.4.109). |
 | [shop/db-backup.ts](../../lib/shop/db-backup.ts) | 384 | 10 | Nightly PostgreSQL backup → local disk. |
 | [migrations/003_seo_settings.sql](../../migrations/003_seo_settings.sql) | 4 | 0 | SEO settings for the store: canonical domain, meta title/description, Google Search Console verification token. |
@@ -234,6 +235,7 @@
 | [migrations/036_security_settings.sql](../../migrations/036_security_settings.sql) | 4 | 0 | Уведомления о взломе и лимит страниц для ботов (Чёрный список IP). |
 | [migrations/037_reminders.sql](../../migrations/037_reminders.sql) | 27 | 0 | Автоматические письма покупателям (lib/reminders) и фото в отзывах. |
 | [migrations/038_live_chat.sql](../../migrations/038_live_chat.sql) | 50 | 0 | Онлайн-чат на витрине: переписка, операторы, ответы из Telegram. |
+| [migrations/039_design_versions.sql](../../migrations/039_design_versions.sql) | 10 | 0 | Конструктор витрины: черновик, опубликованный вид и прошлые версии. |
 | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 601 | 14 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
 | [scripts/db-restore.mjs](../../scripts/db-restore.mjs) | 94 | 3 | Restores the FULL current-database snapshot (schema + all data) from db/dump.sql into the database pointed to by DATABASE_URL. |
 | [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 152 | 5 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
@@ -402,7 +404,7 @@
 - Читает: discount_wheel, festive_settings, modal_ads, orders, product_group_items, product_groups, products, promotion_reservations, promotion_usages, promotions, wheel_spins
 - Пишет: discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages, promotions, wheel_spins
 - Зависит от: i18n, ui, storefront, shared, db, auth, catalog, system, security, settings, admin, media, feeds, cart, customers
-- Используется в: customers, cart, catalog, payments, storefront, orders, analytics
+- Используется в: customers, cart, catalog, payments, storefront, orders, analytics, design
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -567,6 +569,51 @@
 | [chat/types.ts](../../lib/chat/types.ts) | 28 | 0 |  |
 | [chat/webhook.ts](../../lib/chat/webhook.ts) | 99 | 3 |  |
 
+## design
+
+**Конструктор витрины.** Блоки главной, оформление поверх шаблона, полоса над шапкой, черновик, предпросмотр и версии (design_versions).
+
+- Читает: design_versions, product_reviews, products, store_settings
+- Пишет: design_versions, store_settings
+- Зависит от: i18n, storefront, ui, shared, db, auth, settings, customers, catalog, content, promotions, system, media, security
+- Используется в: storefront, security
+
+| Файл | Строк | Функций | Описание |
+|---|--:|--:|---|
+| [(shop)/blocks.css](../../app/%28shop%29/blocks.css) | 265 | 0 |  |
+| [actions/design.ts](../../app/actions/design.ts) | 111 | 8 |  |
+| [design/page.tsx](../../app/admin/design/page.tsx) | 8 | 1 |  |
+| [design/block-form.tsx](../../components/design/block-form.tsx) | 89 | 2 |  |
+| [design/block-list.tsx](../../components/design/block-list.tsx) | 169 | 3 |  |
+| [design/editor.tsx](../../components/design/editor.tsx) | 253 | 1 |  |
+| [design/inputs.tsx](../../components/design/inputs.tsx) | 292 | 8 |  |
+| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 108 | 1 |  |
+| [design/theme-form.tsx](../../components/design/theme-form.tsx) | 81 | 1 |  |
+| [design/use-history.ts](../../components/design/use-history.ts) | 30 | 1 |  |
+| [blocks/announcement-bar.tsx](../../components/shop/blocks/announcement-bar.tsx) | 23 | 1 |  |
+| [blocks/countdown.tsx](../../components/shop/blocks/countdown.tsx) | 44 | 1 |  |
+| [blocks/frame.tsx](../../components/shop/blocks/frame.tsx) | 37 | 2 |  |
+| [blocks/index.tsx](../../components/shop/blocks/index.tsx) | 45 | 1 |  |
+| [blocks/media-blocks.tsx](../../components/shop/blocks/media-blocks.tsx) | 141 | 9 |  |
+| [blocks/parts.tsx](../../components/shop/blocks/parts.tsx) | 86 | 7 |  |
+| [blocks/preview-bridge.tsx](../../components/shop/blocks/preview-bridge.tsx) | 68 | 1 |  |
+| [blocks/recent-products.tsx](../../components/shop/blocks/recent-products.tsx) | 32 | 1 |  |
+| [blocks/shop-blocks.tsx](../../components/shop/blocks/shop-blocks.tsx) | 88 | 4 |  |
+| [blocks/text-blocks.tsx](../../components/shop/blocks/text-blocks.tsx) | 124 | 8 |  |
+| [blocks/trust-blocks.tsx](../../components/shop/blocks/trust-blocks.tsx) | 151 | 6 |  |
+| [blocks/video-player.tsx](../../components/shop/blocks/video-player.tsx) | 29 | 1 |  |
+| [design/blocks.ts](../../lib/design/blocks.ts) | 374 | 16 |  |
+| [design/color.ts](../../lib/design/color.ts) | 72 | 11 | Colour maths of the constructor: every colour the owner picks must stay readable. |
+| [design/config.ts](../../lib/design/config.ts) | 52 | 2 |  |
+| [design/current.ts](../../lib/design/current.ts) | 53 | 1 |  |
+| [design/fields.ts](../../lib/design/fields.ts) | 147 | 9 |  |
+| [design/presets.ts](../../lib/design/presets.ts) | 105 | 8 |  |
+| [design/preview.ts](../../lib/design/preview.ts) | 8 | 0 | Preview of the draft inside the constructor; shared by the proxy, the shop and the editor. |
+| [design/reviews.ts](../../lib/design/reviews.ts) | 27 | 1 |  |
+| [design/store.ts](../../lib/design/store.ts) | 100 | 9 |  |
+| [design/theme.ts](../../lib/design/theme.ts) | 322 | 12 |  |
+| [design/video.ts](../../lib/design/video.ts) | 17 | 1 | Video id from any form of a YouTube address; null for everything else. |
+
 ## orders
 
 **Заказы.** Создание, статусы, состав, история, склад при заказе, публичная страница заказа.
@@ -617,7 +664,7 @@
 - Читает: account, customer_contacts, customers, orders, payments, products, user_addresses, user_favorites
 - Пишет: customer_contacts, customers, user_addresses, user_favorites
 - Зависит от: i18n, ui, shared, storefront, auth, db, orders, catalog, delivery, payments, promotions, system, cart, analytics
-- Используется в: promotions, cart, catalog, storefront, orders
+- Используется в: promotions, cart, catalog, storefront, orders, design
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -687,7 +734,7 @@
 - Читает: article_categories, articles, pages
 - Пишет: article_categories, articles, pages
 - Зависит от: ui, i18n, shared, db, security, auth, catalog, storefront, feeds, media, system, settings
-- Используется в: storefront
+- Используется в: storefront, design
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -720,14 +767,14 @@
 - Читает: categories, media_library, order_items, products
 - Пишет: media_library, order_items, products
 - Зависит от: ui, auth, settings, security, shared, db, i18n, system, storefront, prom
-- Используется в: content, promotions, cart, catalog, storefront, notifications, analytics, db, reviews, prom, settings, feeds
+- Используется в: content, promotions, cart, catalog, storefront, notifications, analytics, db, design, reviews, prom, settings, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/media.ts](../../app/actions/media.ts) | 56 | 4 |  |
 | [actions/storage.ts](../../app/actions/storage.ts) | 228 | 9 |  |
 | [media/page.tsx](../../app/admin/media/page.tsx) | 11 | 1 |  |
-| [upload/route.ts](../../app/api/admin/upload/route.ts) | 128 | 2 |  |
+| [upload/route.ts](../../app/api/admin/upload/route.ts) | 130 | 2 |  |
 | [media/route.ts](../../app/api/media/route.ts) | 13 | 1 |  |
 | [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) | 17 | 1 |  |
 | [[...path]/serve-local.ts](../../app/uploads/%5B...path%5D/serve-local.ts) | 55 | 2 |  |
@@ -750,7 +797,7 @@
 - Читает: categories, import_tasks, marketplace_categories, order_items, orders, product_category, product_characteristics, product_group_items, product_groups, product_variants, products, promotions, site_groups, stock_movements
 - Пишет: categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups, product_variants, products
 - Зависит от: ui, i18n, shared, storefront, db, auth, media, cart, security, feeds, payments, admin, analytics, customers, prom, reviews, system, settings, orders, setup, promotions, notifications
-- Используется в: content, customers, promotions, cart, storefront, orders, analytics, prom, admin
+- Используется в: content, customers, promotions, cart, storefront, orders, analytics, design, prom, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -828,7 +875,7 @@
 - Читает: delivery_methods, payment_gateways, payment_methods, store_settings
 - Пишет: delivery_methods, payment_methods, store_settings
 - Зависит от: ui, shared, i18n, storefront, db, security, auth, notifications, system, payments, delivery, reviews, admin, chat, prom, media
-- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, security, media, delivery, prom, admin, feeds
+- Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, design, security, media, delivery, prom, admin, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -839,7 +886,7 @@
 | [settings/ads-tab.tsx](../../components/settings/ads-tab.tsx) | 228 | 3 |  |
 | [settings/branding-tab.tsx](../../components/settings/branding-tab.tsx) | 84 | 1 |  |
 | [settings/contacts-tab.tsx](../../components/settings/contacts-tab.tsx) | 187 | 1 |  |
-| [settings/design-tab.tsx](../../components/settings/design-tab.tsx) | 263 | 2 |  |
+| [settings/design-tab.tsx](../../components/settings/design-tab.tsx) | 266 | 2 |  |
 | [settings/email-tab.tsx](../../components/settings/email-tab.tsx) | 254 | 1 |  |
 | [settings/general-tab.tsx](../../components/settings/general-tab.tsx) | 161 | 1 |  |
 | [settings/google-auth-tab.tsx](../../components/settings/google-auth-tab.tsx) | 167 | 1 |  |
@@ -864,7 +911,7 @@
 - Читает: admin_logs, error_logs
 - Пишет: admin_logs, error_logs
 - Зависит от: ui, shared, i18n, db, auth, security, cron, settings
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, chat, cron, setup, db, reviews, security, media, delivery, prom, settings, admin
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, chat, cron, setup, db, design, reviews, security, media, delivery, prom, settings, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -890,17 +937,17 @@
 **Витрина: общее.** Макет, главная, шапка и подвал, общие запросы lib/shop/queries.ts, шаблоны оформления.
 
 - Читает: articles, categories, delivery_methods, order_items, orders, pages, payment_gateways, payment_methods, product_category, product_characteristics, product_group_items, product_questions, product_reviews, product_variants, products, promotions, user
-- Зависит от: i18n, shared, ui, catalog, promotions, settings, auth, media, cart, customers, feeds, analytics, chat, db, setup, content, security, payments, reviews
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, setup, reviews, media, prom, settings, admin, feeds
+- Зависит от: i18n, shared, ui, catalog, promotions, settings, design, auth, media, cart, customers, feeds, analytics, chat, db, setup, content, security, payments, reviews
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, setup, design, reviews, media, prom, settings, admin, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
-| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 171 | 1 |  |
+| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 180 | 1 |  |
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
-| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 583 | 2 |  |
+| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 600 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2178 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2179 | 0 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
 | [app/globals.css](../../app/globals.css) | 1504 | 0 |  |
@@ -946,7 +993,7 @@
 | [shop/row-id.ts](../../lib/shop/row-id.ts) | 10 | 1 | The row id in an old `/product/123` or `/category/123` address, or null. |
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |
 | [shop/template-copy.ts](../../lib/shop/template-copy.ts) | 496 | 1 |  |
-| [shop/template-fonts.ts](../../lib/shop/template-fonts.ts) | 92 | 1 |  |
+| [shop/template-fonts.ts](../../lib/shop/template-fonts.ts) | 93 | 1 |  |
 | [shop/template-layouts.ts](../../lib/shop/template-layouts.ts) | 101 | 1 |  |
 | [shop/templates.ts](../../lib/shop/templates.ts) | 848 | 4 |  |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
@@ -987,7 +1034,7 @@
 **UI-кит.** Базовые компоненты shadcn/Radix.
 
 - Зависит от: shared
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, cron, setup, reviews, security, media, delivery, prom, settings, admin
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, cron, setup, design, reviews, security, media, delivery, prom, settings, admin
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -1033,7 +1080,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 210 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 218 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
@@ -1057,9 +1104,9 @@
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
 | [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 342 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.md](../../README.md) | 343 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
-| [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 43 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
+| [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 44 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
 | [scripts/e2e-bootstrap.mjs](../../scripts/e2e-bootstrap.mjs) | 111 | 3 | Creates a CI/local e2e admin after schema+seed. |
 | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) | 60 | 2 | GitLab live-engine check. Hits the deployed shop and fails the job on regressions. |
@@ -1078,7 +1125,7 @@
 **Общие утилиты.** Мелкие помощники без привязки к домену.
 
 - Зависит от: i18n
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, reviews, security, media, delivery, prom, settings, admin, feeds, ui
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, db, design, reviews, security, media, delivery, prom, settings, admin, feeds, ui
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|

@@ -3,6 +3,7 @@ import {
   Package,
   FolderTree,
   Layers,
+  LayoutTemplate,
   Users,
   ShoppingCart,
   ShoppingBasket,
@@ -40,6 +41,7 @@ export type PermissionKey =
   | 'abandoned_carts'
   | 'chat'
   | 'customers'
+  | 'design'
   | 'pages'
   | 'articles'
   | 'reviews'
@@ -114,6 +116,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Контент',
     items: [
+      { href: '/admin/design', label: 'Конструктор', icon: LayoutTemplate, permission: 'design' },
       { href: '/admin/pages', label: 'Сторінки', icon: FileText, permission: 'pages' },
       { href: '/admin/articles', label: 'Статті', icon: Newspaper, permission: 'articles' },
       { href: '/admin/reviews', label: 'Відгуки та питання', icon: MessageSquare, permission: 'reviews' },

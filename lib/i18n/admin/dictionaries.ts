@@ -141,6 +141,73 @@ export type AdminDictionary = {
     expandSection: string
   }
   navSections: Record<string, string>
+  design: {
+    title: string
+    tabBlocks: string
+    tabTheme: string
+    tabBar: string
+    tabVersions: string
+    asIs: string
+    wholeCatalog: string
+    clear: string
+    findProduct: string
+    nothingFound: string
+    up: string
+    down: string
+    show: string
+    hide: string
+    copy: string
+    remove: string
+    addBlock: string
+    addHint: string
+    presets: string
+    presetsHint: string
+    resetBlocks: string
+    allBlocks: string
+    addItem: string
+    look: string
+    template: string
+    templateHint: string
+    colorSets: string
+    adjusted: string
+    resetTheme: string
+    barHint: string
+    versionsHint: string
+    onSite: string
+    beforeConstructor: string
+    noVersions: string
+    open: string
+    versionOpened: string
+    fileHint: string
+    download: string
+    upload: string
+    fileOpened: string
+    fileBad: string
+    undo: string
+    redo: string
+    textLanguage: string
+    saving: string
+    draftSaved: string
+    saveFailed: string
+    discard: string
+    discardConfirm: string
+    publish: string
+    published: string
+    publishedToast: string
+    settings: string
+    preview: string
+    device: string
+    desktop: string
+    tablet: string
+    phone: string
+    page: string
+    pageHome: string
+    pageCatalog: string
+    pageCategory: string
+    pageProduct: string
+    pageCart: string
+    openTab: string
+  }
   navItems: Record<string, string>
   roles: Record<string, string>
   orders: {
@@ -2565,6 +2632,73 @@ const uk: AdminDictionary = {
     Логистика: 'Логістика',
     Система: 'Система',
   },
+  design: {
+    title: 'Конструктор',
+    tabBlocks: 'Головна',
+    tabTheme: 'Оформлення',
+    tabBar: 'Смуга',
+    tabVersions: 'Версії',
+    asIs: 'Як у шаблоні',
+    wholeCatalog: 'Весь каталог',
+    clear: 'Очистити',
+    findProduct: 'Знайти товар',
+    nothingFound: 'Нічого не знайдено',
+    up: 'Вище',
+    down: 'Нижче',
+    show: 'Показати',
+    hide: 'Сховати',
+    copy: 'Копіювати',
+    remove: 'Видалити',
+    addBlock: 'Додати блок',
+    addHint: 'Блок стане після вибраного або в кінець сторінки',
+    presets: 'Готові сторінки',
+    presetsHint: 'Блоки головної сторінки буде замінено. Скасувати можна стрілкою вгорі',
+    resetBlocks: 'Повернути блоки шаблону',
+    allBlocks: 'Усі блоки',
+    addItem: 'Додати',
+    look: 'Фон, відступи, показ',
+    template: 'Шаблон',
+    templateHint: 'Зміни нижче зберігаються окремо для кожного шаблону',
+    colorSets: 'Готові кольори',
+    adjusted: 'Щоб текст читався, колір трохи змінено:',
+    resetTheme: 'Повернути оформлення шаблону',
+    barHint: 'Смуга над шапкою на всіх сторінках магазину',
+    versionsHint: 'Кожна публікація зберігається. Відкрийте стару версію, подивіться і опублікуйте знову',
+    onSite: 'Зараз на сайті',
+    beforeConstructor: 'До конструктора',
+    noVersions: 'Ви ще нічого не публікували',
+    open: 'Відкрити',
+    versionOpened: 'Версію відкрито як чернетку',
+    fileHint: 'Оформлення можна зберегти у файл і відкрити в іншому магазині',
+    download: 'Зберегти у файл',
+    upload: 'Відкрити файл',
+    fileOpened: 'Файл відкрито',
+    fileBad: 'Це не файл конструктора',
+    undo: 'Скасувати',
+    redo: 'Повторити',
+    textLanguage: 'Мова текстів',
+    saving: 'Зберігаємо…',
+    draftSaved: 'Чернетку збережено',
+    saveFailed: 'Не збережено, повторити',
+    discard: 'Відкинути зміни',
+    discardConfirm: 'Видалити чернетку й повернутися до того, що на сайті?',
+    publish: 'Опублікувати',
+    published: 'Оформлення опубліковано',
+    publishedToast: 'Опубліковано, зміни вже на сайті',
+    settings: 'Налаштування',
+    preview: 'Перегляд',
+    device: 'Пристрій',
+    desktop: 'Комп’ютер',
+    tablet: 'Планшет',
+    phone: 'Телефон',
+    page: 'Сторінка',
+    pageHome: 'Головна',
+    pageCatalog: 'Каталог',
+    pageCategory: 'Категорія',
+    pageProduct: 'Товар',
+    pageCart: 'Кошик',
+    openTab: 'Відкрити окремо',
+  },
   navItems: {
     dashboard: 'Дашборд',
     statistics: 'Статистика',
@@ -2572,6 +2706,7 @@ const uk: AdminDictionary = {
     guides: 'Інструкції',
     orders: 'Замовлення',
     abandoned_carts: 'Покинуті кошики',
+    design: 'Конструктор',
     chat: 'Онлайн-чат',
     attentionNav: 'Потребує уваги',
     customers: 'Клієнти',
@@ -5082,6 +5217,73 @@ const ru: AdminDictionary = {
     Логистика: 'Логистика',
     Система: 'Система',
   },
+  design: {
+    title: 'Конструктор',
+    tabBlocks: 'Главная',
+    tabTheme: 'Оформление',
+    tabBar: 'Полоса',
+    tabVersions: 'Версии',
+    asIs: 'Как в шаблоне',
+    wholeCatalog: 'Весь каталог',
+    clear: 'Очистить',
+    findProduct: 'Найти товар',
+    nothingFound: 'Ничего не найдено',
+    up: 'Выше',
+    down: 'Ниже',
+    show: 'Показать',
+    hide: 'Скрыть',
+    copy: 'Копировать',
+    remove: 'Удалить',
+    addBlock: 'Добавить блок',
+    addHint: 'Блок встанет после выбранного или в конец страницы',
+    presets: 'Готовые страницы',
+    presetsHint: 'Блоки главной страницы будут заменены. Отменить можно стрелкой вверху',
+    resetBlocks: 'Вернуть блоки шаблона',
+    allBlocks: 'Все блоки',
+    addItem: 'Добавить',
+    look: 'Фон, отступы, показ',
+    template: 'Шаблон',
+    templateHint: 'Изменения ниже хранятся отдельно для каждого шаблона',
+    colorSets: 'Готовые цвета',
+    adjusted: 'Чтобы текст читался, цвет немного изменён:',
+    resetTheme: 'Вернуть оформление шаблона',
+    barHint: 'Полоса над шапкой на всех страницах магазина',
+    versionsHint: 'Каждая публикация сохраняется. Откройте старую версию, посмотрите и опубликуйте снова',
+    onSite: 'Сейчас на сайте',
+    beforeConstructor: 'До конструктора',
+    noVersions: 'Вы ещё ничего не публиковали',
+    open: 'Открыть',
+    versionOpened: 'Версия открыта как черновик',
+    fileHint: 'Оформление можно сохранить в файл и открыть в другом магазине',
+    download: 'Сохранить в файл',
+    upload: 'Открыть файл',
+    fileOpened: 'Файл открыт',
+    fileBad: 'Это не файл конструктора',
+    undo: 'Отменить',
+    redo: 'Повторить',
+    textLanguage: 'Язык текстов',
+    saving: 'Сохраняем…',
+    draftSaved: 'Черновик сохранён',
+    saveFailed: 'Не сохранено, повторить',
+    discard: 'Отменить изменения',
+    discardConfirm: 'Удалить черновик и вернуться к тому, что на сайте?',
+    publish: 'Опубликовать',
+    published: 'Оформление опубликовано',
+    publishedToast: 'Опубликовано, изменения уже на сайте',
+    settings: 'Настройки',
+    preview: 'Просмотр',
+    device: 'Устройство',
+    desktop: 'Компьютер',
+    tablet: 'Планшет',
+    phone: 'Телефон',
+    page: 'Страница',
+    pageHome: 'Главная',
+    pageCatalog: 'Каталог',
+    pageCategory: 'Категория',
+    pageProduct: 'Товар',
+    pageCart: 'Корзина',
+    openTab: 'Открыть отдельно',
+  },
   navItems: {
     dashboard: 'Дашборд',
     statistics: 'Статистика',
@@ -5089,6 +5291,7 @@ const ru: AdminDictionary = {
     guides: 'Инструкции',
     orders: 'Заказы',
     abandoned_carts: 'Брошенные корзины',
+    design: 'Конструктор',
     chat: 'Онлайн-чат',
     attentionNav: 'Требует внимания',
     customers: 'Клиенты',

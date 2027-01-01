@@ -2666,6 +2666,7 @@
    "app/actions/feedback.ts#getReviewsStats",
    "app/actions/orders.ts#getOpsQueue",
    "app/api/reviews/[id]/photos/route.ts#POST",
+   "lib/design/reviews.ts#getBestReviews",
    "lib/reminders/reviews.ts#requestReviews",
    "lib/shop/queries.ts#getApprovedReviews",
    "lib/shop/queries.ts#getReviewSummary"
@@ -2978,6 +2979,7 @@
    "app/actions/cart.ts#getFreshCartLines",
    "app/actions/categories.ts#getCategories",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
+   "app/actions/design.ts#getDesignProducts",
    "app/actions/favorites.ts#getFavoriteIds",
    "app/actions/favorites.ts#addFavorite",
    "app/actions/favorites.ts#getUnavailableFavoriteIds",
@@ -3015,6 +3017,7 @@
    "lib/demo-cleanup.ts#countDemoRows",
    "lib/demo-cleanup.ts#hasOwnProducts",
    "lib/demo-cleanup.ts#deleteDemoRows",
+   "lib/design/reviews.ts#getBestReviews",
    "lib/media.ts#backfillMedia",
    "lib/product-slug.ts#generateUniqueSlug",
    "lib/products/sku-conflict.ts#findSkuConflict",
@@ -3560,9 +3563,62 @@
    "lib/shop/prize-draw.ts#drawPrize"
   ]
  },
- "festive_settings": {
+ "design_versions": {
   "file": "db/schema.sql",
   "line": 594,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "state",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "config",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "author",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "idx_design_versions_current",
+    "unique": true,
+    "on": "(state) WHERE state IN ('draft', 'live')"
+   }
+  ],
+  "drizzle": "designVersions",
+  "logicalRefs": [],
+  "readBy": [
+   "lib/design/store.ts#readLiveRow",
+   "lib/design/store.ts#readDraftDesign",
+   "lib/design/store.ts#publishDesign",
+   "lib/design/store.ts#listVersions",
+   "lib/design/store.ts#readVersion"
+  ],
+  "writtenBy": [
+   "lib/design/store.ts#UPSERT",
+   "lib/design/store.ts#deleteDraft",
+   "lib/design/store.ts#publishDesign"
+  ]
+ },
+ "festive_settings": {
+  "file": "db/schema.sql",
+  "line": 605,
   "columns": [
    {
     "name": "id",
@@ -3593,7 +3649,7 @@
  },
  "promotion_usages": {
   "file": "db/schema.sql",
-  "line": 600,
+  "line": 611,
   "columns": [
    {
     "name": "id",
@@ -3656,7 +3712,7 @@
  },
  "promotions": {
   "file": "db/schema.sql",
-  "line": 611,
+  "line": 622,
   "columns": [
    {
     "name": "id",
@@ -3807,7 +3863,7 @@
  },
  "roles": {
   "file": "db/schema.sql",
-  "line": 640,
+  "line": 651,
   "columns": [
    {
     "name": "id",
@@ -3875,7 +3931,7 @@
  },
  "session": {
   "file": "db/schema.sql",
-  "line": 654,
+  "line": 665,
   "columns": [
    {
     "name": "id",
@@ -3944,7 +4000,7 @@
  },
  "site_groups": {
   "file": "db/schema.sql",
-  "line": 668,
+  "line": 679,
   "columns": [
    {
     "name": "id",
@@ -3998,7 +4054,7 @@
  },
  "store_settings": {
   "file": "db/schema.sql",
-  "line": 681,
+  "line": 692,
   "columns": [
    {
     "name": "id",
@@ -4159,6 +4215,7 @@
    "app/actions/analytics.ts#saveCampaignSpend",
    "app/actions/settings-store.ts#writeStoreSettings",
    "lib/auth.ts#readGoogleCreds",
+   "lib/design/store.ts#publishDesign",
    "lib/net/storage-origin.ts#load",
    "lib/prom/scheduler.ts#readSchedule",
    "lib/session.ts#validateSessionBinding",
@@ -4171,13 +4228,14 @@
    "app/actions/settings-store.ts#writeStoreSettings",
    "app/actions/setup.ts#runSetup",
    "app/actions/staff-2fa.ts#setStaffTwoFactorRequired",
+   "lib/design/store.ts#publishDesign",
    "lib/prom/sync.ts#runSyncPromProducts",
    "scripts/encrypt-secrets.mjs#main"
   ]
  },
  "user": {
   "file": "db/schema.sql",
-  "line": 709,
+  "line": 720,
   "columns": [
    {
     "name": "id",
@@ -4326,7 +4384,7 @@
  },
  "verification": {
   "file": "db/schema.sql",
-  "line": 729,
+  "line": 740,
   "columns": [
    {
     "name": "id",
@@ -4378,7 +4436,7 @@
  },
  "import_tasks": {
   "file": "db/schema.sql",
-  "line": 740,
+  "line": 751,
   "columns": [
    {
     "name": "id",
@@ -4477,7 +4535,7 @@
  },
  "rate_limits": {
   "file": "db/schema.sql",
-  "line": 759,
+  "line": 770,
   "columns": [
    {
     "name": "key",
@@ -4510,7 +4568,7 @@
  },
  "user_favorites": {
   "file": "db/schema.sql",
-  "line": 768,
+  "line": 779,
   "columns": [
    {
     "name": "id",
@@ -4571,7 +4629,7 @@
  },
  "user_addresses": {
   "file": "db/schema.sql",
-  "line": 783,
+  "line": 794,
   "columns": [
    {
     "name": "id",
@@ -4683,7 +4741,7 @@
  },
  "abandoned_carts": {
   "file": "db/schema.sql",
-  "line": 843,
+  "line": 854,
   "columns": [
    {
     "name": "id",
@@ -4783,7 +4841,7 @@
  },
  "locale_by_ip": {
   "file": "db/schema.sql",
-  "line": 875,
+  "line": 886,
   "columns": [
    {
     "name": "ip",
@@ -4814,7 +4872,7 @@
  },
  "schema_migrations": {
   "file": "db/schema.sql",
-  "line": 881,
+  "line": 892,
   "columns": [
    {
     "name": "id",
@@ -4847,7 +4905,7 @@
  },
  "ttn_attempts": {
   "file": "db/schema.sql",
-  "line": 923,
+  "line": 934,
   "columns": [
    {
     "name": "id",
@@ -4909,7 +4967,7 @@
  },
  "notification_outbox": {
   "file": "db/schema.sql",
-  "line": 933,
+  "line": 944,
   "columns": [
    {
     "name": "id",
@@ -4996,7 +5054,7 @@
  },
  "geo_cache": {
   "file": "db/schema.sql",
-  "line": 948,
+  "line": 959,
   "columns": [
    {
     "name": "ip_hash",
@@ -5039,7 +5097,7 @@
  },
  "cron_jobs": {
   "file": "db/schema.sql",
-  "line": 955,
+  "line": 966,
   "columns": [
    {
     "name": "id",
@@ -5091,7 +5149,7 @@
  },
  "error_logs": {
   "file": "db/schema.sql",
-  "line": 963,
+  "line": 974,
   "columns": [
    {
     "name": "id",
@@ -5172,7 +5230,7 @@
  },
  "promotion_reservations": {
   "file": "db/schema.sql",
-  "line": 977,
+  "line": 988,
   "columns": [
    {
     "name": "id",
@@ -5261,7 +5319,7 @@
  },
  "media_library": {
   "file": "db/schema.sql",
-  "line": 992,
+  "line": 1003,
   "columns": [
    {
     "name": "id",
@@ -5312,7 +5370,7 @@
  },
  "fiscal_refunds": {
   "file": "db/schema.sql",
-  "line": 1034,
+  "line": 1045,
   "columns": [
    {
     "name": "id",
@@ -5406,7 +5464,7 @@
  },
  "ip_bans": {
   "file": "db/schema.sql",
-  "line": 1065,
+  "line": 1076,
   "columns": [
    {
     "name": "id",
@@ -5472,7 +5530,7 @@
  },
  "ip_ban_settings": {
   "file": "db/schema.sql",
-  "line": 1079,
+  "line": 1090,
   "columns": [
    {
     "name": "id",
@@ -5523,7 +5581,7 @@
  },
  "stock_alerts": {
   "file": "db/schema.sql",
-  "line": 1092,
+  "line": 1103,
   "columns": [
    {
     "name": "id",
@@ -5599,7 +5657,7 @@
  },
  "mail_optouts": {
   "file": "db/schema.sql",
-  "line": 1106,
+  "line": 1117,
   "columns": [
    {
     "name": "email",
@@ -5626,7 +5684,7 @@
  },
  "chat_threads": {
   "file": "db/schema.sql",
-  "line": 1121,
+  "line": 1132,
   "columns": [
    {
     "name": "id",
@@ -5718,7 +5776,7 @@
  },
  "chat_messages": {
   "file": "db/schema.sql",
-  "line": 1137,
+  "line": 1148,
   "columns": [
    {
     "name": "id",
@@ -5790,7 +5848,7 @@
  },
  "chat_operators": {
   "file": "db/schema.sql",
-  "line": 1149,
+  "line": 1160,
   "columns": [
    {
     "name": "id",
@@ -5859,7 +5917,7 @@
  },
  "chat_telegram_messages": {
   "file": "db/schema.sql",
-  "line": 1160,
+  "line": 1171,
   "columns": [
    {
     "name": "telegram_chat_id",

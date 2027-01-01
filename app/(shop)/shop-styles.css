@@ -1400,8 +1400,9 @@ body:has([data-style='minimal']) {
   margin-inline: auto;
   padding: 2rem 1.25rem;
 }
-.tpl-hero .tpl-eyebrow {
+.tpl-eyebrow {
   width: fit-content;
+  max-width: 100%;
 }
 .tpl-hero-text {
   color: var(--hero-muted, var(--muted-foreground));

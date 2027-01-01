@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 64 таблиц. Полные списки читающих и пишущих функций: `database.json`.
+Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 65 таблиц. Полные списки читающих и пишущих функций: `database.json`.
 
 Внешние ключи есть только у части таблиц. Остальные связи логические: их поддерживает код приложения, а не PostgreSQL. Знак «?» — колонка допускает NULL, «ᵐ» — колонка добавлена только в `migrate.sql`.
 
@@ -78,6 +78,7 @@ flowchart LR
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
 | [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 11 | 5 |
+| [design_versions](#design_versions) | designVersions | 5 | 5 | 3 |
 | [discount_wheel](#discount_wheel) | discountWheel | 12 | 1 | 1 |
 | [discounts](#discounts) | — (сырой SQL) | 10 | 0 | 0 |
 | [error_logs](#error_logs) | — (сырой SQL) | 9 | 3 | 3 |
@@ -107,9 +108,9 @@ flowchart LR
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
-| [product_reviews](#product_reviews) | productReviews | 16 | 8 | 8 |
+| [product_reviews](#product_reviews) | productReviews | 16 | 9 | 8 |
 | [product_variants](#product_variants) | productVariants | 11 | 23 | 8 |
-| [products](#products) | products | 49 | 79 | 32 |
+| [products](#products) | products | 49 | 81 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
@@ -120,7 +121,7 @@ flowchart LR
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
 | [stock_alerts](#stock_alerts) | stockAlerts | 7 | 2 | 3 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
-| [store_settings](#store_settings) | storeSettings | 30 | 9 | 6 |
+| [store_settings](#store_settings) | storeSettings | 30 | 10 | 7 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 30 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
@@ -130,7 +131,7 @@ flowchart LR
 
 ### abandoned_carts
 
-[db/schema.sql:843](../../db/schema.sql#L843)
+[db/schema.sql:854](../../db/schema.sql#L854)
 
 - Колонки: `id` serial, `token` varchar(64), `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `items` jsonb, `items_total` numeric(12,2), `items_count` integer, `status` varchar(20), `reminded_at` timestamptz?, `recovered_order_number` varchar(100)?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `token (inline)` UNIQUE (token); `abandoned_carts_status_idx` (status, updated_at DESC)
@@ -197,7 +198,7 @@ flowchart LR
 
 ### chat_messages
 
-[db/schema.sql:1137](../../db/schema.sql#L1137)
+[db/schema.sql:1148](../../db/schema.sql#L1148)
 
 - Колонки: `id` serial, `thread_id` integer, `author` varchar(10), `staff_name` varchar(80)?, `body` text, `telegram_update_id` bigint?, `created_at` timestamptz
 - Внешние ключи: thread_id → chat_threads.id (CASCADE)
@@ -207,7 +208,7 @@ flowchart LR
 
 ### chat_operators
 
-[db/schema.sql:1149](../../db/schema.sql#L1149)
+[db/schema.sql:1160](../../db/schema.sql#L1160)
 
 - Колонки: `id` serial, `name` varchar(80), `link_code` varchar(64)?, `telegram_chat_id` varchar(32)?, `telegram_name` varchar(120)?, `is_active` boolean, `created_at` timestamptz
 - Индексы: `link_code (inline)` UNIQUE (link_code); `telegram_chat_id (inline)` UNIQUE (telegram_chat_id)
@@ -216,7 +217,7 @@ flowchart LR
 
 ### chat_telegram_messages
 
-[db/schema.sql:1160](../../db/schema.sql#L1160)
+[db/schema.sql:1171](../../db/schema.sql#L1171)
 
 - Колонки: `telegram_chat_id` varchar(32), `message_id` bigint, `thread_id` integer
 - Внешние ключи: thread_id → chat_threads.id (CASCADE)
@@ -226,7 +227,7 @@ flowchart LR
 
 ### chat_threads
 
-[db/schema.sql:1121](../../db/schema.sql#L1121)
+[db/schema.sql:1132](../../db/schema.sql#L1132)
 
 - Колонки: `id` serial, `token_hash` varchar(64), `name` varchar(80)?, `contact` varchar(120)?, `locale` varchar(5), `page` varchar(300)?, `closed_at` timestamptz?, `seen_at` timestamptz, `staff_read_id` integer, `created_at` timestamptz, `updated_at` timestamptz
 - Индексы: `token_hash (inline)` UNIQUE (token_hash); `idx_chat_threads_updated` (updated_at DESC)
@@ -235,7 +236,7 @@ flowchart LR
 
 ### cron_jobs
 
-[db/schema.sql:955](../../db/schema.sql#L955)
+[db/schema.sql:966](../../db/schema.sql#L966)
 
 - Колонки: `id` text, `enabled` boolean, `last_run_at` timestamptz?, `last_status` text?, `last_error` text?, `updated_at` timestamptz
 - Пишут: `lib/cron/scheduler.ts#tick`, `lib/cron/store.ts#ensureRows`, `lib/cron/store.ts#setCronJobEnabled`, `lib/cron/store.ts#recordCronRun`
@@ -268,6 +269,15 @@ flowchart LR
 - Пишут: `app/actions/nova-poshta.ts#loadNovaPoshtaSender`, `app/actions/settings.ts#updateDeliveryMethod`, `app/actions/setup.ts#runSetup`, `app/actions/ttn.ts#persistSenderRefs`, `scripts/encrypt-secrets.mjs#main`
 - Читают: `app/actions/nova-poshta.ts#getApiKey`, `app/actions/nova-poshta.ts#loadNovaPoshtaSender`, `app/actions/settings.ts#getDeliveryMethods`, `app/actions/settings.ts#updateDeliveryMethod`, `app/actions/settings.ts#getNovaPoshtaKey`, `app/actions/ttn.ts#npConfig`, `app/admin/page.tsx#DashboardPage`, `app/api/admin/np-label/route.ts#GET` и ещё 3
 
+### design_versions
+
+[db/schema.sql:594](../../db/schema.sql#L594)
+
+- Колонки: `id` serial, `state` varchar(10), `config` jsonb, `author` varchar(120)?, `updated_at` timestamptz
+- Индексы: `idx_design_versions_current` UNIQUE (state) WHERE state IN ('draft', 'live')
+- Пишут: `lib/design/store.ts#UPSERT`, `lib/design/store.ts#deleteDraft`, `lib/design/store.ts#publishDesign`
+- Читают: `lib/design/store.ts#readLiveRow`, `lib/design/store.ts#readDraftDesign`, `lib/design/store.ts#publishDesign`, `lib/design/store.ts#listVersions`, `lib/design/store.ts#readVersion`
+
 ### discount_wheel
 
 [db/schema.sql:566](../../db/schema.sql#L566)
@@ -284,7 +294,7 @@ flowchart LR
 
 ### error_logs
 
-[db/schema.sql:963](../../db/schema.sql#L963)
+[db/schema.sql:974](../../db/schema.sql#L974)
 
 - Колонки: `id` serial, `created_at` timestamptz, `tag` text, `message` text, `context` jsonb?, `occurrences` integer, `first_seen` timestamptz, `last_seen` timestamptz, `resolved` boolean
 - Индексы: `idx_error_logs_created_at` (created_at DESC); `idx_error_logs_tag` (tag); `idx_error_logs_resolved` (resolved)
@@ -293,7 +303,7 @@ flowchart LR
 
 ### festive_settings
 
-[db/schema.sql:594](../../db/schema.sql#L594)
+[db/schema.sql:605](../../db/schema.sql#L605)
 
 - Колонки: `id` varchar(32), `config` jsonb, `updated_at` timestamptz
 - Пишут: `app/actions/festive.ts#store`
@@ -301,7 +311,7 @@ flowchart LR
 
 ### fiscal_refunds
 
-[db/schema.sql:1034](../../db/schema.sql#L1034)
+[db/schema.sql:1045](../../db/schema.sql#L1045)
 
 - Колонки: `id` serial, `order_id` integer, `receipt_id` varchar(64), `amount` numeric(12,2), `status` varchar(20), `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `attempts` integer, `retry_at` timestamptz?, `created_at` timestamptz
 - Внешние ключи: order_id → orders.id (CASCADE)
@@ -311,7 +321,7 @@ flowchart LR
 
 ### geo_cache
 
-[db/schema.sql:948](../../db/schema.sql#L948)
+[db/schema.sql:959](../../db/schema.sql#L959)
 
 - Колонки: `ip_hash` varchar(64), `country` varchar(2)?, `region` varchar(120)?, `city` varchar(120)?, `resolved_at` timestamptz
 - Пишут: `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/api/cron/analytics-retention/route.ts#GET`, `lib/analytics/visitor.ts#resolveVisitorGeo`
@@ -319,7 +329,7 @@ flowchart LR
 
 ### import_tasks
 
-[db/schema.sql:740](../../db/schema.sql#L740)
+[db/schema.sql:751](../../db/schema.sql#L751)
 
 - Колонки: `id` serial, `file_name` varchar(255), `source_type` varchar(20), `status` varchar(20)?, `total_items` integer?, `processed_items` integer?, `success_items` integer?, `failed_items` integer?, `error_log` text?, `started_at` timestamptz?, `completed_at` timestamptz?, `created_at` timestamptz?, `updated_at` timestamptz?, `source_url` text?, `state` jsonb?
 - Пишут: `app/actions/import.ts#deleteImportTask`, `app/actions/import.ts#runImport`, `app/actions/prom-import.ts#startPromImport`, `app/actions/prom-import.ts#runImportBatch`
@@ -327,7 +337,7 @@ flowchart LR
 
 ### ip_ban_settings
 
-[db/schema.sql:1079](../../db/schema.sql#L1079)
+[db/schema.sql:1090](../../db/schema.sql#L1090)
 
 - Колонки: `id` integer, `auto_ban_enabled` boolean, `auto_ban_minutes` integer, `alerts_enabled` boolean, `bot_limit_enabled` boolean, `bot_limit_per_minute` integer, `updated_at` timestamptz
 - Пишут: `lib/security/ip-bans.ts#saveIpBanSettings`
@@ -335,7 +345,7 @@ flowchart LR
 
 ### ip_bans
 
-[db/schema.sql:1065](../../db/schema.sql#L1065)
+[db/schema.sql:1076](../../db/schema.sql#L1076)
 
 - Колонки: `id` serial, `ip` varchar(64), `reason` varchar(200), `source` varchar(16), `banned_until` timestamptz?, `created_at` timestamptz, `created_by` text?, `hits` integer
 - Индексы: `ip_bans_ip_key` UNIQUE ("ip")
@@ -344,7 +354,7 @@ flowchart LR
 
 ### locale_by_ip
 
-[db/schema.sql:875](../../db/schema.sql#L875)
+[db/schema.sql:886](../../db/schema.sql#L886)
 
 - Колонки: `ip` varchar(64), `locale` varchar(5), `updated_at` timestamptz
 - Пишут: `app/actions/locale.ts#setLocale`
@@ -352,7 +362,7 @@ flowchart LR
 
 ### mail_optouts
 
-[db/schema.sql:1106](../../db/schema.sql#L1106)
+[db/schema.sql:1117](../../db/schema.sql#L1117)
 
 - Колонки: `email` varchar(255), `created_at` timestamptz
 - Пишут: `lib/reminders/optout.ts#optOut`
@@ -368,7 +378,7 @@ flowchart LR
 
 ### media_library
 
-[db/schema.sql:992](../../db/schema.sql#L992)
+[db/schema.sql:1003](../../db/schema.sql#L1003)
 
 - Колонки: `id` serial, `url` varchar(500), `alt_uk` varchar(500), `alt_ru` varchar(500), `created_at` timestamptz?
 - Индексы: `url (inline)` UNIQUE (url)
@@ -385,7 +395,7 @@ flowchart LR
 
 ### notification_outbox
 
-[db/schema.sql:933](../../db/schema.sql#L933)
+[db/schema.sql:944](../../db/schema.sql#L944)
 
 - Колонки: `id` SERIAL, `kind` TEXT, `channel` TEXT, `order_id` INTEGER, `status` TEXT, `attempts` INTEGER, `next_attempt_at` TIMESTAMPTZ, `last_error` TEXT?, `created_at` TIMESTAMPTZ, `updated_at` TIMESTAMPTZ
 - Логические связи: order_id → orders.id
@@ -533,7 +543,7 @@ flowchart LR
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_reviews_product_status` (product_id, status); `idx_product_reviews_status_created` (status, created_at DESC)
 - Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#removeReviewPhoto`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `app/api/reviews/[id]/photos/route.ts#POST`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `app/api/reviews/[id]/photos/route.ts#POST`, `lib/reminders/reviews.ts#requestReviews`, `lib/shop/queries.ts#getApprovedReviews`, `lib/shop/queries.ts#getReviewSummary`
+- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `app/api/reviews/[id]/photos/route.ts#POST`, `lib/design/reviews.ts#getBestReviews`, `lib/reminders/reviews.ts#requestReviews`, `lib/shop/queries.ts#getApprovedReviews` и ещё 1
 
 ### product_variants
 
@@ -553,11 +563,11 @@ flowchart LR
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
 - Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#duplicateProduct` и ещё 20
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/favorites.ts#getFavoriteIds` и ещё 71
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/design.ts#getDesignProducts` и ещё 73
 
 ### promotion_reservations
 
-[db/schema.sql:977](../../db/schema.sql#L977)
+[db/schema.sql:988](../../db/schema.sql#L988)
 
 - Колонки: `id` serial, `promotion_id` integer, `order_id` integer?, `order_number` varchar(100), `status` varchar(20), `expires_at` timestamptz, `created_at` timestamptz, `consumed_at` timestamptz?, `released_at` timestamptz?
 - Внешние ключи: promotion_id → promotions.id (CASCADE), order_id → orders.id (CASCADE)
@@ -567,7 +577,7 @@ flowchart LR
 
 ### promotion_usages
 
-[db/schema.sql:600](../../db/schema.sql#L600)
+[db/schema.sql:611](../../db/schema.sql#L611)
 
 - Колонки: `id` serial, `promotion_id` integer, `order_reference` varchar(100)?, `order_amount` numeric(12,2), `discount_amount` numeric(12,2), `created_at` timestamptz?
 - Логические связи: promotion_id → promotions.id, order_reference → orders.order_number
@@ -577,7 +587,7 @@ flowchart LR
 
 ### promotions
 
-[db/schema.sql:611](../../db/schema.sql#L611)
+[db/schema.sql:622](../../db/schema.sql#L622)
 
 - Колонки: `id` serial, `type` varchar(20), `name` varchar(255), `discount_type` varchar(20), `discount_value` numeric(12,2), `promo_code` varchar(80)?, `target_type` varchar(20), `target_group_ids` jsonb, `target_product_ids` jsonb, `usage_limit` integer?, `min_order_amount` numeric(12,2)?, `no_stacking` boolean, `exclude_wholesale` boolean, `starts_at` timestamptz, `ends_at` timestamptz?, `is_active` boolean, `used_count` integer, `total_orders_amount` numeric(14,2), `total_discount_amount` numeric(14,2), `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `promotions_promo_code_unique` UNIQUE (UPPER(promo_code)) WHERE type = 'promocode' AND promo_code IS NOT NULL AND btrim(promo_code) <> ''
@@ -586,7 +596,7 @@ flowchart LR
 
 ### rate_limits
 
-[db/schema.sql:759](../../db/schema.sql#L759)
+[db/schema.sql:770](../../db/schema.sql#L770)
 
 - Колонки: `key` varchar(200), `count` integer, `reset_at` timestamptz
 - Пишут: `app/api/cron/analytics-retention/route.ts#GET`, `lib/api/rate-limit.ts#postgresLimited`, `lib/security/login-guard.ts#countUp`
@@ -594,7 +604,7 @@ flowchart LR
 
 ### roles
 
-[db/schema.sql:640](../../db/schema.sql#L640)
+[db/schema.sql:651](../../db/schema.sql#L651)
 
 - Колонки: `id` serial, `code` varchar(40), `name` varchar(120), `description` text?, `permissions` jsonb, `is_system` boolean, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `roles_code_key` UNIQUE (code)
@@ -603,7 +613,7 @@ flowchart LR
 
 ### schema_migrations
 
-[db/schema.sql:881](../../db/schema.sql#L881)
+[db/schema.sql:892](../../db/schema.sql#L892)
 
 - Колонки: `id` integer, `migrate_sql_sha256` varchar(64), `applied_at` timestamptz
 - Пишут: `lib/db/migrate-runner.ts#applyMigrations`, `scripts/db-setup.mjs#stampMigrationMarker`
@@ -611,7 +621,7 @@ flowchart LR
 
 ### session
 
-[db/schema.sql:654](../../db/schema.sql#L654)
+[db/schema.sql:665](../../db/schema.sql#L665)
 
 - Колонки: `id` text, `expiresAt` timestamptz, `token` text, `createdAt` timestamptz, `updatedAt` timestamptz, `ipAddress` text?, `userAgent` text?, `userId` text
 - Логические связи: userId → user.id
@@ -620,14 +630,14 @@ flowchart LR
 
 ### site_groups
 
-[db/schema.sql:668](../../db/schema.sql#L668)
+[db/schema.sql:679](../../db/schema.sql#L679)
 
 - Колонки: `id` serial, `name_uk` varchar(255), `name_ru` varchar(255), `slug` varchar(255), `is_active` boolean?, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Читают: `app/actions/groups.ts#getSiteGroups`
 
 ### stock_alerts
 
-[db/schema.sql:1092](../../db/schema.sql#L1092)
+[db/schema.sql:1103](../../db/schema.sql#L1103)
 
 - Колонки: `id` serial, `product_id` integer, `variant_id` integer?, `email` varchar(255), `locale` varchar(5), `created_at` timestamptz, `sent_at` timestamptz?
 - Внешние ключи: product_id → products.id (CASCADE)
@@ -648,15 +658,15 @@ flowchart LR
 
 ### store_settings
 
-[db/schema.sql:681](../../db/schema.sql#L681)
+[db/schema.sql:692](../../db/schema.sql#L692)
 
 - Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean, `chat` jsonb
-- Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
-- Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow` и ещё 1
+- Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `lib/design/store.ts#publishDesign`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
+- Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/design/store.ts#publishDesign`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired` и ещё 2
 
 ### ttn_attempts
 
-[db/schema.sql:923](../../db/schema.sql#L923)
+[db/schema.sql:934](../../db/schema.sql#L934)
 
 - Колонки: `id` SERIAL, `order_id` INTEGER, `status` TEXT, `ttn` TEXT?, `error` TEXT?, `created_at` TIMESTAMPTZ, `updated_at` TIMESTAMPTZ
 - Логические связи: order_id → orders.id
@@ -666,7 +676,7 @@ flowchart LR
 
 ### user
 
-[db/schema.sql:709](../../db/schema.sql#L709)
+[db/schema.sql:720](../../db/schema.sql#L720)
 
 - Колонки: `id` text, `name` text, `email` text, `emailVerified` boolean, `image` text?, `role` text, `is_active` boolean, `createdAt` timestamptz, `updatedAt` timestamptz, `phone` varchar(50)?, `locale` varchar(5), `two_factor_secret` varchar(255)?, `two_factor_enabled` boolean, `two_factor_pending_secret` varchar(255)?, `two_factor_last_step` bigint?, `two_factor_recovery_codes` jsonb
 - Индексы: `user_email_key` UNIQUE (email)
@@ -675,7 +685,7 @@ flowchart LR
 
 ### user_addresses
 
-[db/schema.sql:783](../../db/schema.sql#L783)
+[db/schema.sql:794](../../db/schema.sql#L794)
 
 - Колонки: `id` serial, `user_id` text, `label` varchar(120)?, `first_name` varchar(150), `last_name` varchar(150)?, `phone` varchar(50), `delivery_method` varchar(30), `city` varchar(255)?, `city_ref` varchar(120)?, `branch` varchar(255)?, `branch_type` varchar(20)?, `post_index` varchar(20)?, `is_default` boolean, `created_at` timestamptz, `updated_at` timestamptz
 - Внешние ключи: user_id → user.id (CASCADE)
@@ -685,7 +695,7 @@ flowchart LR
 
 ### user_favorites
 
-[db/schema.sql:768](../../db/schema.sql#L768)
+[db/schema.sql:779](../../db/schema.sql#L779)
 
 - Колонки: `id` serial, `user_id` text, `product_id` integer, `created_at` timestamptz
 - Внешние ключи: user_id → user.id (CASCADE), product_id → products.id (CASCADE)
@@ -695,7 +705,7 @@ flowchart LR
 
 ### verification
 
-[db/schema.sql:729](../../db/schema.sql#L729)
+[db/schema.sql:740](../../db/schema.sql#L740)
 
 - Колонки: `id` text, `identifier` text, `value` text, `expiresAt` timestamptz, `createdAt` timestamptz, `updatedAt` timestamptz
 - Пишут: `app/actions/shop-auth.ts#sendEmailVerification`, `app/actions/shop-auth.ts#confirmEmailVerification`, `app/actions/shop-auth.ts#requestOldEmailChangeCode`, `app/actions/shop-auth.ts#requestEmailChange`, `app/actions/shop-auth.ts#confirmEmailChange`, `app/actions/shop-auth.ts#requestPasswordChange`, `app/actions/shop-auth.ts#confirmPasswordChange`
