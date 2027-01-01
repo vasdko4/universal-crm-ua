@@ -44,7 +44,7 @@ const HOME_CONTENT = {
     spotlight: 'У центрі уваги',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
-    pageHeading: 'інтернет-магазин електроніки та аксесуарів з доставкою по Україні',
+    pageHeading: 'інтернет-магазин з доставкою по Україні',
     categories: 'Категорії',
     popular: 'Популярні товари',
     discounts: 'Знижки',
@@ -72,7 +72,7 @@ const HOME_CONTENT = {
     spotlight: 'В центре внимания',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
-    pageHeading: 'интернет-магазин электроники и аксессуаров с доставкой по Украине',
+    pageHeading: 'интернет-магазин с доставкой по Украине',
     categories: 'Категории',
     popular: 'Популярные товары',
     discounts: 'Скидки',
