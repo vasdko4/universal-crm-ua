@@ -178,7 +178,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
         paymentMethod: paymentMethod || undefined,
         deliveryMethod: deliveryMethod || undefined,
         deliveryCity: deliveryCity || undefined,
-        deliveryBranch: deliveryBranch || undefined,
+        ...(deliveryMethod === 'courier' || deliveryMethod === 'np_courier' ? { deliveryAddress: deliveryBranch || undefined } : { deliveryBranch: deliveryBranch || undefined }),
         deliveryCost: Number.parseFloat(deliveryCost) || 0,
         items: items.map((i) => ({
           productId: i.productId,

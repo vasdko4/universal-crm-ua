@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2833. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2872. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 118 |  |
+| **useAdminI18n** | 59 | hook | 120 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8044 | function | 62 |  |
+| **getAdminDictionary** | 8152 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -70,8 +70,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 2056 | function | 42 |  |
-| **fillTemplate** | 2066 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 2122 | function | 42 |  |
+| **fillTemplate** | 2132 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 289 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 293 | function | 1 |  |
-| PAIRS | 296 | function | 1 |  |
-| **serverMessage** | 304 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 291 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 295 | function | 1 |  |
+| PAIRS | 298 | function | 1 |  |
+| **serverMessage** | 306 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -137,9 +137,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isSetupNeeded** | 69 | function | 4 |  |
-| detectSiteUrl | 103 | function | 1 | Auto-detects the store's public domain from the incoming request headers. |
-| **runSetup** | 124 | function | 1 |  |
+| **isSetupNeeded** | 71 | function | 4 |  |
+| detectSiteUrl | 105 | function | 1 | Auto-detects the store's public domain from the incoming request headers. |
+| **runSetup** | 126 | function | 1 |  |
 
 ### app/api/cron/demo-cleanup/route.ts
 
@@ -466,7 +466,7 @@
 | **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 454 | function | 122 |  |
+| **assertWritePermission** | 454 | function | 123 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -573,10 +573,10 @@
 |---|--:|---|--:|---|
 | trustedProxyCidrs | 38 | function | 1 | CIDRs the rate limiter trusts as proxies when walking X-Forwarded-For. |
 | isValidIp | 49 | function | 1 |  |
-| **clientIpFromHeaders** | 59 | function | 22 |  |
+| **clientIpFromHeaders** | 59 | function | 23 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 33 |  |
-| **isRateLimited** | 105 | function | 81 |  |
+| **isRateLimited** | 105 | function | 84 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 3 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -657,7 +657,7 @@
 | dataKeyV2 | 56 | function | 2 |  |
 | **isEncryptedSecret** | 63 | function | 4 |  |
 | **encryptSecret** | 71 | function | 4 | Encrypt a plaintext secret. |
-| **decryptSecret** | 101 | function | 15 | Decrypt a stored secret. Plaintext values (not yet migrated) pass through unchanged. |
+| **decryptSecret** | 101 | function | 16 | Decrypt a stored secret. Plaintext values (not yet migrated) pass through unchanged. |
 | decryptWithKey | 116 | function | 1 |  |
 | **encryptConfigSecrets** | 128 | function | 4 | Shallow-copy `config`, encrypting the listed keys. |
 | **decryptConfigSecrets** | 141 | function | 10 | Shallow-copy `config`, decrypting the listed keys (plaintext passes through). |
@@ -1072,8 +1072,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| Badge | 18 | component | 1 |  |
-| **PaymentDeliveryBadges** | 27 | component | 1 |  |
+| Badge | 20 | component | 1 |  |
+| **PaymentDeliveryBadges** | 29 | component | 1 |  |
 
 ### components/ui/checkbox.tsx
 
@@ -1219,6 +1219,18 @@
 
 ## delivery — Доставка (Нова Пошта)
 
+### app/actions/courier.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| line | 14 | function | 3 |  |
+| visitor | 15 | function | 3 |  |
+| activeCourier | 16 | function | 2 |  |
+| **searchCourierAddress** | 19 | function | 1 | Public: what the shopper types at checkout → addresses. |
+| **searchStreets** | 26 | function | 1 | Public: streets of the chosen city from the Nova Poshta directory. |
+| **checkCourierZone** | 32 | function | 1 | Public: does our own courier go there? |
+| **checkCourierKey** | 40 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
+
 ### app/actions/nova-poshta.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1271,26 +1283,82 @@
 |---|--:|---|--:|---|
 | **GET** | 18 | route-handler | 0 | GET /api/v1/delivery/nova-poshta/warehouses?cityRef=&q= — branch list for a city, for the app's checkout. |
 
+### components/delivery/courier-card.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **CourierCard** | 24 | component | 1 |  |
+
+### components/delivery/courier-map.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **CourierMap** | 12 | component | 1 | The map of the courier's zone. |
+
+### components/delivery/courier-zone-field.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **zoneDraft** | 18 | function | 1 |  |
+| kmOf | 24 | function | 2 |  |
+| **zoneOfDraft** | 29 | function | 1 |  |
+| **CourierZoneField** | 35 | component | 1 |  |
+
 ### components/delivery/delivery-manager.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| priceFormOf | 24 | function | 2 |  |
-| NovaPoshtaCard | 29 | component | 1 |  |
-| UkrPoshtaCard | 225 | component | 1 |  |
-| **DeliveryManager** | 306 | component | 1 |  |
+| priceFormOf | 25 | function | 2 |  |
+| NovaPoshtaCard | 30 | component | 1 |  |
+| SimpleCard | 227 | component | 1 | A method with nothing but a switch and a price. |
+| **DeliveryManager** | 311 | component | 1 |  |
 
 ### components/delivery/delivery-price-fields.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DeliveryPriceFields** | 11 | component | 2 | What the buyer pays for this delivery method; both empty = by the carrier's tariff. |
+| **DeliveryPriceFields** | 11 | component | 3 | What the buyer pays for this delivery method; both empty = by the carrier's tariff. |
 
 ### components/delivery/nova-poshta-search.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **NovaPoshtaSearch** | 16 | component | 1 |  |
+
+### components/shop/address-input.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **AddressInput** | 11 | component | 1 | Free text with suggestions: addresses of Google or streets of the Nova Poshta directory. |
+
+### lib/delivery/courier-zone.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| remember | 18 | function | 2 |  |
+| spend | 24 | function | 2 | Google bills each request to the shop: one visitor may not spend the day's share of everybody. |
+| **googleSuggestions** | 33 | function | 2 |  |
+| locate | 45 | function | 1 |  |
+| **courierZone** | 62 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
+
+### lib/delivery/door-address.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **formatDoorAddress** | 4 | function | 1 |  |
+| **parseDoorAddress** | 8 | function | 2 |  |
+
+### lib/delivery/google-places.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| toGoogle | 15 | function | 1 |  |
+| **courierOptions** | 21 | function | 6 | What the courier's row in delivery_methods says; the key never leaves the server. |
+| **courierApiKey** | 36 | function | 3 |  |
+| withoutCountry | 41 | function | 1 | Every address is in Ukraine, so the country only takes room on a parcel. |
+| ask | 45 | function | 2 |  |
+| **suggestAddresses** | 64 | function | 2 |  |
+| **placeDetails** | 94 | function | 1 |  |
 
 ### lib/delivery/nova-poshta.ts
 
@@ -1321,6 +1389,13 @@
 | **parseSenderProfile** | 65 | function | 1 | Picks the first Sender counterparty + first usable warehouse address + first contact. |
 | **cityNameFromAddress** | 101 | function | 1 |  |
 
+### lib/delivery/np-streets.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| bare | 6 | function | 1 | "вул. Хрещатик" → "Хрещатик": the directory is searched by the name alone. |
+| **streetsOf** | 9 | function | 2 | Streets of a settlement in the Nova Poshta directory; public data, answered without a key. |
+
 ### lib/delivery/sync-tracking.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1345,7 +1420,20 @@
 | **novaPoshtaPrintUrlMany** | 217 | function | 2 | One PDF with labels for several waybills (bulk print). |
 | **novaPoshtaTrackingUrl** | 223 | function | 1 |  |
 | **carrierTrackingUrl** | 228 | function | 4 | Public tracking page of the carrier; null for a courier or a pickup. |
-| **isNovaPoshtaOrder** | 237 | function | 3 | Orders without a method are old ones: only Nova Poshta gives out waybills here. |
+| **isNovaPoshtaOrder** | 241 | function | 3 | Waybills made and printed from the shop: branches only. |
+
+### lib/delivery/zone.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| coordinate | 8 | function | 1 |  |
+| toPoint | 9 | function | 1 |  |
+| **parseZone** | 15 | function | 3 | '' = the courier goes everywhere; undefined = broken text, never treated as "everywhere". |
+| short | 31 | function | 1 | Five digits are a metre; the settings keep up to 2000 characters. |
+| **zoneText** | 32 | function | 1 |  |
+| **distanceKm** | 37 | function | 1 |  |
+| **inZone** | 45 | function | 1 |  |
+| **zoneBounds** | 57 | function | 1 | The rectangle around the zone: Google looks for an address there first. |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -1714,15 +1802,15 @@
 | dayOptions | 58 | function | 1 |  |
 | statusLabels | 67 | function | 1 |  |
 | methodLabels | 88 | function | 1 |  |
-| weekdayLabels | 103 | function | 1 |  |
-| numberLocale | 115 | function | 3 |  |
-| formatDate | 119 | function | 1 |  |
-| money | 128 | function | 1 |  |
-| formatCount | 132 | function | 1 |  |
-| botShareLabel | 136 | function | 1 |  |
-| countryFlag | 140 | function | 1 |  |
-| TrendBadge | 145 | component | 1 |  |
-| **StatsDashboard** | 167 | component | 1 |  |
+| weekdayLabels | 104 | function | 1 |  |
+| numberLocale | 116 | function | 3 |  |
+| formatDate | 120 | function | 1 |  |
+| money | 129 | function | 1 |  |
+| formatCount | 133 | function | 1 |  |
+| botShareLabel | 137 | function | 1 |  |
+| countryFlag | 141 | function | 1 |  |
+| TrendBadge | 146 | component | 1 |  |
+| **StatsDashboard** | 168 | component | 1 |  |
 
 ### lib/ads/offline-conversions.ts
 
@@ -2675,8 +2763,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 21 | function | 0 |  |
-| **CheckoutPage** | 31 | component | 0 |  |
+| **generateMetadata** | 22 | function | 0 |  |
+| publicCourier | 33 | function | 1 | Picked one by one: the rest of the config holds the key of Google. |
+| **CheckoutPage** | 38 | component | 0 |  |
 
 ### app/actions/abandoned-carts.ts
 
@@ -2733,13 +2822,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 67 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 86 | component | 1 |  |
-| OwnerNote | 1570 | component | 1 |  |
-| SectionHeader | 1574 | component | 1 |  |
-| Field | 1598 | component | 1 |  |
-| OptionCard | 1623 | component | 1 |  |
-| OrderSuccess | 1664 | component | 1 |  |
+| isRetryableCheckoutResult | 71 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 91 | component | 1 |  |
+| OwnerNote | 1708 | component | 1 |  |
+| SectionHeader | 1712 | component | 1 |  |
+| Field | 1736 | component | 1 |  |
+| OptionCard | 1761 | component | 1 |  |
+| OrderSuccess | 1802 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -2779,14 +2868,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cap | 70 | function | 1 |  |
-| **toIntInRange** | 77 | function | 4 | Positive-integer parser that never lets NaN/Infinity/floats through. |
-| **validateCheckoutInput** | 85 | function | 1 |  |
-| **mergeCheckoutItems** | 184 | function | 1 | Collapse duplicate product/variant lines so stock is checked against the summed quantity, not each row in isolation (FIX-13). |
-| **stockVariantId** | 212 | function | 2 | Which variant gives its stock when the shopper had nothing to choose (the only axis is "Типорозмір"). |
-| **parseAdminNumber** | 261 | function | 1 | Parses an admin form value into a finite number. |
-| **isAdminNumberInRange** | 273 | function | 1 | True when the value is a finite number inside [min, max). |
-| **adminStringTooLong** | 279 | function | 4 | True when the trimmed string exceeds the column's max length. |
+| cap | 71 | function | 1 |  |
+| **toIntInRange** | 78 | function | 4 | Positive-integer parser that never lets NaN/Infinity/floats through. |
+| **validateCheckoutInput** | 86 | function | 1 |  |
+| **mergeCheckoutItems** | 186 | function | 1 | Collapse duplicate product/variant lines so stock is checked against the summed quantity, not each row in isolation (FIX-13). |
+| **stockVariantId** | 214 | function | 2 | Which variant gives its stock when the shopper had nothing to choose (the only axis is "Типорозмір"). |
+| **parseAdminNumber** | 263 | function | 1 | Parses an admin form value into a finite number. |
+| **isAdminNumberInRange** | 275 | function | 1 | True when the value is a finite number inside [min, max). |
+| **adminStringTooLong** | 281 | function | 4 | True when the trimmed string exceeds the column's max length. |
 
 ### lib/shop/one-click.ts
 
@@ -3702,34 +3791,34 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| needsVariantChoice | 63 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
-| localizedProductName | 67 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
-| cancelUnpaidCheckout | 76 | function | 1 | Online order whose gateway invoice could not be created. |
-| setGuestAccessCookie | 93 | function | 1 |  |
-| guestTokenFromCookie | 109 | function | 1 |  |
-| issueGuestAccessToken | 122 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| isSameShopper | 133 | function | 2 | An idempotency key only repeats the shopper's own submit. |
-| canAccessGuestOrder | 138 | function | 2 |  |
-| actionClientIp | 150 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 157 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 182 | function | 1 |  |
-| getBaseUrl | 192 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 206 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 295 | function | 1 |  |
-| buildIdempotentCheckoutResult | 336 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 390 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1007 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1325 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1335 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1353 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1450 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1454 | function | 4 |  |
-| **getMyOrderSummary** | 1507 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1524 | function | 2 |  |
-| resolveFeedbackProductId | 1552 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1569 | function | 2 |  |
-| **submitQuestion** | 1613 | function | 2 |  |
-| isFeedbackRateLimited | 1644 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 66 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 70 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 79 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 96 | function | 1 |  |
+| guestTokenFromCookie | 112 | function | 1 |  |
+| issueGuestAccessToken | 125 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| isSameShopper | 136 | function | 2 | An idempotency key only repeats the shopper's own submit. |
+| canAccessGuestOrder | 141 | function | 2 |  |
+| actionClientIp | 153 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 160 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 185 | function | 1 |  |
+| getBaseUrl | 195 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 209 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 300 | function | 1 |  |
+| buildIdempotentCheckoutResult | 341 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 395 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1031 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1349 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1359 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1377 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1474 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1478 | function | 4 |  |
+| **getMyOrderSummary** | 1531 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1548 | function | 2 |  |
+| resolveFeedbackProductId | 1576 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1593 | function | 2 |  |
+| **submitQuestion** | 1637 | function | 2 |  |
+| isFeedbackRateLimited | 1668 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/attention/page.tsx
 
@@ -3876,7 +3965,7 @@
 | **getPaymentStatusLabel** | 96 | function | 6 |  |
 | **getPaymentStatusOptions** | 101 | function | 2 |  |
 | **getPaymentMethodLabel** | 121 | function | 4 |  |
-| **getDeliveryMethodLabel** | 141 | function | 9 |  |
+| **getDeliveryMethodLabel** | 143 | function | 9 |  |
 
 ### lib/orders/attention.ts
 
@@ -5169,15 +5258,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| validateMethodConfig | 23 | function | 2 | Delivery/payment method config comes from an admin form, but these actions are reachable directly — validate the shape before it hits the J… |
-| **getDeliveryMethods** | 49 | function | 1 | SECURITY: was missing any permission check even though it returns the full `config` column, including the live Nova Poshta apiKey. |
-| **updateDeliveryMethod** | 68 | function | 2 |  |
-| getNovaPoshtaKey | 130 | function | 2 |  |
-| **npSearchCities** | 139 | function | 1 |  |
-| **npSearchWarehouses** | 159 | function | 1 |  |
-| **getPaymentMethods** | 193 | function | 1 | SECURITY: same gap as getDeliveryMethods() above — was missing a permission check despite returning `config` (bank IBAN/EDRPOU for the "pay… |
-| getActivePaymentMethodCodes | 199 | function | 1 | Methods a shopper can really pick: online payment needs a live gateway. |
-| **updatePaymentMethod** | 208 | function | 2 |  |
+| validateMethodConfig | 24 | function | 2 | Delivery/payment method config comes from an admin form, but these actions are reachable directly — validate the shape before it hits the J… |
+| **getDeliveryMethods** | 50 | function | 1 | SECURITY: was missing any permission check even though it returns the full `config` column, including the live Nova Poshta apiKey. |
+| **updateDeliveryMethod** | 69 | function | 3 |  |
+| getNovaPoshtaKey | 132 | function | 2 |  |
+| **npSearchCities** | 141 | function | 1 |  |
+| **npSearchWarehouses** | 161 | function | 1 |  |
+| **getPaymentMethods** | 195 | function | 1 | SECURITY: same gap as getDeliveryMethods() above — was missing a permission check despite returning `config` (bank IBAN/EDRPOU for the "pay… |
+| getActivePaymentMethodCodes | 201 | function | 1 | Methods a shopper can really pick: online payment needs a live gateway. |
+| **updatePaymentMethod** | 210 | function | 2 |  |
 
 ### app/admin/settings/page.tsx
 
@@ -5258,7 +5347,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SecretClear** | 9 | component | 8 | Under a secret field: erases the stored value on the next save. |
+| **SecretClear** | 9 | component | 9 | Under a secret field: erases the stored value on the next save. |
 
 ### components/settings/seo-tab.tsx
 
@@ -5435,7 +5524,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 53 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 55 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -5916,7 +6005,7 @@
 | **getSitemapCategories** | 1583 | function | 1 | Minimal visible category rows for the sitemap. |
 | **getSitemapArticles** | 1592 | function | 1 | Published article slugs for the sitemap. |
 | **getSitemapPages** | 1601 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1609 | function | 7 |  |
+| **getActiveDeliveryMethods** | 1609 | function | 8 |  |
 | **getActivePaymentMethods** | 1622 | function | 7 |  |
 | **getActiveGateways** | 1635 | function | 5 |  |
 | **getProductPromotionDeadline** | 1658 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
@@ -6131,23 +6220,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Badge** | 30 | component | 38 |  |
+| **Badge** | 30 | component | 39 |  |
 
 ### components/ui/button.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 126 |  |
+| **Button** | 42 | component | 128 |  |
 
 ### components/ui/card.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Card** | 5 | component | 22 |  |
-| **CardHeader** | 20 | component | 12 |  |
-| **CardTitle** | 32 | component | 12 |  |
+| **Card** | 5 | component | 23 |  |
+| **CardHeader** | 20 | component | 13 |  |
+| **CardTitle** | 32 | component | 13 |  |
 | **CardDescription** | 47 | component | 5 |  |
-| **CardContent** | 59 | component | 13 |  |
+| **CardContent** | 59 | component | 14 |  |
 | **CardFooter** | 67 | component | 1 |  |
 
 ### components/ui/dialog.tsx
@@ -6179,13 +6268,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 83 |  |
+| **Input** | 5 | component | 86 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 62 |  |
+| **Label** | 13 | component | 64 |  |
 
 ### components/ui/popover.tsx
 
@@ -6233,7 +6322,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 38 |  |
+| **Switch** | 8 | component | 39 |  |
 
 ### components/ui/table.tsx
 
@@ -6422,7 +6511,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 14 | hook | 55 | useTransition for admin actions. |
+| **useAdminTransition** | 14 | hook | 56 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -6491,7 +6580,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 149 |  |
+| **cn** | 4 | function | 151 |  |
 
 ### lib/uuid.ts
 

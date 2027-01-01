@@ -78,7 +78,7 @@ flowchart LR
 | [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 5 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
-| [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 11 | 5 |
+| [delivery_methods](#delivery_methods) | deliveryMethods | 9 | 12 | 5 |
 | [design_clicks](#design_clicks) | designClicks | 4 | 1 | 1 |
 | [design_fonts](#design_fonts) | designFonts | 6 | 3 | 2 |
 | [design_plans](#design_plans) | designPlans | 7 | 5 | 2 |
@@ -273,7 +273,7 @@ flowchart LR
 - Колонки: `id` serial, `code` varchar(30), `name` varchar(100), `is_active` boolean?, `is_removable` boolean?, `config` jsonb, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `delivery_methods_code_key` UNIQUE (code)
 - Пишут: `app/actions/nova-poshta.ts#loadNovaPoshtaSender`, `app/actions/settings.ts#updateDeliveryMethod`, `app/actions/setup.ts#runSetup`, `app/actions/ttn.ts#persistSenderRefs`, `scripts/encrypt-secrets.mjs#main`
-- Читают: `app/actions/nova-poshta.ts#getApiKey`, `app/actions/nova-poshta.ts#loadNovaPoshtaSender`, `app/actions/settings.ts#getDeliveryMethods`, `app/actions/settings.ts#updateDeliveryMethod`, `app/actions/settings.ts#getNovaPoshtaKey`, `app/actions/ttn.ts#npConfig`, `app/admin/page.tsx#DashboardPage`, `app/api/admin/np-label/route.ts#GET` и ещё 3
+- Читают: `app/actions/courier.ts#checkCourierKey`, `app/actions/nova-poshta.ts#getApiKey`, `app/actions/nova-poshta.ts#loadNovaPoshtaSender`, `app/actions/settings.ts#getDeliveryMethods`, `app/actions/settings.ts#updateDeliveryMethod`, `app/actions/settings.ts#getNovaPoshtaKey`, `app/actions/ttn.ts#npConfig`, `app/admin/page.tsx#DashboardPage` и ещё 4
 
 ### design_clicks
 

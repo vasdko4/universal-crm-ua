@@ -226,14 +226,18 @@ export function novaPoshtaTrackingUrl(ttn: string): string {
 
 /** Public tracking page of the carrier; null for a courier or a pickup. */
 export function carrierTrackingUrl(deliveryMethod: string | null, ttn: string): string | null {
-  if (deliveryMethod === 'nova_poshta') return novaPoshtaTrackingUrl(ttn)
+  if (deliveryMethod === 'nova_poshta' || deliveryMethod === 'np_courier') return novaPoshtaTrackingUrl(ttn)
   if (deliveryMethod === 'ukrposhta') {
     return `https://track.ukrposhta.ua/tracking_UA.html?barcode=${encodeURIComponent(ttn)}`
   }
   return null
 }
 
-/** Orders without a method are old ones: only Nova Poshta gives out waybills here. */
+/**
+ * Waybills made and printed from the shop: branches only. Delivery to the door
+ * (`np_courier`) is arranged by hand, its number is typed into the order.
+ * Orders without a method are old ones: only Nova Poshta gives out waybills here.
+ */
 export function isNovaPoshtaOrder(deliveryMethod: string | null): boolean {
   return !deliveryMethod || deliveryMethod === 'nova_poshta'
 }

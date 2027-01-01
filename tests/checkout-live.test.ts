@@ -89,6 +89,38 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(await order(1)).toEqual({ total: 100, cost: 0, free: false, shown: 100 })
   })
 
+  it('refuses the courier outside of the zone even when the form is skipped', async () => {
+    await pool.query(
+      `INSERT INTO delivery_methods (code, name, is_active, config) VALUES ('courier', 'C', true, $1), ('np_courier', 'N', true, '{"price":"150"}')`,
+      [{ cash: '1', zone: '{"center":[50.45,30.52],"km":20}' }],
+    )
+    let at = { lat: 49.84, lon: 24.03 }
+    vi.stubGlobal('fetch', async () => Response.json({ data: [{ Addresses: [{ Present: 'вул. Садова', Location: at }] }] }))
+    const id = await product()
+    const send = (street: string, deliveryMethod = 'courier') =>
+      buy(id, {
+        deliveryMethod, deliveryBranch: undefined, deliveryCityRef: 'e718a680-4b33-11e4-ab6d-005056801329',
+        deliveryAddress: `${street}, буд. 3`, deliveryFlat: 'кв. 5',
+      })
+    const saved = async (res: Awaited<ReturnType<typeof send>>) => {
+      if (!res.success) throw new Error('order failed')
+      const { rows } = await pool.query(
+        `SELECT delivery_method AS method, delivery_address AS address, delivery_cost::float AS cost,
+                (SELECT COUNT(*)::int FROM order_history WHERE order_id = o.id AND message LIKE '%в зоні%') AS notes
+           FROM orders o WHERE id = $1`, [res.orderId],
+      )
+      await pool.query('DELETE FROM orders WHERE id = $1', [res.orderId])
+      return rows[0]
+    }
+    expect(await send('вул. Садова')).toMatchObject({ success: false, error: expect.stringContaining('не доставляє') })
+    expect(await saved(await send('вул. Садова', 'np_courier'))).toEqual({ method: 'np_courier', address: 'вул. Садова, буд. 3, кв. 5', cost: 150, notes: 0 })
+    at = { lat: 50.46, lon: 30.5 }
+    expect(await saved(await send('вул. Садова'))).toMatchObject({ method: 'courier', notes: 0 })
+    // Nobody knows such a street: the order is taken, the staff are told.
+    expect(await saved(await send('вул. Вигадана'))).toMatchObject({ method: 'courier', notes: 1 })
+    vi.unstubAllGlobals()
+  })
+
   // Before other orders are added: the figure covers every order in the table.
   it('counts refunds and cancelled orders out of the revenue tile', async () => {
     await pool.query(

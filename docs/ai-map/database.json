@@ -790,6 +790,7 @@
   "drizzle": "deliveryMethods",
   "logicalRefs": [],
   "readBy": [
+   "app/actions/courier.ts#checkCourierKey",
    "app/actions/nova-poshta.ts#getApiKey",
    "app/actions/nova-poshta.ts#loadNovaPoshtaSender",
    "app/actions/settings.ts#getDeliveryMethods",

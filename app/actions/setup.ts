@@ -30,7 +30,9 @@ ON CONFLICT ("code") DO NOTHING;
 
 INSERT INTO "delivery_methods" ("code","name","is_active","is_removable","config","sort_order") VALUES
   ('nova_poshta','Нова Пошта',true,false,'{"apiKey":""}'::jsonb,1),
-  ('ukrposhta','Укрпошта',false,true,'{}'::jsonb,2)
+  ('ukrposhta','Укрпошта',false,true,'{}'::jsonb,2),
+  ('courier','Кур''єр',false,true,'{}'::jsonb,3),
+  ('np_courier','Кур''єр Нової Пошти',false,true,'{}'::jsonb,4)
 ON CONFLICT ("code") DO NOTHING;
 
 INSERT INTO "payment_methods" ("code","name","is_active","config","sort_order") VALUES

@@ -42,7 +42,7 @@ const WHERE: Record<AttentionKind, string> = {
   parcelReturning: `o.status NOT IN ('cancelled', 'done') AND EXISTS (
     SELECT 1 FROM order_history h WHERE h.order_id = o.id AND h.type = 'delivery' AND h.message LIKE 'Посилка повертається%')`,
   notStarted: `o.status = 'new' AND o.created_at < NOW() - INTERVAL '1 day'`,
-  noTtn: `o.status IN ('accepted', 'processing') AND o.delivery_method = 'nova_poshta' AND COALESCE(o.tracking_number, '') = ''
+  noTtn: `o.status IN ('accepted', 'processing') AND o.delivery_method IN ('nova_poshta', 'np_courier') AND COALESCE(o.tracking_number, '') = ''
     AND o.created_at < NOW() - INTERVAL '3 days'`,
   stuckInTransit: `o.status = 'shipped' AND o.updated_at < NOW() - INTERVAL '7 days'`,
   unpaidRequisites: `o.payment_method = 'requisites' AND o.payment_status = 'unpaid' AND o.status NOT IN ('cancelled', 'done')

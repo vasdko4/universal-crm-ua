@@ -54,6 +54,8 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
   const [formError, setFormError] = useState<string | null>(null)
 
   const isUkr = editing?.deliveryMethod === 'ukrposhta'
+  const isCourier = editing?.deliveryMethod === 'courier' || editing?.deliveryMethod === 'np_courier'
+  const courierName = (code: string) => (code === 'np_courier' ? dict.checkout.mNpCourier : dict.checkout.mCourier)
 
   function startAdd() {
     setFormError(null)
@@ -96,7 +98,7 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
       // Only the field of the chosen carrier: the other one may keep a value
       // from before the method was switched.
       branch: isUkr ? null : editing.branch || null,
-      branchType: isUkr ? null : editing.branchType,
+      branchType: isUkr || isCourier ? null : editing.branchType,
       postIndex: isUkr ? editing.postIndex || null : null,
       isDefault: editing.isDefault,
     }).catch(() => ({ ok: false }))
@@ -192,7 +194,9 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
                   [
                     { value: 'nova_poshta', label: t.novaPoshta },
                     { value: 'ukrposhta', label: t.ukrposhta },
-                  ] as const
+                    // Only to edit an address saved at checkout: the courier may be off in this shop.
+                    ...(isCourier ? [{ value: editing.deliveryMethod, label: courierName(editing.deliveryMethod) }] : []),
+                  ]
                 ).map((opt) => (
                   <button
                     key={opt.value}
@@ -228,7 +232,7 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <Label>{t.branch}</Label>
+                <Label>{isCourier ? dict.checkout.courierAddress : t.branch}</Label>
                 <Input
                   value={editing.branch}
                   onChange={(e) => setEditing({ ...editing, branch: e.target.value })}
@@ -300,7 +304,7 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
                 </p>
                 <p>{a.phone}</p>
                 <p>
-                  {a.deliveryMethod === 'ukrposhta' ? t.ukrposhta : t.novaPoshta}
+                  {a.deliveryMethod === 'ukrposhta' ? t.ukrposhta : a.deliveryMethod === 'courier' || a.deliveryMethod === 'np_courier' ? courierName(a.deliveryMethod) : t.novaPoshta}
                   {a.city ? `, ${a.city}` : ''}
                   {a.branch ? `, ${a.branch}` : ''}
                   {a.postIndex ? `, ${a.postIndex}` : ''}

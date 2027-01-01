@@ -120,6 +120,9 @@ describe('validateCheckoutInput', () => {
   it('rejects cash-on-delivery unless the delivery is a post office', () => {
     expect(validateCheckoutInput(base({ deliveryMethod: 'courier', paymentMethod: 'cod' })).ok).toBe(false)
     expect(validateCheckoutInput(base({ deliveryMethod: 'pickup', paymentMethod: 'cod' })).ok).toBe(false)
+    // The owner lets the courier take money; that opens it for the courier alone.
+    expect(validateCheckoutInput(base({ deliveryMethod: 'courier', paymentMethod: 'cod', deliveryAddress: 'Київ' }), 'uk', true).ok).toBe(true)
+    expect(validateCheckoutInput(base({ deliveryMethod: 'pickup', paymentMethod: 'cod' }), 'uk', true).ok).toBe(false)
     expect(validateCheckoutInput(base({ deliveryMethod: 'nova_poshta', paymentMethod: 'cod' })).ok).toBe(true)
     expect(validateCheckoutInput(base({ deliveryMethod: 'ukrposhta', paymentMethod: 'cod' })).ok).toBe(true)
   })

@@ -12,10 +12,13 @@ export function DeliveryPriceFields({
   value,
   onChange,
   disabled,
+  hint,
 }: {
   value: DeliveryPriceForm
   onChange: (next: DeliveryPriceForm) => void
   disabled?: boolean
+  /** What an empty price means, when no carrier has a tariff. */
+  hint?: string
 }) {
   const id = useId()
   const t = useAdminI18n().dict.delivery
@@ -37,7 +40,7 @@ export function DeliveryPriceFields({
         {field('price', t.priceLabel)}
         {field('freeFrom', t.freeFromLabel)}
       </div>
-      <p className="text-xs text-muted-foreground">{t.priceHint}</p>
+      <p className="text-xs text-muted-foreground">{hint ?? t.priceHint}</p>
     </div>
   )
 }

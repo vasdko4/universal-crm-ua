@@ -1,6 +1,6 @@
 'use client'
 
-import { Truck, Mail, Wallet, CreditCard, FileText, Package } from 'lucide-react'
+import { Bike, Truck, Mail, Wallet, CreditCard, FileText, Package } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/client'
 
 export type SafeMethod = { code: string; name: string }
@@ -8,6 +8,8 @@ export type SafeMethod = { code: string; name: string }
 const DELIVERY_ICONS: Record<string, typeof Truck> = {
   nova_poshta: Truck,
   ukrposhta: Mail,
+  courier: Bike,
+  np_courier: Truck,
 }
 const PAYMENT_ICONS: Record<string, typeof Wallet> = {
   cod: Wallet,
@@ -37,6 +39,8 @@ export function PaymentDeliveryBadges({
     const map: Record<string, string> = {
       nova_poshta: t.mNovaPoshta,
       ukrposhta: t.mUkrposhta,
+      courier: t.mCourier,
+      np_courier: t.mNpCourier,
       cod: t.mCod,
       online: t.mOnline,
       requisites: t.mRequisites,

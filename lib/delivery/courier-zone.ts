@@ -1,0 +1,80 @@
+import { isRateLimited } from '@/lib/api/rate-limit'
+import { reportError } from '@/lib/server-errors'
+import { courierApiKey, courierOptions, placeDetails, suggestAddresses, type Place, type Suggestion } from './google-places'
+import { streetsOf } from './np-streets'
+import { inZone, type Point } from './zone'
+
+/** From the Nova Poshta directory (settlement + street), or one line for Google. */
+export type CourierPlace = { cityRef?: string | null; street?: string | null; address?: string | null }
+/** `unknown`: nobody could tell, the order is taken and the staff see it in its history. */
+export type ZoneAnswer = { status: 'inside' | 'outside' | 'unknown'; city?: string; street?: string; house?: string }
+
+const DAY = 86_400_000
+const KEEP = 6 * 3_600_000
+/** Actions and pages are separate bundles; the picked line must find the id its suggestion came with. */
+const shared = globalThis as { __courierPlaces?: Map<string, { until: number; placeId: string; place?: Place }> }
+const places = (shared.__courierPlaces ??= new Map())
+
+function remember(text: string, placeId: string, place?: Place) {
+  if (places.size > 2000) for (const key of [...places.keys()].slice(0, 1000)) places.delete(key)
+  places.set(text, { until: Date.now() + KEEP, placeId, place })
+}
+
+/** Google bills each request to the shop: one visitor may not spend the day's share of everybody. */
+async function spend(ip: string, daily: number): Promise<boolean> {
+  if (daily === 0) return false
+  if (await isRateLimited('courier-address', ip, 30)) return false
+  if (await isRateLimited('courier-address-day', ip, 100, DAY)) return false
+  return !(await isRateLimited('courier-address-shop', 'all', daily, DAY))
+}
+
+type Method = Parameters<typeof courierOptions>[0]
+
+export async function googleSuggestions(courier: Method, text: string, locale: 'uk' | 'ru', ip: string): Promise<Suggestion[]> {
+  const { hasSearch, daily, zone } = courierOptions(courier)
+  if (!hasSearch || !(await spend(ip, daily))) return []
+  const found = await suggestAddresses(courierApiKey(courier), text, locale, zone)
+  if (!found.ok) {
+    void reportError('courier.address', new Error(found.error))
+    return []
+  }
+  for (const s of found.items) remember(s.text, s.placeId)
+  return found.items
+}
+
+async function locate(courier: Method, text: string, ip: string): Promise<Place | null> {
+  let known = places.get(text)
+  if (known && known.until < Date.now()) known = undefined
+  if (known?.place) return known.place
+  // Typed to the end without choosing: the first suggestion is what Google takes it for.
+  const placeId = known?.placeId || (await googleSuggestions(courier, text, 'uk', ip))[0]?.placeId
+  if (!placeId || !(await spend(ip, courierOptions(courier).daily))) return null
+  const found = await placeDetails(courierApiKey(courier), placeId)
+  if (!found.ok) {
+    void reportError('courier.address', new Error(found.error))
+    return null
+  }
+  remember(text, placeId, found.place)
+  return found.place
+}
+
+/** The same answer for the form and for the order itself: the form can be skipped, the order cannot. */
+export async function courierZone(courier: Method, at: CourierPlace, ip: string): Promise<ZoneAnswer> {
+  const { zone, hasSearch } = courierOptions(courier)
+  if (zone === null) return { status: 'inside' }
+  if (!zone) return { status: 'unknown' }
+  let point: Point | null = null
+  let parts: Partial<Place> = {}
+  if (at.cityRef && at.street) {
+    const street = at.street.trim()
+    point = (await streetsOf(at.cityRef, street)).find((s) => s.name === street)?.point ?? null
+  } else if (hasSearch && at.address?.trim()) {
+    const place = await locate(courier, at.address.trim().slice(0, 400), ip)
+    if (place) {
+      point = place
+      parts = { city: place.city, street: place.street, house: place.house }
+    }
+  }
+  if (!point) return { status: 'unknown' }
+  return inZone(zone, point) ? { status: 'inside' } : { status: 'outside', ...parts }
+}

@@ -126,6 +126,7 @@ export function getPaymentMethodLabel(method: string | null | undefined, locale:
 
 const DELIVERY_METHOD_LABELS_RU: Record<string, string> = {
   nova_poshta: 'Нова Пошта',
+  np_courier: 'Курьер Новой Почты',
   ukrposhta: 'Укрпошта',
   courier: 'Курьер',
   pickup: 'Самовывоз',
@@ -133,6 +134,7 @@ const DELIVERY_METHOD_LABELS_RU: Record<string, string> = {
 
 const DELIVERY_METHOD_LABELS_UK: Record<string, string> = {
   nova_poshta: 'Нова Пошта',
+  np_courier: "Кур'єр Нової Пошти",
   ukrposhta: 'Укрпошта',
   courier: "Кур'єр",
   pickup: 'Самовивіз',

@@ -1,5 +1,6 @@
 'use server'
 
+import { parseZone } from '@/lib/delivery/zone'
 import { parseMoneyField } from '@/lib/shop/delivery-price'
 import { db } from '@/lib/db'
 import { deliveryMethods, paymentGateways, paymentMethods } from '@/lib/db/schema'
@@ -98,6 +99,7 @@ export async function updateDeliveryMethod(
       if (amount === undefined) return { ok: false, message: 'Некорректная стоимость доставки' }
       incoming[key] = amount === null ? '' : String(amount)
     }
+    if (code === 'courier' && parseZone(incoming.zone) === undefined) return { ok: false, message: 'Некорректная зона доставки' }
     for (const key of DELIVERY_CONFIG_SECRET_KEYS) {
       if (String(incoming[key] ?? '').trim() === '__CLEAR__') incoming[key] = ''
       else if (!String(incoming[key] ?? '').trim()) incoming[key] = stored[key] ?? ''

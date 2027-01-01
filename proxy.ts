@@ -44,7 +44,7 @@ function isLocaleExempt(pathname: string) {
 
 const HSTS = 'max-age=31536000; includeSubDomains; preload'
 
-function contentSecurityPolicy(nonce: string, photoOrigin: string, framed: boolean) {
+function contentSecurityPolicy(nonce: string, photoOrigin: string, framed: boolean, map: boolean) {
   // React dev mode (callstack reconstruction) and Turbopack HMR both need
   // eval(), which production never uses — the strict policy below stays intact
   // in real builds, this only loosens it while running `next dev`.
@@ -73,7 +73,7 @@ function contentSecurityPolicy(nonce: string, photoOrigin: string, framed: boole
     // local Google domain — google.com.ua is the shop's market, google.no is
     // the owner's location; a visitor from another country hits the same block
     // on their domain, add it the same way.
-    `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://*.prom.ua https://*.prom.st https://www.google.com https://www.google.com.ua https://*.google.no https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.gstatic.com${photoOrigin ? ` ${photoOrigin}` : ''}`,
+    `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://*.prom.ua https://*.prom.st https://www.google.com https://www.google.com.ua https://*.google.no https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.gstatic.com${photoOrigin ? ` ${photoOrigin}` : ''}${map ? ' https://tile.openstreetmap.org' : ''}`,
     "font-src 'self' data:",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://region1.google-analytics.com https://*.vercel-storage.com https://*.blob.vercel-storage.com https://vitals.vercel-insights.com",
     // 'self': the preview of the constructor. YouTube: its video block.
@@ -181,7 +181,7 @@ export async function proxy(request: NextRequest) {
   // same language for every visitor, including crawlers with no cookies.
   const nonce = crypto.randomUUID().replace(/-/g, '')
   const isPreview = isPreviewValue(request.nextUrl.searchParams.get(PREVIEW_PARAM)) && !isLocaleExempt(innerPathname)
-  const csp = contentSecurityPolicy(nonce, await storageImageOrigin(), isPreview)
+  const csp = contentSecurityPolicy(nonce, await storageImageOrigin(), isPreview, innerPathname.startsWith('/admin'))
   const requestHeaders = new Headers(request.headers)
   // The shop shows the draft only when the session may edit it (lib/design/current.ts).
   if (isPreview) requestHeaders.set(PREVIEW_HEADER, '1')

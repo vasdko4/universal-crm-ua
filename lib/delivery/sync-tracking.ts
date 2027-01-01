@@ -65,7 +65,7 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
   for (;;) {
     const ordersRes = await pool.query(
       `SELECT * FROM orders
-       WHERE delivery_method = 'nova_poshta'
+       WHERE delivery_method IN ('nova_poshta', 'np_courier')
          AND tracking_number IS NOT NULL AND tracking_number <> ''
          AND status NOT IN ('done', 'cancelled')
          AND ($1::int IS NULL OR id < $1)
@@ -112,7 +112,7 @@ export async function syncNovaPoshtaTracking(): Promise<DeliverySyncResult> {
       const completes = tracked.delivered && String(row.status) !== 'pending_payment'
       // The buyer paid at the counter; without this the order stays "unpaid" forever.
       const collected =
-        tracked.delivered && collectsCash && row.payment_method === 'cod' && row.payment_status === 'unpaid'
+        tracked.delivered && collectsCash && row.delivery_method === 'nova_poshta' && row.payment_method === 'cod' && row.payment_status === 'unpaid'
       const statusChanged = tracked.status !== String(row.delivery_status ?? '')
       if (!statusChanged && !completes) continue
 

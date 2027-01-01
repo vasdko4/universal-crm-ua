@@ -11,6 +11,7 @@ import {
 import { getLocale, getDictionary } from '@/lib/i18n/server'
 import { getUserAddresses } from '@/app/actions/addresses'
 import { getPublicStoreSettings } from '@/app/actions/settings-store'
+import { courierOptions } from '@/lib/delivery/google-places'
 import { deliveryPriceOf } from '@/lib/shop/delivery-price'
 import { getShopUser } from '@/lib/session'
 import { publicRequisitesFromConfig } from '@/lib/payments/public-requisites'
@@ -26,6 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
     // Checkout is a transactional page — never index it.
     robots: { index: false, follow: false },
   }
+}
+
+/** Picked one by one: the rest of the config holds the key of Google. */
+function publicCourier(method: Parameters<typeof courierOptions>[0], locale: string) {
+  const { cash, hasSearch, noteUk, noteRu, zone } = courierOptions(method)
+  return { cash, zone: zone !== null, search: hasSearch, note: locale === 'ru' ? noteRu : noteUk }
 }
 
 export default async function CheckoutPage({
@@ -88,6 +95,7 @@ export default async function CheckoutPage({
     code: d.code,
     name: d.name,
     deliveryPrice: deliveryPriceOf(d),
+    courier: d.code === 'courier' ? publicCourier(d, locale) : undefined,
   }))
 
   const own = reader((await getDesign()).shop, locale)
