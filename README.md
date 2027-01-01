@@ -304,14 +304,14 @@ Google Ads / Analytics, ключ Новой Почты.
 docker compose logs -f app
 docker compose restart app
 docker compose down
-docker compose exec -T db pg_dump -U techno magazine > backup.sql   # разовая копия
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup.sql   # разовая копия
 ```
 
 Если магазин пишет «уже настроен», а администратора нет (установка старой версии
 прервалась на полпути), сделайте администратором свой аккаунт:
 
 ```bash
-docker compose exec db psql -U techno magazine -c "UPDATE \"user\" SET role = 'admin' WHERE email = 'you@example.com'"
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "$1"' sh "UPDATE \"user\" SET role = 'admin' WHERE email = 'you@example.com'"
 ```
 
 Зашифрованный бэкап базы приложение делает само раз в сутки и хранит 10 дней.

@@ -371,7 +371,7 @@ const describeCli = hasNodeModules ? describe : describe.skip
 
 describeCli('restore script: format mismatch + unknown keyId (no DB needed)', () => {
   const tmpDir = resolve(root, 'tests', '.tmp-backup-encryption-test')
-  const baseEnv = { DATABASE_URL: 'postgresql://techno:techno-local-test@127.0.0.1:5432/techno_store_3109' }
+  const baseEnv = { DATABASE_URL: 'postgresql://universalcrm:universalcrm-local-test@127.0.0.1:5432/universalcrm_3109' }
 
   beforeAll(async () => {
     await mkdir(tmpDir, { recursive: true })

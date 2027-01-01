@@ -61,7 +61,7 @@ describe('resolveOgImageUrl', () => {
 
   it('falls back to the stock OG image when neither is set', () => {
     expect(resolveOgImageUrl(ORIGIN, null, null)).toBe(
-      'https://shop.example.com/og-techno-store.png',
+      'https://shop.example.com/og-universalcrm.png',
     )
   })
 

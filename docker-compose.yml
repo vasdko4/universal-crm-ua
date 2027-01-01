@@ -4,11 +4,13 @@ services:
     container_name: magazine-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: techno
+      # Without DB_USER in .env the role keeps the name it had up to 3.4.132: Postgres
+      # creates it only once, a new name would lock an installed shop out of its data.
+      POSTGRES_USER: ${DB_USER:-techno}
       # Required — start.sh / setup.sh generate this into .env. No default
       # password in the repo.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: techno_store
+      POSTGRES_DB: ${DB_NAME:-techno_store}
     ports:
       # Host 5433 -> container 5432 (5433 to avoid clashing with a local Postgres).
       # Loopback only — do not publish Postgres on 0.0.0.0.
@@ -16,7 +18,7 @@ services:
     volumes:
       - techno_store_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U techno -d techno_store"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -49,7 +51,7 @@ services:
       # .env change). install.sh writes this file alongside .env.
       - ./.setup-token:/app/.setup-token:ro
     environment:
-      DATABASE_URL: postgres://techno:${POSTGRES_PASSWORD}@db:5432/techno_store
+      DATABASE_URL: postgres://${DB_USER:-techno}:${POSTGRES_PASSWORD}@db:5432/${DB_NAME:-techno_store}
       # Generate your own: `openssl rand -base64 32`. Required, no default.
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
       # Dedicated key for integration secrets (enc:v2). Optional: without it
@@ -169,7 +171,7 @@ services:
       # start.sh / install.sh generate FTP_USER/FTP_PASSWORD into .env only
       # when ENABLE_FTP=1; without a password the profile is never enabled
       # (both scripts check before enabling it).
-      USERS: "${FTP_USER:-techno}|${FTP_PASSWORD:-}|/ftp/uploads"
+      USERS: "${FTP_USER:-unicrm}|${FTP_PASSWORD:-}|/ftp/uploads"
       ADDRESS: ${FTP_ADDRESS:-}
       MIN_PORT: "21000"
       MAX_PORT: "21010"

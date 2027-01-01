@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2914. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2915. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1938,9 +1938,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAnalyticsSessionId** | 11 | function | 1 |  |
-| getExternalReferrer | 35 | function | 1 | External referrer for traffic-source reports; internal navigation is ignored so each visit's source is counted only once. |
-| **sendAnalyticsEvent** | 46 | function | 3 |  |
+| **getAnalyticsSessionId** | 12 | function | 1 |  |
+| getExternalReferrer | 36 | function | 1 | External referrer for traffic-source reports; internal navigation is ignored so each visit's source is counted only once. |
+| **sendAnalyticsEvent** | 47 | function | 3 |  |
 
 ### lib/shop/utm.ts
 
@@ -2866,19 +2866,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cartKey** | 34 | function | 3 |  |
-| clampQty | 63 | function | 3 |  |
-| **withFreshPrices** | 70 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
-| emitCart | 90 | function | 1 |  |
-| subscribeCart | 94 | function | 1 |  |
-| parseCart | 106 | function | 1 |  |
-| getCartSnapshot | 120 | function | 2 |  |
-| getServerCartSnapshot | 137 | function | 1 |  |
-| persistCart | 141 | function | 2 |  |
-| **addCartLine** | 157 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
-| readBuyNow | 177 | function | 1 |  |
-| **CartProvider** | 186 | component | 1 |  |
-| **useCart** | 310 | hook | 9 |  |
+| **cartKey** | 35 | function | 3 |  |
+| clampQty | 64 | function | 3 |  |
+| **withFreshPrices** | 71 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
+| emitCart | 91 | function | 1 |  |
+| subscribeCart | 95 | function | 1 |  |
+| parseCart | 107 | function | 1 |  |
+| getCartSnapshot | 121 | function | 2 |  |
+| getServerCartSnapshot | 138 | function | 1 |  |
+| persistCart | 142 | function | 2 |  |
+| **addCartLine** | 158 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
+| readBuyNow | 178 | function | 1 |  |
+| **CartProvider** | 187 | component | 1 |  |
+| **useCart** | 311 | hook | 9 |  |
 
 ### lib/shop/checkout-stock.ts
 
@@ -4255,18 +4255,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readIds | 35 | function | 2 |  |
-| readGuestIds | 47 | function | 1 |  |
-| **FavoritesProvider** | 49 | component | 1 |  |
-| **useFavorites** | 159 | hook | 4 |  |
+| readIds | 36 | function | 2 |  |
+| readGuestIds | 48 | function | 1 |  |
+| **FavoritesProvider** | 50 | component | 1 |  |
+| **useFavorites** | 160 | hook | 4 |  |
 
 ### lib/shop/recently-viewed.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readIds | 7 | function | 2 |  |
-| **recordProductView** | 21 | function | 1 | Records a product view: moves the id to the front, dedupes, caps the list. |
-| **getRecentlyViewedIds** | 34 | function | 2 | Returns recently viewed ids, most-recent-first, excluding the product currently being displayed (no point recommending the page you're on). |
+| readIds | 9 | function | 2 |  |
+| **recordProductView** | 23 | function | 1 | Records a product view: moves the id to the front, dedupes, caps the list. |
+| **getRecentlyViewedIds** | 36 | function | 2 | Returns recently viewed ids, most-recent-first, excluding the product currently being displayed (no point recommending the page you're on). |
 
 ## reviews — Отзывы и вопросы
 
@@ -5830,6 +5830,12 @@
 | drop | 508 | function | 1 |  |
 | cut | 636 | function | 1 | Did the last stroke of the finger go through the rocket? |
 | skyline | 645 | function | 1 |  |
+
+### lib/shop/browser-keys.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **moveOldKeys** | 15 | function | 1 | Moves a cart and favourites kept under the old names, so an update empties nobody's cart. |
 
 ### lib/shop/cache.ts
 

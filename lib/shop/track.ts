@@ -1,12 +1,13 @@
 'use client'
 
+import { BROWSER_KEYS } from '@/lib/shop/browser-keys'
 import { readConsentCookie } from '@/lib/shop/consent'
 import { newUuid } from '@/lib/uuid'
 
 // Lightweight client-side analytics sender. Fire-and-forget: failures are
 // silently ignored so tracking never breaks the storefront UX.
 
-const SESSION_KEY = 'techno-analytics-session'
+const SESSION_KEY = BROWSER_KEYS.analytics
 
 export function getAnalyticsSessionId(): string {
   // Declined cookies: the visit is counted, the visitor is not recognised.

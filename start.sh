@@ -274,7 +274,9 @@ BACKUP_ENCRYPTION_KEY_ID=${BACKUP_KEY_ID_VALUE}
 # именно этот стек контейнеров.
 COMPOSE_PROJECT_NAME=${PROJECT_NAME_VAL}
 
-# Пользователь БД: magazine / пароль ниже (создаётся при первом запуске).
+# Пользователь, имя и пароль базы: создаются при первом запуске, потом не менять.
+DB_USER=universalcrm
+DB_NAME=universalcrm
 POSTGRES_PASSWORD=${DB_PASSWORD}
 
 # FTP-доступ к папке загрузок (фото товаров): порт 21, пассивные 21000-21010.

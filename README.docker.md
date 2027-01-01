@@ -205,12 +205,10 @@ docker compose cp app:/app/public/uploads ./uploads-backup
 
 ```bash
 # Через docker compose:
-docker compose exec db psql -U techno -d techno_store
-# после install.sh база называется иначе:
-docker compose exec db psql -U techno -d magazine
+docker compose exec db sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"'
 
-# Или напрямую, порт 5433 (пароль — POSTGRES_PASSWORD из .env; только start.sh):
-psql postgres://techno:ПАРОЛЬ@localhost:5433/techno_store
+# Или напрямую, порт 5433 (DB_USER, POSTGRES_PASSWORD и DB_NAME из .env; только start.sh):
+psql postgres://universalcrm:ПАРОЛЬ@localhost:5433/universalcrm
 ```
 
 ## Обновление

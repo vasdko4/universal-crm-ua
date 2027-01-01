@@ -10,7 +10,7 @@ describe('isAllowedEmailDomain', () => {
 
   it('accepts a corporate domain', () => {
     expect(isAllowedEmailDomain('shop@magazine.store')).toBe(true)
-    expect(isAllowedEmailDomain('ops@techno-store.com.ua')).toBe(true)
+    expect(isAllowedEmailDomain('ops@universalcrm.com.ua')).toBe(true)
   })
 
   it('rejects disposable mailboxes and junk', () => {

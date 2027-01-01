@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { sendAnalyticsEvent } from '@/lib/shop/track'
 import { trackAddToCart } from '@/components/shop/google-ads'
 import { saveLastSubmit } from '@/lib/shop/last-submit'
+import { BROWSER_KEYS } from '@/lib/shop/browser-keys'
 import { cents } from '@/lib/shop/combine-discounts'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 import type { CartPreorder } from '@/lib/shop/preorder'
@@ -57,8 +58,8 @@ type CartContextValue = {
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
-const STORAGE_KEY = 'techno-cart-v1'
-const BUYNOW_KEY = 'techno-buynow-v1'
+const STORAGE_KEY = BROWSER_KEYS.cart
+const BUYNOW_KEY = BROWSER_KEYS.buyNow
 
 function clampQty(quantity: number, max: number): number {
   const safeMax = max && max > 0 ? max : 1

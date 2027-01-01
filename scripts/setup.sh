@@ -89,12 +89,17 @@ pnpm install
 # .env (compose) and is copied into DATABASE_URL in .env.local — never hardcoded.
 if [[ ! -f .env ]] || ! grep -q '^POSTGRES_PASSWORD=' .env 2>/dev/null; then
   DB_PASS="$(openssl rand -hex 24 2>/dev/null || head -c 24 /dev/urandom | xxd -p)"
-  printf 'POSTGRES_PASSWORD=%s\n' "$DB_PASS" >> .env
+  printf 'DB_USER=universalcrm\nDB_NAME=universalcrm\nPOSTGRES_PASSWORD=%s\n' "$DB_PASS" >> .env
   chmod 600 .env 2>/dev/null || true
   ok "Generated POSTGRES_PASSWORD in .env"
 fi
 DB_PASS="$(grep '^POSTGRES_PASSWORD=' .env | head -1 | cut -d= -f2-)"
-DOCKER_DB_URL="postgres://techno:${DB_PASS}@localhost:5433/techno_store"
+# An .env made before 3.4.133 has no names: its database was created with the old ones.
+DB_USER="$(grep '^DB_USER=' .env | head -1 | cut -d= -f2- || true)"
+DB_NAME="$(grep '^DB_NAME=' .env | head -1 | cut -d= -f2- || true)"
+DB_USER="${DB_USER:-techno}"
+DB_NAME="${DB_NAME:-techno_store}"
+DOCKER_DB_URL="postgres://${DB_USER}:${DB_PASS}@localhost:5433/${DB_NAME}"
 
 # Compose checks the settings of every service, also of the app that is not
 # started here; its real secrets are in .env.local.
@@ -105,7 +110,7 @@ if command -v docker >/dev/null && docker compose version >/dev/null 2>&1; then
   compose_db up -d db
   printf 'Waiting for Postgres to be ready'
   for _ in $(seq 1 30); do
-    if compose_db exec -T db pg_isready -U techno -d techno_store >/dev/null 2>&1; then
+    if compose_db exec -T db pg_isready -U "$DB_USER" -d "$DB_NAME" >/dev/null 2>&1; then
       printf '\n'; ok "Postgres is ready"; break
     fi
     printf '.'; sleep 1

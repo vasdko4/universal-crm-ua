@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useSession } from '@/lib/auth-client'
+import { BROWSER_KEYS } from '@/lib/shop/browser-keys'
 import {
   addFavorite,
   removeFavorite,
@@ -28,9 +29,9 @@ type FavoritesContextValue = {
 }
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null)
-const STORAGE_KEY = 'techno-favorites-v1'
+const STORAGE_KEY = BROWSER_KEYS.favorites
 /** What this tab showed last: fills the badge until the account answers. */
-const SEEN_KEY = 'techno-favorites-seen'
+const SEEN_KEY = BROWSER_KEYS.favoritesSeen
 
 function readIds(storage: () => Storage, key: string): number[] {
   try {
