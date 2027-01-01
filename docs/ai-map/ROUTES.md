@@ -184,28 +184,28 @@
 | getBestsellers | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:89](../../app/actions/analytics.ts#L89) |
 | toggleProductPopular | `assertWritePermission('products')` | products | [actions/analytics.ts:129](../../app/actions/analytics.ts#L129) |
 | getStatsSummary | `getAdminUser`, `staffTwoFactorSatisfied` | — | [actions/analytics.ts:221](../../app/actions/analytics.ts#L221) |
-| getTopReferrers | `assertPermission('statistics')` | — | [actions/analytics.ts:373](../../app/actions/analytics.ts#L373) |
-| getTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:397](../../app/actions/analytics.ts#L397) |
-| getTopPaths | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:460](../../app/actions/analytics.ts#L460) |
-| getVisitorSplit | `assertPermission('statistics')` | — | [actions/analytics.ts:518](../../app/actions/analytics.ts#L518) |
-| getTopBots | `assertPermission('statistics')` | — | [actions/analytics.ts:543](../../app/actions/analytics.ts#L543) |
-| getGeoStats | `assertPermission('statistics')` | — | [actions/analytics.ts:578](../../app/actions/analytics.ts#L578) |
-| trackEvent | `isRateLimited('analytics-track')` | analytics_events, products | [actions/analytics.ts:638](../../app/actions/analytics.ts#L638) |
-| getRevenueTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:709](../../app/actions/analytics.ts#L709) |
-| getOrderStatusBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:754](../../app/actions/analytics.ts#L754) |
-| getDeliveryBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:770](../../app/actions/analytics.ts#L770) |
-| getPaymentBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:786](../../app/actions/analytics.ts#L786) |
-| getTopProductsPeriod | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:812](../../app/actions/analytics.ts#L812) |
-| getCategorySales | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:852](../../app/actions/analytics.ts#L852) |
-| getCustomerInsights | `assertPermission('statistics')` | — | [actions/analytics.ts:888](../../app/actions/analytics.ts#L888) |
-| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:958](../../app/actions/analytics.ts#L958) |
-| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:980](../../app/actions/analytics.ts#L980) |
-| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1011](../../app/actions/analytics.ts#L1011) |
-| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1058](../../app/actions/analytics.ts#L1058) |
-| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1106](../../app/actions/analytics.ts#L1106) |
-| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1181](../../app/actions/analytics.ts#L1181) |
-| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1228](../../app/actions/analytics.ts#L1228) |
-| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1267](../../app/actions/analytics.ts#L1267) |
+| getTopReferrers | `assertPermission('statistics')` | — | [actions/analytics.ts:377](../../app/actions/analytics.ts#L377) |
+| getTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:401](../../app/actions/analytics.ts#L401) |
+| getTopPaths | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:464](../../app/actions/analytics.ts#L464) |
+| getVisitorSplit | `assertPermission('statistics')` | — | [actions/analytics.ts:522](../../app/actions/analytics.ts#L522) |
+| getTopBots | `assertPermission('statistics')` | — | [actions/analytics.ts:547](../../app/actions/analytics.ts#L547) |
+| getGeoStats | `assertPermission('statistics')` | — | [actions/analytics.ts:582](../../app/actions/analytics.ts#L582) |
+| trackEvent | `isRateLimited('analytics-track')` | analytics_events, products | [actions/analytics.ts:642](../../app/actions/analytics.ts#L642) |
+| getRevenueTimeseries | `assertPermission('statistics')` | — | [actions/analytics.ts:713](../../app/actions/analytics.ts#L713) |
+| getOrderStatusBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:758](../../app/actions/analytics.ts#L758) |
+| getDeliveryBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:774](../../app/actions/analytics.ts#L774) |
+| getPaymentBreakdown | `assertPermission('statistics')` | — | [actions/analytics.ts:790](../../app/actions/analytics.ts#L790) |
+| getTopProductsPeriod | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:816](../../app/actions/analytics.ts#L816) |
+| getCategorySales | `assertPermission('statistics')`, `getAdminUser` | — | [actions/analytics.ts:856](../../app/actions/analytics.ts#L856) |
+| getCustomerInsights | `assertPermission('statistics')` | — | [actions/analytics.ts:892](../../app/actions/analytics.ts#L892) |
+| getWeekdayActivity | `assertPermission('statistics')` | — | [actions/analytics.ts:962](../../app/actions/analytics.ts#L962) |
+| getAbandonedCartStats | `assertPermission('statistics')` | — | [actions/analytics.ts:984](../../app/actions/analytics.ts#L984) |
+| resetAnalyticsTraffic | `assertWritePermission('settings')` | analytics_events, geo_cache, products | [actions/analytics.ts:1015](../../app/actions/analytics.ts#L1015) |
+| getProductAnalytics | `assertPermission('products')` | — | [actions/analytics.ts:1062](../../app/actions/analytics.ts#L1062) |
+| getProductViewCounts | `assertPermission('products')` | — | [actions/analytics.ts:1110](../../app/actions/analytics.ts#L1110) |
+| getCampaignReport | `assertPermission('statistics')` | — | [actions/analytics.ts:1185](../../app/actions/analytics.ts#L1185) |
+| saveCampaignSpend | `assertWritePermission('statistics')` | store_settings | [actions/analytics.ts:1232](../../app/actions/analytics.ts#L1232) |
+| getCheckoutFunnel | `assertPermission('statistics')` | — | [actions/analytics.ts:1271](../../app/actions/analytics.ts#L1271) |
 | getArticleCategories | `assertPermission('articles')` | — | [actions/articles.ts:49](../../app/actions/articles.ts#L49) |
 | getArticles | `assertPermission('articles')` | — | [actions/articles.ts:60](../../app/actions/articles.ts#L60) |
 | getArticleById | `assertPermission('articles')` | — | [actions/articles.ts:82](../../app/actions/articles.ts#L82) |
