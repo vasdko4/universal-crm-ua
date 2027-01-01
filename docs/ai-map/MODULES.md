@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11665 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11666 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4916 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2965 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
@@ -14,7 +14,7 @@
 | [payments](#payments) | 28 | 5787 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 24 | 3310 | 96 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, i18n и ещё 6 |
 | [prom](#prom) | 18 | 3863 | 98 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
-| [rozetka](#rozetka) | 2 | 906 | 27 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
+| [rozetka](#rozetka) | 2 | 1198 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5384 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 910 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9918 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
@@ -60,7 +60,7 @@
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2134 | 2 |  |
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
-| [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 320 | 4 |  |
+| [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 321 | 4 |  |
 | [i18n/server.ts](../../lib/i18n/server.ts) | 31 | 2 |  |
 | [i18n/setup-locale.ts](../../lib/i18n/setup-locale.ts) | 44 | 4 |  |
 | [i18n/setup.ts](../../lib/i18n/setup.ts) | 506 | 1 |  |
@@ -366,8 +366,8 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 472 | 6 |  |
-| [rozetka-import/scraper.ts](../../lib/rozetka-import/scraper.ts) | 434 | 21 | Scrapes a Rozetka seller's public storefront |
+| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 498 | 6 |  |
+| [rozetka-import/scraper.ts](../../lib/rozetka-import/scraper.ts) | 700 | 34 | Imports a Rozetka seller's products |
 
 ## analytics
 

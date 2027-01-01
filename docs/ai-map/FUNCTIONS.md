@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2872. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2885. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 291 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 295 | function | 1 |  |
-| PAIRS | 298 | function | 1 |  |
-| **serverMessage** | 306 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 292 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 296 | function | 1 |  |
+| PAIRS | 299 | function | 1 |  |
+| **serverMessage** | 307 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -606,7 +606,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fetchWithTimeout** | 12 | function | 9 | fetch() with a hard timeout and a labeled error. |
+| **fetchWithTimeout** | 12 | function | 10 | fetch() with a hard timeout and a labeled error. |
 
 ### lib/net/cloudflare-ips.ts
 
@@ -1508,7 +1508,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **readCappedText** | 53 | function | 2 | Reads a fetch Response body as text with a hard byte cap. |
+| **readCappedText** | 53 | function | 3 | Reads a fetch Response body as text with a hard byte cap. |
 | **sanitizePromUrl** | 94 | function | 2 | Rebuild a Prom.ua URL from host *literals* (never interpolate the parsed hostname). |
 | **isAllowedPromUrl** | 122 | function | 1 |  |
 | fetchHtml | 168 | function | 2 | Fetch a Prom.ua URL as a signed-out browser, validating every redirect. |
@@ -1519,8 +1519,8 @@
 | getProductCard | 283 | function | 1 |  |
 | getVariationItems | 295 | function | 1 | Reads the size/color siblings from `window.ApolloCacheState`'s ProductVariationQuery, embedded on every product page that has a choice (e.g. |
 | parseProductCard | 318 | function | 1 |  |
-| **toSafePrice** | 354 | function | 3 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
-| **honestOldPrice** | 364 | function | 2 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
+| **toSafePrice** | 354 | function | 4 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
+| **honestOldPrice** | 364 | function | 3 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
 | cutPromCta | 373 | function | 1 | Drop Prom.ua marketplace leftovers from &lt;title> / meta description. |
 | splitTitleParts | 382 | function | 1 |  |
 | **stripPromMarketplaceCopy** | 400 | function | 2 |  |
@@ -1621,38 +1621,51 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **startRozetkaImport** | 66 | function | 1 | Starts a Rozetka seller import: discovers product links, returns a task id to poll. |
-| ensureCategoryLevel | 129 | function | 1 | Finds or creates one category level, serialized like the Prom importer. |
-| ensureCategoryPath | 174 | function | 1 |  |
-| **continueRozetkaImport** | 187 | function | 1 | Processes the next small batch. |
-| runImportBatch | 211 | function | 1 |  |
-| **getUnfinishedRozetkaImports** | 464 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
+| **startRozetkaImport** | 69 | function | 1 | Starts a Rozetka seller import: discovers product links, returns a task id to poll. |
+| ensureCategoryLevel | 155 | function | 1 | Finds or creates one category level, serialized like the Prom importer. |
+| ensureCategoryPath | 200 | function | 1 |  |
+| **continueRozetkaImport** | 213 | function | 1 | Processes the next small batch. |
+| runImportBatch | 237 | function | 1 |  |
+| **getUnfinishedRozetkaImports** | 490 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
 
 ### lib/rozetka-import/scraper.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sanitizeRozetkaUrl** | 36 | function | 4 | Rebuild a Rozetka URL from host literals (never interpolate the parsed hostname) — same SSRF pattern as sanitizePromUrl. |
-| **isAllowedRozetkaUrl** | 60 | function | 0 |  |
-| **isRozetkaSellerGoodsUrl** | 65 | function | 1 | Seller goods URL: /ua/seller/&lt;slug>/goods/ or /seller/&lt;slug>/goods/. |
-| **rozetkaSku** | 96 | function | 1 | SKU the importer stores: stable dedup key across re-imports. |
-| fetchHtml | 100 | function | 2 |  |
-| **parseListingHtml** | 137 | function | 1 | Product links on a listing page. |
-| **listingPageUrls** | 151 | function | 1 | Next listing page URLs to try, most likely first. |
-| **fetchListingPage** | 160 | function | 1 |  |
-| stripTags | 170 | function | 3 |  |
-| paragraphsToHtml | 184 | function | 1 |  |
-| **extractJsonLd** | 196 | function | 2 | All JSON-LD blocks of the page, flattened (arrays and @graph included). |
-| asRecord | 219 | function | 2 |  |
-| jsonLdProduct | 223 | function | 1 |  |
-| jsonLdBreadcrumbs | 232 | function | 1 |  |
-| **parsePriceText** | 244 | function | 1 |  |
-| **availabilityFromText** | 249 | function | 1 |  |
-| **parseGalleryImages** | 260 | function | 1 | Gallery images on Rozetka's content CDN, largest known size, deduped. |
-| **parseCharacteristics** | 273 | function | 2 | Characteristics from dt/dd pairs or name/value list items. |
-| htmlPrice | 291 | function | 1 |  |
-| **parseProductHtml** | 303 | function | 1 | Parse one product page (either language) into the shared shape. |
-| **fetchRozetkaProductDetailed** | 387 | function | 1 | Fetches one product (uk + ru). |
+| **sanitizeRozetkaUrl** | 42 | function | 6 | Rebuild a Rozetka URL from host literals (never interpolate the parsed hostname) — same SSRF pattern as sanitizePromUrl. |
+| **isAllowedRozetkaUrl** | 72 | function | 0 |  |
+| **isRozetkaSellerGoodsUrl** | 77 | function | 1 | Seller goods URL: /ua/seller/&lt;slug>/goods/ or /seller/&lt;slug>/goods/. |
+| **rozetkaSku** | 110 | function | 1 | SKU the importer stores: stable dedup key across re-imports. |
+| fetchHtml | 114 | function | 2 |  |
+| **parseListingHtml** | 151 | function | 1 | Product links on a listing page. |
+| **listingPageUrls** | 165 | function | 1 | Next listing page URLs to try, most likely first. |
+| **fetchListingPage** | 174 | function | 1 |  |
+| stripTags | 184 | function | 5 |  |
+| paragraphsToHtml | 198 | function | 2 |  |
+| **extractJsonLd** | 210 | function | 2 | All JSON-LD blocks of the page, flattened (arrays and @graph included). |
+| asRecord | 233 | function | 6 |  |
+| jsonLdProduct | 237 | function | 1 |  |
+| jsonLdBreadcrumbs | 246 | function | 1 |  |
+| **parsePriceText** | 258 | function | 1 |  |
+| **availabilityFromText** | 263 | function | 1 |  |
+| **parseGalleryImages** | 274 | function | 1 | Gallery images on Rozetka's content CDN, largest known size, deduped. |
+| **parseCharacteristics** | 287 | function | 2 | Characteristics from dt/dd pairs or name/value list items. |
+| htmlPrice | 305 | function | 1 |  |
+| **parseProductHtml** | 317 | function | 1 | Parse one product page (either language) into the shared shape. |
+| apiUrl | 397 | function | 3 |  |
+| fetchJson | 402 | function | 3 |  |
+| dataRecord | 427 | function | 3 |  |
+| **parseSearchApiResponse** | 433 | function | 1 | Goods ids + pagination from one search API response. |
+| **availabilityFromApi** | 448 | function | 1 |  |
+| **parseProductApiMain** | 469 | function | 1 | product-api get-main payload (one language). |
+| **parseProductApiDescription** | 499 | function | 1 | product-api get-goods-description payload -> description HTML. |
+| **parseProductApiCharacteristics** | 505 | function | 1 | product-api get-characteristic payload -> name/value pairs. |
+| fetchProductApiMain | 526 | function | 2 |  |
+| **resolveRozetkaSellerId** | 534 | function | 1 | Numeric seller_id for one known product id (slug alone does not resolve). |
+| **sellerIdFromUrl** | 539 | function | 1 | Explicit ?seller_id=&lt;id> on the seller URL, when the admin added it. |
+| **fetchSellerProductIdsViaApi** | 560 | function | 1 | All product ids of a seller via the search API (ids only; details come from product-api). |
+| fetchRozetkaProductViaApi | 591 | function | 1 | One product via product-api in both locales; null when API fails. |
+| **fetchRozetkaProductDetailed** | 649 | function | 1 | Fetches one product (uk + ru): JSON API first, storefront HTML as fallback. |
 
 ## analytics — Аналитика и реклама
 

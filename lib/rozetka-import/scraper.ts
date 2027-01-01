@@ -1,20 +1,26 @@
-// Scrapes a Rozetka seller's public storefront
-// (https://rozetka.com.ua/ua/seller/<slug>/goods/) — product list with
-// pagination, then each product page. No login/API key: only public pages.
+// Imports a Rozetka seller's products
+// (https://rozetka.com.ua/ua/seller/<slug>/goods/). No login/API key.
 //
-// Rozetka product pages carry a JSON-LD Product block (name, description,
-// image, offers.price, offers.availability) — that is the primary source.
-// Fallbacks, in order: window.__INITIAL_STATE__-style embedded JSON (deep
-// search for price fields), then plain HTML patterns (price blocks,
-// availability text, gallery images on content*.rozetka.com.ua,
-// characteristics dt/dd pairs, breadcrumbs).
+// Primary path is Rozetka's public JSON backends, which answer from
+// datacenter IPs where the storefront HTML is Cloudflare-challenged
+// (verified live 2027-01-01, seller kraftdm; endpoint shapes cross-checked
+// against the MIT-licensed rozetka-mcp project, github.com/sdziupin):
+//   search.rozetka.com.ua/<lang>/search/api/v6/  — goods ids; the seller
+//     filter is the numeric seller_id (slug alone does not resolve), and a
+//     non-empty text query is required, so seller goods are enumerated by
+//     a dictionary of broad terms and deduped by id.
+//   product-api.rozetka.com.ua/v4/goods/get-main | get-goods-description |
+//     get-characteristic — title/price/old price/sell_status/isPreorder/
+//     images/breadcrumbs/seller_id, description, characteristics.
+// Language is the lang query parameter (ua|ru) on product-api and the
+// /ua|/ru path segment on search; both locales are fetched, ru falls back
+// to uk when missing. xl-catalog-api/common-api are Cloudflare-challenged
+// from datacenter IPs (403 live) and are not used.
 //
-// Verified live 2027-01-01 against seller kraftdm (Крафт-Дім) through a
-// browser fetch: listing cards show old price, price and
-// «Є в наявності»/«Передзамовлення»; product URL is /ua/<id>/p<id>/ and the
-// page JSON-LD gives price 33000 UAH + InStock for p649133879. A direct
-// curl from a datacenter IP gets a Cloudflare challenge (403) — the import
-// therefore reports fetch failures honestly instead of pretending.
+// HTML scraping of the storefront (JSON-LD Product, price blocks, gallery,
+// dt/dd characteristics) stays as fallback when the JSON API fails, and
+// as the seller_id resolver: one listing product id -> get-main seller_id.
+// A seller URL may also carry ?seller_id=<id> explicitly.
 
 import { decodeHtmlEntities } from '@/lib/html-entities'
 import { fetchWithTimeout } from '@/lib/http'
@@ -27,7 +33,7 @@ const USER_AGENT =
 const MAX_REDIRECTS = 5
 
 const SAFE_PATH = /^\/[A-Za-z0-9/._\-]*$/
-const SAFE_SEARCH = /^\?[A-Za-z0-9=&._\-]*$/
+const SAFE_SEARCH = /^\?[A-Za-z0-9=&._\-+%]*$/
 
 /**
  * Rebuild a Rozetka URL from host literals (never interpolate the parsed
@@ -52,6 +58,12 @@ export function sanitizeRozetkaUrl(value: string): string | null {
       return `https://rozetka.com.ua${path}${search}`
     case 'www.rozetka.com.ua':
       return `https://www.rozetka.com.ua${path}${search}`
+    // Public JSON backends only; xl-catalog-api/common-api stay out
+    // (Cloudflare-challenged from datacenter IPs anyway).
+    case 'search.rozetka.com.ua':
+      return `https://search.rozetka.com.ua${path}${search}`
+    case 'product-api.rozetka.com.ua':
+      return `https://product-api.rozetka.com.ua${path}${search}`
     default:
       return null
   }
@@ -87,6 +99,8 @@ export type RozetkaProduct = {
   categoriesRu: string[]
   brand: string
   attributesUk: { name: string; value: string }[]
+  /** Same characteristics in Russian; the DB stores one language (uk). */
+  attributesRu: { name: string; value: string }[]
   metaTitleUk: string
   metaDescriptionUk: string
   hasRu: boolean
@@ -296,7 +310,7 @@ function htmlPrice(html: string, classNeedle: string): number | null {
 
 export type ParsedRozetkaPage = Omit<
   RozetkaProduct,
-  'nameRu' | 'descriptionRu' | 'categoriesRu' | 'hasRu'
+  'nameRu' | 'descriptionRu' | 'categoriesRu' | 'attributesRu' | 'hasRu'
 > & { name: string; description: string; categories: string[] }
 
 /** Parse one product page (either language) into the shared shape. */
@@ -376,18 +390,269 @@ export function parseProductHtml(html: string, fallbackId: number): ParsedRozetk
   }
 }
 
+// ---------- public JSON API (primary path) ----------
+
+export type RozetkaLang = 'ua' | 'ru'
+
+function apiUrl(host: 'search.rozetka.com.ua' | 'product-api.rozetka.com.ua', path: string, params: Record<string, string>): string {
+  const qs = new URLSearchParams({ 'front-type': 'xl', country: 'UA', ...params })
+  return `https://${host}${path}?${qs.toString()}`
+}
+
+async function fetchJson(url: string): Promise<unknown | null> {
+  const safeUrl = sanitizeRozetkaUrl(url)
+  if (!safeUrl) return null
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetchWithTimeout(safeUrl, {
+        headers: {
+          'user-agent': USER_AGENT,
+          accept: 'application/json',
+          referer: 'https://rozetka.com.ua/ua/',
+        },
+        redirect: 'manual',
+        timeoutMs: 20_000,
+        label: 'Rozetka import API fetch',
+      })
+      if (res.ok) return JSON.parse(await readCappedText(res, safeUrl)) as unknown
+      if (res.status === 404 || res.status === 400) return null
+    } catch {
+      // retry once below
+    }
+    await new Promise((r) => setTimeout(r, 1000 * attempt))
+  }
+  return null
+}
+
+function dataRecord(json: unknown): Record<string, unknown> | null {
+  const root = asRecord(json)
+  return asRecord(root?.data) ?? root
+}
+
+/** Goods ids + pagination from one search API response. */
+export function parseSearchApiResponse(json: unknown): { ids: number[]; totalPages: number; found: number } {
+  const data = dataRecord(json)
+  const goods = Array.isArray(data?.goods) ? data.goods : []
+  const ids = goods
+    .map((g) => Number(asRecord(g)?.id))
+    .filter((id) => Number.isSafeInteger(id) && id > 0)
+  const pagination = asRecord(data?.pagination)
+  const quantities = asRecord(data?.quantities)
+  return {
+    ids,
+    totalPages: Number(pagination?.total_pages) || 0,
+    found: Number(quantities?.goods_quantity_found) || ids.length,
+  }
+}
+
+export function availabilityFromApi(main: Record<string, unknown>): RozetkaAvailability {
+  if (main.isPreorder === true) return 'preorder'
+  const sell = String(main.sell_status ?? '').toLowerCase()
+  if (sell === 'available') return 'in_stock'
+  if (sell === 'preorder' || sell === 'pre_order') return 'preorder'
+  return 'out_of_stock'
+}
+
+export type ParsedRozetkaApiMain = {
+  rozetkaId: number
+  sellerId: number | null
+  name: string
+  price: number | null
+  oldPrice: number | null
+  availability: RozetkaAvailability
+  images: string[]
+  categories: string[]
+  brand: string
+}
+
+/** product-api get-main payload (one language). */
+export function parseProductApiMain(json: unknown, fallbackId: number): ParsedRozetkaApiMain | null {
+  const d = dataRecord(json)
+  if (!d) return null
+  const name = String(d.title ?? '').trim()
+  if (!name) return null
+  const price = toSafePrice(d.price as number | string | undefined)
+  const images: string[] = []
+  for (const im of Array.isArray(d.images) ? d.images : []) {
+    const rec = asRecord(im)
+    const url = String(asRecord(rec?.original)?.url ?? asRecord(rec?.big)?.url ?? '')
+    if (/^https:\/\/content\d*\.rozetka\.com\.ua\//.test(url) && !images.includes(url)) images.push(url)
+  }
+  const crumbs = (Array.isArray(d.breadcrumbs) ? d.breadcrumbs : [])
+    .map((c) => String(asRecord(c)?.title ?? '').trim())
+    .filter(Boolean)
+  return {
+    rozetkaId: Number(d.id) || fallbackId,
+    sellerId: Number(d.seller_id) || null,
+    name,
+    price,
+    oldPrice: honestOldPrice(price, toSafePrice(d.old_price as number | string | undefined)),
+    availability: availabilityFromApi(d),
+    images: images.slice(0, 20),
+    // Breadcrumbs are root-first category names (no product at the end).
+    categories: crumbs.filter((c) => !/^(rozetka|головна|главная)$/i.test(c)).slice(-3),
+    brand: String(d.brand_name ?? d.brand ?? '').trim(),
+  }
+}
+
+/** product-api get-goods-description payload -> description HTML. */
+export function parseProductApiDescription(json: unknown): string {
+  const text = String(dataRecord(json)?.text ?? '').trim()
+  return text ? paragraphsToHtml(text.includes('<') ? text : stripTags(text)) : ''
+}
+
+/** product-api get-characteristic payload -> name/value pairs. */
+export function parseProductApiCharacteristics(json: unknown): { name: string; value: string }[] {
+  const root = asRecord(json)
+  const groups = Array.isArray(root?.data) ? root.data : []
+  const out: { name: string; value: string }[] = []
+  const seen = new Set<string>()
+  for (const group of groups) {
+    for (const option of Array.isArray(asRecord(group)?.options) ? (asRecord(group)!.options as unknown[]) : []) {
+      const o = asRecord(option)
+      const name = String(o?.title ?? '').trim()
+      const values = (Array.isArray(o?.values) ? o.values : [])
+        .map((v) => String(asRecord(v)?.title ?? '').trim())
+        .filter(Boolean)
+      const value = values.join(', ')
+      if (!name || !value || seen.has(name.toLowerCase())) continue
+      seen.add(name.toLowerCase())
+      out.push({ name, value })
+    }
+  }
+  return out.slice(0, 60)
+}
+
+async function fetchProductApiMain(id: number, lang: RozetkaLang): Promise<ParsedRozetkaApiMain | null> {
+  const json = await fetchJson(
+    apiUrl('product-api.rozetka.com.ua', '/v4/goods/get-main', { lang, goodsId: String(id) }),
+  )
+  return json ? parseProductApiMain(json, id) : null
+}
+
+/** Numeric seller_id for one known product id (slug alone does not resolve). */
+export async function resolveRozetkaSellerId(productId: number): Promise<number | null> {
+  return (await fetchProductApiMain(productId, 'ua'))?.sellerId ?? null
+}
+
+/** Explicit ?seller_id=<id> on the seller URL, when the admin added it. */
+export function sellerIdFromUrl(value: string): number | null {
+  const safe = sanitizeRozetkaUrl(value)
+  if (!safe) return null
+  const id = Number(new URL(safe).searchParams.get('seller_id'))
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
+
+// Search requires a non-empty text query even with seller_id, so seller
+// goods are enumerated with broad terms and deduped. Furniture-heavy
+// (the known seller) plus generic catalogue words; each term paginates.
+export const SELLER_SEARCH_TERMS = [
+  'меблів', 'диван', 'ліжко', 'крісло', 'комплект', 'стіл', 'стілець', 'шафа',
+  'комод', 'тумба', 'куточок', 'тахта', 'пуф', 'матрац', 'полиця', 'дзеркало',
+  'стелаж', 'вішалка', 'велюр', 'см', 'механізм', 'розкладний', 'спальне',
+  'кухонний', 'товар', 'набір', 'модель', 'колір', 'розмір', 'матеріал',
+]
+
+/**
+ * All product ids of a seller via the search API (ids only; details come
+ * from product-api). Returns [] when the API does not answer.
+ */
+export async function fetchSellerProductIdsViaApi(
+  sellerId: number,
+  maxProducts: number,
+): Promise<RozetkaListItem[]> {
+  const seen = new Map<number, RozetkaListItem>()
+  for (const term of SELLER_SEARCH_TERMS) {
+    if (seen.size >= maxProducts) break
+    for (let page = 1; page <= 20 && seen.size < maxProducts; page++) {
+      const json = await fetchJson(
+        apiUrl('search.rozetka.com.ua', '/ua/search/api/v6/', {
+          lang: 'ua',
+          page: String(page),
+          seller_id: String(sellerId),
+          text: term,
+          redirected: '1',
+        }),
+      )
+      if (!json) break
+      const { ids, totalPages } = parseSearchApiResponse(json)
+      for (const id of ids) {
+        if (!seen.has(id)) seen.set(id, { id, path: `/ua/${id}/p${id}/` })
+      }
+      if (page >= totalPages || ids.length === 0) break
+      await new Promise((r) => setTimeout(r, 250))
+    }
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  return Array.from(seen.values()).slice(0, maxProducts)
+}
+
+/** One product via product-api in both locales; null when API fails. */
+async function fetchRozetkaProductViaApi(
+  item: RozetkaListItem,
+  skipRu: boolean,
+): Promise<RozetkaProduct | null> {
+  const [mainUk, descUkJson, charsUkJson] = await Promise.all([
+    fetchProductApiMain(item.id, 'ua'),
+    fetchJson(apiUrl('product-api.rozetka.com.ua', '/v4/goods/get-goods-description', { lang: 'ua', goodsId: String(item.id) })),
+    fetchJson(apiUrl('product-api.rozetka.com.ua', '/v4/goods/get-characteristic', { lang: 'ua', goodsId: String(item.id) })),
+  ])
+  if (!mainUk) return null
+
+  let mainRu: ParsedRozetkaApiMain | null = null
+  let descriptionRu = ''
+  let attributesRu: { name: string; value: string }[] = []
+  if (!skipRu) {
+    const [ruMain, descRuJson, charsRuJson] = await Promise.all([
+      fetchProductApiMain(item.id, 'ru'),
+      fetchJson(apiUrl('product-api.rozetka.com.ua', '/v4/goods/get-goods-description', { lang: 'ru', goodsId: String(item.id) })),
+      fetchJson(apiUrl('product-api.rozetka.com.ua', '/v4/goods/get-characteristic', { lang: 'ru', goodsId: String(item.id) })),
+    ])
+    mainRu = ruMain
+    descriptionRu = descRuJson ? parseProductApiDescription(descRuJson) : ''
+    attributesRu = charsRuJson ? parseProductApiCharacteristics(charsRuJson) : []
+  }
+
+  const descriptionUk = descUkJson ? parseProductApiDescription(descUkJson) : ''
+  const attributesUk = charsUkJson ? parseProductApiCharacteristics(charsUkJson) : []
+  const hasRu = mainRu !== null && mainRu.name !== mainUk.name
+  return {
+    rozetkaId: mainUk.rozetkaId || item.id,
+    nameUk: mainUk.name,
+    nameRu: mainRu?.name || mainUk.name,
+    descriptionUk,
+    descriptionRu: descriptionRu || descriptionUk,
+    price: mainUk.price,
+    oldPrice: mainUk.oldPrice,
+    availability: mainUk.availability,
+    images: mainUk.images,
+    categoriesUk: mainUk.categories,
+    categoriesRu: mainRu?.categories?.length ? mainRu.categories : mainUk.categories,
+    brand: mainUk.brand,
+    attributesUk,
+    attributesRu: attributesRu.length ? attributesRu : attributesUk,
+    metaTitleUk: mainUk.name.slice(0, 255),
+    metaDescriptionUk: stripTags(descriptionUk).slice(0, 300),
+    hasRu,
+  }
+}
+
 export type FetchRozetkaResult =
   | { ok: true; product: RozetkaProduct }
   | { ok: false; reason: string; url: string }
 
 /**
- * Fetches one product (uk + ru). The uk path comes from the listing;
- * the ru page is the same path without the /ua prefix.
+ * Fetches one product (uk + ru): JSON API first, storefront HTML as
+ * fallback. The uk path comes from the listing; the ru page is the same
+ * path without the /ua prefix.
  */
 export async function fetchRozetkaProductDetailed(
   item: RozetkaListItem,
   skipRu = false,
 ): Promise<FetchRozetkaResult> {
+  const viaApi = await fetchRozetkaProductViaApi(item, skipRu).catch(() => null)
+  if (viaApi) return { ok: true, product: viaApi }
+
   const ukPath = item.path.startsWith('/ua/') ? item.path : `/ua${item.path}`
   const urlUk = `https://rozetka.com.ua${ukPath}`
   const fetchedUk = await fetchHtml(urlUk).catch(() => null)
@@ -426,6 +691,7 @@ export async function fetchRozetkaProductDetailed(
       categoriesRu: ru?.categories?.length ? ru.categories : uk.categories,
       brand: uk.brand,
       attributesUk: attributes,
+      attributesRu: attributes,
       metaTitleUk: uk.metaTitleUk,
       metaDescriptionUk: uk.metaDescriptionUk,
       hasRu: ru !== null,

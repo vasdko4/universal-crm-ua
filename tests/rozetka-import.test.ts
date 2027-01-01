@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  availabilityFromApi,
   availabilityFromText,
   isAllowedRozetkaUrl,
   isRozetkaSellerGoodsUrl,
@@ -8,9 +9,14 @@ import {
   parseGalleryImages,
   parseListingHtml,
   parsePriceText,
+  parseProductApiCharacteristics,
+  parseProductApiDescription,
+  parseProductApiMain,
   parseProductHtml,
+  parseSearchApiResponse,
   rozetkaSku,
   sanitizeRozetkaUrl,
+  sellerIdFromUrl,
 } from '@/lib/rozetka-import/scraper'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
 
@@ -175,5 +181,140 @@ describe('helpers', () => {
       buildAllowedImageUrl('https://content1.rozetka.com.ua/goods/images/big/702121307.jpg'),
     ).toBe('https://content1.rozetka.com.ua/goods/images/big/702121307.jpg')
     expect(buildAllowedImageUrl('https://content9.rozetka.com.ua/goods/images/big/1.jpg')).toBeNull()
+  })
+})
+
+// JSON API fixtures from live responses 2027-01-01 (seller kraftdm,
+// product 649133879): search ids-only goods, product-api get-main /
+// description / characteristic in ua and ru (lang query parameter).
+const SEARCH_API = {
+  data: {
+    quantities: { goods_quantity_found: 41, goods_quantity_total_found: 41 },
+    pagination: { page_size: 60, shown_page: 1, total_pages: 1 },
+    goods: [{ id: 649133879, relevance: null }, { id: 649133885, relevance: null }],
+  },
+}
+
+const MAIN_UK = {
+  data: {
+    id: 649133879,
+    title: 'Диван Лотос 250×100 — прямий розкладний світло-бежевий диван велюр',
+    price: 33000,
+    old_price: 35499,
+    href: 'https://rozetka.com.ua/ua/649133879/p649133879/',
+    sell_status: 'available',
+    status: 'active',
+    seller_id: 297584,
+    isPreorder: false,
+    brand_name: null,
+    breadcrumbs: [
+      { id: 2394287, title: 'Товари для дому' },
+      { id: 152458, title: 'Меблі' },
+      { id: 4627575, title: 'Дивани' },
+    ],
+    images: [
+      { id: 1, original: { url: 'https://content1.rozetka.com.ua/goods/images/original/702121307.jpg' } },
+      { id: 2, original: { url: 'https://content2.rozetka.com.ua/goods/images/original/702121308.jpg' } },
+    ],
+  },
+}
+
+const MAIN_RU = {
+  data: {
+    ...MAIN_UK.data,
+    title: 'Диван Лотос 250×100 — прямой раскладной светло-бежевый диван велюр',
+    href: 'https://rozetka.com.ua/649133879/p649133879/',
+    breadcrumbs: [
+      { id: 2394287, title: 'Товары для дома' },
+      { id: 152458, title: 'Мебель' },
+      { id: 4627575, title: 'Диваны' },
+    ],
+  },
+}
+
+const CHARS_UK = {
+  data: [
+    {
+      group_id: 0,
+      groupTitle: '',
+      options: [
+        { id: 96384, title: 'Тип', values: [{ title: 'Прямий диван', id: 507851 }] },
+        { id: 96286, title: 'Ширина', values: [{ title: '250 см', id: 1 }] },
+      ],
+    },
+  ],
+}
+
+const CHARS_RU = {
+  data: [
+    {
+      group_id: 0,
+      groupTitle: '',
+      options: [
+        { id: 96384, title: 'Тип', values: [{ title: 'Прямой диван', id: 507851 }] },
+        { id: 96286, title: 'Ширина', values: [{ title: '250 см', id: 1 }] },
+      ],
+    },
+  ],
+}
+
+describe('JSON API parsing', () => {
+  it('parses search ids and pagination', () => {
+    expect(parseSearchApiResponse(SEARCH_API)).toEqual({
+      ids: [649133879, 649133885],
+      totalPages: 1,
+      found: 41,
+    })
+    expect(parseSearchApiResponse({ data: { goods: [], pagination: { total_pages: 0 } } }).ids).toEqual([])
+  })
+
+  it('maps get-main in both locales (ua and ru titles/categories)', () => {
+    const uk = parseProductApiMain(MAIN_UK, 649133879)!
+    expect(uk.name).toContain('прямий розкладний')
+    expect(uk.price).toBe(33000)
+    expect(uk.oldPrice).toBe(35499)
+    expect(uk.availability).toBe('in_stock')
+    expect(uk.sellerId).toBe(297584)
+    expect(uk.categories).toEqual(['Товари для дому', 'Меблі', 'Дивани'])
+    expect(uk.images).toHaveLength(2)
+
+    const ru = parseProductApiMain(MAIN_RU, 649133879)!
+    expect(ru.name).toContain('прямой раскладной')
+    expect(ru.categories).toEqual(['Товары для дома', 'Мебель', 'Диваны'])
+    expect(ru.price).toBe(uk.price)
+  })
+
+  it('maps preorder and out-of-stock from sell_status/isPreorder', () => {
+    expect(availabilityFromApi({ sell_status: 'available', isPreorder: true })).toBe('preorder')
+    expect(availabilityFromApi({ sell_status: 'available' })).toBe('in_stock')
+    expect(availabilityFromApi({ sell_status: 'unavailable' })).toBe('out_of_stock')
+    expect(availabilityFromApi({})).toBe('out_of_stock')
+  })
+
+  it('parses description and characteristics in both locales', () => {
+    expect(parseProductApiDescription({ data: { text: '<p>Диван «Лотос»</p>' } })).toContain('Лотос')
+    expect(parseProductApiDescription({ data: { text: '<p>Диван «Лотос»</p>' } })).toContain('<p>')
+    expect(parseProductApiCharacteristics(CHARS_UK)).toEqual([
+      { name: 'Тип', value: 'Прямий диван' },
+      { name: 'Ширина', value: '250 см' },
+    ])
+    expect(parseProductApiCharacteristics(CHARS_RU)).toEqual([
+      { name: 'Тип', value: 'Прямой диван' },
+      { name: 'Ширина', value: '250 см' },
+    ])
+  })
+
+  it('allows only the two JSON API hosts and reads explicit seller_id', () => {
+    expect(
+      sanitizeRozetkaUrl('https://search.rozetka.com.ua/ua/search/api/v6/?text=%D0%B4%D0%B8%D0%B2%D0%B0%D0%BD&seller_id=297584'),
+    ).toContain('search.rozetka.com.ua')
+    expect(
+      sanitizeRozetkaUrl('https://product-api.rozetka.com.ua/v4/goods/get-main?goodsId=649133879&lang=ru'),
+    ).toContain('product-api.rozetka.com.ua')
+    expect(sanitizeRozetkaUrl('https://xl-catalog-api.rozetka.com.ua/v4/goods/getDetails')).toBeNull()
+    expect(sanitizeRozetkaUrl('https://common-api.rozetka.com.ua/v2/seller/info')).toBeNull()
+    expect(sellerIdFromUrl('https://rozetka.com.ua/ua/seller/kraftdm/goods/?seller_id=297584')).toBe(297584)
+    expect(sellerIdFromUrl('https://rozetka.com.ua/ua/seller/kraftdm/goods/')).toBeNull()
+    expect(isRozetkaSellerGoodsUrl('https://rozetka.com.ua/ua/seller/kraftdm/goods/?seller_id=297584')).toBe(true)
   })
 })
