@@ -71,6 +71,8 @@ body:has([data-style='minimal']) {
     font-family: var(--font-display), var(--font-text), sans-serif;
     font-weight: var(--display-weight);
     letter-spacing: var(--display-tracking);
+    /* Playfair and others set 90×100 in old-style figures of different height. */
+    font-variant-numeric: lining-nums;
   }
 
   & .tpl-headline {
@@ -1560,6 +1562,99 @@ body:has([data-style='minimal']) {
   }
 }
 
+.tpl-room.tpl-room {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 96rem;
+  padding: 0 0 1.75rem;
+}
+.tpl-room-photo {
+  position: relative;
+  order: -1;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+}
+.tpl-room .tpl-room-photo > .tpl-pic {
+  border-radius: 0;
+}
+.tpl-room-tag {
+  display: none;
+}
+.tpl-room .tpl-room-copy {
+  align-items: flex-start;
+  padding-inline: 1.25rem;
+  text-align: left;
+
+  & .tpl-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 1.25rem;
+  }
+  & .tpl-btn {
+    flex: 1 1 auto;
+  }
+  /* The buttons must stay above the bottom bar of a phone. */
+  @media (max-width: 1023.98px) {
+    & .tpl-eyebrow {
+      display: none;
+    }
+    & .tpl-headline {
+      margin-top: 0;
+    }
+    & .tpl-hero-text {
+      margin-top: 0.625rem;
+    }
+  }
+}
+.tpl-room-plain .tpl-room-copy {
+  padding-block: 2rem 0;
+}
+@media (min-width: 1024px) {
+  .tpl-room.tpl-room {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    align-items: center;
+    gap: 3.5rem;
+    padding: 1.5rem 1.5rem 1.5rem max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+  }
+  .tpl-room-plain.tpl-room-plain {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 4rem;
+  }
+  .tpl-room .tpl-room-photo > .tpl-pic {
+    border-radius: var(--radius);
+  }
+  .tpl-room-photo {
+    order: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 74svh;
+    width: 100%;
+  }
+  .tpl-room .tpl-room-copy {
+    padding-inline: 0;
+
+    & .tpl-btn {
+      flex: none;
+    }
+    & .tpl-actions {
+      margin-top: 2rem;
+    }
+  }
+  .tpl-room-tag {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    display: flex;
+    width: min(21rem, calc(100% - 2.5rem));
+    align-items: center;
+    gap: 1rem;
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--card-foreground);
+    padding: 0.875rem 1.125rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.14);
+  }
+}
+
 .tpl-ticket {
   display: flex;
   align-items: center;
@@ -1905,6 +2000,154 @@ body:has([data-style='minimal']) {
   }
 }
 
+/* Photos of rooms: a wide tile filled by a blurred copy of the same photo (PhotoFill). */
+[data-card='room'] {
+  & .tpl-fill.tpl-fill {
+    /* Stretched, not cropped: beside the photo lie its own edges, so white stays white. */
+    object-fit: fill;
+    filter: blur(8px);
+    transform: scale(1.06);
+  }
+  /* A chair on white reaches the edges of its photo: no dark marks beside it. */
+  & .tpl-fill.tpl-fill[data-shape='tall'] {
+    opacity: 0.3;
+  }
+  /* Almost the shape of the tile: a hair-thin strip around looks like a mistake. */
+  & .tpl-fill.tpl-fill[data-shape='near'] ~ img {
+    object-fit: cover;
+  }
+
+  & .tpl-card {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+  }
+  & .tpl-card-media,
+  & .tpl-cat-media {
+    margin: 0;
+    border-radius: var(--radius);
+  }
+  & .tpl-card-photo,
+  & .tpl-cat-media,
+  & .tpl-gallery {
+    aspect-ratio: 4 / 3;
+  }
+  & .tpl-card-body {
+    gap: 0.25rem;
+    padding: 0.75rem 0 0;
+  }
+  & .tpl-card-name {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  /* The line under the price says it, the photo stays clean. */
+  & .tpl-card-preorder {
+    display: none;
+  }
+  & .tpl-card-badges > span {
+    border-radius: 999px;
+  }
+  & .tpl-card-fav {
+    background: color-mix(in oklab, white 82%, transparent);
+    box-shadow: none;
+  }
+  & .tpl-card-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.125rem 0.5rem;
+    padding-top: 0;
+  }
+  & .tpl-card-prices {
+    grid-area: 1 / 1;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  & .tpl-card-buy {
+    grid-area: 1 / 2;
+    justify-self: end;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    padding: 0;
+  }
+  & .tpl-card-buy span {
+    display: none;
+  }
+  & .tpl-card-buy svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  & .tpl-card-stock {
+    grid-area: 2 / 1;
+    font-weight: 400;
+  }
+  & .tpl-card-foot > .tpl-card-oneclick {
+    display: none;
+  }
+
+  & .tpl-cat {
+    flex-basis: 62%;
+    text-align: left;
+  }
+  & .tpl-cat-label {
+    justify-content: flex-start;
+    padding-top: 0.625rem;
+  }
+  & .tpl-spotlight {
+    border-radius: var(--radius-2xl);
+  }
+  & .tpl-spotlight-media {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    aspect-ratio: 4 / 3;
+  }
+  & .tpl-spotlight-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: clamp(1.25rem, 5vw, 1.875rem);
+    line-height: 1.25;
+  }
+
+  & .product-grid,
+  & .grid:has(> .tpl-card) {
+    gap: 1.5rem 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    & .tpl-cat {
+      flex-basis: 34%;
+    }
+  }
+  @media (min-width: 1024px) {
+    & .product-grid,
+    & .grid:has(> .tpl-card) {
+      gap: 2.25rem 1.5rem;
+    }
+    & .tpl-card-name {
+      font-size: 0.9375rem;
+    }
+    & .tpl-card-foot > .tpl-card-oneclick {
+      display: inline-flex;
+      grid-area: 2 / 2;
+      width: auto;
+      height: 1.5rem;
+      padding: 0;
+    }
+    & .tpl-spotlight {
+      grid-template-columns: 1.25fr 1fr;
+    }
+    & .tpl-spotlight-body {
+      padding: 2.5rem 3rem;
+    }
+  }
+}
+
 /* ============================================================
    Signatures: one or two details that make templates of the same
    style recognisable beyond colour.
@@ -2061,16 +2304,11 @@ body:has([data-style='minimal']) {
 
 /* natural */
 [data-template='furniture'] {
-  & .tpl-pic,
-  & .tpl-cat-media,
-  & .tpl-spotlight-media {
-    border-radius: 0;
+  & .tpl-pic {
+    border-radius: var(--radius);
   }
-  & .tpl-cat {
-    text-align: left;
-  }
-  & .tpl-cat-label {
-    justify-content: flex-start;
+  & .tpl-header .tpl-catalog-btn {
+    border-radius: var(--btn-radius);
   }
 }
 [data-template='home'] {

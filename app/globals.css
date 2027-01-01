@@ -890,31 +890,31 @@ body:has([data-template='home']) {
 [data-template='furniture'],
 [data-palette='furniture'],
 body:has([data-template='furniture']) {
-  --background: oklch(0.955 0.012 75);
+  --background: oklch(0.984 0.005 80);
   --foreground: oklch(0.24 0.022 55);
-  --card: oklch(0.985 0.006 75);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.022 55);
-  --popover: oklch(0.985 0.006 75);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.022 55);
-  --primary: oklch(0.35 0.045 50);
+  --primary: oklch(0.34 0.045 52);
   --primary-foreground: oklch(0.99 0.004 90);
-  --secondary: oklch(0.92 0.018 75);
+  --secondary: oklch(0.948 0.012 78);
   --secondary-foreground: oklch(0.24 0.022 55);
-  --muted: oklch(0.92 0.018 75);
+  --muted: oklch(0.948 0.012 78);
   --muted-foreground: oklch(0.46 0.022 55);
-  --accent: oklch(0.908 0.022 75);
+  --accent: oklch(0.93 0.016 76);
   --accent-foreground: oklch(0.24 0.022 55);
   --destructive: oklch(0.52 0.2 27);
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.45 0.11 152);
-  --border: oklch(0.885 0.014 75);
-  --input: oklch(0.885 0.014 75);
-  --ring: oklch(0.35 0.045 50);
+  --border: oklch(0.9 0.01 78);
+  --input: oklch(0.88 0.012 78);
+  --ring: oklch(0.34 0.045 52);
   --pop: oklch(0.7 0.1 55);
   --pop-foreground: oklch(0.2 0.03 50);
   --deep: oklch(0.24 0.02 50);
   --deep-foreground: oklch(0.95 0.008 55);
-  --radius: 0.125rem;
+  --radius: 0.625rem;
 }
 
 /* Tools — брутальна чорно-жовта, щільна вітрина */

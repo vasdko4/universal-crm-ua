@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { PhotoFill } from '@/components/shop/photo-fill'
 import { LoadingImage } from '@/components/shop/loading-image'
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -115,6 +116,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
             }}
             className={cn('relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white dark:bg-card', src === selectedImage ? 'border-primary ring-2 ring-primary/25' : 'border-border', i === 0 && count % 2 === 1 && 'col-span-2')}
           >
+            <PhotoFill src={src} />
             <LoadingImage src={src} alt="" fill quality={85} sizes={i === 0 && count % 2 === 1 ? '50vw' : '25vw'} unoptimized={isProxiedMedia(src)} className="object-contain" />
           </button>
         ))}
@@ -169,7 +171,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
         role="region"
         aria-label={alt}
         aria-roledescription="carousel"
-        className={cn('group relative order-1 min-w-0 flex-1 aspect-square overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-card sm:aspect-[4/3]', beside ? 'lg:order-2' : 'flex-none')}
+        className={cn('tpl-gallery group relative order-1 min-w-0 flex-1 aspect-square overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-card sm:aspect-[4/3]', beside ? 'lg:order-2' : 'flex-none')}
       >
         {current ? (
           <button
@@ -181,6 +183,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
             className="relative block h-full w-full cursor-zoom-in touch-pan-y"
             aria-label={`${alt} — ${dict.product.enlargePhoto}`}
           >
+            <PhotoFill src={current} />
             <LoadingImage
               src={current || '/placeholder.svg'}
               alt={alt}

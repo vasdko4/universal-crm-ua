@@ -42,6 +42,7 @@ const HEROES: readonly (readonly [HeroLayout, ...Option[1]])[] = [
   ['index', 'Список категорій', 'Список категорий'],
   ['finder', 'Пошук і категорії', 'Поиск и категории'],
   ['fan', 'Віяло фото', 'Веер фото'],
+  ['room', 'Велике фото інтер’єру', 'Большое фото интерьера'],
 ]
 const CARDS: readonly (readonly [CardLayout, ...Option[1]])[] = [
   ['base', 'Звичайна', 'Обычная'],
@@ -49,6 +50,7 @@ const CARDS: readonly (readonly [CardLayout, ...Option[1]])[] = [
   ['center', 'Без рамки, по центру', 'Без рамки, по центру'],
   ['framed', 'У рамці', 'В рамке'],
   ['tint', 'На кольоровій підкладці', 'На цветной подложке'],
+  ['room', 'Широке фото без рамки', 'Широкое фото без рамки'],
 ]
 const options = (list: readonly (readonly [string, string, string])[]): readonly Option[] => [
   ASIS,

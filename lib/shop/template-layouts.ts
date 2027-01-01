@@ -16,6 +16,7 @@ export type HeroLayout =
   | 'index'
   | 'finder'
   | 'fan'
+  | 'room'
 
 /**
  * Desktop header arrangement, see components/shop/styled-header.tsx:
@@ -35,8 +36,9 @@ export type HeaderLayout = 'center' | 'inline' | 'stack' | 'split' | 'float' | '
  *  - center: no frame, centred text
  *  - framed: outlined card with a line between photo and text
  *  - tint: tinted card with the photo set into it
+ *  - room: no frame, wide photo of an interior, price with a round cart button
  */
-export type CardLayout = 'base' | 'quick' | 'center' | 'framed' | 'tint'
+export type CardLayout = 'base' | 'quick' | 'center' | 'framed' | 'tint' | 'room'
 
 export type TemplateLayout = { hero: HeroLayout; header: HeaderLayout; card: CardLayout }
 
@@ -79,7 +81,7 @@ const LAYOUTS: Record<Exclude<TemplateId, 'classic'>, TemplateLayout> = {
   forest: { hero: 'arches', header: 'center', card: 'base' },
   tea: { hero: 'stage', header: 'split', card: 'tint' },
   home: { hero: 'mosaic', header: 'float', card: 'base' },
-  furniture: { hero: 'showcase', header: 'split', card: 'framed' },
+  furniture: { hero: 'room', header: 'split', card: 'room' },
   garden: { hero: 'index', header: 'inline', card: 'quick' },
   fishing: { hero: 'fan', header: 'stack', card: 'tint' },
   // bold

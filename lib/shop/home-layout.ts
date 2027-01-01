@@ -25,7 +25,11 @@ export const HOME_SECTION_ORDER: Record<TemplateStyle, HomeSectionId[]> = {
 /** First screens that already list the categories: the tiles move below the products. */
 const LISTS_CATEGORIES: HeroLayout[] = ['index', 'finder']
 
+/** Goods follow the large photo at once, the plain text comes after them. */
+const ROOM_ORDER: HomeSectionId[] = ['categories', 'popular', 'benefits', 'spotlight', 'deal', 'discounts', 'all']
+
 export function homeSectionOrder(style: TemplateStyle, hero?: HeroLayout): HomeSectionId[] {
+  if (hero === 'room') return ROOM_ORDER
   const order = HOME_SECTION_ORDER[style]
   if (!hero || !LISTS_CATEGORIES.includes(hero)) return order
   const rest = order.filter((id) => id !== 'categories')
@@ -36,6 +40,22 @@ export function homeSectionOrder(style: TemplateStyle, hero?: HeroLayout): HomeS
 /** Cards per product row block: always a multiple of the grid columns. */
 export function homeRowSize(style: TemplateStyle): number {
   return style === 'market' ? 6 : 8
+}
+
+/**
+ * Tiles of a shop that sells one kind of goods: "Sofas" and "Beds" say more than the
+ * "Goods for home" above them. Too few of them = the top level, as everywhere.
+ */
+export function endCategories<T extends { id: number; parentId?: number | null }>(categories: T[]): T[] {
+  const parents = new Set(categories.map((c) => c.parentId))
+  const ends = categories.filter((c) => !parents.has(c.id))
+  return ends.length > 2 ? ends : categories.filter((c) => !c.parentId)
+}
+
+/** Goods the visitor has not met above; the others only fill a short row. */
+export function unseenFirst<T extends { id: number }>(items: T[], seen: T[], count: number): T[] {
+  const known = new Set(seen.map((p) => p.id))
+  return [...items.filter((p) => !known.has(p.id)), ...items.filter((p) => known.has(p.id))].slice(0, count)
 }
 
 /** Column counts the category tiles of a style may use on desktop. */

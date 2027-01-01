@@ -202,6 +202,16 @@ const WIREFRAMES: Record<HeroLayout | 'classic', () => ReactNode> = {
       <Tiles count={4} />
     </>
   ),
+  room: () => (
+    <>
+      <Header center />
+      <div className="flex min-h-0 flex-1 gap-2">
+        <Lines />
+        <span className={`h-full w-3/5 ${photo}`} />
+      </div>
+      <Tiles count={3} />
+    </>
+  ),
   showcase: () => (
     <>
       <Header />
