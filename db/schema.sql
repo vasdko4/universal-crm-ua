@@ -1211,6 +1211,8 @@ CREATE TABLE IF NOT EXISTS chat_operators (
   report_on date,
   link_until timestamptz
 );
+-- An old table gets the column here: the index below cannot wait for migrate.sql.
+ALTER TABLE chat_operators ADD COLUMN IF NOT EXISTS user_id text REFERENCES "user"(id) ON DELETE CASCADE;
 CREATE UNIQUE INDEX IF NOT EXISTS chat_operators_user_key ON chat_operators (user_id);
 
 -- Какое сообщение бота к какому диалогу относится: оператор отвечает на него.

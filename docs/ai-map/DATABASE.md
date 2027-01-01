@@ -223,7 +223,7 @@ flowchart LR
 
 ### chat_telegram_messages
 
-[db/schema.sql:1217](../../db/schema.sql#L1217)
+[db/schema.sql:1219](../../db/schema.sql#L1219)
 
 - Колонки: `telegram_chat_id` varchar(32), `message_id` bigint, `thread_id` integer
 - Внешние ключи: thread_id → chat_threads.id (CASCADE)
