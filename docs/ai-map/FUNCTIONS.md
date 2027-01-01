@@ -379,7 +379,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhoneGuard** | 9 | component | 1 | Server-side guard: customers who signed up via Google have no phone number yet. |
+| **PhoneGuard** | 12 | component | 1 | Asks a customer who came through Google for the phone, right after the first sign-in; staff are never asked. |
 
 ### components/shop/auth/phone-required-dialog.tsx
 
@@ -423,7 +423,7 @@
 | readGoogleCreds | 70 | function | 1 |  |
 | emailOf | 101 | function | 1 |  |
 | buildAuth | 104 | function | 2 |  |
-| **getAuth** | 427 | function | 11 |  |
+| **getAuth** | 427 | function | 10 |  |
 | **invalidateAuthCache** | 442 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts

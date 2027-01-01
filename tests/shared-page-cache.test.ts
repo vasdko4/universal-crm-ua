@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(p, 'utf8')
 // visitor is given to all. Whatever depends on the visitor is decided in the browser.
 describe('pages a CDN may keep for everybody', () => {
   it('are made without reading the cookies of the visitor', () => {
-    for (const file of ['app/(shop)/layout.tsx', 'app/(shop)/page.tsx', 'app/(shop)/catalog/page.tsx', 'app/(shop)/category/[slug]/page.tsx',
+    for (const file of ['components/shop/auth/phone-guard.tsx', 'app/(shop)/layout.tsx', 'app/(shop)/page.tsx', 'app/(shop)/catalog/page.tsx', 'app/(shop)/category/[slug]/page.tsx',
       'app/(shop)/product/[slug]/page.tsx', 'components/shop/catalog-view.tsx']) {
       expect(read(file), file).not.toMatch(/cookies\(\)|hasLocaleCookie|getSession\(/)
     }

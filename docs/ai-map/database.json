@@ -4557,7 +4557,6 @@
    "app/actions/users.ts#createUser",
    "app/actions/users.ts#deleteRole",
    "components/shop/auth/email-verify-banner.tsx#EmailVerifyBanner",
-   "components/shop/auth/phone-guard.tsx#PhoneGuard",
    "lib/auth.ts#buildAuth",
    "lib/demo-cleanup.ts#deleteUnusedDemoImages",
    "lib/security/login-guard.ts#accountOf",
