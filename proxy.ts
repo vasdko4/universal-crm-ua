@@ -1,5 +1,5 @@
 import { isFileDeleted } from '@/lib/deleted-files'
-import { PREVIEW_HEADER, PREVIEW_PARAM } from '@/lib/design/preview'
+import { isPreviewValue, PREVIEW_HEADER, PREVIEW_PARAM } from '@/lib/design/preview'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
@@ -180,7 +180,7 @@ export async function proxy(request: NextRequest) {
   // the URL, not a cookie) as authoritative so the same URL always renders the
   // same language for every visitor, including crawlers with no cookies.
   const nonce = crypto.randomUUID().replace(/-/g, '')
-  const isPreview = request.nextUrl.searchParams.get(PREVIEW_PARAM) === '1' && !isLocaleExempt(innerPathname)
+  const isPreview = isPreviewValue(request.nextUrl.searchParams.get(PREVIEW_PARAM)) && !isLocaleExempt(innerPathname)
   const csp = contentSecurityPolicy(nonce, await storageImageOrigin(), isPreview)
   const requestHeaders = new Headers(request.headers)
   // The shop shows the draft only when the session may edit it (lib/design/current.ts).

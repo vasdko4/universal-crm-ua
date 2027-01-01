@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers'
 import { Photo, MaybeLink } from '@/components/shop/blocks/parts'
 import { CatalogToolbar } from '@/components/shop/catalog-toolbar'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
@@ -7,7 +6,7 @@ import { reader } from '@/lib/design/fields'
 import { CATALOG_BANNER } from '@/lib/design/shop-fields'
 import { getServerDictionary } from '@/lib/i18n/server'
 import type { CatalogFacet } from '@/lib/shop/catalog-search'
-import { CATALOG_VIEW_COOKIE, type CatalogViewMode } from '@/lib/shop/catalog-view'
+import type { CatalogViewMode } from '@/lib/shop/catalog-view'
 import type { CatalogParams, ShopProduct } from '@/lib/shop/queries'
 import { cn } from '@/lib/utils'
 
@@ -24,11 +23,11 @@ export async function CatalogView({ categoryIds = [], total, priceBounds, facets
   /** Changes with the filters: the list then starts from a clean first page. */
   listKey: string
 }) {
-  const [{ shop, preview }, { locale, dict }, cookie] = await Promise.all([getDesign(), getServerDictionary(), cookies()])
+  const [{ shop, preview }, { locale, dict }] = await Promise.all([getDesign(), getServerDictionary()])
   const v = reader(shop, locale)
   const side = v.str('ctFilters') === 'side'
-  const chosen = v.on('ctSwitch') ? cookie.get(CATALOG_VIEW_COOKIE)?.value : undefined
-  const mode: CatalogViewMode = (chosen === 'grid' || chosen === 'list' ? chosen : v.str('ctView')) === 'list' ? 'list' : 'grid'
+  const choice = v.on('ctSwitch')
+  const mode: CatalogViewMode = v.str('ctView') === 'list' ? 'list' : 'grid'
 
   const image = v.str('ctBanner')
   const only = v.ids('ctBannerCats')
@@ -47,15 +46,15 @@ export async function CatalogView({ categoryIds = [], total, priceBounds, facets
 
   return (
     <div className={side ? 'ct-side' : 'space-y-6'}>
-      <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} side={side} mode={v.on('ctSwitch') ? mode : undefined} />
+      <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} side={side} mode={choice ? mode : undefined} />
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border py-20 text-center">
           <p className="text-muted-foreground">{dict.catalog.nothingFound}</p>
         </div>
       ) : (
         <InfiniteProducts
-          key={`${listKey}|${mode}`}
-          gridClassName={cn(gridClassName, mode === 'list' && 'ct-list', banner && '[grid-auto-flow:dense]')}
+          key={listKey} view={{ mode, choice }}
+          gridClassName={cn(gridClassName, banner && '[grid-auto-flow:dense]')}
           initialItems={items} total={total} params={params}
           between={banner ? {
             node: banner, after: v.num('ctBannerAfter'), again: v.on('ctBannerAgain'),

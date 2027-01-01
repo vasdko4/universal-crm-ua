@@ -100,6 +100,13 @@ correctly used the admin-configured domain — fixed 2026-07, don't reintroduce 
 last 14 days in the backups volume and puts it back next to the current files. Without it a page
 cached by Cloudflare before an update asked for styles that no longer existed and opened bare.
 
+## Pages Kept by a CDN
+
+The owner keeps Cloudflare's "cache everything" rule for the home, catalog, category and product
+pages, so one copy is given to everybody. Never read cookies or the session while rendering them
+(`tests/shared-page-cache.test.ts`): decide in the browser (`AfterLocale`, `useCatalogView`).
+The preview of the constructor opens under a new address each time and refreshes with a POST.
+
 ## Storefront Templates
 
 A template = palette + fonts + texts on top of one of 7 art directions
@@ -126,7 +133,7 @@ A template = palette + fonts + texts on top of one of 7 art directions
   in `components/shop/blocks/`. Changes on top of a template: `theme.ts` (`themeCss` is
   empty for an untouched one; colours are shifted to stay AA, tested). `getDesign()` is
   the only way pages read the design. Versions are rows of `design_versions` (`draft`,
-  `live`, `old`); the draft is seen only with `?design-preview=1` by staff with the
+  `live`, `old`); the draft is seen only with `?design-preview=<new value>` by staff with the
   permission, and only that answer may be framed (`proxy.ts`). Header, footer, phone and
   wheel settings: `theme-extra.ts`, over hook classes `hd-*`, `ft-*`, `mb-*`. Own CSS per
   template: `code.ts` refuses broken code and other sites. `off` in the live row hides all

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2762. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2771. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -99,8 +99,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getLocale** | 18 | function | 54 | Resolves the active locale for the current request (server components / actions / route handlers). |
-| **hasLocaleCookie** | 27 | function | 1 | Whether the visitor has explicitly chosen a locale (drives the first-visit modal). |
-| **getServerDictionary** | 32 | function | 25 |  |
+| **getServerDictionary** | 26 | function | 25 |  |
 
 ### lib/i18n/setup-locale.ts
 
@@ -463,7 +462,7 @@
 | **requirePermission** | 395 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 403 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 411 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 419 | function | 76 | Guard a server action or API route by permission. |
+| **assertPermission** | 419 | function | 77 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
@@ -3099,6 +3098,7 @@
 | **openDesignVersion** | 241 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
 | **findDesignProducts** | 248 | function | 1 |  |
 | **getDesignProducts** | 257 | function | 1 | Names of the products already chosen in a block. |
+| **refreshDesignPreview** | 269 | function | 1 | New data for the page in the preview frame. |
 
 ### app/admin/design/page.tsx
 
@@ -3209,6 +3209,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **PreviewPane** | 18 | component | 1 | The real shop page with the draft, in a frame as wide as the chosen device and scaled down to fit. |
+| Frame | 122 | component | 1 |  |
 
 ### components/design/templates-tab.tsx
 
@@ -3303,7 +3304,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PreviewBridge** | 11 | component | 1 | Lives only in the preview frame of the constructor: reloads the page data after a change, outlines the chosen block and reports the clicked… |
+| **PreviewBridge** | 12 | component | 1 | Lives only in the preview frame of the constructor: reloads the page data after a change, outlines the chosen block and reports the clicked… |
 
 ### components/shop/blocks/recent-products.tsx
 
@@ -3520,6 +3521,13 @@
 | reviews | 36 | function | 1 |  |
 | look | 37 | function | 1 |  |
 | **starterBlock** | 92 | function | 1 |  |
+
+### lib/design/preview.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **previewUrl** | 8 | function | 2 | Every opening has a value of its own. |
+| **isPreviewValue** | 9 | function | 1 |  |
 
 ### lib/design/reviews.ts
 
@@ -4831,13 +4839,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CatalogToolbar** | 23 | component | 1 |  |
+| **CatalogToolbar** | 24 | component | 1 |  |
 
 ### components/shop/catalog-view.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CatalogView** | 15 | component | 2 | Filters and goods of the catalog and of a category, laid out as chosen in the constructor. |
+| **CatalogView** | 14 | component | 2 | Filters and goods of the catalog and of a category, laid out as chosen in the constructor. |
 
 ### components/shop/category-mega-menu.tsx
 
@@ -4849,7 +4857,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **InfiniteProducts** | 21 | component | 2 | Renders a product grid with a "Show more" button. |
+| **InfiniteProducts** | 24 | component | 2 | Renders a product grid with a "Show more" button. |
 
 ### components/shop/product-card.tsx
 
@@ -4903,6 +4911,13 @@
 |---|--:|---|--:|---|
 | fetcher | 28 | function | 1 |  |
 | **SearchBox** | 34 | component | 3 |  |
+
+### components/shop/use-catalog-view.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| subscribe | 6 | function | 1 |  |
+| **useCatalogView** | 15 | hook | 2 | The visitor's own choice when the owner allows one. |
 
 ### components/trash-manager.tsx
 
@@ -4998,7 +5013,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **rememberCatalogView** | 5 | function | 1 |  |
+| **readCatalogView** | 6 | function | 1 |  |
+| **rememberCatalogView** | 11 | function | 1 |  |
 
 ### lib/shop/category-aliases.ts
 
@@ -5367,7 +5383,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 54 | component | 0 |  |
+| **ShopLayout** | 55 | component | 0 |  |
 
 ### app/(shop)/not-found.tsx
 
@@ -5414,6 +5430,14 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AddressesManager** | 47 | component | 1 |  |
+
+### components/shop/after-locale.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **hasChosenLocale** | 8 | function | 2 |  |
+| **localeChosen** | 9 | function | 1 |  |
+| **AfterLocale** | 17 | component | 1 | Windows and prize buttons wait until the language is known. |
 
 ### components/shop/contact-widget.tsx
 
@@ -5500,8 +5524,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| localeFromBrowser | 12 | function | 1 |  |
-| **LocaleModal** | 23 | component | 1 |  |
+| localeFromBrowser | 13 | function | 1 |  |
+| **LocaleModal** | 24 | component | 1 |  |
 
 ### components/shop/mobile-bottom-nav.tsx
 
@@ -6363,7 +6387,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 148 |  |
+| **cn** | 4 | function | 149 |  |
 
 ### lib/uuid.ts
 

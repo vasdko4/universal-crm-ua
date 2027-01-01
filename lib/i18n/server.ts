@@ -23,12 +23,6 @@ export async function getLocale(): Promise<Locale> {
   return normalizeLocale(store.get(LOCALE_COOKIE)?.value)
 }
 
-/** Whether the visitor has explicitly chosen a locale (drives the first-visit modal). */
-export async function hasLocaleCookie(): Promise<boolean> {
-  const store = await cookies()
-  return store.get(LOCALE_COOKIE)?.value != null
-}
-
 export async function getServerDictionary() {
   const locale = await getLocale()
   return { locale, dict: getDictionary(locale) }

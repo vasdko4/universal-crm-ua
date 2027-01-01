@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/popover'
 import { LayoutGrid, Rows3, SlidersHorizontal, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/client'
+import { useCatalogView } from '@/components/shop/use-catalog-view'
 import { rememberCatalogView, type CatalogViewMode } from '@/lib/shop/catalog-view'
 import { cn } from '@/lib/utils'
 import type { CatalogFacet } from '@/lib/shop/catalog-search'
@@ -115,9 +116,9 @@ export function CatalogToolbar({
     navigate(next)
   }
 
+  const view = useCatalogView(mode ?? 'grid', mode !== undefined)
   function switchView(next: CatalogViewMode) {
     rememberCatalogView(next)
-    startTransition(() => router.refresh())
   }
 
   const priceActive = Boolean(minPrice || maxPrice)
@@ -221,8 +222,8 @@ export function CatalogToolbar({
           <div className="flex rounded-md border border-border p-0.5" role="group" aria-label={dict.catalog.view}>
             {([['grid', LayoutGrid, dict.catalog.viewGrid], ['list', Rows3, dict.catalog.viewList]] as const).map(([id, Icon, label]) => (
               <button
-                key={id} type="button" aria-pressed={mode === id} aria-label={label} title={label} onClick={() => switchView(id)}
-                className={cn('rounded p-1.5', mode === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+                key={id} type="button" aria-pressed={view === id} aria-label={label} title={label} onClick={() => switchView(id)}
+                className={cn('rounded p-1.5', view === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
               >
                 <Icon className="size-4" />
               </button>

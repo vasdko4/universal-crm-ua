@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button'
 import { Languages, Globe } from 'lucide-react'
 import { setLocale, getLocaleForCurrentIp } from '@/app/actions/locale'
+import { hasChosenLocale, localeChosen } from '@/components/shop/after-locale'
 import { persistLocaleClientSide, useI18n } from '@/lib/i18n/client'
 import { LOCALE_COOKIE, localizedPath, stripLocalePrefix, type Locale } from '@/lib/i18n/config'
 
@@ -34,13 +35,10 @@ export function LocaleModal({
   const { dict, locale: current } = useI18n()
 
   useEffect(() => {
-    const alreadyChosen = document.cookie
-      .split('; ')
-      .some((c) => c.startsWith(`${LOCALE_COOKIE}=`))
-    if (alreadyChosen) return
+    if (hasChosenLocale()) return
     // A /ru link (search results, a shared page) already names the language:
     // guessing by IP or browser must not move the visitor off it.
-    if (current === 'ru' && mode === 'browser') return
+    if (current === 'ru' && mode === 'browser') return localeChosen()
 
     let cancelled = false
 
@@ -81,6 +79,7 @@ export function LocaleModal({
     } catch {
       // Client cookie above already keeps the choice.
     }
+    localeChosen()
     const query = searchParams.toString()
     const target = localizedPath(stripLocalePrefix(pathname), locale) + (query ? `?${query}` : '')
     if (locale === current) return
