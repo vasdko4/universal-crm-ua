@@ -255,8 +255,8 @@ describe('category tiles', () => {
     expect(tile).toContain('object-contain')
     const css = readFileSync('app/(shop)/shop-styles.css', 'utf8')
     for (const [, body] of css.matchAll(/\.tpl-cat-media\s*\{([^}]*)\}/g)) {
-      // 4:3 belongs to the card layout that fills the rest of the tile with the photo itself.
-      expect(body).not.toMatch(/aspect-ratio:(?!\s*(1|4 \/ 3);)/)
+      // 3:2 belongs to the card layout whose photos are cut to the tile by /api/photo.
+      expect(body).not.toMatch(/aspect-ratio:(?!\s*(1|3 \/ 2);)/)
     }
   })
 })

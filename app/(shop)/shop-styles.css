@@ -1614,14 +1614,14 @@ body:has([data-style='minimal']) {
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     align-items: center;
     gap: 3.5rem;
-    padding: 1.5rem 1.5rem 1.5rem max(2rem, calc((100vw - 80rem) / 2 + 2rem));
+    padding: 1.5rem 1.5rem 1.5rem max(2rem, calc((100vw - var(--container-7xl, 80rem)) / 2 + 2rem));
   }
   .tpl-room-plain.tpl-room-plain {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 4rem;
   }
   .tpl-room .tpl-room-photo > .tpl-pic {
-    border-radius: var(--radius);
+    border-radius: var(--photo-radius, var(--radius));
   }
   .tpl-room-photo {
     order: 0;
@@ -2000,21 +2000,41 @@ body:has([data-style='minimal']) {
   }
 }
 
-/* Photos of rooms: a wide tile filled by a blurred copy of the same photo (PhotoFill). */
+/* Photos of rooms: /api/photo cuts them to the tile and clears a white background (ShopPhoto). */
 [data-card='room'] {
+  --photo-radius: 1rem;
+
+  & .tpl-framed.tpl-framed {
+    object-fit: cover;
+    padding: 0;
+  }
+  /* A photo the server could not prepare lies whole on a blurred copy of itself. */
   & .tpl-fill.tpl-fill {
-    /* Stretched, not cropped: beside the photo lie its own edges, so white stays white. */
     object-fit: fill;
     filter: blur(8px);
     transform: scale(1.06);
   }
-  /* A chair on white reaches the edges of its photo: no dark marks beside it. */
   & .tpl-fill.tpl-fill[data-shape='tall'] {
     opacity: 0.3;
   }
-  /* Almost the shape of the tile: a hair-thin strip around looks like a mistake. */
   & .tpl-fill.tpl-fill[data-shape='near'] ~ img {
     object-fit: cover;
+  }
+  /* Seen only behind goods cut out of their white background. */
+  & .tpl-card-media,
+  & .tpl-cat-media,
+  & .tpl-gallery,
+  & .tpl-gallery-thumb,
+  & .blk-cat-photo,
+  & .tpl-spotlight-media {
+    background: color-mix(in oklab, var(--muted) 70%, var(--background));
+  }
+  & .tpl-gallery,
+  & .tpl-gallery-thumb {
+    border-color: transparent;
+  }
+  & .tpl-gallery-thumb[aria-current='true'] {
+    border-color: var(--primary);
   }
 
   & .tpl-card {
@@ -2026,12 +2046,15 @@ body:has([data-style='minimal']) {
   & .tpl-card-media,
   & .tpl-cat-media {
     margin: 0;
-    border-radius: var(--radius);
+    border-radius: var(--photo-radius);
   }
   & .tpl-card-photo,
-  & .tpl-cat-media,
+  & .tpl-cat-media {
+    aspect-ratio: 3 / 2;
+  }
   & .tpl-gallery {
-    aspect-ratio: 4 / 3;
+    border-radius: var(--photo-radius);
+    aspect-ratio: var(--frame, 4 / 3);
   }
   & .tpl-card-body {
     gap: 0.25rem;
@@ -2145,6 +2168,15 @@ body:has([data-style='minimal']) {
     }
     & .tpl-spotlight-body {
       padding: 2.5rem 3rem;
+    }
+  }
+  /* Large screens: the page grows with the window instead of leaving empty sides. */
+  @media (min-width: 1440px) {
+    --photo-radius: 1.25rem;
+    --container-7xl: min(120rem, 100vw - 4rem);
+
+    & .tpl-room {
+      max-width: none;
     }
   }
 }

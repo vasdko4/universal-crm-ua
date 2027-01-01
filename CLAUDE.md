@@ -121,8 +121,10 @@ A template = palette + fonts + texts on top of one of 7 art directions
   (`home-hero.tsx`, 15), header (`styled-header.tsx`, 6) and product card (CSS,
   6). Templates of one style never share a first screen (tested).
 - Product and category photos sit whole in square white tiles; never crop them.
-  The card layout `room` (furniture) has 4:3 tiles instead: `PhotoFill` lays a blurred copy
-  under the whole photo, and only a difference under 6% is cut.
+  The card layout `room` (furniture) fills its 3:2 tiles instead: `ShopPhoto` asks `/api/photo`, which cuts
+  empty margins, crops a room to the frame and clears a white background (`lib/shop/photo-cutout.ts`; raise
+  `VERSION` in `photo-frame.ts` after changing it). Stored files are never touched. Only photos the shop keeps
+  itself; others lie whole on a blurred copy. The product page takes the frame from its first photo (`photoFrame`).
   `lib/shop/hero-products.ts` keeps the first screen free of repeated photos.
 - `site-header.tsx` is classic only; section order: `lib/shop/home-layout.ts`;
   fonts: `lib/shop/template-fonts.ts`; default texts: `lib/shop/template-copy.ts`

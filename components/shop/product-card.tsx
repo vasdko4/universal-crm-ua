@@ -2,9 +2,7 @@
 
 import { preorderTermText } from '@/lib/shop/preorder'
 import Link from 'next/link'
-import Image from 'next/image'
-import { PhotoFill } from '@/components/shop/photo-fill'
-import { LoadingImage } from '@/components/shop/loading-image'
+import { ShopPhoto } from '@/components/shop/photo-fill'
 import { useRouter } from 'next/navigation'
 import { Check, ShoppingCart } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -22,6 +20,7 @@ import { cardThumbUrl, isProxiedMedia } from '@/lib/shop/own-image-url'
 import { cn } from '@/lib/utils'
 
 const IMAGE_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 20vw, 16vw'
+const ROOM_SIZES = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 24vw'
 
 export function ProductCard({ product, priority = false }: { product: ShopProduct; priority?: boolean }) {
   const { add, preorderDays } = useCart()
@@ -119,13 +118,16 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
         <Link href={href} className="tpl-card-photo relative block aspect-square overflow-hidden">
           {primary ? (
             <>
-              <PhotoFill src={cardSrc(primary)} />
-              <LoadingImage
+              <ShopPhoto
                 src={cardSrc(primary)}
+                original={primary}
+                frame="3x2"
+                spinner
                 onFailed={() => dropThumb(primary)}
                 alt={product.name}
                 fill
                 sizes={IMAGE_SIZES}
+                roomSizes={ROOM_SIZES}
                 quality={75}
                 priority={priority}
                 // NB: `priority` alone does NOT put fetchpriority="high" on
@@ -142,12 +144,15 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
                 )}
               />
               {hoverImage && showHover && (
-                <Image
+                <ShopPhoto
                   src={cardSrc(hoverImage)}
-                  onError={() => dropThumb(hoverImage)}
+                  original={hoverImage}
+                  frame="3x2"
+                  onFailed={() => dropThumb(hoverImage)}
                   alt=""
                   fill
                   sizes={IMAGE_SIZES}
+                roomSizes={ROOM_SIZES}
                   quality={70}
                   unoptimized={isProxiedMedia(hoverImage)}
                   className="hidden object-contain p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:p-3"

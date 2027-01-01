@@ -5,7 +5,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react'
 import type { TemplateStyle } from '@/lib/shop/templates'
 import type { HeroLayout } from '@/lib/shop/template-layouts'
 import { SmartLink } from '@/components/shop/blocks/parts'
-import { PhotoFill } from '@/components/shop/photo-fill'
+import { ShopPhoto } from '@/components/shop/photo-fill'
 import { SearchBox } from '@/components/shop/search-box'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { HomeHeroCarousel } from '@/components/shop/home-hero-carousel'
@@ -188,8 +188,8 @@ function Shot({
   if (!src) return null
   const image = (
     <>
-    {!imageUrl && <PhotoFill src={src} />}
-    <Image
+    <ShopPhoto
+      frame={imageUrl ? undefined : '4x3'}
       src={src}
       alt={imageUrl ? '' : (product?.name ?? '')}
       fill

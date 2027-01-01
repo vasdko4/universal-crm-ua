@@ -1,7 +1,10 @@
 'use client'
 
-import { createContext, useContext, type ReactNode } from 'react'
-import Image from 'next/image'
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import Image, { type ImageProps } from 'next/image'
+import { LoadingImage } from '@/components/shop/loading-image'
+import { framedPhotoUrl, type PhotoFrame } from '@/lib/shop/photo-frame'
+import { cn } from '@/lib/utils'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 
 const On = createContext(false)
@@ -19,11 +22,10 @@ export function photoShape(photo: number, tile: number): 'near' | 'tall' | 'wide
 
 /**
  * The same photo, tiny and blurred, behind the whole one: the tile is full and nothing of the goods
- * is cut. A photo on white gives white around it. Prints nothing in the other card layouts.
+ * is cut. A photo on white gives white around it. Used where the server cannot prepare the photo.
  */
-export function PhotoFill({ src }: { src: string | null | undefined }) {
-  const on = useContext(On)
-  if (!on || !src) return null
+function PhotoFill({ src }: { src: string | null | undefined }) {
+  if (!src) return null
   return (
     <Image
       src={src} alt="" aria-hidden="true" fill sizes="32px" unoptimized={isProxiedMedia(src)} className="tpl-fill"
@@ -32,5 +34,44 @@ export function PhotoFill({ src }: { src: string | null | undefined }) {
         img.dataset.shape = photoShape(img.naturalWidth / img.naturalHeight, img.clientWidth / img.clientHeight)
       }}
     />
+  )
+}
+
+type Props = Omit<ImageProps, 'src' | 'onError' | 'onLoadingComplete'> & {
+  src: string
+  /** The photo itself when `src` is its small copy. */
+  original?: string
+  /** Shape of the tile in the card layout "room"; none for a picture that always fills its place. */
+  frame?: PhotoFrame
+  /** `sizes` in the card layout "room", when its tiles are wider. */
+  roomSizes?: string
+  spinner?: boolean
+  onLoaded?: () => void
+  onFailed?: () => void
+}
+
+/**
+ * Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its
+ * edges, goods on white have a clear background. Elsewhere, or when that fails, the photo as it is.
+ */
+export function ShopPhoto({ src, original = src, frame, roomSizes, spinner, onLoaded, onFailed, className, alt, ...props }: Props) {
+  const on = useContext(On)
+  const [failed, setFailed] = useState<string | null>(null)
+  const framed = on && frame ? framedPhotoUrl(original, frame) : null
+  const ready = framed !== null && framed !== failed
+  const show = {
+    ...props,
+    alt,
+    src: ready ? framed : src,
+    sizes: on && roomSizes ? roomSizes : props.sizes,
+    unoptimized: ready ? false : props.unoptimized,
+    className: cn(className, ready && 'tpl-framed'),
+  }
+  const fail = ready ? () => setFailed(framed) : onFailed
+  return (
+    <>
+      {on && frame && !ready && <PhotoFill src={src} />}
+      {spinner ? <LoadingImage {...show} onLoaded={onLoaded} onFailed={fail} /> : <Image {...show} alt={alt} onError={fail} />}
+    </>
   )
 }
