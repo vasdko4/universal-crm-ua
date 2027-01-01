@@ -248,11 +248,11 @@ describe('layout of an interior shop', () => {
 })
 
 describe('category tiles', () => {
-  it('show the whole photo in a square tile', () => {
+  it('fill the square tile with the photo', () => {
     const page = readFileSync('app/(shop)/page.tsx', 'utf8')
     const tile = page.slice(page.indexOf('tpl-cat-media'), page.indexOf('tpl-cat-label'))
     expect(tile).toContain('aspect-square')
-    expect(tile).toContain('object-contain')
+    expect(tile).toContain('object-cover')
     const css = readFileSync('app/(shop)/shop-styles.css', 'utf8')
     for (const [, body] of css.matchAll(/\.tpl-cat-media\s*\{([^}]*)\}/g)) {
       // 4:3 belongs to the card layout that fills the rest of the tile with the photo itself.
