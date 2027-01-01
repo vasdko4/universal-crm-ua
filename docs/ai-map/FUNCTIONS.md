@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2309. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2310. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -142,6 +142,12 @@
 | detectSiteUrl | 103 | function | 1 | Auto-detects the store's public domain from the incoming request headers. |
 | **runSetup** | 124 | function | 1 |  |
 
+### app/api/cron/demo-cleanup/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 15 | route-handler | 0 | Removes demo goods and pictures from a shop that has its own products (lib/demo-cleanup.ts). |
+
 ### app/setup/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -187,6 +193,18 @@
 |---|--:|---|--:|---|
 | **demoProductSlug** | 81 | function | 2 |  |
 | **DEMO_SLUGS** | 85 | function | 1 |  |
+
+### lib/demo-cleanup.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **countDemoRows** | 27 | function | 1 |  |
+| hasOwnProducts | 33 | function | 1 | The shop sells something of its own. |
+| **deleteDemoRows** | 48 | function | 2 | Deletes demo products with everything attached, then demo categories left empty. |
+| **usedDemoImages** | 97 | function | 1 | Demo pictures that some product, category, article, order or setting still shows. |
+| ownsPublicFiles | 115 | function | 1 | Only the server's own copy is cleaned, never a developer's git checkout. |
+| **deleteUnusedDemoImages** | 120 | function | 2 | Deletes demo pictures nothing refers to. |
+| **runDemoCleanup** | 151 | function | 1 | The files are looked at once per start (an update brings them back) and again whenever demo products were removed: the check reads every co… |
 
 ### lib/setup-token.ts
 
@@ -556,13 +574,14 @@
 | isValidIp | 49 | function | 1 |  |
 | **clientIpFromHeaders** | 59 | function | 21 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
-| **clientIp** | 101 | function | 28 |  |
+| **clientIp** | 101 | function | 29 |  |
 | **isRateLimited** | 105 | function | 74 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
-| **isRateLimitedHot** | 137 | function | 1 |  |
-| upstashLimited | 150 | function | 2 |  |
-| postgresLimited | 189 | function | 1 |  |
-| memoryLimited | 207 | function | 3 |  |
+| **isRateLimitedHot** | 137 | function | 2 |  |
+| **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
+| upstashLimited | 155 | function | 2 |  |
+| postgresLimited | 194 | function | 1 |  |
+| memoryLimited | 212 | function | 3 |  |
 
 ### lib/api/safe-image-url.ts
 
@@ -1355,35 +1374,6 @@
 |---|--:|---|--:|---|
 | **triggerPromSync** | 13 | function | 1 | Manual "Sync now" from Настройки → Prom. |
 
-### app/actions/promotions.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| assertUniquePromoCode | 48 | function | 2 |  |
-| validateTargetIds | 77 | function | 1 |  |
-| validate | 88 | function | 2 |  |
-| validateTargets | 165 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
-| **generatePromoCode** | 191 | function | 1 |  |
-| **getPromotions** | 199 | function | 1 |  |
-| **getPromotionsCount** | 228 | function | 1 |  |
-| **getPromotionById** | 234 | function | 1 |  |
-| **getTargetOptions** | 246 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
-| **searchTargetProducts** | 270 | function | 1 | Product search for the promotion form (name in either language or SKU). |
-| promotionValues | 289 | function | 2 | Shared insert/update payload for promotions. |
-| **createPromotion** | 309 | function | 1 |  |
-| **updatePromotion** | 333 | function | 1 |  |
-| **togglePromotionActive** | 364 | function | 1 |  |
-| **deletePromotion** | 379 | function | 1 |  |
-| loadGroupMemberships | 424 | function | 2 |  |
-| groupEligibleBase | 433 | function | 1 |  |
-| isWholesaleLine | 443 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
-| withSalesTypes | 447 | function | 2 |  |
-| computePromoDiscount | 458 | function | 2 |  |
-| **evaluatePromoCode** | 502 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
-| **validatePromoCode** | 559 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
-| **findBestAutomaticDiscount** | 574 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
-| **previewAutomaticDiscount** | 616 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
-
 ### app/api/cron/prom-sync/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1943,6 +1933,35 @@
 | **getActiveModalAds** | 275 | function | 1 |  |
 | **trackModalAdEvent** | 312 | function | 1 | Storefront analytics: bump the denormalized counter for a campaign. |
 
+### app/actions/promotions.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| assertUniquePromoCode | 48 | function | 2 |  |
+| validateTargetIds | 77 | function | 1 |  |
+| validate | 88 | function | 2 |  |
+| validateTargets | 165 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
+| **generatePromoCode** | 191 | function | 1 |  |
+| **getPromotions** | 199 | function | 1 |  |
+| **getPromotionsCount** | 228 | function | 1 |  |
+| **getPromotionById** | 234 | function | 1 |  |
+| **getTargetOptions** | 246 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
+| **searchTargetProducts** | 270 | function | 1 | Product search for the promotion form (name in either language or SKU). |
+| promotionValues | 289 | function | 2 | Shared insert/update payload for promotions. |
+| **createPromotion** | 309 | function | 1 |  |
+| **updatePromotion** | 333 | function | 1 |  |
+| **togglePromotionActive** | 364 | function | 1 |  |
+| **deletePromotion** | 379 | function | 1 |  |
+| loadGroupMemberships | 424 | function | 2 |  |
+| groupEligibleBase | 433 | function | 1 |  |
+| isWholesaleLine | 443 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
+| withSalesTypes | 447 | function | 2 |  |
+| computePromoDiscount | 458 | function | 2 |  |
+| **evaluatePromoCode** | 502 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
+| **validatePromoCode** | 559 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
+| **findBestAutomaticDiscount** | 574 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
+| **previewAutomaticDiscount** | 616 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
+
 ### app/actions/wheel.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2437,12 +2456,6 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminCronPage** | 9 | component | 0 |  |
-
-### app/api/cron/demo-cleanup/route.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **GET** | 15 | route-handler | 0 | Removes demo goods and pictures from a shop that has its own products (lib/demo-cleanup.ts). |
 
 ### components/cron/cron-manager.tsx
 
@@ -3072,6 +3085,18 @@
 |---|--:|---|--:|---|
 | **RecentlyViewed** | 16 | component | 1 | Mounted once on the product page. |
 
+### lib/customers/link.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **findOrCreateCustomerByPhone** | 11 | function | 3 | The customer with this phone, created when there is none. |
+
+### lib/customers/sales.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getCustomerSales** | 14 | function | 1 | Sales of the given customers, from their linked orders. |
+
 ### lib/shop/favorites-context.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -3130,7 +3155,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 7 | route-handler | 0 |  |
-| **POST** | 26 | route-handler | 0 |  |
+| **POST** | 27 | route-handler | 0 |  |
 
 ### app/api/reviews/[id]/route.ts
 
@@ -3144,7 +3169,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 7 | route-handler | 0 |  |
-| **POST** | 26 | route-handler | 0 |  |
+| **POST** | 27 | route-handler | 0 |  |
 
 ### app/api/v1/products/[slug]/questions/route.ts
 
@@ -3299,31 +3324,31 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 8 | route-handler | 0 |  |
-| **PUT** | 18 | route-handler | 0 |  |
-| **DELETE** | 35 | route-handler | 0 |  |
+| **GET** | 9 | route-handler | 0 |  |
+| **PUT** | 20 | route-handler | 0 |  |
+| **DELETE** | 37 | route-handler | 0 |  |
 
 ### app/api/articles/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 9 | route-handler | 0 |  |
-| **POST** | 44 | route-handler | 0 |  |
+| **GET** | 10 | route-handler | 0 |  |
+| **POST** | 46 | route-handler | 0 |  |
 
 ### app/api/pages/[id]/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 8 | route-handler | 0 |  |
-| **PUT** | 18 | route-handler | 0 |  |
-| **DELETE** | 35 | route-handler | 0 |  |
+| **GET** | 9 | route-handler | 0 |  |
+| **PUT** | 20 | route-handler | 0 |  |
+| **DELETE** | 37 | route-handler | 0 |  |
 
 ### app/api/pages/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 8 | route-handler | 0 |  |
-| **POST** | 30 | route-handler | 0 |  |
+| **GET** | 9 | route-handler | 0 |  |
+| **POST** | 32 | route-handler | 0 |  |
 
 ### components/articles/article-editor-dialog.tsx
 
@@ -5231,36 +5256,12 @@
 |---|--:|---|--:|---|
 | **singleFlight** | 10 | function | 1 |  |
 
-### lib/customers/link.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **findOrCreateCustomerByPhone** | 11 | function | 3 | The customer with this phone, created when there is none. |
-
-### lib/customers/sales.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **getCustomerSales** | 14 | function | 1 | Sales of the given customers, from their linked orders. |
-
 ### lib/deleted-files.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **markFileDeleted** | 8 | function | 1 |  |
 | **isFileDeleted** | 12 | function | 1 |  |
-
-### lib/demo-cleanup.ts
-
-| Функция | Строка | Вид | Вызовов | Описание |
-|---|--:|---|--:|---|
-| **countDemoRows** | 27 | function | 1 |  |
-| hasOwnProducts | 33 | function | 1 | The shop sells something of its own. |
-| **deleteDemoRows** | 48 | function | 2 | Deletes demo products with everything attached, then demo categories left empty. |
-| **usedDemoImages** | 97 | function | 1 | Demo pictures that some product, category, article, order or setting still shows. |
-| ownsPublicFiles | 115 | function | 1 | Only the server's own copy is cleaned, never a developer's git checkout. |
-| **deleteUnusedDemoImages** | 120 | function | 2 | Deletes demo pictures nothing refers to. |
-| **runDemoCleanup** | 151 | function | 1 | The files are looked at once per start (an update brings them back) and again whenever demo products were removed: the check reads every co… |
 
 ### lib/hooks/use-admin-transition.ts
 
