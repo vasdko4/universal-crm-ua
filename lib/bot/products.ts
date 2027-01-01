@@ -96,19 +96,19 @@ export const PRODUCTS: Section = {
     ps: change(async (_, id) => ({ ask: 'Скільки штук зараз на складі? Надішліть число.', action: `ps:${id}`, hint: '10' })),
     pp: change(async (_, id) => ({ ask: 'Нова ціна в гривнях? Надішліть число.', action: `pp:${id}`, hint: '1250' })),
     pv: change(async (user, id, on) =>
-      refusal(await setProductsVisibility([idOf(id)], on === '1')) ?? { toast: on === '1' ? 'Товар показано' : 'Товар сховано', then: await productScreen(user, id) }),
+      refusal(await setProductsVisibility([idOf(id)], on === '1')) ?? { toast: on === '1' ? 'Товар показано' : 'Товар сховано', next: await productScreen(user, id) }),
   },
   inputs: {
     ps: change(async (user, id, text) => {
       const qty = numberOf(text)
       if (!Number.isInteger(qty)) return { toast: '⚠️ Потрібне ціле число. Натисніть кнопку ще раз.' }
-      return refusal(await updateProductStock(idOf(id), qty)) ?? { toast: `Залишок: ${qty} шт`, then: await productScreen(user, id) }
+      return refusal(await updateProductStock(idOf(id), qty)) ?? { toast: `Залишок: ${qty} шт`, next: await productScreen(user, id) }
     }),
     pp: change(async (user, id, text) => {
       const price = numberOf(text)
       // Zero would give the product away.
       if (!(price > 0)) return { toast: '⚠️ Потрібне число більше нуля. Натисніть кнопку ще раз.' }
-      return refusal(await updateProductPrice(idOf(id), price)) ?? { toast: `Ціна: ${uah(price)}`, then: await productScreen(user, id) }
+      return refusal(await updateProductPrice(idOf(id), price)) ?? { toast: `Ціна: ${uah(price)}`, next: await productScreen(user, id) }
     }),
   },
 }

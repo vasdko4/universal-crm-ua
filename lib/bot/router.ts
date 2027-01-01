@@ -166,7 +166,7 @@ export async function press(token: string, user: BotUser, callbackId: string, da
 async function deliver(token: string, user: BotUser, answer: Answer, editId?: number): Promise<void> {
   if ('ask' in answer) await askFor(token, user, answer)
   else if ('text' in answer) await show(token, user, answer, editId)
-  else if (answer.then) await show(token, user, answer.then, editId)
+  else if (answer.next) await show(token, user, answer.next, editId)
 }
 
 /** A typed message: a command, the reply to a question or to a visitor, or something to find. */

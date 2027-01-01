@@ -63,13 +63,13 @@ async function setReport(user: BotUser, raw: string): Promise<Answer> {
   if (hour !== null) {
     await pool.query(`UPDATE chat_operators SET report_on = CASE WHEN $2 THEN $3::date END WHERE id = $1`, [user.id, kyivClock() >= hour, kyivDay()])
   }
-  return { toast: hour === null ? 'Підсумок вимкнено' : `Підсумок о ${at(hour)}`, then: await settingsScreen(next) }
+  return { toast: hour === null ? 'Підсумок вимкнено' : `Підсумок о ${at(hour)}`, next: await settingsScreen(next) }
 }
 
 async function setQuiet(user: BotUser, raw: string): Promise<Answer> {
   const quiet = raw === 'off' ? null : QUIET[Number(raw)]
   if (quiet === undefined) return { toast: '⚠️ Невідома дія' }
-  return { toast: quiet ? 'У ці години сповіщення приходять без звуку' : 'Сповіщення завжди зі звуком', then: await settingsScreen(await savePrefs(user, { quiet })) }
+  return { toast: quiet ? 'У ці години сповіщення приходять без звуку' : 'Сповіщення завжди зі звуком', next: await settingsScreen(await savePrefs(user, { quiet })) }
 }
 
 const back: Button[] = [btn('‹ Назад', 'gs')]
@@ -111,7 +111,7 @@ export const SETTINGS: Section = {
         const { notifications } = await getStoreSettingsInternal()
         // An empty token means "keep the saved one" (app/actions/settings-store.ts).
         const res = await updateStoreSettings({ notifications: { ...notifications, telegramBotToken: '', telegramEnabled: true, telegramChatId: user.chatId } })
-        return refusal(res) ?? { toast: 'Тепер це головний чат', then: await settingsScreen(user) }
+        return refusal(res) ?? { toast: 'Тепер це головний чат', next: await settingsScreen(user) }
       },
     },
     gx: mine(async () => ({ text: '🚪 Відключити цей Telegram від магазину? Підключити знову можна в адмін-центрі.', rows: [[btn('🚪 Так, відключити', 'gxy')], back] })),

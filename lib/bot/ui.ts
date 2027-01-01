@@ -5,8 +5,8 @@ export type Button = { text: string; data: string } | { text: string; url: strin
 export type Screen = { text: string; rows?: Button[][]; /** Replying to this message answers that conversation. */ thread?: number }
 /** A question; the reply to it goes to INPUTS[action]. */
 export type Ask = { ask: string; action: string; hint?: string }
-/** A short note over the chat; `then` is the next screen. `alert` must be closed by hand. */
-export type Toast = { toast: string; alert?: boolean; then?: Screen }
+/** A short note over the chat; `next` is the screen after it. `alert` must be closed by hand. */
+export type Toast = { toast: string; alert?: boolean; next?: Screen }
 export type Answer = Screen | Ask | Toast
 
 /** Telegram refuses buttons with longer data. */

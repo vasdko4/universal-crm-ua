@@ -103,12 +103,12 @@ const confirm = async (id: string, text: string, yes: Button): Promise<Screen> =
 async function setStatus(user: BotUser, id: string, status: string): Promise<Answer> {
   const res = await updateOrderStatus(idOf(id), status)
   const due = 'refundDue' in res && res.refundDue
-  return refusal(res) ?? { toast: due ? '⚠️ Замовлення було оплачене: поверніть гроші покупцю' : `Готово: ${label(status)}`, alert: Boolean(due), then: await orderScreen(user, id) }
+  return refusal(res) ?? { toast: due ? '⚠️ Замовлення було оплачене: поверніть гроші покупцю' : `Готово: ${label(status)}`, alert: Boolean(due), next: await orderScreen(user, id) }
 }
 
 async function makeTtn(user: BotUser, id: string, force?: string): Promise<Answer> {
   const res = await createTtnForOrder(idOf(id), force ? { forceCreate: true } : {})
-  if (res.ok) return { toast: `ТТН ${res.ttn}${res.warning ? `\n⚠️ ${res.warning}` : ''}`, alert: Boolean(res.warning), then: await orderScreen(user, id) }
+  if (res.ok) return { toast: `ТТН ${res.ttn}${res.warning ? `\n⚠️ ${res.warning}` : ''}`, alert: Boolean(res.warning), next: await orderScreen(user, id) }
   if (res.needsConfirm) return confirm(id, `⚠️ ${esc(res.error ?? 'Можливо, накладна вже є.')}`, btn('Усе одно створити', 'oty', id, 1))
   return { toast: `⚠️ ${res.error ?? 'Не вдалося створити ТТН'}`, alert: true }
 }
@@ -143,20 +143,20 @@ export const ORDERS: Section = {
     os: change(setStatus),
     oc: change((_, id) => confirm(id, 'Скасувати замовлення? Товар повернеться на склад.', btn('❌ Так, скасувати', 'os', id, 'cancelled'))),
     op: change((_, id) => confirm(id, 'Позначити, що гроші отримано?', btn('💰 Так, оплачено', 'opy', id))),
-    opy: change(async (user, id) => refusal(await updateOrderPayment(idOf(id), 'paid')) ?? { toast: 'Оплату позначено', then: await orderScreen(user, id) }),
+    opy: change(async (user, id) => refusal(await updateOrderPayment(idOf(id), 'paid')) ?? { toast: 'Оплату позначено', next: await orderScreen(user, id) }),
     ot: change((_, id) => confirm(id, 'Створити накладну Нової Пошти за даними замовлення?', btn('📮 Так, створити', 'oty', id))),
     oty: change(makeTtn),
     on: change(async (_, id) => ({ ask: 'Надішліть номер накладної (ТТН):', action: `on:${id}`, hint: '2045…' })),
     om: change(async (_, id) => ({ ask: 'Напишіть нотатку. Її побачать лише співробітники.', action: `om:${id}` })),
   },
   inputs: {
-    on: change(async (user, id, text) => refusal(await updateOrderDelivery(idOf(id), { trackingNumber: text })) ?? { toast: 'ТТН збережено', then: await orderScreen(user, id) }),
+    on: change(async (user, id, text) => refusal(await updateOrderDelivery(idOf(id), { trackingNumber: text })) ?? { toast: 'ТТН збережено', next: await orderScreen(user, id) }),
     om: change(async (user, id, text) => {
       await pool.query(
         `INSERT INTO order_history (order_id, type, message, actor) SELECT id, 'note', $2, $3 FROM orders WHERE id = $1`,
         [idOf(id), cut(text, 2000), user.name],
       )
-      return { toast: 'Нотатку додано', then: await orderScreen(user, id) }
+      return { toast: 'Нотатку додано', next: await orderScreen(user, id) }
     }),
   },
 }

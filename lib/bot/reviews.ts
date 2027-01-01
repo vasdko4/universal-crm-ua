@@ -84,18 +84,18 @@ export const REVIEWS: Section = {
     qv: { need: 'reviews', run: questionScreen },
     rs: change(async (user, id, status) => {
       if (status !== 'approved' && status !== 'rejected') return { toast: '⚠️ Невідома дія' }
-      return refusal(await setReviewStatus(idOf(id), status)) ?? { toast: status === 'approved' ? 'Опубліковано' : 'Відхилено', then: await reviewScreen(user, id) }
+      return refusal(await setReviewStatus(idOf(id), status)) ?? { toast: status === 'approved' ? 'Опубліковано' : 'Відхилено', next: await reviewScreen(user, id) }
     }),
     rp: change(async (_, id) => ({ ask: 'Напишіть відповідь магазину. Її побачать усі під відгуком.', action: `rp:${id}` })),
     qa: change(async (_, id) => ({ ask: 'Напишіть відповідь. Вона з’явиться на сторінці товару.', action: `qa:${id}` })),
     qd: change(async (_, id) => ({ text: 'Видалити це питання назавжди?', rows: [[btn('🗑 Так, видалити', 'qdy', id), btn('‹ Назад', 'qv', id)]] })),
     qdy: change(async (user, id) => {
       await deleteQuestion(idOf(id))
-      return { toast: 'Видалено', then: await questionScreen(user) }
+      return { toast: 'Видалено', next: await questionScreen(user) }
     }),
   },
   inputs: {
-    rp: change(async (user, id, text) => refusal(await replyToReview(idOf(id), cut(text, 3000))) ?? { toast: 'Відповідь додано', then: await reviewScreen(user, id) }),
-    qa: change(async (user, id, text) => refusal(await answerQuestion(idOf(id), cut(text, 3000))) ?? { toast: 'Відповідь опубліковано', then: await questionScreen(user) }),
+    rp: change(async (user, id, text) => refusal(await replyToReview(idOf(id), cut(text, 3000))) ?? { toast: 'Відповідь додано', next: await reviewScreen(user, id) }),
+    qa: change(async (user, id, text) => refusal(await answerQuestion(idOf(id), cut(text, 3000))) ?? { toast: 'Відповідь опубліковано', next: await questionScreen(user) }),
   },
 }

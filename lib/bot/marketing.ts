@@ -86,7 +86,7 @@ async function createPromo(_: BotUser, rawPercent: string, rawDays: string): Pro
   })
   return refusal(res) ?? {
     toast: 'Промокод створено',
-    then: {
+    next: {
       text: lines(`🎉 <b>Промокод готовий</b>`, '', `<code>${code}</code>`, `Знижка ${percent}% на все до ${inDays(days - 1).split('-').reverse().join('.')} включно.`, '', 'Натисніть на код, щоб скопіювати.'),
       rows: [[btn('‹ Промокоди', 'ml'), home]],
     },
@@ -100,13 +100,13 @@ export const MARKETING: Section = {
   buttons: {
     cl: { need: 'abandoned_carts', run: carts },
     c: { need: 'abandoned_carts', run: cart },
-    cr: cartWrite(async (user, id) => refusal(await sendCartReminder(idOf(id))) ?? { toast: 'Нагадування надіслано', then: await cart(user, id) }),
+    cr: cartWrite(async (user, id) => refusal(await sendCartReminder(idOf(id))) ?? { toast: 'Нагадування надіслано', next: await cart(user, id) }),
     cd: cartWrite(async (_, id) => {
       await dismissAbandonedCarts([idOf(id)])
-      return { toast: 'Прибрано', then: await carts() }
+      return { toast: 'Прибрано', next: await carts() }
     }),
     ml: { need: 'promotions', run: promos },
-    mt: promo(async (user, id, on) => refusal(await togglePromotionActive(idOf(id), on === '1')) ?? { toast: on === '1' ? 'Увімкнено' : 'Вимкнено', then: await promos(user) }),
+    mt: promo(async (user, id, on) => refusal(await togglePromotionActive(idOf(id), on === '1')) ?? { toast: on === '1' ? 'Увімкнено' : 'Вимкнено', next: await promos(user) }),
     mn: promo(newPromo),
     mc: promo(createPromo),
   },

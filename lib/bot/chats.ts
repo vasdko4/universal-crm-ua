@@ -70,9 +70,9 @@ async function quick(user: BotUser, id: string): Promise<Screen> {
 
 async function sendQuick(user: BotUser, id: string, index: string): Promise<Answer> {
   const text = user.prefs.quick[Number(index)]
-  if (!text) return { toast: '⚠️ Такої відповіді вже немає', then: await quick(user, id) }
+  if (!text) return { toast: '⚠️ Такої відповіді вже немає', next: await quick(user, id) }
   const sent = await answerThread(user, idOf(id), text, null)
-  return { toast: sent?.note ?? (sent ? 'Надіслано' : '⚠️ Діалог видалено'), alert: Boolean(sent?.note), then: await threadScreen(user, id) }
+  return { toast: sent?.note ?? (sent ? 'Надіслано' : '⚠️ Діалог видалено'), alert: Boolean(sent?.note), next: await threadScreen(user, id) }
 }
 
 export const CHATS: Section = {
@@ -82,7 +82,7 @@ export const CHATS: Section = {
     ta: change(async (_, id) => ({ ask: 'Напишіть відповідь покупцеві:', action: `chat:${id}` })),
     tq: change(quick),
     ts: change(sendQuick),
-    tc: change(async (user, id) => ({ toast: (await closeThread(idOf(id))) ? 'Діалог завершено' : 'Діалог уже завершено', then: await threadScreen(user, id) })),
+    tc: change(async (user, id) => ({ toast: (await closeThread(idOf(id))) ? 'Діалог завершено' : 'Діалог уже завершено', next: await threadScreen(user, id) })),
     // Under every message of a visitor.
     close: change(async (_, id) => ({ toast: (await closeThread(idOf(id))) ? 'Діалог завершено' : 'Діалог уже завершено' })),
   },
