@@ -32,7 +32,7 @@
 | [catalog](#catalog) | 70 | 12682 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4640 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 67 | 14957 | 286 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 67 | 15009 | 286 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 16944 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -1044,7 +1044,7 @@
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2450 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2502 | 0 |  |
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |

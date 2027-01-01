@@ -9,7 +9,7 @@ export function isPhotoFrame(value: unknown): value is PhotoFrame {
 /** The frame that cuts the least of a photo with these proportions. */
 export function nearestFrame(ratio: number): PhotoFrame {
   const loss = (frame: PhotoFrame) => Math.abs(Math.log(ratio / PHOTO_FRAMES[frame]))
-  return (Object.keys(PHOTO_FRAMES) as PhotoFrame[]).reduce((best, frame) => (loss(frame) < loss(best) ? frame : best))
+  return (Object.keys(PHOTO_FRAMES) as PhotoFrame[]).reduce((best, frame) => (loss(frame) < loss(best) ? frame : best), '4x3')
 }
 
 /** Changes when photos are cut in another way: the answers are kept by browsers for a year. */

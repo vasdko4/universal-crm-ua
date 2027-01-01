@@ -2341,7 +2341,59 @@ body:has([data-style='minimal']) {
     border-radius: var(--radius);
   }
   & .tpl-header .tpl-catalog-btn {
-    border-radius: var(--btn-radius);
+    border-radius: 999px;
+    padding-inline: 1.375rem;
+  }
+
+  /* Calm header: a quiet line of contacts, a large logo with a wide search, categories below. */
+  @media (min-width: 1024px) {
+    & .tpl-utility {
+      background: var(--secondary);
+      color: color-mix(in oklab, var(--foreground) 78%, var(--secondary));
+    }
+    & .tpl-header .hd-row {
+      gap: 2rem;
+      padding-block: 1.125rem;
+    }
+    & .tpl-header .tpl-logo img {
+      width: auto;
+      height: 3.25rem;
+      max-width: 17rem;
+    }
+    & .tpl-header .hd-search input {
+      height: 2.875rem;
+      border-color: transparent;
+      background: var(--secondary);
+      padding-left: 2.75rem;
+      font-size: 0.9375rem;
+    }
+    & .tpl-header .hd-search input:focus-visible {
+      border-color: var(--primary);
+      background: var(--background);
+    }
+    & .tpl-header .hd-search svg.lucide-search {
+      left: 1.125rem;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+    & .tpl-header .hd-actions {
+      gap: 0.5rem;
+    }
+    & .tpl-header .hd-actions svg {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+    & .tpl-nav-row {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    & .tpl-nav-row > div {
+      column-gap: 2rem;
+    }
+    & .tpl-nav-link {
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
   }
 }
 [data-template='home'] {

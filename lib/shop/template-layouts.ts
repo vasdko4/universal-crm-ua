@@ -81,7 +81,7 @@ const LAYOUTS: Record<Exclude<TemplateId, 'classic'>, TemplateLayout> = {
   forest: { hero: 'arches', header: 'center', card: 'base' },
   tea: { hero: 'stage', header: 'split', card: 'tint' },
   home: { hero: 'mosaic', header: 'float', card: 'base' },
-  furniture: { hero: 'room', header: 'split', card: 'room' },
+  furniture: { hero: 'room', header: 'stack', card: 'room' },
   garden: { hero: 'index', header: 'inline', card: 'quick' },
   fishing: { hero: 'fan', header: 'stack', card: 'tint' },
   // bold
