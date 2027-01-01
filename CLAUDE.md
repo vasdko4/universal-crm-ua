@@ -69,6 +69,9 @@ manual Postgres, or `scripts/vps-install.sh` for a clean production VPS).
     new `migrations/00N_*.sql` (+ append to `db/migrate.sql`, then
     `pnpm db:sync-migrate`). `tests/schema-complete.test.ts` fails when
     `schema.sql` alone gives a different schema than both files together.
+  - `scripts/db-setup.mjs` runs on every container start, `schema.sql` first: an index there
+    on a new column needs its own `ALTER TABLE … ADD COLUMN IF NOT EXISTS` before it. In
+    3.4.129 it had none, old shops could not start and answered 502.
 - Products, categories, pages, articles etc. store **uk/ru bilingual pairs**
   as separate columns (`name_uk`/`name_ru`, not a JSON blob); UI falls back to
   `uk` when `ru` is missing.

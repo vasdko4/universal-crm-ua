@@ -117,7 +117,18 @@ async function main() {
     if (reset) {
       await run('resetting public schema', 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
     }
-    await run('applying schema.sql', readFileSync(join(root, 'db/schema.sql'), 'utf8'))
+    const schema = readFileSync(join(root, 'db/schema.sql'), 'utf8')
+    try {
+      await run('applying schema.sql', schema)
+    } catch (e) {
+      // 42703 = no such column: schema.sql has an index on a column that an old
+      // table gets only from migrate.sql. The whole file was rolled back, so
+      // migrate first. Stopping here would keep the shop down after an update.
+      if (e.code !== '42703') throw e
+      console.log(`${e.message}, migrating first`)
+      await run('applying migrate.sql', readFileSync(join(root, 'db/migrate.sql'), 'utf8'))
+      await run('applying schema.sql', schema)
+    }
     await run('applying migrate.sql', readFileSync(join(root, 'db/migrate.sql'), 'utf8'))
     if (withSeed) {
       await run('applying seed.sql', readFileSync(join(root, 'db/seed.sql'), 'utf8'))

@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Client } from 'pg'
 
@@ -67,5 +69,22 @@ describe.skipIf(!available)('db/schema.sql is complete', () => {
       const { rows } = await c.query(`SELECT slug FROM categories ORDER BY id`)
       expect(rows.map((r) => r.slug)).toEqual(['dup', 'dup-2'])
     })
+  })
+
+  // Runs on every container start, before the server: a failure here is a shop that answers 502.
+  it('updates an install that lacks every column added later', async () => {
+    const [only] = NAMES
+    const before = await on(only, snapshot)
+    const added = [...sql('migrate.sql').matchAll(/ALTER TABLE (?:IF EXISTS )?(?:ONLY )?([\w."]+)([^;]*);/gi)].flatMap(([, table, body]) =>
+      [...body.matchAll(/ADD COLUMN IF NOT EXISTS ("?\w+"?)/gi)].map(([, column]) => ({ table, column })),
+    )
+    expect(added).toContainEqual({ table: 'chat_operators', column: 'user_id' })
+    await on(only, async (c) => {
+      for (const { table, column } of added) await c.query(`ALTER TABLE ${table} DROP COLUMN IF EXISTS ${column} CASCADE`)
+    })
+    const url = new URL(ADMIN_URL)
+    url.pathname = `/${only}`
+    await promisify(execFile)(process.execPath, [resolve(__dirname, '../scripts/db-setup.mjs')], { env: { ...process.env, DATABASE_URL: url.toString() } })
+    expect(await on(only, snapshot)).toEqual(before)
   })
 })

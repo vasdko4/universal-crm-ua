@@ -6177,7 +6177,7 @@
  },
  "chat_telegram_messages": {
   "file": "db/schema.sql",
-  "line": 1217,
+  "line": 1219,
   "columns": [
    {
     "name": "telegram_chat_id",
