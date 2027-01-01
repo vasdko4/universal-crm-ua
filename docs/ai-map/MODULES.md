@@ -13,14 +13,14 @@
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5787 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 25 | 3410 | 100 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
-| [prom](#prom) | 18 | 3863 | 98 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
+| [prom](#prom) | 18 | 3925 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1198 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5384 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
-| [feeds](#feeds) | 10 | 910 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
+| [feeds](#feeds) | 10 | 916 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9918 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2408 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, design и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
-| [cart](#cart) | 15 | 4335 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 14 |
+| [cart](#cart) | 15 | 4336 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 14 |
 | [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1367 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5802 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
@@ -29,13 +29,13 @@
 | [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
 | [content](#content) | 21 | 3376 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1681 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
-| [catalog](#catalog) | 70 | 12667 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 18 |
+| [catalog](#catalog) | 70 | 12668 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4640 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 63 | 14600 | 268 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 63 | 14603 | 268 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16939 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 16940 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 18 | 624 | 48 | — | i18n |
 
 ## i18n
@@ -342,7 +342,7 @@
 | [prom-sync/route.ts](../../app/api/cron/prom-sync/route.ts) | 62 | 1 |  |
 | [settings/prom-tab.tsx](../../components/settings/prom-tab.tsx) | 212 | 1 |  |
 | [prom-import/category-lock.ts](../../lib/prom-import/category-lock.ts) | 14 | 1 | Advisory-lock identity for Prom-import category creation. |
-| [prom-import/download-images.ts](../../lib/prom-import/download-images.ts) | 178 | 6 |  |
+| [prom-import/download-images.ts](../../lib/prom-import/download-images.ts) | 240 | 7 |  |
 | [prom-import/hygiene.ts](../../lib/prom-import/hygiene.ts) | 109 | 5 | Hygiene for prom.ua imports. |
 | [prom-import/scraper.ts](../../lib/prom-import/scraper.ts) | 528 | 21 | Scrapes a Prom.ua seller's storefront (all products, photos, descriptions, |
 | [prom-import/size-families.ts](../../lib/prom-import/size-families.ts) | 77 | 3 | Prom.ua often lists each size range as its own product ("Ролики 29-33" / "Ролики 34-37") instead of one page with a selector. |
@@ -423,7 +423,7 @@
 | [tiktok.xml/route.ts](../../app/feed/tiktok.xml/route.ts) | 9 | 1 |  |
 | [app/robots.ts](../../app/robots.ts) | 40 | 1 |  |
 | [app/sitemap.ts](../../app/sitemap.ts) | 94 | 1 |  |
-| [lib/seo.ts](../../lib/seo.ts) | 211 | 13 |  |
+| [lib/seo.ts](../../lib/seo.ts) | 217 | 13 |  |
 | [shop/backfill-feed-titles.ts](../../lib/shop/backfill-feed-titles.ts) | 61 | 2 |  |
 | [shop/catalog-feed.ts](../../lib/shop/catalog-feed.ts) | 132 | 3 |  |
 | [shop/feed-title.ts](../../lib/shop/feed-title.ts) | 27 | 1 | Short title for the Google Merchant feed (&lt;title>). |
@@ -569,7 +569,7 @@
 | [shop/cart-drawer.tsx](../../components/shop/cart-drawer.tsx) | 127 | 1 |  |
 | [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 196 | 1 |  |
 | [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1972 | 7 |  |
-| [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 383 | 4 |  |
+| [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 384 | 4 |  |
 | [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 316 | 13 |  |
 | [shop/checkout-stock.ts](../../lib/shop/checkout-stock.ts) | 34 | 2 | Pure stock math used by checkout / fulfillment. |
 | [shop/checkout-validation.ts](../../lib/shop/checkout-validation.ts) | 283 | 8 | Pure validation for the public storefront checkout (createStorefrontOrder). |
@@ -932,7 +932,7 @@
 | [shop/catalog-view.tsx](../../components/shop/catalog-view.tsx) | 67 | 1 |  |
 | [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 215 | 1 |  |
 | [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 124 | 1 |  |
-| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 299 | 1 |  |
+| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 300 | 1 |  |
 | [shop/product-description.tsx](../../components/shop/product-description.tsx) | 12 | 1 |  |
 | [shop/product-dimensions.tsx](../../components/shop/product-dimensions.tsx) | 95 | 2 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 480 | 2 |  |
@@ -1044,11 +1044,11 @@
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2417 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2418 | 0 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
 | [app/globals.css](../../app/globals.css) | 1504 | 0 |  |
-| [app/layout.tsx](../../app/layout.tsx) | 140 | 2 |  |
+| [app/layout.tsx](../../app/layout.tsx) | 142 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 18 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 354 | 1 |  |
 | [shop/after-locale.tsx](../../components/shop/after-locale.tsx) | 27 | 3 |  |
@@ -1184,7 +1184,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 282 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 283 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |

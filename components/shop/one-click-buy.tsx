@@ -66,7 +66,8 @@ export function OneClickBuyButton({
   const { dict, locale } = useI18n()
   const [open, setOpen] = useState(false)
 
-  if (!product.inStock) return null
+  // Made to order: the term and the payment are agreed in the full order form.
+  if (!product.inStock || product.isPreorder) return null
 
   // Listing payloads may strip options/variants (toListingCard sets
   // needsSizeChoice beforehand). With no options in the payload the modal

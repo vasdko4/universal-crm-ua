@@ -333,7 +333,7 @@ export function ProductPurchasePanel({
                 </Button>
                 <FavoriteButton productId={product.id} size="lg" className="h-11 shrink-0" />
               </div>
-              {!inside.noOneClick && (
+              {!inside.noOneClick && !isPreorder && (
                 <OneClickBuyButton
                   product={product}
                   variantId={selectedVariant?.id}

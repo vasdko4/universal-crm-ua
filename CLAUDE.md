@@ -158,6 +158,7 @@ A template = palette + fonts + texts on top of one of 7 art directions
 - Preorder (`availability_mode = 'preorder'`): days in `products.preorder_days`, else `pdPreorderDays`
   of the constructor. Wording only in `lib/shop/preorder.ts`; `markPreorderLines()` writes
   `order_items.preorder_days` in every path that creates an order, before the stock is written off.
+  No "buy in 1 click" for such goods, on cards and on the product page alike.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server
