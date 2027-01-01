@@ -1270,7 +1270,7 @@ const uk: Dictionary = {
     verifyEmailDescription:
       'Ми надіслали 6-значний код на вашу пошту. Введіть його, щоб підтвердити акаунт. Перевірте також теку «Спам».',
     verifyEmailButton: 'Підтвердити',
-    verifyEmailBanner: 'Підтвердіть електронну пошту — код уже в листі.',
+    verifyEmailBanner: 'Підтвердіть електронну пошту: надішлемо код на вашу адресу.',
     verifyEmailOpen: 'Ввести код',
     emailVerified: 'Пошту підтверджено',
   },
@@ -1911,7 +1911,7 @@ const ru: Dictionary = {
     verifyEmailDescription:
       'Мы отправили 6-значный код на вашу почту. Введите его, чтобы подтвердить аккаунт. Проверьте также папку «Спам».',
     verifyEmailButton: 'Подтвердить',
-    verifyEmailBanner: 'Подтвердите электронную почту — код уже в письме.',
+    verifyEmailBanner: 'Подтвердите электронную почту: отправим код на ваш адрес.',
     verifyEmailOpen: 'Ввести код',
     emailVerified: 'Почта подтверждена',
   },

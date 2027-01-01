@@ -7,7 +7,10 @@ vi.mock('next/cache', () => ({
   revalidateTag: vi.fn(),
   revalidatePath: vi.fn(),
 }))
-vi.mock('@/lib/mailer', () => ({ sendMail: vi.fn(async (m: { text: string }) => void mails.push(m.text)) }))
+vi.mock('@/lib/mailer', () => ({ sendMail: vi.fn(async (m: { text: string }) => {
+    mails.push(m.text)
+    return { sent: true, fallback: false }
+  }) }))
 vi.mock('@/lib/server-errors', () => ({ reportError: vi.fn(async () => {}) }))
 
 const live = await liveDatabase('auth_otp')
@@ -67,5 +70,24 @@ describe.skipIf(!live.available)('codes by e-mail', () => {
     const otp = String(rows[0]?.value ?? '000000').split(':')[0]
     expect((await post('/sign-in/email-otp', { email: EMAIL, otp })).status).toBe(404)
     expect(await sessions()).toBe(0)
+  })
+
+  it('says that the code was not sent when the mail server refuses', async () => {
+    const { sendMail } = await import('@/lib/mailer')
+    vi.mocked(sendMail).mockRejectedValueOnce(new Error('535 bad login'))
+    expect((await post('/forget-password/email-otp', { email: EMAIL })).status).toBe(503)
+    expect((await post('/forget-password/email-otp', { email: EMAIL })).status).toBe(200)
+  })
+
+  it('limits codes per address, known or not', async () => {
+    for (const email of ['victim@gmail.com', 'nobody@gmail.com']) {
+      const seen: number[] = []
+      for (let i = 0; i < 11; i++) {
+        await pool.query(`DELETE FROM rate_limits WHERE key NOT LIKE '%reset-code%'`)
+        seen.push((await post('/forget-password/email-otp', { email })).status)
+      }
+      expect(seen.slice(0, 10).every((n) => n === 200)).toBe(true)
+      expect(seen[10]).toBe(429)
+    }
   })
 })

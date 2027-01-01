@@ -138,6 +138,25 @@ describe.skipIf(!live.available)('orders on a live database', () => {
     expect(await stock(s.productId)).toMatchObject({ quantity: 12 })
   })
 
+  it('asks for the whole order again after a reopening that found only a part', async () => {
+    const { adjustStockForOrder } = await import('@/lib/shop/order-fulfillment')
+    const s = await seed({})
+    const set = (n: number) => pool.query('UPDATE products SET quantity = $2 WHERE id = $1', [s.productId, n])
+    await pool.query(
+      `INSERT INTO stock_movements (product_id, delta, quantity_after, reason, order_id) VALUES ($1, -2, 8, 'sale', $2)`,
+      [s.productId, s.orderId],
+    )
+    await set(0)
+    await adjustStockForOrder(s.orderId, 1, pool)
+    await set(1)
+    await adjustStockForOrder(s.orderId, -1, pool)
+    await adjustStockForOrder(s.orderId, 1, pool)
+    expect(await stock(s.productId)).toMatchObject({ quantity: 1 })
+    await set(5)
+    await adjustStockForOrder(s.orderId, -1, pool)
+    expect(await stock(s.productId)).toMatchObject({ quantity: 3 })
+  })
+
   it('does not zero the product when a paid order has a removed variant', async () => {
     const { finalizePaidOrder } = await import('@/lib/shop/order-fulfillment')
     const s = await seed({ status: 'pending_payment', variant: 987654 })

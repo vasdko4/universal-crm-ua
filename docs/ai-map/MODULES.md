@@ -8,7 +8,7 @@
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 15 | 10532 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
 | [setup](#setup) | 10 | 1834 | 33 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, shared и ещё 4 |
-| [auth](#auth) | 36 | 4859 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 5 |
+| [auth](#auth) | 36 | 4889 | 131 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 5 |
 | [security](#security) | 25 | 2941 | 128 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 2 |
 | [db](#db) | 55 | 6271 | 75 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5781 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
@@ -20,10 +20,10 @@
 | [notifications](#notifications) | 7 | 1515 | 37 | notification_outbox, order_history | security, db, settings, shared, system, orders и ещё 7 |
 | [cron](#cron) | 9 | 875 | 23 | cron_jobs | db, ui, i18n, system, shared, security и ещё 5 |
 | [cart](#cart) | 15 | 4262 | 60 | abandoned_carts | i18n, storefront, ui, shared, db, settings и ещё 15 |
-| [orders](#orders) | 29 | 7127 | 109 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
+| [orders](#orders) | 29 | 7126 | 109 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 28 | 2925 | 67 | customer_contacts, customers, user_addresses, user_favorites | i18n, shared, ui, storefront, auth, orders и ещё 7 |
 | [reviews](#reviews) | 14 | 1986 | 51 | product_questions, product_reviews | shared, ui, security, i18n, storefront, auth и ещё 3 |
-| [content](#content) | 20 | 3353 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
+| [content](#content) | 21 | 3359 | 60 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1674 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 66 | 12076 | 182 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
 | [settings](#settings) | 24 | 4674 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 9 |
@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 57 | 13826 | 230 | — | i18n, shared, ui, catalog, promotions, settings и ещё 12 |
 | [admin](#admin) | 18 | 1742 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16631 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16647 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 20 | 853 | 55 | categories, customers, order_items, products | i18n, db, storefront, analytics, setup |
 
 ## i18n
@@ -98,7 +98,7 @@
 | [forgot-password/page.tsx](../../app/%28shop%29/account/forgot-password/page.tsx) | 30 | 2 |  |
 | [login/page.tsx](../../app/%28shop%29/account/login/page.tsx) | 41 | 2 |  |
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
-| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 585 | 17 |  |
+| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 596 | 18 |  |
 | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 326 | 12 |  |
 | [actions/users.ts](../../app/actions/users.ts) | 316 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
@@ -115,12 +115,12 @@
 | [auth/phone-guard.tsx](../../components/shop/auth/phone-guard.tsx) | 30 | 1 |  |
 | [auth/phone-required-dialog.tsx](../../components/shop/auth/phone-required-dialog.tsx) | 90 | 1 |  |
 | [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 131 | 1 |  |
-| [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 90 | 1 |  |
+| [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 92 | 1 |  |
 | [components/staff-2fa-card.tsx](../../components/staff-2fa-card.tsx) | 238 | 1 |  |
 | [users/users-manager.tsx](../../components/users/users-manager.tsx) | 640 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
-| [lib/auth.ts](../../lib/auth.ts) | 425 | 5 |  |
+| [lib/auth.ts](../../lib/auth.ts) | 442 | 6 |  |
 | [lib/permissions.ts](../../lib/permissions.ts) | 225 | 8 |  |
 | [lib/session.ts](../../lib/session.ts) | 438 | 21 |  |
 | [shop/auth-emails.ts](../../lib/shop/auth-emails.ts) | 103 | 3 | Branded transactional emails that carry a one-time code: password-recovery OTP and email-verification code. |
@@ -557,7 +557,7 @@
 | [lib/order-status.ts](../../lib/order-status.ts) | 168 | 8 |  |
 | [orders/guest-token.ts](../../lib/orders/guest-token.ts) | 59 | 4 |  |
 | [orders/order-number.ts](../../lib/orders/order-number.ts) | 35 | 2 |  |
-| [shop/order-fulfillment.ts](../../lib/shop/order-fulfillment.ts) | 683 | 14 |  |
+| [shop/order-fulfillment.ts](../../lib/shop/order-fulfillment.ts) | 682 | 14 |  |
 | [shop/order-totals.ts](../../lib/shop/order-totals.ts) | 26 | 1 | Single formula for order money so the admin builder and the storefront checkout cannot drift (H7). |
 | [shop/stock-ledger.ts](../../lib/shop/stock-ledger.ts) | 52 | 1 |  |
 | [scripts/recompute-orders-count.mjs](../../scripts/recompute-orders-count.mjs) | 127 | 3 | One-off re-sync of the denormalized `products.orders_count` with real orders (honest purchase counter, fix #1). |
@@ -639,6 +639,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
+| [[...rest]/page.tsx](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx) | 6 | 1 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/%5Bslug%5D/page.tsx) | 81 | 2 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx) | 191 | 2 |  |
 | [articles/page.tsx](../../app/%28shop%29/articles/page.tsx) | 121 | 2 |  |
@@ -988,7 +989,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 609 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 618 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
@@ -1003,7 +1004,7 @@
 | [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 267 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
 | [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 335 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.md](../../README.md) | 342 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 42 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |

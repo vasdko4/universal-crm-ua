@@ -19,14 +19,14 @@ export default async function VerifyEmailPage() {
   )
   if (rows[0]?.emailVerified) redirect(localizedPath('/account', locale))
 
-  await sendEmailVerification()
+  const sent = await sendEmailVerification()
 
   return (
     <div className="mx-auto max-w-md">
       <h2 className="text-lg font-semibold text-card-foreground">{t.auth.verifyEmailTitle}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{t.auth.verifyEmailDescription}</p>
       <div className="mt-6">
-        <VerifyEmailForm email={user.email} />
+        <VerifyEmailForm email={user.email} sendError={sent.success ? null : sent.error} />
       </div>
     </div>
   )

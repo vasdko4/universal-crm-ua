@@ -34,10 +34,9 @@ export async function adjustStockForOrder(orderId: number, sign: 1 | -1, client?
      SELECT m.product_id, m.variant_id,
             CASE WHEN $2::int = 1
                  THEN GREATEST(0, -SUM(m.delta))::int
-                 ELSE GREATEST(0, SUM(m.delta) FILTER (
-                        WHERE m.reason = 'cancel'
-                          AND m.created_at >= COALESCE(ls.at, '-infinity'::timestamptz)
-                      ))::int
+                 -- The largest return, not the last one: after a reopening
+                 -- that found only part of the goods the last is too small.
+                 ELSE GREATEST(0, MAX(m.delta) FILTER (WHERE m.reason = 'cancel'))::int
             END AS qty
        FROM stock_movements m
        LEFT JOIN last_sale ls

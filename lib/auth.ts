@@ -93,6 +93,13 @@ async function readGoogleCreds(): Promise<GoogleCreds> {
   return { clientId: '', clientSecret: '' }
 }
 
+/** Endpoints that mail a password reset code. */
+const RESET_CODE_PATHS = ['/forget-password/email-otp', '/email-otp/request-password-reset', '/email-otp/send-verification-otp']
+/** Better Auth logs an error of the mail function and answers "sent"; the after hook reads it here. */
+const resetMailFailed = new Set<string>()
+const emailOf = (body: unknown) =>
+  String((body as { email?: unknown } | undefined)?.email ?? '').trim().toLowerCase().slice(0, 120)
+
 function buildAuth(google: GoogleCreds) {
   return betterAuth({
     database: pool,
@@ -125,17 +132,16 @@ function buildAuth(google: GoogleCreds) {
             logoUrl: settings?.logoUrl,
             supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
           })
-          await sendMail({ to: email, subject: mail.subject, text: mail.text, html: mail.html }).catch((e) => {
+          try {
+            const res = await sendMail({ to: email, subject: mail.subject, text: mail.text, html: mail.html })
+            // Without SMTP a local run prints the code to the console instead.
+            if (!res.sent && process.env.NODE_ENV === 'production') resetMailFailed.add(emailOf({ email }))
+          } catch (e) {
             // Broken SMTP = broken password recovery — ping the admin.
             // No PII in the alert: the address stays out of the message.
             void reportError('auth.otp-email', e, { alertAdmin: true })
-            // ...and fail loudly: swallowing the error made the plugin
-            // report success, so the user was told the code was sent when
-            // it was not. Throwing lets the client show the failure and
-            // retry (components/shop/auth/forgot-password-form.tsx renders
-            // the endpoint error).
-            throw e
-          })
+            resetMailFailed.add(emailOf({ email }))
+          }
         },
       }),
     ],
@@ -196,6 +202,14 @@ function buildAuth(google: GoogleCreds) {
             throw new APIError('BAD_REQUEST', { message: EMAIL_DOMAIN_ERROR })
           }
         }
+        // Each code allows five guesses, so codes are also counted per address:
+        // the per-IP limit means little to somebody with many addresses.
+        if (RESET_CODE_PATHS.includes(ctx.path) && ctx.request) {
+          const email = emailOf(ctx.body)
+          if (email && (await isRateLimited('reset-code', email, 10, 60 * 60_000))) {
+            throw new APIError('TOO_MANY_REQUESTS', { message: 'Too many codes requested. Try again later.' })
+          }
+        }
         // Extra budget on top of the per-IP Better Auth rule. Keyed on
         // email+IP so a stranger cannot lock an account from another address
         // (a global per-email counter would be a lockout oracle).
@@ -218,6 +232,9 @@ function buildAuth(google: GoogleCreds) {
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
+        if (RESET_CODE_PATHS.includes(ctx.path) && resetMailFailed.delete(emailOf(ctx.body))) {
+          throw new APIError('SERVICE_UNAVAILABLE', { message: 'The code could not be sent' })
+        }
         if (ctx.path !== '/sign-in/email' || !ctx.request) return
         const result = ctx.context.returned
         if (result instanceof APIError) {
