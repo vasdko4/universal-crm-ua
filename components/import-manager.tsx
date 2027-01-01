@@ -20,6 +20,7 @@ import {
 import { runImport, deleteImportTask, type ImportRow } from "@/app/actions/import"
 import { decodeFeedFile, feedItemRow, isImportActive, parseCSV } from "@/lib/import-csv"
 import { startPromImport, continuePromImport } from "@/app/actions/prom-import"
+import { startRozetkaImport, continueRozetkaImport } from "@/app/actions/rozetka-import"
 import { useAdminI18n } from "@/lib/i18n/admin/context"
 import { serverMessage } from "@/lib/i18n/server-messages"
 import type { AdminDictionary } from "@/lib/i18n/admin/dictionaries"
@@ -220,12 +221,157 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
   )
 }
 
+/** Import a Rozetka seller's goods by URL — same polled-batch shape as Prom. */
+function RozetkaImportCard({ resumableTasks }: { resumableTasks: { id: number; fileName: string; totalItems: number | null; processedItems: number | null }[] }) {
+  const { dict: t, locale, canWrite } = useAdminI18n()
+  const canEdit = canWrite('import')
+  const router = useRouter()
+  const [url, setUrl] = useState("")
+  const [finished, setFinished] = useState(false)
+  const [progress, setProgress] = useState<{ processed: number; total: number } | null>(null)
+  const [running, setRunning] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [skipExisting, setSkipExisting] = useState(true)
+  const cancelledRef = useRef(false)
+
+  useEffect(() => {
+    cancelledRef.current = false
+    return () => {
+      cancelledRef.current = true
+    }
+  }, [])
+
+  async function runLoop(id: number) {
+    setRunning(true)
+    setFinished(false)
+    try {
+      let done = false
+      while (!done && !cancelledRef.current) {
+        const res = await continueRozetkaImport(id)
+        if (!res.success) {
+          toast.error(res.error || t.import.errorGeneric)
+          break
+        }
+        done = res.done
+        setProgress({ processed: res.processed, total: res.total })
+      }
+      if (done && !cancelledRef.current) {
+        setFinished(true)
+        toast.success(t.import.rozetkaCompleteToast)
+      }
+    } catch {
+      toast.error(t.import.errorGeneric)
+    } finally {
+      setRunning(false)
+      if (!cancelledRef.current) router.refresh()
+    }
+  }
+
+  async function handleStart() {
+    setError(null)
+    if (!url.trim()) return
+    setRunning(true)
+    try {
+      const res = await startRozetkaImport(url.trim(), skipExisting)
+      if (!res.success) {
+        setError(res.error && serverMessage(res.error, locale))
+        setRunning(false)
+        return
+      }
+      setProgress({ processed: 0, total: res.total })
+      toast.message(
+        res.capped
+          ? tpl(t.import.promFoundCappedTemplate, { shopTotal: res.shopTotal, total: res.total })
+          : tpl(t.import.promFoundTemplate, { total: res.total }),
+      )
+      await runLoop(res.taskId)
+    } catch {
+      setError(t.import.errorStart)
+      setRunning(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{t.import.rozetkaCardTitle}</CardTitle>
+        <CardDescription>{t.import.rozetkaCardDescription}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder={t.import.rozetkaUrlPlaceholder}
+            disabled={running || !canEdit}
+            className="max-w-md"
+          />
+          {canEdit && (
+            <Button onClick={handleStart} disabled={running || !url.trim()}>
+              {running ? <Loader2 className="size-4 animate-spin" /> : <Link2 className="size-4" />}
+              {t.import.promStartButton}
+            </Button>
+          )}
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={skipExisting}
+            onChange={(e) => setSkipExisting(e.target.checked)}
+            disabled={running || !canEdit}
+            className="size-4 accent-primary"
+          />
+          {t.import.skipExistingLabel}
+        </label>
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        {progress && (
+          <div className="flex flex-col gap-1.5">
+            <div className="h-2 w-full max-w-md overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${progress.total > 0 ? Math.min(100, (progress.processed / progress.total) * 100) : 0}%` }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {tpl(t.import.promProcessedOfTotalTemplate, { processed: progress.processed, total: progress.total })}
+              {running ? t.import.promImportingSuffix : finished ? t.import.promDoneSuffix : ""}
+            </p>
+          </div>
+        )}
+        {resumableTasks.length > 0 && !running && (
+          <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+            <p className="text-xs font-medium text-muted-foreground">{t.import.rozetkaUnfinishedTitle}</p>
+            {resumableTasks.map((tk) => (
+              <div key={tk.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="truncate">{tk.fileName}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {tk.processedItems ?? 0}/{tk.totalItems ?? 0}
+                  </span>
+                  {canEdit && (
+                    <Button size="sm" variant="outline" onClick={() => runLoop(tk.id)}>
+                      <Play className="size-3.5" />
+                      {t.import.promContinueButton}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 export function ImportManager({
   tasks,
   resumablePromTasks = [],
+  resumableRozetkaTasks = [],
 }: {
   tasks: ImportTask[]
   resumablePromTasks?: { id: number; fileName: string; totalItems: number | null; processedItems: number | null }[]
+  resumableRozetkaTasks?: { id: number; fileName: string; totalItems: number | null; processedItems: number | null }[]
 }) {
   const { dict: t, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('import')
@@ -411,6 +557,8 @@ export function ImportManager({
       </Card>
 
       <PromImportCard resumableTasks={resumablePromTasks} />
+
+      <RozetkaImportCard resumableTasks={resumableRozetkaTasks} />
 
       <Card>
         <CardHeader>

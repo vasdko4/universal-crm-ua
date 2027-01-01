@@ -28,7 +28,7 @@
 {"url":"/admin/design","type":"page","method":"GET","file":"app/admin/design/page.tsx","line":5,"guards":["requirePermission('design')"],"reads":["categories","design_clicks","design_fonts","design_plans","design_templates","design_versions","order_items","orders","pages","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/admin/error-logs","type":"page","method":"GET","file":"app/admin/error-logs/page.tsx","line":8,"guards":["requireOwner('logs')"],"reads":["error_logs","store_settings","user"]}
 {"url":"/admin/groups","type":"page","method":"GET","file":"app/admin/groups/page.tsx","line":7,"guards":["requirePermission('groups')"],"reads":["product_group_items","product_groups","products"]}
-{"url":"/admin/import","type":"page","method":"GET","file":"app/admin/import/page.tsx","line":8,"guards":["requirePermission('import')"],"reads":["import_tasks"]}
+{"url":"/admin/import","type":"page","method":"GET","file":"app/admin/import/page.tsx","line":9,"guards":["requirePermission('import')"],"reads":["import_tasks"]}
 {"url":"/admin/ip-bans","type":"page","method":"GET","file":"app/admin/ip-bans/page.tsx","line":8,"guards":["requireOwner('ip_bans')"],"reads":["ip_ban_settings","ip_bans","store_settings","user"]}
 {"url":"/admin/logs","type":"page","method":"GET","file":"app/admin/logs/page.tsx","line":7,"guards":["requireOwner('logs')"],"reads":["admin_logs","store_settings","user"]}
 {"url":"/admin/media","type":"page","method":"GET","file":"app/admin/media/page.tsx","line":7,"guards":["requirePermission('products')"],"reads":["media_library"]}

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2771. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2799. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 115 |  |
+| **useAdminI18n** | 59 | hook | 116 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7987 | function | 62 |  |
+| **getAdminDictionary** | 8002 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -92,7 +92,7 @@
 | plain | 284 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
 | toPattern | 288 | function | 1 |  |
 | PAIRS | 291 | function | 1 |  |
-| **serverMessage** | 299 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
+| **serverMessage** | 299 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -462,11 +462,11 @@
 | **requirePermission** | 395 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 403 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 411 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 419 | function | 77 | Guard a server action or API route by permission. |
+| **assertPermission** | 419 | function | 78 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 454 | function | 118 |  |
+| **assertWritePermission** | 454 | function | 120 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -576,7 +576,7 @@
 | **clientIpFromHeaders** | 59 | function | 22 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 33 |  |
-| **isRateLimited** | 105 | function | 79 |  |
+| **isRateLimited** | 105 | function | 80 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 3 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -589,10 +589,10 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **allowedImageOrigin** | 14 | function | 2 | Map a hostname onto a server-controlled https origin. |
-| **isAllowedImageHost** | 53 | function | 0 |  |
-| sanitizeImagePath | 63 | function | 1 |  |
-| **buildAllowedImageUrl** | 88 | function | 4 | Rebuilds `?src=` as `literalOrigin + sanitizedPath + search`. |
-| **parseAllowedImageUrl** | 113 | function | 0 | Parses `?src=` for the image proxy. |
+| **isAllowedImageHost** | 59 | function | 0 |  |
+| sanitizeImagePath | 69 | function | 1 |  |
+| **buildAllowedImageUrl** | 94 | function | 4 | Rebuilds `?src=` as `literalOrigin + sanitizedPath + search`. |
+| **parseAllowedImageUrl** | 119 | function | 0 | Parses `?src=` for the image proxy. |
 
 ### lib/cron-auth.ts
 
@@ -606,7 +606,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **fetchWithTimeout** | 12 | function | 8 | fetch() with a hard timeout and a labeled error. |
+| **fetchWithTimeout** | 12 | function | 9 | fetch() with a hard timeout and a labeled error. |
 
 ### lib/net/cloudflare-ips.ts
 
@@ -800,7 +800,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **tryAdvisoryLock** | 21 | function | 6 |  |
+| **tryAdvisoryLock** | 21 | function | 7 |  |
 
 ### lib/db/config.ts
 
@@ -826,8 +826,8 @@
 |---|--:|---|--:|---|
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
-| **dbForClient** | 108 | function | 32 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 29 | Run `fn` in a single Postgres transaction on one connection. |
+| **dbForClient** | 108 | function | 33 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
+| **withDbClient** | 117 | function | 30 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -1393,7 +1393,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **categoryLockKey** | 12 | function | 1 | Lock key for one sibling slot: the parent id plus the category name. |
+| **categoryLockKey** | 12 | function | 2 | Lock key for one sibling slot: the parent id plus the category name. |
 
 ### lib/prom-import/download-images.ts
 
@@ -1404,7 +1404,7 @@
 | samePicture | 33 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
 | currentPhotos | 44 | function | 1 | Photos the product already has. |
 | **downloadImageLocally** | 70 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
-| **downloadImagesLocally** | 163 | function | 1 | Download multiple images, preserving order. |
+| **downloadImagesLocally** | 163 | function | 2 | Download multiple images, preserving order. |
 
 ### lib/prom-import/hygiene.ts
 
@@ -1420,7 +1420,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **readCappedText** | 53 | function | 1 | Reads a fetch Response body as text with a hard byte cap. |
+| **readCappedText** | 53 | function | 2 | Reads a fetch Response body as text with a hard byte cap. |
 | **sanitizePromUrl** | 94 | function | 2 | Rebuild a Prom.ua URL from host *literals* (never interpolate the parsed hostname). |
 | **isAllowedPromUrl** | 122 | function | 1 |  |
 | fetchHtml | 168 | function | 2 | Fetch a Prom.ua URL as a signed-out browser, validating every redirect. |
@@ -1431,8 +1431,8 @@
 | getProductCard | 283 | function | 1 |  |
 | getVariationItems | 295 | function | 1 | Reads the size/color siblings from `window.ApolloCacheState`'s ProductVariationQuery, embedded on every product page that has a choice (e.g. |
 | parseProductCard | 318 | function | 1 |  |
-| **toSafePrice** | 354 | function | 1 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
-| **honestOldPrice** | 364 | function | 1 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
+| **toSafePrice** | 354 | function | 3 | Safe price from an untrusted Prom.ua payload: finite, >= 0 and inside numeric(10,2) (&lt; 100M). |
+| **honestOldPrice** | 364 | function | 2 | Prom.ua listing "discounts" are often a doubled strike-through (exactly 2×). |
 | cutPromCta | 373 | function | 1 | Drop Prom.ua marketplace leftovers from &lt;title> / meta description. |
 | splitTitleParts | 382 | function | 1 |  |
 | **stripPromMarketplaceCopy** | 400 | function | 2 |  |
@@ -1440,7 +1440,7 @@
 | **productPath** | 432 | function | 1 | Product path as used on listing pages, e.g. |
 | **fetchProduct** | 444 | function | 0 |  |
 | **fetchProductDetailed** | 452 | function | 2 | Same as fetchProduct but returns the failure reason for logging. |
-| **slugify** | 513 | function | 1 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
+| **slugify** | 513 | function | 2 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
 
 ### lib/prom-import/size-families.ts
 
@@ -1526,6 +1526,45 @@
 | textLength | 97 | function | 1 | Visible-text length without regex tag-stripping: single pass, skipping everything between &lt; and >. |
 | extractBreadcrumbs | 108 | function | 1 |  |
 | parsePage | 118 | function | 1 |  |
+
+## rozetka — Rozetka: импорт товаров продавца
+
+### app/actions/rozetka-import.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **startRozetkaImport** | 66 | function | 1 | Starts a Rozetka seller import: discovers product links, returns a task id to poll. |
+| ensureCategoryLevel | 129 | function | 1 | Finds or creates one category level, serialized like the Prom importer. |
+| ensureCategoryPath | 174 | function | 1 |  |
+| **continueRozetkaImport** | 187 | function | 1 | Processes the next small batch. |
+| runImportBatch | 211 | function | 1 |  |
+| **getUnfinishedRozetkaImports** | 464 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
+
+### lib/rozetka-import/scraper.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **sanitizeRozetkaUrl** | 36 | function | 4 | Rebuild a Rozetka URL from host literals (never interpolate the parsed hostname) — same SSRF pattern as sanitizePromUrl. |
+| **isAllowedRozetkaUrl** | 60 | function | 0 |  |
+| **isRozetkaSellerGoodsUrl** | 65 | function | 1 | Seller goods URL: /ua/seller/&lt;slug>/goods/ or /seller/&lt;slug>/goods/. |
+| **rozetkaSku** | 96 | function | 1 | SKU the importer stores: stable dedup key across re-imports. |
+| fetchHtml | 100 | function | 2 |  |
+| **parseListingHtml** | 137 | function | 1 | Product links on a listing page. |
+| **listingPageUrls** | 151 | function | 1 | Next listing page URLs to try, most likely first. |
+| **fetchListingPage** | 160 | function | 1 |  |
+| stripTags | 170 | function | 3 |  |
+| paragraphsToHtml | 184 | function | 1 |  |
+| **extractJsonLd** | 196 | function | 2 | All JSON-LD blocks of the page, flattened (arrays and @graph included). |
+| asRecord | 219 | function | 2 |  |
+| jsonLdProduct | 223 | function | 1 |  |
+| jsonLdBreadcrumbs | 232 | function | 1 |  |
+| **parsePriceText** | 244 | function | 1 |  |
+| **availabilityFromText** | 249 | function | 1 |  |
+| **parseGalleryImages** | 260 | function | 1 | Gallery images on Rozetka's content CDN, largest known size, deduped. |
+| **parseCharacteristics** | 273 | function | 2 | Characteristics from dt/dd pairs or name/value list items. |
+| htmlPrice | 291 | function | 1 |  |
+| **parseProductHtml** | 303 | function | 1 | Parse one product page (either language) into the shared shape. |
+| **fetchRozetkaProductDetailed** | 387 | function | 1 | Fetches one product (uk + ru). |
 
 ## analytics — Аналитика и реклама
 
@@ -1867,7 +1906,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **trimFeedTitle** | 18 | function | 2 | Trims a product name to at most `max` chars, cutting at the last space so words stay whole. |
+| **trimFeedTitle** | 18 | function | 3 | Trims a product name to at most `max` chars, cutting at the last space so words stay whole. |
 
 ### lib/shop/google-merchant-feed.ts
 
@@ -4689,7 +4728,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ImportPage** | 8 | component | 0 |  |
+| **ImportPage** | 9 | component | 0 |  |
 
 ### app/admin/products/[id]/edit/page.tsx
 
@@ -4773,11 +4812,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 40 | function | 2 |  |
-| parseXML | 47 | function | 1 |  |
-| statusConfig | 59 | function | 1 |  |
-| PromImportCard | 78 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| **ImportManager** | 223 | component | 1 |  |
+| tpl | 41 | function | 3 |  |
+| parseXML | 48 | function | 1 |  |
+| statusConfig | 60 | function | 1 |  |
+| PromImportCard | 79 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
+| RozetkaImportCard | 225 | component | 1 | Import a Rozetka seller's goods by URL — same polled-batch shape as Prom. |
+| **ImportManager** | 367 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -4945,8 +4985,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withSlugRetry** | 26 | function | 14 | Runs `attempt(slug)`; on a unique-violation retries with an incremented numeric suffix (base-2, base-3, ...). |
-| **generateUniqueSlug** | 65 | function | 5 | Generates the human-readable `/product/&lt;slug>` URL segment from the product name, disambiguating same-name products with a numeric suffix (… |
+| **withSlugRetry** | 26 | function | 16 | Runs `attempt(slug)`; on a unique-violation retries with an incremented numeric suffix (base-2, base-3, ...). |
+| **generateUniqueSlug** | 65 | function | 6 | Generates the human-readable `/product/&lt;slug>` URL segment from the product name, disambiguating same-name products with a numeric suffix (… |
 
 ### lib/products/bulk-characteristics.ts
 
@@ -5022,8 +5062,8 @@
 |---|--:|---|--:|---|
 | foldCategoryName | 11 | function | 3 |  |
 | **categoryNameCandidates** | 22 | function | 2 |  |
-| **categoryNamesMatch** | 29 | function | 1 |  |
-| **findAliasedCategory** | 36 | function | 1 | First sibling whose Ukrainian (or Russian) name aliases `nameUk`. |
+| **categoryNamesMatch** | 29 | function | 2 |  |
+| **findAliasedCategory** | 36 | function | 2 | First sibling whose Ukrainian (or Russian) name aliases `nameUk`. |
 
 ### lib/shop/hero-products.ts
 
@@ -5055,7 +5095,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ensureUniqueSlug** | 7 | function | 5 | Generate a unique slug, appending -1, -2... |
+| **ensureUniqueSlug** | 7 | function | 6 | Generate a unique slug, appending -1, -2... |
 | **validateTitle** | 24 | function | 2 | Shared title-required validation for articles and pages. |
 
 ### lib/xlsx.ts
@@ -6033,17 +6073,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 124 |  |
+| **Button** | 42 | component | 125 |  |
 
 ### components/ui/card.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Card** | 5 | component | 21 |  |
-| **CardHeader** | 20 | component | 11 |  |
-| **CardTitle** | 32 | component | 11 |  |
-| **CardDescription** | 47 | component | 4 |  |
-| **CardContent** | 59 | component | 12 |  |
+| **Card** | 5 | component | 22 |  |
+| **CardHeader** | 20 | component | 12 |  |
+| **CardTitle** | 32 | component | 12 |  |
+| **CardDescription** | 47 | component | 5 |  |
+| **CardContent** | 59 | component | 13 |  |
 | **CardFooter** | 67 | component | 1 |  |
 
 ### components/ui/dialog.tsx
@@ -6075,7 +6115,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 81 |  |
+| **Input** | 5 | component | 82 |  |
 
 ### components/ui/label.tsx
 
@@ -6177,7 +6217,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **moduleOf** | 43 | function | 1 |  |
+| **moduleOf** | 44 | function | 1 |  |
 
 ### scripts/ai-map.mjs
 
@@ -6338,7 +6378,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **decodeHtmlEntities** | 6 | function | 4 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
+| **decodeHtmlEntities** | 6 | function | 6 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
 | fromCode | 19 | function | 1 |  |
 
 ### lib/keep-alive.ts

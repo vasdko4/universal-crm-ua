@@ -23,6 +23,12 @@ export function allowedImageOrigin(hostname: string): string | null {
       return CDN_PROM_ST
     case 'images.prom.st':
       return IMAGES_PROM_ST
+    case 'content.rozetka.com.ua':
+      return 'https://content.rozetka.com.ua'
+    case 'content1.rozetka.com.ua':
+      return 'https://content1.rozetka.com.ua'
+    case 'content2.rozetka.com.ua':
+      return 'https://content2.rozetka.com.ua'
     default:
       break
   }
