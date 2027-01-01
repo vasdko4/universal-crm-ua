@@ -17,10 +17,10 @@ import {
 } from '@/lib/design/store'
 import { letterShop, renderLetter } from '@/lib/reminders/letter'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { assertPermission, assertWritePermission, type AdminUser } from '@/lib/session'
+import { assertPermission, assertWritePermission, getAdminUserWithWritePermission, type AdminUser } from '@/lib/session'
 import { getCatalogProducts, getShopCategories } from '@/lib/shop/queries'
 import { getTemplate, type TemplateId } from '@/lib/shop/templates'
-import { getStoreSettingsInternal, STORE_SETTINGS_TAG } from '@/lib/store-settings'
+import { getStoreSettingsInternal, STORE_SETTINGS_TAG, type HomeHeroSettings } from '@/lib/store-settings'
 
 export type ProductChoice = { id: number; name: string; image: string | null }
 export type DesignAdminData = {
@@ -39,7 +39,9 @@ export type DesignAdminData = {
   off: boolean
   ownTemplates: OwnTemplate[]
   /** Published info pages: blocks can be added to each of them. */
-  infoPages: { slug: string; title: string }[]
+  infoPages: { slug: string; title: string; inMenu: boolean }[]
+  /** What the first screen says while its fields are empty. */
+  homeHero: HomeHeroSettings
   categories: { id: number; name: string; slug: string; child: boolean }[]
   /** Pages to look at in the preview besides the home page. */
   samples: { product: string | null; category: string | null }
@@ -58,7 +60,7 @@ export async function getDesignAdmin(): Promise<DesignAdminData> {
     getCatalogProducts({ perPage: 1, page: 1, locale }),
     isDesignOff(),
     listOwnTemplates(),
-    db.select({ slug: pages.slug, title: pages.title, titleRu: pages.titleRu }).from(pages).where(eq(pages.status, 'published')).orderBy(asc(pages.sortOrder), asc(pages.id)),
+    db.select({ slug: pages.slug, title: pages.title, titleRu: pages.titleRu, inMenu: pages.showInMenu }).from(pages).where(eq(pages.status, 'published')).orderBy(asc(pages.sortOrder), asc(pages.id)),
     // Until the database is updated the editor works without them.
     listPlans().catch(() => []),
     listFonts().catch(() => []),
@@ -76,7 +78,8 @@ export async function getDesignAdmin(): Promise<DesignAdminData> {
     fonts,
     stats,
     ownTemplates,
-    infoPages: infoPages.map((p) => ({ slug: p.slug, title: (locale === 'ru' && p.titleRu) || p.title })),
+    infoPages: infoPages.map((p) => ({ slug: p.slug, title: (locale === 'ru' && p.titleRu) || p.title, inMenu: p.inMenu === true })),
+    homeHero: settings.homeHero,
     categories: categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug, child: Boolean(c.parentId) })),
     samples: {
       product: items[0] ? `/product/${items[0].slug}` : null,
@@ -88,10 +91,20 @@ export async function getDesignAdmin(): Promise<DesignAdminData> {
 /** A state the editor saw, or null to write over what another person did. */
 const stampOf = (raw: unknown) => (typeof raw === 'string' ? raw.slice(0, 200) : null)
 
+/** Said to the person: in production the text of a thrown error never reaches the browser. */
+export type SaveProblem = { problem: 'access' | 'database'; code: string }
+
 /** Called after every change in the editor; visitors see nothing of it. */
-export async function saveDesignDraft(input: unknown, stamp: string | null): Promise<Written> {
-  const user = await assertWritePermission('design')
-  return writeDraft(normalizeDesign(input), user.name || user.email, stampOf(stamp))
+export async function saveDesignDraft(input: unknown, stamp: string | null): Promise<(Written & { problem?: undefined }) | SaveProblem> {
+  const user = await getAdminUserWithWritePermission('design')
+  if (!user) return { problem: 'access', code: '' }
+  try {
+    return await writeDraft(normalizeDesign(input), user.name || user.email, stampOf(stamp))
+  } catch (e) {
+    const { code = '', message } = e as Error & { code?: string }
+    console.error('[design] draft not saved:', code, message)
+    return { problem: 'database', code }
+  }
 }
 
 /** What is stored now, for an editor that fell behind another one. */

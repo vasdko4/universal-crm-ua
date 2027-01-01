@@ -201,6 +201,14 @@ export function SiteHeader({
       {/* Mobile: no store name on top — the brand mark lives inside the
           search field (Prom-style), the bar below covers navigation. */}
       <div className="py-2 lg:hidden">
+        {/* Off by default; switched on in the constructor: Оформлення → Телефон. */}
+        <Link href={lp('/')} className="hd-brand mb-2 hidden items-center justify-center">
+          {logoUrl ? (
+            <Image src={logoUrl} alt={storeName} unoptimized={isProxiedMedia(logoUrl)} width={140} height={36} className="h-8 w-auto object-contain" />
+          ) : (
+            <span className="truncate text-lg font-semibold tracking-[-0.03em] text-foreground">{storeName}</span>
+          )}
+        </Link>
         <SearchBox
           leadingIcon={faviconUrl ?? logoUrl}
           leadingIconHref={lp('/')}

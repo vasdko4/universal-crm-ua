@@ -94,6 +94,12 @@ agree with sitemap.xml and robots.txt. Using the env-only versions caused a
 real bug where every shop page pointed at `localhost` while the sitemap
 correctly used the admin-configured domain — fixed 2026-07, don't reintroduce it.
 
+## Files of Earlier Versions
+
+`scripts/keep-build-files.mjs`, run by `db-setup.mjs` in the container, keeps `.next/static` of the
+last 14 days in the backups volume and puts it back next to the current files. Without it a page
+cached by Cloudflare before an update asked for styles that no longer existed and opened bare.
+
 ## Storefront Templates
 
 A template = palette + fonts + texts on top of one of 7 art directions
@@ -132,6 +138,8 @@ A template = palette + fonts + texts on top of one of 7 art directions
   Designs for some days: `design_plans`, chosen on read by `readShownDesign()`, so a plan
   starts and ends without cron; `design-plans` cron only tidies up. Every save of a draft
   carries the stamp it was made from: another one means somebody else saved (`conflict`).
+  A draft the server did not take stays in the browser (`components/design/unsaved.ts`); the
+  reason comes from `lib/action-failure.ts` and a silent server is asked again by itself.
   Own fonts: `design_fonts`, named `own:<id>` in the theme. Views and presses of blocks:
   `data-stat` + `block-stats.tsx` → `design_clicks`, numbers per day, nothing about people.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in

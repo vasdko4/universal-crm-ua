@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from '@/lib/admin-toast'
 import {
@@ -152,9 +153,11 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
   const canEdit = canWrite('settings')
   const [data, setData] = useState<StoreSettingsData>(initial)
   const [saved, setSaved] = useState<StoreSettingsData>(initial)
-  const [section, setSection] = useState<Section>('general')
   const [pending, startTransition] = useAdminTransition()
   const SECTION_GROUPS = getSectionGroups(t)
+  // Other screens link to one section: /admin/settings?tab=homepage
+  const asked = useSearchParams().get('tab')
+  const [section, setSection] = useState<Section>(() => SECTION_GROUPS.flatMap((g) => g.items).find((i) => i.key === asked)?.key ?? 'general')
 
   function save() {
     startTransition(async () => {

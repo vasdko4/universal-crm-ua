@@ -3,6 +3,7 @@
 import { useCallback, useTransition } from 'react'
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from 'next/navigation'
 import { toast } from 'sonner'
+import { actionFailure } from '@/lib/action-failure'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 /**
@@ -13,7 +14,7 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 export function useAdminTransition(): [boolean, (action: () => unknown) => void] {
   const [isPending, startTransition] = useTransition()
   const { dict } = useAdminI18n()
-  const message = dict.common.actionFailed
+  const { actionFailed: message, serverSilent } = dict.common
   const run = useCallback(
     (action: () => unknown) => {
       startTransition(async () => {
@@ -25,11 +26,11 @@ export function useAdminTransition(): [boolean, (action: () => unknown) => void]
           // The store was updated: components/stale-version-notice.tsx says so.
           if (unstable_isUnrecognizedActionError(e)) return
           console.error('[admin-action]', e)
-          toast.error(message)
+          toast.error(actionFailure(e, false) === 'silent' ? serverSilent : message)
         }
       })
     },
-    [message],
+    [message, serverSilent],
   )
   return [isPending, run]
 }

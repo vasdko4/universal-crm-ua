@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 
 const iconButton = 'flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30'
 
-export function BlockList({ blocks, page, picked, disabled, custom, stats, onPick, onChange, onReset }: {
+export function BlockList({ blocks, page, picked, disabled, custom, stats, empty, onPick, onChange, onReset }: {
   blocks: Block[]
   /** 'home' or a key of lib/design/pages.ts. */
   page: string
@@ -22,6 +22,8 @@ export function BlockList({ blocks, page, picked, disabled, custom, stats, onPic
   /** The page differs from the one of the template. */
   custom: boolean
   stats: BlockStats
+  /** Blocks with nothing to show: they are in the list and not on the page. */
+  empty: string[]
   onPick: (id: string) => void
   onChange: (blocks: Block[], picked?: string) => void
   onReset: () => void
@@ -93,6 +95,7 @@ export function BlockList({ blocks, page, picked, disabled, custom, stats, onPic
             <button type="button" onClick={() => onPick(b.id)} className={cn('min-w-0 flex-1 px-1 py-1 text-left', b.hidden && 'opacity-50')}>
               <span className="block truncate text-sm font-medium text-foreground">{BLOCK_DEFS[b.type].label[lang]}</span>
               {title(b) && <span className="block truncate text-xs text-muted-foreground">{title(b)}</span>}
+              {empty.includes(b.id) && !b.hidden && <span className="block text-xs text-warning-foreground dark:text-warning">{t.blockEmpty}</span>}
               <StatsLine stats={stats[b.id]} />
             </button>
             <button type="button" className={cn(iconButton, 'md:hidden')} disabled={disabled || i === 0} aria-label={t.up} onClick={() => move(i, i - 1)}><ArrowUp className="size-4" /></button>

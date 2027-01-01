@@ -15,7 +15,7 @@ const ICONS = { desktop: Monitor, tablet: Tablet, phone: Smartphone }
  * The real shop page with the draft, in a frame as wide as the chosen device
  * and scaled down to fit. `saved` grows when the draft was stored.
  */
-export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, onPick }: {
+export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, onPick, onEmpty }: {
   saved: number
   picked: string | null
   textLocale: 'uk' | 'ru'
@@ -23,6 +23,8 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
   page: string
   onPage: (key: string) => void
   onPick: (id: string) => void
+  /** Blocks of the open page that have nothing to show. */
+  onEmpty: (ids: string[]) => void
 }) {
   const t = useAdminI18n().dict.design
   const [device, setDevice] = useState<Device>('desktop')
@@ -47,7 +49,11 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
   useEffect(() => {
     const onMessage = (e: MessageEvent<FromPreview>) => {
       if (e.origin !== window.location.origin || e.source !== frameRef.current?.contentWindow) return
-      if (e.data?.type === 'design:ready') send({ type: 'design:select', id: pickedRef.current })
+      if (e.data?.type === 'design:ready') {
+        onEmpty([])
+        send({ type: 'design:select', id: pickedRef.current })
+      }
+      if (e.data?.type === 'design:empty') onEmpty(e.data.ids)
       if (e.data?.type === 'design:pick') {
         fromPage.current = e.data.id
         onPick(e.data.id)
@@ -55,7 +61,7 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [onPick, send])
+  }, [onEmpty, onPick, send])
 
   useEffect(() => {
     if (saved > 0) send({ type: 'design:refresh' })

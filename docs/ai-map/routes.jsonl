@@ -1,4 +1,4 @@
-{"url":"/","type":"page","method":"GET","file":"app/(shop)/page.tsx","line":121,"reads":["categories","design_plans","design_versions","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
+{"url":"/","type":"page","method":"GET","file":"app/(shop)/page.tsx","line":110,"reads":["categories","design_plans","design_versions","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/[slug]","type":"page","method":"GET","file":"app/(shop)/[slug]/page.tsx","line":54,"reads":["categories","design_plans","design_versions","order_items","orders","pages","product_category","product_characteristics","product_variants","products","store_settings"]}
 {"url":"/[slug]/[...rest]","type":"page","method":"GET","file":"app/(shop)/[slug]/[...rest]/page.tsx","line":4}
 {"url":"/account","type":"page","method":"GET","file":"app/(shop)/account/(protected)/page.tsx","line":20,"guards":["getShopUser"],"reads":["order_items","orders","products","promotions"]}

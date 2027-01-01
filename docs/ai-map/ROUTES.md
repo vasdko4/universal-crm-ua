@@ -95,7 +95,7 @@
 
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
-| / | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [(shop)/page.tsx:121](../../app/%28shop%29/page.tsx#L121) |
+| / | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [(shop)/page.tsx:110](../../app/%28shop%29/page.tsx#L110) |
 | /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:54](../../app/%28shop%29/%5Bslug%5D/page.tsx#L54) |
 | /[slug]/[...rest] | **нет** | — | [[...rest]/page.tsx:4](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx#L4) |
 | /account | `getShopUser` | order_items, orders, products, promotions | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
@@ -260,23 +260,23 @@
 | loadDemoCatalog | `assertWritePermission('products')` | categories, product_category, products | [actions/demo-catalog.ts:14](../../app/actions/demo-catalog.ts#L14) |
 | countDemoProducts | `assertPermission('dashboard')` | — | [actions/demo-catalog.ts:77](../../app/actions/demo-catalog.ts#L77) |
 | removeDemoCatalog | `assertWritePermission('products')` | — | [actions/demo-catalog.ts:83](../../app/actions/demo-catalog.ts#L83) |
-| getDesignAdmin | `assertPermission('design')` | — | [actions/design.ts:48](../../app/actions/design.ts#L48) |
-| saveDesignDraft | `assertWritePermission('design')` | — | [actions/design.ts:92](../../app/actions/design.ts#L92) |
-| reloadDesignDraft | `assertPermission('design')` | — | [actions/design.ts:98](../../app/actions/design.ts#L98) |
-| setDesignOff | `assertWritePermission('design')` | — | [actions/design.ts:116](../../app/actions/design.ts#L116) |
-| saveDesignTemplate | `assertWritePermission('design')` | — | [actions/design.ts:125](../../app/actions/design.ts#L125) |
-| getDesignTemplate | `assertPermission('design')` | — | [actions/design.ts:134](../../app/actions/design.ts#L134) |
-| deleteDesignTemplate | `assertWritePermission('design')` | — | [actions/design.ts:139](../../app/actions/design.ts#L139) |
-| publishDesignDraft | `assertWritePermission('design')` | — | [actions/design.ts:152](../../app/actions/design.ts#L152) |
-| addDesignPlan | `assertWritePermission('design')` | — | [actions/design.ts:165](../../app/actions/design.ts#L165) |
-| removeDesignPlan | `assertWritePermission('design')` | — | [actions/design.ts:179](../../app/actions/design.ts#L179) |
-| getDesignPlan | `assertPermission('design')` | — | [actions/design.ts:189](../../app/actions/design.ts#L189) |
-| deleteDesignFont | `assertWritePermission('design')` | — | [actions/design.ts:194](../../app/actions/design.ts#L194) |
-| previewDesignLetter | `assertPermission('design')` | — | [actions/design.ts:201](../../app/actions/design.ts#L201) |
-| discardDesignDraft | `assertWritePermission('design')` | — | [actions/design.ts:220](../../app/actions/design.ts#L220) |
-| openDesignVersion | `assertWritePermission('design')` | — | [actions/design.ts:228](../../app/actions/design.ts#L228) |
-| findDesignProducts | `assertPermission('design')` | — | [actions/design.ts:235](../../app/actions/design.ts#L235) |
-| getDesignProducts | `assertPermission('design')` | — | [actions/design.ts:244](../../app/actions/design.ts#L244) |
+| getDesignAdmin | `assertPermission('design')` | — | [actions/design.ts:50](../../app/actions/design.ts#L50) |
+| saveDesignDraft | `getAdminUserWithWritePermission('design')` | — | [actions/design.ts:98](../../app/actions/design.ts#L98) |
+| reloadDesignDraft | `assertPermission('design')` | — | [actions/design.ts:111](../../app/actions/design.ts#L111) |
+| setDesignOff | `assertWritePermission('design')` | — | [actions/design.ts:129](../../app/actions/design.ts#L129) |
+| saveDesignTemplate | `assertWritePermission('design')` | — | [actions/design.ts:138](../../app/actions/design.ts#L138) |
+| getDesignTemplate | `assertPermission('design')` | — | [actions/design.ts:147](../../app/actions/design.ts#L147) |
+| deleteDesignTemplate | `assertWritePermission('design')` | — | [actions/design.ts:152](../../app/actions/design.ts#L152) |
+| publishDesignDraft | `assertWritePermission('design')` | — | [actions/design.ts:165](../../app/actions/design.ts#L165) |
+| addDesignPlan | `assertWritePermission('design')` | — | [actions/design.ts:178](../../app/actions/design.ts#L178) |
+| removeDesignPlan | `assertWritePermission('design')` | — | [actions/design.ts:192](../../app/actions/design.ts#L192) |
+| getDesignPlan | `assertPermission('design')` | — | [actions/design.ts:202](../../app/actions/design.ts#L202) |
+| deleteDesignFont | `assertWritePermission('design')` | — | [actions/design.ts:207](../../app/actions/design.ts#L207) |
+| previewDesignLetter | `assertPermission('design')` | — | [actions/design.ts:214](../../app/actions/design.ts#L214) |
+| discardDesignDraft | `assertWritePermission('design')` | — | [actions/design.ts:233](../../app/actions/design.ts#L233) |
+| openDesignVersion | `assertWritePermission('design')` | — | [actions/design.ts:241](../../app/actions/design.ts#L241) |
+| findDesignProducts | `assertPermission('design')` | — | [actions/design.ts:248](../../app/actions/design.ts#L248) |
+| getDesignProducts | `assertPermission('design')` | — | [actions/design.ts:257](../../app/actions/design.ts#L257) |
 | getErrorLogs | **нет** | — | [actions/error-logs.ts:19](../../app/actions/error-logs.ts#L19) |
 | getErrorLogTags | **нет** | — | [actions/error-logs.ts:58](../../app/actions/error-logs.ts#L58) |
 | setErrorLogResolved | **нет** | error_logs | [actions/error-logs.ts:66](../../app/actions/error-logs.ts#L66) |
@@ -482,7 +482,7 @@
 |---|---|---|
 | `APP_ENCRYPTION_KEY` | да | [lib/secrets.ts](../../lib/secrets.ts), [scripts/encrypt-secrets.mjs](../../scripts/encrypt-secrets.mjs) |
 | `APP_URL` | да | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
-| `BACKUP_DIR` | да | [shop/db-backup.ts](../../lib/shop/db-backup.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
+| `BACKUP_DIR` | да | [shop/db-backup.ts](../../lib/shop/db-backup.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs), [scripts/db-setup.mjs](../../scripts/db-setup.mjs) |
 | `BACKUP_ENCRYPTION_KEY` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_ENCRYPTION_KEY_ID` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_S3_BUCKET` | да | [lib/storage.ts](../../lib/storage.ts) |

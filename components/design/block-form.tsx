@@ -1,16 +1,22 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { FieldList, type CategoryChoice } from '@/components/design/inputs'
 import { ItemButton } from '@/components/design/item-button'
 import { Button } from '@/components/ui/button'
 import { BLOCK_DEFS, emptyItem, LOOK_FIELDS, type Block } from '@/lib/design/blocks'
-import type { Value, Values } from '@/lib/design/fields'
+import type { Localized, Value, Values } from '@/lib/design/fields'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 /** Settings of one block: its content, its repeated parts, its look. */
-export function BlockForm({ block, onChange, onBack, ...ctx }: {
+export function BlockForm({ block, empty, inherited, note, onChange, onBack, ...ctx }: {
   block: Block
+  /** Nothing to show yet: the page is without this block. */
+  empty: boolean
+  /** Texts shown while the fields are empty. */
+  inherited?: Record<string, Localized>
+  note?: ReactNode
   onChange: (block: Block, mark: string) => void
   onBack: () => void
   categories: CategoryChoice[]
@@ -36,8 +42,12 @@ export function BlockForm({ block, onChange, onBack, ...ctx }: {
         <button type="button" onClick={onBack} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> {t.allBlocks}</button>
         <h2 className="mt-1 text-base font-semibold text-foreground">{def.label[lang]}</h2>
         <p className="text-xs text-muted-foreground">{def.about[lang]}</p>
+        {note}
+        {empty && !block.hidden && (
+          <p role="status" className="mt-2 rounded-md bg-warning/15 p-2.5 text-xs leading-snug text-foreground">{t.blockEmptyHint} {def.needs?.[lang]}</p>
+        )}
       </div>
-      {def.fields.length > 0 && <FieldList fields={def.fields} values={block.values} onChange={(k, v) => patch('values', k, v)} {...ctx} />}
+      {def.fields.length > 0 && <FieldList fields={def.fields} values={block.values} onChange={(k, v) => patch('values', k, v)} inherited={inherited} {...ctx} />}
 
       {def.item && (
         <div className="flex flex-col gap-3">

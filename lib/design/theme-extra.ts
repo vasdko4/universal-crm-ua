@@ -67,6 +67,7 @@ export const MOBILE: Field[] = [
     options: [ASIS, ['scroll', ['Їде разом зі сторінкою', 'Уезжает со страницей']]],
   },
   { key: 'mbWide', kind: 'switch', label: ['Кнопки блоків на всю ширину', 'Кнопки блоков на всю ширину'] },
+  { key: 'mbBrand', kind: 'switch', label: ['Логотип над пошуком', 'Логотип над поиском'] },
   hide('mbNoBrand', 'рядок із логотипом', 'строку с логотипом'),
   hide('mbNoFav', '«Обране» в нижньому меню', '«Избранное» в нижнем меню'),
   hide('mbNoOneClick', '«Купити в 1 клік»', '«Купить в 1 клик»'),
@@ -177,6 +178,7 @@ export function extraCss(page: string, body: string, theme: Values): string {
   if (paint) phone.push(`${bar}{background:${paint[0]};border-color:transparent}${bar} :is(a,button){background:none;color:${paint[1]}}${bar} .bg-primary{background:${paint[1]};color:${paint[0]}}`)
   if (theme.mbSearch === 'scroll') phone.push(`${page} .hd-main{position:static}`)
   if (theme.mbWide === true) phone.push(`${page} .blk-btn{width:100%}${page} .blk-actions{width:100%}`)
+  if (theme.mbBrand === true) phone.push(`${page} .hd-brand.hd-brand{display:flex}`)
   gone('mbNoBrand', `${page} .tpl-header-mobile.tpl-header-mobile`, phone)
   gone('mbNoFav', `${bar} .mb-fav.mb-fav`, phone)
   gone('mbNoOneClick', `${page} .tpl-card .tpl-card-oneclick`, phone)

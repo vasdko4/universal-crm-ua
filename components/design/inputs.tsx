@@ -17,7 +17,7 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
 export type CategoryChoice = { id: number; name: string; child: boolean }
-type FormContext = { categories: CategoryChoice[]; textLocale: 'uk' | 'ru'; disabled: boolean; fonts?: OwnFont[] }
+type FormContext = { categories: CategoryChoice[]; textLocale: 'uk' | 'ru'; disabled: boolean; fonts?: OwnFont[]; inherited?: Record<string, Localized> }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
 
@@ -35,8 +35,9 @@ export function FieldList({ fields, values, onChange, ...ctx }: { fields: readon
 type RowProps<V = Value> = { field: Field; value: V; onChange: (value: Value) => void } & FormContext
 
 function FieldRow(props: RowProps) {
-  const { field, value, onChange, disabled } = props
-  const { locale } = useAdminI18n()
+  const { field, value, onChange, disabled, inherited } = props
+  const { locale, dict } = useAdminI18n()
+  const given = field.kind === 'text' && Object.values(value as Localized).every((text) => !text) ? inherited?.[field.key] : undefined
   const id = useId()
   const t = locale === 'ru' ? 1 : 0
   const label = field.label[t]
@@ -60,12 +61,15 @@ function FieldRow(props: RowProps) {
         {field.kind === 'text' && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{props.textLocale.toUpperCase()}</span>}
       </Label>
       <Control {...props} id={id} label={label} />
+      {given && !disabled && (
+        <button type="button" className="self-start text-xs text-primary underline-offset-2 hover:underline" onClick={() => onChange(given)}>{dict.design.takeText}</button>
+      )}
       {hint}
     </div>
   )
 }
 
-function Control({ field, value, onChange, disabled, categories, textLocale, fonts = [], id, label }: RowProps & { id: string; label: string }) {
+function Control({ field, value, onChange, disabled, categories, textLocale, fonts = [], inherited, id, label }: RowProps & { id: string; label: string }) {
   const { locale, dict } = useAdminI18n()
   const t = locale === 'ru' ? 1 : 0
   switch (field.kind) {
@@ -73,7 +77,7 @@ function Control({ field, value, onChange, disabled, categories, textLocale, fon
       const text = value as Localized
       const other = textLocale === 'uk' ? text.ru : text.uk
       const props = {
-        id, disabled, value: text[textLocale], maxLength: field.max ?? 200, placeholder: other.split('\n')[0].slice(0, 80),
+        id, disabled, value: text[textLocale], maxLength: field.max ?? 200, placeholder: (other || inherited?.[field.key]?.[textLocale] || '').split('\n')[0].slice(0, 80),
         onChange: (e: { target: { value: string } }) => onChange({ ...text, [textLocale]: e.target.value }),
       }
       return field.lines ? <Textarea rows={field.lines} {...props} spellCheck={!field.code} className={field.code ? 'font-mono text-xs' : undefined} /> : <Input {...props} />

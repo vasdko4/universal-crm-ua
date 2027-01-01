@@ -30,6 +30,8 @@ export type BlockDef = {
   about: Text
   group: BlockGroup
   builtin?: boolean
+  /** What is missing when the block has nothing to show. */
+  needs?: Text
   /** Exists on every page but the home one: the page itself, blocks go around it. */
   page?: boolean
   fields: readonly Field[]
@@ -90,6 +92,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     ],
   },
   categories: {
+    needs: ['Потрібні головні категорії з товарами', 'Нужны главные категории с товарами'],
     label: ['Категорії', 'Категории'], about: ['Плитки головних категорій', 'Плитки главных категорий'], group: 'shop', builtin: true,
     fields: [OWN_TITLE, count(0, 12, true)],
   },
@@ -98,14 +101,17 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     about: ['Чотири картки. Тексти: Налаштування → Головна сторінка', 'Четыре карточки. Тексты: Настройки → Главная страница'],
   },
   popular: {
+    needs: ['Позначте товари як «Популярний» у картці товару', 'Отметьте товары как «Популярный» в карточке товара'],
     label: ['Популярні товари', 'Популярные товары'], about: ['Товари з позначкою «Популярний»', 'Товары с отметкой «Популярный»'], group: 'shop', builtin: true,
     fields: [OWN_TITLE, count(0, 24, true)],
   },
   discounts: {
+    needs: ['Потрібні товари, у яких вказано стару ціну', 'Нужны товары, у которых указана старая цена'],
     label: ['Знижки', 'Скидки'], about: ['Товари зі старою ціною', 'Товары со старой ценой'], group: 'shop', builtin: true,
     fields: [OWN_TITLE, count(0, 24, true)],
   },
   deal: {
+    needs: ['Створіть в «Акціях» автоматичну знижку з датою завершення', 'Создайте в «Акциях» автоматическую скидку с датой окончания'],
     label: ['Товар дня', 'Товар дня'], about: ['Видно, коли діє автоматична знижка з датою', 'Виден, когда действует автоматическая скидка с датой'], group: 'shop', builtin: true,
     fields: [OWN_TITLE],
   },
@@ -119,6 +125,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
   },
 
   products: {
+    needs: ['За цими умовами немає товарів', 'По этим условиям нет товаров'],
     label: ['Добірка товарів', 'Подборка товаров'], about: ['З категорії, новинки, знижки або вибрані вручну', 'Из категории, новинки, скидки или выбранные вручную'], group: 'shop',
     fields: [
       TITLE,
@@ -137,10 +144,12 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     ],
   },
   chosenCategories: {
+    needs: ['Позначте категорії в налаштуваннях блоку', 'Отметьте категории в настройках блока'],
     label: ['Вибрані категорії', 'Выбранные категории'], about: ['Лише ті, що ви позначите', 'Только те, что вы отметите'], group: 'shop',
     fields: [TITLE, { key: 'categories', kind: 'categories', label: ['Категорії', 'Категории'] }, columns(4), view('grid')],
   },
   recent: {
+    needs: ['З’являється в покупця, який уже відкривав товари', 'Появляется у покупателя, который уже открывал товары'],
     label: ['Ви переглядали', 'Вы смотрели'], about: ['Товари, які покупець уже відкривав', 'Товары, которые покупатель уже открывал'], group: 'shop',
     fields: [OWN_TITLE, count(5, 10)],
   },
@@ -184,6 +193,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     ],
   },
   gallery: {
+    needs: ['Додайте фото в налаштуваннях блоку', 'Добавьте фото в настройках блока'],
     label: ['Галерея', 'Галерея'], about: ['Сітка фото: роботи, магазин, клієнти', 'Сетка фото: работы, магазин, клиенты'], group: 'media',
     fields: [TITLE, columns(4), ratio('1/1'), view('grid')],
     item: { label: ['Фото', 'Фото'], max: 24, fields: [IMAGE, { key: 'caption', kind: 'text', label: ['Підпис', 'Подпись'], max: 120 }, LINK] },
@@ -197,6 +207,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     ],
   },
   logos: {
+    needs: ['Додайте логотипи в налаштуваннях блоку', 'Добавьте логотипы в настройках блока'],
     label: ['Логотипи брендів', 'Логотипы брендов'], about: ['Рядок логотипів із посиланнями', 'Строка логотипов со ссылками'], group: 'media',
     fields: [
       TITLE,
@@ -247,6 +258,7 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     item: { label: ['Фраза', 'Фраза'], max: 12, fields: [{ ...TITLE, label: ['Текст', 'Текст'], max: 80 } as Field] },
   },
   countdown: {
+    needs: ['Вкажіть дату, яка ще не минула', 'Укажите дату, которая ещё не прошла'],
     label: ['Таймер акції', 'Таймер акции'], about: ['Зникає, коли час вийшов', 'Исчезает, когда время вышло'], group: 'text',
     fields: [TITLE, { ...LEAD, max: 300, lines: 2 } as Field, { key: 'until', kind: 'date', label: ['До кінця дня', 'До конца дня'] }, ...BUTTON],
   },
@@ -272,10 +284,12 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     item: { label: ['Питання', 'Вопрос'], max: 20, fields: [{ ...TITLE, label: ['Питання', 'Вопрос'] } as Field, { ...LEAD, label: ['Відповідь', 'Ответ'], lines: 3 } as Field] },
   },
   reviews: {
+    needs: ['Потрібні схвалені відгуки про товари', 'Нужны одобренные отзывы о товарах'],
     label: ['Відгуки покупців', 'Отзывы покупателей'], about: ['Справжні схвалені відгуки про товари', 'Настоящие одобренные отзывы о товарах'], group: 'trust',
     fields: [OWN_TITLE, count(6, 12), { key: 'best', kind: 'switch', def: true, label: ['Лише 4–5 зірок', 'Только 4–5 звёзд'] }, view('scroll')],
   },
   articles: {
+    needs: ['Потрібна хоча б одна опублікована стаття', 'Нужна хотя бы одна опубликованная статья'],
     label: ['Статті', 'Статьи'], about: ['Останні опубліковані', 'Последние опубликованные'], group: 'text',
     fields: [OWN_TITLE, count(3, 9)],
   },
