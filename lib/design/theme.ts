@@ -133,8 +133,10 @@ const THEME_FIELDS = THEME_GROUPS.flatMap((g) => g.fields)
 
 /** The classic template has its own header, banner and card, and no painted surfaces. */
 const NOT_FOR_CLASSIC = new Set(['header', 'hero', 'productCard', 'deep', 'pop', 'titleScale', 'mbTitle', 'tbTitle', 'mbNoBrand', 'hdNoCats'])
+/** The other templates always have a row with the logo on a phone. */
+const ONLY_CLASSIC = new Set(['mbBrand'])
 export const themeFieldsFor = (templateId: string, fields: readonly Field[]) =>
-  templateId !== 'classic' ? fields : fields.filter((f) => !NOT_FOR_CLASSIC.has(f.key))
+  fields.filter((f) => !(templateId === 'classic' ? NOT_FOR_CLASSIC : ONLY_CLASSIC).has(f.key))
 
 /** Only what the owner changed: everything else keeps following the template. */
 export function normalizeTheme(raw: unknown): Values {

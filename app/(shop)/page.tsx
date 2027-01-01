@@ -14,8 +14,7 @@ import { isSection, isShown, type Block } from '@/lib/design/blocks'
 import { getDesign } from '@/lib/design/current'
 import { reader } from '@/lib/design/fields'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
-import { heroText } from '@/lib/shop/hero-text'
-import { templateHeroCopy } from '@/lib/shop/template-copy'
+import { heroTexts } from '@/lib/shop/hero-inherited'
 import { CATEGORY_COLUMNS, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
@@ -40,11 +39,6 @@ export const dynamic = 'force-dynamic'
 
 const HOME_CONTENT = {
   uk: {
-    badge: 'Магазин',
-    heroTitle: 'Доставка, оплата і гарантія — без сюрпризів',
-    heroText:
-      'Нова Пошта по Україні, наложка або за реквізитами, підтримка по кожному замовленню.',
-    toCatalog: 'До каталогу',
     spotlight: 'У центрі уваги',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
@@ -73,11 +67,6 @@ const HOME_CONTENT = {
     ],
   },
   ru: {
-    badge: 'Магазин',
-    heroTitle: 'Доставка, оплата и гарантия — без сюрпризов',
-    heroText:
-      'Новая Почта по Украине, наложенный платёж или по реквизитам, поддержка по каждому заказу.',
-    toCatalog: 'В каталог',
     spotlight: 'В центре внимания',
     // The page's single h1 (prefixed with the store name). Slide headlines are
     // h2 so the homepage has exactly one top-level heading.
@@ -160,14 +149,13 @@ export default async function HomePage() {
   const categoryTiles = topCategories.slice(0, own('categories').num('count') || 12)
 
   // Admin-configured hero content (Настройки → Главная страница) overrides
-  // the built-in defaults per field; empty values fall back to HOME_CONTENT.
-  const heroOverride = settings?.homeHero?.[locale]
-  const niche = templateHeroCopy(template.id, locale)
+  // the template and the built-in defaults per field.
+  const standard = heroTexts(template.id, settings?.homeHero, locale)
   const hero = {
-    badge: own('hero').text('badge') || heroText(heroOverride?.badge, niche?.badge ?? c.badge),
-    heroTitle: own('hero').text('title') || heroText(heroOverride?.title, niche?.title ?? c.heroTitle),
-    heroText: own('hero').text('text') || heroText(heroOverride?.text, niche?.text ?? c.heroText),
-    toCatalog: own('hero').text('button') || heroText(heroOverride?.buttonText, c.toCatalog),
+    badge: own('hero').text('badge') || standard.badge,
+    heroTitle: own('hero').text('title') || standard.title,
+    heroText: own('hero').text('text') || standard.text,
+    toCatalog: own('hero').text('button') || standard.button,
     href: own('hero').str('link'),
     toDiscounts: discounted.length > 0 && !own('hero').on('noDiscounts') ? c.discounts : null,
   }

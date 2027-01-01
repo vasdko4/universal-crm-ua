@@ -3,9 +3,13 @@ import { BLOCK_DEFS, isPlain, type Block } from '@/lib/design/blocks'
 import { inkOn } from '@/lib/design/color'
 import type { Locale } from '@/lib/i18n/config'
 
-/** Said in the preview in place of a block that has nothing to show yet. */
-const emptyNote = (block: Block, locale: Locale) =>
-  locale === 'ru' ? `${BLOCK_DEFS[block.type].label[1]}: пока нечего показать` : `${BLOCK_DEFS[block.type].label[0]}: поки немає що показати`
+/** Said in the preview in place of a block that has nothing to show yet; buyers get no such line. */
+function emptyNote(block: Block, locale: Locale) {
+  const { label, needs } = BLOCK_DEFS[block.type]
+  const lang = locale === 'ru' ? 1 : 0
+  const text = lang ? 'пока нечего показать. Покупатели этой строки не видят.' : 'поки немає що показати. Покупці цього рядка не бачать.'
+  return `${label[lang]}: ${text}${needs ? ` ${needs[lang]}.` : ''}`
+}
 
 /**
  * Background, spacing, width and audience of a block. A block nobody restyled

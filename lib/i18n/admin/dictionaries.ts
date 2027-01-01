@@ -48,6 +48,7 @@ export type AdminDictionary = {
     globalSearchProducts: string
     globalSearchOrders: string
     actionFailed: string
+    serverSilent: string
   }
   signIn: {
     subtitle: string
@@ -280,6 +281,17 @@ export type AdminDictionary = {
     saving: string
     draftSaved: string
     saveFailed: string
+    saveStale: string
+    saveSilent: string
+    saveAccess: string
+    saveDatabase: string
+    saveKept: string
+    saveRestored: string
+    blockEmpty: string
+    blockEmptyHint: string
+    takeText: string
+    heroSettings: string
+    menuTwins: string
     discard: string
     discardConfirm: string
     publish: string
@@ -2624,6 +2636,7 @@ const uk: AdminDictionary = {
     globalSearchProducts: 'Товари',
     globalSearchOrders: 'Замовлення',
     actionFailed: 'Не вдалося виконати дію',
+    serverSilent: 'Сервер не відповідає. Спробуйте за хвилину',
   },
   signIn: {
     subtitle: 'Увійдіть в адмін-центр',
@@ -2864,6 +2877,17 @@ const uk: AdminDictionary = {
     saving: 'Зберігаємо…',
     draftSaved: 'Чернетку збережено',
     saveFailed: 'Не збережено, повторити',
+    saveStale: 'Магазин оновився. Оновити сторінку, зміни збережуться',
+    saveSilent: 'Сервер не відповідає. Пробуємо ще раз',
+    saveAccess: 'Вхід завершився або немає прав. Увійдіть знову в іншій вкладці й натисніть тут',
+    saveDatabase: 'База даних не прийняла запис, повторити. Код:',
+    saveKept: 'Зміни збережено в цьому браузері',
+    saveRestored: 'Повернули зміни, які минулого разу не збереглися',
+    blockEmpty: 'Порожній: на сайті не видно',
+    blockEmptyHint: 'Блоку поки немає що показати, покупці його не бачать.',
+    takeText: 'Взяти цей текст і змінити',
+    heroSettings: 'Слайди й тексти за замовчуванням: Налаштування → Головна сторінка',
+    menuTwins: 'У меню схожі пункти: «{a}» і «{b}». Залиште один.',
     discard: 'Відкинути зміни',
     discardConfirm: 'Видалити чернетку й повернутися до того, що на сайті?',
     publish: 'Опублікувати',
@@ -5302,6 +5326,7 @@ const ru: AdminDictionary = {
     globalSearchProducts: 'Товары',
     globalSearchOrders: 'Заказы',
     actionFailed: 'Не удалось выполнить действие',
+    serverSilent: 'Сервер не отвечает. Попробуйте через минуту',
   },
   signIn: {
     subtitle: 'Войдите в админ-центр',
@@ -5542,6 +5567,17 @@ const ru: AdminDictionary = {
     saving: 'Сохраняем…',
     draftSaved: 'Черновик сохранён',
     saveFailed: 'Не сохранено, повторить',
+    saveStale: 'Магазин обновился. Обновить страницу, изменения сохранятся',
+    saveSilent: 'Сервер не отвечает. Пробуем ещё раз',
+    saveAccess: 'Вход закончился или нет прав. Войдите снова в другой вкладке и нажмите здесь',
+    saveDatabase: 'База данных не приняла запись, повторить. Код:',
+    saveKept: 'Изменения сохранены в этом браузере',
+    saveRestored: 'Вернули изменения, которые в прошлый раз не сохранились',
+    blockEmpty: 'Пустой: на сайте не виден',
+    blockEmptyHint: 'Блоку пока нечего показать, покупатели его не видят.',
+    takeText: 'Взять этот текст и изменить',
+    heroSettings: 'Слайды и тексты по умолчанию: Настройки → Главная страница',
+    menuTwins: 'В меню похожие пункты: «{a}» и «{b}». Оставьте один.',
     discard: 'Отменить изменения',
     discardConfirm: 'Удалить черновик и вернуться к тому, что на сайте?',
     publish: 'Опубликовать',

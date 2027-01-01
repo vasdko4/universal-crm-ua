@@ -28,6 +28,14 @@ export function PreviewBridge() {
         el.scrollIntoView({ behavior: 'smooth', block: el.offsetHeight > window.innerHeight ? 'start' : 'center' })
       }
     }
+    /** The editor marks these blocks in its list. */
+    let empty = ''
+    const tellEmpty = () => {
+      const ids = [...document.querySelectorAll<HTMLElement>('[data-block]:empty')].map((el) => el.dataset.block ?? '')
+      if (ids.join() === empty) return
+      empty = ids.join()
+      tell({ type: 'design:empty', ids })
+    }
     const onMessage = (e: MessageEvent<ToPreview>) => {
       if (e.origin !== origin || e.source !== window.parent) return
       if (e.data?.type === 'design:refresh') router.refresh()
@@ -49,13 +57,17 @@ export function PreviewBridge() {
     }
     const stop = (e: Event) => e.preventDefault()
     // React replaces nodes after a refresh: put the outline back.
-    const observer = new MutationObserver(() => mark(false))
+    const observer = new MutationObserver(() => {
+      mark(false)
+      tellEmpty()
+    })
     observer.observe(document.body, { childList: true, subtree: true })
 
     window.addEventListener('message', onMessage)
     document.addEventListener('click', onClick, true)
     document.addEventListener('submit', stop, true)
     tell({ type: 'design:ready' })
+    tellEmpty()
     return () => {
       observer.disconnect()
       window.removeEventListener('message', onMessage)

@@ -6,11 +6,11 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11370 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11406 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2041 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4931 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2959 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
-| [db](#db) | 61 | 6769 | 76 | schema_migrations | system, cron, auth, security, media, shared |
+| [db](#db) | 61 | 6785 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5783 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2491 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
 | [prom](#prom) | 18 | 3863 | 98 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
@@ -22,20 +22,20 @@
 | [cart](#cart) | 15 | 4143 | 60 | abandoned_carts | i18n, storefront, ui, shared, db, design и ещё 14 |
 | [staff-bot](#staff-bot) | 16 | 1474 | 103 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, system, settings, feeds и ещё 12 |
 | [chat](#chat) | 16 | 1306 | 53 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
-| [design](#design) | 60 | 5544 | 235 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
+| [design](#design) | 61 | 5706 | 238 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3023 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2237 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
 | [content](#content) | 21 | 3376 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1681 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 68 | 12329 | 184 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 17 |
-| [settings](#settings) | 24 | 4754 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 10 |
+| [settings](#settings) | 24 | 4757 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 10 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 57 | 13956 | 237 | — | i18n, shared, ui, catalog, promotions, design и ещё 14 |
+| [storefront](#storefront) | 58 | 14001 | 239 | — | i18n, shared, ui, catalog, promotions, design и ещё 14 |
 | [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 54 | 16781 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 17 | 610 | 47 | — | i18n |
+| [devops](#devops) | 56 | 16907 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [shared](#shared) | 18 | 624 | 48 | — | i18n |
 
 ## i18n
 
@@ -53,7 +53,7 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7953 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 7989 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2041 | 2 |  |
@@ -179,7 +179,7 @@
 
 - Читает: schema_migrations
 - Пишет: schema_migrations
-- Зависит от: system, cron, auth, security, media, shared
+- Зависит от: system, cron, auth, security, media, shared, devops
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, cron, setup, design, reviews, security, media, delivery, prom, settings, admin, feeds, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -242,7 +242,7 @@
 | [migrations/042_staff_bot.sql](../../migrations/042_staff_bot.sql) | 8 | 0 | Telegram-бот для сотрудников: строка оператора с user_id действует с правами этого сотрудника. |
 | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) | 601 | 14 | Restores a nightly backup produced by the /api/cron/db-backup endpoint (encrypted .jsonl.gz.enc in Vercel Blob under db-backups/, or a local .jsonl.gz.enc file; legacy plaintext .jsonl.gz files still… |
 | [scripts/db-restore.mjs](../../scripts/db-restore.mjs) | 94 | 3 | Restores the FULL current-database snapshot (schema + all data) from db/dump.sql into the database pointed to by DATABASE_URL. |
-| [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 163 | 5 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
+| [scripts/db-setup.mjs](../../scripts/db-setup.mjs) | 179 | 6 | Applies db/schema.sql, then db/migrate.sql, and (optionally) db/seed.sql to the database pointed to by DATABASE_URL. |
 | [scripts/dump-db.mjs](../../scripts/dump-db.mjs) | 245 | 4 | Standalone PostgreSQL dump utility. |
 | [scripts/sync-migrate-bundle.mjs](../../scripts/sync-migrate-bundle.mjs) | 20 | 0 | Embeds db/migrate.sql into the application bundle for runtime migrations. |
 
@@ -616,41 +616,42 @@
 |---|--:|--:|---|
 | [(shop)/blocks.css](../../app/%28shop%29/blocks.css) | 297 | 0 |  |
 | [(shop)/page-parts.css](../../app/%28shop%29/page-parts.css) | 46 | 0 |  |
-| [actions/design.ts](../../app/actions/design.ts) | 253 | 21 |  |
+| [actions/design.ts](../../app/actions/design.ts) | 266 | 21 |  |
 | [design/page.tsx](../../app/admin/design/page.tsx) | 8 | 1 |  |
 | [design-font/route.ts](../../app/api/admin/design-font/route.ts) | 28 | 2 |  |
 | [[id]/route.ts](../../app/api/design-font/%5Bid%5D/route.ts) | 17 | 1 |  |
 | [design-stat/route.ts](../../app/api/design-stat/route.ts) | 29 | 1 |  |
-| [design/block-form.tsx](../../components/design/block-form.tsx) | 74 | 1 |  |
-| [design/block-list.tsx](../../components/design/block-list.tsx) | 189 | 4 |  |
+| [design/block-form.tsx](../../components/design/block-form.tsx) | 84 | 1 |  |
+| [design/block-list.tsx](../../components/design/block-list.tsx) | 192 | 4 |  |
 | [design/code-form.tsx](../../components/design/code-form.tsx) | 90 | 1 |  |
-| [design/editor.tsx](../../components/design/editor.tsx) | 351 | 1 |  |
+| [design/editor.tsx](../../components/design/editor.tsx) | 398 | 1 |  |
 | [design/fonts-box.tsx](../../components/design/fonts-box.tsx) | 55 | 1 |  |
-| [design/inputs.tsx](../../components/design/inputs.tsx) | 332 | 9 |  |
+| [design/inputs.tsx](../../components/design/inputs.tsx) | 336 | 9 |  |
 | [design/item-button.tsx](../../components/design/item-button.tsx) | 19 | 1 |  |
 | [design/letter-sample.tsx](../../components/design/letter-sample.tsx) | 31 | 1 |  |
-| [design/menu-form.tsx](../../components/design/menu-form.tsx) | 52 | 2 |  |
+| [design/menu-form.tsx](../../components/design/menu-form.tsx) | 73 | 3 |  |
 | [design/page-options.tsx](../../components/design/page-options.tsx) | 10 | 1 |  |
 | [design/plans-box.tsx](../../components/design/plans-box.tsx) | 82 | 1 |  |
-| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 109 | 1 |  |
+| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 115 | 1 |  |
 | [design/templates-tab.tsx](../../components/design/templates-tab.tsx) | 137 | 1 |  |
 | [design/theme-form.tsx](../../components/design/theme-form.tsx) | 104 | 2 |  |
+| [design/unsaved.ts](../../components/design/unsaved.ts) | 24 | 2 |  |
 | [design/use-history.ts](../../components/design/use-history.ts) | 30 | 1 |  |
 | [blocks/announcement-bar.tsx](../../components/shop/blocks/announcement-bar.tsx) | 23 | 1 |  |
 | [blocks/block-stats.tsx](../../components/shop/blocks/block-stats.tsx) | 68 | 1 |  |
 | [blocks/countdown.tsx](../../components/shop/blocks/countdown.tsx) | 44 | 1 |  |
-| [blocks/frame.tsx](../../components/shop/blocks/frame.tsx) | 57 | 2 |  |
+| [blocks/frame.tsx](../../components/shop/blocks/frame.tsx) | 61 | 2 |  |
 | [blocks/index.tsx](../../components/shop/blocks/index.tsx) | 48 | 1 |  |
 | [blocks/media-blocks.tsx](../../components/shop/blocks/media-blocks.tsx) | 141 | 9 |  |
 | [blocks/page-blocks.tsx](../../components/shop/blocks/page-blocks.tsx) | 22 | 1 |  |
 | [blocks/parts.tsx](../../components/shop/blocks/parts.tsx) | 86 | 7 |  |
-| [blocks/preview-bridge.tsx](../../components/shop/blocks/preview-bridge.tsx) | 68 | 1 |  |
+| [blocks/preview-bridge.tsx](../../components/shop/blocks/preview-bridge.tsx) | 80 | 1 |  |
 | [blocks/recent-products.tsx](../../components/shop/blocks/recent-products.tsx) | 32 | 1 |  |
 | [blocks/shop-blocks.tsx](../../components/shop/blocks/shop-blocks.tsx) | 88 | 4 |  |
 | [blocks/text-blocks.tsx](../../components/shop/blocks/text-blocks.tsx) | 142 | 9 |  |
 | [blocks/trust-blocks.tsx](../../components/shop/blocks/trust-blocks.tsx) | 151 | 6 |  |
 | [blocks/video-player.tsx](../../components/shop/blocks/video-player.tsx) | 29 | 1 |  |
-| [design/blocks.ts](../../lib/design/blocks.ts) | 428 | 17 |  |
+| [design/blocks.ts](../../lib/design/blocks.ts) | 442 | 17 |  |
 | [design/clicks.ts](../../lib/design/clicks.ts) | 35 | 3 |  |
 | [design/code.ts](../../lib/design/code.ts) | 62 | 6 | CSS written by the owner. It goes to the page as it is, so what could leave the style sheet or call another site is refused, not repaired: the owner sees the reason in the editor and the shop keeps w… |
 | [design/color.ts](../../lib/design/color.ts) | 72 | 11 | Colour maths of the constructor: every colour the owner picks must stay readable. |
@@ -671,8 +672,8 @@
 | [design/settle-plans.ts](../../lib/design/settle-plans.ts) | 28 | 1 |  |
 | [design/shop-fields.ts](../../lib/design/shop-fields.ts) | 106 | 7 |  |
 | [design/store.ts](../../lib/design/store.ts) | 193 | 17 |  |
-| [design/theme-extra.ts](../../lib/design/theme-extra.ts) | 198 | 5 |  |
-| [design/theme.ts](../../lib/design/theme.ts) | 326 | 14 |  |
+| [design/theme-extra.ts](../../lib/design/theme-extra.ts) | 200 | 5 |  |
+| [design/theme.ts](../../lib/design/theme.ts) | 328 | 14 |  |
 | [design/video.ts](../../lib/design/video.ts) | 17 | 1 | Video id from any form of a YouTube address; null for everything else. |
 
 ## orders
@@ -958,7 +959,7 @@
 | [settings/notifications-tab.tsx](../../components/settings/notifications-tab.tsx) | 184 | 1 |  |
 | [settings/secret-clear.tsx](../../components/settings/secret-clear.tsx) | 34 | 1 |  |
 | [settings/seo-tab.tsx](../../components/settings/seo-tab.tsx) | 148 | 1 |  |
-| [settings/settings-manager.tsx](../../components/settings/settings-manager.tsx) | 274 | 4 |  |
+| [settings/settings-manager.tsx](../../components/settings/settings-manager.tsx) | 277 | 4 |  |
 | [settings/settings-types.ts](../../components/settings/settings-types.ts) | 41 | 2 |  |
 | [settings/social-tab.tsx](../../components/settings/social-tab.tsx) | 99 | 1 |  |
 | [settings/storage-tab.tsx](../../components/settings/storage-tab.tsx) | 304 | 2 |  |
@@ -1008,7 +1009,7 @@
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
 | [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 196 | 1 |  |
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
-| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 615 | 2 |  |
+| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 603 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
 | [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2179 | 0 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
@@ -1021,7 +1022,7 @@
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
 | [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 187 | 3 |  |
-| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 193 | 1 |  |
+| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 198 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 631 | 27 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
@@ -1031,7 +1032,7 @@
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 323 | 6 |  |
-| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 229 | 4 |  |
+| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 237 | 4 |  |
 | [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 199 | 1 |  |
 | [shop/action-failed.ts](../../lib/shop/action-failed.ts) | 8 | 2 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | [arcade/bright-games.ts](../../lib/shop/arcade/bright-games.ts) | 397 | 7 |  |
@@ -1042,6 +1043,7 @@
 | [shop/contact-links.ts](../../lib/shop/contact-links.ts) | 61 | 7 |  |
 | [shop/delivery-price.ts](../../lib/shop/delivery-price.ts) | 28 | 3 | The shop's own delivery price, set per method in admin → Доставка and kept in delivery_methods.config as `price` / `freeFrom`. |
 | [shop/format.ts](../../lib/shop/format.ts) | 21 | 2 | Pure formatting helpers usable from both server and client components. |
+| [shop/hero-inherited.ts](../../lib/shop/hero-inherited.ts) | 44 | 2 |  |
 | [shop/hero-text.ts](../../lib/shop/hero-text.ts) | 17 | 1 | Hero texts older versions saved into the settings by themselves; the shop owner never wrote them. |
 | [shop/home-hero-slides.ts](../../lib/shop/home-hero-slides.ts) | 134 | 2 |  |
 | [shop/home-layout.ts](../../lib/shop/home-layout.ts) | 60 | 3 |  |
@@ -1125,6 +1127,7 @@
 
 - Читает: account, analytics_events, article_categories, customers, orders, products, user
 - Пишет: abandoned_carts, account, analytics_events, articles, customers, order_history, order_items, orders, product_questions, product_reviews, products, promotions, stock_movements, user
+- Используется в: db
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -1143,7 +1146,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 244 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 252 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
@@ -1153,6 +1156,7 @@
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
 | [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 643 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
+| [audits/2027-01-01-constructor-check.md](../../docs/audits/2027-01-01-constructor-check.md) | 77 | 0 | Проверка конструктора витрины — 2027-01-01 |
 | [audits/2027-01-01-map-study.md](../../docs/audits/2027-01-01-map-study.md) | 37 | 0 | Карта изучена целиком — 2027-01-01 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
@@ -1172,6 +1176,7 @@
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 45 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |
 | [scripts/e2e-bootstrap.mjs](../../scripts/e2e-bootstrap.mjs) | 111 | 3 | Creates a CI/local e2e admin after schema+seed. |
+| [scripts/keep-build-files.mjs](../../scripts/keep-build-files.mjs) | 41 | 1 | Keeps the styles and scripts of earlier versions next to the current ones. |
 | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) | 60 | 2 | GitLab live-engine check. Hits the deployed shop and fails the job on regressions. |
 | [scripts/seed-demo-content.mjs](../../scripts/seed-demo-content.mjs) | 391 | 6 | Fills the store with realistic demo content: articles, reviews, Q&A, |
 | [scripts/seed-galleries.mjs](../../scripts/seed-galleries.mjs) | 65 | 2 | Fills products.images with multi-photo galleries so the lightbox/zoom can be |
@@ -1192,13 +1197,14 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
+| [lib/action-failure.ts](../../lib/action-failure.ts) | 13 | 1 | Why a call of a server function failed, as far as the browser can tell. |
 | [lib/admin-toast.ts](../../lib/admin-toast.ts) | 27 | 2 |  |
 | [api/helpers.ts](../../lib/api/helpers.ts) | 184 | 14 |  |
 | [api/last-page.ts](../../lib/api/last-page.ts) | 22 | 1 |  |
 | [api/localized.ts](../../lib/api/localized.ts) | 8 | 1 |  |
 | [cache/single-flight.ts](../../lib/cache/single-flight.ts) | 18 | 1 | Single-flight: coalesce concurrent identical async recomputations. |
 | [lib/deleted-files.ts](../../lib/deleted-files.ts) | 14 | 2 | Files of `public/` deleted while the server runs. |
-| [hooks/use-admin-transition.ts](../../lib/hooks/use-admin-transition.ts) | 35 | 1 |  |
+| [hooks/use-admin-transition.ts](../../lib/hooks/use-admin-transition.ts) | 36 | 1 |  |
 | [hooks/use-client-only.ts](../../lib/hooks/use-client-only.ts) | 33 | 3 |  |
 | [hooks/use-hide-on-scroll.ts](../../lib/hooks/use-hide-on-scroll.ts) | 49 | 1 |  |
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |

@@ -32,9 +32,10 @@
  */
 import { createHash } from 'node:crypto'
 import { Pool } from 'pg'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { keepBuildFiles } from './keep-build-files.mjs'
 
 function trimQueryJunk(url) {
   let end = url.length
@@ -160,4 +161,19 @@ async function main() {
   }
 }
 
+/** The container runs this script before the server, so older build files are returned here. */
+function returnOldBuildFiles() {
+  const current = join(root, '.next/static')
+  // Only the Docker image: a checkout has no standalone server next to it.
+  if (!existsSync(join(root, 'server.js')) || !existsSync(current)) return
+  try {
+    const n = keepBuildFiles(current, join(process.env.BACKUP_DIR || join(root, 'data/backups'), '.build-files'))
+    console.log(`→ files of earlier versions kept: ${n}`)
+  } catch (e) {
+    // A full disk or a read-only volume is no reason to keep the shop down.
+    console.error('→ files of earlier versions not kept:', e.message)
+  }
+}
+
+returnOldBuildFiles()
 void main()

@@ -87,7 +87,8 @@ export function HomeHeroCarousel({
                   'absolute inset-0 transition-opacity duration-700',
                   i === index ? 'opacity-100' : 'pointer-events-none opacity-0',
                 )}
-                aria-hidden={i !== index}
+                // Also takes the button of a hidden slide out of the tab order.
+                inert={i !== index}
               >
                 <Image
                   src={slide.image}
@@ -122,7 +123,13 @@ export function HomeHeroCarousel({
                   draggable={false}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/50 lg:to-black/15" />
-                <div className="relative z-10 flex h-full flex-col justify-end gap-1.5 p-4 pb-8 sm:gap-3 sm:p-10 sm:pb-12 lg:p-12 lg:pb-14">
+                {/* The old text leaves before the new one comes: two texts over each other cannot be read. */}
+                <div
+                  className={cn(
+                    'relative z-10 flex h-full flex-col justify-end gap-1.5 p-4 pb-8 transition-opacity sm:gap-3 sm:p-10 sm:pb-12 lg:p-12 lg:pb-14',
+                    i === index ? 'opacity-100 delay-200 duration-500' : 'opacity-0 duration-150',
+                  )}
+                >
                   <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75 sm:text-xs">
                     {slide.badge}
                   </p>
@@ -135,13 +142,11 @@ export function HomeHeroCarousel({
                   <p className="max-w-xl text-pretty text-xs leading-snug text-white/90 sm:text-base">
                     {slide.text}
                   </p>
-                  {i === index ? (
-                    <Button asChild size="lg" className="mt-1 h-10 w-fit rounded-full sm:mt-3">
-                      <Link href={slide.href}>
-                        {slide.cta} <ArrowRight className="ml-1 size-4" />
-                      </Link>
-                    </Button>
-                  ) : null}
+                  <Button asChild size="lg" className="mt-1 h-10 w-fit rounded-full sm:mt-3">
+                    <Link href={slide.href} prefetch={i === index ? undefined : false}>
+                      {slide.cta} <ArrowRight className="ml-1 size-4" />
+                    </Link>
+                  </Button>
                 </div>
               </div>
             )})}
