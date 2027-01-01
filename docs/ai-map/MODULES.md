@@ -14,7 +14,7 @@
 | [payments](#payments) | 28 | 5783 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2491 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
 | [prom](#prom) | 19 | 4493 | 122 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 2 | db, security, catalog, shared, ui, storefront и ещё 11 |
-| [analytics](#analytics) | 25 | 5369 | 143 | abandoned_carts, admin_logs, analytics_events, geo_cache, ip_bans, locale_by_ip и ещё 7 | i18n, shared, security, system, ui, db и ещё 9 |
+| [analytics](#analytics) | 25 | 5376 | 144 | abandoned_carts, admin_logs, analytics_events, geo_cache, ip_bans, locale_by_ip и ещё 7 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 899 | 36 | products | settings, i18n, storefront, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 51 | 9239 | 213 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 9 |
 | [notifications](#notifications) | 7 | 1515 | 37 | notification_outbox, order_history | security, db, settings, shared, system, orders и ещё 7 |
@@ -31,7 +31,7 @@
 | [storefront](#storefront) | 57 | 13826 | 230 | — | i18n, shared, ui, catalog, promotions, settings и ещё 12 |
 | [admin](#admin) | 18 | 1742 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16658 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 53 | 16670 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 20 | 853 | 55 | categories, customers, order_items, products | i18n, db, storefront, analytics, setup |
 
 ## i18n
@@ -338,7 +338,7 @@
 
 - Читает: abandoned_carts, analytics_events, categories, geo_cache, order_items, orders, payments, product_category, products, store_settings
 - Пишет: abandoned_carts, admin_logs, analytics_events, geo_cache, ip_bans, locale_by_ip, notification_outbox, payment_events, products, rate_limits, session, store_settings, verification
-- Зависит от: i18n, shared, security, system, ui, db, cron, auth, settings, storefront, catalog, promotions, orders, media, notifications
+- Зависит от: i18n, shared, security, system, ui, db, settings, cron, auth, storefront, catalog, promotions, orders, media, notifications
 - Используется в: cart, catalog, payments, storefront, orders, i18n, cron, admin, shared
 
 | Файл | Строк | Функций | Описание |
@@ -361,7 +361,7 @@
 | [analytics/anomaly.ts](../../lib/analytics/anomaly.ts) | 223 | 9 | Anomaly detection for the admin Telegram alerts (see app/api/cron/anomaly-alert/route.ts). |
 | [analytics/financial.ts](../../lib/analytics/financial.ts) | 72 | 6 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded money stayed in revenue, profit and sales). |
 | [analytics/funnel.ts](../../lib/analytics/funnel.ts) | 182 | 4 | Sales funnel math. The dashboard used to divide every step by the *first* step (or by whatever step came before it, regardless of unit), which produced nonsense like "1176 product views / 151 visitor… |
-| [analytics/ga4.ts](../../lib/analytics/ga4.ts) | 131 | 3 | Server-side GA4 `purchase` via the Measurement Protocol. |
+| [analytics/ga4.ts](../../lib/analytics/ga4.ts) | 138 | 4 | Server-side GA4 `purchase` via the Measurement Protocol. |
 | [analytics/roas.ts](../../lib/analytics/roas.ts) | 136 | 10 | ROAS report math: campaign (source/medium/campaign, last-touch from orders.utm_*) -> orders -> revenue -> ROAS. |
 | [analytics/track-validation.ts](../../lib/analytics/track-validation.ts) | 36 | 2 | Pure validation helpers for the public /api/track endpoint. |
 | [analytics/visitor.ts](../../lib/analytics/visitor.ts) | 183 | 6 | Visitor detail for analytics: bot detection and geo resolution. |
@@ -967,7 +967,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [.dockerignore](../../.dockerignore) | 15 | 0 |  |
-| [.env.example](../../.env.example) | 168 | 0 | ── Universal Magazine — переменные окружения ────────────────────────────── Скопируйте этот файл в .env.local и при необходимости отредактируйте: cp .env.example .env.local Подключение к локальной ба… |
+| [.env.example](../../.env.example) | 164 | 0 | ── Universal Magazine — переменные окружения ────────────────────────────── Скопируйте этот файл в .env.local и при необходимости отредактируйте: cp .env.example .env.local Подключение к локальной ба… |
 | [.github/dependabot.yml](../../.github/dependabot.yml) | 9 | 0 | Dependabot keeps npm dependencies up to date. |
 | [workflows-available/ci.yml](../../.github/workflows-available/ci.yml) | 46 | 0 | Required checks before a release: lint, TypeScript and unit tests. |
 | [workflows-available/generator-generic-ossf-slsa3-publish.yml](../../.github/workflows-available/generator-generic-ossf-slsa3-publish.yml) | 66 | 0 | This workflow uses actions that are not certified by GitHub. |
@@ -986,10 +986,10 @@
 | [docker-compose.yml](../../docker-compose.yml) | 221 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
 | [docs/api-v1.md](../../docs/api-v1.md) | 257 | 0 | Store REST API v1 — документація для Android-додатка |
-| [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
+| [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 47 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 629 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 643 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |

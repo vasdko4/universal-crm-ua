@@ -20,6 +20,8 @@
 
 ## Priority backlog
 ### P0 — measurement correctness
+**Fixed 2027-01-01:** one source per GA4 property. The server stays silent when the storefront tag uses the same Measurement ID (`lib/analytics/ga4.ts`).
+
 The code sends a browser GA4 `purchase` and separately sends a Measurement Protocol `purchase` after payment. The module explicitly documents that both are counted. Do **not** turn on `GA4_MEASUREMENT_ID` / `GA4_API_SECRET` until an attribution/deduplication design is deployed: persist an allowed GA client identifier at checkout, use a stable event ID, and validate one purchase per `transaction_id` in GA4 DebugView and BigQuery/Explorations. Keep the existing Google Ads offline conversion path as a separately configured conversion action; do not count it together with the browser action as two primary purchase goals.
 
 ### P0 — Merchant eligibility data

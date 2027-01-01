@@ -126,7 +126,7 @@ export function AdsSection({ data, setData, t }: SectionProps) {
               Protocol) is NOT deduplicated against this browser pixel — with
               GA4_MEASUREMENT_ID / GA4_API_SECRET set on the server, every
               purchase counts twice until the dedup design lands. */}
-          <p className="text-xs text-amber-700 dark:text-amber-400">{t.gaDoubleCountWarning}</p>
+          <p className="text-xs text-muted-foreground">{t.gaServerHint}</p>
         </div>
       </div>
 
