@@ -1,6 +1,8 @@
 import { unstable_cache } from 'next/cache'
 import { pool, withDbClient } from '@/lib/db'
 import { EMPTY_DESIGN, normalizeDesign, type DesignConfig } from '@/lib/design/config'
+import { themePalette } from '@/lib/design/theme'
+import { getTemplate, type TemplateId } from '@/lib/shop/templates'
 
 /** Versions of the storefront design: one draft, one live, the last ones before it. */
 
@@ -97,4 +99,52 @@ export async function listVersions(): Promise<DesignVersion[]> {
 export async function readVersion(id: number): Promise<DesignConfig | null> {
   const { rows } = await pool.query(`SELECT config FROM design_versions WHERE id = $1 AND state <> 'draft'`, [id])
   return rows[0] ? normalizeDesign(rows[0].config) : null
+}
+
+/** The switch of the constructor acts at once: it is the way out of a broken design. */
+export async function switchDesign(off: boolean): Promise<void> {
+  await pool.query(`UPDATE design_versions SET config = config || jsonb_build_object('off', $1::boolean) WHERE state = 'live'`, [off])
+}
+
+/** Whether visitors see the template without the constructor. */
+export async function isDesignOff(): Promise<boolean> {
+  const { rows } = await pool.query<{ off: boolean }>(`SELECT config->'off' = 'true'::jsonb AS off FROM design_versions WHERE state = 'live'`)
+  return rows[0]?.off === true
+}
+
+export type OwnTemplate = { id: number; name: string; base: TemplateId; colors: string[]; at: string }
+export const MAX_OWN_TEMPLATES = 50
+export const TEMPLATE_NAME_MAX = 80
+
+export async function listOwnTemplates(): Promise<OwnTemplate[]> {
+  const { rows } = await pool.query<{ id: number; name: string; config: unknown; updated_at: Date }>(
+    'SELECT id, name, config, updated_at FROM design_templates ORDER BY updated_at DESC, id DESC',
+  )
+  return rows.map((r) => {
+    const config = normalizeDesign(r.config)
+    const base = getTemplate(config.template ?? 'classic')
+    const palette = themePalette(base, config.themes[base.id] ?? {})
+    const { bg, primary, accent } = base.swatches
+    return { id: r.id, name: r.name, base: base.id, colors: [palette.background ?? bg, palette.primary ?? primary, palette.pop ?? accent], at: new Date(r.updated_at).toISOString() }
+  })
+}
+
+/** A new template, or the chosen one written over. Null when there is no room or no such template. */
+export async function saveOwnTemplate(id: number | null, name: string, config: DesignConfig, author: string): Promise<number | null> {
+  const values = [name, JSON.stringify(config), author]
+  const { rows } = id
+    ? await pool.query<{ id: number }>('UPDATE design_templates SET name = $1, config = $2::jsonb, author = $3, updated_at = now() WHERE id = $4 RETURNING id', [...values, id])
+    : await pool.query<{ id: number }>(
+        `INSERT INTO design_templates (name, config, author)
+         SELECT $1::varchar, $2::jsonb, $3::varchar WHERE (SELECT count(*) FROM design_templates) < ${MAX_OWN_TEMPLATES} RETURNING id`, values)
+  return rows[0]?.id ?? null
+}
+
+export async function readOwnTemplate(id: number): Promise<DesignConfig | null> {
+  const { rows } = await pool.query('SELECT config FROM design_templates WHERE id = $1', [id])
+  return rows[0] ? normalizeDesign(rows[0].config) : null
+}
+
+export async function deleteOwnTemplate(id: number): Promise<void> {
+  await pool.query('DELETE FROM design_templates WHERE id = $1', [id])
 }

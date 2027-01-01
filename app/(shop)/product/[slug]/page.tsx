@@ -1,3 +1,4 @@
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -284,100 +285,102 @@ export default async function ProductPage({
   const faqLd = buildFaqPageLd(questions)
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4 lg:px-8 lg:py-8">
-      <JsonLd data={[productLd, breadcrumbLd, ...(faqLd ? [faqLd] : [])]} />
-      <ProductViewTracker
-        productId={product.id}
-        slug={product.slug}
-        gaId={gaId}
-        name={product.name}
-        price={product.price}
-        sku={product.sku}
-        currency={product.currency}
-      />
-      <nav className="mb-3 hidden flex-wrap items-center gap-y-1 text-xs text-muted-foreground lg:mb-6 lg:flex lg:text-sm">
-        <Link href={lp('/')} className="hover:text-primary">{dict.common.home}</Link>
-        <span className="mx-2">/</span>
-        <Link href={lp('/catalog')} className="hover:text-primary">{dict.common.catalog}</Link>
-        {categories[0] && (
-          <>
-            <span className="mx-2">/</span>
-            <Link href={lp(`/category/${categories[0].slug}`)} className="hover:text-primary">
-              {categories[0].name}
-            </Link>
-          </>
-        )}
-      </nav>
-
-      <ProductPurchasePanel
-        product={product}
-        reviewAvg={summary.avg}
-        reviewCount={summary.count}
-        labels={{
-          locale,
-          sku: dict.product.sku,
-          inStock: dict.product.inStock,
-          outOfStock: dict.product.outOfStock,
-          noPhoto: locale === 'ru' ? 'Нет фото' : 'Немає фото',
-        }}
-        deliveryMethods={deliveryMethods}
-        paymentMethods={paymentMethods}
-        promo={promo}
-        stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}
-      />
-
-      {/* Tabs */}
-      <div className="mt-6 lg:mt-12">
-        <ProductTabs
+    <PageBlocks page="product" locale={locale}>
+      <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4 lg:px-8 lg:py-8">
+        <JsonLd data={[productLd, breadcrumbLd, ...(faqLd ? [faqLd] : [])]} />
+        <ProductViewTracker
           productId={product.id}
-          orderKey={typeof orderKey === 'string' ? orderKey : undefined}
-          description={
-            product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
-          }
-          characteristics={characteristics}
-          reviewCount={summary.count}
-          reviews={reviews.map((r) => ({
-            id: r.id,
-            authorName: r.authorName,
-            rating: r.rating,
-            body: r.body,
-            pros: r.pros,
-            cons: r.cons,
-            adminReply: r.adminReply,
-            images: r.images,
-            isVerifiedPurchase: r.isVerifiedPurchase,
-            createdAt: r.createdAt,
-          }))}
-          questions={questions.map((q) => ({
-            id: q.id,
-            authorName: q.authorName,
-            question: q.question,
-            answer: q.answer,
-            createdAt: q.createdAt,
-          }))}
+          slug={product.slug}
+          gaId={gaId}
+          name={product.name}
+          price={product.price}
+          sku={product.sku}
+          currency={product.currency}
         />
+        <nav className="mb-3 hidden flex-wrap items-center gap-y-1 text-xs text-muted-foreground lg:mb-6 lg:flex lg:text-sm">
+          <Link href={lp('/')} className="hover:text-primary">{dict.common.home}</Link>
+          <span className="mx-2">/</span>
+          <Link href={lp('/catalog')} className="hover:text-primary">{dict.common.catalog}</Link>
+          {categories[0] && (
+            <>
+              <span className="mx-2">/</span>
+              <Link href={lp(`/category/${categories[0].slug}`)} className="hover:text-primary">
+                {categories[0].name}
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <ProductPurchasePanel
+          product={product}
+          reviewAvg={summary.avg}
+          reviewCount={summary.count}
+          labels={{
+            locale,
+            sku: dict.product.sku,
+            inStock: dict.product.inStock,
+            outOfStock: dict.product.outOfStock,
+            noPhoto: locale === 'ru' ? 'Нет фото' : 'Немає фото',
+          }}
+          deliveryMethods={deliveryMethods}
+          paymentMethods={paymentMethods}
+          promo={promo}
+          stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}
+        />
+
+        {/* Tabs */}
+        <div className="mt-6 lg:mt-12">
+          <ProductTabs
+            productId={product.id}
+            orderKey={typeof orderKey === 'string' ? orderKey : undefined}
+            description={
+              product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
+            }
+            characteristics={characteristics}
+            reviewCount={summary.count}
+            reviews={reviews.map((r) => ({
+              id: r.id,
+              authorName: r.authorName,
+              rating: r.rating,
+              body: r.body,
+              pros: r.pros,
+              cons: r.cons,
+              adminReply: r.adminReply,
+              images: r.images,
+              isVerifiedPurchase: r.isVerifiedPurchase,
+              createdAt: r.createdAt,
+            }))}
+            questions={questions.map((q) => ({
+              id: q.id,
+              authorName: q.authorName,
+              question: q.question,
+              answer: q.answer,
+              createdAt: q.createdAt,
+            }))}
+          />
+        </div>
+
+        {/* Frequently bought together — bundle builder with real co-purchase data */}
+        {boughtTogether.length > 0 && (
+          <FrequentlyBoughtTogether main={product} items={boughtTogether} />
+        )}
+
+        {/* Related — hidden when fewer than 2 items: a single lonely card
+            looks broken, and the query deliberately has no "popular from the
+            whole shop" fallback (it mixed inverters with rollers). */}
+        {related.length >= 2 && (
+          <section className="mt-8 lg:mt-14">
+            <h2 className="mb-3 text-lg font-bold tracking-tight text-foreground lg:mb-5 lg:text-2xl">{dict.product.relatedProducts}</h2>
+            <div className="product-grid">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <RecentlyViewed productId={product.id} />
       </div>
-
-      {/* Frequently bought together — bundle builder with real co-purchase data */}
-      {boughtTogether.length > 0 && (
-        <FrequentlyBoughtTogether main={product} items={boughtTogether} />
-      )}
-
-      {/* Related — hidden when fewer than 2 items: a single lonely card
-          looks broken, and the query deliberately has no "popular from the
-          whole shop" fallback (it mixed inverters with rollers). */}
-      {related.length >= 2 && (
-        <section className="mt-8 lg:mt-14">
-          <h2 className="mb-3 text-lg font-bold tracking-tight text-foreground lg:mb-5 lg:text-2xl">{dict.product.relatedProducts}</h2>
-          <div className="product-grid">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <RecentlyViewed productId={product.id} />
-    </div>
+    </PageBlocks>
   )
 }

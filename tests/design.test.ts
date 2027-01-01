@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { BLOCK_DEFS, isPlain, isSection, isShown, LOOK_FIELDS, MAX_BLOCKS, newBlock, normalizeBlocks, templateBlocks, type BlockType } from '@/lib/design/blocks'
+import { BLOCK_DEFS, fitsPage, isPlain, isSection, isShown, LOOK_FIELDS, MAX_BLOCKS, newBlock, normalizeBlocks, templateBlocks, type BlockType } from '@/lib/design/blocks'
 import { contrast, inkOn, readable, toHex } from '@/lib/design/color'
 import { BAR_FIELDS, EMPTY_DESIGN, isBarShown, normalizeDesign } from '@/lib/design/config'
 import { cleanLink, inDates, reader, type Field } from '@/lib/design/fields'
@@ -33,7 +33,7 @@ describe('an untouched design changes nothing', () => {
 
   it('knows a printed section for each ready-made block', () => {
     for (const [type, def] of Object.entries(BLOCK_DEFS)) {
-      expect(isSection(type as BlockType), type).toBe(Boolean(def.builtin) && type !== 'hero')
+      expect(isSection(type as BlockType), type).toBe(Boolean(def.builtin) && type !== 'hero' && type !== 'content')
     }
   })
 })
@@ -146,7 +146,7 @@ describe('blocks', () => {
   })
 
   it('start from presets and starters that survive cleaning, in both languages', () => {
-    const starters = (Object.keys(BLOCK_DEFS) as BlockType[]).map(starterBlock)
+    const starters = (Object.keys(BLOCK_DEFS) as BlockType[]).filter((type) => fitsPage(type, true)).map(starterBlock)
     for (const list of [starters, ...PRESETS.map((p) => p.build())]) {
       expect(normalizeBlocks(list)).toEqual(list)
       for (const b of list) {

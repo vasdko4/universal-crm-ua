@@ -27,7 +27,7 @@ type Base = {
 
 export type Field = Base &
   (
-    | { kind: 'text'; max?: number; lines?: number }
+    | { kind: 'text'; max?: number; lines?: number; code?: boolean }
     | { kind: 'plain'; max?: number; pattern?: RegExp }
     | { kind: 'image' }
     | { kind: 'link' }

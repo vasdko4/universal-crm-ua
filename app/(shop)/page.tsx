@@ -21,6 +21,7 @@ import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
   getPopularProducts,
+  getProductsByIds,
   getDiscountedProducts,
   getShopCategories,
   getCatalogProducts,
@@ -132,7 +133,7 @@ export default async function HomePage() {
   // The preview shows scheduled blocks too, hidden ones never.
   const blocks = design.blocks.filter((b) => (design.preview ? !b.hidden : isShown(b, now)))
   /** What the owner changed in a ready-made section; 0 and '' mean "as in the template". */
-  const own = (id: HomeSectionId) => reader(blocks.find((b) => b.type === id)?.values ?? {}, locale)
+  const own = (id: HomeSectionId | 'hero') => reader(blocks.find((b) => b.type === id)?.values ?? {}, locale)
   const isClassic = template.style === 'classic'
   const HOME_ROW_SIZE = homeRowSize(template.style)
   const HOME_CATALOG_PAGE_SIZE = 12
@@ -143,7 +144,8 @@ export default async function HomePage() {
     locale,
     hideOutOfStock: true as const,
   }
-  const [popular, discounted, categories, allProducts, campaign, deal] = await Promise.all([
+  const chosen = own('hero').ids('products')
+  const [popular, discounted, categories, allProducts, campaign, deal, heroChosen] = await Promise.all([
     getPopularProducts(own('popular').num('count') || HOME_ROW_SIZE, locale),
     getDiscountedProducts(own('discounts').num('count') || HOME_ROW_SIZE, locale),
     getShopCategories(locale),
@@ -152,6 +154,7 @@ export default async function HomePage() {
     // discount, if any — never a fabricated promotion.
     getSoonestEndingPromotion(),
     getDealOfTheDay(locale),
+    chosen.length > 0 ? getProductsByIds(chosen, locale) : [],
   ])
   const topCategories = categories.filter((cat) => !cat.parentId).slice(0, 12)
   const categoryTiles = topCategories.slice(0, own('categories').num('count') || 12)
@@ -161,15 +164,17 @@ export default async function HomePage() {
   const heroOverride = settings?.homeHero?.[locale]
   const niche = templateHeroCopy(template.id, locale)
   const hero = {
-    badge: heroText(heroOverride?.badge, niche?.badge ?? c.badge),
-    heroTitle: heroText(heroOverride?.title, niche?.title ?? c.heroTitle),
-    heroText: heroText(heroOverride?.text, niche?.text ?? c.heroText),
-    toCatalog: heroText(heroOverride?.buttonText, c.toCatalog),
-    toDiscounts: discounted.length > 0 ? c.discounts : null,
+    badge: own('hero').text('badge') || heroText(heroOverride?.badge, niche?.badge ?? c.badge),
+    heroTitle: own('hero').text('title') || heroText(heroOverride?.title, niche?.title ?? c.heroTitle),
+    heroText: own('hero').text('text') || heroText(heroOverride?.text, niche?.text ?? c.heroText),
+    toCatalog: own('hero').text('button') || heroText(heroOverride?.buttonText, c.toCatalog),
+    href: own('hero').str('link'),
+    toDiscounts: discounted.length > 0 && !own('hero').on('noDiscounts') ? c.discounts : null,
   }
   const rawHeroImage = settings?.homeHero?.imageUrl?.trim() || ''
-  const heroImageUrl =
-    rawHeroImage && !/hero-electronics/i.test(rawHeroImage) ? rawHeroImage : undefined
+  const ownImage = own('hero').str('image')
+  const heroImageUrl = ownImage ||
+    (rawHeroImage && !/hero-electronics/i.test(rawHeroImage) ? rawHeroImage : undefined)
 
   // Admin-configured benefit cards (Настройки → Главная страница) override
   // the built-in defaults per field; empty title/text fall back to
@@ -194,12 +199,22 @@ export default async function HomePage() {
   const withPhoto = [...popular, ...discounted, ...allProducts.items].filter(
     (p, i, list) => p.image && list.findIndex((x) => x.id === p.id) === i,
   )
-  const heroProducts = pickHeroProducts(withPhoto, 4)
+  // Goods chosen in the constructor first, the best ones after them.
+  const heroOwn = heroChosen.filter((p) => p.image).slice(0, 4)
+  const heroProducts = [...heroOwn, ...pickHeroProducts(withPhoto.filter((p) => !heroOwn.some((o) => o.image === p.image)), 4 - heroOwn.length)]
   const heroPhotos = new Set(heroProducts.map((p) => p.image))
   const spotlight = withPhoto.find((p) => !heroPhotos.has(p.image) && p.id !== deal?.product.id) ?? null
   const hasCustomSlides = (settings?.homeHero?.slides ?? []).some((s) =>
     [s.image, s.href, ...Object.values(s.uk ?? {}), ...Object.values(s.ru ?? {})].some((v) => v?.trim()),
   )
+
+  // Classic shows slides only: a title or a photo from the constructor becomes the slide.
+  const slides = isClassic && (ownImage || own('hero').text('title'))
+    ? [{
+        badge: hero.badge, title: hero.heroTitle, text: hero.heroText, cta: hero.toCatalog, href: hero.href || '/catalog',
+        tone: 'catalog' as const, image: ownImage || '/images/hero-sales.jpg',
+      }]
+    : resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)
 
   const storeName = settings?.storeName || 'Інтернет-магазин'
   const lp = (path: string) => localizedPath(path, locale)
@@ -535,7 +550,7 @@ export default async function HomePage() {
       layout={layout?.hero ?? null}
       content={hero}
       imageUrl={heroImageUrl}
-      slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
+      slides={slides}
       hasCustomSlides={hasCustomSlides}
       products={heroProducts}
       categories={topCategories.map((cat) => ({

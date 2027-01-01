@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from 'lucide-react'
 import { FieldList, type CategoryChoice } from '@/components/design/inputs'
+import { ItemButton } from '@/components/design/item-button'
 import { Button } from '@/components/ui/button'
 import { BLOCK_DEFS, emptyItem, LOOK_FIELDS, type Block } from '@/lib/design/blocks'
 import type { Value, Values } from '@/lib/design/fields'
@@ -62,28 +63,12 @@ export function BlockForm({ block, onChange, onBack, ...ctx }: {
         </div>
       )}
 
-      <details className="border-t border-border pt-3" open={def.fields.length === 0 && !def.item}>
+      {!def.page && <details className="border-t border-border pt-3" open={def.fields.length === 0 && !def.item}>
         <summary className="cursor-pointer text-sm font-semibold text-foreground">{t.look}</summary>
         <div className="pt-4">
           <FieldList fields={LOOK_FIELDS} values={block.look} onChange={(k, v) => patch('look', k, v)} {...ctx} />
         </div>
-      </details>
+      </details>}
     </div>
-  )
-}
-
-/** A button inside <summary>: the click must not fold the card. */
-function ItemButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button" aria-label={label} title={label} disabled={disabled}
-      className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
-      onClick={(e) => {
-        e.preventDefault()
-        onClick()
-      }}
-    >
-      {children}
-    </button>
   )
 }

@@ -12,7 +12,8 @@ export type BlockType =
   | 'products' | 'chosenCategories' | 'recent'
   | 'banner' | 'tiles' | 'slider' | 'media' | 'gallery' | 'video' | 'logos'
   | 'text' | 'features' | 'steps' | 'stats' | 'ticker' | 'countdown' | 'cta' | 'spacer'
-  | 'faq' | 'reviews' | 'articles' | 'contacts'
+  | 'faq' | 'reviews' | 'articles' | 'contacts' | 'html'
+  | 'content'
 
 export type Block = {
   id: string
@@ -29,6 +30,8 @@ export type BlockDef = {
   about: Text
   group: BlockGroup
   builtin?: boolean
+  /** Exists on every page but the home one: the page itself, blocks go around it. */
+  page?: boolean
   fields: readonly Field[]
   /** Repeated part: slides, questions, pictures. */
   item?: { label: Text; max: number; fields: readonly Field[] }
@@ -74,8 +77,17 @@ const ICONS: readonly Option[] = [
 
 export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
   hero: {
-    label: ['Перший екран', 'Первый экран'], group: 'shop', builtin: true, fields: [],
-    about: ['Великий банер шаблону. Тексти й фото: Налаштування → Головна сторінка', 'Большой баннер шаблона. Тексты и фото: Настройки → Главная страница'],
+    label: ['Перший екран', 'Первый экран'], group: 'shop', builtin: true,
+    about: ['Великий банер шаблону. Порожнє поле: текст із налаштувань', 'Большой баннер шаблона. Пустое поле: текст из настроек'],
+    fields: [
+      { key: 'badge', kind: 'text', label: ['Напис над заголовком', 'Надпись над заголовком'], max: 60 },
+      { ...TITLE, hint: ['У «Класичному» заголовок або фото заміняють слайди з налаштувань', 'В «Классическом» заголовок или фото заменяют слайды из настроек'] } as Field,
+      { ...LEAD, max: 300, lines: 3 } as Field,
+      ...BUTTON,
+      { ...IMAGE, hint: ['Замість фото першого товару', 'Вместо фото первого товара'] } as Field,
+      { key: 'products', kind: 'products', label: ['Товари на першому екрані', 'Товары на первом экране'], hint: ['Порожньо: підбираються самі. Досить чотирьох', 'Пусто: подбираются сами. Достаточно четырёх'] },
+      { key: 'noDiscounts', kind: 'switch', label: ['Сховати кнопку «Знижки»', 'Скрыть кнопку «Скидки»'] },
+    ],
   },
   categories: {
     label: ['Категорії', 'Категории'], about: ['Плитки головних категорій', 'Плитки главных категорий'], group: 'shop', builtin: true,
@@ -271,6 +283,20 @@ export const BLOCK_DEFS: Record<BlockType, BlockDef> = {
     label: ['Контакти', 'Контакты'], about: ['Телефони, адреса та графік із налаштувань', 'Телефоны, адрес и график из настроек'], group: 'trust',
     fields: [OWN_TITLE, LEAD, { key: 'map', kind: 'link', label: ['Посилання на карту', 'Ссылка на карту'] }],
   },
+  html: {
+    label: ['Свій HTML', 'Свой HTML'], about: ['Розмітка, таблиці, посилання. Скрипти прибираються', 'Разметка, таблицы, ссылки. Скрипты убираются'], group: 'text',
+    fields: [
+      TITLE,
+      {
+        key: 'html', kind: 'text', label: ['HTML', 'HTML'], max: 20_000, lines: 12, code: true,
+        hint: ['Класи оформлюйте у вкладці «Код»', 'Классы оформляйте во вкладке «Код»'],
+      },
+    ],
+  },
+  content: {
+    label: ['Вміст сторінки', 'Содержимое страницы'], about: ['Сама сторінка: блоки стають над нею або під нею', 'Сама страница: блоки встают над ней или под ней'],
+    group: 'shop', builtin: true, page: true, fields: [],
+  },
 }
 
 export const BLOCK_GROUPS: readonly (readonly [BlockGroup, Text])[] = [
@@ -286,9 +312,11 @@ export const LOOK_FIELDS: readonly Field[] = [
     key: 'bg', kind: 'select', label: ['Фон', 'Фон'],
     options: [
       ['', ['Без фону', 'Без фона']], ['soft', ['Світлий відтінок', 'Светлый оттенок']], ['card', ['Як картка', 'Как карточка']],
-      ['primary', ['Основний колір', 'Основной цвет']], ['deep', ['Темний', 'Тёмный']], ['custom', ['Свій колір', 'Свой цвет']],
+      ['primary', ['Основний колір', 'Основной цвет']], ['deep', ['Темний', 'Тёмный']], ['custom', ['Свій колір', 'Свой цвет']], ['photo', ['Фото', 'Фото']],
     ],
   },
+  { key: 'bgImage', kind: 'image', label: ['Фото фону', 'Фото фона'], when: (v) => v.bg === 'photo' },
+  { key: 'bgShade', kind: 'number', label: ['Затемнення фото', 'Затемнение фото'], min: 40, max: 90, step: 5, def: 60, unit: '%', when: (v) => v.bg === 'photo' },
   { key: 'bgColor', kind: 'color', label: ['Колір фону', 'Цвет фона'], when: (v) => v.bg === 'custom' },
   { key: 'boxed', kind: 'switch', label: ['Фон картою, а не на всю ширину', 'Фон карточкой, а не на всю ширину'], when: (v) => Boolean(v.bg) },
   {
@@ -299,7 +327,19 @@ export const LOOK_FIELDS: readonly Field[] = [
     key: 'width', kind: 'select', label: ['Ширина вмісту', 'Ширина содержимого'],
     options: [['', ['Як у сайту', 'Как у сайта']], ['narrow', ['Вузька', 'Узкая']], ['full', ['На весь екран', 'На весь экран']]],
   },
+  {
+    key: 'padMobile', kind: 'select', label: ['Відступи на телефоні', 'Отступы на телефоне'],
+    options: [['', ['Як на комп’ютері', 'Как на компьютере']], ['none', ['Без відступів', 'Без отступов']], ['s', ['Малі', 'Маленькие']], ['l', ['Великі', 'Большие']]],
+  },
+  {
+    key: 'colsMobile', kind: 'select', label: ['Колонок на телефоні', 'Колонок на телефоне'],
+    options: [['', ['Як у блоку', 'Как у блока']], ['1', ['Одна', 'Одна']], ['2', ['Дві', 'Две']]],
+  },
   { key: 'center', kind: 'switch', label: ['Заголовок по центру', 'Заголовок по центру'] },
+  {
+    key: 'titleSize', kind: 'select', label: ['Розмір заголовка', 'Размер заголовка'],
+    options: [['', ['Як у шаблоні', 'Как в шаблоне']], ['s', ['Менший', 'Меньше']], ['l', ['Більший', 'Больше']], ['xl', ['Дуже великий', 'Очень большой']]],
+  },
   {
     key: 'device', kind: 'select', label: ['Де показувати', 'Где показывать'],
     options: [['', ['Усюди', 'Везде']], ['desktop', ['Лише комп’ютер', 'Только компьютер']], ['mobile', ['Лише телефон', 'Только телефон']]],
@@ -340,13 +380,19 @@ function normalizeBlock(raw: unknown): Block | null {
   }
 }
 
+/** Whether the block can stand on the home page or on the other ones. */
+export const fitsPage = (type: BlockType, home: boolean) => {
+  const { builtin, page } = BLOCK_DEFS[type]
+  return home ? !page : !builtin || Boolean(page)
+}
+
 /** Unknown blocks are dropped, ids stay unique, a ready-made section appears once. */
-export function normalizeBlocks(raw: unknown): Block[] {
+export function normalizeBlocks(raw: unknown, home = true): Block[] {
   const seen = new Set<string>()
   const out: Block[] = []
   for (const item of Array.isArray(raw) ? raw : []) {
     const block = normalizeBlock(item)
-    if (!block) continue
+    if (!block || !fitsPage(block.type, home)) continue
     if (BLOCK_DEFS[block.type].builtin) {
       if (seen.has(block.type)) continue
       seen.add(block.type)

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import Link from 'next/link'
 import { CatalogToolbar } from '@/components/shop/catalog-toolbar'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
@@ -115,47 +116,33 @@ export default async function CatalogPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
-      <JsonLd data={[breadcrumbLd, itemListLd]} />
-      <nav className="mb-3 hidden text-sm text-muted-foreground lg:block">
-        <Link href={lp('/')} className="hover:text-primary">{dict.common.home}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground">{dict.common.catalog}</span>
-      </nav>
-      <h1 className="mb-4 text-xl font-bold tracking-tight text-foreground lg:mb-6 lg:text-3xl">
-        {params.search
-          ? `${dict.catalog.resultsFor}: «${params.search}»`
-          : params.popularOnly
-            ? dict.home.popular
-            : params.discountOnly
-              ? dict.catalog.discountOnly
-              : dict.catalog.title}
-      </h1>
-      {params.discountOnly && (
-        <p className="mb-4 -mt-2 text-sm text-muted-foreground">
-          <Link href={lp('/promotions')} className="font-medium text-primary hover:underline">
-            {dict.catalog.viewAllPromotions} →
-          </Link>
-        </p>
-      )}
-
-      {topCategories.length > 0 && (
-        <div className="-mx-3 mb-4 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 lg:hidden [&::-webkit-scrollbar]:hidden">
-          {topCategories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={lp(`/category/${cat.slug}`)}
-              className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground"
-            >
-              {cat.name}
+    <PageBlocks page="catalog" locale={locale}>
+      <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
+        <JsonLd data={[breadcrumbLd, itemListLd]} />
+        <nav className="mb-3 hidden text-sm text-muted-foreground lg:block">
+          <Link href={lp('/')} className="hover:text-primary">{dict.common.home}</Link>
+          <span className="mx-2">/</span>
+          <span className="text-foreground">{dict.common.catalog}</span>
+        </nav>
+        <h1 className="mb-4 text-xl font-bold tracking-tight text-foreground lg:mb-6 lg:text-3xl">
+          {params.search
+            ? `${dict.catalog.resultsFor}: «${params.search}»`
+            : params.popularOnly
+              ? dict.home.popular
+              : params.discountOnly
+                ? dict.catalog.discountOnly
+                : dict.catalog.title}
+        </h1>
+        {params.discountOnly && (
+          <p className="mb-4 -mt-2 text-sm text-muted-foreground">
+            <Link href={lp('/promotions')} className="font-medium text-primary hover:underline">
+              {dict.catalog.viewAllPromotions} →
             </Link>
-          ))}
-        </div>
-      )}
+          </p>
+        )}
 
-      <div className="space-y-6">
         {topCategories.length > 0 && (
-          <div className="hidden flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-3 mb-4 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 lg:hidden [&::-webkit-scrollbar]:hidden">
             {topCategories.map((cat) => (
               <Link
                 key={cat.id}
@@ -168,22 +155,38 @@ export default async function CatalogPage({
           </div>
         )}
 
-        <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} />
+        <div className="space-y-6">
+          {topCategories.length > 0 && (
+            <div className="hidden flex-nowrap gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+              {topCategories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={lp(`/category/${cat.slug}`)}
+                  className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          )}
 
-        {items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border py-20 text-center">
-            <p className="text-muted-foreground">{dict.catalog.nothingFound}</p>
-          </div>
-        ) : (
-          <InfiniteProducts
-            gridClassName="product-grid"
-            key={`${locale}|${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
-            initialItems={items}
-            total={total}
-            params={{ ...params, page: undefined, perPage, locale }}
-          />
-        )}
+          <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} />
+
+          {items.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border py-20 text-center">
+              <p className="text-muted-foreground">{dict.catalog.nothingFound}</p>
+            </div>
+          ) : (
+            <InfiniteProducts
+              gridClassName="product-grid"
+              key={`${locale}|${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
+              initialItems={items}
+              total={total}
+              params={{ ...params, page: undefined, perPage, locale }}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </PageBlocks>
   )
 }

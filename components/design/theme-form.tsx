@@ -1,19 +1,24 @@
 'use client'
 
+import type { CSSProperties } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { FieldList } from '@/components/design/inputs'
+import { WheelGraphic } from '@/components/shop/wheel-graphic'
 import { Button } from '@/components/ui/button'
 import type { Value, Values } from '@/lib/design/fields'
 import { COLOR_SETS } from '@/lib/design/presets'
-import { adjustedColors, normalizeTheme, THEME_GROUPS, themeFieldsFor } from '@/lib/design/theme'
+import { adjustedColors, normalizeTheme, THEME_GROUPS, themeFieldsFor, themePalette } from '@/lib/design/theme'
+import { themeWheel } from '@/lib/design/theme-extra'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
-import { getTemplate, TEMPLATES, type TemplateId } from '@/lib/shop/templates'
+import { getTemplate, TEMPLATES, type TemplateId, type TemplatePreset } from '@/lib/shop/templates'
+import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 
 /** Template and everything that can be changed on top of it. */
-export function ThemeForm({ template, theme, disabled, onTemplate, onTheme }: {
+export function ThemeForm({ template, theme, disabled, textLocale, onTemplate, onTheme }: {
   template: TemplateId
   theme: Values
   disabled: boolean
+  textLocale: 'uk' | 'ru'
   onTemplate: (id: TemplateId) => void
   onTheme: (theme: Values, mark?: string) => void
 }) {
@@ -59,7 +64,8 @@ export function ThemeForm({ template, theme, disabled, onTemplate, onTheme }: {
         <details key={group.id} open={i === 0} className="rounded-lg border border-border">
           <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-foreground">{group.label[lang]}</summary>
           <div className="flex flex-col gap-4 border-t border-border p-3">
-            <FieldList fields={themeFieldsFor(template, group.fields)} values={theme} onChange={set} categories={[]} textLocale="uk" disabled={disabled} />
+            <FieldList fields={themeFieldsFor(template, group.fields)} values={theme} onChange={set} categories={[]} textLocale={textLocale} disabled={disabled} />
+            {group.id === 'wheel' && <WheelSample template={preset} theme={theme} />}
             {group.id === 'colors' && Object.keys(moved).length > 0 && (
               <p className="flex flex-wrap items-center gap-2 rounded-md bg-muted p-2.5 text-xs leading-snug text-muted-foreground">
                 {t.adjusted}
@@ -76,6 +82,18 @@ export function ThemeForm({ template, theme, disabled, onTemplate, onTheme }: {
       {Object.keys(theme).length > 0 && !disabled && (
         <Button type="button" variant="ghost" size="sm" onClick={() => onTheme({})}><RotateCcw className="size-4" /> {t.resetTheme}</Button>
       )}
+    </div>
+  )
+}
+
+/** The page never shows the wheel by itself, so it is drawn here. */
+function WheelSample({ template, theme }: { template: TemplatePreset; theme: Values }) {
+  const colors = Object.fromEntries(Object.entries(themePalette(template, theme)).map(([k, v]) => [`--${k}`, v])) as CSSProperties
+  return (
+    <div data-palette={template.id} style={colors} className="rounded-lg border border-border bg-background p-4">
+      <div className="mx-auto max-w-52">
+        <WheelGraphic labels={['−5%', '−10%', '−15%', '−5%', '−20%', '−7%', '−10%']} look={themeWheel(WHEEL_LOOKS[template.id], theme)} style={template.style} />
+      </div>
     </div>
   )
 }

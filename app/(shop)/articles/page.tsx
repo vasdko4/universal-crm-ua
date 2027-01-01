@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import Link from 'next/link'
 import { getPublishedArticles, getPublishedArticleCategories } from '@/lib/shop/articles'
 import { getServerDictionary } from '@/lib/i18n/server'
@@ -63,59 +64,61 @@ export default async function ArticlesPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 lg:py-12">
-      <JsonLd data={breadcrumbLd} />
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground text-balance lg:text-4xl">
-          {dict.articles.title}
-        </h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground text-pretty">{dict.articles.subtitle}</p>
-      </header>
+    <PageBlocks page="articles" locale={locale}>
+      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 lg:py-12">
+        <JsonLd data={breadcrumbLd} />
+        <header className="mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground text-balance lg:text-4xl">
+            {dict.articles.title}
+          </h1>
+          <p className="mt-2 max-w-2xl text-muted-foreground text-pretty">{dict.articles.subtitle}</p>
+        </header>
 
-      {categories.length > 0 && (
-        <nav className="mb-8 flex flex-wrap gap-2">
-          <Link
-            href={lp('/articles')}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-              !categorySlug
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card text-foreground hover:border-primary'
-            }`}
-          >
-            {dict.articles.all}
-          </Link>
-          {categories.map((c) => (
+        {categories.length > 0 && (
+          <nav className="mb-8 flex flex-wrap gap-2">
             <Link
-              key={c.id}
-              href={lp(`/articles?category=${c.slug}`)}
+              href={lp('/articles')}
               className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                categorySlug === c.slug
+                !categorySlug
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border bg-card text-foreground hover:border-primary'
               }`}
             >
-              {c.name} <span className="opacity-60">({c.count})</span>
+              {dict.articles.all}
             </Link>
-          ))}
-        </nav>
-      )}
-
-      {articles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
-          {dict.articles.empty}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-6">
-          {!categorySlug && featured && (
-            <ArticleCard article={featured} minutesLabel={dict.articles.readMinutes} featured locale={locale} />
-          )}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {(categorySlug ? articles : rest).map((a) => (
-              <ArticleCard key={a.id} article={a} minutesLabel={dict.articles.readMinutes} locale={locale} />
+            {categories.map((c) => (
+              <Link
+                key={c.id}
+                href={lp(`/articles?category=${c.slug}`)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                  categorySlug === c.slug
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-foreground hover:border-primary'
+                }`}
+              >
+                {c.name} <span className="opacity-60">({c.count})</span>
+              </Link>
             ))}
+          </nav>
+        )}
+
+        {articles.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
+            {dict.articles.empty}
           </div>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className="flex flex-col gap-6">
+            {!categorySlug && featured && (
+              <ArticleCard article={featured} minutesLabel={dict.articles.readMinutes} featured locale={locale} />
+            )}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {(categorySlug ? articles : rest).map((a) => (
+                <ArticleCard key={a.id} article={a} minutesLabel={dict.articles.readMinutes} locale={locale} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </PageBlocks>
   )
 }

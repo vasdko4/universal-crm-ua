@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { CartView } from '@/components/shop/cart-view'
 import { getLocale, getDictionary } from '@/lib/i18n/server'
 import { deliveryPriceOf } from '@/lib/shop/delivery-price'
@@ -27,9 +28,11 @@ export default async function CartPage() {
     return price !== null || freeFrom !== null
   })
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
-      <h1 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">{dict.cart.title}</h1>
-      <CartView minOrder={settings?.minOrder} ownDeliveryPrice={ownDeliveryPrice} />
-    </div>
+    <PageBlocks page="cart" locale={locale}>
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
+        <h1 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">{dict.cart.title}</h1>
+        <CartView minOrder={settings?.minOrder} ownDeliveryPrice={ownDeliveryPrice} />
+      </div>
+    </PageBlocks>
   )
 }

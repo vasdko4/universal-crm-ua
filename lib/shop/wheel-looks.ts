@@ -15,17 +15,61 @@ export type WheelPaint = 'duo' | 'pop' | 'trio' | 'deep' | 'night' | 'paper'
 export type WheelPointer = 'drop' | 'needle' | 'chevron' | 'flag' | 'leaf' | 'wedge' | 'bar'
 export type WheelHub = 'circle' | 'ring' | 'hexagon' | 'square'
 
-export type WheelIcon =
-  | 'gift' | 'coffee' | 'cpu' | 'crown' | 'store' | 'bag' | 'snowflake' | 'cherry' | 'waves' | 'tree' | 'leaf'
-  | 'sparkles' | 'shirt' | 'phone' | 'cog' | 'pizza' | 'footprints' | 'pill' | 'dumbbell' | 'toy' | 'spray'
-  | 'tea' | 'book' | 'drop' | 'lamp' | 'armchair' | 'hammer' | 'paw' | 'flower' | 'gem' | 'heart' | 'sprout'
-  | 'gamepad' | 'pencil' | 'palette' | 'washer' | 'gauge' | 'bike' | 'headphones' | 'glasses' | 'fish'
+/** Emblems and their names in the admin, [uk, ru]. */
+export const WHEEL_ICON_NAMES = {
+  gift: ['Подарунок', 'Подарок'],
+  coffee: ['Кава', 'Кофе'],
+  cpu: ['Процесор', 'Процессор'],
+  crown: ['Корона', 'Корона'],
+  store: ['Магазин', 'Магазин'],
+  bag: ['Сумка', 'Сумка'],
+  snowflake: ['Сніжинка', 'Снежинка'],
+  cherry: ['Вишня', 'Вишня'],
+  waves: ['Хвилі', 'Волны'],
+  tree: ['Ялинка', 'Ёлка'],
+  leaf: ['Листок', 'Листок'],
+  sparkles: ['Блиск', 'Блеск'],
+  shirt: ['Футболка', 'Футболка'],
+  phone: ['Телефон', 'Телефон'],
+  cog: ['Шестерня', 'Шестерня'],
+  pizza: ['Піца', 'Пицца'],
+  footprints: ['Сліди', 'Следы'],
+  pill: ['Пігулка', 'Таблетка'],
+  dumbbell: ['Гантель', 'Гантель'],
+  toy: ['Іграшка', 'Игрушка'],
+  spray: ['Спрей', 'Спрей'],
+  tea: ['Чай', 'Чай'],
+  book: ['Книга', 'Книга'],
+  drop: ['Краплі', 'Капли'],
+  lamp: ['Лампа', 'Лампа'],
+  armchair: ['Крісло', 'Кресло'],
+  hammer: ['Молоток', 'Молоток'],
+  paw: ['Лапка', 'Лапка'],
+  flower: ['Квітка', 'Цветок'],
+  gem: ['Камінь', 'Камень'],
+  heart: ['Серце', 'Сердце'],
+  sprout: ['Паросток', 'Росток'],
+  gamepad: ['Геймпад', 'Геймпад'],
+  pencil: ['Олівець', 'Карандаш'],
+  palette: ['Палітра', 'Палитра'],
+  washer: ['Пральна машина', 'Стиральная машина'],
+  gauge: ['Спідометр', 'Спидометр'],
+  bike: ['Велосипед', 'Велосипед'],
+  headphones: ['Навушники', 'Наушники'],
+  glasses: ['Окуляри', 'Очки'],
+  fish: ['Риба', 'Рыба'],
+} as const satisfies Record<string, readonly [string, string]>
+export type WheelIcon = keyof typeof WHEEL_ICON_NAMES
 
 export type WheelLook = {
   rim: WheelRim
   paint: WheelPaint
   icon: WheelIcon
   title: Record<Locale, string>
+  /** Chosen in the constructor; otherwise the art direction decides. */
+  hub?: WheelHub
+  pointer?: WheelPointer
+  colors?: Tone[]
 }
 
 const look = (rim: WheelRim, paint: WheelPaint, icon: WheelIcon, uk: string, ru: string): WheelLook => ({
@@ -127,8 +171,10 @@ const PAINTS: Record<WheelPaint, { cycle: Tone[]; spare: Tone }> = {
 }
 
 /** Colour of a segment; the last one never repeats the colour of the first. */
-export function segmentTone(paint: WheelPaint, index: number, count: number): Tone {
-  const { cycle, spare } = PAINTS[paint]
+export function segmentTone(paint: WheelPaint, index: number, count: number, colors?: Tone[]): Tone {
+  // One own colour takes turns with the card, like the template does.
+  const own = colors && { cycle: colors.length > 1 ? colors : [...colors, CARD], spare: colors.length > 1 ? CARD : SOFT }
+  const { cycle, spare } = own ?? PAINTS[paint]
   const closesOnItself = index === count - 1 && index % cycle.length === 0
   return closesOnItself ? spare : cycle[index % cycle.length]
 }

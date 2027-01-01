@@ -55,6 +55,29 @@ describe.skipIf(!live.available)('versions of the design', () => {
     expect(textOf((await store.readVersion(versions[1].id))!)).toBe('v20')
   })
 
+  it('switches the constructor off at once and keeps everything made in it', async () => {
+    await store.publishDesign(bar('kept'), 'A')
+    await store.switchDesign(true)
+    expect(await store.isDesignOff()).toBe(true)
+    const live = await store.readLiveDesign()
+    expect(live.off).toBe(true)
+    expect(textOf(live)).toBe('kept')
+    await store.switchDesign(false)
+    expect(await store.isDesignOff()).toBe(false)
+  })
+
+  it('keeps own templates: saves, writes over, deletes', async () => {
+    const id = (await store.saveOwnTemplate(null, 'Mine', bar('mine'), 'A'))!
+    expect(await store.saveOwnTemplate(id, 'Mine 2', bar('newer'), 'B')).toBe(id)
+    expect(await store.listOwnTemplates()).toMatchObject([{ id, name: 'Mine 2', base: 'warm' }])
+    expect(textOf((await store.readOwnTemplate(id))!)).toBe('newer')
+    expect(await store.saveOwnTemplate(id + 1000, 'None', bar('x'), 'A')).toBeNull()
+    for (let i = 1; i < store.MAX_OWN_TEMPLATES; i++) await store.saveOwnTemplate(null, `T${i}`, bar('x'), 'A')
+    expect(await store.saveOwnTemplate(null, 'One too many', bar('x'), 'A')).toBeNull()
+    await store.deleteOwnTemplate(id)
+    expect(await store.readOwnTemplate(id)).toBeNull()
+  })
+
   it('counts a picture of the design as used', async () => {
     const { isMediaInUse } = await import('@/lib/media')
     await store.writeDraft(config.normalizeDesign({ blocks: [{ type: 'banner', values: { image: '/uploads/banner.webp' } }] }), 'A')

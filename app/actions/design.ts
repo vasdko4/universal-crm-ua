@@ -1,12 +1,15 @@
 'use server'
 
-import { inArray } from 'drizzle-orm'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { revalidatePath, updateTag } from 'next/cache'
 import { db } from '@/lib/db'
-import { products } from '@/lib/db/schema'
+import { pages, products } from '@/lib/db/schema'
 import { auditLog } from '@/lib/audit-log'
 import { EMPTY_DESIGN, normalizeDesign, type DesignConfig } from '@/lib/design/config'
-import { deleteDraft, DESIGN_TAG, listVersions, publishDesign, readDraftDesign, readVersion, writeDraft, type DesignVersion } from '@/lib/design/store'
+import {
+  deleteDraft, deleteOwnTemplate, DESIGN_TAG, isDesignOff, listOwnTemplates, listVersions, publishDesign, readDraftDesign, readOwnTemplate, readVersion,
+  saveOwnTemplate, switchDesign, TEMPLATE_NAME_MAX, writeDraft, type DesignVersion, type OwnTemplate,
+} from '@/lib/design/store'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { assertPermission, assertWritePermission, type AdminUser } from '@/lib/session'
 import { getCatalogProducts, getShopCategories } from '@/lib/shop/queries'
@@ -20,6 +23,11 @@ export type DesignAdminData = {
   /** Template of the settings: used until the draft names another one. */
   template: TemplateId
   versions: DesignVersion[]
+  /** Visitors see the template without the constructor. */
+  off: boolean
+  ownTemplates: OwnTemplate[]
+  /** Published info pages: blocks can be added to each of them. */
+  infoPages: { slug: string; title: string }[]
   categories: { id: number; name: string; child: boolean }[]
   /** Pages to look at in the preview besides the home page. */
   samples: { product: string | null; category: string | null }
@@ -28,12 +36,15 @@ export type DesignAdminData = {
 export async function getDesignAdmin(): Promise<DesignAdminData> {
   const user = await assertPermission('design')
   const locale = user.locale === 'ru' ? 'ru' : 'uk'
-  const [{ config, draft }, settings, versions, categories, { items }] = await Promise.all([
+  const [{ config, draft }, settings, versions, categories, { items }, off, ownTemplates, infoPages] = await Promise.all([
     readDraftDesign(),
     getStoreSettingsInternal(),
     listVersions(),
     getShopCategories(locale),
     getCatalogProducts({ perPage: 1, page: 1, locale }),
+    isDesignOff(),
+    listOwnTemplates(),
+    db.select({ slug: pages.slug, title: pages.title, titleRu: pages.titleRu }).from(pages).where(eq(pages.status, 'published')).orderBy(asc(pages.sortOrder), asc(pages.id)),
   ])
   const categorySlug = categories.find((c) => c.slug)?.slug
   return {
@@ -41,6 +52,9 @@ export async function getDesignAdmin(): Promise<DesignAdminData> {
     draft,
     template: getTemplate(settings.activeTemplate).id,
     versions,
+    off,
+    ownTemplates,
+    infoPages: infoPages.map((p) => ({ slug: p.slug, title: (locale === 'ru' && p.titleRu) || p.title })),
     categories: categories.map((c) => ({ id: c.id, name: c.name, child: Boolean(c.parentId) })),
     samples: {
       product: items[0] ? `/product/${items[0].slug}` : null,
@@ -60,17 +74,54 @@ function log(user: AdminUser, details: string) {
   void auditLog({ userId: user.id, userName: user.name, userEmail: user.email, action: 'update', entity: 'design', details })
 }
 
+/** At once, not "stale while revalidate": the owner opens the shop right after this. */
+function refreshShop() {
+  updateTag(DESIGN_TAG)
+  updateTag(STORE_SETTINGS_TAG)
+  revalidatePath('/', 'layout')
+}
+
+/** Everything made in the constructor is kept; only visitors stop seeing it. */
+export async function setDesignOff(off: boolean): Promise<{ success: true }> {
+  const user = await assertWritePermission('design')
+  await switchDesign(off === true)
+  refreshShop()
+  const t = getAdminDictionary(user.locale).design
+  log(user, off === true ? t.switchedOff : t.switchedOn)
+  return { success: true }
+}
+
+export async function saveDesignTemplate(input: { id: number | null; name: string; config: unknown }): Promise<{ ok: boolean; templates: OwnTemplate[] }> {
+  const user = await assertWritePermission('design')
+  const name = String(input?.name ?? '').trim().slice(0, TEMPLATE_NAME_MAX)
+  const settings = await getStoreSettingsInternal()
+  const config = normalizeDesign(input?.config)
+  const template = config.template ?? getTemplate(settings.activeTemplate).id
+  const id = Number.isInteger(input?.id) ? input.id : null
+  const saved = name ? await saveOwnTemplate(id, name, { ...config, template, off: false }, user.name || user.email) : null
+  if (saved) log(user, `${getAdminDictionary(user.locale).design.ownTemplate}: ${name}`)
+  return { ok: saved !== null, templates: await listOwnTemplates() }
+}
+
+export async function getDesignTemplate(id: number): Promise<DesignConfig | null> {
+  await assertPermission('design')
+  return Number.isInteger(id) ? readOwnTemplate(id) : null
+}
+
+export async function deleteDesignTemplate(id: number): Promise<OwnTemplate[]> {
+  await assertWritePermission('design')
+  if (Number.isInteger(id)) await deleteOwnTemplate(id)
+  return listOwnTemplates()
+}
+
 export async function publishDesignDraft(input: unknown): Promise<{ success: true; versions: DesignVersion[] }> {
   const user = await assertWritePermission('design')
   const settings = await getStoreSettingsInternal()
   const config = normalizeDesign(input)
   const template = config.template ?? getTemplate(settings.activeTemplate).id
   // The version names its template, so a later return brings back both.
-  await publishDesign({ ...config, template }, user.name || user.email)
-  // At once, not "stale while revalidate": the owner opens the shop right after this.
-  updateTag(DESIGN_TAG)
-  updateTag(STORE_SETTINGS_TAG)
-  revalidatePath('/', 'layout')
+  await publishDesign({ ...config, template, off: false }, user.name || user.email)
+  refreshShop()
   log(user, `${getAdminDictionary(user.locale).design.published}: ${template}`)
   return { success: true, versions: await listVersions() }
 }

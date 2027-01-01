@@ -109,6 +109,8 @@ export async function SiteFooter({
   legalLinks = [],
   locale = 'uk',
   festive = false,
+  about,
+  hideCategories = false,
 }: {
   storeName: string
   phones?: string[]
@@ -122,6 +124,9 @@ export async function SiteFooter({
   locale?: Locale
   /** A holiday effect is on: offer to stop it. */
   festive?: boolean
+  /** Own text about the shop, set in the constructor. */
+  about?: string
+  hideCategories?: boolean
 }) {
   const lp = (p: string) => localizedPath(p, locale)
   const activePhones = phones.filter((p) => p && p.trim())
@@ -169,7 +174,7 @@ export async function SiteFooter({
         <div className="space-y-3 pb-2 lg:pb-0">
           <p className="tpl-footer-brand text-lg font-bold text-foreground">{storeName}</p>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            {dict.footer.about}
+            {about || dict.footer.about}
           </p>
           {socialLinks.length > 0 && (
             <div className="flex gap-2 pt-1 lg:hidden">
@@ -190,7 +195,7 @@ export async function SiteFooter({
           )}
         </div>
 
-        <FooterSection title={dict.nav.categories}>
+        {!hideCategories && <FooterSection title={dict.nav.categories}>
           <ul className="space-y-2.5">
             {topCategories.map((c) => (
               <li key={c.id}>
@@ -200,7 +205,7 @@ export async function SiteFooter({
               </li>
             ))}
           </ul>
-        </FooterSection>
+        </FooterSection>}
 
         <FooterSection title={dict.footer.forCustomers}>
           <ul className="space-y-2.5">
@@ -299,7 +304,7 @@ export async function SiteFooter({
       </div>
       <div className="border-t border-border py-6 text-center text-sm text-muted-foreground">
         {paymentLabels.length > 0 && (
-          <div className="mx-auto mb-4 flex max-w-7xl flex-wrap items-center justify-center gap-2 px-4">
+          <div className="ft-pay mx-auto mb-4 flex max-w-7xl flex-wrap items-center justify-center gap-2 px-4">
             {paymentLabels.map((label) => (
               <span
                 key={label}
