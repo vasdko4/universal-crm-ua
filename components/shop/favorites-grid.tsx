@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Heart, Loader2 } from 'lucide-react'
 import { useFavorites } from '@/lib/shop/favorites-context'
@@ -20,27 +20,34 @@ export function FavoritesGrid() {
   const t = dict.favorites
   const [products, setProducts] = useState<ShopProduct[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  // The list the products were loaded for: taking one away needs no request.
+  const loadedFor = useRef<Set<number> | null>(null)
 
   // Re-fetch product data whenever the set of favorite ids changes. We key on a
-  // sorted signature so toggling favorites off removes cards without a full reload.
+  // sorted signature; removed ones just leave the screen.
   const idsKey = [...ids].sort((a, b) => a - b).join(',')
   useEffect(() => {
     if (!isReady) return
+    const loaded = loadedFor.current
+    if (loaded && ids.every((id) => loaded.has(id))) return
     let cancelled = false
     // Genuine data-fetching effect: flip to the loading state right before
     // starting the request (React's own docs show this exact pattern —
     // https://react.dev/learn/synchronizing-with-effects#fetching-data).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true)
+    setFailed(false)
     getFavoriteProducts(ids)
       .then((res) => {
         if (cancelled) return
+        loadedFor.current = new Set(ids)
         // Preserve the provider's ordering (most recent first).
         const byId = new Map(res.map((p) => [p.id, p]))
         setProducts(ids.map((id) => byId.get(id)).filter((p): p is ShopProduct => !!p))
       })
       .catch(() => {
-        if (!cancelled) setProducts([])
+        if (!cancelled) setFailed(true)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -49,7 +56,8 @@ export function FavoritesGrid() {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idsKey, isReady])
+  }, [idsKey, isReady, attempt])
+  const shown = products.filter((p) => ids.includes(p.id))
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,7 +65,12 @@ export function FavoritesGrid() {
         <div className="flex items-center justify-center py-24">
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
-      ) : products.length === 0 ? (
+      ) : failed ? (
+        <div role="alert" className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card px-6 py-20 text-center">
+          <p className="text-sm text-muted-foreground">{dict.common.loadFailed}</p>
+          <Button onClick={() => setAttempt((n) => n + 1)}>{dict.account.tryAgain}</Button>
+        </div>
+      ) : shown.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-20 text-center">
           <Heart className="mb-4 size-10 text-muted-foreground" />
           <h2 className="text-lg font-semibold text-foreground">{t.empty}</h2>
@@ -74,7 +87,7 @@ export function FavoritesGrid() {
             </p>
           )}
           <div className="product-grid">
-            {products.map((p) => (
+            {shown.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>

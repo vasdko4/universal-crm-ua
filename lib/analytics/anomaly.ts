@@ -5,7 +5,8 @@
  * Two checks, both deliberately conservative — a false alarm at 3am costs
  * more trust than a missed edge case:
  *   1. zero orders in the last N hours while the shop is "open"
- *      (Europe/Kyiv daytime window, env-configurable);
+ *      (Europe/Kyiv daytime window, env-configurable) and orders are usual
+ *      at such hours, judging by the last two weeks;
  *   2. a spike of cancellations/refunds over the last 24h relative to the
  *      trailing 7-day daily baseline.
  *
@@ -84,9 +85,22 @@ export function zeroOrderLookbackHours(now: Date, config: AnomalyConfig): number
   return config.zeroOrderHours + night
 }
 
+/** Days of history behind "how many orders are usual". */
+const USUAL_DAYS = 14
+/** With three usual orders, none at all happens by chance one time in twenty. */
+const MIN_USUAL_ORDERS = 3
+
+/** Orders a shop with this history normally gets in `zeroOrderHours` of daytime. */
+export function usualOrders(ordersInHistory: number, config: AnomalyConfig): number {
+  const dayHours = Math.max(1, config.dayEndHour - config.dayStartHour)
+  return (ordersInHistory / USUAL_DAYS) * (config.zeroOrderHours / dayHours)
+}
+
 export type AnomalyInput = {
   now: Date
   ordersLastNHours: number
+  /** See `usualOrders`: a shop with an order a day is not broken after a quiet morning. */
+  usualOrders: number
   cancelsLast24h: number
   /** Trailing 7-day average of daily cancellations+refunds. */
   baselineDailyCancels: number
@@ -106,7 +120,7 @@ export function evaluateAnomalies(input: AnomalyInput): AnomalyAlert[] {
   // Check 1: dead shop during the day. Outside the daytime window the shop
   // is expected to be quiet, so no alert (the cron still runs the spike
   // check below).
-  if (isDaytime(input.now, config) && input.ordersLastNHours <= 0) {
+  if (isDaytime(input.now, config) && input.ordersLastNHours <= 0 && input.usualOrders >= MIN_USUAL_ORDERS) {
     alerts.push({
       kind: 'zero_orders',
       title: 'Нуль замовлень',
@@ -145,12 +159,18 @@ export type AnomalyCheckResult = {
 export async function runAnomalyCheck(now: Date = new Date()): Promise<AnomalyCheckResult> {
   const config = readAnomalyConfig()
   try {
-    const [ordersRes, cancelsRes, baselineRes] = await Promise.all([
+    const [ordersRes, historyRes, cancelsRes, baselineRes] = await Promise.all([
       pool.query(
         `SELECT COUNT(*)::int AS c FROM orders
           WHERE status NOT IN ('cancelled', 'pending_payment')
             AND created_at >= NOW() - ($1 || ' hours')::interval`,
         [String(zeroOrderLookbackHours(now, config))],
+      ),
+      pool.query(
+        `SELECT COUNT(*)::int AS c FROM orders
+          WHERE status NOT IN ('cancelled', 'pending_payment')
+            AND created_at >= NOW() - ($1 || ' days')::interval`,
+        [String(USUAL_DAYS)],
       ),
       pool.query(
         // By the last change, not by the order date: an order placed last
@@ -173,6 +193,7 @@ export async function runAnomalyCheck(now: Date = new Date()): Promise<AnomalyCh
     const alerts = evaluateAnomalies({
       now,
       ordersLastNHours: ordersRes.rows[0]?.c ?? 0,
+      usualOrders: usualOrders(historyRes.rows[0]?.c ?? 0, config),
       cancelsLast24h: cancelsRes.rows[0]?.c ?? 0,
       baselineDailyCancels: baselineRes.rows[0]?.avg ?? 0,
       config,

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2282. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2288. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -70,8 +70,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 1927 | function | 41 |  |
-| **fillTemplate** | 1937 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 1930 | function | 41 |  |
+| **fillTemplate** | 1940 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -1697,14 +1697,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| numEnv | 43 | function | 1 |  |
-| **readAnomalyConfig** | 48 | function | 2 |  |
-| **kyivHour** | 59 | function | 2 | Current hour (0-23) in the shop timezone. |
-| **isDaytime** | 70 | function | 2 |  |
-| **zeroOrderLookbackHours** | 80 | function | 1 | How far back "no orders" has to look so that it covers `zeroOrderHours` of daytime. |
-| **evaluateAnomalies** | 102 | function | 1 |  |
-| **runAnomalyCheck** | 145 | function | 1 | Runs both anomaly checks against the DB and pings the admin Telegram chat when something fires. |
-| escapeHtml | 200 | function | 1 |  |
+| numEnv | 44 | function | 1 |  |
+| **readAnomalyConfig** | 49 | function | 2 |  |
+| **kyivHour** | 60 | function | 2 | Current hour (0-23) in the shop timezone. |
+| **isDaytime** | 71 | function | 2 |  |
+| **zeroOrderLookbackHours** | 81 | function | 1 | How far back "no orders" has to look so that it covers `zeroOrderHours` of daytime. |
+| **usualOrders** | 94 | function | 1 | Orders a shop with this history normally gets in `zeroOrderHours` of daytime. |
+| **evaluateAnomalies** | 116 | function | 1 |  |
+| **runAnomalyCheck** | 159 | function | 1 | Runs both anomaly checks against the DB and pings the admin Telegram chat when something fires. |
+| escapeHtml | 221 | function | 1 |  |
 
 ### lib/analytics/financial.ts
 
@@ -3527,12 +3528,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadProduct | 39 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
-| plainText | 41 | function | 2 |  |
-| buildUniqueSeoDescription | 52 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
-| resolveLegacyNumericSlug | 89 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 96 | function | 0 |  |
-| **ProductPage** | 137 | component | 0 |  |
+| loadProduct | 40 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
+| plainText | 42 | function | 2 |  |
+| buildUniqueSeoDescription | 53 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
+| resolveLegacyNumericSlug | 90 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
+| **generateMetadata** | 97 | function | 0 |  |
+| **ProductPage** | 138 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -3800,13 +3801,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **InfiniteProducts** | 19 | component | 3 | Renders a product grid with a "Show more" button. |
+| **InfiniteProducts** | 21 | component | 3 | Renders a product grid with a "Show more" button. |
 
 ### components/shop/product-card.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **ProductCard** | 24 | component | 6 |  |
+
+### components/shop/product-description.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ProductDescription** | 5 | component | 1 | Server only: the HTML cleaner must not travel to the browser with every product page. |
 
 ### components/shop/product-gallery.tsx
 
@@ -3833,7 +3840,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductTabs** | 14 | component | 1 |  |
+| **ProductTabs** | 17 | component | 1 |  |
 
 ### components/shop/product-variant-selector.tsx
 
@@ -4610,6 +4617,15 @@
 |---|--:|---|--:|---|
 | **readLastSubmit** | 5 | function | 1 |  |
 | **saveLastSubmit** | 13 | function | 2 |  |
+
+### lib/shop/list-memory.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| here | 11 | function | 3 |  |
+| **rememberList** | 19 | function | 1 |  |
+| **recallList** | 27 | function | 1 | What the list held when the visitor left it; undefined on a fresh visit. |
+| **listShown** | 34 | function | 1 | The page is on the screen: the next visit to the same address is a new one. |
 
 ### lib/shop/pending-order.ts
 
