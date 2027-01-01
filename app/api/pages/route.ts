@@ -1,11 +1,13 @@
 import { getPublicPublishedPages, createPage, type PageInput } from '@/app/actions/pages'
 import { ok, fail, parseListParams, readJson } from '@/lib/api/helpers'
 import { getAdminUserWithWritePermission } from '@/lib/session'
+import { isPublicReadLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { localizeContent } from '@/lib/i18n/config'
 
 export async function GET(req: Request) {
+  if (await isPublicReadLimited(req)) return fail('rate_limited', 429)
   const { page, pageSize, search, error } = parseListParams(req.url)
   if (error) return fail(error, 400)
   const locale = localeFromRequest(req)

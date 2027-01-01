@@ -1,10 +1,11 @@
 import { getPublicAnsweredQuestions, createQuestion } from '@/app/actions/feedback'
 import { ok, fail, parseListParams, readJson, parsePositiveInt } from '@/lib/api/helpers'
-import { isRateLimited, clientIp } from '@/lib/api/rate-limit'
+import { isPublicReadLimited, isRateLimited, clientIp } from '@/lib/api/rate-limit'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { csrfCheck } from '@/lib/api/csrf'
 
 export async function GET(req: Request) {
+  if (await isPublicReadLimited(req)) return fail('rate_limited', 429)
   const { page, pageSize, searchParams, error } = parseListParams(req.url)
   if (error) return fail(error, 400)
   const rawId = searchParams.get('productId')

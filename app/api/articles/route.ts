@@ -1,12 +1,14 @@
 import { getPublicPublishedArticles, createArticle, type ArticleInput } from '@/app/actions/articles'
 import { ok, fail, parseListParams, readJson, parsePositiveInt } from '@/lib/api/helpers'
 import { getAdminUserWithWritePermission } from '@/lib/session'
+import { isPublicReadLimited } from '@/lib/api/rate-limit'
 import { csrfCheck } from '@/lib/api/csrf'
 import { localeFromRequest } from '@/lib/i18n/request-locale'
 import { localizeContent } from '@/lib/i18n/config'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 
 export async function GET(req: Request) {
+  if (await isPublicReadLimited(req)) return fail('rate_limited', 429)
   const { page, pageSize, search, searchParams, error } = parseListParams(req.url)
   if (error) return fail(error, 400)
   const catParam = searchParams.get('categoryId')

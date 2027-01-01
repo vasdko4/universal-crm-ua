@@ -147,6 +147,11 @@ export async function isRateLimitedHot(
   return upstash === true
 }
 
+/** One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). */
+export function isPublicReadLimited(req: Request): Promise<boolean> {
+  return isRateLimitedHot('api-public-read', clientIp(req), 60)
+}
+
 async function upstashLimited(
   key: string,
   max: number,
