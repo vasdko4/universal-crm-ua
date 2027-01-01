@@ -11,6 +11,7 @@ import {
   FileText,
   Newspaper,
   MessageSquare,
+  MessagesSquare,
   Truck,
   CreditCard,
   BarChart3,
@@ -37,6 +38,7 @@ export type PermissionKey =
   | 'promotions'
   | 'modal_ads'
   | 'abandoned_carts'
+  | 'chat'
   | 'customers'
   | 'pages'
   | 'articles'
@@ -87,6 +89,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: '/admin/orders', label: 'Замовлення', icon: ShoppingCart, permission: 'orders' },
       { href: '/admin/attention', label: 'Потребує уваги', icon: TriangleAlert, permission: 'orders', labelKey: 'attentionNav' },
+      { href: '/admin/chat', label: 'Онлайн-чат', icon: MessagesSquare, permission: 'chat' },
       { href: '/admin/abandoned-carts', label: 'Покинуті кошики', icon: ShoppingBasket, permission: 'abandoned_carts' },
       { href: '/admin/customers', label: 'Клієнти', icon: Users, permission: 'customers' },
     ],

@@ -4,27 +4,8 @@ import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from '@/lib/admin-toast'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { beep } from '@/lib/beep'
 import { activeOrdersState } from '@/app/actions/admin-search'
-
-function beep() {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!Ctx) return
-    const ctx = new Ctx()
-    const oscillator = ctx.createOscillator()
-    const gain = ctx.createGain()
-    oscillator.type = 'sine'
-    oscillator.frequency.value = 880
-    gain.gain.setValueAtTime(0.15, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6)
-    oscillator.connect(gain).connect(ctx.destination)
-    oscillator.start()
-    oscillator.stop(ctx.currentTime + 0.6)
-    oscillator.onended = () => void ctx.close()
-  } catch {
-    /* audio blocked until the admin interacts with the page */
-  }
-}
 
 /**
  * Polls for new orders while the admin is open; on a new order plays a

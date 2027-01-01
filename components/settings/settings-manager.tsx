@@ -14,6 +14,7 @@ import {
   Palette,
   Phone,
   MessageCircle,
+  MessagesSquare,
   Power,
   Search,
   Bell,
@@ -41,6 +42,7 @@ import { DesignSection } from './design-tab'
 import { BrandingSection } from './branding-tab'
 import { ContactsSection } from './contacts-tab'
 import { WidgetSection } from './widget-tab'
+import { ChatSection } from './chat-tab'
 import { SocialSection } from './social-tab'
 import { EmailSection } from './email-tab'
 import { NotificationsSection } from './notifications-tab'
@@ -58,6 +60,7 @@ type Section =
   | 'branding'
   | 'contacts'
   | 'widget'
+  | 'chat'
   | 'social'
   | 'email'
   | 'notifications'
@@ -95,6 +98,7 @@ function getSectionGroups(
       items: [
         { key: 'contacts', label: t.navContacts, icon: Phone },
         { key: 'widget', label: t.navWidget, icon: MessageCircle },
+        { key: 'chat', label: t.navChat, icon: MessagesSquare },
         { key: 'social', label: t.navSocial, icon: Share2 },
       ],
     },
@@ -246,6 +250,7 @@ export function SettingsManager({ initial }: { initial: StoreSettingsData }) {
           {section === 'branding' && <BrandingSection data={data} setData={setData} t={t} />}
           {section === 'contacts' && <ContactsSection data={data} setData={setData} t={t} />}
           {section === 'widget' && <WidgetSection data={data} setData={setData} t={t} />}
+          {section === 'chat' && <ChatSection data={data} setData={setData} t={t} />}
           {section === 'social' && <SocialSection data={data} setData={setData} t={t} />}
           {section === 'email' && (
             <EmailSection

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { AdminSidebar, type SidebarUser } from '@/components/admin-sidebar'
 import { AdminHeader } from '@/components/admin-header'
 import { GlobalSearch } from '@/components/admin/global-search'
+import { ChatAlert } from '@/components/chat/chat-alert'
 import { NewOrderAlert } from '@/components/admin/new-order-alert'
 import { hasPermission } from '@/lib/permissions'
 
@@ -40,6 +41,7 @@ export function AdminShell({
         <AdminHeader onMenuClick={() => setMobileNavOpen(true)} />
         <GlobalSearch permissions={user.permissions} />
         {hasPermission(user.permissions, 'orders') && <NewOrderAlert />}
+        {hasPermission(user.permissions, 'chat') && <ChatAlert />}
         <div className="flex-1">{children}</div>
       </main>
     </div>

@@ -5,9 +5,9 @@ import { addStrike, autoBanIp, getSecuritySettings, isBannableIp, isIpBanned } f
 import { isCountedPage, overPageLimit } from '@/lib/security/page-limit'
 import { isSearchBot } from '@/lib/security/search-bot'
 
-// Payment gateways, cron and the health check: their calls are signed or
+// Payment gateways, the Telegram bot, cron and the health check: their calls are signed or
 // harmless, and a lost one costs an unpaid order or a restarted container.
-const MACHINE_PATHS = ['/api/payments/', '/api/cron/', '/api/health']
+const MACHINE_PATHS = ['/api/payments/', '/api/telegram/', '/api/cron/', '/api/health']
 
 const MESSAGE = 'Доступ тимчасово обмежено. Спробуйте пізніше.\nДоступ временно ограничен. Попробуйте позже.\n'
 

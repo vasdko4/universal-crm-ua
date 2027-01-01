@@ -209,6 +209,7 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
       prom: merged.prom,
       storage: merged.storage,
       checkbox: merged.checkbox,
+      chat: merged.chat,
       updatedAt: new Date(),
     }
     const tx = dbForClient(client)
@@ -239,7 +240,7 @@ const STORE_SETTINGS_KEYS = new Set([
   'storefrontCacheEnabled', 'sessionBindingEnabled', 'defaultLocale',
   'localePromptMode', 'activeTemplate', 'adminTheme', 'seo', 'social',
   'googleAds', 'merchantFeed', 'emailSettings', 'contact', 'notifications',
-  'googleAuth', 'homeHero', 'homeBenefits', 'minOrder', 'adsSpend', 'prom', 'storage', 'checkbox',
+  'googleAuth', 'homeHero', 'homeBenefits', 'minOrder', 'adsSpend', 'prom', 'storage', 'checkbox', 'chat',
 ])
 
 /**

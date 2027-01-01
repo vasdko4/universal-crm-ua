@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
-import { Phone, Mail, X, MessageCircle } from 'lucide-react'
+import { Phone, Mail, X, MessageCircle, MessagesSquare } from 'lucide-react'
 import { useHideOnScroll } from '@/lib/hooks/use-hide-on-scroll'
 import { cn } from '@/lib/utils'
 import { stripLocalePrefix } from '@/lib/i18n/config'
@@ -10,6 +11,9 @@ import type { ContactWidget, WidgetChannelKey } from '@/app/actions/settings-sto
 import { useI18n } from '@/lib/i18n/client'
 import { telegramHref, viberHref, whatsappHref } from '@/lib/shop/contact-links'
 import { looksLikeEmail } from '@/lib/text'
+import type { PublicChat } from '@/lib/chat/types'
+
+const ChatPanel = dynamic(() => import('@/components/shop/chat-panel').then((m) => m.ChatPanel), { ssr: false })
 
 /* Brand glyphs (lucide has no brand icons). Kept minimal and monochrome. */
 function ViberIcon({ className }: { className?: string }) {
@@ -75,8 +79,10 @@ const META: Record<
 
 const ORDER: WidgetChannelKey[] = ['phone', 'whatsapp', 'telegram', 'viber', 'email']
 
-export function ContactWidgetButton({ widget }: { widget: ContactWidget }) {
+export function ContactWidgetButton({ widget, chat }: { widget: ContactWidget; chat: PublicChat | null }) {
   const [open, setOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [unread, setUnread] = useState(0)
   // Never hides while the channel list is open.
   const hidden = useHideOnScroll()
   const { dict } = useI18n()
@@ -86,10 +92,10 @@ export function ContactWidgetButton({ widget }: { widget: ContactWidget }) {
     // An implausible email never renders as a mailto: link — the value is
     // admin-typed, and `mailto:` + raw text would carry any `?subject=`
     // injection straight into the href.
-    (c) => c.enabled && c.value.trim() && (c.key !== 'email' || looksLikeEmail(c.value.trim())),
+    (c) => widget.enabled && c.enabled && c.value.trim() && (c.key !== 'email' || looksLikeEmail(c.value.trim())),
   )
 
-  if (!widget.enabled || channels.length === 0) return null
+  if (!chat && channels.length === 0) return null
 
   // Never float over the personal account: the button sits above the
   // bottom nav and covers order prices and form text while the user reads
@@ -98,11 +104,18 @@ export function ContactWidgetButton({ widget }: { widget: ContactWidget }) {
   const path = stripLocalePrefix(pathname ?? '')
   if (path === '/account' || path.startsWith('/account/')) return null
 
+  const showChat = () => {
+    setOpen(false)
+    setChatOpen(true)
+  }
+
   return (
+    <>
+    {chat && <ChatPanel chat={chat} open={chatOpen} onOpenChange={setChatOpen} onUnread={setUnread} />}
     <div
       className={cn(
         'fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 transition-all duration-300 lg:bottom-5 lg:right-5',
-        hidden && !open && 'pointer-events-none translate-y-24 opacity-0',
+        ((hidden && !open && unread === 0) || chatOpen) && 'pointer-events-none translate-y-24 opacity-0',
       )}
     >
       {/* Channel list */}
@@ -112,6 +125,14 @@ export function ContactWidgetButton({ widget }: { widget: ContactWidget }) {
           open ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
         )}
       >
+        {chat && channels.length > 0 && (
+          <button type="button" onClick={showChat} tabIndex={open ? 0 : -1} className="flex items-center gap-2">
+            <span className="rounded-md bg-foreground/90 px-2 py-1 text-xs font-medium text-background shadow-sm">{dict.chat.title}</span>
+            <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+              <MessagesSquare className="size-5" />
+            </span>
+          </button>
+        )}
         {channels.map(({ key, value }, i) => {
           const meta = META[key]
           const external = key !== 'phone' && key !== 'email'
@@ -144,15 +165,22 @@ export function ContactWidgetButton({ widget }: { widget: ContactWidget }) {
       {/* Main toggle button */}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        // With nothing else to choose from, or an answer waiting, go straight to the chat.
+        onClick={() => (chat && !open && (channels.length === 0 || unread > 0) ? showChat() : setOpen((v) => !v))}
         aria-expanded={open}
-        aria-label={open ? dict.common.closeContacts : dict.common.contactUs}
+        aria-label={open ? dict.common.closeContacts : unread > 0 ? `${dict.chat.title}: ${unread}` : dict.common.contactUs}
         className={cn(
-          'flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105 active:scale-95',
+          'relative flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition-transform hover:scale-105 active:scale-95',
         )}
       >
         {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+        {unread > 0 && !open && (
+          <span className="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-destructive text-xs font-semibold text-white">
+            {unread > 9 ? '9+' : unread}
+          </span>
+        )}
       </button>
     </div>
+    </>
   )
 }

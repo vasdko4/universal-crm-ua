@@ -865,6 +865,8 @@ export const storeSettings = pgTable('store_settings', {
   // ПРРО Checkbox (Настройки → ПРРО Checkbox): лицензия кассы, PIN кассира,
   // автооткрытие смены. См. lib/checkbox.ts.
   checkbox: jsonb('checkbox').notNull().default({}),
+  // Онлайн-чат на витрине (Настройки → Онлайн-чат). См. lib/chat/.
+  chat: jsonb('chat').notNull().default({}),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })
 
