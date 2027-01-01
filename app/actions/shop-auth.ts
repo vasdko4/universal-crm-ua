@@ -4,7 +4,8 @@ import { randomInt } from 'crypto'
 import { pool } from '@/lib/db'
 import { getAuth } from '@/lib/auth'
 import { getShopUser } from '@/lib/session'
-import { sendMail } from '@/lib/mailer'
+import { sendMail, type MailPayload } from '@/lib/mailer'
+import { reportError } from '@/lib/server-errors'
 import { normalizeUaPhone } from '@/lib/shop/phone'
 import { phoneTakenByOther } from '@/lib/shop/phone-owner'
 import { isRateLimited, clientIpFromHeaders } from '@/lib/api/rate-limit'
@@ -21,6 +22,16 @@ import {
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getPublicSiteUrl } from '@/lib/seo'
 import { hashVerificationCode } from '@/lib/shop/verification-codes'
+
+/** False when the code did not leave: the mail server's refusal must not become an error page. */
+async function codeSent(mail: MailPayload): Promise<boolean> {
+  try {
+    return (await sendMail(mail)).sent
+  } catch (e) {
+    void reportError('account.code-email', e, { alertAdmin: true })
+    return false
+  }
+}
 
 async function isGoogleLinked(userId: string): Promise<boolean> {
   const { rows } = await pool.query(
@@ -138,8 +149,8 @@ export async function sendEmailVerification() {
     logoUrl: settings?.logoUrl,
     supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
   })
-  const sent = await sendMail({ to: email, subject: mail.subject, text: mail.text, html: mail.html })
-  if (!sent.sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
+  const sent = await codeSent({ to: email, subject: mail.subject, text: mail.text, html: mail.html })
+  if (!sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
   return { success: true as const, alreadyVerified: false as const }
 }
 
@@ -262,14 +273,14 @@ export async function requestOldEmailChangeCode() {
 
   const locale = await getLocale().catch(() => 'uk' as const)
   const uk = locale !== 'ru'
-  const sent = await sendMail({
+  const sent = await codeSent({
     to: email,
     subject: uk ? 'Код для підтвердження зміни email' : 'Код для подтверждения смены email',
     text: uk
       ? `Ваш код для підтвердження зміни email: ${code}\n\nКод діє ${OLD_EMAIL_CODE_TTL_MINUTES} хвилин. Якщо ви не запитували зміну — проігноруйте цей лист.`
       : `Ваш код для подтверждения смены email: ${code}\n\nКод действует ${OLD_EMAIL_CODE_TTL_MINUTES} минут. Если вы не запрашивали смену — проигнорируйте это письмо.`,
   })
-  if (!sent.sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
+  if (!sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
 
   return { success: true as const }
 }
@@ -358,14 +369,14 @@ export async function requestEmailChange(
   )
 
   const uk = (await getLocale().catch(() => 'uk' as const)) !== 'ru'
-  const sent = await sendMail({
+  const sent = await codeSent({
     to: newEmail,
     subject: uk ? 'Код підтвердження зміни email' : 'Код подтверждения смены email',
     text: uk
       ? `Ваш код підтвердження: ${code}\n\nКод діє ${CODE_TTL_MINUTES} хвилин. Якщо ви не запитували зміну email, проігноруйте цей лист.`
       : `Ваш код подтверждения: ${code}\n\nКод действует ${CODE_TTL_MINUTES} минут. Если вы не запрашивали смену email, проигнорируйте это письмо.`,
   })
-  if (!sent.sent) return { success: false, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
+  if (!sent) return { success: false, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
 
   return { success: true }
 }
@@ -501,14 +512,14 @@ export async function requestPasswordChange() {
 
   const locale = await getLocale().catch(() => 'uk' as const)
   const uk = locale !== 'ru'
-  const sent = await sendMail({
+  const sent = await codeSent({
     to: email,
     subject: uk ? 'Код для зміни пароля' : 'Код для смены пароля',
     text: uk
       ? `Ваш код для зміни пароля: ${code}\n\nКод діє ${PASSWORD_CODE_TTL_MINUTES} хвилин. Якщо ви не запитували зміну — проігноруйте цей лист.`
       : `Ваш код для смены пароля: ${code}\n\nКод действует ${PASSWORD_CODE_TTL_MINUTES} минут. Если вы не запрашивали смену — проигнорируйте это письмо.`,
   })
-  if (!sent.sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
+  if (!sent) return { success: false as const, error: 'Не вдалося надіслати код. Спробуйте пізніше.' }
 
   return { success: true as const }
 }

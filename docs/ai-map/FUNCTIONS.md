@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2304. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2307. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -235,23 +235,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isGoogleLinked | 25 | function | 8 |  |
-| requireVerifiedCurrentEmail | 48 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
-| **checkPhoneAvailable** | 59 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
-| **finalizeCustomerRole** | 76 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
-| **sendEmailVerification** | 100 | function | 3 |  |
-| **confirmEmailVerification** | 146 | function | 1 |  |
-| **saveCustomerPhone** | 183 | function | 1 | After a Google sign-up the account has no phone yet. |
-| **updateCustomerProfile** | 201 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
-| **getEmailChangeAvailability** | 221 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
-| **requestOldEmailChangeCode** | 236 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
-| **requestEmailChange** | 278 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
-| **confirmEmailChange** | 374 | function | 1 | Step 2: user submits the code — verify and swap the email. |
-| hasCredentialPassword | 449 | function | 4 |  |
-| **getProfileSecurity** | 458 | function | 0 | Google-only accounts cannot change email or password. |
-| **requestPasswordChange** | 472 | function | 1 |  |
-| revokeOtherSessions | 522 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
-| **confirmPasswordChange** | 533 | function | 1 |  |
+| codeSent | 27 | function | 4 | False when the code did not leave: the mail server's refusal must not become an error page. |
+| isGoogleLinked | 36 | function | 8 |  |
+| requireVerifiedCurrentEmail | 59 | function | 4 | 3.4.109 #44 (low-friction only — this must NOT gate checkout or sign-in): email/password change flows require the CURRENT email to be verif… |
+| **checkPhoneAvailable** | 70 | function | 1 | Pre-registration check used by the sign-up form BEFORE creating the account, so we never end up with an account that has a duplicate phone. |
+| **finalizeCustomerRole** | 87 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
+| **sendEmailVerification** | 111 | function | 3 |  |
+| **confirmEmailVerification** | 157 | function | 1 |  |
+| **saveCustomerPhone** | 194 | function | 1 | After a Google sign-up the account has no phone yet. |
+| **updateCustomerProfile** | 212 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
+| **getEmailChangeAvailability** | 232 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
+| **requestOldEmailChangeCode** | 247 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
+| **requestEmailChange** | 289 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
+| **confirmEmailChange** | 385 | function | 1 | Step 2: user submits the code — verify and swap the email. |
+| hasCredentialPassword | 460 | function | 4 |  |
+| **getProfileSecurity** | 469 | function | 0 | Google-only accounts cannot change email or password. |
+| **requestPasswordChange** | 483 | function | 1 |  |
+| revokeOtherSessions | 533 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
+| **confirmPasswordChange** | 544 | function | 1 |  |
 
 ### app/actions/staff-2fa.ts
 
@@ -403,9 +404,10 @@
 |---|--:|---|--:|---|
 | **trustedAuthProxies** | 41 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
 | readGoogleCreds | 69 | function | 1 |  |
-| buildAuth | 96 | function | 2 |  |
-| **getAuth** | 408 | function | 11 |  |
-| **invalidateAuthCache** | 423 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| emailOf | 100 | function | 1 |  |
+| buildAuth | 103 | function | 2 |  |
+| **getAuth** | 425 | function | 11 |  |
+| **invalidateAuthCache** | 440 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -2374,7 +2376,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendMail** | 28 | function | 13 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
+| **sendMail** | 28 | function | 10 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
 
 ### lib/notifications.ts
 
@@ -2848,18 +2850,18 @@
 |---|--:|---|--:|---|
 | exec | 8 | function | 5 |  |
 | **adjustStockForOrder** | 16 | function | 2 | `sign: 1` restores stock (cancel / full refund), `sign: -1` re-deducts it. |
-| shortageLabel | 110 | function | 1 |  |
-| noteShortage | 127 | function | 1 | A reopened order takes what is left; the person who packs it has to know that it is not all. |
-| bumpProductStock | 136 | function | 1 | Returns how many pieces really moved: a write-off stops at zero. |
-| takeAvailable | 226 | function | 1 | Writes off what a preorder line can take from the shelf, down to zero. |
-| **claimStockRestore** | 264 | function | 1 | Atomically claim the one-time restock for an order. |
-| **claimStockRededuct** | 278 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
-| **restoreStockOnce** | 299 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
-| **cancelRefundedUnshipped** | 328 | function | 3 | A fully refunded order that has not left the shop must not stay in the packing queue: its stock is already back. |
-| **applyOrderFulfillment** | 390 | function | 5 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
-| **neverFulfilled** | 613 | function | 1 | True for an online order whose stock, promo code and customer totals were left untouched, so confirming it by hand must do it. |
-| claimAndFulfillPaidOrder | 629 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
-| **finalizePaidOrder** | 663 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
+| shortageLabel | 109 | function | 1 |  |
+| noteShortage | 126 | function | 1 | A reopened order takes what is left; the person who packs it has to know that it is not all. |
+| bumpProductStock | 135 | function | 1 | Returns how many pieces really moved: a write-off stops at zero. |
+| takeAvailable | 225 | function | 1 | Writes off what a preorder line can take from the shelf, down to zero. |
+| **claimStockRestore** | 263 | function | 1 | Atomically claim the one-time restock for an order. |
+| **claimStockRededuct** | 277 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
+| **restoreStockOnce** | 298 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
+| **cancelRefundedUnshipped** | 327 | function | 3 | A fully refunded order that has not left the shop must not stay in the packing queue: its stock is already back. |
+| **applyOrderFulfillment** | 389 | function | 5 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
+| **neverFulfilled** | 612 | function | 1 | True for an online order whose stock, promo code and customer totals were left untouched, so confirming it by hand must do it. |
+| claimAndFulfillPaidOrder | 628 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
+| **finalizePaidOrder** | 662 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
 
 ### lib/shop/order-totals.ts
 
@@ -3209,6 +3211,12 @@
 | **summarizeReviews** | 14 | function | 2 | Review summary derived from the approved-reviews list. |
 
 ## content — Контент: страницы и статьи
+
+### app/(shop)/[slug]/[...rest]/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ShopUnknownRoute** | 4 | component | 0 | An unknown address of several parts gets the 404 inside the shop frame, like a short one. |
 
 ### app/(shop)/[slug]/page.tsx
 
@@ -4313,7 +4321,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 41 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 42 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts

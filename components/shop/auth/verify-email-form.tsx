@@ -11,11 +11,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-export function VerifyEmailForm({ email }: { email: string }) {
+export function VerifyEmailForm({ email, sendError }: { email: string; sendError: string | null }) {
   const { dict: t, locale } = useI18n()
   const [otp, setOtp] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [info, setInfo] = useState<string | null>(t.auth.codeSent)
+  const [error, setError] = useState<string | null>(
+    sendError && (accountError(sendError, locale) ?? t.auth.couldNotSendCode),
+  )
+  const [info, setInfo] = useState<string | null>(sendError ? null : t.auth.codeSent)
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
 
