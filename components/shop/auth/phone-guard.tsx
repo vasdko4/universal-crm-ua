@@ -1,30 +1,28 @@
-import { headers } from 'next/headers'
-import { getAuth } from '@/lib/auth'
-import { pool } from '@/lib/db'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { needsPhone } from '@/app/actions/shop-auth'
 import { PhoneRequiredDialog } from '@/components/shop/auth/phone-required-dialog'
+import { useSession } from '@/lib/auth-client'
 
-// Server-side guard: customers who signed up via Google have no phone number
-// yet. We require it once, right after the first sign-in. Staff accounts are
-// never nagged by this dialog.
-export async function PhoneGuard() {
-  const auth = await getAuth()
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) return null
-
-  // Keep JSX construction out of the try/catch — only the DB lookup can
-  // throw, and errors from rendering <PhoneRequiredDialog /> itself would
-  // never be caught here anyway (React renders components asynchronously).
-  let shouldShowDialog = false
-  try {
-    const { rows } = await pool.query<{ role: string | null; phone: string | null }>(
-      `SELECT role, phone FROM "user" WHERE id = $1 LIMIT 1`,
-      [session.user.id],
-    )
-    const row = rows[0]
-    shouldShowDialog = Boolean(row && row.role === 'customer' && !row.phone?.trim())
-  } catch {
-    shouldShowDialog = false
-  }
-
-  return shouldShowDialog ? <PhoneRequiredDialog /> : null
+/**
+ * Asks a customer who came through Google for the phone, right after the first
+ * sign-in. Decided in the browser: a CDN may keep the page made for one
+ * customer, and this window cannot be closed, so everybody would be locked out.
+ */
+export function PhoneGuard() {
+  const userId = useSession().data?.user.id
+  const [asked, setAsked] = useState<string | null>(null)
+  useEffect(() => {
+    if (!userId) return
+    let current = true
+    needsPhone()
+      .then((ask) => current && setAsked(ask ? userId : null))
+      // No answer: the next page asks again.
+      .catch(() => {})
+    return () => {
+      current = false
+    }
+  }, [userId])
+  return asked !== null && asked === userId && <PhoneRequiredDialog />
 }

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2771. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2772. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -259,17 +259,18 @@
 | **finalizeCustomerRole** | 88 | function | 1 | After a client-side signUp, ensure the new account is a storefront customer and has the phone persisted. |
 | **sendEmailVerification** | 112 | function | 3 |  |
 | **confirmEmailVerification** | 159 | function | 1 |  |
-| **saveCustomerPhone** | 196 | function | 1 | After a Google sign-up the account has no phone yet. |
-| **updateCustomerProfile** | 214 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
-| **getEmailChangeAvailability** | 234 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
-| **requestOldEmailChangeCode** | 249 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
-| **requestEmailChange** | 291 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
-| **confirmEmailChange** | 387 | function | 1 | Step 2: user submits the code — verify and swap the email. |
-| hasCredentialPassword | 462 | function | 4 |  |
-| **getProfileSecurity** | 471 | function | 0 | Google-only accounts cannot change email or password. |
-| **requestPasswordChange** | 485 | function | 1 |  |
-| revokeOtherSessions | 535 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
-| **confirmPasswordChange** | 546 | function | 1 |  |
+| **needsPhone** | 194 | function | 1 | A customer who signed up via Google has no phone yet; staff are never asked. |
+| **saveCustomerPhone** | 207 | function | 1 | After a Google sign-up the account has no phone yet. |
+| **updateCustomerProfile** | 225 | function | 1 | The phone is intentionally NOT updatable here: it is set once at registration and used as a stable identifier for orders. |
+| **getEmailChangeAvailability** | 245 | function | 0 | Exposed for the profile page to decide whether to render the change-email UI. |
+| **requestOldEmailChangeCode** | 260 | function | 1 | Step 0 (passwordless accounts only): send a 6-digit code to the CURRENT email so the owner can prove the old address before the new-address… |
+| **requestEmailChange** | 302 | function | 1 | Step 1: user requests a change — we email a 6-digit code to the NEW address. |
+| **confirmEmailChange** | 398 | function | 1 | Step 2: user submits the code — verify and swap the email. |
+| hasCredentialPassword | 473 | function | 4 |  |
+| **getProfileSecurity** | 482 | function | 0 | Google-only accounts cannot change email or password. |
+| **requestPasswordChange** | 496 | function | 1 |  |
+| revokeOtherSessions | 546 | function | 2 | Revokes all of the user's sessions except the one making this request, so a stolen session on another device does not survive a credential… |
+| **confirmPasswordChange** | 557 | function | 1 |  |
 
 ### app/actions/staff-2fa.ts
 
@@ -379,7 +380,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhoneGuard** | 9 | component | 1 | Server-side guard: customers who signed up via Google have no phone number yet. |
+| **PhoneGuard** | 13 | component | 1 | Asks a customer who came through Google for the phone, right after the first sign-in. |
 
 ### components/shop/auth/phone-required-dialog.tsx
 

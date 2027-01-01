@@ -8,7 +8,7 @@
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 15 | 11400 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2041 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4931 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
+| [auth](#auth) | 36 | 4940 | 135 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2959 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 61 | 6785 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5783 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
@@ -103,7 +103,7 @@
 | [forgot-password/page.tsx](../../app/%28shop%29/account/forgot-password/page.tsx) | 30 | 2 |  |
 | [login/page.tsx](../../app/%28shop%29/account/login/page.tsx) | 41 | 2 |  |
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
-| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 598 | 18 |  |
+| [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 609 | 19 |  |
 | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 326 | 12 |  |
 | [actions/users.ts](../../app/actions/users.ts) | 316 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
@@ -117,7 +117,7 @@
 | [auth/forgot-password-form.tsx](../../components/shop/auth/forgot-password-form.tsx) | 138 | 1 |  |
 | [auth/google-sign-in-button.tsx](../../components/shop/auth/google-sign-in-button.tsx) | 92 | 2 |  |
 | [auth/login-form.tsx](../../components/shop/auth/login-form.tsx) | 92 | 1 |  |
-| [auth/phone-guard.tsx](../../components/shop/auth/phone-guard.tsx) | 30 | 1 |  |
+| [auth/phone-guard.tsx](../../components/shop/auth/phone-guard.tsx) | 28 | 1 |  |
 | [auth/phone-required-dialog.tsx](../../components/shop/auth/phone-required-dialog.tsx) | 90 | 1 |  |
 | [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 131 | 1 |  |
 | [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 92 | 1 |  |
