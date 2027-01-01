@@ -1,5 +1,40 @@
-import { describe, it, expect } from 'vitest'
-import { buildGa4PurchasePayload, readGa4Creds } from '@/lib/analytics/ga4'
+import { afterEach, describe, it, expect, vi } from 'vitest'
+
+const ads = vi.hoisted(() => ({ gaEnabled: true, gaMeasurementId: 'G-SHOP1' }))
+const send = vi.hoisted(() => vi.fn(async () => ({ ok: true })))
+vi.mock('@/lib/store-settings', () => ({ getStoreSettingsInternal: async () => ({ googleAds: ads }) }))
+vi.mock('@/lib/http', () => ({ fetchWithTimeout: send }))
+vi.mock('@/lib/db', () => ({
+  pool: {
+    query: async (sql: string) => ({
+      rows: sql.includes('order_items') ? [] : [{ id: 1, order_number: 'A-1', total: '100', currency: 'UAH' }],
+    }),
+  },
+}))
+
+import { buildGa4PurchasePayload, readGa4Creds, reportGa4Purchase } from '@/lib/analytics/ga4'
+
+describe('reportGa4Purchase', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    send.mockClear()
+  })
+  const report = async (gaEnabled: boolean, id: string) => {
+    vi.stubEnv('GA4_MEASUREMENT_ID', id)
+    vi.stubEnv('GA4_API_SECRET', 'secret')
+    ads.gaEnabled = gaEnabled
+    await reportGa4Purchase('A-1')
+    return send.mock.calls.length
+  }
+
+  it('stays silent when the storefront reports to the same property', async () => {
+    expect(await report(true, 'g-shop1')).toBe(0)
+  })
+  it('reports when the storefront does not, or uses another property', async () => {
+    expect(await report(false, 'G-SHOP1')).toBe(1)
+    expect(await report(true, 'G-OTHER')).toBe(2)
+  })
+})
 
 describe('readGa4Creds', () => {
   it('returns null when either credential is missing — the sender is a no-op', () => {

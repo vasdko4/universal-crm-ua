@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2308. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2309. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1745,9 +1745,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **buildGa4PurchasePayload** | 39 | function | 1 |  |
-| **readGa4Creds** | 63 | function | 1 |  |
-| **reportGa4Purchase** | 74 | function | 2 | Sends a server-side GA4 `purchase` for a paid order (matched by orderNumber). |
+| **buildGa4PurchasePayload** | 37 | function | 1 |  |
+| **readGa4Creds** | 61 | function | 1 |  |
+| **browserCounts** | 69 | function | 1 | True when the storefront tag reports purchases to this property itself. |
+| **reportGa4Purchase** | 80 | function | 2 | Sends a server-side GA4 `purchase` for a paid order (matched by orderNumber). |
 
 ### lib/analytics/roas.ts
 
@@ -4221,7 +4222,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 52 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 53 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления

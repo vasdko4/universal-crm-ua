@@ -1,23 +1,21 @@
 /**
  * Server-side GA4 `purchase` via the Measurement Protocol.
  *
- * The browser-side GA4 purchase (components/shop/google-ads.tsx) never fires
- * for visitors with ad blockers, so GA4 revenue silently under-reports. This
- * module resends the purchase server-side after a confirmed payment — the
- * "дубль" that keeps GA4 revenue complete.
+ * For a shop that does not count purchases in the browser
+ * (components/shop/google-ads.tsx) with the same GA4 property.
  *
  * Rules (do not change):
  * - Best-effort: every failure is swallowed after a reportError() line.
  *   A broken GA4 integration must never break payment settlement.
  * - No credentials -> no-op (GA4_MEASUREMENT_ID / GA4_API_SECRET unset).
- * - No dedup against the client-side event: GA4 will count both the browser
- *   pixel and this server hit when both fire. If exact dedup is ever needed,
- *   pass the web client_id through and compare transaction_id in GA4.
+ * - One source per property: when the storefront tag already reports to it,
+ *   nothing is sent. Google does not promise to merge the two events.
  */
 
 import { pool } from '@/lib/db'
 import { fetchWithTimeout } from '@/lib/http'
 import { reportError } from '@/lib/server-errors'
+import { getStoreSettingsInternal } from '@/lib/store-settings'
 
 export type Ga4PurchaseItem = {
   itemId: string
@@ -67,6 +65,14 @@ export function readGa4Creds(env: NodeJS.ProcessEnv = process.env): Ga4Creds {
   return { measurementId, apiSecret }
 }
 
+/** True when the storefront tag reports purchases to this property itself. */
+export function browserCounts(
+  ads: { gaEnabled?: boolean; gaMeasurementId?: string } | null | undefined,
+  measurementId: string,
+): boolean {
+  return Boolean(ads?.gaEnabled) && (ads?.gaMeasurementId ?? '').trim().toUpperCase() === measurementId.toUpperCase()
+}
+
 /**
  * Sends a server-side GA4 `purchase` for a paid order (matched by
  * orderNumber). Safe to call repeatedly — best-effort only, never throws.
@@ -75,6 +81,7 @@ export async function reportGa4Purchase(orderReference: string): Promise<void> {
   const creds = readGa4Creds()
   if (!creds) return // GA4 not configured — no-op.
   try {
+    if (browserCounts((await getStoreSettingsInternal()).googleAds, creds.measurementId)) return
     const orderRes = await pool.query(
       `SELECT id, order_number, total, currency
          FROM orders
