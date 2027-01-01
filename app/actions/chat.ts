@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
 import { addStaffMessage, closeThread } from '@/lib/chat/store'
 import { announceStaff, botStatus, type BotStatus } from '@/lib/chat/telegram'
+import { LINK_KINDS, type LinkKind } from '@/lib/chat/webhook'
 import { MAX_STAFF_TEXT, type ChatMessage } from '@/lib/chat/types'
 import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
@@ -105,16 +106,28 @@ export async function getMyBot(): Promise<MyBot> {
   return { username: bot.username, ready: bot.state === 'on', linked: rows.length > 0, telegramName: rows[0]?.telegram_name ?? null }
 }
 
-/** A link for the bot, good for half an hour and one use. The old Telegram keeps working until the new one is linked. */
-export async function linkMyBot(): Promise<string> {
+/**
+ * A code for the link to the bot, good for half an hour and one use. The old Telegram keeps
+ * working until the new one is linked. `main` and `group` also make that chat the one that
+ * gets new orders, so they need the right to change the settings.
+ */
+export async function linkMyBot(kind: LinkKind = 'mine'): Promise<string> {
   const user = await me()
-  const code = randomBytes(24).toString('base64url')
+  if (!Object.hasOwn(LINK_KINDS, kind)) throw new Error('Некоректний запит')
+  if (kind !== 'mine') await assertWritePermission('settings')
+  const code = LINK_KINDS[kind] + randomBytes(24).toString('base64url')
   await pool.query(
     `INSERT INTO chat_operators (name, user_id, link_code, link_until) VALUES ($1, $2, $3, NOW() + INTERVAL '30 minutes')
      ON CONFLICT (user_id) DO UPDATE SET link_code = EXCLUDED.link_code, link_until = EXCLUDED.link_until`,
     [user.name.slice(0, 80), user.id, code],
   )
   return code
+}
+
+/** The admin center waits for "Start" to be pressed. */
+export async function isMyLinkUsed(): Promise<boolean> {
+  const user = await me()
+  return (await pool.query(`SELECT 1 FROM chat_operators WHERE user_id = $1 AND link_code IS NULL`, [user.id])).rowCount === 1
 }
 
 export async function unlinkMyBot(): Promise<void> {

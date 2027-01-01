@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2822. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2833. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 116 |  |
+| **useAdminI18n** | 59 | hook | 118 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8008 | function | 62 |  |
+| **getAdminDictionary** | 8044 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 286 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 290 | function | 1 |  |
-| PAIRS | 293 | function | 1 |  |
-| **serverMessage** | 301 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 289 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 293 | function | 1 |  |
+| PAIRS | 296 | function | 1 |  |
+| **serverMessage** | 304 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -436,7 +436,7 @@
 | **writePermission** | 185 | function | 4 |  |
 | **readPermission** | 189 | function | 4 |  |
 | **hasPermission** | 193 | function | 13 |  |
-| **canWrite** | 210 | function | 6 | Mutating a section: `*` or `{key}:write`. |
+| **canWrite** | 210 | function | 7 | Mutating a section: `*` or `{key}:write`. |
 | **permissionForPath** | 221 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
@@ -462,11 +462,11 @@
 | **requirePermission** | 395 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 403 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 411 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 419 | function | 78 | Guard a server action or API route by permission. |
+| **assertPermission** | 419 | function | 79 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 454 | function | 120 |  |
+| **assertWritePermission** | 454 | function | 122 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -576,7 +576,7 @@
 | **clientIpFromHeaders** | 59 | function | 22 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 33 |  |
-| **isRateLimited** | 105 | function | 80 |  |
+| **isRateLimited** | 105 | function | 81 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 3 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -2421,7 +2421,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendTestTelegram** | 25 | function | 1 | Sends a test message to verify the stored Telegram bot token + chat id. |
+| **sendTestTelegram** | 28 | function | 1 | Sends a test message to verify the stored Telegram bot token + chat id. |
+| mainChat | 59 | function | 1 |  |
+| **getTelegramSetup** | 67 | function | 1 |  |
+| **connectTelegramBot** | 75 | function | 1 | Saves a new token (none = the saved one) and points the bot at this shop. |
 
 ### app/actions/reminders.ts
 
@@ -2802,7 +2805,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **MyBotCard** | 11 | component | 2 | Links the signed-in staff member's own Telegram to the bot of the shop (lib/bot). |
+| **MyBotCard** | 12 | component | 2 | Links the signed-in staff member's own Telegram to the bot of the shop (lib/bot). |
+
+### components/settings/telegram-setup.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **TelegramSetup** | 20 | component | 1 | The bot of the shop: its token, then one link instead of looking for a Chat ID. |
+
+### components/telegram-link.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **TelegramLink** | 14 | component | 2 | A link and a QR code to the bot; notices by itself that "Start" was pressed. |
 
 ### lib/bot/access.ts
 
@@ -2811,18 +2826,19 @@
 | hour | 21 | function | 1 |  |
 | **readPrefs** | 23 | function | 1 |  |
 | **isQuiet** | 34 | function | 2 |  |
-| toUser | 48 | function | 2 | Null when the account behind the row may not enter the admin center any more. |
-| **botUser** | 56 | function | 3 |  |
-| **botUsers** | 61 | function | 3 |  |
-| **can** | 66 | function | 19 |  |
-| **savePrefs** | 73 | function | 3 |  |
+| **staffOf** | 49 | function | 2 | Null when the account behind the row may not enter the admin center any more. |
+| toUser | 54 | function | 2 |  |
+| **botUser** | 62 | function | 3 |  |
+| **botUsers** | 67 | function | 3 |  |
+| **can** | 72 | function | 19 |  |
+| **savePrefs** | 79 | function | 3 |  |
 
 ### lib/bot/api.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **botToken** | 6 | function | 6 |  |
-| **callBot** | 11 | function | 11 | `error` is Telegram's own words, or 'network'. |
+| **callBot** | 11 | function | 14 | `error` is Telegram's own words, or 'network'. |
 | **sendTo** | 27 | function | 3 | News the person did not ask for: without a sound in their quiet hours. |
 
 ### lib/bot/chats.ts
@@ -2903,22 +2919,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| homeScreen | 17 | function | 1 |  |
-| merge | 55 | function | 2 |  |
-| **BUTTONS** | 56 | function | 3 |  |
-| **INPUTS** | 57 | function | 1 |  |
-| allowed | 71 | function | 1 |  |
-| **actionOf** | 74 | function | 1 | The action behind a command or a word of the keyboard. |
-| **welcome** | 80 | function | 2 | Greets a linked person: their commands, the keyboard and the menu. |
-| search | 90 | function | 1 |  |
-| act | 106 | function | 2 | Runs a button or the reply to a question with the rights of this person. |
-| remember | 121 | function | 3 | A reply to a screen with a conversation goes to its visitor; the message may have shown another one before. |
-| show | 133 | function | 1 |  |
-| askFor | 145 | function | 1 |  |
-| **press** | 158 | function | 1 | A pressed button. `n:` in front opens the answer as a new message and keeps the old one. |
-| deliver | 166 | function | 2 |  |
-| **typed** | 173 | function | 1 | A typed message: a command, the reply to a question or to a visitor, or something to find. |
-| reply | 205 | function | 1 |  |
+| homeScreen | 19 | function | 1 |  |
+| merge | 57 | function | 2 |  |
+| **BUTTONS** | 58 | function | 3 |  |
+| **INPUTS** | 59 | function | 1 |  |
+| allowed | 73 | function | 1 |  |
+| **actionOf** | 76 | function | 1 | The action behind a command or a word of the keyboard. |
+| **welcome** | 82 | function | 2 | Greets a linked person: their commands, the keyboard and the menu. |
+| search | 92 | function | 1 |  |
+| **makeMainChat** | 106 | function | 2 | From a link of the admin center: this chat gets new orders and warnings. |
+| act | 119 | function | 2 | Runs a button or the reply to a question with the rights of this person. |
+| remember | 134 | function | 3 | A reply to a screen with a conversation goes to its visitor; the message may have shown another one before. |
+| show | 146 | function | 1 |  |
+| askFor | 158 | function | 1 |  |
+| **press** | 171 | function | 1 | A pressed button. `n:` in front opens the answer as a new message and keeps the old one. |
+| deliver | 179 | function | 2 |  |
+| **typed** | 186 | function | 1 | A typed message: a command, the reply to a question or to a visitor, or something to find. |
+| reply | 218 | function | 1 |  |
 
 ### lib/bot/sections.ts
 
@@ -2931,11 +2948,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | at | 17 | function | 3 |  |
-| **settingsScreen** | 19 | function | 3 |  |
-| mine | 46 | function | 1 |  |
-| quickList | 48 | function | 1 |  |
-| setReport | 58 | function | 1 |  |
-| setQuiet | 69 | function | 1 |  |
+| **setMainChat** | 20 | function | 2 | The chat that gets new orders and warnings. |
+| **settingsScreen** | 26 | function | 3 |  |
+| mine | 53 | function | 1 |  |
+| quickList | 55 | function | 1 |  |
+| setReport | 65 | function | 1 |  |
+| setQuiet | 76 | function | 1 |  |
 
 ### lib/bot/stats.ts
 
@@ -2978,7 +2996,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **actAs** | 11 | function | 2 | Runs `work` as this staff member, without a browser session: every server action called inside checks their permissions and signs the journ… |
+| **actAs** | 11 | function | 3 | Runs `work` as this staff member, without a browser session: every server action called inside checks their permissions and signs the journ… |
 | **actingStaff** | 13 | function | 2 |  |
 
 ## chat — Онлайн-чат
@@ -2987,19 +3005,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isId | 13 | function | 5 |  |
-| **replyInChat** | 15 | function | 1 |  |
-| **closeChat** | 24 | function | 1 |  |
-| **deleteChat** | 29 | function | 1 |  |
-| **getChatSetup** | 38 | function | 1 |  |
-| **connectChatBot** | 62 | function | 1 |  |
-| **addChatOperator** | 67 | function | 1 |  |
-| **setChatOperatorActive** | 78 | function | 1 |  |
-| **removeChatOperator** | 83 | function | 1 |  |
-| me | 92 | function | 3 |  |
-| **getMyBot** | 99 | function | 1 |  |
-| **linkMyBot** | 109 | function | 1 | A link for the bot, good for half an hour and one use. |
-| **unlinkMyBot** | 120 | function | 1 |  |
+| isId | 14 | function | 5 |  |
+| **replyInChat** | 16 | function | 1 |  |
+| **closeChat** | 25 | function | 1 |  |
+| **deleteChat** | 30 | function | 1 |  |
+| **getChatSetup** | 39 | function | 1 |  |
+| **connectChatBot** | 63 | function | 1 |  |
+| **addChatOperator** | 68 | function | 1 |  |
+| **setChatOperatorActive** | 79 | function | 1 |  |
+| **removeChatOperator** | 84 | function | 1 |  |
+| me | 93 | function | 4 |  |
+| **getMyBot** | 100 | function | 1 |  |
+| **linkMyBot** | 114 | function | 2 | A code for the link to the bot, good for half an hour and one use. |
+| **isMyLinkUsed** | 128 | function | 1 | The admin center waits for "Start" to be pressed. |
+| **unlinkMyBot** | 133 | function | 1 |  |
 
 ### app/admin/chat/page.tsx
 
@@ -3102,14 +3121,16 @@
 | toOperators | 21 | function | 2 | Sends to everybody who answers the chat and remembers each copy, so that any of them can be answered. |
 | **announceVisitor** | 38 | function | 1 |  |
 | **announceStaff** | 51 | function | 2 | The others see that the visitor is already being helped. |
-| **botStatus** | 64 | function | 3 | With `connect` also points the bot at this shop, unless another program uses it. |
+| **botStatus** | 64 | function | 5 | With `connect` also points the bot at this shop, unless another program uses it. |
 
 ### lib/chat/webhook.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| link | 22 | function | 1 | `/start &lt;code>` from the admin center. |
-| **handleUpdate** | 49 | function | 1 | One update of the bot. Only private chats: a group would let every member act. |
+| link | 33 | function | 1 | `/start &lt;code>` from the admin center. |
+| linkGroup | 64 | function | 1 | `/start group-…` in a group: it only receives messages, its members get no rights. |
+| moveMainChat | 81 | function | 1 | Without this, orders stop coming as soon as Telegram turns the group into a supergroup. |
+| **handleUpdate** | 91 | function | 1 | One update of the bot. Only private chats: a group would let every member act. |
 
 ## design — Конструктор витрины
 
@@ -5138,11 +5159,11 @@
 | **getPublicStoreSettings** | 74 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
 | keepSecret | 83 | function | 1 |  |
 | writeStoreSettings | 88 | function | 1 |  |
-| validateStoreSettingsInput | 254 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
-| **updateStoreSettings** | 291 | function | 2 |  |
-| **clearSiteCache** | 361 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
-| **getGoogleAuthEnabled** | 383 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
-| **sendTestEmail** | 395 | function | 1 | Sends a test email using the current SMTP settings. |
+| validateStoreSettingsInput | 255 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
+| **updateStoreSettings** | 292 | function | 3 |  |
+| **clearSiteCache** | 362 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
+| **getGoogleAuthEnabled** | 384 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
+| **sendTestEmail** | 396 | function | 1 | Sends a test email using the current SMTP settings. |
 
 ### app/actions/settings.ts
 
@@ -5231,7 +5252,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **NotificationsSection** | 65 | component | 1 |  |
+| **NotificationsSection** | 12 | component | 1 |  |
 
 ### components/settings/secret-clear.tsx
 
@@ -5313,7 +5334,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 65 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 67 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -5414,7 +5435,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 52 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 53 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -6116,7 +6137,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 125 |  |
+| **Button** | 42 | component | 126 |  |
 
 ### components/ui/card.tsx
 
@@ -6158,13 +6179,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 82 |  |
+| **Input** | 5 | component | 83 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 61 |  |
+| **Label** | 13 | component | 62 |  |
 
 ### components/ui/popover.tsx
 
@@ -6212,7 +6233,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 37 |  |
+| **Switch** | 8 | component | 38 |  |
 
 ### components/ui/table.tsx
 

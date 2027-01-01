@@ -189,7 +189,8 @@ Review photos: `app/api/reviews/[id]/photos`. `/admin/attention`: `lib/orders/at
 window (`components/shop/chat-panel.tsx`) opens from the contact button and polls
 `/api/chat`; the visitor is known by an httpOnly cookie, the database keeps its hash.
 Telegram: the bot of Настройки → Уведомления, webhook `/api/telegram/chat` checked by
-`webhookSecret`. An operator answers by replying to the bot's message
+`webhookSecret`. The main chat (orders, warnings) is set by a link, not by a Chat ID: the code
+starts with `main-` or `group-` (`LINK_KINDS` in `lib/chat/webhook.ts`). An operator answers by replying to the bot's message
 (`chat_telegram_messages` maps it to the conversation). Never call `setWebhook` over
 another program's address. Chat answers are `no-store`: they must not reach a CDN cache.
 

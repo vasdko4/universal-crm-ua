@@ -223,7 +223,8 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
   // new keys apply without a server restart.
   const { invalidateAuthCache } = await import('@/lib/auth')
   invalidateAuthCache()
-  revalidateTag(STORE_SETTINGS_TAG, 'max')
+  // Not 'max': the next reader would still get the old settings once.
+  revalidateTag(STORE_SETTINGS_TAG, { expire: 0 })
   revalidatePath('/admin/settings')
   revalidatePath('/', 'layout')
   if (current.storefrontCacheEnabled !== merged.storefrontCacheEnabled) {
@@ -365,7 +366,7 @@ export async function clearSiteCache() {
   revalidateTag(CACHE_TAGS.categories, 'max')
   revalidateTag(CACHE_TAGS.reviews, 'max')
   revalidateTag(CACHE_TAGS.checkout, 'max')
-  revalidateTag(STORE_SETTINGS_TAG, 'max')
+  revalidateTag(STORE_SETTINGS_TAG, { expire: 0 })
   revalidatePath('/', 'layout')
   const { auditLog } = await import('@/lib/audit-log')
   const { getAdminDictionary } = await import('@/lib/i18n/admin/dictionaries')

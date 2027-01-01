@@ -6,7 +6,7 @@ import { liveDatabase } from './helpers/live-db'
 const settings = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined, unstable_cache: (f: unknown) => f, cacheTag: () => undefined, cacheLife: () => undefined }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Headers() }))
-vi.mock('@/lib/store-settings', () => ({ STORE_SETTINGS_TAG: 's', getStoreSettingsInternal: async () => settings.current, getStoreSettingsOrNull: async () => settings.current }))
+vi.mock('@/lib/store-settings', async (real) => ({ ...(await real<object>()), getStoreSettingsInternal: async () => settings.current, getStoreSettingsOrNull: async () => settings.current }))
 vi.mock('@/lib/seo', async (real) => ({ ...(await real<object>()), getPublicSiteUrl: async () => 'https://shop.test' }))
 vi.mock('@/lib/server-errors', () => ({ reportError: async (tag: string, e: Error) => void errors.push(`${tag}: ${e.message}`) }))
 const errors = vi.hoisted(() => [] as string[])
@@ -204,6 +204,41 @@ describe.skipIf(!live.available)('staff bot', () => {
     await say(44, '/start good')
     expect(of('sendMessage').at(-1)!.text).toContain('недійсне')
     await vi.waitFor(async () => expect((await pool.query(`SELECT 1 FROM admin_logs WHERE details LIKE '%Telegram @u%'`)).rowCount).toBe(1))
+  })
+
+  it('makes a chat the main one by a link, in private and in a group', async () => {
+    const main = async () => (await one(`SELECT notifications->>'telegramChatId' AS id, notifications->>'telegramEnabled' AS on FROM store_settings`)) as { id: string; on: string } | undefined
+    const give = (user: string, code: string) =>
+      pool.query(`UPDATE chat_operators SET link_code = $2, link_until = NOW() + INTERVAL '5 minutes' WHERE user_id = $1`, [user, code])
+    await give('own', 'main-abc')
+    await say(33, '/start main-abc')
+    expect(await main()).toEqual({ id: '33', on: 'true' })
+    expect(of('sendMessage').at(-1)!.text).toContain('нові замовлення')
+    expect((await one(`SELECT telegram_chat_id AS id FROM chat_operators WHERE user_id = 'own'`)).id).toBe('33')
+
+    await give('own', 'group-abc')
+    await say(33, '/start group-abc')
+    expect(of('sendMessage').at(-1)!.text).toContain('для групи')
+    await say(-500, 'привіт', undefined, 'group')
+    await say(-500, '/start main-abc', undefined, 'group')
+    expect((await main())?.id).toBe('33')
+    await say(-500, '/start@shop_bot group-abc', undefined, 'supergroup')
+    expect((await main())?.id).toBe('-500')
+    // Members of the group get no rights, and the code is spent.
+    expect((await pool.query(`SELECT 1 FROM chat_operators WHERE telegram_chat_id = '-500'`)).rowCount).toBe(0)
+    await say(-600, '/start group-abc', undefined, 'group')
+    expect((await main())?.id).toBe('-500')
+
+    // The seller may not change the settings, even with such a code.
+    await give('man', 'main-man')
+    await say(44, '/start main-man')
+    await give('man', 'group-man')
+    await say(-700, '/start group-man', undefined, 'group')
+    expect((await main())?.id).toBe('-500')
+    expect(of('sendMessage').at(-1)).toMatchObject({ chat_id: '-700', text: expect.stringContaining('недійсне') })
+
+    await handle('1:t', { update_id: update++, message: { message_id: next++, chat: { id: -500, type: 'group' }, migrate_to_chat_id: -100500 } })
+    expect((await main())?.id).toBe('-100500')
   })
 
   it('tells about a new order everybody who wants it, without doubling the main chat', async () => {

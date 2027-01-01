@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Loader2, Send } from 'lucide-react'
 import { getMyBot, linkMyBot, unlinkMyBot, type MyBot } from '@/app/actions/chat'
+import { TelegramLink } from '@/components/telegram-link'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/lib/admin-toast'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
@@ -48,24 +49,20 @@ export function MyBotCard() {
           <CheckCircle2 className="size-4 shrink-0 text-success" /> {t.linked} {state.telegramName}
         </p>
       )}
-      {state?.ready && code && !state.linked && <p className="text-sm text-foreground">{t.linkHint}</p>}
-      {state?.ready && (
-        <div className="flex flex-wrap gap-2">
-          {state.linked || code ? (
-            <Button asChild size="sm">
-              <a href={`https://t.me/${state.username}${state.linked ? '' : `?start=${code}`}`} target="_blank" rel="noreferrer">
-                <Send className="size-4" /> {t.open}
-              </a>
-            </Button>
-          ) : (
-            <Button type="button" size="sm" disabled={busy} onClick={() => run(linkMyBot)}>
-              <Send className="size-4" /> {t.link}
-            </Button>
-          )}
-          {code && !state.linked && (
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => run(async () => code)}>{t.refresh}</Button>
-          )}
-        </div>
+      {state?.linked && state.ready && (
+        <Button asChild size="sm" className="self-start">
+          <a href={`https://t.me/${state.username}`} target="_blank" rel="noreferrer">
+            <Send className="size-4" /> {t.open}
+          </a>
+        </Button>
+      )}
+      {state?.ready && !state.linked && !code && (
+        <Button type="button" size="sm" className="self-start" disabled={busy} onClick={() => run(linkMyBot)}>
+          <Send className="size-4" /> {t.link}
+        </Button>
+      )}
+      {state?.ready && state.username && code && !state.linked && (
+        <TelegramLink username={state.username} code={code} onDone={() => run(async () => null)} onExpire={() => setCode(null)} />
       )}
       {state?.linked && (
         <Button type="button" size="sm" variant="outline" className="self-start" disabled={busy} onClick={() => run(async () => unlinkMyBot().then(() => null))}>{t.unlink}</Button>

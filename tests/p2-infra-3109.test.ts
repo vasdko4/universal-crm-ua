@@ -167,10 +167,10 @@ describe('sendTestTelegram (audit #15)', () => {
   })
 
   it('the sole caller passes no args', () => {
-    expect(source('components/settings/notifications-tab.tsx')).toContain(
+    expect(source('components/settings/telegram-setup.tsx')).toContain(
       'await sendTestTelegram()',
     )
-    expect(source('components/settings/notifications-tab.tsx')).not.toContain(
+    expect(source('components/settings/telegram-setup.tsx')).not.toContain(
       'sendTestTelegram({',
     )
   })

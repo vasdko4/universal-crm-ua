@@ -6,12 +6,14 @@ import { orderRows, ORDERS } from '@/lib/bot/orders'
 import { productRows, PRODUCTS } from '@/lib/bot/products'
 import { REVIEWS } from '@/lib/bot/reviews'
 import type { Handler, Section } from '@/lib/bot/sections'
-import { SETTINGS } from '@/lib/bot/settings'
+import { setMainChat, SETTINGS } from '@/lib/bot/settings'
 import { counters, dayNumbers, STATS, waiting } from '@/lib/bot/stats'
 import { SYSTEM } from '@/lib/bot/system'
 import { btn, chunk, cut, esc, home, idOf, keyboard, lines, uah, type Answer, type Ask, type Screen, type Toast } from '@/lib/bot/ui'
 import { pool } from '@/lib/db'
+import { canWrite } from '@/lib/permissions'
 import { reportError } from '@/lib/server-errors'
+import type { AdminUser } from '@/lib/session'
 import { actAs } from '@/lib/staff-context'
 
 async function homeScreen(user: BotUser): Promise<Screen> {
@@ -97,6 +99,17 @@ async function search(user: BotUser, text: string): Promise<Screen> {
   return {
     text: lines(`🔍 <b>${esc(query)}</b>`, '', found ? [orders.length > 0 && 'замовлення', products.length > 0 && 'товари'].filter(Boolean).join(' та ').replace(/^./, (c) => c.toUpperCase()) + ':' : 'Нічого не знайдено. Спробуйте коротше або інакше.', !found && can(user, 'chat', true) && 'Щоб відповісти покупцеві, скористайтеся функцією «Відповісти» на його повідомленні.'),
     rows: [...orders, ...products, [home]],
+  }
+}
+
+/** From a link of the admin center: this chat gets new orders and warnings. */
+export async function makeMainChat(staff: AdminUser, chatId: string): Promise<boolean> {
+  if (!canWrite(staff.permissions, 'settings')) return false
+  try {
+    return (await actAs(staff, () => setMainChat(chatId))).success
+  } catch (e) {
+    void reportError('telegram.bot', e, { context: { reason: 'main-chat' } })
+    return false
   }
 }
 

@@ -16,6 +16,13 @@ const QUIET: [number, number][] = [[21, 8], [22, 8], [22, 9], [23, 7], [23, 9], 
 const REPORT = [8, 9, 10, 18, 20, 21, 22]
 const at = (h: number) => `${String(h).padStart(2, '0')}:00`
 
+/** The chat that gets new orders and warnings. Runs with the rights of whoever asked. */
+export async function setMainChat(chatId: string) {
+  const { notifications } = await getStoreSettingsInternal()
+  // An empty token means "keep the saved one" (app/actions/settings-store.ts).
+  return updateStoreSettings({ notifications: { ...notifications, telegramBotToken: '', telegramEnabled: true, telegramChatId: chatId } })
+}
+
 export async function settingsScreen(user: BotUser): Promise<Screen> {
   const { notifications: n } = await getStoreSettingsInternal()
   const main = n.telegramEnabled && n.telegramChatId.trim() === user.chatId
@@ -108,9 +115,7 @@ export const SETTINGS: Section = {
       need: 'settings',
       write: true,
       run: async (user) => {
-        const { notifications } = await getStoreSettingsInternal()
-        // An empty token means "keep the saved one" (app/actions/settings-store.ts).
-        const res = await updateStoreSettings({ notifications: { ...notifications, telegramBotToken: '', telegramEnabled: true, telegramChatId: user.chatId } })
+        const res = await setMainChat(user.chatId)
         return refusal(res) ?? { toast: 'Тепер це головний чат', next: await settingsScreen(user) }
       },
     },
