@@ -37,6 +37,10 @@
       "schedule": "10 22 * * *"
     },
     {
+      "path": "/api/cron/bot-report",
+      "schedule": "0 18 * * *"
+    },
+    {
       "path": "/api/cron/prom-sync",
       "schedule": "15 2 * * *"
     }

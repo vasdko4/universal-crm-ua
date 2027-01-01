@@ -70,7 +70,7 @@ async function writeAuditLog(entry: AuditEntry): Promise<void> {
 // What a burglar does first: these also go to the owner's Telegram.
 const ALERT_KEYS = new Set<keyof AdminDictionary['auditLog']>([
   'userCreated', 'userRoleChanged', 'roleSaved', 'gatewayUpdated', 'methodUpdated',
-  'twoFactorOff', 'twoFactorRequiredOff', 'ipBanSettingsSaved',
+  'twoFactorOff', 'twoFactorRequiredOff', 'ipBanSettingsSaved', 'botLinked',
 ])
 
 type AuditActor = { id: string; name: string; email: string; locale: Locale }

@@ -1,3 +1,4 @@
+import { announceOrder, mainChatExtras } from '@/lib/bot/notify'
 import { pool } from '@/lib/db'
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { sendMail } from '@/lib/mailer'
@@ -28,12 +29,13 @@ export async function sendTelegramMessage(
   botToken: string,
   chatId: string,
   text: string,
+  fields: object = {},
 ): Promise<boolean> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${botToken.trim()}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId.trim(), text, parse_mode: 'HTML' }),
+      body: JSON.stringify({ ...fields, chat_id: chatId.trim(), text, parse_mode: 'HTML' }),
       signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) {
@@ -58,12 +60,14 @@ export async function sendTelegramPhoto(
   chatId: string,
   photoUrl: string,
   caption: string,
+  fields: object = {},
 ): Promise<boolean> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${botToken.trim()}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        ...fields,
         chat_id: chatId.trim(),
         photo: photoUrl,
         caption,
@@ -495,10 +499,12 @@ async function sendNewOrderTelegram(ctx: OrderNotificationContext): Promise<bool
         : null
     : null
   const { telegramBotToken: token, telegramChatId: chat } = n
+  const { muted, fields } = await mainChatExtras(chat.trim(), o.id, o.status)
+  if (muted) return true
   if (photoUrl && html.length <= 1024) {
-    if (await sendTelegramPhoto(token, chat, photoUrl, html)) return true
+    if (await sendTelegramPhoto(token, chat, photoUrl, html, fields)) return true
   }
-  return sendTelegramMessage(token, chat, html)
+  return sendTelegramMessage(token, chat, html, fields)
 }
 
 async function sendShippedOrderEmail(
@@ -582,6 +588,12 @@ async function sendNewOrderNotifications(orderId: number): Promise<void> {
       sendNewOrderCustomerEmail(ctx),
       sendNewOrderAdminEmail(ctx),
       sendNewOrderTelegram(ctx),
+      announceOrder(
+        orderId,
+        buildAdminOrderTelegramHtml(ctx.o, ctx.items, ctx.siteUrl, ctx.productSlugs),
+        ctx.o.status,
+        ctx.settings.notifications.telegramEnabled ? ctx.settings.notifications.telegramChatId.trim() : undefined,
+      ),
     ])
     await Promise.allSettled([
       customer ? Promise.resolve() : enqueueNotification('new-order', 'customer-email', orderId),

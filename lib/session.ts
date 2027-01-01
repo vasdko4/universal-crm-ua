@@ -8,6 +8,7 @@ import { roles } from '@/lib/db/schema'
 import { canWrite, hasPermission, type PermissionKey } from '@/lib/permissions'
 import { twoFactorCookieValid } from '@/lib/staff-2fa'
 import { clientIpFromHeaders } from '@/lib/api/rate-limit'
+import { actingStaff } from '@/lib/staff-context'
 import type { Locale } from '@/lib/i18n/config'
 import { isLocale } from '@/lib/i18n/config'
 
@@ -166,6 +167,8 @@ export type AdminUser = {
  * (server actions, route handlers) cache() is a plain call.
  */
 export const getAdminUser = cache(async function getAdminUser(): Promise<AdminUser | null> {
+  const acting = actingStaff()
+  if (acting) return acting
   try {
     return await getAdminUserInner()
   } catch (e) {
@@ -192,7 +195,16 @@ async function getAdminUserInner(): Promise<AdminUser | null> {
     role?: string
     is_active?: boolean
   }
+  return toAdminUser(u)
+}
 
+/** The staff member as the admin center would see them now, without a session. Only for the Telegram bot. */
+export async function loadStaff(userId: string): Promise<AdminUser | null> {
+  const { rows } = await pool.query(`SELECT id, name, email, role, is_active FROM "user" WHERE id = $1`, [userId])
+  return rows[0] ? toAdminUser(rows[0]) : null
+}
+
+async function toAdminUser(u: { id: string; name: string; email: string; role?: string; is_active?: boolean }): Promise<AdminUser | null> {
   if (u.is_active === false) return null
 
   // No role, or a storefront customer: never the admin center.
@@ -334,6 +346,8 @@ export async function mustEnrollTwoFactor(userId: string): Promise<boolean> {
 export const staffTwoFactorSatisfied = cache(async function staffTwoFactorSatisfied(
   userId: string,
 ): Promise<boolean> {
+  // The code was asked when this Telegram was linked from a signed-in admin center.
+  if (actingStaff()?.id === userId) return true
   let enabled = false
   try {
     const { rows } = await pool.query<{ two_factor_enabled: boolean }>(

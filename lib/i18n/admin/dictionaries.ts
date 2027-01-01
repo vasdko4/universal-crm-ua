@@ -65,6 +65,17 @@ export type AdminDictionary = {
     twoFactorHint: string
     twoFactorSubmit: string
   }
+  staffBot: {
+    title: string,
+    desc: string,
+    notReady: string,
+    link: string,
+    linkHint: string,
+    open: string,
+    linked: string,
+    unlink: string,
+    refresh: string,
+  }
   twoFactor: {
     recoveryTitle: string
     recoveryHint: string
@@ -806,6 +817,7 @@ export type AdminDictionary = {
     chatLinked: string
     chatNotLinked: string
     chatOperatorActive: string
+    chatStaff: string
     chatOperatorRemove: string
     chatLinkLabel: string
     chatCopy: string
@@ -1770,6 +1782,8 @@ export type AdminDictionary = {
     dbBackupDesc: string
     designPlansName: string
     designPlansDesc: string
+    botReportName: string
+    botReportDesc: string
     demoCleanupName: string
     demoCleanupDesc: string
     remindersName: string
@@ -2531,6 +2545,7 @@ export type AdminDictionary = {
     promotionCreated: string
     promotionUpdated: string
     promotionEnabled: string
+    botLinked: string
     promotionDisabled: string
     roleSaved: string
     twoFactorOn: string
@@ -2625,6 +2640,17 @@ const uk: AdminDictionary = {
     twoFactorTitle: 'Код з додатка',
     twoFactorHint: 'Введіть 6-значний код Google Authenticator / Authy або резервний код',
     twoFactorSubmit: 'Підтвердити',
+  },
+  staffBot: {
+    title: 'Мій Telegram',
+    desc: 'Керуйте магазином із бота: замовлення, чат, залишки, ціни, відгуки, промокоди, звіти. Бот має ті самі права, що й ви тут. Сповіщення й щоденний підсумок налаштовуються в самому боті.',
+    notReady: 'Бота ще не підключено. Збережіть його токен у «Налаштування → Сповіщення» і натисніть «Підключити» в «Налаштування → Онлайн-чат».',
+    link: 'Підключити мій Telegram',
+    linkHint: 'Відкрийте посилання й натисніть «Старт». Воно діє 30 хвилин і лише один раз. Нікому його не надсилайте: за ним можна увійти від вашого імені.',
+    open: 'Відкрити бота',
+    linked: 'Підключено',
+    unlink: 'Відключити',
+    refresh: 'Уже натиснули «Старт»',
   },
   twoFactor: {
     recoveryTitle: 'Резервні коди',
@@ -3409,10 +3435,11 @@ const uk: AdminDictionary = {
     chatTelegramDesc: 'Використовується бот із вкладки «Сповіщення».',
     chatConnect: 'Підключити',
     chatOperators: 'Оператори',
-    chatOperatorsDesc: 'Додайте людину й надішліть їй посилання. Вона відкриє його та натисне «Старт» у боті. Посилання одноразове. Ім’я бачить покупець.',
+    chatOperatorsDesc: 'Люди, які лише відповідають у чаті. Додайте людину й надішліть їй посилання. Вона відкриє його та натисне «Старт» у боті. Посилання одноразове. Ім’я бачить покупець.',
     chatLinked: 'Telegram підключено',
     chatNotLinked: 'Ще не відкрив посилання',
     chatOperatorActive: 'Отримує повідомлення',
+    chatStaff: 'співробітник, керує магазином із бота',
     chatOperatorRemove: 'Видалити оператора',
     chatLinkLabel: 'Посилання для оператора',
     chatCopy: 'Скопіювати посилання',
@@ -4415,6 +4442,8 @@ const uk: AdminDictionary = {
     dbBackupDesc: 'Щоденне резервне копіювання PostgreSQL',
     designPlansName: 'Оформлення за розкладом',
     designPlansDesc: 'Публікує заплановане в конструкторі оформлення без останнього дня і прибирає плани, що завершилися',
+    botReportName: 'Щоденний підсумок у Telegram',
+    botReportDesc: 'Надсилає співробітникам, які підключили бота, підсумок дня в обраний ними час',
     demoCleanupName: 'Видалення демо-даних',
     demoCleanupDesc: 'Коли в магазині є свої товари, видаляє незмінені демо-товари, порожні демо-категорії та картинки, які ніде не використовуються',
     remindersName: 'Листи та нагадування',
@@ -5194,6 +5223,7 @@ const uk: AdminDictionary = {
     promotionCreated: 'Створено акцію «{{name}}»',
     promotionUpdated: 'Змінено акцію «{{name}}»',
     promotionEnabled: 'Акцію увімкнено',
+    botLinked: 'Підключено Telegram {{name}} для керування магазином',
     promotionDisabled: 'Акцію вимкнено',
     roleSaved: 'Збережено роль «{{name}}», права: {{permissions}}',
     twoFactorOn: '2FA увімкнено',
@@ -5288,6 +5318,17 @@ const ru: AdminDictionary = {
     twoFactorTitle: 'Код из приложения',
     twoFactorHint: 'Введите 6-значный код Google Authenticator / Authy',
     twoFactorSubmit: 'Подтвердить',
+  },
+  staffBot: {
+    title: 'Мой Telegram',
+    desc: 'Управляйте магазином из бота: заказы, чат, остатки, цены, отзывы, промокоды, отчёты. У бота те же права, что и у вас здесь. Уведомления и ежедневный итог настраиваются в самом боте.',
+    notReady: 'Бот ещё не подключён. Сохраните его токен в «Настройки → Уведомления» и нажмите «Подключить» в «Настройки → Онлайн-чат».',
+    link: 'Подключить мой Telegram',
+    linkHint: 'Откройте ссылку и нажмите «Старт». Она действует 30 минут и только один раз. Никому её не отправляйте: по ней можно войти от вашего имени.',
+    open: 'Открыть бота',
+    linked: 'Подключено',
+    unlink: 'Отключить',
+    refresh: 'Уже нажали «Старт»',
   },
   twoFactor: {
     recoveryTitle: 'Резервные коды',
@@ -6072,10 +6113,11 @@ const ru: AdminDictionary = {
     chatTelegramDesc: 'Используется бот из вкладки «Уведомления».',
     chatConnect: 'Подключить',
     chatOperators: 'Операторы',
-    chatOperatorsDesc: 'Добавьте человека и отправьте ему ссылку. Он откроет её и нажмёт «Старт» в боте. Ссылка одноразовая. Имя видит покупатель.',
+    chatOperatorsDesc: 'Люди, которые только отвечают в чате. Добавьте человека и отправьте ему ссылку. Он откроет её и нажмёт «Старт» в боте. Ссылка одноразовая. Имя видит покупатель.',
     chatLinked: 'Telegram подключён',
     chatNotLinked: 'Ещё не открыл ссылку',
     chatOperatorActive: 'Получает сообщения',
+    chatStaff: 'сотрудник, управляет магазином из бота',
     chatOperatorRemove: 'Удалить оператора',
     chatLinkLabel: 'Ссылка для оператора',
     chatCopy: 'Скопировать ссылку',
@@ -7078,6 +7120,8 @@ const ru: AdminDictionary = {
     dbBackupDesc: 'Ежедневное резервное копирование PostgreSQL',
     designPlansName: 'Оформление по расписанию',
     designPlansDesc: 'Публикует запланированное в конструкторе оформление без последнего дня и убирает завершённые планы',
+    botReportName: 'Ежедневный итог в Telegram',
+    botReportDesc: 'Отправляет сотрудникам, которые подключили бота, итог дня в выбранное ими время',
     demoCleanupName: 'Удаление демо-данных',
     demoCleanupDesc: 'Когда в магазине есть свои товары, удаляет неизменённые демо-товары, пустые демо-категории и картинки, которые нигде не используются',
     remindersName: 'Письма и напоминания',
@@ -7857,6 +7901,7 @@ const ru: AdminDictionary = {
     promotionCreated: 'Создана акция «{{name}}»',
     promotionUpdated: 'Изменена акция «{{name}}»',
     promotionEnabled: 'Акция включена',
+    botLinked: 'Подключён Telegram {{name}} для управления магазином',
     promotionDisabled: 'Акция выключена',
     roleSaved: 'Сохранена роль «{{name}}», права: {{permissions}}',
     twoFactorOn: '2FA включена',

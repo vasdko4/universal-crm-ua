@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/session'
 import { getStaffTwoFactorState } from '@/app/actions/staff-2fa'
+import { MyBotCard } from '@/components/my-bot-card'
 import { StaffTwoFactorCard } from '@/components/staff-2fa-card'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
@@ -22,6 +23,7 @@ export default async function AdminSecurityPage() {
         required={twoFa.required}
         isOwner={user.permissions.includes('*')}
       />
+      <MyBotCard />
     </div>
   )
 }

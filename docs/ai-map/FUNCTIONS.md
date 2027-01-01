@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2647. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2754. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 114 |  |
+| **useAdminI18n** | 59 | hook | 115 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7906 | function | 60 |  |
+| **getAdminDictionary** | 7951 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -315,7 +315,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AdminSecurityPage** | 8 | component | 0 |  |
+| **AdminSecurityPage** | 9 | component | 0 |  |
 
 ### app/admin/users/page.tsx
 
@@ -433,39 +433,41 @@
 |---|--:|---|--:|---|
 | **ALL_PERMISSIONS** | 167 | function | 2 |  |
 | **GRANTABLE_PERMISSIONS** | 177 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
-| **isOwner** | 181 | function | 2 |  |
+| **isOwner** | 181 | function | 3 |  |
 | **writePermission** | 185 | function | 4 |  |
 | **readPermission** | 189 | function | 4 |  |
-| **hasPermission** | 193 | function | 12 |  |
-| **canWrite** | 210 | function | 5 | Mutating a section: `*` or `{key}:write`. |
+| **hasPermission** | 193 | function | 13 |  |
+| **canWrite** | 210 | function | 6 | Mutating a section: `*` or `{key}:write`. |
 | **permissionForPath** | 221 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| validateSessionBinding | 22 | function | 2 | Anti-stealer protection: binds the session to the IP and User-Agent it was created with. |
-| **sameSubnet24** | 84 | function | 1 | Same-subnet check for session binding: IPv4 tolerates a /24 rotation, IPv6 a /64 rotation (privacy extensions rotate the interface ID routi… |
-| parseIPv4 | 101 | function | 1 | Dotted quad, or an IPv4-mapped IPv6 address (::ffff:192.0.2.1). |
-| parseIPv6 | 112 | function | 1 | Expands :: compression; returns the eight 16-bit groups, or null for anything that is not a plain IPv6 address (zone ids are stripped). |
-| **browserOf** | 139 | function | 1 | A User-Agent without its version numbers. |
-| killSession | 143 | function | 1 |  |
-| **getAdminUser** | 168 | function | 21 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
-| getAdminUserInner | 177 | function | 1 |  |
-| **getShopUser** | 244 | function | 40 | Returns the current logged-in storefront user (any role, including customer). |
-| **getStaffSessionId** | 299 | function | 2 |  |
-| **staffTwoFactorRequired** | 311 | function | 2 | Owner's "2FA is mandatory for staff" switch (Безпека входу). |
-| **mustEnrollTwoFactor** | 325 | function | 7 | True when 2FA is mandatory and this user has not enabled it yet. |
-| **staffTwoFactorSatisfied** | 334 | function | 11 |  |
-| **requireAdmin** | 365 | function | 5 |  |
-| **requirePermission** | 381 | function | 26 | Guard a page by permission. |
-| **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
-| **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 405 | function | 76 | Guard a server action or API route by permission. |
-| **getAdminUserWithPermission** | 415 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
-| **getAdminUserWithWritePermission** | 424 | function | 15 |  |
-| **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 440 | function | 119 |  |
+| validateSessionBinding | 23 | function | 2 | Anti-stealer protection: binds the session to the IP and User-Agent it was created with. |
+| **sameSubnet24** | 85 | function | 1 | Same-subnet check for session binding: IPv4 tolerates a /24 rotation, IPv6 a /64 rotation (privacy extensions rotate the interface ID routi… |
+| parseIPv4 | 102 | function | 1 | Dotted quad, or an IPv4-mapped IPv6 address (::ffff:192.0.2.1). |
+| parseIPv6 | 113 | function | 1 | Expands :: compression; returns the eight 16-bit groups, or null for anything that is not a plain IPv6 address (zone ids are stripped). |
+| **browserOf** | 140 | function | 1 | A User-Agent without its version numbers. |
+| killSession | 144 | function | 1 |  |
+| **getAdminUser** | 169 | function | 22 | Memoized per server render: the layout, the page and every guard ask for the same user, and each lookup costs several queries. |
+| getAdminUserInner | 180 | function | 1 |  |
+| **loadStaff** | 202 | function | 1 | The staff member as the admin center would see them now, without a session. |
+| toAdminUser | 207 | function | 2 |  |
+| **getShopUser** | 256 | function | 40 | Returns the current logged-in storefront user (any role, including customer). |
+| **getStaffSessionId** | 311 | function | 2 |  |
+| **staffTwoFactorRequired** | 323 | function | 2 | Owner's "2FA is mandatory for staff" switch (Безпека входу). |
+| **mustEnrollTwoFactor** | 337 | function | 9 | True when 2FA is mandatory and this user has not enabled it yet. |
+| **staffTwoFactorSatisfied** | 346 | function | 12 |  |
+| **requireAdmin** | 379 | function | 5 |  |
+| **requirePermission** | 395 | function | 26 | Guard a page by permission. |
+| **requireOwner** | 403 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
+| **requireWritePermission** | 411 | function | 5 | Guard a page by write permission. |
+| **assertPermission** | 419 | function | 76 | Guard a server action or API route by permission. |
+| **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
+| **getAdminUserWithWritePermission** | 438 | function | 15 |  |
+| **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
+| **assertWritePermission** | 454 | function | 119 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -599,7 +601,7 @@
 |---|--:|---|--:|---|
 | **isUsableCronSecret** | 49 | function | 2 | True when the value is a real secret rather than missing, blank, too short or one of the well-known placeholders shipped in example env fil… |
 | secretsMatch | 59 | function | 1 | Constant-time comparison so a wrong header can't be brute-forced by timing. |
-| **authorizeCronRequest** | 72 | function | 10 | Authorizes a cron request against the configured secret. |
+| **authorizeCronRequest** | 72 | function | 11 | Authorizes a cron request against the configured secret. |
 
 ### lib/http.ts
 
@@ -1183,7 +1185,7 @@
 | **formatRequisitesNote** | 139 | function | 1 |  |
 | **composeCheckoutNote** | 145 | function | 1 | Keep bank details and the shopper's checkout comment in the same column. |
 | **noteLooksLikeRequisites** | 153 | function | 3 |  |
-| **splitOrderNote** | 165 | function | 4 | Split a persisted order.note into the bank-requisites block (if any) and the remaining customer/admin comment. |
+| **splitOrderNote** | 165 | function | 5 | Split a persisted order.note into the bank-requisites block (if any) and the remaining customer/admin comment. |
 | **requisitesBody** | 179 | function | 3 | Body of the requisites block without the locale prefix — for copy/email. |
 
 ### lib/payments/receipt.ts
@@ -1236,7 +1238,7 @@
 | persistSenderRefs | 54 | function | 1 |  |
 | defaultPayer | 72 | function | 2 | The buyer must not pay twice: delivery already in the order, or promised free, is on the shop. |
 | **getDefaultTtnPayer** | 81 | function | 1 | Who pays Nova Poshta unless the order card says otherwise (Доставка → Нова Пошта). |
-| **createTtnForOrder** | 88 | function | 1 |  |
+| **createTtnForOrder** | 88 | function | 2 |  |
 | **printTtnForOrder** | 531 | function | 1 |  |
 
 ### app/admin/delivery/page.tsx
@@ -1331,7 +1333,7 @@
 |---|--:|---|--:|---|
 | **parcelBoxCm** | 31 | function | 1 | Box for the whole order: items stacked on top of each other. |
 | **parseCodMode** | 56 | function | 3 |  |
-| **digitsPhone** | 63 | function | 4 |  |
+| **digitsPhone** | 63 | function | 6 |  |
 | **declaredCost** | 79 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
 | **kyivDate** | 84 | function | 2 | dd.mm.yyyy in Kyiv, the day Nova Poshta counts by; the server usually runs in UTC. |
 | **buildInternetDocumentPayload** | 96 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
@@ -1342,7 +1344,7 @@
 | **novaPoshtaPrintUrl** | 210 | function | 0 |  |
 | **novaPoshtaPrintUrlMany** | 217 | function | 2 | One PDF with labels for several waybills (bulk print). |
 | **novaPoshtaTrackingUrl** | 223 | function | 1 |  |
-| **carrierTrackingUrl** | 228 | function | 3 | Public tracking page of the carrier; null for a courier or a pickup. |
+| **carrierTrackingUrl** | 228 | function | 4 | Public tracking page of the carrier; null for a courier or a pickup. |
 | **isNovaPoshtaOrder** | 237 | function | 3 | Orders without a method are old ones: only Nova Poshta gives out waybills here. |
 
 ## prom — Prom.ua: импорт и синхронизация
@@ -1539,7 +1541,7 @@
 | **toggleProductPopular** | 129 | function | 1 |  |
 | trend | 191 | function | 1 |  |
 | kyivWindowStart | 212 | function | 16 | SQL fragment: start of the statistics window — midnight Europe/Kyiv (days - 1) days ago, as an absolute timestamp. |
-| **getStatsSummary** | 221 | function | 2 |  |
+| **getStatsSummary** | 221 | function | 3 |  |
 | **getTopReferrers** | 377 | function | 1 | Where visitors come from: normalized referrer hosts ("direct" if none). |
 | **getTimeseries** | 401 | function | 1 |  |
 | **getTopPaths** | 464 | function | 1 |  |
@@ -1551,7 +1553,7 @@
 | **getOrderStatusBreakdown** | 758 | function | 1 |  |
 | **getDeliveryBreakdown** | 774 | function | 1 |  |
 | **getPaymentBreakdown** | 790 | function | 1 |  |
-| **getTopProductsPeriod** | 816 | function | 1 | Top products by revenue for the selected period. |
+| **getTopProductsPeriod** | 816 | function | 2 | Top products by revenue for the selected period. |
 | **getCategorySales** | 856 | function | 1 | Revenue per category over the period (products may sit in multiple categories — we attribute the sale to each linked category once). |
 | **getCustomerInsights** | 892 | function | 1 |  |
 | **getWeekdayActivity** | 962 | function | 1 | Orders per day of week (1 = Monday ... |
@@ -1716,10 +1718,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **moneyReceivedWhere** | 33 | function | 3 | The same for an aliased orders table. |
-| **financialOrdersWhere** | 37 | function | 16 |  |
-| **financialPaymentsJoin** | 42 | function | 8 | The LEFT JOIN that makes netOrderTotal() available. |
-| **netOrderTotal** | 52 | function | 8 | Net order amount: total minus whatever was already refunded (0 when the order has no payment row, e.g. |
+| **moneyReceivedWhere** | 33 | function | 4 | The same for an aliased orders table. |
+| **financialOrdersWhere** | 37 | function | 17 |  |
+| **financialPaymentsJoin** | 42 | function | 9 | The LEFT JOIN that makes netOrderTotal() available. |
+| **netOrderTotal** | 52 | function | 9 | Net order amount: total minus whatever was already refunded (0 when the order has no payment row, e.g. |
 | **itemRefund** | 61 | function | 2 | Part of the order's refund that falls on one line, by its price. |
 | **netItemTotal** | 70 | function | 6 | Line amount after the order's discount (promo code, automatic promotion), spread over the lines by their price. |
 
@@ -1844,7 +1846,7 @@
 | **extractBrand** | 159 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
 | **merchantReturnPolicy** | 174 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 192 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 208 | function | 10 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **getPublicSiteUrl** | 208 | function | 14 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -1942,16 +1944,16 @@
 | validateTargetIds | 77 | function | 1 |  |
 | validate | 88 | function | 2 |  |
 | validateTargets | 165 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
-| **generatePromoCode** | 191 | function | 1 |  |
-| **getPromotions** | 199 | function | 1 |  |
+| **generatePromoCode** | 191 | function | 2 |  |
+| **getPromotions** | 199 | function | 2 |  |
 | **getPromotionsCount** | 228 | function | 1 |  |
 | **getPromotionById** | 234 | function | 1 |  |
 | **getTargetOptions** | 246 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
 | **searchTargetProducts** | 270 | function | 1 | Product search for the promotion form (name in either language or SKU). |
 | promotionValues | 289 | function | 2 | Shared insert/update payload for promotions. |
-| **createPromotion** | 309 | function | 1 |  |
+| **createPromotion** | 309 | function | 2 |  |
 | **updatePromotion** | 333 | function | 1 |  |
-| **togglePromotionActive** | 364 | function | 1 |  |
+| **togglePromotionActive** | 364 | function | 2 |  |
 | **deletePromotion** | 379 | function | 1 |  |
 | loadGroupMemberships | 424 | function | 2 |  |
 | groupEligibleBase | 433 | function | 1 |  |
@@ -2441,32 +2443,32 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 15 | function | 5 |  |
-| **sendTelegramMessage** | 27 | function | 6 | Sends a Telegram message via the Bot API. |
-| **sendTelegramPhoto** | 56 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
-| escHtml | 94 | function | 2 |  |
-| safeUrl | 108 | function | 1 | URL sanitizer for href/src attributes. |
-| orderDiscount | 116 | function | 3 | The discount that explains why the lines add up to more than the total. |
-| buildAdminOrderText | 125 | function | 1 | Plain-text version for the admin alert email. |
-| **buildAdminOrderHtml** | 157 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
-| **buildAdminOrderTelegramHtml** | 256 | function | 1 |  |
-| **nextAttemptDelayMs** | 317 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 331 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 359 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
-| sendNewOrderCustomerEmail | 424 | function | 2 | One channel of the new-order notification. |
-| sendNewOrderAdminEmail | 459 | function | 2 |  |
-| sendNewOrderTelegram | 484 | function | 2 |  |
-| sendShippedOrderEmail | 504 | function | 2 |  |
-| sendDeliveryStatusEmail | 538 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 573 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| sendNewOrderNotifications | 577 | function | 1 |  |
-| normalizeOrder | 602 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 626 | function | 1 |  |
-| **notifyShippedOrder** | 631 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 635 | function | 1 |  |
-| sendOutboxRow | 651 | function | 1 |  |
-| reapStaleOutboxClaims | 691 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 729 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| money | 16 | function | 5 |  |
+| **sendTelegramMessage** | 28 | function | 6 | Sends a Telegram message via the Bot API. |
+| **sendTelegramPhoto** | 58 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
+| escHtml | 98 | function | 2 |  |
+| safeUrl | 112 | function | 1 | URL sanitizer for href/src attributes. |
+| orderDiscount | 120 | function | 3 | The discount that explains why the lines add up to more than the total. |
+| buildAdminOrderText | 129 | function | 1 | Plain-text version for the admin alert email. |
+| **buildAdminOrderHtml** | 161 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
+| **buildAdminOrderTelegramHtml** | 260 | function | 2 |  |
+| **nextAttemptDelayMs** | 321 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 335 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 363 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| sendNewOrderCustomerEmail | 428 | function | 2 | One channel of the new-order notification. |
+| sendNewOrderAdminEmail | 463 | function | 2 |  |
+| sendNewOrderTelegram | 488 | function | 2 |  |
+| sendShippedOrderEmail | 510 | function | 2 |  |
+| sendDeliveryStatusEmail | 544 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 579 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 583 | function | 1 |  |
+| normalizeOrder | 614 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 638 | function | 1 |  |
+| **notifyShippedOrder** | 643 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 647 | function | 1 |  |
+| sendOutboxRow | 663 | function | 1 |  |
+| reapStaleOutboxClaims | 703 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 741 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -2557,6 +2559,12 @@
 |---|--:|---|--:|---|
 | **AdminCronPage** | 9 | component | 0 |  |
 
+### app/api/cron/bot-report/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 12 | route-handler | 0 | The daily summary of the shop for staff who work through the Telegram bot, each at the hour they chose. |
+
 ### app/api/cron/design-plans/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -2582,7 +2590,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CRON_JOB_IDS** | 92 | function | 0 |  |
+| **CRON_JOB_IDS** | 98 | function | 0 |  |
 
 ### lib/cron/scheduler.ts
 
@@ -2599,17 +2607,17 @@
 |---|--:|---|--:|---|
 | ensureRows | 18 | function | 1 |  |
 | **getCronJobStates** | 35 | function | 1 |  |
-| **isCronJobEnabled** | 63 | function | 11 |  |
+| **isCronJobEnabled** | 63 | function | 12 |  |
 | **setCronJobEnabled** | 75 | function | 1 |  |
 | **cronClock** | 84 | function | 1 | Database time, for `cronErrorRecordedSince`: its clock stamps the runs. |
 | **cronErrorRecordedSince** | 93 | function | 1 | Whether the job itself saved an error after `since`. |
-| **recordCronRun** | 106 | function | 11 |  |
+| **recordCronRun** | 106 | function | 12 |  |
 
 ### lib/cron/with-cron-lock.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withCronLock** | 38 | function | 11 | Run `fn` under the per-job advisory lock. |
+| **withCronLock** | 38 | function | 12 | Run `fn` under the per-job advisory lock. |
 
 ## cart — Корзина и оформление
 
@@ -2632,9 +2640,9 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **saveAbandonedCart** | 30 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
-| **getAbandonedCarts** | 106 | function | 1 |  |
-| **sendCartReminder** | 143 | function | 1 | Sends a reminder email to the visitor who abandoned the cart. |
-| **dismissAbandonedCarts** | 177 | function | 1 | Removes carts from the list (e.g. |
+| **getAbandonedCarts** | 106 | function | 3 |  |
+| **sendCartReminder** | 143 | function | 2 | Sends a reminder email to the visitor who abandoned the cart. |
+| **dismissAbandonedCarts** | 177 | function | 2 | Removes carts from the list (e.g. |
 
 ### app/actions/cart.ts
 
@@ -2748,6 +2756,191 @@
 | **resolveOneClickLine** | 141 | function | 1 | Recomputes the one-click line item from authoritative DB rows — the server action never trusts the client for the price. |
 | **createOneClickGuard** | 211 | function | 1 | Double-click guard for the submit button. |
 
+## staff-bot — Telegram-бот для сотрудников
+
+### components/my-bot-card.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **MyBotCard** | 11 | component | 2 | Links the signed-in staff member's own Telegram to the bot of the shop (lib/bot). |
+
+### lib/bot/access.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| hour | 21 | function | 1 |  |
+| **readPrefs** | 23 | function | 1 |  |
+| **isQuiet** | 34 | function | 2 |  |
+| toUser | 48 | function | 2 | Null when the account behind the row may not enter the admin center any more. |
+| **botUser** | 56 | function | 3 |  |
+| **botUsers** | 61 | function | 3 |  |
+| **can** | 66 | function | 19 |  |
+| **savePrefs** | 73 | function | 3 |  |
+
+### lib/bot/api.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **botToken** | 6 | function | 6 |  |
+| **callBot** | 11 | function | 11 | `error` is Telegram's own words, or 'network'. |
+| **sendTo** | 27 | function | 3 | News the person did not ask for: without a sound in their quiet hours. |
+
+### lib/bot/chats.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| list | 12 | function | 1 |  |
+| **threadScreen** | 27 | function | 2 |  |
+| **answerThread** | 52 | function | 2 | Sends the answer to the site. |
+| change | 62 | function | 1 |  |
+| quick | 64 | function | 2 |  |
+| sendQuick | 71 | function | 1 |  |
+
+### lib/bot/marketing.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| carts | 10 | function | 1 |  |
+| cart | 23 | function | 1 |  |
+| inDays | 49 | function | 1 |  |
+| promos | 51 | function | 1 |  |
+| newPromo | 68 | function | 1 |  |
+| createPromo | 78 | function | 1 |  |
+| promo | 96 | function | 1 |  |
+| cartWrite | 97 | function | 1 |  |
+
+### lib/bot/notify.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **notifyStaff** | 14 | function | 2 | Tells everybody who works through the bot, may see this section and did not switch the topic off. |
+| orderButtons | 25 | function | 2 |  |
+| **announceOrder** | 30 | function | 1 | The same news about a new order as in the main chat, for everybody else, with buttons. |
+| **mainChatExtras** | 34 | function | 1 | How the main chat gets a new order: buttons and quiet hours only when it belongs to a linked person. |
+| **announceFeedback** | 49 | function | 2 | A new review or question, waiting for somebody to look at it. |
+| **sendReports** | 58 | function | 1 | Daily summaries whose hour has come (cron job `bot-report`). |
+
+### lib/bot/orders.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| label | 18 | function | 3 |  |
+| row | 19 | function | 3 |  |
+| **orderRows** | 22 | function | 2 |  |
+| list | 25 | function | 1 |  |
+| customerHistory | 34 | function | 1 |  |
+| **orderScreen** | 46 | function | 3 |  |
+| ofCustomer | 97 | function | 1 |  |
+| confirm | 101 | function | 2 |  |
+| setStatus | 103 | function | 1 |  |
+| makeTtn | 109 | function | 1 |  |
+| isKind | 117 | function | 1 |  |
+| attention | 119 | function | 1 |  |
+| view | 134 | function | 1 |  |
+| change | 135 | function | 1 |  |
+
+### lib/bot/products.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| row | 14 | function | 2 |  |
+| **productRows** | 16 | function | 1 |  |
+| low | 27 | function | 1 |  |
+| **productScreen** | 43 | function | 1 |  |
+| change | 85 | function | 1 |  |
+| **numberOf** | 87 | function | 1 | «1 250,50» → 1250.5; NaN for anything that is not a plain number. |
+
+### lib/bot/reviews.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **pendingFeedback** | 10 | function | 1 |  |
+| **reviewScreen** | 19 | function | 1 | Without an id: the oldest one nobody has looked at, or the next one after `after`. |
+| **questionScreen** | 53 | function | 1 |  |
+| change | 79 | function | 1 |  |
+
+### lib/bot/router.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| homeScreen | 17 | function | 1 |  |
+| merge | 55 | function | 2 |  |
+| **BUTTONS** | 56 | function | 3 |  |
+| **INPUTS** | 57 | function | 1 |  |
+| allowed | 71 | function | 1 |  |
+| **actionOf** | 74 | function | 1 | The action behind a command or a word of the keyboard. |
+| **welcome** | 80 | function | 2 | Greets a linked person: their commands, the keyboard and the menu. |
+| search | 90 | function | 1 |  |
+| act | 106 | function | 2 | Runs a button or the reply to a question with the rights of this person. |
+| remember | 121 | function | 3 | A reply to a screen with a conversation goes to its visitor; the message may have shown another one before. |
+| show | 133 | function | 1 |  |
+| askFor | 145 | function | 1 |  |
+| **press** | 158 | function | 1 | A pressed button. `n:` in front opens the answer as a new message and keeps the old one. |
+| deliver | 166 | function | 2 |  |
+| **typed** | 173 | function | 1 | A typed message: a command, the reply to a question or to a visitor, or something to find. |
+| reply | 205 | function | 1 |  |
+
+### lib/bot/sections.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **refusal** | 10 | function | 7 | Result of a server action: its own words when it refused. |
+
+### lib/bot/settings.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| at | 17 | function | 3 |  |
+| **settingsScreen** | 19 | function | 3 |  |
+| mine | 46 | function | 1 |  |
+| quickList | 48 | function | 1 |  |
+| setReport | 58 | function | 1 |  |
+| setQuiet | 69 | function | 1 |  |
+
+### lib/bot/stats.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **dayNumbers** | 14 | function | 2 | One Kyiv day, `back` days ago. |
+| **change** | 34 | function | 1 |  |
+| trend | 41 | function | 1 |  |
+| report | 43 | function | 1 |  |
+| **dailyReport** | 66 | function | 1 | The daily summary: in the morning about yesterday, later about today. |
+| **counters** | 91 | function | 2 | What is waiting, by the rights of this person; a section they may not see counts as zero. |
+| **waiting** | 102 | function | 2 |  |
+
+### lib/bot/system.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| state | 11 | function | 1 |  |
+| errors | 52 | function | 1 |  |
+| best | 65 | function | 1 | Buyers of the last 90 days who spent the most. |
+
+### lib/bot/ui.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **cut** | 17 | function | 22 |  |
+| **btn** | 19 | function | 36 |  |
+| **link** | 22 | function | 4 |  |
+| **chunk** | 24 | function | 9 |  |
+| **lines** | 28 | function | 24 | Lines are dropped whole, so a tag is never cut in two. |
+| **pager** | 41 | function | 2 | ‹ 2/5 › under a list; empty when everything fits. |
+| **keyboard** | 52 | function | 3 |  |
+| **uah** | 56 | function | 12 |  |
+| **when** | 59 | function | 9 |  |
+| **kyivDay** | 62 | function | 6 | YYYY-MM-DD in Kyiv. |
+| **kyivClock** | 63 | function | 3 |  |
+| **idOf** | 66 | function | 17 | A positive database id, or 0. |
+
+### lib/staff-context.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **actAs** | 11 | function | 2 | Runs `work` as this staff member, without a browser session: every server action called inside checks their permissions and signs the journ… |
+| **actingStaff** | 13 | function | 2 |  |
+
 ## chat — Онлайн-чат
 
 ### app/actions/chat.ts
@@ -2759,10 +2952,14 @@
 | **closeChat** | 24 | function | 1 |  |
 | **deleteChat** | 29 | function | 1 |  |
 | **getChatSetup** | 38 | function | 1 |  |
-| **connectChatBot** | 57 | function | 1 |  |
-| **addChatOperator** | 62 | function | 1 |  |
-| **setChatOperatorActive** | 73 | function | 1 |  |
-| **removeChatOperator** | 78 | function | 1 |  |
+| **connectChatBot** | 62 | function | 1 |  |
+| **addChatOperator** | 67 | function | 1 |  |
+| **setChatOperatorActive** | 78 | function | 1 |  |
+| **removeChatOperator** | 83 | function | 1 |  |
+| me | 92 | function | 3 |  |
+| **getMyBot** | 99 | function | 1 |  |
+| **linkMyBot** | 109 | function | 1 | A link for the bot, good for half an hour and one use. |
+| **unlinkMyBot** | 120 | function | 1 |  |
 
 ### app/admin/chat/page.tsx
 
@@ -2791,7 +2988,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **POST** | 10 | route-handler | 0 | Replies of the chat operators. |
+| **POST** | 11 | route-handler | 0 | The bot: chat operators and staff (lib/bot). |
 
 ### components/chat/chat-alert.tsx
 
@@ -2809,7 +3006,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ChatSection** | 25 | component | 1 | Live chat on the storefront, the operators and their Telegram. |
+| **ChatSection** | 26 | component | 1 | Live chat on the storefront, the operators and their Telegram. |
 
 ### components/shop/chat-panel.tsx
 
@@ -2849,33 +3046,30 @@
 | **createThread** | 21 | function | 1 |  |
 | **addVisitorMessage** | 36 | function | 1 | A new message of the visitor reopens a closed conversation. |
 | **addStaffMessage** | 48 | function | 2 | Null when the conversation is gone or Telegram delivers the same reply again. |
-| **messagesOf** | 69 | function | 2 | The newest 200 messages after `afterId`. |
+| **messagesOf** | 69 | function | 3 | The newest 200 messages after `afterId`. |
 | **markVisitorSeen** | 77 | function | 1 |  |
-| **listThreads** | 84 | function | 2 |  |
-| **countUnread** | 105 | function | 1 | Conversations where the last word is the visitor's and nobody has read it. |
-| **markStaffRead** | 113 | function | 1 |  |
+| **listThreads** | 84 | function | 3 |  |
+| **countUnread** | 105 | function | 2 | Conversations where the last word is the visitor's and nobody has read it. |
+| **markStaffRead** | 113 | function | 2 |  |
 | **closeThread** | 122 | function | 2 |  |
-| **threadInfo** | 127 | function | 2 |  |
+| **threadInfo** | 127 | function | 3 |  |
 
 ### lib/chat/telegram.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **webhookSecret** | 17 | function | 2 | Telegram sends it back with every update, so nobody else can post "replies". |
-| **botToken** | 19 | function | 3 |  |
-| **callBot** | 24 | function | 3 | `error` is Telegram's own words, or 'network'. |
-| toOperators | 40 | function | 2 | Sends to the linked operators and remembers each copy, so that any of them can be answered. |
-| **announceVisitor** | 69 | function | 1 |  |
-| **announceStaff** | 82 | function | 2 | The others see that the visitor is already being helped. |
-| **botStatus** | 95 | function | 2 | With `connect` also points the bot at this shop, unless another program uses it. |
+| **webhookSecret** | 18 | function | 2 | Telegram sends it back with every update, so nobody else can post "replies". |
+| toOperators | 21 | function | 2 | Sends to everybody who answers the chat and remembers each copy, so that any of them can be answered. |
+| **announceVisitor** | 38 | function | 1 |  |
+| **announceStaff** | 51 | function | 2 | The others see that the visitor is already being helped. |
+| **botStatus** | 64 | function | 3 | With `connect` also points the bot at this shop, unless another program uses it. |
 
 ### lib/chat/webhook.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| operatorOf | 21 | function | 1 |  |
-| link | 27 | function | 1 | `/start &lt;code>` from the link in the settings. |
-| **handleUpdate** | 41 | function | 1 | One update of the bot. Strangers get no answer about the shop. |
+| link | 22 | function | 1 | `/start &lt;code>` from the admin center. |
+| **handleUpdate** | 49 | function | 1 | One update of the bot. Only private chats: a group would let every member act. |
 
 ## design — Конструктор витрины
 
@@ -3412,18 +3606,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **listOrders** | 35 | function | 4 |  |
+| **listOrders** | 35 | function | 6 |  |
 | **getOrderStats** | 127 | function | 2 |  |
-| **getOrder** | 140 | function | 2 |  |
+| **getOrder** | 140 | function | 3 |  |
 | **searchProductsForOrder** | 170 | function | 1 | Product search for the order builder. |
 | addHistory | 233 | function | 3 |  |
 | **getOpsQueue** | 243 | function | 1 |  |
 | **bulkUpdateOrderStatus** | 299 | function | 1 |  |
 | **refundOrder** | 328 | function | 1 |  |
 | **createOrder** | 359 | function | 2 |  |
-| **updateOrderStatus** | 599 | function | 3 |  |
-| **updateOrderPayment** | 751 | function | 1 |  |
-| **updateOrderDelivery** | 893 | function | 2 |  |
+| **updateOrderStatus** | 599 | function | 4 |  |
+| **updateOrderPayment** | 751 | function | 2 |  |
+| **updateOrderDelivery** | 893 | function | 3 |  |
 | **updateOrderNote** | 979 | function | 1 |  |
 
 ### app/actions/shop.ts
@@ -3599,19 +3793,19 @@
 |---|--:|---|--:|---|
 | **isOrderStatusTransitionAllowed** | 59 | function | 1 |  |
 | **isPaymentStatusTransitionAllowed** | 80 | function | 1 |  |
-| **getOrderStatusLabel** | 87 | function | 8 | Admin-panel order status label. |
+| **getOrderStatusLabel** | 87 | function | 9 | Admin-panel order status label. |
 | **getOrderStatusOptions** | 92 | function | 2 |  |
-| **getPaymentStatusLabel** | 96 | function | 5 |  |
+| **getPaymentStatusLabel** | 96 | function | 6 |  |
 | **getPaymentStatusOptions** | 101 | function | 2 |  |
-| **getPaymentMethodLabel** | 121 | function | 3 |  |
-| **getDeliveryMethodLabel** | 141 | function | 8 |  |
+| **getPaymentMethodLabel** | 121 | function | 4 |  |
+| **getDeliveryMethodLabel** | 141 | function | 9 |  |
 
 ### lib/orders/attention.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAttentionGroups** | 55 | function | 1 | Orders the shop has to do something about, grouped by reason. |
-| **countAttention** | 80 | function | 1 | Orders on the page; one order can be there for two reasons, but it is counted once. |
+| **getAttentionGroups** | 55 | function | 2 | Orders the shop has to do something about, grouped by reason. |
+| **countAttention** | 80 | function | 2 | Orders on the page; one order can be there for two reasons, but it is counted once. |
 
 ### lib/orders/guest-token.ts
 
@@ -3890,24 +4084,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| attachProductNames | 27 | function | 4 |  |
-| **getReviews** | 40 | function | 1 |  |
-| **getPublicApprovedReviews** | 60 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
-| **getReviewsStats** | 93 | function | 1 |  |
-| requireExistingProduct | 108 | function | 2 |  |
-| parseRating | 117 | function | 1 |  |
-| **createReview** | 122 | function | 1 |  |
-| **setReviewStatus** | 162 | function | 2 |  |
-| **replyToReview** | 172 | function | 2 |  |
-| deletePhotos | 185 | function | 2 | Photos of a customer are used by that one review only. |
-| **removeReviewPhoto** | 192 | function | 1 | Takes one unsuitable photo off a review without rejecting its text. |
-| **deleteReview** | 205 | function | 2 |  |
-| **getQuestions** | 223 | function | 1 |  |
-| **getPublicAnsweredQuestions** | 241 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
-| **getQuestionsStats** | 270 | function | 1 |  |
-| **createQuestion** | 284 | function | 1 |  |
-| **answerQuestion** | 312 | function | 2 |  |
-| **deleteQuestion** | 326 | function | 2 |  |
+| attachProductNames | 29 | function | 4 |  |
+| **getReviews** | 42 | function | 1 |  |
+| **getPublicApprovedReviews** | 62 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
+| **getReviewsStats** | 95 | function | 1 |  |
+| requireExistingProduct | 110 | function | 2 |  |
+| parseRating | 119 | function | 1 |  |
+| **createReview** | 124 | function | 1 |  |
+| **setReviewStatus** | 165 | function | 3 |  |
+| **replyToReview** | 175 | function | 3 |  |
+| deletePhotos | 188 | function | 2 | Photos of a customer are used by that one review only. |
+| **removeReviewPhoto** | 195 | function | 1 | Takes one unsuitable photo off a review without rejecting its text. |
+| **deleteReview** | 208 | function | 2 |  |
+| **getQuestions** | 226 | function | 1 |  |
+| **getPublicAnsweredQuestions** | 244 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
+| **getQuestionsStats** | 273 | function | 1 |  |
+| **createQuestion** | 287 | function | 1 |  |
+| **answerQuestion** | 316 | function | 3 |  |
+| **deleteQuestion** | 330 | function | 3 |  |
 
 ### app/admin/reviews/page.tsx
 
@@ -4442,7 +4636,7 @@
 | **createProduct** | 556 | function | 1 |  |
 | **updateProduct** | 600 | function | 1 |  |
 | **softDeleteProducts** | 672 | function | 1 |  |
-| **setProductsVisibility** | 692 | function | 1 |  |
+| **setProductsVisibility** | 692 | function | 2 |  |
 | **bulkSetProductCharacteristics** | 711 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
 | withSuffix | 773 | function | 1 | Appends a suffix without exceeding the column length. |
 | **duplicateProduct** | 777 | function | 1 |  |
@@ -4454,8 +4648,8 @@
 | **emptyTrash** | 946 | function | 1 |  |
 | uniqueIds | 958 | function | 9 |  |
 | splitVariantProducts | 965 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 983 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 1008 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **updateProductPrice** | 983 | function | 2 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 1008 | function | 2 | Inline stock edit from the products table (single product, absolute value). |
 | **bulkSetProductPrice** | 1070 | function | 1 |  |
 | **bulkSetProductDiscount** | 1104 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
 | **bulkAdjustProductStock** | 1148 | function | 1 |  |
@@ -4872,7 +5066,7 @@
 | keepSecret | 83 | function | 1 |  |
 | writeStoreSettings | 88 | function | 1 |  |
 | validateStoreSettingsInput | 254 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
-| **updateStoreSettings** | 291 | function | 1 |  |
+| **updateStoreSettings** | 291 | function | 2 |  |
 | **clearSiteCache** | 361 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
 | **getGoogleAuthEnabled** | 383 | function | 3 | Whether the "Sign in with Google" button should be shown on the storefront. |
 | **sendTestEmail** | 395 | function | 1 | Sends a test email using the current SMTP settings. |
@@ -5046,7 +5240,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 62 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 65 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -5135,7 +5329,7 @@
 | **fillAuditTemplate** | 30 | function | 15 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
 | **auditLog** | 38 | function | 27 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 42 | function | 1 |  |
-| **auditBy** | 82 | function | 39 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **auditBy** | 82 | function | 40 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
@@ -5147,7 +5341,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 48 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 52 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -5799,7 +5993,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 123 |  |
+| **Button** | 42 | component | 124 |  |
 
 ### components/ui/card.tsx
 
@@ -5943,7 +6137,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **moduleOf** | 42 | function | 1 |  |
+| **moduleOf** | 43 | function | 1 |  |
 
 ### scripts/ai-map.mjs
 
@@ -6034,8 +6228,8 @@
 | **parsePage** | 22 | function | 11 | Safe list page. Infinity / NaN / negatives become fallback (default 1). |
 | **normDays** | 34 | function | 18 | Clamp a dashboard `days` window. |
 | **normLimit** | 40 | function | 7 | Clamp a dashboard `limit` (1..100). |
-| **sanitizeSearch** | 46 | function | 23 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
-| **escapeLikeWildcards** | 55 | function | 12 | Escape LIKE wildcards so a literal `%` or `_` in the search term can't turn into "match everything". |
+| **sanitizeSearch** | 46 | function | 24 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
+| **escapeLikeWildcards** | 55 | function | 13 | Escape LIKE wildcards so a literal `%` or `_` in the search term can't turn into "match everything". |
 | **ilikeEscaped** | 63 | function | 9 | ILIKE with an explicit ESCAPE clause — pair with escapeLikeWildcards() so user-typed `%`/`_` stay literal. |
 | **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
 | **normPageParams** | 85 | function | 11 | Normalize page/pageSize for list actions. |
@@ -6099,7 +6293,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **keepAlive** | 9 | function | 8 | Keeps a fire-and-forget promise running past the response. |
+| **keepAlive** | 9 | function | 10 | Keeps a fire-and-forget promise running past the response. |
 
 ### lib/pem.ts
 
@@ -6129,7 +6323,7 @@
 | **trimQueryJunk** | 62 | function | 1 |  |
 | **stripTags** | 66 | function | 2 |  |
 | **stripScriptAndStyle** | 78 | function | 1 | Drop `&lt;script>` / `&lt;style>` blocks (tags + body) without a backtracking regex. |
-| **escapeHtml** | 106 | function | 2 | For Telegram messages and letters built as HTML. |
+| **escapeHtml** | 106 | function | 3 | For Telegram messages and letters built as HTML. |
 
 ### lib/tracking-codes.ts
 

@@ -228,6 +228,8 @@
    "app/actions/analytics.ts#getProductAnalytics",
    "app/actions/analytics.ts#getProductViewCounts",
    "app/actions/analytics.ts#getCheckoutFunnel",
+   "lib/bot/stats.ts#dayNumbers",
+   "lib/bot/system.ts#state",
    "lib/shop/order-fulfillment.ts#neverFulfilled",
    "scripts/seed-demo-content.mjs#main"
   ],
@@ -1108,6 +1110,7 @@
    "app/actions/ttn.ts#createTtnForOrder",
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/bot/products.ts#productScreen",
    "lib/checkbox.ts#sellPayload",
    "lib/demo-cleanup.ts#deleteDemoRows",
    "lib/notifications.ts#loadOrderNotificationContext",
@@ -1480,6 +1483,11 @@
    "lib/analytics/anomaly.ts#runAnomalyCheck",
    "lib/analytics/ga4.ts#reportGa4Purchase",
    "lib/api/order-lookup.ts#lookupOrderByNumberAndPhone",
+   "lib/bot/orders.ts#customerHistory",
+   "lib/bot/products.ts#productScreen",
+   "lib/bot/stats.ts#dayNumbers",
+   "lib/bot/stats.ts#counters",
+   "lib/bot/system.ts#best",
    "lib/checkbox-queue.ts#queueRefundReceipts",
    "lib/checkbox-queue.ts#retryDueFiscalReceipts",
    "lib/checkbox.ts#loadOrder",
@@ -2546,6 +2554,8 @@
    "app/actions/feedback.ts#getQuestions",
    "app/actions/feedback.ts#getPublicAnsweredQuestions",
    "app/actions/feedback.ts#getQuestionsStats",
+   "lib/bot/reviews.ts#pendingFeedback",
+   "lib/bot/reviews.ts#questionScreen",
    "lib/shop/queries.ts#getAnsweredQuestions"
   ],
   "writtenBy": [
@@ -2667,6 +2677,8 @@
    "app/actions/feedback.ts#getReviewsStats",
    "app/actions/orders.ts#getOpsQueue",
    "app/api/reviews/[id]/photos/route.ts#POST",
+   "lib/bot/reviews.ts#pendingFeedback",
+   "lib/bot/reviews.ts#reviewScreen",
    "lib/design/reviews.ts#getBestReviews",
    "lib/reminders/reviews.ts#requestReviews",
    "lib/shop/queries.ts#getApprovedReviews",
@@ -3015,6 +3027,11 @@
    "app/actions/ttn.ts#createTtnForOrder",
    "app/admin/page.tsx#DashboardPage",
    "app/api/admin/products/export/route.ts#GET",
+   "lib/bot/products.ts#productRows",
+   "lib/bot/products.ts#low",
+   "lib/bot/products.ts#productScreen",
+   "lib/bot/reviews.ts#reviewScreen",
+   "lib/bot/reviews.ts#questionScreen",
    "lib/demo-cleanup.ts#countDemoRows",
    "lib/demo-cleanup.ts#hasOwnProducts",
    "lib/demo-cleanup.ts#deleteDemoRows",
@@ -3181,6 +3198,7 @@
    "app/actions/reminders.ts#requestStockAlert",
    "app/actions/shop.ts#createStorefrontOrder",
    "app/actions/shop.ts#createOneClickOrder",
+   "lib/bot/products.ts#productScreen",
    "lib/products/variant-sku-match.ts#variantSkuMatches",
    "lib/prom/sync.ts#runSyncPromProducts",
    "lib/reminders/stock-alerts.ts#sendStockAlerts",
@@ -4111,7 +4129,7 @@
    "app/actions/users.ts#listRoles",
    "app/actions/users.ts#saveRole",
    "app/actions/users.ts#deleteRole",
-   "lib/session.ts#getAdminUserInner"
+   "lib/session.ts#toAdminUser"
   ],
   "writtenBy": [
    "app/actions/users.ts#saveRole",
@@ -4519,6 +4537,7 @@
   "logicalRefs": [],
   "readBy": [
    "app/(shop)/account/(protected)/verify-email/page.tsx#VerifyEmailPage",
+   "app/actions/chat.ts#getChatSetup",
    "app/actions/db-config.ts#saveDatabaseConfig",
    "app/actions/setup.ts#isSetupNeeded",
    "app/actions/shop-auth.ts#requireVerifiedCurrentEmail",
@@ -4542,7 +4561,8 @@
    "lib/auth.ts#buildAuth",
    "lib/demo-cleanup.ts#deleteUnusedDemoImages",
    "lib/security/login-guard.ts#accountOf",
-   "lib/session.ts#getAdminUserInner",
+   "lib/session.ts#loadStaff",
+   "lib/session.ts#toAdminUser",
    "lib/session.ts#getShopUser",
    "lib/session.ts#mustEnrollTwoFactor",
    "lib/session.ts#staffTwoFactorSatisfied",
@@ -5230,6 +5250,7 @@
    }
   ],
   "readBy": [
+   "lib/bot/system.ts#state",
    "lib/notifications.ts#reapStaleOutboxClaims",
    "lib/notifications.ts#processNotificationOutbox"
   ],
@@ -5324,6 +5345,7 @@
   "drizzle": null,
   "logicalRefs": [],
   "readBy": [
+   "lib/bot/system.ts#state",
    "lib/cron/scheduler.ts#tick",
    "lib/cron/store.ts#getCronJobStates",
    "lib/cron/store.ts#isCronJobEnabled",
@@ -5409,6 +5431,8 @@
   "readBy": [
    "app/actions/error-logs.ts#getErrorLogs",
    "app/actions/error-logs.ts#getErrorLogTags",
+   "lib/bot/system.ts#state",
+   "lib/bot/system.ts#errors",
    "lib/server-errors.ts#persistErrorLog"
   ],
   "writtenBy": [
@@ -5707,6 +5731,7 @@
   "drizzle": "ipBans",
   "logicalRefs": [],
   "readBy": [
+   "lib/bot/system.ts#state",
    "lib/security/ip-bans.ts#load",
    "lib/security/ip-bans.ts#alertOnWave",
    "lib/security/ip-bans.ts#listIpBans"
@@ -5947,6 +5972,7 @@
   "drizzle": null,
   "logicalRefs": [],
   "readBy": [
+   "lib/bot/router.ts#remember",
    "lib/chat/store.ts#findThread",
    "lib/chat/store.ts#addStaffMessage",
    "lib/chat/store.ts#listThreads",
@@ -6073,9 +6099,40 @@
     "name": "created_at",
     "type": "timestamptz",
     "notNull": true
+   },
+   {
+    "name": "user_id",
+    "type": "text",
+    "notNull": false
+   },
+   {
+    "name": "prefs",
+    "type": "jsonb",
+    "notNull": true
+   },
+   {
+    "name": "pending",
+    "type": "jsonb",
+    "notNull": false
+   },
+   {
+    "name": "report_on",
+    "type": "date",
+    "notNull": false
+   },
+   {
+    "name": "link_until",
+    "type": "timestamptz",
+    "notNull": false
    }
   ],
-  "foreignKeys": [],
+  "foreignKeys": [
+   {
+    "column": "user_id",
+    "references": "user.id",
+    "onDelete": "CASCADE"
+   }
+  ],
   "indexes": [
    {
     "name": "link_code (inline)",
@@ -6086,6 +6143,11 @@
     "name": "telegram_chat_id (inline)",
     "unique": true,
     "on": "(telegram_chat_id)"
+   },
+   {
+    "name": "chat_operators_user_key",
+    "unique": true,
+    "on": "(user_id)"
    }
   ],
   "drizzle": null,
@@ -6093,20 +6155,29 @@
   "readBy": [
    "app/actions/chat.ts#getChatSetup",
    "app/actions/chat.ts#addChatOperator",
-   "lib/chat/telegram.ts#toOperators",
-   "lib/chat/webhook.ts#operatorOf",
+   "app/actions/chat.ts#getMyBot",
+   "lib/bot/access.ts#botUser",
+   "lib/bot/access.ts#botUsers",
+   "lib/bot/router.ts#typed",
    "lib/chat/webhook.ts#link"
   ],
   "writtenBy": [
    "app/actions/chat.ts#addChatOperator",
    "app/actions/chat.ts#setChatOperatorActive",
    "app/actions/chat.ts#removeChatOperator",
+   "app/actions/chat.ts#linkMyBot",
+   "app/actions/chat.ts#unlinkMyBot",
+   "lib/bot/access.ts#savePrefs",
+   "lib/bot/notify.ts#sendReports",
+   "lib/bot/router.ts#askFor",
+   "lib/bot/router.ts#typed",
+   "lib/bot/settings.ts#setReport",
    "lib/chat/webhook.ts#link"
   ]
  },
  "chat_telegram_messages": {
   "file": "db/schema.sql",
-  "line": 1210,
+  "line": 1217,
   "columns": [
    {
     "name": "telegram_chat_id",
@@ -6141,11 +6212,11 @@
   "drizzle": null,
   "logicalRefs": [],
   "readBy": [
-   "lib/chat/webhook.ts#handleUpdate"
+   "lib/bot/router.ts#typed"
   ],
   "writtenBy": [
-   "lib/chat/telegram.ts#toOperators",
-   "lib/chat/webhook.ts#handleUpdate"
+   "lib/bot/router.ts#remember",
+   "lib/chat/telegram.ts#toOperators"
   ]
  }
 }

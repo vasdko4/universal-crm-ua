@@ -1203,8 +1203,15 @@ CREATE TABLE IF NOT EXISTS chat_operators (
   telegram_chat_id varchar(32) UNIQUE,
   telegram_name varchar(120),
   is_active boolean NOT NULL DEFAULT true,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- Сотрудник, с правами которого работает бот; пусто = только чат.
+  user_id text REFERENCES "user"(id) ON DELETE CASCADE,
+  prefs jsonb NOT NULL DEFAULT '{}'::jsonb,
+  pending jsonb,
+  report_on date,
+  link_until timestamptz
 );
+CREATE UNIQUE INDEX IF NOT EXISTS chat_operators_user_key ON chat_operators (user_id);
 
 -- Какое сообщение бота к какому диалогу относится: оператор отвечает на него.
 CREATE TABLE IF NOT EXISTS chat_telegram_messages (
