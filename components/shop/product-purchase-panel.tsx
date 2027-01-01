@@ -314,7 +314,7 @@ export function ProductPurchasePanel({
                   <Plus className="size-4" />
                 </Button>
               </div>
-              {(!hasVariants || selectedVariant) && available && (
+              {(!hasVariants || selectedVariant) && available && !isPreorder && (
                 <span
                   className={cn(
                     'whitespace-nowrap text-sm',
