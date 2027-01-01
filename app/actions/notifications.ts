@@ -9,6 +9,8 @@ import { isRateLimited } from '@/lib/api/rate-limit'
 const TELEGRAM_BOT_TOKEN_RE = /^\d+:[A-Za-z0-9_-]{30,}$/
 // Chat id: a user id, or a negative group/supergroup id.
 const TELEGRAM_CHAT_ID_RE = /^-?\d+$/
+// A public channel goes by its name.
+const TELEGRAM_CHANNEL_RE = /^@[A-Za-z]\w{3,31}$/
 
 /**
  * Sends a test message to verify the stored Telegram bot token + chat id.
@@ -31,7 +33,8 @@ export async function sendTestTelegram(): Promise<{ success: boolean; error?: st
   if (!botToken || !chatId) {
     return { success: false, error: 'Укажите токен бота и Chat ID' }
   }
-  if (!TELEGRAM_BOT_TOKEN_RE.test(botToken) || !TELEGRAM_CHAT_ID_RE.test(chatId)) {
+  const knownChat = TELEGRAM_CHAT_ID_RE.test(chatId) || TELEGRAM_CHANNEL_RE.test(chatId)
+  if (!TELEGRAM_BOT_TOKEN_RE.test(botToken) || !knownChat) {
     return { success: false, error: 'Невірний формат токена бота або Chat ID' }
   }
   const ok = await sendTelegramMessage(

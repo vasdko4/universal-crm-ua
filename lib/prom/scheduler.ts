@@ -14,11 +14,13 @@
  */
 
 import { pool } from '@/lib/db'
-import { syncPromProducts } from './sync'
+import { isUsableCronSecret } from '@/lib/cron-auth'
+import { syncPromProducts, type PromSyncResult } from './sync'
 
 const TICK_MS = 60_000
 /** Pause after a failed run (bad token, Prom down) instead of retrying every tick. */
 const RETRY_AFTER_FAILURE_MS = 15 * 60_000
+const FETCH_TIMEOUT_MS = 280_000
 let running = false
 let lastFailureAt = 0
 let started = false
@@ -62,6 +64,29 @@ async function readSchedule(): Promise<PromSchedule | null> {
   }
 }
 
+/**
+ * The storefront cache can be cleared only inside a request, so the sync goes
+ * through its cron endpoint; run from this timer, new prices and stock stayed
+ * invisible until the cache expired (up to an hour). Null = no answer yet.
+ */
+export async function runSync(): Promise<Pick<PromSyncResult, 'ok' | 'summary' | 'reason'> | null> {
+  const secret = process.env.CRON_SECRET
+  if (!isUsableCronSecret(secret)) return syncPromProducts()
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS)
+  try {
+    const res = await fetch(`http://127.0.0.1:${process.env.PORT || '3000'}/api/cron/prom-sync`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      signal,
+    })
+    // 409: another trigger is running it right now.
+    return res.status === 409 ? null : await res.json()
+  } catch (e) {
+    // Only the waiting ends here: the sync goes on, its own lock stops a second one.
+    if (signal.aborted) return null
+    throw e
+  }
+}
+
 async function tick(): Promise<void> {
   if (running) return
   const schedule = await readSchedule()
@@ -72,7 +97,8 @@ async function tick(): Promise<void> {
   // guards this one Node process; the lock guards every instance.
   running = true
   try {
-    const res = await syncPromProducts()
+    const res = await runSync()
+    if (!res) return
     lastFailureAt = res.ok ? 0 : Date.now()
     console.log(`[prom-scheduler] sync finished: ${res.summary ?? res.reason ?? 'done'}`)
   } catch (e) {

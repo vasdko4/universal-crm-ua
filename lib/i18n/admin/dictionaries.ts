@@ -312,6 +312,7 @@ export type AdminDictionary = {
     hidden: string
     inStock: string
     outOfStock: string
+    lowStock: string
     comingSoonBadge: string
     preorderBadge: string
     popular: string
@@ -950,6 +951,7 @@ export type AdminDictionary = {
     updateErrorTitle: string
     updateErrorDesc: string
     updateBackupFailed: string
+    updateBackupRunning: string
     updaterNotConfigured: string
     dbSchemaTitle: string
     dbSchemaDesc: string
@@ -1564,6 +1566,7 @@ export type AdminDictionary = {
     disabledLabel: string
     runNowTitle: string
     runNowConfirm: string
+    stillRunning: string
     toggleError: string
     promManagedNote: string
     promManagedLink: string
@@ -2698,6 +2701,7 @@ const uk: AdminDictionary = {
     hidden: 'Приховані',
     inStock: 'В наявності',
     outOfStock: 'Немає в наявності',
+    lowStock: 'Закінчуються (до 3 шт.)',
     comingSoonBadge: 'Скоро в наявності',
     preorderBadge: 'Передзамовлення',
     popular: 'Популярні',
@@ -3360,6 +3364,7 @@ const uk: AdminDictionary = {
     updateErrorTitle: 'Не вдалося запустити оновлення',
     updateErrorDesc: 'Спробуйте ще раз або оновіть вручну на сервері.',
     updateBackupFailed: 'Не вдалося зробити резервну копію бази, тому оновлення не запущено. Деталі в журналі помилок.',
+    updateBackupRunning: 'Зараз створюється резервна копія бази. Запустіть оновлення через кілька хвилин.',
     updaterNotConfigured: 'Оновлення одним кліком працює лише на Docker-сервері (sidecar UPDATER_URL). На Vercel деплой іде з GitHub — підтягніть main і зачекайте білд, або оновіть вручну.',
     dbSchemaTitle: 'База даних',
     dbSchemaDesc: 'Перевірте та застосуйте актуальну схему бази даних.',
@@ -3980,6 +3985,7 @@ const uk: AdminDictionary = {
     disabledLabel: 'Вимкнено',
     runNowTitle: 'Запустити завдання вручну?',
     runNowConfirm: 'Запустити',
+    stillRunning: 'Завдання ще виконується. Результат з’явиться в таблиці після оновлення сторінки.',
     toggleError: 'Не вдалося змінити стан',
     promManagedNote: 'Керується в',
     promManagedLink: 'Налаштування → Prom.ua',
@@ -5121,6 +5127,7 @@ const ru: AdminDictionary = {
     hidden: 'Скрытые',
     inStock: 'В наличии',
     outOfStock: 'Нет в наличии',
+    lowStock: 'Заканчиваются (до 3 шт.)',
     comingSoonBadge: 'Скоро в наличии',
     preorderBadge: 'Предзаказ',
     popular: 'Популярные',
@@ -5783,6 +5790,7 @@ const ru: AdminDictionary = {
     updateErrorTitle: 'Не удалось запустить обновление',
     updateErrorDesc: 'Попробуйте ещё раз или обновите вручную на сервере.',
     updateBackupFailed: 'Не удалось сделать резервную копию базы, поэтому обновление не запущено. Подробности в журнале ошибок.',
+    updateBackupRunning: 'Сейчас создаётся резервная копия базы. Запустите обновление через несколько минут.',
     updaterNotConfigured: 'Обновление одним кликом работает только на Docker-сервере (sidecar UPDATER_URL). На Vercel деплой идёт с GitHub — подтяните main и дождитесь сборки, или обновите вручную.',
     dbSchemaTitle: 'База данных',
     dbSchemaDesc: 'Проверьте и примените актуальную схему базы данных.',
@@ -6403,6 +6411,7 @@ const ru: AdminDictionary = {
     disabledLabel: 'Выключено',
     runNowTitle: 'Запустить задачу вручную?',
     runNowConfirm: 'Запустить',
+    stillRunning: 'Задача ещё выполняется. Результат появится в таблице после обновления страницы.',
     toggleError: 'Не удалось изменить состояние',
     promManagedNote: 'Управляется в',
     promManagedLink: 'Настройки → Prom.ua',

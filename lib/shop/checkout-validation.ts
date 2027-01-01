@@ -202,6 +202,23 @@ export function mergeCheckoutItems(
   return [...map.values()]
 }
 
+/**
+ * Which variant gives its stock when the shopper had nothing to choose (the
+ * only axis is "Типорозмір"). Written off the product alone, the units came
+ * back at the next save in the admin, where the stock is the sum of variants.
+ * Null when that sum already differs from the product's own stock, or when no
+ * single variant covers the line: then the product's quantity is used.
+ */
+export function stockVariantId(
+  productQuantity: number,
+  variants: { id: number; quantity: number }[],
+  wanted: number,
+): number | null {
+  if (variants.reduce((sum, v) => sum + v.quantity, 0) !== productQuantity) return null
+  const best = variants.reduce<(typeof variants)[number] | null>((a, v) => (a && a.quantity >= v.quantity ? a : v), null)
+  return best && best.quantity >= wanted ? best.id : null
+}
+
 // ---------------------------------------------------------------------------
 // Admin numeric / string validators (catalog fixes, 3.4.89).
 // Limits mirror the columns in lib/db/schema.ts — update both together.

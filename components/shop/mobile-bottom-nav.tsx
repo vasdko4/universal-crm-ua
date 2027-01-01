@@ -129,7 +129,13 @@ export function MobileBottomNav({
               <SheetHeader className="border-b border-border px-4 py-3">
                 <SheetTitle className="text-base">{dict.nav.catalog}</SheetTitle>
               </SheetHeader>
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3">
+              {/* A link to the page already open does not change the path. */}
+              <div
+                className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-3"
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest('a')) setCategoriesOpen(false)
+                }}
+              >
                 <CatalogCategoriesMobile categories={categories} locale={locale} className="flex flex-col gap-3" />
               </div>
             </SheetContent>

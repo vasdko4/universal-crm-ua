@@ -10,9 +10,12 @@ function trimQueryJunk(url) {
 }
 
 const cs = trimQueryJunk(process.env.DATABASE_URL.replace(/([?&])(sslmode|channel_binding)=[^&]*/gi, '$1'))
+const requiresSsl =
+  /[?&]sslmode=(require|verify-ca|verify-full)/.test(process.env.DATABASE_URL) ||
+  /\b(neon\.tech|supabase\.co|amazonaws\.com|render\.com|azure\.com|cockroachlabs\.cloud)\b/.test(process.env.DATABASE_URL)
 const pool = new Pool({
   connectionString: cs,
-  ssl: { rejectUnauthorized: false }, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
+  ssl: requiresSsl ? { rejectUnauthorized: false } : false, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
 })
 
 // Simple seeded PRNG for reproducible data
@@ -137,7 +140,7 @@ async function main() {
         `INSERT INTO articles (title, slug, category_id, excerpt, content, cover_image, author, tags, status, is_featured, views_count, reading_minutes, meta_title, meta_description, published_at, created_at, updated_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'published',$9,$10,$11,$1,$4,$12,$12,NOW())
          ON CONFLICT (slug) DO UPDATE SET cover_image=EXCLUDED.cover_image, content=EXCLUDED.content, excerpt=EXCLUDED.excerpt`,
-        [a.title, a.slug, catBySlug[a.cat] ?? null, a.excerpt, a.content, a.cover, 'Команда магазину', '{}', a.featured, rint(150, 2400), a.minutes, daysAgo(3 + i * 5)],
+        [a.title, a.slug, catBySlug[a.cat] ?? null, a.excerpt, a.content, a.cover, 'Команда магазину', '[]', a.featured, rint(150, 2400), a.minutes, daysAgo(3 + i * 5)],
       )
     }
     console.log('articles upserted:', ARTICLES.length)
@@ -192,7 +195,7 @@ async function main() {
         `INSERT INTO customers (first_name, last_name, phone, email, reliability_score, orders_count, total_turnover, tags, created_at, updated_at)
          VALUES ($1,$2,$3,$4,$5,0,0,$6,$7,$7) RETURNING id`,
         [fn, ln, `+38067${rint(1000000, 9999999)}`, `${fn.toLowerCase()}.${ln.toLowerCase()}${i}@demo.local`,
-         rint(60, 100), rnd() < 0.2 ? '{VIP}' : '{}', daysAgo(rint(10, 120))],
+         rint(60, 100), rnd() < 0.2 ? '["VIP"]' : '[]', daysAgo(rint(10, 120))],
       )
       newCustomers.push(r.rows[0].id)
     }
@@ -224,7 +227,7 @@ async function main() {
       const paid = status === 'done' || status === 'shipped' || rnd() < 0.4
       const o = await client.query(
         `INSERT INTO orders (order_number, status, customer_id, customer_name, customer_phone, customer_email, delivery_method, delivery_city, delivery_branch, payment_method, payment_status, items_total, delivery_cost, discount_total, total, items_count, currency, tags, note, created_at, updated_at)
-         VALUES ($1,$2,$3,$4,$5,$6,'nova_poshta',$7,$8,$9,$10,$11,$12,0,$13,$14,'UAH','{}','demo-seed',$15,$15) RETURNING id`,
+         VALUES ($1,$2,$3,$4,$5,$6,'nova_poshta',$7,$8,$9,$10,$11,$12,0,$13,$14,'UAH','[]','demo-seed',$15,$15) RETURNING id`,
         [String(rint(400000000, 499999999)), status, cust.id, `${cust.first_name} ${cust.last_name ?? ''}`.trim(),
          cust.phone, cust.email, pick(CITIES), `Відділення №${rint(1, 120)}`,
          pick(['online', 'cod', 'online']), paid ? 'paid' : 'unpaid',

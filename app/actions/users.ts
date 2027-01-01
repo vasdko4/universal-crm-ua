@@ -5,7 +5,7 @@ import { asc, eq, sql } from 'drizzle-orm'
 import { getAuth } from '@/lib/auth'
 import { db, pool } from '@/lib/db'
 import { roles } from '@/lib/db/schema'
-import { getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
+import { getAdminUser, mustEnrollTwoFactor, staffTwoFactorSatisfied } from '@/lib/session'
 import { auditBy, auditLog } from '@/lib/audit-log'
 import { GRANTABLE_PERMISSIONS, readPermission, writePermission } from '@/lib/permissions'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -25,7 +25,7 @@ export type AdminUserRow = {
 export async function listUsers(): Promise<AdminUserRow[]> {
   const me = await getAdminUser()
   if (!me || !me.permissions.includes('*')) return []
-  if (!(await staffTwoFactorSatisfied(me.id))) return []
+  if (!(await staffTwoFactorSatisfied(me.id)) || (await mustEnrollTwoFactor(me.id))) return []
   const res = await pool.query(
     `SELECT id, name, email, role, is_active, "createdAt" FROM "user" ORDER BY "createdAt" ASC`,
   )
@@ -54,6 +54,7 @@ async function requireAdminGuard() {
   if (!(await staffTwoFactorSatisfied(me.id))) {
     throw new Error(e.twoFactorRequired)
   }
+  if (await mustEnrollTwoFactor(me.id)) throw new Error('Спочатку увімкніть 2FA')
   return me
 }
 

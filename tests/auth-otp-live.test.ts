@@ -43,6 +43,8 @@ describe.skipIf(!live.available)('codes by e-mail', () => {
     await pool.query('DELETE FROM account')
     await pool.query('DELETE FROM "user"')
     await pool.query('DELETE FROM verification')
+    // Sign-up opens only when the shop has an owner.
+    await pool.query(`INSERT INTO "user" (id, name, email, "emailVerified", role) VALUES ('owner', 'Owner', 'owner@example.com', true, 'admin')`)
     expect((await post('/sign-up/email', { name: 'Buyer', email: EMAIL, password: 'old-password' })).status).toBe(200)
   })
 

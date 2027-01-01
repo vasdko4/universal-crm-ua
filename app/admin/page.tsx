@@ -321,7 +321,7 @@ export default async function DashboardPage() {
               {t.lowStockTitle}
             </h2>
             <Link
-              href="/admin/products?status=out_of_stock"
+              href="/admin/products?status=low_stock"
               className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
             >
               {t.toProducts} <ArrowRight className="size-4" />

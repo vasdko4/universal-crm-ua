@@ -43,11 +43,11 @@ if [[ ! -f .env.local ]]; then
   if command -v openssl >/dev/null; then
     SECRET="$(openssl rand -base64 32)"
     CRON_SECRET_VAL="$(openssl rand -base64 32)"
-    # Portable in-place sed (works on both GNU and BSD/macOS sed).
-    # .env.example has two "replace-me-..." placeholders (BETTER_AUTH_SECRET,
-    # CRON_SECRET) — replace them one at a time, first match each.
-    sed -i.bak "0,/replace-me-with-openssl-rand-base64-32/s##${SECRET}#" .env.local && rm -f .env.local.bak
-    sed -i.bak "0,/replace-me-with-openssl-rand-base64-32/s##${CRON_SECRET_VAL}#" .env.local && rm -f .env.local.bak
+    # By key: a "first match" address (0,/…/) exists only in GNU sed, on macOS
+    # both placeholders stayed in place.
+    sed -i.bak -e "s#^BETTER_AUTH_SECRET=.*#BETTER_AUTH_SECRET=\"${SECRET}\"#" \
+      -e "s#^CRON_SECRET=.*#CRON_SECRET=\"${CRON_SECRET_VAL}\"#" .env.local
+    rm -f .env.local.bak
     ok "Generated BETTER_AUTH_SECRET and CRON_SECRET"
   else
     err "openssl not found — set BETTER_AUTH_SECRET and CRON_SECRET in .env.local manually."

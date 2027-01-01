@@ -9,6 +9,7 @@ vi.mock('@/lib/db', () => ({ db: {}, pool: { query: vi.fn() } }))
 vi.mock('@/lib/session', () => ({
   getAdminUser: vi.fn(),
   staffTwoFactorSatisfied: vi.fn(),
+  mustEnrollTwoFactor: async () => false,
 }))
 vi.mock('@/lib/audit-log', () => ({
   auditLog: vi.fn(),

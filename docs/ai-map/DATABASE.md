@@ -84,8 +84,8 @@ flowchart LR
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 6 |
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
-| [order_history](#order_history) | orderHistory | 6 | 3 | 15 |
-| [order_items](#order_items) | orderItems | 13 | 22 | 5 |
+| [order_history](#order_history) | orderHistory | 6 | 3 | 16 |
+| [order_items](#order_items) | orderItems | 13 | 23 | 5 |
 | [orders](#orders) | orders | 48 | 61 | 24 |
 | [pages](#pages) | pages | 20 | 9 | 4 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
@@ -99,7 +99,7 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 15 | 6 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 18 | 8 |
+| [product_variants](#product_variants) | productVariants | 11 | 21 | 8 |
 | [products](#products) | products | 48 | 73 | 31 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
@@ -344,7 +344,7 @@ flowchart LR
 - Колонки: `id` serial, `order_id` integer, `type` varchar(30), `message` text, `actor` varchar(150)?, `created_at` timestamptz?
 - Логические связи: order_id → orders.id
 - Индексы: `idx_order_history_order_id` (order_id)
-- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#cancelRefundedUnshipped` и ещё 3
+- Пишут: `app/actions/orders.ts#addHistory`, `app/actions/orders.ts#createOrder`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/api/orders/[id]/message/route.ts#POST`, `lib/checkbox.ts#receiptNote`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#flagPaidAfterCancel`, `lib/shop/order-fulfillment.ts#noteShortage` и ещё 4
 - Читают: `app/actions/orders.ts#getOrder`, `lib/delivery/sync-tracking.ts#syncNovaPoshtaTracking`, `lib/payments/settle.ts#flagPaidAfterCancel`
 
 ### order_items
@@ -355,7 +355,7 @@ flowchart LR
 - Логические связи: order_id → orders.id, product_id → products.id, variant_id → product_variants.id
 - Индексы: `idx_order_items_order_id` (order_id); `idx_order_items_product` (product_id)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `lib/demo-cleanup.ts#deleteDemoRows`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 14
+- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 15
 
 ### orders
 
@@ -487,7 +487,7 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations`, `app/actions/prom-import.ts#saveVariants` и ещё 10
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 13
 
 ### products
 

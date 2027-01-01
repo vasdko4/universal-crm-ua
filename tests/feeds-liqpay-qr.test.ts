@@ -70,11 +70,19 @@ describe('IBAN QR payload', () => {
       edrpou: '1234567890',
       purpose: 'Оплата замовлення №1',
     })
-    const lines = payload.split('\n')
+    const read = (link: string) => {
+      expect(link.startsWith('https://bank.gov.ua/qr/')).toBe(true)
+      return Buffer.from(link.slice('https://bank.gov.ua/qr/'.length), 'base64url').toString('utf8')
+    }
+    const lines = read(payload).split('\n')
     expect(lines[0]).toBe('BCD')
     expect(lines[3]).toBe('UCT')
-    expect(lines[5]).toBe('UA1234567890')
-    expect(lines[6]).toBe('UAH499.50')
-    expect(lines[10]).toBe('Оплата замовлення №1')
+    expect(lines[4]).toBe('')
+    expect(lines[5]).toBe('ФОП Тест')
+    expect(lines[6]).toBe('UA1234567890')
+    expect(lines[7]).toBe('UAH499.50')
+    expect(lines[11]).toBe('Оплата замовлення №1')
+    const long = buildIbanQrPayload({ recipientName: 'Ж'.repeat(90), iban: 'UA1', amount: 1, purpose: 'Ж'.repeat(200) })
+    expect(Buffer.byteLength(read(long))).toBeLessThanOrEqual(331)
   })
 })

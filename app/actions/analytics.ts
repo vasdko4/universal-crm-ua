@@ -5,7 +5,7 @@ import { extractProductSlug } from '@/lib/shop/product-path'
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { headers } from 'next/headers'
-import { assertPermission, assertWritePermission, getAdminUser, staffTwoFactorSatisfied } from '@/lib/session'
+import { assertPermission, assertWritePermission, getAdminUser, mustEnrollTwoFactor, staffTwoFactorSatisfied } from '@/lib/session'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { detectBot, botName, resolveVisitorGeo } from '@/lib/analytics/visitor'
 import { isValidTrackPath, normalizeTrackReferrer } from '@/lib/analytics/track-validation'
@@ -31,6 +31,7 @@ import { auditLog } from '@/lib/audit-log'
 import {
   financialOrdersWhere,
   financialPaymentsJoin,
+  itemRefund,
   netItemTotal,
   netOrderTotal,
   ORDER_MONEY_RECEIVED,
@@ -65,6 +66,7 @@ async function assertDashboardOrStatistics() {
   // and this was the only getAdminUser caller without a 2FA check —
   // assertPermission/assertWritePermission enforce it everywhere else.
   if (!(await staffTwoFactorSatisfied(user.id))) throw new Error('Потрібен код 2FA')
+  if (await mustEnrollTwoFactor(user.id)) throw new Error('Спочатку увімкніть 2FA')
   if (!hasPermission(user.permissions, 'dashboard') && !hasPermission(user.permissions, 'statistics')) {
     throw new Error('Немає прав доступу: dashboard/statistics')
   }
@@ -145,7 +147,7 @@ export type StatsSummary = {
   costTotal: number
   /** Net profit: revenue minus purchase costs (закупка). */
   profit: number
-  /** Profit margin as a percentage of revenue. */
+  /** Profit as a percentage of the revenue it was counted from (lines with a known cost). */
   profitMargin: number
   /** Order items sold in the period with no cost snapshot — their profit
    *  is unknown, so they are excluded from `profit` (not silently priced
@@ -264,13 +266,7 @@ export async function getStatsSummary(
         COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS revenue,
         COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')} AND ${moneyReceivedWhere('o')}), 0)::float AS received,
         COUNT(*) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')})::int AS prev_orders,
-        COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_revenue,
-        -- Refunded sums for the profit query below: profit nets the same
-        -- partial refunds (its item sums cannot be allocated per line).
-        -- Only partially_refunded orders contribute — fully-refunded ones
-        -- are excluded by the predicate, so nothing is subtracted twice.
-        COALESCE(SUM(p.refunded_amount) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS refunded,
-        COALESCE(SUM(p.refunded_amount) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_refunded
+        COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_revenue
        FROM orders o
        ${financialPaymentsJoin('o', 'p')}
        WHERE ${financialOrdersWhere('o')}
@@ -299,36 +295,28 @@ export async function getStatsSummary(
   // snapshot (falls back to the product's current cost for older orders).
   const profitRes = await pool.query(
     `SELECT
-      COALESCE(SUM(${netItemTotal('oi', 'o')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS items_revenue,
+      -- Revenue the profit was made on, for the margin: lines with a known cost only.
+      COALESCE(SUM(${netItemTotal('oi', 'o')} - ${itemRefund('oi', 'o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')} AND oi.cost_price IS NOT NULL), 0)::float AS items_revenue,
       -- Profit uses ONLY the cost snapshot stored on the order item.
       -- Falling back to the product's CURRENT cost (the old behaviour)
       -- silently rewrote history whenever a purchase price changed; items
       -- without a snapshot are excluded from profit and counted below.
       COALESCE(SUM(oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS cost_total,
-      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS profit,
-      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_profit,
+      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity - ${itemRefund('oi', 'o', 'p')}) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')}), 0)::float AS profit,
+      COALESCE(SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity - ${itemRefund('oi', 'o', 'p')}) FILTER (WHERE o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval) AND o.created_at < ${kyivWindowStart('$1')}), 0)::float AS prev_profit,
       COUNT(*) FILTER (WHERE o.created_at >= ${kyivWindowStart('$1')} AND oi.cost_price IS NULL)::int AS cost_unknown_items
      FROM order_items oi
      JOIN orders o ON o.id = oi.order_id
+     ${financialPaymentsJoin('o', 'p')}
      -- Audit P1, 3.4.96: fully-refunded orders are excluded (their items
-     -- are not sales); partial refunds cannot be allocated to lines, so
-     -- the refunded sums from the orders query above are subtracted from
-     -- profit in JS instead — see the profit computation below.
+     -- are not sales); a partial refund is spread over the lines by price.
      WHERE ${financialOrdersWhere('o')}
        AND o.created_at >= (${kyivWindowStart('$1')} - ($1 || ' days')::interval)`,
     [days],
   )
   const pr = profitRes.rows[0]
   const costTotal = pr.cost_total ?? 0
-  // Partial refunds are money back without a matching cost reversal
-  // (per-line refund amounts are not tracked): the order-level revenue
-  // figures above are already net, so profit nets here too. Fully-refunded
-  // orders are excluded from the profit query itself by the financial
-  // predicate, and `refunded` only sums partially_refunded ones — so
-  // nothing is subtracted twice.
-  const refunded = r.refunded ?? 0
-  const prevRefunded = r.prev_refunded ?? 0
-  const profit = (pr.profit ?? 0) - refunded
+  const profit = pr.profit ?? 0
   const itemsRevenue = pr.items_revenue ?? 0
 
   const pageViews = r.page_views ?? 0
@@ -356,10 +344,7 @@ export async function getStatsSummary(
     receivedRevenue: r.received ?? 0,
     costTotal,
     profit,
-    // Margin against net revenue: the numerator (profit) is already net of
-    // partial refunds, so the denominator must be too.
-    profitMargin:
-      itemsRevenue - refunded > 0 ? (profit / (itemsRevenue - refunded)) * 100 : 0,
+    profitMargin: itemsRevenue > 0 ? (profit / itemsRevenue) * 100 : 0,
     visitors,
     // visitor -> paid order (was: orders / pageviews).
     conversionRate: funnel.overallConversion ?? 0,
@@ -379,7 +364,7 @@ export async function getStatsSummary(
       visitors: days * 2 <= TRAFFIC_RETENTION_DAYS ? trend(visitors, r.prev_visitors ?? 0) : null,
       orders: trend(orders, r.prev_orders ?? 0),
       revenue: trend(revenue, r.prev_revenue ?? 0),
-      profit: trend(profit, (pr.prev_profit ?? 0) - prevRefunded),
+      profit: trend(profit, pr.prev_profit ?? 0),
     },
   }
 }
@@ -730,11 +715,7 @@ export async function getRevenueTimeseries(days = 30): Promise<RevenuePoint[]> {
       -- Net revenue (audit P1, 3.4.96): partially-refunded orders count at
       -- total minus refunded_amount; fully-refunded ones never join in.
       COALESCE(SUM(${netOrderTotal('o', 'p')}) FILTER (WHERE o.id IS NOT NULL), 0)::float AS revenue,
-      -- Net profit: per-order item profit minus the order's refunded amount
-      -- (same treatment as getStatsSummary — per-line refunds are not
-      -- tracked). Each order contributes its refund exactly once: the
-      -- orders/payments/lateral joins are all 1:1 per (day, order).
-      COALESCE(SUM(op.profit), 0)::float - COALESCE(SUM(p.refunded_amount), 0)::float AS profit,
+      COALESCE(SUM(op.profit), 0)::float AS profit,
       COUNT(DISTINCT o.id)::int AS orders
      FROM generate_series(
        -- Same window start as every other report (audit P1, 3.4.96): the
@@ -751,7 +732,8 @@ export async function getRevenueTimeseries(days = 30): Promise<RevenuePoint[]> {
      LEFT JOIN LATERAL (
        -- Snapshot-only cost, same rule as getStatsSummary: items without a
        -- cost snapshot contribute no profit instead of today's cost.
-       SELECT SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity) AS profit
+       -- A partial refund is spread over the lines, as in getStatsSummary.
+       SELECT SUM(${netItemTotal('oi', 'o')} - oi.cost_price * oi.quantity - ${itemRefund('oi', 'o', 'p')}) AS profit
        FROM order_items oi
        WHERE oi.order_id = o.id
      ) op ON TRUE
@@ -1082,7 +1064,8 @@ export async function getProductAnalytics(productId: number, days = 30): Promise
         COUNT(*) FILTER (WHERE type = 'product_view')::int AS views,
         COUNT(*) FILTER (WHERE type = 'add_to_cart')::int AS add_to_carts
        FROM analytics_events
-       WHERE product_id = $1 AND created_at >= NOW() - ($2 || ' days')::interval`,
+       -- Bots open every product and would make both rates useless.
+       WHERE product_id = $1 AND NOT is_bot AND created_at >= NOW() - ($2 || ' days')::interval`,
       [productId, days],
     ),
     pool.query(
@@ -1293,7 +1276,7 @@ export async function getCheckoutFunnel(
          COUNT(DISTINCT session_id) FILTER (WHERE type = 'add_to_cart' AND session_id IS NOT NULL)::int AS cart_sessions,
          COUNT(DISTINCT session_id) FILTER (WHERE type = 'pageview' AND session_id IS NOT NULL AND path ~ '^/(uk/|ru/)?checkout(/|$)')::int AS checkout_sessions
        FROM analytics_events
-       WHERE created_at >= $1 AND created_at <= $2`,
+       WHERE created_at >= $1 AND created_at <= $2 AND NOT is_bot`,
       [fromTs, toTs],
     ),
     pool.query(

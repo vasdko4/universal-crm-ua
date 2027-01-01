@@ -989,6 +989,7 @@
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
    "lib/payments/settle.ts#flagPaidAfterCancel",
+   "lib/shop/order-fulfillment.ts#noteShortage",
    "lib/shop/order-fulfillment.ts#cancelRefundedUnshipped",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/promo-usage.ts#recordPromoUsageForOrder",
@@ -1111,6 +1112,7 @@
    "lib/demo-cleanup.ts#deleteDemoRows",
    "lib/notifications.ts#loadOrderNotificationContext",
    "lib/shop/order-fulfillment.ts#adjustStockForOrder",
+   "lib/shop/order-fulfillment.ts#shortageLabel",
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/purchase-count.ts#realPurchaseCountSql",
    "lib/shop/purchase-count.ts#getRealOrdersCount",
@@ -3129,11 +3131,13 @@
   "readBy": [
    "app/actions/admin-search.ts#adminSearch",
    "app/actions/cart.ts#getFreshCartLines",
+   "app/actions/import.ts#updateImportedProduct",
    "app/actions/orders.ts#searchProductsForOrder",
    "app/actions/orders.ts#createOrder",
    "app/actions/products.ts#getProduct",
    "app/actions/products.ts#resolveStock",
    "app/actions/products.ts#syncRelations",
+   "app/actions/products.ts#splitVariantProducts",
    "app/actions/prom-import.ts#saveVariants",
    "app/actions/prom-import.ts#mergeSizeIntoProduct",
    "app/actions/shop.ts#createStorefrontOrder",
@@ -3144,7 +3148,8 @@
    "lib/shop/order-fulfillment.ts#applyOrderFulfillment",
    "lib/shop/queries.ts#withListingSizes",
    "lib/shop/queries.ts#getFeedProducts",
-   "lib/shop/queries.ts#_getProductByWhere"
+   "lib/shop/queries.ts#_getProductByWhere",
+   "scripts/seed-100-products.mjs#main"
   ],
   "writtenBy": [
    "app/actions/products.ts#syncRelations",

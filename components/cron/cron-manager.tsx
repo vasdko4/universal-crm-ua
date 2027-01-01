@@ -108,10 +108,15 @@ export function CronManager({ initial, t }: { initial: CronJobAdminRow[]; t: Cro
   const runNow = async (job: CronJobAdminRow) => {
     if (!window.confirm(t.runNowTitle)) return
     setRunningId(job.id)
-    const res = await runCronJobNow(job.id).catch(() => ({ ok: false, error: dict.common.actionFailed }))
+    const res: Awaited<ReturnType<typeof runCronJobNow>> = await runCronJobNow(job.id).catch(() => ({
+      ok: false,
+      error: dict.common.actionFailed,
+    }))
     setRunningId(null)
     if (!res.ok) {
       toast.error(res.error ?? t.toggleError)
+    } else if (res.stillRunning) {
+      toast.info(t.stillRunning)
     }
     reload()
     router.refresh()

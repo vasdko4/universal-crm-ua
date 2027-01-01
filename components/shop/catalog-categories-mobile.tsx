@@ -141,7 +141,7 @@ export function CatalogCategoriesMobile({
                         width={40}
                         height={40}
                         unoptimized={isProxiedMedia(parent.image)}
-                        className="size-full object-cover"
+                        className="size-full bg-white object-contain"
                       />
                     ) : (
                       <LayoutGrid className="size-5 text-muted-foreground" aria-hidden="true" />

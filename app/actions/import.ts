@@ -72,14 +72,15 @@ async function updateImportedProduct(
     const [current] = await tx
       .select({
         quantity: products.quantity,
-        variantsEnabled: products.variantsEnabled,
+        // Switched on but none created yet: the product still sells by its own price and stock.
+        hasVariants: sql<boolean>`"products"."variants_enabled" AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = "products"."id")`,
         stockStatus: products.stockStatus,
       })
       .from(products)
       .where(eq(products.id, id))
       .for('update')
     if (!current) return
-    if (current.variantsEnabled) {
+    if (current.hasVariants) {
       await tx.update(products).set(values).where(eq(products.id, id))
       return
     }

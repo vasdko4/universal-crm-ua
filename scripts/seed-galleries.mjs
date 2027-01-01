@@ -10,9 +10,12 @@ function trimQueryJunk(url) {
 }
 
 const cs = trimQueryJunk(process.env.DATABASE_URL.replace(/([?&])(sslmode|channel_binding)=[^&]*/gi, '$1'))
+const requiresSsl =
+  /[?&]sslmode=(require|verify-ca|verify-full)/.test(process.env.DATABASE_URL) ||
+  /\b(neon\.tech|supabase\.co|amazonaws\.com|render\.com|azure\.com|cockroachlabs\.cloud)\b/.test(process.env.DATABASE_URL)
 const pool = new Pool({
   connectionString: cs,
-  ssl: { rejectUnauthorized: false }, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
+  ssl: requiresSsl ? { rejectUnauthorized: false } : false, // nosemgrep: javascript.lang.security.audit.ssl-verify-disabled.bypass-tls-verification
 })
 
 // Alternate-angle sets for specific base images (main photo first).
