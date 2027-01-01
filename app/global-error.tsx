@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { recoverFromMissingScript } from '@/lib/stale-version'
 
 export default function GlobalError({
   error,
@@ -10,6 +11,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error('[global-error]', error)
+    recoverFromMissingScript(error)
   }, [error])
 
   const ru =

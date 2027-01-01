@@ -315,6 +315,7 @@ export function ProductPurchasePanel({
         ) : (
           <div className={cn('rounded-xl border border-border bg-muted/50 p-4 text-center text-muted-foreground')}>
             {hasVariants && !selectedVariant ? tp.selectVariant : tp.notAvailable}
+            <FavoriteButton productId={product.id} size="lg" className="mx-auto mt-3" />
           </div>
         )}
 

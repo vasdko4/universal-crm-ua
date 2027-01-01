@@ -9,7 +9,7 @@
 | [i18n](#i18n) | 15 | 10500 | 36 | locale_by_ip, user | db, auth, shared, analytics, security |
 | [setup](#setup) | 10 | 1824 | 33 | categories, delivery_methods, pages, payment_gateways, payment_methods, product_category и ещё 4 | i18n, ui, db, auth, storefront, shared и ещё 4 |
 | [auth](#auth) | 36 | 4835 | 129 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, db, storefront, security, shared и ещё 5 |
-| [security](#security) | 25 | 2963 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, auth, i18n, shared, db, notifications и ещё 2 |
+| [security](#security) | 25 | 2940 | 128 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 2 |
 | [db](#db) | 54 | 6241 | 74 | schema_migrations | system, cron, auth, security, media, shared |
 | [payments](#payments) | 28 | 5675 | 137 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 14 | 2486 | 58 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, settings, auth и ещё 5 |
@@ -19,20 +19,20 @@
 | [promotions](#promotions) | 51 | 9237 | 213 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 9 |
 | [notifications](#notifications) | 7 | 1512 | 37 | notification_outbox, order_history | security, db, settings, shared, system, orders и ещё 7 |
 | [cron](#cron) | 9 | 864 | 23 | cron_jobs | db, ui, i18n, system, shared, security и ещё 5 |
-| [cart](#cart) | 15 | 4223 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, settings и ещё 15 |
+| [cart](#cart) | 15 | 4233 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, settings и ещё 15 |
 | [orders](#orders) | 29 | 7068 | 107 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
-| [customers](#customers) | 28 | 2883 | 66 | customer_contacts, customers, user_addresses, user_favorites | i18n, shared, ui, storefront, auth, orders и ещё 7 |
+| [customers](#customers) | 28 | 2899 | 67 | customer_contacts, customers, user_addresses, user_favorites | i18n, shared, ui, storefront, auth, orders и ещё 7 |
 | [reviews](#reviews) | 14 | 1977 | 51 | product_questions, product_reviews | shared, ui, security, i18n, storefront, auth и ещё 3 |
 | [content](#content) | 20 | 3352 | 59 | article_categories, articles, pages | ui, i18n, shared, db, auth, security и ещё 6 |
 | [media](#media) | 18 | 1673 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
-| [catalog](#catalog) | 65 | 11898 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
+| [catalog](#catalog) | 65 | 11915 | 177 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 15 |
 | [settings](#settings) | 24 | 4671 | 65 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 9 |
 | [system](#system) | 16 | 1695 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 53 | 13748 | 223 | — | i18n, shared, ui, catalog, promotions, settings и ещё 12 |
+| [storefront](#storefront) | 55 | 13770 | 225 | — | i18n, shared, ui, catalog, promotions, settings и ещё 12 |
 | [admin](#admin) | 18 | 1733 | 36 | — | i18n, ui, auth, catalog, shared, settings и ещё 7 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 53 | 16538 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 18 | 807 | 50 | categories, customers, order_items, products | i18n, db, storefront, analytics, setup |
+| [devops](#devops) | 53 | 16553 | 54 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [shared](#shared) | 19 | 841 | 54 | categories, customers, order_items, products | i18n, db, storefront, analytics, setup |
 
 ## i18n
 
@@ -137,7 +137,7 @@
 
 - Читает: admin_logs, delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings, user
 - Пишет: delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings
-- Зависит от: ui, auth, i18n, shared, db, notifications, settings, system
+- Зависит от: ui, shared, auth, i18n, db, notifications, settings, system
 - Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, i18n, system, analytics, cron, setup, db, reviews, media, notifications, delivery, prom, settings, feeds
 
 | Файл | Строк | Функций | Описание |
@@ -145,7 +145,7 @@
 | [actions/ip-bans.ts](../../app/actions/ip-bans.ts) | 103 | 4 |  |
 | [ip-bans/page.tsx](../../app/admin/ip-bans/page.tsx) | 18 | 1 |  |
 | [security/ip-bans-manager.tsx](../../components/security/ip-bans-manager.tsx) | 241 | 4 |  |
-| [components/stale-version-notice.tsx](../../components/stale-version-notice.tsx) | 74 | 3 |  |
+| [components/stale-version-notice.tsx](../../components/stale-version-notice.tsx) | 51 | 1 |  |
 | [api/csrf.ts](../../lib/api/csrf.ts) | 91 | 5 |  |
 | [api/rate-limit.ts](../../lib/api/rate-limit.ts) | 219 | 11 |  |
 | [api/safe-image-url.ts](../../lib/api/safe-image-url.ts) | 121 | 5 |  |
@@ -512,7 +512,7 @@
 | [one-click/route.ts](../../app/api/v1/orders/one-click/route.ts) | 83 | 2 |  |
 | [abandoned-carts/abandoned-carts-manager.tsx](../../components/abandoned-carts/abandoned-carts-manager.tsx) | 251 | 6 |  |
 | [shop/cart-drawer.tsx](../../components/shop/cart-drawer.tsx) | 123 | 1 |  |
-| [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 182 | 1 |  |
+| [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 192 | 1 |  |
 | [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1796 | 6 |  |
 | [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 382 | 4 |  |
 | [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 306 | 13 |  |
@@ -598,7 +598,7 @@
 | [shop/favorites-grid.tsx](../../components/shop/favorites-grid.tsx) | 85 | 1 |  |
 | [shop/recently-viewed.tsx](../../components/shop/recently-viewed.tsx) | 48 | 1 |  |
 | [shop/account-orders.ts](../../lib/shop/account-orders.ts) | 2 | 0 | Orders per page of the account history. |
-| [shop/favorites-context.tsx](../../lib/shop/favorites-context.tsx) | 147 | 3 |  |
+| [shop/favorites-context.tsx](../../lib/shop/favorites-context.tsx) | 163 | 4 |  |
 | [shop/recently-viewed.ts](../../lib/shop/recently-viewed.ts) | 37 | 3 | Plain localStorage-backed "recently viewed products" list. |
 
 ## reviews
@@ -735,12 +735,12 @@
 | [products/products-table.tsx](../../components/products/products-table.tsx) | 976 | 2 |  |
 | [products/stock-history.tsx](../../components/products/stock-history.tsx) | 67 | 1 |  |
 | [shop/catalog-categories-mobile.tsx](../../components/shop/catalog-categories-mobile.tsx) | 213 | 1 |  |
-| [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 349 | 1 |  |
-| [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 206 | 1 |  |
+| [shop/catalog-toolbar.tsx](../../components/shop/catalog-toolbar.tsx) | 356 | 1 |  |
+| [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 215 | 1 |  |
 | [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 91 | 1 |  |
 | [shop/product-card.tsx](../../components/shop/product-card.tsx) | 293 | 1 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 451 | 2 |  |
-| [shop/product-purchase-panel.tsx](../../components/shop/product-purchase-panel.tsx) | 359 | 3 |  |
+| [shop/product-purchase-panel.tsx](../../components/shop/product-purchase-panel.tsx) | 360 | 3 |  |
 | [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 89 | 1 |  |
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 74 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
@@ -842,14 +842,15 @@
 |---|--:|--:|---|
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
 | [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 169 | 1 |  |
+| [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 582 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
 | [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2178 | 0 |  |
-| [app/error.tsx](../../app/error.tsx) | 60 | 2 |  |
-| [app/global-error.tsx](../../app/global-error.tsx) | 28 | 1 |  |
+| [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
+| [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
 | [app/globals.css](../../app/globals.css) | 1504 | 0 |  |
 | [app/layout.tsx](../../app/layout.tsx) | 140 | 2 |  |
-| [app/not-found.tsx](../../app/not-found.tsx) | 40 | 2 |  |
+| [app/not-found.tsx](../../app/not-found.tsx) | 18 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 350 | 1 |  |
 | [shop/contact-widget.tsx](../../components/shop/contact-widget.tsx) | 158 | 4 |  |
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
@@ -861,6 +862,7 @@
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 125 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 186 | 1 |  |
+| [shop/not-found-message.tsx](../../components/shop/not-found-message.tsx) | 34 | 1 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 318 | 6 |  |
@@ -982,7 +984,7 @@
 | [audits/2026-11-11-powerfox-technical-audit.md](../../docs/audits/2026-11-11-powerfox-technical-audit.md) | 45 | 0 | Powerfox technical audit — 2026-11-11 Scope and evidence |
 | [audits/2026-12-30-project-audit.md](../../docs/audits/2026-12-30-project-audit.md) | 202 | 0 | Аудит проекта, 2026-12-30 |
 | [audits/2026-12-31-admin-audit.md](../../docs/audits/2026-12-31-admin-audit.md) | 118 | 0 | Проверка всей админки по карте и коду — 31.12.2026 |
-| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 522 | 0 | Полный отчёт проверки движка — 31.12.2026 |
+| [audits/2026-12-31-full-audit.md](../../docs/audits/2026-12-31-full-audit.md) | 537 | 0 | Полный отчёт проверки движка — 31.12.2026 |
 | [audits/2026-12-31-map-audit.md](../../docs/audits/2026-12-31-map-audit.md) | 113 | 0 | Проверка по карте 12 ботами — 2026-12-31 |
 | [docs/db-backup.md](../../docs/db-backup.md) | 163 | 0 | Database backups |
 | [docs/secret-rotation.md](../../docs/secret-rotation.md) | 74 | 0 | Ротация секретов: BETTER_AUTH_SECRET и APP_ENCRYPTION_KEY Почему два ключа |
@@ -1039,6 +1041,7 @@
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |
 | [lib/keep-alive.ts](../../lib/keep-alive.ts) | 16 | 1 |  |
 | [lib/pem.ts](../../lib/pem.ts) | 13 | 1 | Rebuilds the line breaks of a PEM key. |
+| [lib/stale-version.ts](../../lib/stale-version.ts) | 34 | 4 | A page of the previous version is open: getting a current copy of it. |
 | [lib/text.ts](../../lib/text.ts) | 103 | 9 | Linear string helpers — no backtracking regex (Sonar S8786). |
 | [lib/tracking-codes.ts](../../lib/tracking-codes.ts) | 5 | 1 | What the owner pastes for Search Console: the code itself or the whole meta tag. |
 | [lib/utils.ts](../../lib/utils.ts) | 6 | 1 |  |

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2277. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2282. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -533,9 +533,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| openFreshCopy | 19 | function | 1 | A plain reload is not enough behind Cloudflare with a "cache everything" rule: it returns the same old page. |
-| mayReload | 26 | function | 1 | True once per ten minutes, so that a page which stays broken does not reload forever. |
-| **StaleVersionNotice** | 42 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
+| **StaleVersionNotice** | 19 | component | 1 | A tab opened before an update calls server functions the new version does not have; Next.js answers 409 and the button silently does nothin… |
 
 ### lib/api/csrf.ts
 
@@ -3058,9 +3056,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readGuestIds | 33 | function | 1 |  |
-| **FavoritesProvider** | 45 | component | 1 |  |
-| **useFavorites** | 143 | hook | 4 |  |
+| readIds | 35 | function | 2 |  |
+| readGuestIds | 47 | function | 1 |  |
+| **FavoritesProvider** | 49 | component | 1 |  |
+| **useFavorites** | 159 | hook | 4 |  |
 
 ### lib/shop/recently-viewed.ts
 
@@ -4307,6 +4306,12 @@
 |---|--:|---|--:|---|
 | **ShopLayout** | 48 | component | 0 |  |
 
+### app/(shop)/not-found.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ShopNotFound** | 4 | component | 0 | A missing product, category or page keeps the header, the search and the footer. |
+
 ### app/(shop)/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4318,14 +4323,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRuPath | 7 | function | 1 |  |
-| **ErrorPage** | 34 | component | 0 |  |
+| isRuPath | 8 | function | 1 |  |
+| **ErrorPage** | 35 | component | 0 |  |
 
 ### app/global-error.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GlobalError** | 5 | component | 0 |  |
+| **GlobalError** | 6 | component | 0 |  |
 
 ### app/layout.tsx
 
@@ -4338,8 +4343,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 7 | function | 0 |  |
-| **NotFound** | 15 | component | 0 |  |
+| **generateMetadata** | 4 | function | 0 |  |
+| **NotFound** | 12 | component | 0 |  |
 
 ### components/shop/addresses-manager.tsx
 
@@ -4439,6 +4444,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **MobileBottomNav** | 35 | component | 1 | Fixed bottom navigation bar for mobile (Prom.ua style): Home, Catalog, Cart, Favorites and Account. |
+
+### components/shop/not-found-message.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **NotFoundMessage** | 9 | component | 2 | "404" with two ways out: inside the shop frame, or alone for other addresses. |
 
 ### components/shop/profile-form.tsx
 
@@ -5239,6 +5250,15 @@
 |---|--:|---|--:|---|
 | **normalizePem** | 5 | function | 1 | Rebuilds the line breaks of a PEM key. |
 
+### lib/stale-version.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **openFreshCopy** | 9 | function | 3 | A plain reload is not enough behind Cloudflare with a "cache everything" rule: it returns the same old page. |
+| **mayReload** | 16 | function | 2 | True once per ten minutes, so that a page which stays broken does not reload forever. |
+| **isMissingScript** | 27 | function | 2 | The page asks for a script of a build that is no longer on the server. |
+| **recoverFromMissingScript** | 32 | function | 2 | For error pages: whatever was on the screen is gone already, so nobody is asked. |
+
 ### lib/text.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -5263,4 +5283,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 129 |  |
+| **cn** | 4 | function | 130 |  |

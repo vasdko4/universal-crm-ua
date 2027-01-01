@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useOptimistic, useState, useTransition } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
@@ -32,7 +32,10 @@ export function CatalogToolbar({
 }) {
   const router = useRouter()
   const pathname = usePathname()
-  const params = useSearchParams()
+  // The controls follow the click at once; the list comes when the server answers.
+  const [pending, startTransition] = useTransition()
+  const [query, setQuery] = useOptimistic(useSearchParams().toString())
+  const params = new URLSearchParams(query)
   const { dict, locale } = useI18n()
 
   const SORT_OPTIONS = [
@@ -58,7 +61,10 @@ export function CatalogToolbar({
   function navigate(next: URLSearchParams) {
     next.delete('page')
     const qs = next.toString()
-    router.push(qs ? `${pathname}?${qs}` : pathname)
+    startTransition(() => {
+      setQuery(qs)
+      router.push(qs ? `${pathname}?${qs}` : pathname)
+    })
   }
 
   function update(key: string, value: string | null) {
@@ -112,7 +118,7 @@ export function CatalogToolbar({
     : dict.catalog.price
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:sticky lg:top-[var(--header-h,155px)] lg:z-30 lg:bg-card/95 lg:backdrop-blur">
+    <div data-pending={pending || undefined} aria-busy={pending} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:sticky lg:top-[var(--header-h,155px)] lg:z-30 lg:bg-card/95 lg:backdrop-blur [&~*]:transition-opacity data-[pending]:[&~*]:opacity-50">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="text-sm text-muted-foreground">
           {dict.catalog.found}: <span className="font-semibold text-foreground">{total}</span>
@@ -122,7 +128,8 @@ export function CatalogToolbar({
               an accessible name" on the category page); the visible label
               comes from the selected option, which the audit does not count. */}
           <SelectTrigger className="w-52 shrink-0" aria-label={dict.catalog.sort}>
-            <SelectValue />
+            {/* Named here: the library fills it only after the page has started. */}
+            <SelectValue>{SORT_OPTIONS.find((o) => o.value === sort)?.label}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {SORT_OPTIONS.map((o) => (

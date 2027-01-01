@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { isMissingScript, openFreshCopy, recoverFromMissingScript } from '@/lib/stale-version'
 
 function isRuPath(): boolean {
   if (typeof window === 'undefined') return false
@@ -42,6 +43,7 @@ export default function ErrorPage({
 
   useEffect(() => {
     console.error('[app-error]', error)
+    recoverFromMissingScript(error)
   }, [error])
 
   return (
@@ -50,7 +52,7 @@ export default function ErrorPage({
       <h1 className="text-balance text-2xl font-semibold text-foreground">{t.heading}</h1>
       <p className="max-w-md text-pretty text-sm text-muted-foreground">{t.description}</p>
       <div className="flex gap-3">
-        <Button onClick={reset}>{t.retry}</Button>
+        <Button onClick={isMissingScript(error) ? openFreshCopy : reset}>{t.retry}</Button>
         <Button variant="outline" asChild>
           <Link href={t.homeHref}>{t.home}</Link>
         </Button>
