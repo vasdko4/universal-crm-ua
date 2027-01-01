@@ -299,14 +299,13 @@ export default async function HomePage() {
                 <div className="tpl-cat-media relative aspect-square overflow-hidden bg-primary/10">
                   {cat.image ? (
                     <>
-                    <PhotoFill src={cat.image} />
                     <Image
                       src={cat.image}
                       alt=""
                       fill
                       sizes={isClassic ? '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw' : '(max-width: 1024px) 50vw, 320px'}
                       unoptimized={isProxiedMedia(cat.image)}
-                      className={cn('object-contain transition duration-500 group-hover:scale-[1.03]', !room && 'bg-white')}
+                      className="object-cover transition duration-500 group-hover:scale-[1.03]"
                     />
                     </>
                   ) : (
