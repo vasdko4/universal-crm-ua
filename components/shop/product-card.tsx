@@ -3,6 +3,7 @@
 import { preorderTermText } from '@/lib/shop/preorder'
 import Link from 'next/link'
 import Image from 'next/image'
+import { PhotoFill } from '@/components/shop/photo-fill'
 import { LoadingImage } from '@/components/shop/loading-image'
 import { useRouter } from 'next/navigation'
 import { Check, ShoppingCart } from 'lucide-react'
@@ -118,6 +119,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
         <Link href={href} className="tpl-card-photo relative block aspect-square overflow-hidden">
           {primary ? (
             <>
+              <PhotoFill src={cardSrc(primary)} />
               <LoadingImage
                 src={cardSrc(primary)}
                 onFailed={() => dropThumb(primary)}
@@ -178,7 +180,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           {/* «Хіт» is admin-curated; Prom imports leave isPopular unset, and
               a store-wide flag would paint the whole first page as hits. */}
           {product.isPreorder ? (
-            <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium leading-4 text-primary-foreground">
+            <span className="tpl-card-preorder rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium leading-4 text-primary-foreground">
               {dict.product.preorder}
             </span>
           ) : product.isComingSoon ? (
@@ -253,13 +255,13 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           <span
             className={cn(
               'tpl-card-stock text-xs font-medium',
-              product.inStock ? 'text-success' : 'text-muted-foreground',
+              product.isPreorder ? 'text-primary' : product.inStock ? 'text-success' : 'text-muted-foreground',
             )}
           >
             {product.isPreorder
-              ? preorderTermText(product.preorderDays ?? preorderDays, locale)
+              ? preorderTermText(product.preorderDays ?? preorderDays, locale) || (locale === 'ru' ? 'Под заказ' : 'Під замовлення')
               : product.isComingSoon
-              ? ''
+              ? '\u00a0'
               : product.inStock
                 ? locale === 'ru'
                   ? 'В наличии'

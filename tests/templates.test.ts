@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
-import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, homeSectionOrder } from '@/lib/shop/home-layout'
+import { photoShape } from '@/components/shop/photo-fill'
+import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, homeSectionOrder, endCategories, unseenFirst } from '@/lib/shop/home-layout'
 import { templateLayout } from '@/lib/shop/template-layouts'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
 
@@ -230,6 +231,22 @@ describe('first screen products', () => {
   })
 })
 
+describe('layout of an interior shop', () => {
+  const cats = [{ id: 1, parentId: null }, { id: 2, parentId: 1 }, { id: 3, parentId: 1 }, { id: 4, parentId: null }]
+  it('shows the last categories, or the top ones when there are too few', () => {
+    expect(endCategories(cats).map((c) => c.id)).toEqual([2, 3, 4])
+    expect(endCategories(cats.slice(0, 2)).map((c) => c.id)).toEqual([1])
+  })
+  it('puts goods already shown above last', () => {
+    const list = [{ id: 1 }, { id: 2 }, { id: 3 }]
+    expect(unseenFirst(list, [{ id: 1 }], 2)).toEqual([{ id: 2 }, { id: 3 }])
+    expect(unseenFirst(list, list, 2)).toEqual([{ id: 1 }, { id: 2 }])
+  })
+  it('crops only what nobody can notice', () => {
+    expect([photoShape(1.37, 4 / 3), photoShape(0.8, 4 / 3), photoShape(1.97, 4 / 3)]).toEqual(['near', 'tall', 'wide'])
+  })
+})
+
 describe('category tiles', () => {
   it('show the whole photo in a square tile', () => {
     const page = readFileSync('app/(shop)/page.tsx', 'utf8')
@@ -238,7 +255,8 @@ describe('category tiles', () => {
     expect(tile).toContain('object-contain')
     const css = readFileSync('app/(shop)/shop-styles.css', 'utf8')
     for (const [, body] of css.matchAll(/\.tpl-cat-media\s*\{([^}]*)\}/g)) {
-      expect(body).not.toMatch(/aspect-ratio:(?!\s*1;)/)
+      // 4:3 belongs to the card layout that fills the rest of the tile with the photo itself.
+      expect(body).not.toMatch(/aspect-ratio:(?!\s*(1|4 \/ 3);)/)
     }
   })
 })

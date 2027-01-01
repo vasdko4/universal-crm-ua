@@ -206,7 +206,7 @@ export function CatalogToolbar({
           {/* The trigger had no accessible name (axe: "Buttons do not have
               an accessible name" on the category page); the visible label
               comes from the selected option, which the audit does not count. */}
-          <SelectTrigger className={cn('w-52 shrink-0', side && 'lg:w-full')} aria-label={dict.catalog.sort}>
+          <SelectTrigger className={cn('w-40 shrink-0 sm:w-52', side && 'lg:w-full')} aria-label={dict.catalog.sort}>
             {/* Named here: the library fills it only after the page has started. */}
             <SelectValue>{SORT_OPTIONS.find((o) => o.value === sort)?.label}</SelectValue>
           </SelectTrigger>
@@ -232,7 +232,7 @@ export function CatalogToolbar({
         )}
       </div>
 
-      <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', side && 'lg:flex-col lg:items-stretch lg:gap-y-3')}>
+      <div className={cn('flex items-center gap-x-3 gap-y-2 max-sm:-mx-3 max-sm:overflow-x-auto max-sm:px-3 max-sm:py-0.5 max-sm:[scrollbar-width:none] sm:flex-wrap', side && 'lg:flex-col lg:items-stretch lg:gap-y-3')}>
         {side && <div className="hidden lg:block">{priceForm}</div>}
         <Popover
           open={priceOpen}
@@ -259,7 +259,7 @@ export function CatalogToolbar({
           </PopoverContent>
         </Popover>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Switch
             id="in-stock"
             checked={inStock}
@@ -269,7 +269,7 @@ export function CatalogToolbar({
             {dict.catalog.inStockOnly}
           </Label>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Switch
             id="discount-only"
             checked={discount}
@@ -279,6 +279,39 @@ export function CatalogToolbar({
             {dict.catalog.discountOnly}
           </Label>
         </div>
+        {facets.length > 0 && (
+          <div className={cn('contents', onPhone)}>
+            {facets.map((facet) => {
+              const selected = charFilters.filter((f) => f.name === facet.name)
+              const label = facetLabel(facet.name, locale === 'ru' ? 'ru' : 'uk')
+              return (
+                <Popover key={facet.name}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant={selected.length > 0 ? 'default' : 'outline'}
+                      size="sm"
+                      className="h-8 max-w-full shrink-0 gap-1.5"
+                    >
+                      <span className="truncate">{label}</span>
+                      {selected.length > 0 ? ` (${selected.length})` : ''}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    side="bottom"
+                    sideOffset={8}
+                    collisionPadding={12}
+                    avoidCollisions
+                    className="w-56 p-2"
+                  >
+                    <p className="px-1 pb-2 text-sm font-medium text-foreground">{label}</p>
+                    {facetValues(facet)}
+                  </PopoverContent>
+                </Popover>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {side && facets.map((facet, i) => (
@@ -287,40 +320,6 @@ export function CatalogToolbar({
           <div className="pt-2">{facetValues(facet)}</div>
         </details>
       ))}
-      {facets.length > 0 && (
-        <div className={cn('flex flex-wrap items-center gap-2', onPhone)}>
-          {facets.map((facet) => {
-            const selected = charFilters.filter((f) => f.name === facet.name)
-            const label = facetLabel(facet.name, locale === 'ru' ? 'ru' : 'uk')
-            return (
-              <Popover key={facet.name}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant={selected.length > 0 ? 'default' : 'outline'}
-                    size="sm"
-                    className="h-8 max-w-full shrink-0 gap-1.5"
-                  >
-                    <span className="truncate">{label}</span>
-                    {selected.length > 0 ? ` (${selected.length})` : ''}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align="start"
-                  side="bottom"
-                  sideOffset={8}
-                  collisionPadding={12}
-                  avoidCollisions
-                  className="w-56 p-2"
-                >
-                  <p className="px-1 pb-2 text-sm font-medium text-foreground">{label}</p>
-                  {facetValues(facet)}
-                </PopoverContent>
-              </Popover>
-            )
-          })}
-        </div>
-      )}
-
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
           {priceActive && (

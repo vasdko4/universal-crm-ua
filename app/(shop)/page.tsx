@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { ArrowRight, BadgePercent, ChevronRight, Flame, LayoutGrid, Truck, ShieldCheck, CreditCard, Headphones } from 'lucide-react'
 import { ProductCard } from '@/components/shop/product-card'
 import { PromoTimer } from '@/components/shop/promo-timer'
+import { PhotoFill } from '@/components/shop/photo-fill'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { socialHrefs } from '@/lib/shop/contact-links'
@@ -15,7 +16,7 @@ import { getDesign } from '@/lib/design/current'
 import { reader } from '@/lib/design/fields'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
 import { heroTexts } from '@/lib/shop/hero-inherited'
-import { CATEGORY_COLUMNS, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
+import { CATEGORY_COLUMNS, balancedColumns, endCategories, homeRowSize, unseenFirst, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
@@ -33,6 +34,7 @@ import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale, getServerDictionary } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
 import { getCanonicalSiteUrl, toAbsolute } from '@/lib/seo'
+import { cn } from '@/lib/utils'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 
 export const dynamic = 'force-dynamic'
@@ -134,9 +136,10 @@ export default async function HomePage() {
     hideOutOfStock: true as const,
   }
   const chosen = own('hero').ids('products')
-  const [popular, discounted, categories, allProducts, campaign, deal, heroChosen] = await Promise.all([
+  const discountRow = own('discounts').num('count') || HOME_ROW_SIZE
+  const [popular, discountPool, categories, allProducts, campaign, deal, heroChosen] = await Promise.all([
     getPopularProducts(own('popular').num('count') || HOME_ROW_SIZE, locale),
-    getDiscountedProducts(own('discounts').num('count') || HOME_ROW_SIZE, locale),
+    getDiscountedProducts(isClassic ? discountRow : discountRow * 2, locale),
     getShopCategories(locale),
     getCatalogProducts(allProductsParams),
     // Live campaign banner (3.4.103): the soonest-ending active automatic
@@ -145,7 +148,10 @@ export default async function HomePage() {
     getDealOfTheDay(locale),
     chosen.length > 0 ? getProductsByIds(chosen, locale) : [],
   ])
-  const topCategories = categories.filter((cat) => !cat.parentId).slice(0, 12)
+  // The same goods in both rows look like a shop with nothing to sell.
+  const discounted = isClassic ? discountPool : unseenFirst(discountPool, popular, discountRow)
+  const room = layout?.card === 'room'
+  const topCategories = (room ? endCategories(categories) : categories.filter((cat) => !cat.parentId)).slice(0, 12)
   const categoryTiles = topCategories.slice(0, own('categories').num('count') || 12)
 
   // Admin-configured hero content (Настройки → Главная страница) overrides
@@ -189,9 +195,13 @@ export default async function HomePage() {
   )
   // Goods chosen in the constructor first, the best ones after them.
   const heroOwn = heroChosen.filter((p) => p.image).slice(0, 4)
-  const heroProducts = [...heroOwn, ...pickHeroProducts(withPhoto.filter((p) => !heroOwn.some((o) => o.image === p.image)), 4 - heroOwn.length)]
+  // Under a photo over the whole screen: the dearest of the best sellers, usually a set in an interior.
+  const heroPool = layout?.hero === 'room' ? [...popular].filter((p) => p.image).sort((a, b) => b.price - a.price) : withPhoto
+  const heroProducts = [...heroOwn, ...pickHeroProducts(heroPool.filter((p) => !heroOwn.some((o) => o.image === p.image)), 4 - heroOwn.length)]
   const heroPhotos = new Set(heroProducts.map((p) => p.image))
-  const spotlight = withPhoto.find((p) => !heroPhotos.has(p.image) && p.id !== deal?.product.id) ?? null
+  const inRows = new Set([...popular, ...discounted].map((p) => p.id))
+  const spotlightPool = withPhoto.filter((p) => !heroPhotos.has(p.image) && p.id !== deal?.product.id)
+  const spotlight = spotlightPool.find((p) => !inRows.has(p.id)) ?? spotlightPool[0] ?? null
   const hasCustomSlides = (settings?.homeHero?.slides ?? []).some((s) =>
     [s.image, s.href, ...Object.values(s.uk ?? {}), ...Object.values(s.ru ?? {})].some((v) => v?.trim()),
   )
@@ -288,14 +298,17 @@ export default async function HomePage() {
               >
                 <div className="tpl-cat-media relative aspect-square overflow-hidden bg-primary/10">
                   {cat.image ? (
+                    <>
+                    <PhotoFill src={cat.image} />
                     <Image
                       src={cat.image}
                       alt=""
                       fill
                       sizes={isClassic ? '(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 16vw' : '(max-width: 1024px) 50vw, 320px'}
                       unoptimized={isProxiedMedia(cat.image)}
-                      className="bg-white object-contain transition duration-500 group-hover:scale-[1.03]"
+                      className={cn('object-contain transition duration-500 group-hover:scale-[1.03]', !room && 'bg-white')}
                     />
+                    </>
                   ) : (
                     <span className="flex h-full items-center justify-center text-3xl font-bold text-primary">
                       {cat.name.charAt(0).toUpperCase()}
@@ -479,6 +492,7 @@ export default async function HomePage() {
       <section className="tpl-section tpl-section-spotlight mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
         <div className="tpl-spotlight">
           <Link href={lp(`/product/${spotlight.slug}`)} className="tpl-spotlight-media group">
+            <PhotoFill src={spotlight.image} />
             <Image
               src={spotlight.image || '/placeholder.svg'}
               alt={spotlight.name}

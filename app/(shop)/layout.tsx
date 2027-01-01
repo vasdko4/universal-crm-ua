@@ -1,6 +1,7 @@
 import { preorderTerm } from '@/lib/shop/preorder'
 import type React from 'react'
 import { redirect } from 'next/navigation'
+import { PhotoFillProvider } from '@/components/shop/photo-fill'
 import { CartProvider } from '@/lib/shop/cart-context'
 import { socialHrefs } from '@/lib/shop/contact-links'
 import { FavoritesProvider } from '@/lib/shop/favorites-context'
@@ -109,6 +110,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         openCartAfterAdd={settings?.openCartAfterAdd ?? true}
         preorderDays={preorderTerm(design.shop.pdPreorderDays)}
       >
+        <PhotoFillProvider on={layout?.card === 'room'}>
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {design.css && <style dangerouslySetInnerHTML={{ __html: design.css }} />}
@@ -195,6 +197,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           )}
           </AuthDialogProvider>
         </FavoritesProvider>
+        </PhotoFillProvider>
       </CartProvider>
     </LocaleProvider>
   )

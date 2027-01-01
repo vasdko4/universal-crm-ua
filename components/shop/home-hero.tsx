@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react'
 import type { TemplateStyle } from '@/lib/shop/templates'
 import type { HeroLayout } from '@/lib/shop/template-layouts'
 import { SmartLink } from '@/components/shop/blocks/parts'
+import { PhotoFill } from '@/components/shop/photo-fill'
 import { SearchBox } from '@/components/shop/search-box'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { HomeHeroCarousel } from '@/components/shop/home-hero-carousel'
@@ -84,6 +85,7 @@ const HEROES: Record<Exclude<HeroLayout, 'market'>, (props: HeroProps) => ReactN
   index: IndexHero,
   finder: FinderHero,
   fan: FanHero,
+  room: RoomHero,
 }
 
 /** A long title from the settings gets a smaller size, so the buttons stay on the first screen. */
@@ -185,6 +187,8 @@ function Shot({
   const src = imageUrl || product?.image
   if (!src) return null
   const image = (
+    <>
+    {!imageUrl && <PhotoFill src={src} />}
     <Image
       src={src}
       alt={imageUrl ? '' : (product?.name ?? '')}
@@ -196,6 +200,7 @@ function Shot({
       unoptimized={isProxiedMedia(src)}
       className={cn('transition-transform duration-700 group-hover:scale-[1.04]', imageUrl ? 'object-cover' : 'object-contain')}
     />
+    </>
   )
   if (imageUrl || !product) {
     return <div className={cn('tpl-shot relative block overflow-hidden', className)}>{image}</div>
@@ -502,6 +507,31 @@ function MosaicHero({ content, locale, imageUrl, products }: HeroProps) {
           {shown.map((tile, i) => (
             <Shot key={tile.product?.id ?? 'owner'} {...tile} locale={locale} priority={i === 0} caption="price" sizes="(max-width: 1024px) 45vw, 260px" className="tpl-pic aspect-square" />
           ))}
+        </div>
+      )}
+    </Field>
+  )
+}
+
+/* A room over most of the screen, the text beside it; on a phone the photo goes edge to edge. */
+function RoomHero({ content, locale, imageUrl, products }: HeroProps) {
+  const [tile] = heroTiles({ imageUrl, products }, 1)
+  const [star] = products
+  return (
+    <Field name="room" className={cn('tpl-room', !tile && 'tpl-room-plain')}>
+      <HeroCopy content={content} locale={locale} className="tpl-room-copy" />
+      {tile && (
+        <div className="tpl-room-photo">
+          <Shot {...tile} locale={locale} priority sizes="(max-width: 1024px) 100vw, 860px" className="tpl-pic size-full" />
+          {star && (
+            <Link href={localizedPath(`/product/${star.slug}`, locale)} className="tpl-room-tag">
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-1 text-sm">{star.name}</span>
+                <strong className="text-base lg:text-lg">{formatPrice(star.price, star.currency, locale)}</strong>
+              </span>
+              <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
+            </Link>
+          )}
         </div>
       )}
     </Field>
