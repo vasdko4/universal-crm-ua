@@ -12,7 +12,7 @@ const RESERVED = new Set([
   // The rest of the app
   'admin', 'api', 'feed', 'setup', 'sign-in', 'uploads',
   // Folders of public/
-  'icons', 'images', 'products',
+  'brand', 'icons', 'images', 'products',
 ])
 
 export function isReservedPageSlug(slug: string): boolean {

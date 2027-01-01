@@ -169,6 +169,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               festive={Boolean(festive.effect)}
               about={own.text('ftText')}
               hideCategories={own.on('ftNoCats')}
+              // Asked for by the owner: the furniture footer ends with the name of the shop.
+              hidePayments={template.id === 'furniture'}
             />
           </div>
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
