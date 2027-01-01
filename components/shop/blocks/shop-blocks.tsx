@@ -66,9 +66,9 @@ export async function ChosenCategoriesBlock({ v, locale }: BlockProps) {
       <div className={cn(v.str('view') === 'scroll' ? 'blk-scroll' : 'blk-grid blk-grid-phone2')} style={{ '--blk-cols': v.num('columns') } as React.CSSProperties}>
         {chosen.map((c) => (
           <Link key={c.id} href={localizedPath(`/category/${c.slug}`, locale)} className="blk-card group overflow-hidden">
-            <span className="relative block aspect-square bg-white">
+            <span className="relative block aspect-[4/3] bg-white">
               {c.image ? (
-                <Photo src={c.image} sizes="(max-width: 1024px) 50vw, 320px" className="object-contain" />
+                <Photo src={c.image} sizes="(max-width: 1024px) 50vw, 320px" className="object-cover" />
               ) : (
                 <span className="flex h-full items-center justify-center text-4xl font-bold text-neutral-400">{c.name.charAt(0).toUpperCase()}</span>
               )}
