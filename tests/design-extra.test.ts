@@ -38,6 +38,12 @@ describe('code of the owner', () => {
     expect(codeCss('.a { color: red')).toBe('')
   })
 
+  it('is checked quickly however long the code is', () => {
+    const start = performance.now()
+    for (const css of [`url(${' '.repeat(MAX_CODE)}`, 'url(data:image/'.repeat(2000), `"${' '.repeat(MAX_CODE)}"`, '/*'.repeat(MAX_CODE / 2)]) codeProblem(css)
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
   it('cannot close the style element', () => {
     expect(codeCss('.a::before{content:"</style><script>"}')).not.toMatch(/<[/a-z!]/i)
   })

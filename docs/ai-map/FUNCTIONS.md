@@ -3111,8 +3111,8 @@
 | withoutComments | 19 | function | 1 |  |
 | isBalanced | 22 | function | 1 | An unclosed string, comment or block would swallow the rules after it. |
 | **codeProblem** | 42 | function | 2 |  |
-| **codeCss** | 55 | function | 1 | What the page prints; nothing at all when the code is broken. |
-| **cleanCode** | 61 | function | 1 |  |
+| **codeCss** | 56 | function | 1 | What the page prints; nothing at all when the code is broken. |
+| **cleanCode** | 62 | function | 1 |  |
 
 ### lib/design/color.ts
 

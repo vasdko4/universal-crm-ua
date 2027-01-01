@@ -21,7 +21,7 @@
 | [cron](#cron) | 8 | 831 | 22 | cron_jobs | db, ui, i18n, auth, shared, security и ещё 4 |
 | [cart](#cart) | 15 | 4122 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, auth и ещё 14 |
 | [chat](#chat) | 16 | 1325 | 52 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, settings, i18n, db, system и ещё 4 |
-| [design](#design) | 41 | 4424 | 176 | design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 8 |
+| [design](#design) | 41 | 4425 | 176 | design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 8 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3016 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 8 |
 | [reviews](#reviews) | 16 | 2233 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
@@ -609,7 +609,7 @@
 | [blocks/trust-blocks.tsx](../../components/shop/blocks/trust-blocks.tsx) | 151 | 6 |  |
 | [blocks/video-player.tsx](../../components/shop/blocks/video-player.tsx) | 29 | 1 |  |
 | [design/blocks.ts](../../lib/design/blocks.ts) | 420 | 17 |  |
-| [design/code.ts](../../lib/design/code.ts) | 61 | 6 | CSS written by the owner. It goes to the page as it is, so what could leave the style sheet or call another site is refused, not repaired: the owner sees the reason in the editor and the shop keeps w… |
+| [design/code.ts](../../lib/design/code.ts) | 62 | 6 | CSS written by the owner. It goes to the page as it is, so what could leave the style sheet or call another site is refused, not repaired: the owner sees the reason in the editor and the shop keeps w… |
 | [design/color.ts](../../lib/design/color.ts) | 72 | 11 | Colour maths of the constructor: every colour the owner picks must stay readable. |
 | [design/config.ts](../../lib/design/config.ts) | 81 | 2 |  |
 | [design/current.ts](../../lib/design/current.ts) | 69 | 1 |  |
