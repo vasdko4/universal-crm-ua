@@ -59,6 +59,7 @@ describe('prom-sync cron guards (audit #8)', () => {
       'demo-cleanup',
       'expire-pending',
       'notification-retry',
+      'reminders',
       'prom-sync',
     ]) {
       const src = source(`app/api/cron/${id}/route.ts`)

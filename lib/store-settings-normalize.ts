@@ -42,6 +42,14 @@ export type NotificationSettings = {
   telegramEnabled: boolean
   telegramBotToken: string
   telegramChatId: string
+  /** Letters and alerts the cron job `reminders` sends on its own (lib/reminders). */
+  stockAlertEnabled: boolean
+  reviewRequestEnabled: boolean
+  reviewRequestDays: number
+  cartReminderEnabled: boolean
+  cartReminderHours: number
+  lowStockEnabled: boolean
+  lowStockThreshold: number
 }
 
 export type GoogleAuthSettings = {
@@ -318,6 +326,13 @@ export const DEFAULTS: StoreSettingsData = {
     telegramEnabled: false,
     telegramBotToken: '',
     telegramChatId: '',
+    stockAlertEnabled: true,
+    reviewRequestEnabled: true,
+    reviewRequestDays: 5,
+    cartReminderEnabled: true,
+    cartReminderHours: 3,
+    lowStockEnabled: true,
+    lowStockThreshold: 3,
   },
   googleAuth: {
     enabled: false,
@@ -711,6 +726,21 @@ export function projectPublicStoreSettings(s: StoreSettingsData): PublicStoreSet
   }
 }
 
+/** A number field left empty in the form must not turn into "remind at once". */
+export function clampReminders(n: NotificationSettings): NotificationSettings {
+  const int = (value: unknown, min: number, max: number, fallback: number) => {
+    const v = Math.round(Number(value))
+    return value !== '' && value != null && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback
+  }
+  const d = DEFAULTS.notifications
+  return {
+    ...n,
+    reviewRequestDays: int(n.reviewRequestDays, 1, 60, d.reviewRequestDays),
+    cartReminderHours: int(n.cartReminderHours, 1, 48, d.cartReminderHours),
+    lowStockThreshold: int(n.lowStockThreshold, 0, 1000, d.lowStockThreshold),
+  }
+}
+
 /** Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. */
 export function normalizeStoreSettingsRow(row: unknown): StoreSettingsData {
   const src = asRecord(row)
@@ -739,7 +769,7 @@ export function normalizeStoreSettingsRow(row: unknown): StoreSettingsData {
     merchantFeed: mergeObject(DEFAULTS.merchantFeed, col(src, 'merchantFeed', 'merchant_feed')),
     emailSettings: mergeObject(DEFAULTS.emailSettings, col(src, 'emailSettings', 'email_settings')),
     contact: mergeContact(col(src, 'contact', 'contact')),
-    notifications: mergeObject(DEFAULTS.notifications, col(src, 'notifications', 'notifications')),
+    notifications: clampReminders(mergeObject(DEFAULTS.notifications, col(src, 'notifications', 'notifications'))),
     googleAuth: mergeObject(DEFAULTS.googleAuth, col(src, 'googleAuth', 'google_auth')),
     homeHero: mergeHomeHero(col(src, 'homeHero', 'home_hero')),
     homeBenefits: mergeHomeBenefits(col(src, 'homeBenefits', 'home_benefits')),

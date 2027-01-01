@@ -1,3 +1,10 @@
+// The native part of sharp, which file tracing does not see.
+const SHARP_FILES = [
+  './node_modules/.pnpm/@img+sharp-libvips-*/node_modules/@img/**',
+  './node_modules/.pnpm/@img+sharp-linux*/node_modules/@img/**',
+  './node_modules/.pnpm/@img+sharp-linuxmusl*/node_modules/@img/**',
+]
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -49,11 +56,8 @@ const nextConfig = {
     ? {}
     : {
         outputFileTracingIncludes: {
-          '/api/admin/upload': [
-            './node_modules/.pnpm/@img+sharp-libvips-*/node_modules/@img/**',
-            './node_modules/.pnpm/@img+sharp-linux*/node_modules/@img/**',
-            './node_modules/.pnpm/@img+sharp-linuxmusl*/node_modules/@img/**',
-          ],
+          '/api/admin/upload': SHARP_FILES,
+          '/api/reviews/*/photos': SHARP_FILES,
         },
       }),
   outputFileTracingExcludes: {

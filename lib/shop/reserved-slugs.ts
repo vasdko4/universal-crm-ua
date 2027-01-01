@@ -6,7 +6,7 @@
 const RESERVED = new Set([
   // Storefront
   'account', 'articles', 'cart', 'catalog', 'category', 'checkout', 'favorites', 'order', 'p', 'product',
-  'promotions', 'wishlist',
+  'promotions', 'unsubscribe', 'wishlist',
   // Short links and language prefixes (proxy.ts)
   'login', 'register', 'signup', 'ru', 'uk',
   // The rest of the app

@@ -1,4 +1,5 @@
 import type { Locale } from '@/lib/i18n/config'
+import type { AttentionKind } from '@/lib/orders/attention'
 
 /**
  * Admin-center dictionary. Deliberately separate from the storefront
@@ -810,6 +811,20 @@ export type AdminDictionary = {
     telegramChatIdPlaceholder: string
     testButton: string
     testNote: string
+    remindersTitle: string
+    remindersDesc: string
+    remindersMailOff: string
+    stockAlertTitle: string
+    stockAlertDesc: string
+    cartReminderTitle: string
+    cartReminderDesc: string
+    cartReminderLabel: string
+    reviewRequestTitle: string
+    reviewRequestDesc: string
+    reviewRequestLabel: string
+    lowStockAlertTitle: string
+    lowStockAlertDesc: string
+    lowStockAlertLabel: string
     toastTelegramSent: string
     toastTelegramError: string
     convTitle: string
@@ -1458,6 +1473,7 @@ export type AdminDictionary = {
     filterUnansweredTemplate: string
     filterAnsweredTemplate: string
     verifiedPurchase: string
+    removePhotoAria: string
     approveButton: string
     rejectButton: string
     deleteAria: string
@@ -1584,6 +1600,8 @@ export type AdminDictionary = {
     dbBackupDesc: string
     demoCleanupName: string
     demoCleanupDesc: string
+    remindersName: string
+    remindersDesc: string
     backupsTitle: string
     backupsHint: string
     backupsEmpty: string
@@ -1687,6 +1705,13 @@ export type AdminDictionary = {
     toastRemoved: string
     toastNoProduct: string
   }
+  attention: {
+    title: string
+    subtitle: string
+    empty: string
+    more: string
+    kinds: Record<AttentionKind, { title: string; hint: string }>
+  }
   dashboard: {
     welcome: string
     subtitle: string
@@ -1717,6 +1742,7 @@ export type AdminDictionary = {
     queueMissingTtn: string
     queueOverdue: string
     queueReviews: string
+    attention: string
     loadError: string
     tryAgain: string
     onboardingTitle: string
@@ -2500,6 +2526,7 @@ const uk: AdminDictionary = {
     guides: 'Інструкції',
     orders: 'Замовлення',
     abandoned_carts: 'Покинуті кошики',
+    attentionNav: 'Потребує уваги',
     customers: 'Клієнти',
     products: 'Товари',
     categories: 'Категорії',
@@ -3216,6 +3243,20 @@ const uk: AdminDictionary = {
     telegramChatIdPlaceholder: '123456789 або -100123456789 (група)',
     testButton: 'Надіслати тест',
     testNote: 'Тест використовує збережені налаштування — спочатку збережіть токен і Chat ID.',
+    remindersTitle: 'Автоматичні повідомлення',
+    remindersDesc: 'Магазин надсилає їх сам, перевірка кожні 15 хвилин. У кожному листі є посилання «не отримувати».',
+    remindersMailOff: 'Листи вимкнено у вкладці Email, тому покупцям нічого не надсилається.',
+    stockAlertTitle: 'Товар знову в наявності',
+    stockAlertDesc: 'Форма «Повідомити, коли з’явиться» на товарі, якого немає, і лист після надходження',
+    cartReminderTitle: 'Нагадування про кошик',
+    cartReminderDesc: 'Один лист на тиждень тому, хто залишив email і не оформив замовлення. Лише вдень',
+    cartReminderLabel: 'Через скільки годин',
+    reviewRequestTitle: 'Прохання про відгук',
+    reviewRequestDesc: 'Лист після виконаного замовлення. Відгук із листа отримує позначку «Покупку підтверджено»',
+    reviewRequestLabel: 'Через скільки днів',
+    lowStockAlertTitle: 'Низькі залишки в Telegram',
+    lowStockAlertDesc: 'Про кожен товар один раз, доки його не поповнять. Потрібен увімкнений Telegram вище',
+    lowStockAlertLabel: 'Повідомляти, коли залишилось штук',
     toastTelegramSent: 'Тестове повідомлення надіслано в Telegram',
     toastTelegramError: 'Помилка надсилання',
     convTitle: 'Відстеження конверсій',
@@ -3877,6 +3918,7 @@ const uk: AdminDictionary = {
     filterUnansweredTemplate: 'Без відповіді ({n})',
     filterAnsweredTemplate: 'Відповідені ({n})',
     verifiedPurchase: 'Перевірена покупка',
+    removePhotoAria: 'Прибрати фото',
     approveButton: 'Схвалити',
     rejectButton: 'Відхилити',
     deleteAria: 'Видалити',
@@ -4003,6 +4045,8 @@ const uk: AdminDictionary = {
     dbBackupDesc: 'Щоденне резервне копіювання PostgreSQL',
     demoCleanupName: 'Видалення демо-даних',
     demoCleanupDesc: 'Коли в магазині є свої товари, видаляє незмінені демо-товари, порожні демо-категорії та картинки, які ніде не використовуються',
+    remindersName: 'Листи та нагадування',
+    remindersDesc: 'Листи «товар знову в наявності», покинуті кошики, прохання про відгук і повідомлення про низькі залишки в Telegram. Що саме надсилати — у Налаштування → Сповіщення',
     backupsTitle: 'Резервні копії бази',
     backupsHint: 'Копії на цьому сервері. Старші за 10 днів видаляються автоматично.',
     backupsEmpty: 'Копій, створених цим завданням, на сервері немає. Копії системного таймера VPS тут не показуються.',
@@ -4107,6 +4151,24 @@ const uk: AdminDictionary = {
     toastRemoved: 'Прибрано з топу',
     toastNoProduct: "Товар не пов'язаний з каталогом",
   },
+  attention: {
+    title: 'Потребує уваги',
+    subtitle: 'Замовлення, з якими треба щось зробити. Зникають зі списку самі, коли проблему вирішено.',
+    empty: 'Усе гаразд, проблемних замовлень немає.',
+    more: '…та ще {n}',
+    kinds: {
+      paidCancelled: { title: 'Скасовано, але гроші отримано', hint: 'Поверніть гроші покупцю або відновіть замовлення.' },
+      wrongAmount: { title: 'Оплата не збіглася із сумою', hint: 'Шлюз повідомив іншу суму або валюту. Перевірте платіж у кабінеті шлюзу.' },
+      refundStuck: { title: 'Повернення не завершено', hint: 'Шлюз не підтвердив повернення понад годину. Перевірте його статус у замовленні.' },
+      receiptFailed: { title: 'Не пробито чек', hint: 'Відкрийте замовлення й повторіть чек Checkbox.' },
+      parcelReturning: { title: 'Посилка повертається', hint: 'Покупець не забрав. Коли посилка буде у вас, скасуйте замовлення — товар повернеться на склад.' },
+      notStarted: { title: 'Нові замовлення старші за добу', hint: 'Їх ще ніхто не взяв у роботу.' },
+      noTtn: { title: 'Немає ТТН понад 3 дні', hint: 'Замовлення прийнято, але не відправлено.' },
+      stuckInTransit: { title: 'У дорозі понад 7 днів', hint: 'Статус не змінювався тиждень. Перевірте посилку й нагадайте покупцю.' },
+      unpaidRequisites: { title: 'Чекають оплати за реквізитами', hint: 'Понад 3 дні без оплати. Зателефонуйте покупцю або скасуйте.' },
+      letterFailed: { title: 'Не доставлено сповіщення', hint: 'Лист або повідомлення не відправилося після 5 спроб. Зв’яжіться з покупцем самостійно.' },
+    },
+  },
   dashboard: {
     welcome: 'Ласкаво просимо, {name}',
     subtitle: 'Зведення по вашому магазину',
@@ -4137,6 +4199,7 @@ const uk: AdminDictionary = {
     queueMissingTtn: 'Без ТТН',
     queueOverdue: 'Давно в дорозі',
     queueReviews: 'Відгуки',
+    attention: 'Потребує уваги',
     loadError: 'Не вдалося завантажити дані дашборда. Спробуйте ще раз.',
     tryAgain: 'Спробувати ще раз',
     onboardingTitle: 'Запуск магазину',
@@ -4926,6 +4989,7 @@ const ru: AdminDictionary = {
     guides: 'Инструкции',
     orders: 'Заказы',
     abandoned_carts: 'Брошенные корзины',
+    attentionNav: 'Требует внимания',
     customers: 'Клиенты',
     products: 'Товары',
     categories: 'Категории',
@@ -5642,6 +5706,20 @@ const ru: AdminDictionary = {
     telegramChatIdPlaceholder: '123456789 или -100123456789 (группа)',
     testButton: 'Отправить тест',
     testNote: 'Тест использует сохранённые настройки — сначала сохраните токен и Chat ID.',
+    remindersTitle: 'Автоматические сообщения',
+    remindersDesc: 'Магазин отправляет их сам, проверка каждые 15 минут. В каждом письме есть ссылка «не получать».',
+    remindersMailOff: 'Письма отключены во вкладке Email, поэтому покупателям ничего не отправляется.',
+    stockAlertTitle: 'Товар снова в наличии',
+    stockAlertDesc: 'Форма «Сообщить, когда появится» на товаре, которого нет, и письмо после поступления',
+    cartReminderTitle: 'Напоминание о корзине',
+    cartReminderDesc: 'Одно письмо в неделю тому, кто оставил email и не оформил заказ. Только днём',
+    cartReminderLabel: 'Через сколько часов',
+    reviewRequestTitle: 'Просьба об отзыве',
+    reviewRequestDesc: 'Письмо после выполненного заказа. Отзыв из письма получает отметку «Покупка подтверждена»',
+    reviewRequestLabel: 'Через сколько дней',
+    lowStockAlertTitle: 'Низкие остатки в Telegram',
+    lowStockAlertDesc: 'О каждом товаре один раз, пока его не пополнят. Нужен включённый Telegram выше',
+    lowStockAlertLabel: 'Сообщать, когда осталось штук',
     toastTelegramSent: 'Тестовое сообщение отправлено в Telegram',
     toastTelegramError: 'Ошибка отправки',
     convTitle: 'Отслеживание конверсий',
@@ -6303,6 +6381,7 @@ const ru: AdminDictionary = {
     filterUnansweredTemplate: 'Без ответа ({n})',
     filterAnsweredTemplate: 'Отвеченные ({n})',
     verifiedPurchase: 'Проверенная покупка',
+    removePhotoAria: 'Убрать фото',
     approveButton: 'Одобрить',
     rejectButton: 'Отклонить',
     deleteAria: 'Удалить',
@@ -6429,6 +6508,8 @@ const ru: AdminDictionary = {
     dbBackupDesc: 'Ежедневное резервное копирование PostgreSQL',
     demoCleanupName: 'Удаление демо-данных',
     demoCleanupDesc: 'Когда в магазине есть свои товары, удаляет неизменённые демо-товары, пустые демо-категории и картинки, которые нигде не используются',
+    remindersName: 'Письма и напоминания',
+    remindersDesc: 'Письма «товар снова в наличии», брошенные корзины, просьба об отзыве и сообщение о низких остатках в Telegram. Что именно отправлять — в Настройки → Уведомления',
     backupsTitle: 'Резервные копии базы',
     backupsHint: 'Копии на этом сервере. Старше 10 дней удаляются автоматически.',
     backupsEmpty: 'Копий, созданных этим заданием, на сервере нет. Копии системного таймера VPS здесь не показываются.',
@@ -6533,6 +6614,24 @@ const ru: AdminDictionary = {
     toastRemoved: 'Убрано из топа',
     toastNoProduct: 'Товар не связан с каталогом',
   },
+  attention: {
+    title: 'Требует внимания',
+    subtitle: 'Заказы, с которыми нужно что-то сделать. Исчезают из списка сами, когда проблема решена.',
+    empty: 'Всё в порядке, проблемных заказов нет.',
+    more: '…и ещё {n}',
+    kinds: {
+      paidCancelled: { title: 'Отменён, но деньги получены', hint: 'Верните деньги покупателю или восстановите заказ.' },
+      wrongAmount: { title: 'Оплата не совпала с суммой', hint: 'Шлюз сообщил другую сумму или валюту. Проверьте платёж в кабинете шлюза.' },
+      refundStuck: { title: 'Возврат не завершён', hint: 'Шлюз не подтвердил возврат больше часа. Проверьте его статус в заказе.' },
+      receiptFailed: { title: 'Не пробит чек', hint: 'Откройте заказ и повторите чек Checkbox.' },
+      parcelReturning: { title: 'Посылка возвращается', hint: 'Покупатель не забрал. Когда посылка будет у вас, отмените заказ — товар вернётся на склад.' },
+      notStarted: { title: 'Новые заказы старше суток', hint: 'Их ещё никто не взял в работу.' },
+      noTtn: { title: 'Нет ТТН больше 3 дней', hint: 'Заказ принят, но не отправлен.' },
+      stuckInTransit: { title: 'В пути больше 7 дней', hint: 'Статус не менялся неделю. Проверьте посылку и напомните покупателю.' },
+      unpaidRequisites: { title: 'Ждут оплаты по реквизитам', hint: 'Больше 3 дней без оплаты. Позвоните покупателю или отмените.' },
+      letterFailed: { title: 'Не доставлено уведомление', hint: 'Письмо или сообщение не отправилось после 5 попыток. Свяжитесь с покупателем сами.' },
+    },
+  },
   dashboard: {
     welcome: 'Добро пожаловать, {name}',
     subtitle: 'Сводка по вашему магазину',
@@ -6563,6 +6662,7 @@ const ru: AdminDictionary = {
     queueMissingTtn: 'Без ТТН',
     queueOverdue: 'Давно в пути',
     queueReviews: 'Отзывы',
+    attention: 'Требует внимания',
     loadError: 'Не удалось загрузить данные дашборда. Попробуйте ещё раз.',
     tryAgain: 'Попробовать ещё раз',
     onboardingTitle: 'Запуск магазина',

@@ -43,6 +43,7 @@ const PRUNE = [
   { key: 'deletedSessions', sql: `DELETE FROM session WHERE "expiresAt" < NOW()` },
   { key: 'deletedVerifications', sql: `DELETE FROM verification WHERE "expiresAt" < NOW() - INTERVAL '1 day'` },
   { key: 'deletedLocales', sql: `DELETE FROM locale_by_ip WHERE updated_at < NOW() - INTERVAL '90 days'` },
+  { key: 'deletedStockAlerts', sql: `DELETE FROM stock_alerts WHERE COALESCE(sent_at, created_at + INTERVAL '275 days') < NOW() - INTERVAL '90 days'` },
   { key: 'deletedIpBans', sql: `DELETE FROM ip_bans WHERE banned_until < NOW() - INTERVAL '30 days'` },
 ] as const
 

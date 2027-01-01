@@ -116,6 +116,8 @@ export const products = pgTable('products', {
   feedTitleRu: varchar('feed_title_ru', { length: 150 }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+  // Low stock was reported to Telegram; cleared after a restock.
+  lowStockAlertAt: timestamp('low_stock_alert_at', { withTimezone: true }),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
 })
 
@@ -615,8 +617,29 @@ export const productReviews = pgTable('product_reviews', {
   isVerifiedPurchase: boolean('is_verified_purchase').notNull().default(false),
   adminReply: text('admin_reply'),
   helpfulCount: integer('helpful_count').notNull().default(0),
+  /** Photos from the customer, shown after moderation. */
+  images: jsonb('images').$type<string[]>().notNull().default([]),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+})
+
+// "Tell me when it is back": one row is one letter to send (lib/reminders/stock-alerts.ts).
+export const stockAlerts = pgTable('stock_alerts', {
+  id: serial('id').primaryKey(),
+  productId: integer('product_id')
+    .notNull()
+    .references(() => products.id, { onDelete: 'cascade' }),
+  variantId: integer('variant_id'),
+  email: varchar('email', { length: 255 }).notNull(),
+  locale: varchar('locale', { length: 5 }).notNull().default('uk'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+})
+
+// Addresses that asked for no more reminders; order letters are not affected.
+export const mailOptouts = pgTable('mail_optouts', {
+  email: varchar('email', { length: 255 }).primaryKey(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
 // Storefront customer favorites (wishlist). One row per (user, product).
@@ -727,6 +750,8 @@ export const orders = pgTable('orders', {
   // True once stock has been restored for this (cancelled) order, so
   // toggling the status back and forth never double-counts the restock.
   stockRestored: boolean('stock_restored').notNull().default(false),
+  // When the customer was asked for a review (lib/reminders/reviews.ts).
+  reviewRequestAt: timestamp('review_request_at', { withTimezone: true }),
   // Checkbox ПРРО fiscal receipt for this order. fiscalReceiptId is our
   // idempotency UUID (saved before sending, so retries never double-issue);
   // status: pending | done | error; fiscalCode/fiscalUrl from Checkbox.

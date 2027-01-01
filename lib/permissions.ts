@@ -86,6 +86,7 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Продажи',
     items: [
       { href: '/admin/orders', label: 'Замовлення', icon: ShoppingCart, permission: 'orders' },
+      { href: '/admin/attention', label: 'Потребує уваги', icon: TriangleAlert, permission: 'orders', labelKey: 'attentionNav' },
       { href: '/admin/abandoned-carts', label: 'Покинуті кошики', icon: ShoppingBasket, permission: 'abandoned_carts' },
       { href: '/admin/customers', label: 'Клієнти', icon: Users, permission: 'customers' },
     ],

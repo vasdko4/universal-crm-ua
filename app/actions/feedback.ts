@@ -1,6 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { db, pool } from '@/lib/db'
+import { deleteImage } from '@/lib/storage'
 import { productReviews, productQuestions, products } from '@/lib/db/schema'
 import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { revalidatePath, revalidateTag } from 'next/cache'
@@ -74,6 +75,7 @@ export async function getPublicApprovedReviews(params: { page?: number; pageSize
         pros: productReviews.pros,
         cons: productReviews.cons,
         adminReply: productReviews.adminReply,
+        images: productReviews.images,
         createdAt: productReviews.createdAt,
       })
       .from(productReviews)
@@ -179,9 +181,31 @@ export async function replyToReview(id: number, reply: string) {
   return { success: true }
 }
 
+/** Photos of a customer are used by that one review only. */
+async function deletePhotos(urls: string[]) {
+  for (const url of urls) {
+    await deleteImage(url).catch((e) => console.error('[reviews] photo not deleted:', (e as Error).message))
+  }
+}
+
+/** Takes one unsuitable photo off a review without rejecting its text. */
+export async function removeReviewPhoto(id: number, url: string) {
+  await assertWritePermission('reviews')
+  const { rowCount } = await pool.query(
+    `UPDATE product_reviews SET images = images - $2::text, updated_at = NOW() WHERE id = $1 AND images ? $2::text`,
+    [id, url],
+  )
+  if (!rowCount) return { success: false, error: 'Отзыв не найден' }
+  await deletePhotos([url])
+  revalidatePath('/admin/reviews')
+  revalidateTag(CACHE_TAGS.reviews, 'max')
+  return { success: true }
+}
+
 export async function deleteReview(id: number) {
   const user = await assertWritePermission('reviews')
-  await db.delete(productReviews).where(eq(productReviews.id, id))
+  const [gone] = await db.delete(productReviews).where(eq(productReviews.id, id)).returning({ images: productReviews.images })
+  await deletePhotos(gone?.images ?? [])
   void auditBy(user, { action: 'delete', entity: 'review', entityId: id }, 'recordDeleted', { name: `#${id}` })
   revalidatePath('/admin/reviews')
   revalidateTag(CACHE_TAGS.reviews, 'max')

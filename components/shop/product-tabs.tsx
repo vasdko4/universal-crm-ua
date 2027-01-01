@@ -21,8 +21,11 @@ export function ProductTabs({
   reviews,
   reviewCount = reviews.length,
   questions,
+  orderKey,
 }: {
   productId: number
+  /** The visitor came from the review-request letter: open the form at once. */
+  orderKey?: string
   /** Rendered on the server, see ProductDescription. */
   description: ReactNode
   characteristics: Characteristic[]
@@ -34,7 +37,7 @@ export function ProductTabs({
   const { dict } = useI18n()
   const tp = dict.product
   return (
-    <Tabs defaultValue="description" className="w-full">
+    <Tabs id="reviews" defaultValue={orderKey ? 'reviews' : 'description'} className="w-full scroll-mt-28">
       <TabsList className="flex w-full flex-wrap justify-start">
         <TabsTrigger value="description">{tp.description}</TabsTrigger>
         {characteristics.length > 0 && <TabsTrigger value="specs">{tp.characteristics}</TabsTrigger>}
@@ -60,7 +63,7 @@ export function ProductTabs({
       )}
 
       <TabsContent value="reviews" forceMount className={TAB}>
-        <ProductReviews productId={productId} reviews={reviews} total={reviewCount} />
+        <ProductReviews productId={productId} reviews={reviews} total={reviewCount} orderKey={orderKey} />
       </TabsContent>
 
       <TabsContent value="questions" forceMount className={TAB}>

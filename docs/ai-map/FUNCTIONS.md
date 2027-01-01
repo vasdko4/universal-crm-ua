@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2310. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2348. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 91 |  |
+| **useAdminI18n** | 59 | hook | 92 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7215 | function | 53 |  |
+| **getAdminDictionary** | 7315 | function | 54 |  |
 
 ### lib/i18n/client.tsx
 
@@ -52,7 +52,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 50 |  |
+| **useI18n** | 51 | hook | 52 |  |
 
 ### lib/i18n/config.ts
 
@@ -60,7 +60,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 7 |  |
-| **localizedPath** | 23 | function | 78 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 81 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
@@ -70,8 +70,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 1930 | function | 41 |  |
-| **fillTemplate** | 1940 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 1981 | function | 42 |  |
+| **fillTemplate** | 1991 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -98,9 +98,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getLocale** | 18 | function | 53 | Resolves the active locale for the current request (server components / actions / route handlers). |
+| **getLocale** | 18 | function | 54 | Resolves the active locale for the current request (server components / actions / route handlers). |
 | **hasLocaleCookie** | 27 | function | 1 | Whether the visitor has explicitly chosen a locale (drives the first-visit modal). |
-| **getServerDictionary** | 32 | function | 23 |  |
+| **getServerDictionary** | 32 | function | 24 |  |
 
 ### lib/i18n/setup-locale.ts
 
@@ -431,14 +431,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ALL_PERMISSIONS** | 160 | function | 2 |  |
-| **GRANTABLE_PERMISSIONS** | 170 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
-| **isOwner** | 174 | function | 2 |  |
-| **writePermission** | 178 | function | 4 |  |
-| **readPermission** | 182 | function | 4 |  |
-| **hasPermission** | 186 | function | 11 |  |
-| **canWrite** | 203 | function | 5 | Mutating a section: `*` or `{key}:write`. |
-| **permissionForPath** | 214 | function | 1 | Map a path to the permission that guards it. |
+| **ALL_PERMISSIONS** | 161 | function | 2 |  |
+| **GRANTABLE_PERMISSIONS** | 171 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
+| **isOwner** | 175 | function | 2 |  |
+| **writePermission** | 179 | function | 4 |  |
+| **readPermission** | 183 | function | 4 |  |
+| **hasPermission** | 187 | function | 12 |  |
+| **canWrite** | 204 | function | 5 | Mutating a section: `*` or `{key}:write`. |
+| **permissionForPath** | 215 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
 
@@ -458,14 +458,14 @@
 | **mustEnrollTwoFactor** | 325 | function | 7 | True when 2FA is mandatory and this user has not enabled it yet. |
 | **staffTwoFactorSatisfied** | 334 | function | 11 |  |
 | **requireAdmin** | 365 | function | 5 |  |
-| **requirePermission** | 381 | function | 23 | Guard a page by permission. |
+| **requirePermission** | 381 | function | 24 | Guard a page by permission. |
 | **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
 | **assertPermission** | 405 | function | 68 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 415 | function | 4 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 424 | function | 14 |  |
 | **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 440 | function | 100 |  |
+| **assertWritePermission** | 440 | function | 101 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -560,7 +560,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **csrfCheck** | 36 | function | 20 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
+| **csrfCheck** | 36 | function | 21 | Origin-based CSRF guard for state-changing API routes (3.4.109, audit #5). |
 | originOf | 43 | function | 2 |  |
 | **configuredAllowedOrigins** | 52 | function | 1 | Configured public origins, read at call time (mirrors lib/auth.ts trustedOrigins). |
 | matchesAllowedOrigin | 69 | function | 1 |  |
@@ -572,10 +572,10 @@
 |---|--:|---|--:|---|
 | trustedProxyCidrs | 38 | function | 1 | CIDRs the rate limiter trusts as proxies when walking X-Forwarded-For. |
 | isValidIp | 49 | function | 1 |  |
-| **clientIpFromHeaders** | 59 | function | 21 |  |
+| **clientIpFromHeaders** | 59 | function | 22 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
-| **clientIp** | 101 | function | 29 |  |
-| **isRateLimited** | 105 | function | 74 |  |
+| **clientIp** | 101 | function | 30 |  |
+| **isRateLimited** | 105 | function | 76 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 2 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -599,7 +599,7 @@
 |---|--:|---|--:|---|
 | **isUsableCronSecret** | 49 | function | 2 | True when the value is a real secret rather than missing, blank, too short or one of the well-known placeholders shipped in example env fil… |
 | secretsMatch | 59 | function | 1 | Constant-time comparison so a wrong header can't be brute-forced by timing. |
-| **authorizeCronRequest** | 72 | function | 8 | Authorizes a cron request against the configured secret. |
+| **authorizeCronRequest** | 72 | function | 9 | Authorizes a cron request against the configured secret. |
 
 ### lib/http.ts
 
@@ -848,7 +848,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 885 | function | 0 |  |
+| **schemaMigrations** | 910 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -1589,7 +1589,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 57 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
+| **GET** | 58 | route-handler | 0 | Drops storefront analytics_events older than 90 days so `/api/track` cannot grow the table without bound (FIX-32). |
 
 ### app/api/cron/anomaly-alert/route.ts
 
@@ -1702,9 +1702,9 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | numEnv | 44 | function | 1 |  |
-| **readAnomalyConfig** | 49 | function | 2 |  |
+| **readAnomalyConfig** | 49 | function | 3 |  |
 | **kyivHour** | 60 | function | 2 | Current hour (0-23) in the shop timezone. |
-| **isDaytime** | 71 | function | 2 |  |
+| **isDaytime** | 71 | function | 3 |  |
 | **zeroOrderLookbackHours** | 81 | function | 1 | How far back "no orders" has to look so that it covers `zeroOrderHours` of daytime. |
 | **usualOrders** | 94 | function | 1 | Orders a shop with this history normally gets in `zeroOrderHours` of daytime. |
 | **evaluateAnomalies** | 116 | function | 1 |  |
@@ -1843,7 +1843,7 @@
 | **extractBrand** | 159 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
 | **merchantReturnPolicy** | 174 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 192 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 208 | function | 7 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **getPublicSiteUrl** | 208 | function | 8 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -2369,17 +2369,36 @@
 
 ## notifications — Уведомления
 
+### app/(shop)/unsubscribe/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **UnsubscribePage** | 10 | component | 0 | Opened from the last line of a reminder letter. |
+
 ### app/actions/notifications.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **sendTestTelegram** | 25 | function | 1 | Sends a test message to verify the stored Telegram bot token + chat id. |
 
+### app/actions/reminders.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **requestStockAlert** | 16 | function | 1 | Storefront: "tell me when it is back". |
+| **unsubscribe** | 51 | function | 1 | The button on /unsubscribe. |
+
 ### app/api/cron/notification-retry/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 18 | route-handler | 0 | Retries failed order notifications from notification_outbox (audit item 33). |
+
+### app/api/cron/reminders/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 15 | route-handler | 0 | Letters the shop sends on its own: back in stock, abandoned carts, review requests, and the low-stock message to Telegram (lib/reminders/ru… |
 
 ### app/api/email-image/route.ts
 
@@ -2393,18 +2412,36 @@
 |---|--:|---|--:|---|
 | **POST** | 20 | route-handler | 0 |  |
 
+### components/settings/reminders-card.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **RemindersCard** | 14 | component | 1 | What the shop sends on its own, without staff (cron job `reminders`). |
+
+### components/shop/stock-alert-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **StockAlertForm** | 12 | component | 1 | Asks for an address when the product (or the chosen size) is sold out. |
+
+### components/shop/unsubscribe-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **UnsubscribeForm** | 8 | component | 1 |  |
+
 ### lib/mailer.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendMail** | 28 | function | 10 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
+| **sendMail** | 30 | function | 10 | Sends an email using the SMTP settings configured in the admin (Settings → Email). |
 
 ### lib/notifications.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | money | 14 | function | 5 |  |
-| **sendTelegramMessage** | 26 | function | 5 | Sends a Telegram message via the Bot API. |
+| **sendTelegramMessage** | 26 | function | 6 | Sends a Telegram message via the Bot API. |
 | **sendTelegramPhoto** | 55 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
 | escHtml | 93 | function | 2 |  |
 | safeUrl | 107 | function | 1 | URL sanitizer for href/src attributes. |
@@ -2441,6 +2478,68 @@
 | **isValidOrderMessageChannel** | 48 | function | 1 | Runtime allowlist for the channel: an unknown channel used to fall through to `links[channel] ?? |
 | **buildOrderMessage** | 65 | function | 4 |  |
 
+### lib/reminders/carts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **sendCartLetter** | 26 | function | 2 |  |
+| currentLines | 58 | function | 1 | What of a stored cart can still be bought, with the shop's own names and prices. |
+| **remindCarts** | 74 | function | 1 | One letter per address a week, and none to somebody who has bought since. |
+
+### lib/reminders/enabled.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **stockAlertsOn** | 4 | function | 1 | The storefront offers a letter only when the shop is able to send it. |
+
+### lib/reminders/letter.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **letterShop** | 33 | function | 4 |  |
+| **letterMoney** | 44 | function | 2 |  |
+| esc | 47 | function | 1 |  |
+| **renderLetter** | 51 | function | 1 | Names may come from a shopper's own cart: everything is escaped here. |
+| **deliver** | 133 | function | 3 |  |
+
+### lib/reminders/low-stock.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| esc | 7 | function | 1 |  |
+| **reportLowStock** | 10 | function | 1 | One message for all products that ran low since the last check; each is named once until it is restocked. |
+
+### lib/reminders/optout.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| normalize | 4 | function | 3 |  |
+| **signLink** | 7 | function | 4 | Signs a link that arrives by mail; `scope` keeps one kind of link from opening another. |
+| **isSignedLink** | 13 | function | 3 |  |
+| **unsubscribePath** | 20 | function | 1 |  |
+| **isUnsubscribeLink** | 25 | function | 2 |  |
+| **optOut** | 30 | function | 1 | No more reminders and no waiting "back in stock" letters for this address. |
+
+### lib/reminders/reviews.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **reviewKey** | 23 | function | 1 | Goes into the link of the letter and proves that the author bought the product. |
+| **orderForReview** | 26 | function | 1 | The order behind a link from the letter, when it holds this product. |
+| **requestReviews** | 37 | function | 1 |  |
+
+### lib/reminders/run.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **runReminders** | 11 | function | 1 | Everything the shop sends on its own (cron job `reminders`). |
+
+### lib/reminders/stock-alerts.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **sendStockAlerts** | 24 | function | 1 |  |
+
 ## cron — Планировщик
 
 ### app/actions/cron.ts
@@ -2476,7 +2575,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CRON_JOB_IDS** | 80 | function | 0 |  |
+| **CRON_JOB_IDS** | 86 | function | 0 |  |
 
 ### lib/cron/scheduler.ts
 
@@ -2493,17 +2592,17 @@
 |---|--:|---|--:|---|
 | ensureRows | 18 | function | 1 |  |
 | **getCronJobStates** | 35 | function | 1 |  |
-| **isCronJobEnabled** | 63 | function | 9 |  |
+| **isCronJobEnabled** | 63 | function | 10 |  |
 | **setCronJobEnabled** | 75 | function | 1 |  |
 | **cronClock** | 84 | function | 1 | Database time, for `cronErrorRecordedSince`: its clock stamps the runs. |
 | **cronErrorRecordedSince** | 93 | function | 1 | Whether the job itself saved an error after `since`. |
-| **recordCronRun** | 106 | function | 9 |  |
+| **recordCronRun** | 106 | function | 10 |  |
 
 ### lib/cron/with-cron-lock.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withCronLock** | 38 | function | 9 | Run `fn` under the per-job advisory lock. |
+| **withCronLock** | 38 | function | 10 | Run `fn` under the per-job advisory lock. |
 
 ## cart — Корзина и оформление
 
@@ -2525,11 +2624,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| esc | 22 | function | 1 | Cart snapshots (name, item names) are visitor-supplied via the public, unauthenticated saveAbandonedCart action below — never trust them as… |
-| **saveAbandonedCart** | 41 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
-| **getAbandonedCarts** | 117 | function | 1 |  |
-| **sendCartReminder** | 154 | function | 1 | Sends a reminder email to the visitor who abandoned the cart. |
-| **dismissAbandonedCarts** | 320 | function | 1 | Removes carts from the list (e.g. |
+| **saveAbandonedCart** | 30 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
+| **getAbandonedCarts** | 106 | function | 1 |  |
+| **sendCartReminder** | 143 | function | 1 | Sends a reminder email to the visitor who abandoned the cart. |
+| **dismissAbandonedCarts** | 177 | function | 1 | Removes carts from the list (e.g. |
 
 ### app/actions/cart.ts
 
@@ -2673,34 +2771,40 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| needsVariantChoice | 60 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
-| localizedProductName | 64 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
-| cancelUnpaidCheckout | 73 | function | 1 | Online order whose gateway invoice could not be created. |
-| setGuestAccessCookie | 90 | function | 1 |  |
-| guestTokenFromCookie | 106 | function | 1 |  |
-| issueGuestAccessToken | 119 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| isSameShopper | 130 | function | 2 | An idempotency key only repeats the shopper's own submit. |
-| canAccessGuestOrder | 135 | function | 2 |  |
-| actionClientIp | 147 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 154 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 179 | function | 1 |  |
-| getBaseUrl | 189 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 203 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 292 | function | 1 |  |
-| buildIdempotentCheckoutResult | 333 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 387 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1001 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1316 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1326 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1344 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1440 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1444 | function | 4 |  |
-| **getMyOrderSummary** | 1497 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1514 | function | 2 |  |
-| resolveFeedbackProductId | 1542 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1559 | function | 2 |  |
-| **submitQuestion** | 1599 | function | 2 |  |
-| isFeedbackRateLimited | 1630 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 62 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 66 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 75 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 92 | function | 1 |  |
+| guestTokenFromCookie | 108 | function | 1 |  |
+| issueGuestAccessToken | 121 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| isSameShopper | 132 | function | 2 | An idempotency key only repeats the shopper's own submit. |
+| canAccessGuestOrder | 137 | function | 2 |  |
+| actionClientIp | 149 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 156 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 181 | function | 1 |  |
+| getBaseUrl | 191 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 205 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 294 | function | 1 |  |
+| buildIdempotentCheckoutResult | 335 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 389 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1003 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1318 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1328 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1346 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1442 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1446 | function | 4 |  |
+| **getMyOrderSummary** | 1499 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1516 | function | 2 |  |
+| resolveFeedbackProductId | 1544 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1561 | function | 2 |  |
+| **submitQuestion** | 1605 | function | 2 |  |
+| isFeedbackRateLimited | 1636 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+
+### app/admin/attention/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **AttentionPage** | 10 | component | 0 |  |
 
 ### app/admin/orders/[id]/page.tsx
 
@@ -2806,7 +2910,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StatusBadge** | 23 | component | 3 |  |
+| **StatusBadge** | 23 | component | 4 |  |
 | **PaymentBadge** | 34 | component | 2 |  |
 
 ### components/shop/account/order-status-badge.tsx
@@ -2842,6 +2946,13 @@
 | **getPaymentStatusOptions** | 101 | function | 2 |  |
 | **getPaymentMethodLabel** | 121 | function | 3 |  |
 | **getDeliveryMethodLabel** | 141 | function | 8 |  |
+
+### lib/orders/attention.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getAttentionGroups** | 55 | function | 1 | Orders the shop has to do something about, grouped by reason. |
+| **countAttention** | 80 | function | 1 | Orders on the page; one order can be there for two reasons, but it is counted once. |
 
 ### lib/orders/guest-token.ts
 
@@ -3120,22 +3231,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| attachProductNames | 26 | function | 4 |  |
-| **getReviews** | 39 | function | 1 |  |
-| **getPublicApprovedReviews** | 59 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
-| **getReviewsStats** | 91 | function | 1 |  |
-| requireExistingProduct | 106 | function | 2 |  |
-| parseRating | 115 | function | 1 |  |
-| **createReview** | 120 | function | 1 |  |
-| **setReviewStatus** | 160 | function | 2 |  |
-| **replyToReview** | 170 | function | 2 |  |
-| **deleteReview** | 182 | function | 2 |  |
-| **getQuestions** | 199 | function | 1 |  |
-| **getPublicAnsweredQuestions** | 217 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
-| **getQuestionsStats** | 246 | function | 1 |  |
-| **createQuestion** | 260 | function | 1 |  |
-| **answerQuestion** | 288 | function | 2 |  |
-| **deleteQuestion** | 302 | function | 2 |  |
+| attachProductNames | 27 | function | 4 |  |
+| **getReviews** | 40 | function | 1 |  |
+| **getPublicApprovedReviews** | 60 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
+| **getReviewsStats** | 93 | function | 1 |  |
+| requireExistingProduct | 108 | function | 2 |  |
+| parseRating | 117 | function | 1 |  |
+| **createReview** | 122 | function | 1 |  |
+| **setReviewStatus** | 162 | function | 2 |  |
+| **replyToReview** | 172 | function | 2 |  |
+| deletePhotos | 185 | function | 2 | Photos of a customer are used by that one review only. |
+| **removeReviewPhoto** | 192 | function | 1 | Takes one unsuitable photo off a review without rejecting its text. |
+| **deleteReview** | 205 | function | 2 |  |
+| **getQuestions** | 223 | function | 1 |  |
+| **getPublicAnsweredQuestions** | 241 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
+| **getQuestionsStats** | 270 | function | 1 |  |
+| **createQuestion** | 284 | function | 1 |  |
+| **answerQuestion** | 312 | function | 2 |  |
+| **deleteQuestion** | 326 | function | 2 |  |
 
 ### app/admin/reviews/page.tsx
 
@@ -3156,6 +3269,12 @@
 |---|--:|---|--:|---|
 | **GET** | 7 | route-handler | 0 |  |
 | **POST** | 27 | route-handler | 0 |  |
+
+### app/api/reviews/[id]/photos/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **POST** | 18 | route-handler | 0 | One photo for a review that has just been sent and is not moderated yet. |
 
 ### app/api/reviews/[id]/route.ts
 
@@ -3192,15 +3311,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 60 | function | 3 |  |
-| **FeedbackManager** | 67 | component | 1 |  |
-| StoreReply | 400 | component | 1 | The shop's public answer: written once, then shown with a button to correct it. |
-| StatCard | 464 | component | 1 |  |
-| FilterChip | 494 | component | 1 |  |
-| Stars | 517 | component | 1 |  |
-| StatusBadge | 530 | component | 1 |  |
-| EmptyState | 537 | component | 1 |  |
-| Pagination | 546 | component | 1 |  |
+| tpl | 63 | function | 3 |  |
+| **FeedbackManager** | 70 | component | 1 |  |
+| StoreReply | 436 | component | 1 | The shop's public answer: written once, then shown with a button to correct it. |
+| StatCard | 500 | component | 1 |  |
+| FilterChip | 530 | component | 1 |  |
+| Stars | 553 | component | 1 |  |
+| StatusBadge | 566 | component | 1 |  |
+| EmptyState | 573 | component | 1 |  |
+| Pagination | 582 | component | 1 |  |
 
 ### components/shop/google-reviews-optin.tsx
 
@@ -3219,8 +3338,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| Stars | 26 | component | 1 |  |
-| **ProductReviews** | 39 | component | 2 |  |
+| uploadPhotos | 37 | function | 1 | One request per photo, so a bad one does not take the others down. |
+| Stars | 48 | component | 1 |  |
+| **ProductReviews** | 61 | component | 2 |  |
 
 ### components/shop/template-preview.tsx
 
@@ -3230,6 +3350,13 @@
 | Lines | 31 | component | 1 |  |
 | Header | 41 | component | 1 |  |
 | Tiles | 52 | component | 1 |  |
+
+### lib/shop/review-photos.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **reviewUploadKey** | 6 | function | 1 | Lets the author, and nobody else, add photos to the review just written. |
+| **isReviewUploadKey** | 7 | function | 1 |  |
 
 ### lib/shop/review-summary.ts
 
@@ -3485,7 +3612,7 @@
 |---|--:|---|--:|---|
 | **mimeForImageKind** | 24 | function | 2 |  |
 | **extForImageKind** | 28 | function | 1 |  |
-| **detectImageKind** | 36 | function | 2 | Magic-byte sniff. Returns null when the buffer is not a recognised still image — HTML/SVG/PDF prefixed with a fake Content-Type must not pa… |
+| **detectImageKind** | 36 | function | 3 | Magic-byte sniff. Returns null when the buffer is not a recognised still image — HTML/SVG/PDF prefixed with a fake Content-Type must not pa… |
 
 ### lib/api/proxy-image.ts
 
@@ -3509,9 +3636,9 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 32 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **isProxiedMedia** | 26 | function | 34 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
 | **cardThumbUrl** | 42 | function | 1 | The 400px copy stored next to an imported photo, on the local disk or in the S3 bucket (which has no optimizer, so a card would load the or… |
-| **storefrontMediaUrl** | 52 | function | 4 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
+| **storefrontMediaUrl** | 52 | function | 5 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 68 | function | 3 | Listing/gallery `&lt;Image>` src. |
 | **promMediaPathList** | 74 | function | 1 |  |
 | **galleryMediaPath** | 79 | function | 5 | Product page gallery — 1000px Prom derivative, same-origin proxy. |
@@ -3529,11 +3656,11 @@
 | **s3KeyFromUrl** | 43 | function | 2 | Object key for a URL previously produced by this driver, or null. |
 | s3Client | 51 | function | 8 |  |
 | **getStorageSettings** | 66 | function | 7 |  |
-| **putImage** | 76 | function | 1 | Store an already-validated image body and return its public URL. |
+| **putImage** | 76 | function | 2 | Store an already-validated image body and return its public URL. |
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
 | **findStoredImage** | 120 | function | 1 | URL of a photo with this file name when the current storage already has it. |
 | **readStoredImage** | 140 | function | 1 | Bytes of a photo from the local disk or the configured bucket, or null. |
-| **deleteImage** | 157 | function | 1 | Delete an image previously stored by putImage(). |
+| **deleteImage** | 157 | function | 3 | Delete an image previously stored by putImage(). |
 | **testS3Connection** | 184 | function | 1 | Verify S3 credentials with a head-bucket + tiny put/delete round-trip. |
 | **listLocalPhotos** | 203 | function | 4 | Photo files currently on the local disk (for the migration tool). |
 | **deleteLocalPhoto** | 219 | function | 1 | Delete one photo file from the local disk by bare file name. |
@@ -3879,9 +4006,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **variantLabel** | 31 | function | 1 |  |
-| matchVariant | 38 | function | 1 | Finds the variant matching every selected axis, if fully chosen. |
-| **ProductPurchasePanel** | 45 | component | 1 |  |
+| **variantLabel** | 32 | function | 1 |  |
+| matchVariant | 39 | function | 1 | Finds the variant matching every selected axis, if fully chosen. |
+| **ProductPurchasePanel** | 46 | component | 1 |  |
 
 ### components/shop/product-sticky-buy-bar.tsx
 
@@ -4069,10 +4196,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getStoreSettings** | 61 | function | 0 | Admin-only: full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
-| **getPublicStoreSettings** | 73 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
-| keepSecret | 82 | function | 1 |  |
-| writeStoreSettings | 87 | function | 1 |  |
+| **getStoreSettings** | 62 | function | 0 | Admin-only: full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getPublicStoreSettings** | 74 | function | 4 | Public, unauthenticated projection for storefront pages (cart, checkout, one-click buy) and GET /api/v1/store. |
+| keepSecret | 83 | function | 1 |  |
+| writeStoreSettings | 88 | function | 1 |  |
 | validateStoreSettingsInput | 253 | function | 1 | Shape guard for updateStoreSettings input (3.4.109, P3): the old code merged arbitrary admin-supplied JSON into the settings row with no va… |
 | **updateStoreSettings** | 290 | function | 1 |  |
 | **clearSiteCache** | 360 | function | 1 | Admin "Clear cache" button (Настройки → Система). |
@@ -4166,7 +4293,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **NotificationsSection** | 64 | component | 1 |  |
+| **NotificationsSection** | 65 | component | 1 |  |
 
 ### components/settings/secret-clear.tsx
 
@@ -4225,21 +4352,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| asRecord | 401 | function | 7 |  |
-| asString | 408 | function | 5 |  |
-| asStringOrNull | 412 | function | 1 |  |
-| asBool | 418 | function | 3 |  |
-| col | 423 | function | 1 |  |
-| mergeObject | 429 | function | 1 |  |
-| emptySlide | 449 | function | 1 |  |
-| **mergeHomeHero** | 458 | function | 1 |  |
-| **mergeHomeBenefits** | 483 | function | 1 |  |
-| **mergeContact** | 499 | function | 1 |  |
-| **normalizeAdsSpend** | 538 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
-| mergeSocial | 564 | function | 1 |  |
-| **stripSecrets** | 580 | function | 3 |  |
-| **projectPublicStoreSettings** | 611 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
-| **normalizeStoreSettingsRow** | 715 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
+| asRecord | 416 | function | 7 |  |
+| asString | 423 | function | 5 |  |
+| asStringOrNull | 427 | function | 1 |  |
+| asBool | 433 | function | 3 |  |
+| col | 438 | function | 1 |  |
+| mergeObject | 444 | function | 1 |  |
+| emptySlide | 464 | function | 1 |  |
+| **mergeHomeHero** | 473 | function | 1 |  |
+| **mergeHomeBenefits** | 498 | function | 1 |  |
+| **mergeContact** | 514 | function | 1 |  |
+| **normalizeAdsSpend** | 553 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
+| mergeSocial | 579 | function | 1 |  |
+| **stripSecrets** | 595 | function | 3 |  |
+| **projectPublicStoreSettings** | 626 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
+| **clampReminders** | 730 | function | 2 | A number field left empty in the form must not turn into "remind at once". |
+| **normalizeStoreSettingsRow** | 745 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
 
 ### lib/store-settings.ts
 
@@ -4247,7 +4375,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 53 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 55 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -4348,7 +4476,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 42 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 43 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -4557,7 +4685,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **actionFailed** | 5 | function | 5 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
+| **actionFailed** | 5 | function | 6 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | **authCallFailed** | 8 | function | 4 | The same for the Better Auth client, which answers with `{ error }`. |
 
 ### lib/shop/arcade/bright-games.ts
@@ -4867,10 +4995,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 30 | function | 1 |  |
-| dash | 35 | function | 1 |  |
-| **DashboardPage** | 39 | component | 0 |  |
-| FunnelRow | 365 | component | 1 |  |
+| money | 32 | function | 1 |  |
+| dash | 37 | function | 1 |  |
+| **DashboardPage** | 41 | component | 0 |  |
+| FunnelRow | 387 | component | 1 |  |
 
 ### components/admin-header.tsx
 
@@ -4994,7 +5122,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 106 |  |
+| **Button** | 42 | component | 108 |  |
 
 ### components/ui/card.tsx
 
@@ -5012,10 +5140,10 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DialogOverlay** | 17 | component | 2 |  |
-| **DialogContent** | 32 | component | 22 |  |
+| **DialogContent** | 32 | component | 23 |  |
 | **DialogHeader** | 56 | component | 17 |  |
 | **DialogFooter** | 70 | component | 11 |  |
-| **DialogTitle** | 84 | component | 23 |  |
+| **DialogTitle** | 84 | component | 24 |  |
 | **DialogDescription** | 99 | component | 14 |  |
 
 ### components/ui/dropdown-menu.tsx
@@ -5036,7 +5164,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 71 |  |
+| **Input** | 5 | component | 73 |  |
 
 ### components/ui/label.tsx
 
@@ -5090,7 +5218,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 33 |  |
+| **Switch** | 8 | component | 34 |  |
 
 ### components/ui/table.tsx
 
@@ -5223,9 +5351,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ok** | 4 | function | 38 |  |
-| **fail** | 8 | function | 30 |  |
-| **parsePositiveInt** | 13 | function | 26 | Positive integer path/query id. |
+| **ok** | 4 | function | 39 |  |
+| **fail** | 8 | function | 31 |  |
+| **parsePositiveInt** | 13 | function | 27 | Positive integer path/query id. |
 | **parsePage** | 22 | function | 11 | Safe list page. Infinity / NaN / negatives become fallback (default 1). |
 | **normDays** | 34 | function | 18 | Clamp a dashboard `days` window. |
 | **normLimit** | 40 | function | 7 | Clamp a dashboard `limit` (1..100). |
@@ -5320,7 +5448,7 @@
 | **stripEdgeDashes** | 15 | function | 4 |  |
 | **stripTrailingSlashes** | 19 | function | 5 |  |
 | **slugify** | 33 | function | 2 | URL slug with Cyrillic transliteration. |
-| **looksLikeEmail** | 46 | function | 10 |  |
+| **looksLikeEmail** | 46 | function | 11 |  |
 | **trimQueryJunk** | 62 | function | 1 |  |
 | **stripTags** | 66 | function | 2 |  |
 | **stripScriptAndStyle** | 78 | function | 1 | Drop `&lt;script>` / `&lt;style>` blocks (tags + body) without a backtracking regex. |

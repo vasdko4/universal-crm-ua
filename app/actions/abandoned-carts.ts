@@ -7,21 +7,10 @@ import { abandonedCarts, type AbandonedCart } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditLog, fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
-import { sendMail } from '@/lib/mailer'
-import { getPublicSiteUrl } from '@/lib/seo'
-import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { sendCartLetter } from '@/lib/reminders/carts'
+import { letterShop } from '@/lib/reminders/letter'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { headers } from 'next/headers'
-
-// Cart snapshots (name, item names) are visitor-supplied via the public,
-// unauthenticated saveAbandonedCart action below — never trust them as safe
-// HTML. Without escaping here, an attacker could plant a cart with a
-// malicious item name / customer name, point customerEmail at a victim, and
-// get an admin's later "send reminder" click to mail out attacker-controlled
-// HTML from the store's own address (phishing/injection vector).
-function esc(s: string) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-}
 
 export type AbandonedCartItem = {
   productId: number
@@ -160,143 +149,11 @@ export async function sendCartReminder(id: number): Promise<{ success: boolean; 
   if (cart.status !== 'open' && cart.status !== 'reminded') return { success: false, error: ac.errorClosed }
   if (!cart.customerEmail) return { success: false, error: ac.errorNoEmail }
 
-  const settings = await getStoreSettingsInternal()
-  const siteUrl = await getPublicSiteUrl()
-  const items = (cart.items as AbandonedCartItem[]) ?? []
-  const loc = settings.defaultLocale === 'ru' ? 'ru' : 'uk'
-  const tag = loc === 'ru' ? 'ru-RU' : 'uk-UA'
-  const copy = loc === 'ru'
-    ? {
-        hello: 'Здравствуйте',
-        left: 'Вы оставили товары в корзине магазина',
-        sum: 'Сумма',
-        wait: 'Товары ждут вас — количество на складе ограничено.',
-        back: 'Вернуться к покупкам',
-        regards: 'С уважением',
-        htmlTitle: 'Вы забыли товары в корзине',
-        htmlWait: 'вас ждут',
-        htmlCta: 'Вернуться в корзину',
-        htmlStock: 'Количество товаров на складе ограничено.',
-        subject: 'Вы забыли товары в корзине',
-        qty: 'шт.',
-      }
-    : {
-        hello: 'Вітаємо',
-        left: 'Ви залишили товари в кошику магазину',
-        sum: 'Сума',
-        wait: 'Товари чекають на вас — кількість на складі обмежена.',
-        back: 'Повернутися до покупок',
-        regards: 'З повагою',
-        htmlTitle: 'Ви забули товари в кошику',
-        htmlWait: 'на вас чекають',
-        htmlCta: 'Повернутися в кошик',
-        htmlStock: 'Кількість товарів на складі обмежена.',
-        subject: 'Ви забули товари в кошику',
-        qty: 'шт.',
-      }
-
-  const fmtMoney = (v: number) => `${Number(v).toLocaleString(tag).replace(/\u00a0/g, ' ')} ₴`
-  const lines = items
-    .map((i) => `• ${i.name} — ${i.quantity} ${copy.qty} × ${fmtMoney(i.price)} = ${fmtMoney(i.price * i.quantity)}`)
-    .join('\n')
-  const total = fmtMoney(Number(cart.itemsTotal))
-
-  const text = `${copy.hello}${cart.customerName ? `, ${cart.customerName}` : ''}!
-
-${copy.left} «${settings.storeName}»:
-
-${lines}
-
-${copy.sum}: ${total}
-
-${copy.wait}${siteUrl ? `\n${copy.back}: ${siteUrl}/cart` : ''}
-
-${copy.regards}, ${settings.storeName}`
-
-  // Branded like the order emails: header with logo, item rows with
-  // thumbnails and line totals, CTA button, footer with contacts.
-  const itemImg = (src: string | null): string => {
-    if (!src) return ''
-    return src.startsWith('http') ? src : siteUrl ? `${siteUrl}${src}` : ''
-  }
-  const logoUrl = itemImg(settings.logoUrl)
-  const logoHtml = logoUrl
-    ? `<img src="${esc(logoUrl)}" height="36" alt="${esc(settings.storeName)}" style="display:block;max-height:36px;width:auto" />`
-    : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(settings.storeName)}</span>`
-  const phone = settings.contact?.phones?.find(Boolean) ?? null
-  const rowsHtml = items
-    .map((i) => {
-      const img = itemImg(i.image)
-      const thumb = img
-        ? `<img src="${esc(img)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:8px;background:#f4f4f2" />`
-        : `<div style="width:64px;height:64px;border-radius:8px;background:#f4f4f2"></div>`
-      return `<tr>
-        <td style="padding:12px 0;border-bottom:1px solid #ececea;width:76px;vertical-align:top">${thumb}</td>
-        <td style="padding:12px 12px;border-bottom:1px solid #ececea;vertical-align:top">
-          <div style="font-weight:600">${esc(i.name)}</div>
-          <div style="font-size:13px;color:#6b6b68;margin-top:4px">${i.quantity} ${copy.qty} × ${fmtMoney(i.price)}</div>
-        </td>
-        <td style="padding:12px 0;border-bottom:1px solid #ececea;text-align:right;vertical-align:top;white-space:nowrap;font-weight:600">${fmtMoney(i.price * i.quantity)}</td>
-      </tr>`
-    })
-    .join('')
-
-  const html = `<!DOCTYPE html>
-<html lang="${loc}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(copy.subject)}</title></head>
-<body style="margin:0;padding:0;background:#f4f4f2">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(copy.htmlTitle)} — ${esc(settings.storeName)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
-  <tr><td style="padding:24px 28px;border-bottom:1px solid #ececea">
-    ${siteUrl ? `<a href="${esc(siteUrl)}" style="text-decoration:none">${logoHtml}</a>` : logoHtml}
-  </td></tr>
-  <tr><td style="padding:28px 28px 8px">
-    <h1 style="margin:0 0 8px;font-size:22px;line-height:1.3;color:#1a1a1a">${esc(copy.htmlTitle)}</h1>
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#4a4a47">${esc(copy.hello)}${cart.customerName ? `, ${esc(cart.customerName)}` : ''}! ${loc === 'ru' ? 'В магазине' : 'У магазині'} «${esc(settings.storeName)}» ${esc(copy.htmlWait)}:</p>
-  </td></tr>
-  <tr><td style="padding:8px 28px 4px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px">
-      ${rowsHtml}
-    </table>
-  </td></tr>
-  <tr><td style="padding:12px 28px 24px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
-      <tr><td style="padding:10px 0 0;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${esc(copy.sum)}</td><td style="padding:10px 0 0;text-align:right;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${esc(total)}</td></tr>
-    </table>
-    ${siteUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="border-radius:8px;background:#1a1a1a"><a href="${esc(siteUrl)}/cart" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">${esc(copy.htmlCta)}</a></td></tr></table>` : ''}
-    <p style="font-size:13px;color:#9a9a97;margin-top:16px">${esc(copy.htmlStock)}</p>
-  </td></tr>
-  <tr><td style="padding:20px 28px;background:#fafaf8;border-top:1px solid #ececea">
-    <p style="margin:0 0 4px;font-size:13px;color:#6b6b68">${esc(copy.regards)}, <strong style="color:#1a1a1a">${esc(settings.storeName)}</strong></p>
-    ${phone ? `<p style="margin:0;font-size:13px;color:#6b6b68">Телефон: <a href="tel:${esc(phone.replace(/[^+\d]/g, ''))}" style="color:#6b6b68">${esc(phone)}</a></p>` : ''}
-  </td></tr>
-</table>
-</td></tr>
-</table>
-</body>
-</html>`
-
-  let result: Awaited<ReturnType<typeof sendMail>>
-  try {
-    result = await sendMail({
-      to: cart.customerEmail,
-      subject: `${copy.subject} — ${settings.storeName}`,
-      text,
-      html,
-    })
-  } catch (e) {
-    // The mail server refused the message: the cart stays open for a retry.
-    console.error('[abandoned-cart] reminder failed:', (e as Error).message)
-    return { success: false, error: ac.errorSend }
-  }
-
-  // The email did not actually go out (no SMTP configured) — keep the cart
-  // in "open" so the admin can retry after configuring email.
-  if (result.fallback) {
-    return { success: false, error: ac.errorSmtp }
-  }
+  const shop = await letterShop()
+  // Staff see the cart before pressing the button, so its own lines are sent.
+  const result = await sendCartLetter(cart.customerEmail, (cart.items as AbandonedCartItem[]) ?? [], shop, shop.defaultLocale)
+  // Nothing went out: the cart stays open for a retry.
+  if (result !== 'sent') return { success: false, error: result === 'off' ? ac.errorSmtp : ac.errorSend }
 
   await db
     .update(abandonedCarts)

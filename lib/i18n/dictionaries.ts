@@ -173,6 +173,15 @@ export type Dictionary = {
     noReviewsYet: string
     noQuestionsYet: string
     storeReply: string
+    stockAlertTitle: string
+    stockAlertButton: string
+    stockAlertDone: string
+    verifiedPurchase: string
+    reviewPhotos: string
+    reviewPhotosHint: string
+    reviewPhotosFailed: string
+    removePhoto: string
+    reviewPhotoAlt: string
     answer: string
     error: string
   }
@@ -536,6 +545,14 @@ export type Dictionary = {
   // resolved via getLocale() server-side since, unlike static page text, they
   // are only ever built once, at the moment of the error, not re-rendered
   // per-locale by the page.
+  unsubscribe: {
+    title: string
+    text: string
+    button: string
+    done: string
+    failed: string
+    badLink: string
+  }
   serverErrors: {
     rateLimitOrders: string
     rateLimitGeneric: string
@@ -816,6 +833,15 @@ const uk: Dictionary = {
     noReviewsYet: 'Відгуків поки немає. Будьте першим!',
     noQuestionsYet: 'Питань поки немає. Поставте першим!',
     storeReply: 'Відповідь магазину:',
+    stockAlertTitle: 'Повідомити, коли з’явиться',
+    stockAlertButton: 'Повідомити',
+    stockAlertDone: 'Дякуємо! Напишемо, щойно товар з’явиться',
+    verifiedPurchase: 'Покупку підтверджено',
+    reviewPhotos: 'Додати фото',
+    reviewPhotosHint: 'До 4 фото, до 8 МБ кожне',
+    reviewPhotosFailed: 'Відгук надіслано, але не всі фото вдалося додати',
+    removePhoto: 'Прибрати фото',
+    reviewPhotoAlt: 'Фото з відгуку',
     answer: 'Відповідь:',
     error: 'Помилка',
   },
@@ -1172,6 +1198,14 @@ const uk: Dictionary = {
       'Якісні товари від перевірених брендів. Доставка по всій Україні та гарантія на кожен товар.',
     defaultKeyword: 'інтернет-магазин',
   },
+  unsubscribe: {
+    title: 'Відписатися від нагадувань',
+    text: 'Більше не надсилати нагадування про кошик, товари та відгуки на адресу',
+    button: 'Відписатися',
+    done: 'Готово. Листи про ваші замовлення надходитимуть, як і раніше.',
+    failed: 'Не вдалося. Спробуйте ще раз.',
+    badLink: 'Посилання недійсне. Відкрийте його з листа ще раз.',
+  },
   serverErrors: {
     rateLimitOrders: 'Забагато замовлень поспіль. Спробуйте пізніше.',
     rateLimitGeneric: 'Забагато запитів, спробуйте пізніше',
@@ -1457,6 +1491,15 @@ const ru: Dictionary = {
     noReviewsYet: 'Отзывов пока нет. Будьте первым!',
     noQuestionsYet: 'Вопросов пока нет. Задайте первым!',
     storeReply: 'Ответ магазина:',
+    stockAlertTitle: 'Сообщить, когда появится',
+    stockAlertButton: 'Сообщить',
+    stockAlertDone: 'Спасибо! Напишем, как только товар появится',
+    verifiedPurchase: 'Покупка подтверждена',
+    reviewPhotos: 'Добавить фото',
+    reviewPhotosHint: 'До 4 фото, до 8 МБ каждое',
+    reviewPhotosFailed: 'Отзыв отправлен, но не все фото удалось добавить',
+    removePhoto: 'Убрать фото',
+    reviewPhotoAlt: 'Фото из отзыва',
     answer: 'Ответ:',
     error: 'Ошибка',
   },
@@ -1812,6 +1855,14 @@ const ru: Dictionary = {
     defaultDescription:
       'Качественные товары от проверенных брендов. Доставка по всей Украине и гарантия на каждый товар.',
     defaultKeyword: 'интернет-магазин',
+  },
+  unsubscribe: {
+    title: 'Отписаться от напоминаний',
+    text: 'Больше не присылать напоминания о корзине, товарах и отзывах на адрес',
+    button: 'Отписаться',
+    done: 'Готово. Письма о ваших заказах будут приходить, как и раньше.',
+    failed: 'Не получилось. Попробуйте ещё раз.',
+    badLink: 'Ссылка недействительна. Откройте её из письма ещё раз.',
   },
   serverErrors: {
     rateLimitOrders: 'Слишком много заказов подряд. Попробуйте позже.',

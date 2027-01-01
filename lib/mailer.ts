@@ -18,6 +18,8 @@ export type MailPayload = {
    * happens). When omitted, a random local part is generated as before.
    */
   messageId?: string
+  /** One-click unsubscribe page for letters nobody ordered (reminders). */
+  unsubscribeUrl?: string
 }
 
 /**
@@ -119,7 +121,7 @@ export async function sendMail(payload: MailPayload): Promise<{ sent: boolean; f
     headers: {
       // Transactional signal + easy opt-out lower the spam score.
       'X-Auto-Response-Suppress': 'OOF, AutoReply',
-      'List-Unsubscribe': `<mailto:${alignedFrom}?subject=unsubscribe>`,
+      'List-Unsubscribe': `${payload.unsubscribeUrl ? `<${payload.unsubscribeUrl}>, ` : ''}<mailto:${alignedFrom}?subject=unsubscribe>`,
       'X-Entity-Ref-ID': `${Date.now()}`, // prevents Gmail threading/dedup surprises
     },
   })

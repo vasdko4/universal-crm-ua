@@ -137,7 +137,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const { review: orderKey } = await searchParams
   const { slug } = await params
   const { locale, dict } = await getServerDictionary()
 
@@ -316,12 +323,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         deliveryMethods={deliveryMethods}
         paymentMethods={paymentMethods}
         promo={promo}
+        stockAlerts={Boolean(settings?.emailSettings.enabled && settings.notifications.stockAlertEnabled)}
       />
 
       {/* Tabs */}
       <div className="mt-6 lg:mt-12">
         <ProductTabs
           productId={product.id}
+          orderKey={typeof orderKey === 'string' ? orderKey : undefined}
           description={
             product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
           }
@@ -335,6 +344,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             pros: r.pros,
             cons: r.cons,
             adminReply: r.adminReply,
+            images: r.images,
+            isVerifiedPurchase: r.isVerifiedPurchase,
             createdAt: r.createdAt,
           }))}
           questions={questions.map((q) => ({

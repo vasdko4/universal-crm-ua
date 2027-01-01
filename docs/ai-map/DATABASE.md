@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 58 таблиц. Полные списки читающих и пишущих функций: `database.json`.
+Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 60 таблиц. Полные списки читающих и пишущих функций: `database.json`.
 
 Внешние ключи есть только у части таблиц. Остальные связи логические: их поддерживает код приложения, а не PostgreSQL. Знак «?» — колонка допускает NULL, «ᵐ» — колонка добавлена только в `migrate.sql`.
 
@@ -47,6 +47,8 @@ flowchart LR
   promotion_usages["promotion_usages"] -.->|promotion_id| promotions["promotions"]
   promotion_usages["promotion_usages"] -.->|order_reference| orders["orders"]
   session["session"] -.->|userId| user["user"]
+  stock_alerts["stock_alerts"] -->|product_id| products["products"]
+  stock_alerts["stock_alerts"] -.->|variant_id| product_variants["product_variants"]
   stock_movements["stock_movements"] -.->|product_id| products["products"]
   stock_movements["stock_movements"] -.->|variant_id| product_variants["product_variants"]
   stock_movements["stock_movements"] -.->|order_id| orders["orders"]
@@ -59,7 +61,7 @@ flowchart LR
 
 | Таблица | Drizzle | Колонок | Читают | Пишут |
 |---|---|--:|--:|--:|
-| [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 3 | 5 |
+| [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 4 | 6 |
 | [account](#account) | — (сырой SQL) | 13 | 7 | 3 |
 | [admin_logs](#admin_logs) | adminLogs | 10 | 2 | 3 |
 | [analytics_events](#analytics_events) | analyticsEvents | 14 | 12 | 5 |
@@ -80,13 +82,14 @@ flowchart LR
 | [ip_ban_settings](#ip_ban_settings) | ipBanSettings | 7 | 1 | 1 |
 | [ip_bans](#ip_bans) | ipBans | 8 | 3 | 3 |
 | [locale_by_ip](#locale_by_ip) | localeByIp | 3 | 1 | 1 |
+| [mail_optouts](#mail_optouts) | mailOptouts | 2 | 2 | 1 |
 | [marketplace_categories](#marketplace_categories) | marketplaceCategories | 7 | 1 | 0 |
 | [media_library](#media_library) | mediaLibrary | 5 | 2 | 4 |
 | [modal_ads](#modal_ads) | modalAds | 23 | 2 | 6 |
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 2 | 5 |
 | [order_history](#order_history) | orderHistory | 6 | 3 | 16 |
-| [order_items](#order_items) | orderItems | 13 | 23 | 5 |
-| [orders](#orders) | orders | 48 | 61 | 24 |
+| [order_items](#order_items) | orderItems | 13 | 25 | 5 |
+| [orders](#orders) | orders | 49 | 66 | 25 |
 | [pages](#pages) | pages | 20 | 9 | 4 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
@@ -98,9 +101,9 @@ flowchart LR
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 4 | 5 |
-| [product_reviews](#product_reviews) | productReviews | 15 | 6 | 6 |
-| [product_variants](#product_variants) | productVariants | 11 | 21 | 8 |
-| [products](#products) | products | 48 | 73 | 31 |
+| [product_reviews](#product_reviews) | productReviews | 16 | 8 | 8 |
+| [product_variants](#product_variants) | productVariants | 11 | 23 | 8 |
+| [products](#products) | products | 49 | 79 | 32 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
@@ -109,6 +112,7 @@ flowchart LR
 | [schema_migrations](#schema_migrations) | schemaMigrations | 3 | 2 | 2 |
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
+| [stock_alerts](#stock_alerts) | stockAlerts | 7 | 2 | 3 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
 | [store_settings](#store_settings) | storeSettings | 29 | 9 | 6 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
@@ -124,8 +128,8 @@ flowchart LR
 
 - Колонки: `id` serial, `token` varchar(64), `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `items` jsonb, `items_total` numeric(12,2), `items_count` integer, `status` varchar(20), `reminded_at` timestamptz?, `recovered_order_number` varchar(100)?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `token (inline)` UNIQUE (token); `abandoned_carts_status_idx` (status, updated_at DESC)
-- Пишут: `app/actions/abandoned-carts.ts#saveAbandonedCart`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/abandoned-carts.ts#dismissAbandonedCarts`, `app/actions/shop.ts#createStorefrontOrder`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/abandoned-carts.ts#getAbandonedCarts`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/analytics.ts#getAbandonedCartStats`
+- Пишут: `app/actions/abandoned-carts.ts#saveAbandonedCart`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/abandoned-carts.ts#dismissAbandonedCarts`, `app/actions/shop.ts#createStorefrontOrder`, `lib/reminders/carts.ts#remindCarts`, `scripts/seed-demo-content.mjs#main`
+- Читают: `app/actions/abandoned-carts.ts#getAbandonedCarts`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/analytics.ts#getAbandonedCartStats`, `lib/reminders/carts.ts#remindCarts`
 
 ### account
 
@@ -302,6 +306,14 @@ flowchart LR
 - Пишут: `app/actions/locale.ts#setLocale`
 - Читают: `app/actions/locale.ts#getLocaleForCurrentIp`
 
+### mail_optouts
+
+[db/schema.sql:1106](../../db/schema.sql#L1106)
+
+- Колонки: `email` varchar(255), `created_at` timestamptz
+- Пишут: `lib/reminders/optout.ts#optOut`
+- Читают: `lib/reminders/carts.ts#remindCarts`, `lib/reminders/reviews.ts#requestReviews`
+
 ### marketplace_categories
 
 [db/schema.sql:160](../../db/schema.sql#L160)
@@ -355,17 +367,17 @@ flowchart LR
 - Логические связи: order_id → orders.id, product_id → products.id, variant_id → product_variants.id
 - Индексы: `idx_order_items_order_id` (order_id); `idx_order_items_product` (product_id)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `lib/demo-cleanup.ts#deleteDemoRows`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 15
+- Читают: `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/analytics.ts#getCategorySales`, `app/actions/analytics.ts#getProductAnalytics`, `app/actions/orders.ts#getOrder`, `app/actions/shop.ts#getOrderByNumber` и ещё 17
 
 ### orders
 
 [db/schema.sql:202](../../db/schema.sql#L202)
 
-- Колонки: `id` serial, `order_number` varchar(30), `status` varchar(20), `customer_id` integer?, `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `delivery_method` varchar(40)?, `delivery_city` varchar(255)?, `delivery_city_ref` varchar(64)?, `delivery_branch` varchar(255)?, `delivery_warehouse_ref` varchar(64)?, `delivery_address` text?, `tracking_number` varchar(100)?, `delivery_status` varchar(100)?, `payment_method` varchar(40)?, `payment_status` varchar(20), `items_total` numeric(12,2), `delivery_cost` numeric(12,2), `delivery_free` boolean, `discount_total` numeric(12,2), `total` numeric(12,2), `items_count` integer, `currency` varchar(10), `tags` jsonb, `note` text?, `created_by` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `user_id` text?, `promo_code` varchar(80)?, `auto_discount_id` integer?, `auto_discount_amount` numeric(12,2)?, `stock_restored` boolean, `utm_source` varchar(150)?, `utm_medium` varchar(150)?, `utm_campaign` varchar(150)?, `utm_term` varchar(150)?, `utm_content` varchar(150)?, `idempotency_key` varchar(64)?, `locale` varchar(5)?, `guest_access_token_hash` varchar(64)?, `fiscal_receipt_id` varchar(64)?, `fiscal_status` varchar(20)?, `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `fiscal_attempts` integer, `fiscal_retry_at` timestamptz?
+- Колонки: `id` serial, `order_number` varchar(30), `status` varchar(20), `customer_id` integer?, `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `delivery_method` varchar(40)?, `delivery_city` varchar(255)?, `delivery_city_ref` varchar(64)?, `delivery_branch` varchar(255)?, `delivery_warehouse_ref` varchar(64)?, `delivery_address` text?, `tracking_number` varchar(100)?, `delivery_status` varchar(100)?, `payment_method` varchar(40)?, `payment_status` varchar(20), `items_total` numeric(12,2), `delivery_cost` numeric(12,2), `delivery_free` boolean, `discount_total` numeric(12,2), `total` numeric(12,2), `items_count` integer, `currency` varchar(10), `tags` jsonb, `note` text?, `created_by` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `user_id` text?, `promo_code` varchar(80)?, `auto_discount_id` integer?, `auto_discount_amount` numeric(12,2)?, `stock_restored` boolean, `utm_source` varchar(150)?, `utm_medium` varchar(150)?, `utm_campaign` varchar(150)?, `utm_term` varchar(150)?, `utm_content` varchar(150)?, `idempotency_key` varchar(64)?, `locale` varchar(5)?, `guest_access_token_hash` varchar(64)?, `fiscal_receipt_id` varchar(64)?, `fiscal_status` varchar(20)?, `fiscal_code` varchar(64)?, `fiscal_url` varchar(500)?, `fiscal_attempts` integer, `fiscal_retry_at` timestamptz?, `review_request_at` timestamptz?
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
-- Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 12
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 53
+- Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 13
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 58
 
 ### pages
 
@@ -473,11 +485,11 @@ flowchart LR
 
 [db/schema.sql:426](../../db/schema.sql#L426)
 
-- Колонки: `id` serial, `product_id` integer, `author_name` varchar(150), `author_email` varchar(255)?, `rating` integer, `title` varchar(255)?, `body` text, `pros` text?, `cons` text?, `status` varchar(20), `is_verified_purchase` boolean, `admin_reply` text?, `helpful_count` integer, `created_at` timestamptz?, `updated_at` timestamptz?
+- Колонки: `id` serial, `product_id` integer, `author_name` varchar(150), `author_email` varchar(255)?, `rating` integer, `title` varchar(255)?, `body` text, `pros` text?, `cons` text?, `status` varchar(20), `is_verified_purchase` boolean, `admin_reply` text?, `helpful_count` integer, `created_at` timestamptz?, `updated_at` timestamptz?, `images` jsonb
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_reviews_product_status` (product_id, status); `idx_product_reviews_status_created` (status, created_at DESC)
-- Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `scripts/seed-demo-content.mjs#main`
-- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `lib/shop/queries.ts#getApprovedReviews`, `lib/shop/queries.ts#getReviewSummary`
+- Пишут: `app/actions/feedback.ts#createReview`, `app/actions/feedback.ts#setReviewStatus`, `app/actions/feedback.ts#replyToReview`, `app/actions/feedback.ts#removeReviewPhoto`, `app/actions/feedback.ts#deleteReview`, `app/actions/shop.ts#submitReview`, `app/api/reviews/[id]/photos/route.ts#POST`, `scripts/seed-demo-content.mjs#main`
+- Читают: `app/actions/feedback.ts#getReviews`, `app/actions/feedback.ts#getPublicApprovedReviews`, `app/actions/feedback.ts#getReviewsStats`, `app/actions/orders.ts#getOpsQueue`, `app/api/reviews/[id]/photos/route.ts#POST`, `lib/reminders/reviews.ts#requestReviews`, `lib/shop/queries.ts#getApprovedReviews`, `lib/shop/queries.ts#getReviewSummary`
 
 ### product_variants
 
@@ -487,17 +499,17 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 13
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 15
 
 ### products
 
 [db/schema.sql:446](../../db/schema.sql#L446)
 
-- Колонки: `id` serial, `name_uk` varchar(255)?, `name_ru` varchar(255)?, `slug` varchar(255)?, `description_uk` text?, `description_ru` text?, `search_vector` tsvector?, `private_notes` text?, `sales_type` varchar(20)?, `sku` varchar(100)?, `barcode` varchar(100)?, `prom_id` bigint?, `price` numeric(10,2), `price_from` boolean?, `currency` varchar(10)?, `old_price` numeric(10,2)?, `cost_price` numeric(10,2)?, `quantity` integer, `unit` varchar(50)?, `stock_status` varchar(50)?, `site_group_id` integer?, `marketplace_category_id` integer?, `width` numeric(10,2)?, `height` numeric(10,2)?, `length` numeric(10,2)?, `weight` numeric(10,3)?, `image` varchar(500)?, `images` jsonb?, `sizes` jsonb?, `options` jsonb?, `variants_enabled` boolean, `is_visible` boolean?, `is_in_stock` boolean?, `availability_mode` varchar(20), `is_popular` boolean?, `sort_order` integer?, `views_count` integer?, `orders_count` integer?, `purchases_boost` integer, `meta_title_uk` varchar(255)?, `meta_title_ru` varchar(255)?, `meta_description_uk` text?, `meta_description_ru` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `deleted_at` timestamptz?, `feed_title_uk` varchar(150)?, `feed_title_ru` varchar(150)?
+- Колонки: `id` serial, `name_uk` varchar(255)?, `name_ru` varchar(255)?, `slug` varchar(255)?, `description_uk` text?, `description_ru` text?, `search_vector` tsvector?, `private_notes` text?, `sales_type` varchar(20)?, `sku` varchar(100)?, `barcode` varchar(100)?, `prom_id` bigint?, `price` numeric(10,2), `price_from` boolean?, `currency` varchar(10)?, `old_price` numeric(10,2)?, `cost_price` numeric(10,2)?, `quantity` integer, `unit` varchar(50)?, `stock_status` varchar(50)?, `site_group_id` integer?, `marketplace_category_id` integer?, `width` numeric(10,2)?, `height` numeric(10,2)?, `length` numeric(10,2)?, `weight` numeric(10,3)?, `image` varchar(500)?, `images` jsonb?, `sizes` jsonb?, `options` jsonb?, `variants_enabled` boolean, `is_visible` boolean?, `is_in_stock` boolean?, `availability_mode` varchar(20), `is_popular` boolean?, `sort_order` integer?, `views_count` integer?, `orders_count` integer?, `purchases_boost` integer, `meta_title_uk` varchar(255)?, `meta_title_ru` varchar(255)?, `meta_description_uk` text?, `meta_description_ru` text?, `created_at` timestamptz?, `updated_at` timestamptz?, `deleted_at` timestamptz?, `feed_title_uk` varchar(150)?, `feed_title_ru` varchar(150)?, `low_stock_alert_at` timestamptz?
 - Логические связи: site_group_id → site_groups.id, marketplace_category_id → marketplace_categories.id
 - Индексы: `idx_products_slug` UNIQUE ("slug"); `idx_products_search_vector` USING GIN ("search_vector"); `idx_products_name_uk_trgm` USING GIN ((coalesce("name_uk", '')) gin_trgm_ops); `idx_products_name_ru_trgm` USING GIN ((coalesce("name_ru", '')) gin_trgm_ops); `idx_products_visible` (is_visible) WHERE deleted_at IS NULL
-- Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#duplicateProduct` и ещё 19
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/favorites.ts#getFavoriteIds` и ещё 65
+- Пишут: `app/actions/analytics.ts#toggleProductPopular`, `app/actions/analytics.ts#trackEvent`, `app/actions/analytics.ts#resetAnalyticsTraffic`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/import.ts#updateImportedProduct`, `app/actions/import.ts#runImport`, `app/actions/products.ts#createProduct`, `app/actions/products.ts#updateProduct`, `app/actions/products.ts#softDeleteProducts`, `app/actions/products.ts#setProductsVisibility`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#duplicateProduct` и ещё 20
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getTopPaths`, `app/actions/analytics.ts#getTopProductsPeriod`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/categories.ts#getCategories`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/favorites.ts#getFavoriteIds` и ещё 71
 
 ### promotion_reservations
 
@@ -568,6 +580,17 @@ flowchart LR
 
 - Колонки: `id` serial, `name_uk` varchar(255), `name_ru` varchar(255), `slug` varchar(255), `is_active` boolean?, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Читают: `app/actions/groups.ts#getSiteGroups`
+
+### stock_alerts
+
+[db/schema.sql:1092](../../db/schema.sql#L1092)
+
+- Колонки: `id` serial, `product_id` integer, `variant_id` integer?, `email` varchar(255), `locale` varchar(5), `created_at` timestamptz, `sent_at` timestamptz?
+- Внешние ключи: product_id → products.id (CASCADE)
+- Логические связи: variant_id → product_variants.id
+- Индексы: `stock_alerts_waiting_key` UNIQUE (product_id, COALESCE(variant_id, 0), lower(email)) WHERE sent_at IS NULL; `stock_alerts_email_idx` (lower(email))
+- Пишут: `app/actions/reminders.ts#requestStockAlert`, `lib/reminders/optout.ts#optOut`, `lib/reminders/stock-alerts.ts#sendStockAlerts`
+- Читают: `app/actions/reminders.ts#requestStockAlert`, `lib/reminders/stock-alerts.ts#sendStockAlerts`
 
 ### stock_movements
 

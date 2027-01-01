@@ -24,6 +24,8 @@ import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getActiveGateways } from '@/lib/shop/queries'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { countAttention } from '@/lib/orders/attention'
+import { hasPermission } from '@/lib/permissions'
 
 export const dynamic = 'force-dynamic'
 
@@ -133,6 +135,13 @@ export default async function DashboardPage() {
   // Demo catalog card: offered while onboarding is pending or demo rows exist.
   const demoCount = await countDemoProducts().catch(() => 0)
 
+  const attention = hasPermission(user.permissions, 'orders')
+    ? await countAttention().catch((e) => {
+        console.error('[admin] countAttention failed:', e)
+        return 0
+      })
+    : 0
+
   const cards = [
     { label: t.statOrdersTotal, value: dash(statsFailed, stats.total), icon: ShoppingCart, tone: 'text-primary' },
     { label: t.statOrdersActive, value: dash(statsFailed, stats.active), icon: Package, tone: 'text-warning' },
@@ -205,6 +214,19 @@ export default async function DashboardPage() {
           </h2>
           <p className="text-sm text-muted-foreground">{t.backupKeyWarningBody}</p>
         </div>
+      )}
+
+      {attention > 0 && (
+        <Link
+          href="/admin/attention"
+          className="flex items-center justify-between gap-4 rounded-xl border border-warning/40 bg-card p-4 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-2 font-semibold text-foreground">
+            <AlertTriangle className="size-4 shrink-0 text-warning" />
+            {t.attention}: {attention}
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">

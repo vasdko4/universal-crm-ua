@@ -12,12 +12,13 @@
 {"url":"/account/promocodes","type":"page","method":"GET","file":"app/(shop)/account/(protected)/promocodes/page.tsx","line":12,"reads":["orders","promotions"]}
 {"url":"/account/register","type":"page","method":"GET","file":"app/(shop)/account/register/page.tsx","line":16,"guards":["getShopUser"],"reads":["store_settings"]}
 {"url":"/account/verify-email","type":"page","method":"GET","file":"app/(shop)/account/(protected)/verify-email/page.tsx","line":11,"guards":["getShopUser"],"reads":["account","error_logs","store_settings","user"],"writes":["error_logs","user","verification"]}
-{"url":"/admin","type":"page","method":"GET","file":"app/admin/page.tsx","line":39,"guards":["requirePermission('dashboard')"],"reads":["analytics_events","delivery_methods","order_items","orders","payment_gateways","payment_methods","payments","product_reviews","products","store_settings","user"]}
+{"url":"/admin","type":"page","method":"GET","file":"app/admin/page.tsx","line":41,"guards":["requirePermission('dashboard')"],"reads":["analytics_events","delivery_methods","order_items","orders","payment_gateways","payment_methods","payments","product_reviews","products","store_settings","user"]}
 {"url":"/admin/[...slug]","type":"page","method":"GET","file":"app/admin/[...slug]/page.tsx","line":4}
 {"url":"/admin/abandoned-carts","type":"page","method":"GET","file":"app/admin/abandoned-carts/page.tsx","line":7,"guards":["requirePermission('abandoned_carts')"],"reads":["abandoned_carts"]}
 {"url":"/admin/access-denied","type":"page","method":"GET","file":"app/admin/access-denied/page.tsx","line":16,"guards":["requireAdmin"]}
 {"url":"/admin/analytics","type":"page","method":"GET","file":"app/admin/analytics/page.tsx","line":6}
 {"url":"/admin/articles","type":"page","method":"GET","file":"app/admin/articles/page.tsx","line":9,"guards":["requirePermission('articles')"],"reads":["article_categories","articles"]}
+{"url":"/admin/attention","type":"page","method":"GET","file":"app/admin/attention/page.tsx","line":10,"guards":["requirePermission('orders')"],"reads":["orders"]}
 {"url":"/admin/bestsellers","type":"page","method":"GET","file":"app/admin/bestsellers/page.tsx","line":6}
 {"url":"/admin/categories","type":"page","method":"GET","file":"app/admin/categories/page.tsx","line":7,"guards":["requirePermission('categories')"],"reads":["categories","product_category","products"]}
 {"url":"/admin/cron","type":"page","method":"GET","file":"app/admin/cron/page.tsx","line":9,"guards":["requireOwner('system_cron')"],"reads":["cron_jobs","store_settings","user"],"writes":["cron_jobs"]}
@@ -60,7 +61,7 @@
 {"url":"/api/articles/[id]","type":"route","method":"PUT","file":"app/api/articles/[id]/route.ts","line":20,"guards":["csrfCheck","getAdminUserWithWritePermission('articles')"],"reads":["article_categories","articles"],"writes":["articles"]}
 {"url":"/api/auth/[...all]","type":"route","method":"GET","file":"app/api/auth/[...all]/route.ts","line":5,"reads":["account","admin_logs","error_logs","rate_limits","store_settings","user"],"writes":["admin_logs","error_logs","rate_limits"]}
 {"url":"/api/auth/[...all]","type":"route","method":"POST","file":"app/api/auth/[...all]/route.ts","line":10,"reads":["account","admin_logs","error_logs","rate_limits","store_settings","user"],"writes":["admin_logs","error_logs","rate_limits"]}
-{"url":"/api/cron/analytics-retention","type":"route","method":"GET","file":"app/api/cron/analytics-retention/route.ts","line":57,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","store_settings"],"writes":["analytics_events","cron_jobs","error_logs","geo_cache","notification_outbox","rate_limits"]}
+{"url":"/api/cron/analytics-retention","type":"route","method":"GET","file":"app/api/cron/analytics-retention/route.ts","line":58,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","store_settings"],"writes":["analytics_events","cron_jobs","error_logs","geo_cache","notification_outbox","rate_limits"]}
 {"url":"/api/cron/anomaly-alert","type":"route","method":"GET","file":"app/api/cron/anomaly-alert/route.ts","line":25,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","orders","store_settings"],"writes":["cron_jobs","error_logs"]}
 {"url":"/api/cron/db-backup","type":"route","method":"GET","file":"app/api/cron/db-backup/route.ts","line":18,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","schema_migrations","store_settings"],"writes":["cron_jobs","error_logs"]}
 {"url":"/api/cron/delivery-sync","type":"route","method":"GET","file":"app/api/cron/delivery-sync/route.ts","line":26,"guards":["authorizeCronRequest"],"reads":["cron_jobs","delivery_methods","error_logs","order_history","orders","store_settings"],"writes":["cron_jobs","error_logs","notification_outbox","order_history","orders"]}
@@ -68,6 +69,7 @@
 {"url":"/api/cron/expire-pending","type":"route","method":"GET","file":"app/api/cron/expire-pending/route.ts","line":21,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","fiscal_refunds","order_history","order_items","orders","payment_gateways","payments","product_variants","products","promotion_reservations","stock_movements"],"writes":["analytics_events","cron_jobs","customers","error_logs","fiscal_refunds","notification_outbox","order_history","orders","payment_events","payments","product_variants","products","promotion_reservations","promotion_usages","promotions","stock_movements"]}
 {"url":"/api/cron/notification-retry","type":"route","method":"GET","file":"app/api/cron/notification-retry/route.ts","line":18,"guards":["authorizeCronRequest"],"reads":["cron_jobs","error_logs","notification_outbox","order_items","orders","products","store_settings"],"writes":["cron_jobs","error_logs","notification_outbox"]}
 {"url":"/api/cron/prom-sync","type":"route","method":"GET","file":"app/api/cron/prom-sync/route.ts","line":22,"guards":["authorizeCronRequest"],"reads":["cron_jobs","product_characteristics","product_variants","products","store_settings"],"writes":["cron_jobs","product_characteristics","product_variants","products","stock_movements","store_settings"]}
+{"url":"/api/cron/reminders","type":"route","method":"GET","file":"app/api/cron/reminders/route.ts","line":15,"guards":["authorizeCronRequest"],"reads":["abandoned_carts","cron_jobs","mail_optouts","order_items","orders","product_reviews","product_variants","products","stock_alerts","store_settings"],"writes":["abandoned_carts","cron_jobs","orders","products","stock_alerts"]}
 {"url":"/api/email-image","type":"route","method":"GET","file":"app/api/email-image/route.ts","line":15}
 {"url":"/api/health","type":"route","method":"GET","file":"app/api/health/route.ts","line":14,"guards":["isRateLimited('health')"]}
 {"url":"/api/media","type":"route","method":"GET","file":"app/api/media/route.ts","line":11}
@@ -93,6 +95,7 @@
 {"url":"/api/reviews","type":"route","method":"POST","file":"app/api/reviews/route.ts","line":27,"guards":["csrfCheck","isRateLimited('reviews')"],"reads":["products"],"writes":["product_reviews"]}
 {"url":"/api/reviews/[id]","type":"route","method":"DELETE","file":"app/api/reviews/[id]/route.ts","line":29,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"reads":["ip_ban_settings","ip_bans","store_settings"],"writes":["admin_logs","product_reviews"]}
 {"url":"/api/reviews/[id]","type":"route","method":"PATCH","file":"app/api/reviews/[id]/route.ts","line":8,"guards":["csrfCheck","getAdminUserWithWritePermission('reviews')"],"writes":["product_reviews"]}
+{"url":"/api/reviews/[id]/photos","type":"route","method":"POST","file":"app/api/reviews/[id]/photos/route.ts","line":18,"guards":["csrfCheck","isRateLimited('review-photos')"],"reads":["product_reviews","store_settings"],"writes":["product_reviews"]}
 {"url":"/api/search","type":"route","method":"GET","file":"app/api/search/route.ts","line":7,"guards":["isRateLimited('search')"],"reads":["categories","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/api/track","type":"route","method":"POST","file":"app/api/track/route.ts","line":10,"guards":["csrfCheck","isRateLimited('track')"],"reads":["geo_cache"],"writes":["analytics_events","geo_cache","products"]}
 {"url":"/api/v1/categories","type":"route","method":"GET","file":"app/api/v1/categories/route.ts","line":14,"guards":["isRateLimited('v1-categories')"],"reads":["categories","product_category","products","store_settings"]}
@@ -134,5 +137,6 @@
 {"url":"/setup","type":"page","method":"GET","file":"app/setup/page.tsx","line":16,"reads":["user"]}
 {"url":"/sign-in","type":"page","method":"GET","file":"app/sign-in/page.tsx","line":21,"guards":["getAdminUser","staffTwoFactorSatisfied"],"reads":["store_settings","user"]}
 {"url":"/sitemap.xml","type":"meta","method":"GET","file":"app/sitemap.ts","line":18,"reads":["articles","categories","pages","products","store_settings"]}
+{"url":"/unsubscribe","type":"page","method":"GET","file":"app/(shop)/unsubscribe/page.tsx","line":10}
 {"url":"/uploads/[...path]","type":"route","method":"GET","file":"app/uploads/[...path]/route.ts","line":12}
 {"url":"/wishlist","type":"page","method":"GET","file":"app/(shop)/wishlist/page.tsx","line":5}

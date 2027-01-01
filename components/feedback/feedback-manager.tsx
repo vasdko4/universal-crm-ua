@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from '@/lib/admin-toast'
@@ -8,6 +9,7 @@ import {
   setReviewStatus,
   replyToReview,
   deleteReview,
+  removeReviewPhoto,
   answerQuestion,
   deleteQuestion,
 } from '@/app/actions/feedback'
@@ -40,6 +42,7 @@ import {
   Reply,
   Clock,
 } from 'lucide-react'
+import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
@@ -143,6 +146,16 @@ export function FeedbackManager({
       }
       toast.success(t.feedback.toastReplyRemoved)
       setReplyDrafts((d) => ({ ...d, [id]: undefined }))
+      refresh()
+    })
+  }
+  function removePhoto(id: number, url: string) {
+    startTransition(async () => {
+      const res = await removeReviewPhoto(id, url)
+      if (!res.success) {
+        toast.error(res.error ?? t.feedback.toastGenericError)
+        return
+      }
       refresh()
     })
   }
@@ -305,6 +318,29 @@ export function FeedbackManager({
                   </p>
                 )}
               </div>
+              {r.images.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {r.images.map((src) => (
+                    <div key={src} className="relative size-24 overflow-hidden rounded-lg border border-border bg-white">
+                      <a href={src} target="_blank" rel="noreferrer">
+                        <Image src={src} alt="" unoptimized={isProxiedMedia(src)} width={192} height={192} className="size-full object-contain" />
+                      </a>
+                      {canEdit && (
+                        <Button
+                          size="icon"
+                          variant="secondary"
+                          className="absolute right-1 top-1 size-7"
+                          onClick={() => removePhoto(r.id, src)}
+                          disabled={isPending}
+                          aria-label={t.feedback.removePhotoAria}
+                        >
+                          <X className="size-4" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                 <ThumbsUp className="size-3.5" /> {r.helpfulCount} {t.feedback.helpfulSuffix}
               </div>
