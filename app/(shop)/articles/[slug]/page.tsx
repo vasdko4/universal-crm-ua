@@ -28,7 +28,7 @@ export async function generateMetadata({
   const path = `/articles/${slug}`
   const siteUrl = await getCanonicalSiteUrl()
   const settings = await getStoreSettingsInternal().catch(() => null)
-  const ogImage = resolveOgImageUrl(siteUrl, article.coverImage, settings?.seo?.ogImageUrl)
+  const ogImage = resolveOgImageUrl(siteUrl, article.coverImage, settings?.seo?.ogImageUrl, settings?.logoUrl)
   return {
     title: article.metaTitle || article.title,
     description: article.metaDescription || article.excerpt || undefined,

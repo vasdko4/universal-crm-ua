@@ -52,7 +52,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ? seo.keywords.split(',').map((k) => k.trim()).filter(Boolean)
     : [sd.defaultKeyword, name]
   const indexable = seo?.indexingEnabled !== false
-  const ogImage = seo?.ogImageUrl?.trim() || '/og-techno-store.png'
+  // Store logo before the stock hero: a shop that never set an OG image
+  // must not share links with the "techno store" preview picture.
+  const ogImage = seo?.ogImageUrl?.trim() || s?.logoUrl?.trim() || '/og-techno-store.png'
 
   return {
     metadataBase: new URL(siteUrl),

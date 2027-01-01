@@ -63,13 +63,16 @@ describe('importing the same Prom photo again', () => {
     expect(await readdir(files)).toHaveLength(4)
   })
 
-  it('recognises a photo imported under an old random name', async () => {
+  it('regenerates a photo stored by the old pipeline instead of keeping it', async () => {
+    // Old processing: plain WebP of the original, no trim/square/alpha.
+    // A re-import must replace it with the v2 processed copy.
     await writeFile(join(files, '1700000000000-abc.webp'), await sharp(photos[11]).webp({ quality: 85 }).toBuffer())
     const old = '/uploads/products/1700000000000-abc.webp'
     const result = await downloadImagesLocally([url(11), url(22)], [old])
-    expect(result[0]).toBe(old)
-    expect(result[1]).toMatch(/\/src-[0-9a-f]{32}\.webp$/)
-    expect(await readdir(files)).toHaveLength(3)
+    expect(result[0]).not.toBe(old)
+    expect(result[0]).toMatch(/\/src2-[0-9a-f]{32}\.webp$/)
+    expect(result[1]).toMatch(/\/src2-[0-9a-f]{32}\.webp$/)
+    expect(await readdir(files)).toHaveLength(5) // old file + two photos and their small copies
   })
 
   it('does the same in an S3 bucket', async () => {
@@ -91,10 +94,11 @@ describe('importing the same Prom photo again', () => {
       const old = 'https://img.example.com/products/1700000000000-abc.webp'
       bucket.set('/photos/products/1700000000000-abc.webp', await sharp(photos[11]).webp({ quality: 85 }).toBuffer())
       const first = await downloadImagesLocally([url(11), url(22)], [old])
-      expect(first[0]).toBe(old)
-      expect(first[1]).toMatch(/^https:\/\/img\.example\.com\/products\/src-/)
+      expect(first[0]).not.toBe(old) // old-pipeline copy is regenerated as v2
+      expect(first[0]).toMatch(/^https:\/\/img\.example\.com\/products\/src2-/)
+      expect(first[1]).toMatch(/^https:\/\/img\.example\.com\/products\/src2-/)
       expect(await downloadImagesLocally([url(11), url(22)], first)).toEqual(first)
-      expect(bucket.size).toBe(3)
+      expect(bucket.size).toBe(5) // old file + two photos and their small copies
       expect(await readdir(files)).toHaveLength(0)
     } finally {
       Object.assign(storage, { driver: 'local', endpoint: '' })

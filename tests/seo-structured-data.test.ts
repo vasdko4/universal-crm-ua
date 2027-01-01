@@ -50,6 +50,15 @@ describe('resolveOgImageUrl', () => {
     )
   })
 
+  it('falls back to the store logo before the stock OG image', () => {
+    expect(resolveOgImageUrl(ORIGIN, null, null, '/brand/kraftdim-logo.webp')).toBe(
+      'https://shop.example.com/brand/kraftdim-logo.webp',
+    )
+    expect(resolveOgImageUrl(ORIGIN, null, '/store-og.png', '/brand/logo.webp')).toBe(
+      'https://shop.example.com/store-og.png',
+    )
+  })
+
   it('falls back to the stock OG image when neither is set', () => {
     expect(resolveOgImageUrl(ORIGIN, null, null)).toBe(
       'https://shop.example.com/og-techno-store.png',

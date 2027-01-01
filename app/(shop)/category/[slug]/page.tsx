@@ -47,7 +47,7 @@ export async function generateMetadata({
   const canonical = localizedPath(path, locale)
   const siteUrl = await getCanonicalSiteUrl()
   const settings = await getStoreSettingsInternal().catch(() => null)
-  const ogImage = resolveOgImageUrl(siteUrl, category.image, settings?.seo?.ogImageUrl)
+  const ogImage = resolveOgImageUrl(siteUrl, category.image, settings?.seo?.ogImageUrl, settings?.logoUrl)
   return {
     title: category.name,
     description,

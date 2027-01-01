@@ -124,7 +124,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonical = localizedPath(path, locale)
   const siteUrl = await getCanonicalSiteUrl()
   const settings = await getStoreSettingsInternal().catch(() => null)
-  const ogImage = resolveOgImageUrl(siteUrl, product.image, settings?.seo?.ogImageUrl)
+  const ogImage = resolveOgImageUrl(siteUrl, product.image, settings?.seo?.ogImageUrl, settings?.logoUrl)
   return {
     title,
     description,

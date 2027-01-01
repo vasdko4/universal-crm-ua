@@ -84,7 +84,9 @@ export async function canonicalUrl(path = '/'): Promise<string> {
 /**
  * Resolves the absolute URL of an Open Graph image with a fallback chain:
  * the page's own image (category photo, article cover, product photo) →
- * the store-wide default from Настройки → SEO → ogImageUrl → the stock hero.
+ * the store-wide default from Настройки → SEO → ogImageUrl → the store
+ * logo → the stock hero. The logo step keeps a shop that never set an OG
+ * image from sharing links with the stock "techno store" preview.
  *
  * Per-page `openGraph.images` overrides the root layout's global OG image,
  * so pages must always resolve an image themselves instead of leaving the
@@ -94,8 +96,12 @@ export function resolveOgImageUrl(
   siteOrigin: string,
   pageImage: string | null | undefined,
   storeOgImage: string | null | undefined,
+  storeLogo?: string | null | undefined,
 ): string {
-  return storefrontMediaUrl(siteOrigin, pageImage?.trim() || storeOgImage?.trim() || '/og-techno-store.png')
+  return storefrontMediaUrl(
+    siteOrigin,
+    pageImage?.trim() || storeOgImage?.trim() || storeLogo?.trim() || '/og-techno-store.png',
+  )
 }
 
 export interface BreadcrumbLdItem {

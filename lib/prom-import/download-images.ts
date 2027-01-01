@@ -14,7 +14,66 @@ export function sourceFileBase(safeUrl: string): string {
   const { origin, pathname } = new URL(safeUrl)
   const promId = pathname.match(/^\/(\d+)_w\d+_h\d+_/)?.[1]
   const identity = promId ? `prom:${promId}` : origin + pathname
-  return `src-${createHash('sha256').update(identity).digest('hex').slice(0, 32)}`
+  // v2: trimmed, square, transparent-background processing. The new prefix
+  // makes a re-import regenerate photos stored by the old pipeline instead
+  // of returning the existing file untouched; dedup within v2 is unchanged.
+  return `src2-${createHash('sha256').update(identity).digest('hex').slice(0, 32)}`
+}
+
+/**
+ * Marketplace photos often carry wide white margins (a narrow sofa centred
+ * on a tall white canvas), so in a square card/gallery the product looks
+ * small with empty or blurred sides. Trim the uniform border, then pad to
+ * a square with transparency: the product fills the frame and the card
+ * background shows through instead of a white box.
+ *
+ * Trimming is conservative: a small threshold against the corner colour,
+ * and the result is rejected when it would leave a sliver (a nearly blank
+ * or one-colour image), falling back to the untrimmed photo. Interior
+ * photos without uniform borders pass through essentially unchanged apart
+ * from the transparent square padding.
+ */
+export async function processImportedImage(buffer: Buffer): Promise<Buffer> {
+  const rotated = await sharp(buffer).rotate().ensureAlpha().png().toBuffer()
+  const meta = await sharp(rotated).metadata()
+  const origW = meta.width ?? 0
+  const origH = meta.height ?? 0
+  if (!origW || !origH) return sharp(rotated).webp({ quality: 85, alphaQuality: 100 }).toBuffer()
+
+  let trimmed = rotated
+  try {
+    // Only near-white margins are trimmed. A uniform interior wall must not
+    // be cropped away just because it is one colour.
+    const corner = await sharp(rotated).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer()
+    const nearWhite = corner[0] >= 240 && corner[1] >= 240 && corner[2] >= 240
+    const candidate = nearWhite ? await sharp(rotated).trim({ threshold: 16 }).png().toBuffer() : rotated
+    const cm = await sharp(candidate).metadata()
+    const cw = cm.width ?? 0
+    const ch = cm.height ?? 0
+    // Keep the trim only when a real picture remains: at least 32px on each
+    // side and at least 2% of the original area. A narrow product is fine;
+    // a blank frame trimmed to a line is not.
+    if (cw >= 32 && ch >= 32 && cw * ch >= origW * origH * 0.02) trimmed = candidate
+  } catch {
+    /* trim is best-effort; keep the original */
+  }
+
+  const tm = await sharp(trimmed).metadata()
+  const tw = tm.width ?? origW
+  const th = tm.height ?? origH
+  const side = Math.max(tw, th)
+  const left = Math.floor((side - tw) / 2)
+  const top = Math.floor((side - th) / 2)
+  return sharp(trimmed)
+    .extend({
+      top,
+      bottom: side - th - top,
+      left,
+      right: side - tw - left,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .webp({ quality: 85, alphaQuality: 100 })
+    .toBuffer()
 }
 
 type Fingerprint = { width: number; height: number; pixels: Buffer }
@@ -120,30 +179,33 @@ export async function downloadImageLocally(
     const buffer = Buffer.concat(chunks)
     if (buffer.length === 0) return null
 
-    const current = await findCurrent(buffer)
-    if (current) return current
-    
     // Skip conversion for GIFs (animated) — keep as-is
     const isGif = contentType.includes('gif')
-    
+
     const fileName = `${base}.${isGif ? 'gif' : 'webp'}`
 
     if (isGif) {
+      const current = await findCurrent(buffer)
+      if (current) return current
       return await putImageNamed(buffer, fileName, 'image/gif')
     }
-    const webpBuffer = await sharp(buffer)
-      .webp({ quality: 85 })
-      .toBuffer()
+    const webpBuffer = await processImportedImage(buffer)
+    // Recognise an already-stored copy by the *processed* picture: a photo
+    // stored by the old pipeline (untrimmed, white margins) no longer
+    // matches, so a re-import regenerates it instead of keeping the old one.
+    const current = await findCurrent(webpBuffer)
+    if (current) return current
     const url = await putImageNamed(webpBuffer, fileName, 'image/webp')
 
     // Generate 400px thumbnail for product cards — avoids on-the-fly
     // Next.js resize on first page load (major speedup for catalog).
     // Best-effort: cards fall back to the original when it is missing.
+    // Made from the processed square so the thumb keeps the transparency.
     try {
       const thumbName = fileName.replace(/\.webp$/, '-thumb.webp')
-      const thumbBuffer = await sharp(buffer)
+      const thumbBuffer = await sharp(webpBuffer)
         .resize(400, 400, { fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 75 })
+        .webp({ quality: 75, alphaQuality: 100 })
         .toBuffer()
       await putImageNamed(thumbBuffer, thumbName, 'image/webp')
     } catch {
