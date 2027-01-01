@@ -29,10 +29,12 @@ type FavoritesContextValue = {
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null)
 const STORAGE_KEY = 'techno-favorites-v1'
+/** What this tab showed last: fills the badge until the account answers. */
+const SEEN_KEY = 'techno-favorites-seen'
 
-function readGuestIds(): number[] {
+function readIds(storage: () => Storage, key: string): number[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = storage().getItem(key)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -41,6 +43,8 @@ function readGuestIds(): number[] {
     return []
   }
 }
+
+const readGuestIds = () => readIds(() => localStorage, STORAGE_KEY)
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { data: session, isPending } = useSession()
@@ -55,10 +59,13 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   // Load the appropriate source once the auth state is known.
   useEffect(() => {
-    if (isPending) return
     let cancelled = false
 
     async function load() {
+      if (isPending) {
+        setIds(readIds(() => sessionStorage, SEEN_KEY))
+        return
+      }
       if (isAuthed) {
         // Merge any guest favorites collected before login, then read the
         // authoritative list from the account.
@@ -104,6 +111,15 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       // ignore
     }
   }, [ids, isReady, isAuthed])
+
+  useEffect(() => {
+    if (!isReady) return
+    try {
+      sessionStorage.setItem(SEEN_KEY, JSON.stringify(ids.filter((id) => !unavailable.includes(id))))
+    } catch {
+      // ignore
+    }
+  }, [ids, unavailable, isReady])
 
   const toggle = useCallback(
     (productId: number) => {

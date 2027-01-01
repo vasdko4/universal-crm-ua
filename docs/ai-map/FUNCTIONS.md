@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2279. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2282. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -3056,9 +3056,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readGuestIds | 33 | function | 1 |  |
-| **FavoritesProvider** | 45 | component | 1 |  |
-| **useFavorites** | 143 | hook | 4 |  |
+| readIds | 35 | function | 2 |  |
+| readGuestIds | 47 | function | 1 |  |
+| **FavoritesProvider** | 49 | component | 1 |  |
+| **useFavorites** | 159 | hook | 4 |  |
 
 ### lib/shop/recently-viewed.ts
 
@@ -4305,6 +4306,12 @@
 |---|--:|---|--:|---|
 | **ShopLayout** | 48 | component | 0 |  |
 
+### app/(shop)/not-found.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ShopNotFound** | 4 | component | 0 | A missing product, category or page keeps the header, the search and the footer. |
+
 ### app/(shop)/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -4336,8 +4343,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 7 | function | 0 |  |
-| **NotFound** | 15 | component | 0 |  |
+| **generateMetadata** | 4 | function | 0 |  |
+| **NotFound** | 12 | component | 0 |  |
 
 ### components/shop/addresses-manager.tsx
 
@@ -4437,6 +4444,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **MobileBottomNav** | 35 | component | 1 | Fixed bottom navigation bar for mobile (Prom.ua style): Home, Catalog, Cart, Favorites and Account. |
+
+### components/shop/not-found-message.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **NotFoundMessage** | 9 | component | 2 | "404" with two ways out: inside the shop frame, or alone for other addresses. |
 
 ### components/shop/profile-form.tsx
 
@@ -5270,4 +5283,4 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 129 |  |
+| **cn** | 4 | function | 130 |  |

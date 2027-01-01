@@ -32,8 +32,10 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
   const [room, setRoom] = useState(0)
 
   const rootRef = useRef<HTMLDivElement>(null)
+  const openedAt = useRef(0)
 
-  // A finger never "leaves" the menu: a tap outside closes it.
+  // A finger never "leaves" the menu: a tap outside closes it. Escape is heard
+  // on the document: a menu opened by hovering has no focus inside.
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => {
@@ -41,8 +43,17 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
       setOpen(false)
       setActiveId(null)
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      setActiveId(null)
+    }
     document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   const topCategories = categories.filter((c) => !c.parentId)
@@ -53,6 +64,7 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
 
   const show = (button: HTMLElement) => {
     setRoom(document.documentElement.clientWidth - button.getBoundingClientRect().left - COLUMN_WIDTH - 24)
+    if (!open) openedAt.current = performance.now()
     setOpen(true)
   }
   const close = () => {
@@ -67,20 +79,17 @@ export function CategoryMegaMenu({ categories }: { categories: HeaderCategory[] 
       onPointerLeave={(e) => {
         if (e.pointerType === 'mouse') close()
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close()
-      }}
     >
       <button
         type="button"
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') show(e.currentTarget)
         }}
-        // A mouse has already opened the menu by hovering: a click must not
-        // close it again. Touch and keyboard toggle.
+        // A mouse has already opened the menu by hovering: the click that
+        // follows at once must not close it again, a later one does.
         onClick={(e) => {
           const mouse = (e.nativeEvent as PointerEvent).pointerType === 'mouse'
-          if (mouse || !open) show(e.currentTarget)
+          if (!open || (mouse && performance.now() - openedAt.current < 500)) show(e.currentTarget)
           else close()
         }}
         aria-expanded={open}

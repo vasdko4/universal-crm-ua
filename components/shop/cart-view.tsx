@@ -13,7 +13,7 @@ export function CartView({
   minOrder,
   ownDeliveryPrice = false,
 }: { minOrder?: { enabled: boolean; amount: number }; ownDeliveryPrice?: boolean } = {}) {
-  const { items, setQuantity, remove, total, count } = useCart()
+  const { items, setQuantity, remove, total, count, isReady } = useCart()
   const { locale, dict } = useI18n()
   const t = dict.cart
   const tc = dict.checkout
@@ -22,6 +22,16 @@ export function CartView({
     minOrder?.enabled && minOrder.amount > 0 ? Math.max(0, minOrder.amount - total) : 0
   const belowMinOrder = minOrderShortfall > 0
   const hasUnavailable = items.some((i) => i.unavailable)
+
+  // The cart is read from the browser: until then it is unknown, not empty.
+  if (!isReady) {
+    return (
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]" role="status" aria-label={dict.common.loading}>
+        <div className="h-28 animate-pulse rounded-2xl bg-muted" />
+        <div className="h-48 animate-pulse rounded-2xl bg-muted" />
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     return (

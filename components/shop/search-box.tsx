@@ -145,14 +145,14 @@ export function SearchBox({
       {showDropdown && (
         <div
           id="search-suggestions"
-          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(24rem,calc(100dvh-11rem))] overflow-hidden overflow-y-auto rounded-2xl border border-border bg-popover shadow-lg"
+          className="absolute left-0 right-0 top-full z-50 mt-2 flex max-h-[min(24rem,calc(100dvh-11rem))] flex-col overflow-hidden rounded-2xl border border-border bg-popover shadow-lg"
         >
           {isLoading && items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{dict.common.loading}</p>
           ) : items.length === 0 ? (
             <p className="px-4 py-3 text-sm text-muted-foreground">{dict.nav.searchNoResults}</p>
           ) : (
-            <ul className="max-h-96 overflow-y-auto">
+            <ul className="min-h-0 overflow-y-auto">
               {items.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -191,7 +191,7 @@ export function SearchBox({
             <button
               type="button"
               onClick={goToCatalog}
-              className="block w-full border-t border-border px-4 py-2.5 text-center text-sm font-medium text-primary transition-colors hover:bg-accent"
+              className="block w-full shrink-0 border-t border-border px-4 py-2.5 text-center text-sm font-medium text-primary transition-colors hover:bg-accent"
             >
               {dict.nav.searchViewAll} ({total})
             </button>
