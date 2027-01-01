@@ -25,10 +25,13 @@ import {
 import {
   fetchListingPage,
   fetchRozetkaProductDetailed,
+  fetchSellerProductIdsViaApi,
   isRozetkaSellerGoodsUrl,
   listingPageUrls,
+  resolveRozetkaSellerId,
   rozetkaSku,
   sanitizeRozetkaUrl,
+  sellerIdFromUrl,
   slugify,
   type RozetkaListItem,
 } from '@/lib/rozetka-import/scraper'
@@ -76,34 +79,57 @@ export async function startRozetkaImport(shopUrl: string, skipExisting = false) 
     }
   }
   const base = sanitizeRozetkaUrl(trimmed)!
-  const first = await fetchListingPage(base)
-  if (!first || first.items.length === 0) {
-    return {
-      success: false as const,
-      error: 'Не удалось загрузить товары по этой ссылке. Rozetka могла заблокировать запрос (антибот) — попробуйте позже',
+  const seen = new Map<number, RozetkaListItem>()
+
+  // Primary path: public JSON API by numeric seller_id (the storefront
+  // HTML is Cloudflare-challenged from datacenter IPs). The id comes from
+  // an explicit ?seller_id= on the URL, or is resolved from one listing
+  // product when the HTML listing happens to be reachable.
+  let sellerId = sellerIdFromUrl(trimmed)
+  if (sellerId) {
+    for (const item of await fetchSellerProductIdsViaApi(sellerId, MAX_PRODUCTS_PER_JOB)) {
+      seen.set(item.id, item)
     }
   }
 
-  const seen = new Map<number, RozetkaListItem>()
-  for (const item of first.items) seen.set(item.id, item)
-
-  // Pagination format differs between Rozetka sections; walk pages while
-  // they keep yielding new products, trying page=N/ then ?page=N.
-  for (let page = 2; page <= MAX_LISTING_PAGES && seen.size < MAX_PRODUCTS_PER_JOB; page++) {
-    await new Promise((r) => setTimeout(r, 400))
-    let added = 0
-    for (const url of listingPageUrls(first.finalUrl, page)) {
-      const next = await fetchListingPage(url)
-      if (!next) continue
-      for (const item of next.items) {
-        if (!seen.has(item.id)) {
-          seen.set(item.id, item)
-          added++
+  if (seen.size === 0) {
+    const first = await fetchListingPage(base)
+    if (first && first.items.length > 0) {
+      for (const item of first.items) seen.set(item.id, item)
+      // Pagination format differs between Rozetka sections; walk pages
+      // while they keep yielding new products, trying page=N/ then ?page=N.
+      for (let page = 2; page <= MAX_LISTING_PAGES && seen.size < MAX_PRODUCTS_PER_JOB; page++) {
+        await new Promise((r) => setTimeout(r, 400))
+        let added = 0
+        for (const url of listingPageUrls(first.finalUrl, page)) {
+          const next = await fetchListingPage(url)
+          if (!next) continue
+          for (const item of next.items) {
+            if (!seen.has(item.id)) {
+              seen.set(item.id, item)
+              added++
+            }
+          }
+          if (added > 0) break
+        }
+        if (added === 0) break
+      }
+      // Top up from the JSON API once the seller id is known: dictionary
+      // enumeration can find goods the HTML pagination missed.
+      sellerId = sellerId ?? (await resolveRozetkaSellerId(first.items[0].id).catch(() => null))
+      if (sellerId) {
+        for (const item of await fetchSellerProductIdsViaApi(sellerId, MAX_PRODUCTS_PER_JOB)) {
+          if (!seen.has(item.id)) seen.set(item.id, item)
         }
       }
-      if (added > 0) break
     }
-    if (added === 0) break
+  }
+
+  if (seen.size === 0) {
+    return {
+      success: false as const,
+      error: 'Не удалось загрузить товары по этой ссылке. Rozetka могла заблокировать запрос (антибот) — добавьте к ссылке ?seller_id=<числовой id продавца> и попробуйте снова',
+    }
   }
 
   const capped = seen.size >= MAX_PRODUCTS_PER_JOB

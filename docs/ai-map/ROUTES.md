@@ -412,9 +412,9 @@
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
 | requestStockAlert | `isRateLimited('stock-alert')` | stock_alerts | [actions/reminders.ts:16](../../app/actions/reminders.ts#L16) |
 | unsubscribe | **нет** | — | [actions/reminders.ts:51](../../app/actions/reminders.ts#L51) |
-| startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:66](../../app/actions/rozetka-import.ts#L66) |
-| continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:187](../../app/actions/rozetka-import.ts#L187) |
-| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:464](../../app/actions/rozetka-import.ts#L464) |
+| startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:69](../../app/actions/rozetka-import.ts#L69) |
+| continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:213](../../app/actions/rozetka-import.ts#L213) |
+| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:490](../../app/actions/rozetka-import.ts#L490) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
 | updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:292](../../app/actions/settings-store.ts#L292) |
