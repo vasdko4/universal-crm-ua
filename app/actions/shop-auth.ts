@@ -190,17 +190,6 @@ export async function confirmEmailVerification(codeRaw: string) {
   return { success: true as const }
 }
 
-/** A customer who signed up via Google has no phone yet; staff are never asked. */
-export async function needsPhone(): Promise<boolean> {
-  const session = await (await getAuth()).api.getSession({ headers: await headers() })
-  if (!session?.user) return false
-  const { rows } = await pool.query<{ ask: boolean }>(
-    `SELECT role = 'customer' AND COALESCE(btrim(phone), '') = '' AS ask FROM "user" WHERE id = $1`,
-    [session.user.id],
-  )
-  return rows[0]?.ask === true
-}
-
 // After a Google sign-up the account has no phone yet. This sets it exactly
 // once (only while the phone is still empty) — the phone stays immutable
 // afterwards, same as with email registration. The phone must be unique.

@@ -427,16 +427,15 @@
 | finalizeCustomerRole | `getShopUser` | user | [actions/shop-auth.ts:88](../../app/actions/shop-auth.ts#L88) |
 | sendEmailVerification | `getShopUser`, `isRateLimited('email-verify-req')` | user, verification | [actions/shop-auth.ts:112](../../app/actions/shop-auth.ts#L112) |
 | confirmEmailVerification | `getShopUser`, `isRateLimited('email-verify-confirm')` | user, verification | [actions/shop-auth.ts:159](../../app/actions/shop-auth.ts#L159) |
-| needsPhone | **нет** | — | [actions/shop-auth.ts:194](../../app/actions/shop-auth.ts#L194) |
-| saveCustomerPhone | `getShopUser` | user | [actions/shop-auth.ts:207](../../app/actions/shop-auth.ts#L207) |
-| updateCustomerProfile | `getShopUser` | user | [actions/shop-auth.ts:225](../../app/actions/shop-auth.ts#L225) |
-| getEmailChangeAvailability | `getShopUser` | — | [actions/shop-auth.ts:245](../../app/actions/shop-auth.ts#L245) |
-| requestOldEmailChangeCode | `getShopUser`, `isRateLimited('email-change-old-req')` | verification | [actions/shop-auth.ts:260](../../app/actions/shop-auth.ts#L260) |
-| requestEmailChange | `getShopUser`, `isRateLimited('email-change-req')` | verification | [actions/shop-auth.ts:302](../../app/actions/shop-auth.ts#L302) |
-| confirmEmailChange | `getShopUser`, `isRateLimited('email-change-confirm')` | user, verification | [actions/shop-auth.ts:398](../../app/actions/shop-auth.ts#L398) |
-| getProfileSecurity | `getShopUser` | — | [actions/shop-auth.ts:482](../../app/actions/shop-auth.ts#L482) |
-| requestPasswordChange | `getShopUser`, `isRateLimited('password-change-req')` | verification | [actions/shop-auth.ts:496](../../app/actions/shop-auth.ts#L496) |
-| confirmPasswordChange | `getShopUser`, `isRateLimited('password-change-confirm')` | account, verification | [actions/shop-auth.ts:557](../../app/actions/shop-auth.ts#L557) |
+| saveCustomerPhone | `getShopUser` | user | [actions/shop-auth.ts:196](../../app/actions/shop-auth.ts#L196) |
+| updateCustomerProfile | `getShopUser` | user | [actions/shop-auth.ts:214](../../app/actions/shop-auth.ts#L214) |
+| getEmailChangeAvailability | `getShopUser` | — | [actions/shop-auth.ts:234](../../app/actions/shop-auth.ts#L234) |
+| requestOldEmailChangeCode | `getShopUser`, `isRateLimited('email-change-old-req')` | verification | [actions/shop-auth.ts:249](../../app/actions/shop-auth.ts#L249) |
+| requestEmailChange | `getShopUser`, `isRateLimited('email-change-req')` | verification | [actions/shop-auth.ts:291](../../app/actions/shop-auth.ts#L291) |
+| confirmEmailChange | `getShopUser`, `isRateLimited('email-change-confirm')` | user, verification | [actions/shop-auth.ts:387](../../app/actions/shop-auth.ts#L387) |
+| getProfileSecurity | `getShopUser` | — | [actions/shop-auth.ts:471](../../app/actions/shop-auth.ts#L471) |
+| requestPasswordChange | `getShopUser`, `isRateLimited('password-change-req')` | verification | [actions/shop-auth.ts:485](../../app/actions/shop-auth.ts#L485) |
+| confirmPasswordChange | `getShopUser`, `isRateLimited('password-change-confirm')` | account, verification | [actions/shop-auth.ts:546](../../app/actions/shop-auth.ts#L546) |
 | createStorefrontOrder | `getShopUser`, `isRateLimited('checkout')`, `isRateLimited('checkout-hourly')` | abandoned_carts, order_history, order_items, orders, payments | [actions/shop.ts:389](../../app/actions/shop.ts#L389) |
 | createOneClickOrder | `getShopUser`, `isRateLimited('one-click')`, `isRateLimited('one-click-hourly')` | order_history, order_items, orders | [actions/shop.ts:1003](../../app/actions/shop.ts#L1003) |
 | getOrderNumberByGuestToken | **нет** | — | [actions/shop.ts:1318](../../app/actions/shop.ts#L1318) |

@@ -4543,7 +4543,6 @@
    "app/actions/shop-auth.ts#requireVerifiedCurrentEmail",
    "app/actions/shop-auth.ts#sendEmailVerification",
    "app/actions/shop-auth.ts#confirmEmailVerification",
-   "app/actions/shop-auth.ts#needsPhone",
    "app/actions/shop-auth.ts#requestEmailChange",
    "app/actions/shop-auth.ts#confirmEmailChange",
    "app/actions/staff-2fa.ts#getStaffTwoFactorState",
