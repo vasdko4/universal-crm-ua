@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2290. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2298. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7194 | function | 53 |  |
+| **getAdminDictionary** | 7206 | function | 53 |  |
 
 ### lib/i18n/client.tsx
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 273 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 277 | function | 1 |  |
-| PAIRS | 280 | function | 1 |  |
-| **serverMessage** | 288 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 281 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 285 | function | 1 |  |
+| PAIRS | 288 | function | 1 |  |
+| **serverMessage** | 296 | function | 5 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -261,14 +261,14 @@
 | consumeCode | 47 | function | 3 | Checks a code against the user's active secret and burns it, so the same code is never accepted twice. |
 | **getStaffTwoFactorState** | 83 | function | 2 |  |
 | setTwoFactorCookie | 114 | function | 2 |  |
-| **beginStaffTwoFactor** | 127 | function | 1 |  |
-| **confirmStaffTwoFactor** | 171 | function | 1 |  |
-| **disableStaffTwoFactor** | 204 | function | 1 |  |
-| **verifyStaffTwoFactorLogin** | 234 | function | 1 |  |
-| **clearStaffTwoFactorCookie** | 256 | function | 1 |  |
-| **currentUserRequiresTwoFactor** | 261 | function | 1 |  |
-| **regenerateRecoveryCodes** | 276 | function | 1 | Replaces all recovery codes. |
-| **setStaffTwoFactorRequired** | 301 | function | 1 | Owner switch: staff without 2FA only get the page where they can enable it. |
+| **beginStaffTwoFactor** | 129 | function | 1 |  |
+| **confirmStaffTwoFactor** | 173 | function | 1 |  |
+| **disableStaffTwoFactor** | 206 | function | 1 |  |
+| **verifyStaffTwoFactorLogin** | 236 | function | 1 |  |
+| **clearStaffTwoFactorCookie** | 258 | function | 1 |  |
+| **currentUserRequiresTwoFactor** | 263 | function | 1 |  |
+| **regenerateRecoveryCodes** | 278 | function | 1 | Replaces all recovery codes. |
+| **setStaffTwoFactorRequired** | 303 | function | 1 | Owner switch: staff without 2FA only get the page where they can enable it. |
 
 ### app/actions/users.ts
 
@@ -404,8 +404,8 @@
 | **trustedAuthProxies** | 41 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
 | readGoogleCreds | 69 | function | 1 |  |
 | buildAuth | 96 | function | 2 |  |
-| **getAuth** | 399 | function | 11 |  |
-| **invalidateAuthCache** | 414 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **getAuth** | 404 | function | 11 |  |
+| **invalidateAuthCache** | 419 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -440,11 +440,11 @@
 | **requirePermission** | 375 | function | 23 | Guard a page by permission. |
 | **requireOwner** | 383 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 391 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 399 | function | 70 | Guard a server action or API route by permission. |
+| **assertPermission** | 399 | function | 68 | Guard a server action or API route by permission. |
 | **getAdminUserWithPermission** | 409 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 418 | function | 13 |  |
 | **assertOwner** | 425 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 434 | function | 99 |  |
+| **assertWritePermission** | 434 | function | 100 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -637,7 +637,7 @@
 | **decryptSecret** | 101 | function | 15 | Decrypt a stored secret. Plaintext values (not yet migrated) pass through unchanged. |
 | decryptWithKey | 116 | function | 1 |  |
 | **encryptConfigSecrets** | 128 | function | 4 | Shallow-copy `config`, encrypting the listed keys. |
-| **decryptConfigSecrets** | 141 | function | 9 | Shallow-copy `config`, decrypting the listed keys (plaintext passes through). |
+| **decryptConfigSecrets** | 141 | function | 10 | Shallow-copy `config`, decrypting the listed keys (plaintext passes through). |
 | **getBackupDataKey** | 168 | function | 0 | Backup encryption key (3.4.109 backup-encryption design §3): a dedicated 32-byte KEK, base64 in env — deliberately NOT derived from BETTER_… |
 
 ### lib/security/alerts.ts
@@ -735,8 +735,8 @@
 | hasSessionCookie | 24 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
 | isLocaleExempt | 40 | function | 1 |  |
 | contentSecurityPolicy | 46 | function | 1 |  |
-| withSecurityHeaders | 82 | function | 1 |  |
-| **proxy** | 91 | function | 0 |  |
+| withSecurityHeaders | 83 | function | 1 |  |
+| **proxy** | 92 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -803,7 +803,7 @@
 |---|--:|---|--:|---|
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
-| **dbForClient** | 108 | function | 31 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
+| **dbForClient** | 108 | function | 32 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
 | **withDbClient** | 117 | function | 28 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
@@ -943,21 +943,22 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getGateways** | 45 | function | 1 |  |
-| getGateway | 60 | function | 4 |  |
+| getGateway | 60 | function | 5 |  |
 | **updateGateway** | 74 | function | 1 |  |
 | **getPayments** | 183 | function | 1 |  |
 | **getPaymentEvents** | 217 | function | 0 | SECURITY: no permission check — reachable directly as a server action regardless of whether any current page imports it. |
-| logEvent | 226 | function | 3 |  |
+| logEvent | 226 | function | 4 |  |
 | genOrderRef | 242 | function | 1 |  |
 | **createPayment** | 246 | function | 1 |  |
-| **refreshPaymentStatus** | 364 | function | 1 |  |
-| finalizeRefundReserve | 425 | function | 1 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
-| clearRefundReserve | 446 | function | 1 | CAS: release a pending reserve without touching refunded_amount/status. |
-| completeRefundOrderSideEffects | 464 | function | 1 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
-| reconcilePendingRefundAtGateway | 512 | function | 1 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
-| **refundPayment** | 548 | function | 2 |  |
-| runRefund | 575 | function | 1 |  |
-| **markPaymentPaid** | 818 | function | 1 |  |
+| **refreshPaymentStatus** | 363 | function | 1 |  |
+| finalizeRefundReserve | 426 | function | 2 | CAS: move a pending refund reserve into confirmed refunded_amount/status. |
+| clearRefundReserve | 447 | function | 2 | CAS: release a pending reserve without touching refunded_amount/status. |
+| completeRefundOrderSideEffects | 465 | function | 2 | Order-side completion of a confirmed refund (gateway success, or a crashed attempt completed by reconciliation): order paymentStatus, histo… |
+| reconcilePendingRefundAtGateway | 513 | function | 2 | Reconciles a pending refund reserve against the gateway (CHECK_STATUS). |
+| **refundPayment** | 549 | function | 2 |  |
+| **resolvePendingRefund** | 579 | function | 1 | Closes a refund whose answer never came, by what the admin saw in the gateway cabinet. |
+| runRefund | 622 | function | 1 |  |
+| **markPaymentPaid** | 870 | function | 1 |  |
 
 ### app/admin/payments/page.tsx
 
@@ -1018,11 +1019,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| statusMeta | 73 | function | 1 |  |
-| money | 86 | function | 1 |  |
-| tpl | 101 | function | 1 |  |
-| **PaymentsManager** | 117 | component | 1 |  |
-| StatCard | 623 | component | 1 |  |
+| statusMeta | 74 | function | 1 |  |
+| money | 87 | function | 1 |  |
+| tpl | 102 | function | 1 |  |
+| **PaymentsManager** | 118 | component | 1 |  |
+| StatCard | 649 | component | 1 |  |
 
 ### components/payments/pending-refund.ts
 
@@ -1098,32 +1099,33 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **isGatewayConfigured** | 5 | function | 2 | True when the gateway row is active AND has real credentials (not seed placeholders). |
-| **isSupportedGatewayCurrency** | 45 | function | 3 | True only for currencies both gateways support. |
-| **wfpStatusFromTransaction** | 79 | function | 2 | Maps a raw WayForPay transactionStatus to our internal status, or null when the answer carries no known status (error payload, empty body,… |
-| **monoStatusFromInvoice** | 96 | function | 1 | Same rule as wfpStatusFromTransaction, for Monobank invoice statuses. |
-| currencyCode | 104 | function | 3 | ISO letters from a gateway's currency field (Monobank sends the number). |
-| positiveAmount | 109 | function | 5 |  |
-| **monoRefundedAmount** | 115 | function | 1 | Sum of the refunds Monobank has carried out on an invoice. |
-| **reconcilePendingRefund** | 143 | function | 1 | Decides what a retry may do with a pending refund reserve, from the gateway's normalized CHECK_STATUS answer (refundPayment reconciles the… |
-| wfpSignature | 167 | function | 5 |  |
-| wfpRequest | 176 | function | 3 |  |
-| **wayforpayCreateInvoice** | 189 | function | 2 |  |
-| **wayforpayCheckStatus** | 268 | function | 4 |  |
-| **wayforpayRefund** | 313 | function | 1 |  |
-| **wayforpayVerifyCallback** | 371 | function | 1 | Verifies the merchantSignature WayForPay sends to the Service URL and maps the transaction status to our internal status. |
-| **wayforpayCallbackResponse** | 403 | function | 1 | Builds the mandatory acknowledgment WayForPay expects in the webhook response. |
-| monoRequest | 415 | function | 3 |  |
-| **monobankCreateInvoice** | 435 | function | 2 |  |
-| **monobankCheckStatus** | 482 | function | 5 |  |
-| **monobankRefund** | 522 | function | 1 |  |
-| **liqpayStatusFromPayment** | 572 | function | 2 | Same rule as wfpStatusFromTransaction, for LiqPay statuses. |
-| liqpaySignature | 581 | function | 2 | base64(sha1(private_key + data + private_key)). |
-| liqpayData | 587 | function | 1 |  |
-| liqpayRequest | 593 | function | 3 |  |
-| **liqpayCreateInvoice** | 617 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
-| **liqpayCheckStatus** | 664 | function | 4 |  |
-| **liqpayRefund** | 697 | function | 1 |  |
-| **liqpayVerifyCallback** | 732 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
+| **isSupportedGatewayCurrency** | 47 | function | 3 | True only for currencies both gateways support. |
+| **wfpStatusFromTransaction** | 81 | function | 2 | Maps a raw WayForPay transactionStatus to our internal status, or null when the answer carries no known status (error payload, empty body,… |
+| **monoStatusFromInvoice** | 98 | function | 1 | Same rule as wfpStatusFromTransaction, for Monobank invoice statuses. |
+| currencyCode | 106 | function | 3 | ISO letters from a gateway's currency field (Monobank sends the number). |
+| positiveAmount | 111 | function | 5 |  |
+| **monoRefundedAmount** | 117 | function | 1 | Sum of the refunds Monobank has carried out on an invoice. |
+| brokenRefund | 132 | function | 3 | A refund request that broke off midway (timeout, lost connection, unreadable answer): the money may be gone already, so it must not be sent… |
+| **reconcilePendingRefund** | 157 | function | 1 | Decides what a retry may do with a pending refund reserve, from the gateway's normalized CHECK_STATUS answer (refundPayment reconciles the… |
+| wfpSignature | 181 | function | 5 |  |
+| wfpRequest | 190 | function | 3 |  |
+| **wayforpayCreateInvoice** | 203 | function | 2 |  |
+| **wayforpayCheckStatus** | 282 | function | 4 |  |
+| **wayforpayRefund** | 327 | function | 1 |  |
+| **wayforpayVerifyCallback** | 385 | function | 1 | Verifies the merchantSignature WayForPay sends to the Service URL and maps the transaction status to our internal status. |
+| **wayforpayCallbackResponse** | 417 | function | 1 | Builds the mandatory acknowledgment WayForPay expects in the webhook response. |
+| monoRequest | 429 | function | 3 |  |
+| **monobankCreateInvoice** | 449 | function | 2 |  |
+| **monobankCheckStatus** | 496 | function | 5 |  |
+| **monobankRefund** | 536 | function | 1 |  |
+| **liqpayStatusFromPayment** | 586 | function | 2 | Same rule as wfpStatusFromTransaction, for LiqPay statuses. |
+| liqpaySignature | 595 | function | 2 | base64(sha1(private_key + data + private_key)). |
+| liqpayData | 601 | function | 1 |  |
+| liqpayRequest | 607 | function | 3 |  |
+| **liqpayCreateInvoice** | 631 | function | 2 | Creates a LiqPay invoice (action invoice_send) and returns the hosted payment page URL (href). |
+| **liqpayCheckStatus** | 678 | function | 4 |  |
+| **liqpayRefund** | 711 | function | 1 |  |
+| **liqpayVerifyCallback** | 746 | function | 1 | Verifies the LiqPay callback signature (base64 sha1 of private+data+private) and decodes the payload. |
 
 ### lib/payments/expire-pending.ts
 
@@ -1172,7 +1174,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **refundPlan** | 6 | function | 2 |  |
+| **refundPlan** | 6 | function | 3 |  |
 | **classifyWebhookRefund** | 34 | function | 1 | Cabinet / webhook `Refunded` is not always a full refund (FIX-05). |
 
 ### lib/payments/settle.ts
@@ -1180,14 +1182,14 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **settlePayment** | 17 | function | 7 | Applies a verified gateway status update to the payment record and the linked storefront order (matched by orderReference === orders.orderN… |
-| recordGatewayRefund | 436 | function | 1 | Ledger side of a refund the gateway reported; also covers invoices without an order. |
-| flagPaidAfterCancel | 470 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
+| recordGatewayRefund | 437 | function | 1 | Ledger side of a refund the gateway reported; also covers invoices without an order. |
+| flagPaidAfterCancel | 471 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
 
 ### lib/receipts/build-receipt.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **buildOrderReceipt** | 21 | function | 1 |  |
+| **buildOrderReceipt** | 22 | function | 1 |  |
 
 ## delivery — Доставка (Нова Пошта)
 
@@ -1270,16 +1272,15 @@
 |---|--:|---|--:|---|
 | npRequest | 40 | function | 6 |  |
 | demoWarehouses | 70 | function | 1 |  |
-| **trackDocuments** | 109 | function | 1 | Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments. |
-| **saveInternetDocument** | 144 | function | 1 |  |
-| npDate | 171 | function | 1 |  |
-| **findRecentDocumentsByPhone** | 188 | function | 1 | Lists the sender's waybills created in the last `daysBack` days, filtered to the recipient phone. |
-| **parseNpDateTime** | 230 | function | 1 | Parses a Nova Poshta `DateTime` (`dd.mm.yyyy hh:mm:ss`) into epoch ms. |
-| **matchRecentDocument** | 258 | function | 1 | Picks the waybill to bind when reconciling a TTN create whose response was lost. |
-| **fetchSenderProfile** | 282 | function | 2 |  |
-| **searchCities** | 350 | function | 3 |  |
-| **searchWarehouses** | 366 | function | 2 |  |
-| **resolveRecipientWarehouse** | 417 | function | 1 | Finds the refs for a city and branch stored as text: orders made by phone, from a saved address, or with the branch typed instead of picked. |
+| **trackDocuments** | 110 | function | 1 | Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments. |
+| **saveInternetDocument** | 145 | function | 1 |  |
+| **findRecentDocumentsByPhone** | 183 | function | 1 | Lists the sender's waybills created in the last `daysBack` days, filtered to the recipient phone. |
+| **parseNpDateTime** | 225 | function | 1 | Parses a Nova Poshta `DateTime` (`dd.mm.yyyy hh:mm:ss`) into epoch ms. |
+| **matchRecentDocument** | 253 | function | 1 | Picks the waybill to bind when reconciling a TTN create whose response was lost. |
+| **fetchSenderProfile** | 277 | function | 2 |  |
+| **searchCities** | 345 | function | 3 |  |
+| **searchWarehouses** | 361 | function | 2 |  |
+| **resolveRecipientWarehouse** | 412 | function | 1 | Finds the refs for a city and branch stored as text: orders made by phone, from a saved address, or with the branch typed instead of picked. |
 
 ### lib/delivery/np-sender.ts
 
@@ -1307,17 +1308,18 @@
 | **parcelBoxCm** | 31 | function | 1 | Box for the whole order: items stacked on top of each other. |
 | **parseCodMode** | 56 | function | 3 |  |
 | **digitsPhone** | 63 | function | 4 |  |
-| **declaredCost** | 78 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
-| todayUa | 82 | function | 1 |  |
-| **buildInternetDocumentPayload** | 95 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
-| **parseWeightKg** | 164 | function | 2 | Sum product weights × qty; fall back to default when none of the lines have weight. |
-| **parcelWeightKg** | 169 | function | 1 |  |
-| **parseTtnFromSaveResponse** | 194 | function | 0 |  |
-| **novaPoshtaPrintUrl** | 203 | function | 0 |  |
-| **novaPoshtaPrintUrlMany** | 210 | function | 2 | One PDF with labels for several waybills (bulk print). |
-| **novaPoshtaTrackingUrl** | 216 | function | 1 |  |
-| **carrierTrackingUrl** | 221 | function | 3 | Public tracking page of the carrier; null for a courier or a pickup. |
-| **isNovaPoshtaOrder** | 230 | function | 3 | Orders without a method are old ones: only Nova Poshta gives out waybills here. |
+| **declaredCost** | 79 | function | 2 | The declared value Nova Poshta actually stores for a waybill: the cost rounded to whole hryvnias, at least 1. |
+| **kyivDate** | 84 | function | 2 | dd.mm.yyyy in Kyiv, the day Nova Poshta counts by; the server usually runs in UTC. |
+| **buildInternetDocumentPayload** | 96 | function | 1 | Builds InternetDocument.save methodProperties for a warehouse-to-warehouse parcel. |
+| **parseWeightKg** | 165 | function | 2 | Sum product weights × qty; fall back to default when none of the lines have weight. |
+| **parcelWeightKg** | 170 | function | 1 |  |
+| **cleanTtn** | 196 | function | 2 | Carriers show the number in groups ("20 4500 1234 5678"); their API wants the digits alone. |
+| **parseTtnFromSaveResponse** | 201 | function | 0 |  |
+| **novaPoshtaPrintUrl** | 210 | function | 0 |  |
+| **novaPoshtaPrintUrlMany** | 217 | function | 2 | One PDF with labels for several waybills (bulk print). |
+| **novaPoshtaTrackingUrl** | 223 | function | 1 |  |
+| **carrierTrackingUrl** | 228 | function | 3 | Public tracking page of the carrier; null for a courier or a pickup. |
+| **isNovaPoshtaOrder** | 237 | function | 3 | Orders without a method are old ones: only Nova Poshta gives out waybills here. |
 
 ## prom — Prom.ua: импорт и синхронизация
 
@@ -1325,64 +1327,64 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **startPromImport** | 92 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
-| ensureCategoryLevel | 160 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
-| ensureCategoryPath | 200 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
-| guessColorHex | 257 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
-| isJunkChoice | 274 | function | 3 |  |
-| splitAttrValues | 278 | function | 2 |  |
-| sizesFromOptions | 286 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
-| variantsFromSizeAttribute | 293 | function | 1 |  |
-| buildVariants | 318 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
-| sizeHintFromListing | 399 | function | 1 |  |
-| stripSizeSuffix | 403 | function | 1 |  |
-| saveVariants | 418 | function | 1 | Writes the variants of an imported product. |
-| mergeSizeIntoProduct | 491 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
-| findSizeFamily | 564 | function | 1 | The product that already holds the sizes of this listing. |
-| **continuePromImport** | 590 | function | 1 | Processes the next small batch of a Prom.ua import job. |
-| runImportBatch | 617 | function | 1 |  |
-| **getUnfinishedPromImports** | 1113 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
+| **startPromImport** | 93 | function | 1 | Starts a new Prom.ua shop import: discovers every product link, then returns a task id to poll. |
+| ensureCategoryLevel | 161 | function | 1 | Finds or creates ONE category level under `parentId`, serialized against concurrent import workers by a blocking advisory lock on the sibli… |
+| ensureCategoryPath | 212 | function | 1 | Finds or creates the category chain for a product's uk/ru breadcrumbs, returns the leaf id. |
+| guessColorHex | 269 | function | 1 | Best-effort hex for a free-text Prom.ua color name; undefined if unrecognized. |
+| isJunkChoice | 286 | function | 3 |  |
+| splitAttrValues | 290 | function | 2 |  |
+| sizesFromOptions | 298 | function | 2 | Size values for listing cards (`product.sizes` → «Обрати розмір»). |
+| variantsFromSizeAttribute | 305 | function | 1 |  |
+| buildVariants | 330 | function | 1 | Turns a product's size/color siblings (from ProductVariationQuery, each a separate Prom.ua product id with its own stock) into this store's… |
+| sizeHintFromListing | 411 | function | 1 |  |
+| stripSizeSuffix | 415 | function | 1 |  |
+| saveVariants | 430 | function | 1 | Writes the variants of an imported product. |
+| mergeSizeIntoProduct | 503 | function | 1 | Adds one size (from a standalone Prom listing) onto an already-imported canonical product, then retires the duplicate row if this listing w… |
+| findSizeFamily | 576 | function | 1 | The product that already holds the sizes of this listing. |
+| **continuePromImport** | 602 | function | 1 | Processes the next small batch of a Prom.ua import job. |
+| runImportBatch | 629 | function | 1 |  |
+| **getUnfinishedPromImports** | 1125 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
 
 ### app/actions/prom.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **triggerPromSync** | 12 | function | 1 | Manual "Sync now" from Настройки → Prom. |
+| **triggerPromSync** | 13 | function | 1 | Manual "Sync now" from Настройки → Prom. |
 
 ### app/actions/promotions.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| assertUniquePromoCode | 47 | function | 2 |  |
-| validateTargetIds | 76 | function | 1 |  |
-| validate | 87 | function | 2 |  |
-| validateTargets | 164 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
-| **generatePromoCode** | 190 | function | 1 |  |
-| **getPromotions** | 198 | function | 1 |  |
-| **getPromotionsCount** | 227 | function | 1 |  |
-| **getPromotionById** | 233 | function | 1 |  |
-| **getTargetOptions** | 245 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
-| **searchTargetProducts** | 269 | function | 1 | Product search for the promotion form (name in either language or SKU). |
-| promotionValues | 288 | function | 2 | Shared insert/update payload for promotions. |
-| **createPromotion** | 308 | function | 1 |  |
-| **updatePromotion** | 332 | function | 1 |  |
-| **togglePromotionActive** | 360 | function | 1 |  |
-| **deletePromotion** | 375 | function | 1 |  |
-| loadGroupMemberships | 420 | function | 2 |  |
-| groupEligibleBase | 429 | function | 1 |  |
-| isWholesaleLine | 439 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
-| withSalesTypes | 443 | function | 2 |  |
-| computePromoDiscount | 454 | function | 2 |  |
-| **evaluatePromoCode** | 498 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
-| **validatePromoCode** | 555 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
-| **findBestAutomaticDiscount** | 570 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
-| **previewAutomaticDiscount** | 612 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
+| assertUniquePromoCode | 48 | function | 2 |  |
+| validateTargetIds | 77 | function | 1 |  |
+| validate | 88 | function | 2 |  |
+| validateTargets | 165 | function | 2 | Drops targets that no longer exist: one product deleted since then must not block every later edit of the promotion. |
+| **generatePromoCode** | 191 | function | 1 |  |
+| **getPromotions** | 199 | function | 1 |  |
+| **getPromotionsCount** | 228 | function | 1 |  |
+| **getPromotionById** | 234 | function | 1 |  |
+| **getTargetOptions** | 246 | function | 2 | Options for the form: all groups, the first products and every already selected one. |
+| **searchTargetProducts** | 270 | function | 1 | Product search for the promotion form (name in either language or SKU). |
+| promotionValues | 289 | function | 2 | Shared insert/update payload for promotions. |
+| **createPromotion** | 309 | function | 1 |  |
+| **updatePromotion** | 333 | function | 1 |  |
+| **togglePromotionActive** | 364 | function | 1 |  |
+| **deletePromotion** | 379 | function | 1 |  |
+| loadGroupMemberships | 424 | function | 2 |  |
+| groupEligibleBase | 433 | function | 1 |  |
+| isWholesaleLine | 443 | function | 1 | Shared eligibility + discount-amount calculation for a single promotion row, used by both the promo-code path (evaluatePromoCode) and the a… |
+| withSalesTypes | 447 | function | 2 |  |
+| computePromoDiscount | 458 | function | 2 |  |
+| **evaluatePromoCode** | 502 | function | 2 | Core promo-code logic shared by the checkout UI (preview) and order creation (authoritative). |
+| **validatePromoCode** | 559 | function | 1 | Public action used by the checkout UI to preview a promo code against the current cart. |
+| **findBestAutomaticDiscount** | 574 | function | 3 | Finds the best (highest-discount) currently-active automatic promotion ("Скидка" / type: 'discount') applicable to this cart, with no promo… |
+| **previewAutomaticDiscount** | 616 | function | 1 | Public action used by the checkout UI to preview the automatic discount against the current cart, so it can be shown to the shopper before… |
 
 ### app/api/cron/prom-sync/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 21 | route-handler | 0 | Hourly cron endpoint (see vercel.json) that pulls prices, stock and characteristics from the Prom.ua seller API into the engine catalog. |
+| **GET** | 22 | route-handler | 0 | Hourly cron endpoint (see vercel.json) that pulls prices, stock and characteristics from the Prom.ua seller API into the engine catalog. |
 
 ### components/settings/prom-tab.tsx
 
@@ -1455,15 +1457,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| asNumber | 45 | function | 2 |  |
-| asString | 54 | function | 1 |  |
-| pick | 63 | function | 2 |  |
-| **normalizePromProduct** | 72 | function | 2 | Normalize one raw product object from the Prom API into PromProduct. |
-| **promInStock** | 112 | function | 1 | Decide in-stock from Prom's quantity/presence markers. |
-| apiGet | 122 | function | 2 |  |
-| extractList | 145 | function | 1 |  |
-| **fetchAllPromProducts** | 158 | function | 1 | Fetch every product from the Prom catalog (paginated). |
-| **fetchPromProductDetails** | 213 | function | 1 | Fetch a single product with full details (used to pull characteristics when the list endpoint doesn't include them). |
+| asNumber | 47 | function | 2 |  |
+| asString | 56 | function | 1 |  |
+| pick | 65 | function | 2 |  |
+| **normalizePromProduct** | 74 | function | 2 | Normalize one raw product object from the Prom API into PromProduct. |
+| **promInStock** | 115 | function | 1 | Decide in-stock from Prom's quantity/presence markers. |
+| apiGet | 125 | function | 2 |  |
+| extractList | 148 | function | 1 |  |
+| **fetchAllPromProducts** | 161 | function | 1 | Fetch every product from the Prom catalog (paginated). |
+| **fetchPromProductDetails** | 216 | function | 1 | Fetch a single product with full details (used to pull characteristics when the list endpoint doesn't include them). |
 
 ### lib/prom/scheduler.ts
 
@@ -1478,14 +1480,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| normName | 62 | function | 1 |  |
-| normSku | 67 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
-| applyCharacteristics | 79 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
-| saveStock | 111 | function | 1 | Writes the stock together with its line in the product's stock history. |
-| mapWithConcurrency | 129 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
-| newSyncResult | 164 | function | 1 |  |
-| **syncPromProducts** | 178 | function | 3 |  |
-| runSyncPromProducts | 213 | function | 1 |  |
+| normName | 63 | function | 1 |  |
+| normSku | 68 | function | 1 | Normalize a SKU for matching (Prom and the engine may differ in case). |
+| applyCharacteristics | 80 | function | 1 | Fill missing characteristic names / replace empty values from Prom data. |
+| saveStock | 112 | function | 1 | Writes the stock together with its line in the product's stock history. |
+| mapWithConcurrency | 130 | function | 1 | Run `fn` over items with at most `limit` concurrent executions. |
+| newSyncResult | 165 | function | 1 |  |
+| **syncPromProducts** | 179 | function | 3 |  |
+| runSyncPromProducts | 214 | function | 1 |  |
 
 ### lib/shop/prom-image.ts
 
@@ -1616,7 +1618,8 @@
 | formatRoas | 32 | function | 1 |  |
 | stepLabel | 39 | function | 1 |  |
 | untrackedLabel | 54 | function | 1 |  |
-| **AnalyticsDashboard** | 65 | component | 1 |  |
+| **AnalyticsDashboard** | 71 | component | 1 | New dates start with a fresh form: the spend shown for the old period stayed in the fields, and "Save" booked it on the new one. |
+| PeriodDashboard | 75 | component | 1 |  |
 
 ### components/products/product-analytics-panel.tsx
 
@@ -1629,9 +1632,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| pageTypeFor | 12 | function | 1 | Best-effort mapping from a storefront path to the dynamic-remarketing page type Google Ads expects. |
-| **AnalyticsTracker** | 26 | component | 1 | Tracks a pageview on every storefront route change. |
-| **ProductViewTracker** | 45 | component | 1 | Tracks a product detail view. |
+| **AnalyticsTracker** | 13 | component | 1 | Tracks a pageview on every storefront route change. |
+| **ProductViewTracker** | 30 | component | 1 | Tracks a product detail view. |
 
 ### components/shop/cookie-consent-modal.tsx
 
@@ -1645,21 +1647,22 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | isValidAdsId | 15 | function | 2 |  |
-| isValidGaId | 16 | function | 9 |  |
+| isValidGaId | 16 | function | 8 |  |
 | **GoogleTag** | 37 | component | 1 | Loads the gtag.js snippet once and configures Google Ads conversion tracking and/or GA4 (Google Analytics), whichever are enabled in Настро… |
-| **GoogleAnalyticsPageview** | 85 | component | 1 | GA4's own `config` call only reports a page_view for the very first load; client-side route changes (this is a SPA) need a manual page_view… |
-| fireGtagEvent | 105 | function | 6 |  |
-| ecommParams | 114 | function | 7 | Dynamic remarketing parameters, sent as extra fields alongside the normal GA4/Ads event params. |
-| **trackPageType** | 125 | function | 1 | Fires a dynamic-remarketing pageview for pages with no dedicated e-commerce event of their own (home, category listing, search results). |
-| **trackViewItem** | 135 | function | 1 | GA4 recommended e-commerce event: fired once per product page view. |
-| **trackAddToCart** | 148 | function | 1 | GA4 recommended e-commerce event: fired whenever an item is added to cart. |
-| **trackBeginCheckout** | 169 | function | 1 | GA4 recommended e-commerce event: fired once when the checkout page is first opened with a non-empty cart/buy-now item. |
-| ga4Items | 185 | function | 3 | Shared GA4 item mapping used by the e-commerce events below. |
-| **trackAddShippingInfo** | 199 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the shipping step is complete (delivery method chosen + branch/ci… |
-| **trackAddPaymentInfo** | 227 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the visitor explicitly picks a payment method. |
-| normalizeEmail | 254 | function | 1 | Normalizes email/phone the way Google Ads Enhanced Conversions requires before hashing: lowercase + trim for email, digits-only E.164-ish f… |
-| normalizePhone | 257 | function | 1 |  |
-| **GoogleAdsPurchase** | 274 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
+| pageTypeFor | 85 | function | 1 | Best-effort mapping from a storefront path to the dynamic-remarketing page type Google Ads expects. |
+| **pageViewParams** | 95 | function | 1 | One page_view carries both the path and the remarketing type: two events counted every page twice. |
+| **GoogleAnalyticsPageview** | 103 | component | 1 | GA4's own `config` call only reports a page_view for the very first load; client-side route changes (this is a SPA) need a manual page_view… |
+| fireGtagEvent | 123 | function | 5 |  |
+| ecommParams | 132 | function | 7 | Dynamic remarketing parameters, sent as extra fields alongside the normal GA4/Ads event params. |
+| **trackViewItem** | 141 | function | 1 | GA4 recommended e-commerce event: fired once per product page view. |
+| **trackAddToCart** | 154 | function | 1 | GA4 recommended e-commerce event: fired whenever an item is added to cart. |
+| **trackBeginCheckout** | 175 | function | 1 | GA4 recommended e-commerce event: fired once when the checkout page is first opened with a non-empty cart/buy-now item. |
+| ga4Items | 191 | function | 3 | Shared GA4 item mapping used by the e-commerce events below. |
+| **trackAddShippingInfo** | 205 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the shipping step is complete (delivery method chosen + branch/ci… |
+| **trackAddPaymentInfo** | 233 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the visitor explicitly picks a payment method. |
+| normalizeEmail | 260 | function | 1 | Normalizes email/phone the way Google Ads Enhanced Conversions requires before hashing: lowercase + trim for email, digits-only E.164-ish f… |
+| normalizePhone | 263 | function | 1 |  |
+| **GoogleAdsPurchase** | 280 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
 
 ### components/statistics/bestsellers-list.tsx
 
@@ -1785,9 +1788,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAnalyticsSessionId** | 10 | function | 1 |  |
-| getExternalReferrer | 34 | function | 1 | External referrer for traffic-source reports; internal navigation is ignored so each visit's source is counted only once. |
-| **sendAnalyticsEvent** | 45 | function | 3 |  |
+| **getAnalyticsSessionId** | 11 | function | 1 |  |
+| getExternalReferrer | 35 | function | 1 | External referrer for traffic-source reports; internal navigation is ignored so each visit's source is counted only once. |
+| **sendAnalyticsEvent** | 46 | function | 3 |  |
 
 ### lib/shop/utm.ts
 
@@ -1843,7 +1846,7 @@
 | **extractBrand** | 159 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
 | **merchantReturnPolicy** | 174 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 192 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 208 | function | 5 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **getPublicSiteUrl** | 208 | function | 7 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -2014,12 +2017,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| newSegment | 29 | function | 1 |  |
-| **Section** | 37 | component | 4 |  |
-| **Toggle** | 49 | component | 4 |  |
-| NumberField | 64 | component | 1 | Keeps what is typed; an emptied field means `fallback`. |
-| **PrizeList** | 96 | component | 2 | Prizes with their chances: promo codes of the shop or "no prize". |
-| **PrizeTexts** | 213 | component | 2 | Texts and showing, the same for the wheel and the games. |
+| newSegment | 30 | function | 1 |  |
+| **Section** | 38 | component | 4 |  |
+| **Toggle** | 50 | component | 4 |  |
+| NumberField | 65 | component | 1 | Keeps what is typed; an emptied field means `fallback`. |
+| **PrizeList** | 97 | component | 2 | Prizes with their chances: promo codes of the shop or "no prize". |
+| **PrizeTexts** | 214 | component | 2 | Texts and showing, the same for the wheel and the games. |
 
 ### components/modal-ads/wheel-settings.tsx
 
@@ -2269,8 +2272,8 @@
 | **promosOf** | 51 | function | 5 |  |
 | **promoOptions** | 61 | function | 2 | Promo codes an admin can put up as a prize. |
 | visitorToken | 78 | function | 1 |  |
-| **drawLimited** | 94 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
-| **drawPrize** | 104 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
+| **drawLimited** | 95 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
+| **drawPrize** | 105 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
 
 ### lib/shop/promo-dates.ts
 
@@ -2374,18 +2377,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 13 | function | 5 |  |
-| **sendTelegramMessage** | 24 | function | 5 | Sends a Telegram message via the Bot API. |
-| **sendTelegramPhoto** | 53 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
-| escHtml | 91 | function | 2 |  |
-| safeUrl | 105 | function | 1 | URL sanitizer for href/src attributes. |
-| orderDiscount | 113 | function | 3 | The discount that explains why the lines add up to more than the total. |
-| buildAdminOrderText | 122 | function | 1 | Plain-text version for the admin alert email. |
-| **buildAdminOrderHtml** | 154 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
-| **buildAdminOrderTelegramHtml** | 253 | function | 1 |  |
-| **nextAttemptDelayMs** | 314 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
-| **enqueueNotification** | 328 | function | 2 | Queue a failed send for the retry worker. |
-| loadOrderNotificationContext | 356 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
+| money | 14 | function | 5 |  |
+| **sendTelegramMessage** | 26 | function | 5 | Sends a Telegram message via the Bot API. |
+| **sendTelegramPhoto** | 55 | function | 1 | Sends a photo with an HTML caption via the Telegram Bot API. |
+| escHtml | 93 | function | 2 |  |
+| safeUrl | 107 | function | 1 | URL sanitizer for href/src attributes. |
+| orderDiscount | 115 | function | 3 | The discount that explains why the lines add up to more than the total. |
+| buildAdminOrderText | 124 | function | 1 | Plain-text version for the admin alert email. |
+| **buildAdminOrderHtml** | 156 | function | 1 | Rich HTML template for Telegram: clickable product links, payment method + paid/unpaid badge, delivery and a direct link to the order in th… |
+| **buildAdminOrderTelegramHtml** | 255 | function | 1 |  |
+| **nextAttemptDelayMs** | 316 | function | 1 | Retry delay for a failed send: 2^attempts minutes, capped at 6h. |
+| **enqueueNotification** | 330 | function | 2 | Queue a failed send for the retry worker. |
+| loadOrderNotificationContext | 358 | function | 3 | Shared order/items/settings load for the notify functions and the retry worker. |
 | sendNewOrderCustomerEmail | 422 | function | 2 | One channel of the new-order notification. |
 | sendNewOrderAdminEmail | 457 | function | 2 |  |
 | sendNewOrderTelegram | 482 | function | 2 |  |
@@ -2512,7 +2515,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getFreshCartLines** | 17 | function | 1 | Current price and stock for cart lines: the cart lives in the browser and can be weeks old, while checkout always charges the price from th… |
+| **getFreshCartLines** | 20 | function | 1 | Current price and stock for cart lines: the cart lives in the browser and can be weeks old, while checkout always charges the price from th… |
 
 ### app/admin/abandoned-carts/page.tsx
 
@@ -2554,39 +2557,39 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 65 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 84 | component | 1 |  |
-| SectionHeader | 1538 | component | 1 |  |
-| Field | 1562 | component | 1 |  |
-| OptionCard | 1587 | component | 1 |  |
-| OrderSuccess | 1628 | component | 1 |  |
+| isRetryableCheckoutResult | 66 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 85 | component | 1 |  |
+| SectionHeader | 1541 | component | 1 |  |
+| Field | 1565 | component | 1 |  |
+| OptionCard | 1590 | component | 1 |  |
+| OrderSuccess | 1631 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| matchVariant | 25 | function | 1 |  |
-| variantLabel | 32 | function | 1 |  |
-| **OneClickBuyButton** | 54 | component | 2 | "Купити в 1 клік" trigger + modal. |
-| OneClickModal | 107 | component | 1 |  |
+| matchVariant | 26 | function | 1 |  |
+| variantLabel | 33 | function | 1 |  |
+| **OneClickBuyButton** | 55 | component | 2 | "Купити в 1 клік" trigger + modal. |
+| OneClickModal | 108 | component | 1 |  |
 
 ### lib/shop/cart-context.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cartKey** | 31 | function | 3 |  |
-| clampQty | 58 | function | 3 |  |
-| **withFreshPrices** | 65 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
-| emitCart | 84 | function | 1 |  |
-| subscribeCart | 88 | function | 1 |  |
-| parseCart | 100 | function | 1 |  |
-| getCartSnapshot | 114 | function | 2 |  |
-| getServerCartSnapshot | 131 | function | 1 |  |
-| persistCart | 135 | function | 2 |  |
-| **addCartLine** | 151 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
-| readBuyNow | 171 | function | 1 |  |
-| **CartProvider** | 180 | component | 1 |  |
-| **useCart** | 300 | hook | 9 |  |
+| **cartKey** | 32 | function | 3 |  |
+| clampQty | 59 | function | 3 |  |
+| **withFreshPrices** | 66 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
+| emitCart | 85 | function | 1 |  |
+| subscribeCart | 89 | function | 1 |  |
+| parseCart | 101 | function | 1 |  |
+| getCartSnapshot | 115 | function | 2 |  |
+| getServerCartSnapshot | 132 | function | 1 |  |
+| persistCart | 136 | function | 2 |  |
+| **addCartLine** | 152 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
+| readBuyNow | 172 | function | 1 |  |
+| **CartProvider** | 181 | component | 1 |  |
+| **useCart** | 302 | hook | 9 |  |
 
 ### lib/shop/checkout-stock.ts
 
@@ -2603,9 +2606,9 @@
 | **toIntInRange** | 77 | function | 4 | Positive-integer parser that never lets NaN/Infinity/floats through. |
 | **validateCheckoutInput** | 85 | function | 1 |  |
 | **mergeCheckoutItems** | 184 | function | 1 | Collapse duplicate product/variant lines so stock is checked against the summed quantity, not each row in isolation (FIX-13). |
-| **parseAdminNumber** | 243 | function | 1 | Parses an admin form value into a finite number. |
-| **isAdminNumberInRange** | 255 | function | 1 | True when the value is a finite number inside [min, max). |
-| **adminStringTooLong** | 261 | function | 4 | True when the trimmed string exceeds the column's max length. |
+| **parseAdminNumber** | 244 | function | 1 | Parses an admin form value into a finite number. |
+| **isAdminNumberInRange** | 256 | function | 1 | True when the value is a finite number inside [min, max). |
+| **adminStringTooLong** | 262 | function | 4 | True when the trimmed string exceeds the column's max length. |
 
 ### lib/shop/one-click.ts
 
@@ -2631,19 +2634,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **listOrders** | 34 | function | 4 |  |
-| **getOrderStats** | 126 | function | 2 |  |
-| **getOrder** | 139 | function | 2 |  |
-| **searchProductsForOrder** | 169 | function | 1 | Product search for the order builder. |
-| addHistory | 232 | function | 3 |  |
-| **getOpsQueue** | 242 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 298 | function | 1 |  |
-| **refundOrder** | 327 | function | 1 |  |
-| **createOrder** | 358 | function | 2 |  |
-| **updateOrderStatus** | 598 | function | 3 |  |
-| **updateOrderPayment** | 750 | function | 1 |  |
-| **updateOrderDelivery** | 890 | function | 2 |  |
-| **updateOrderNote** | 976 | function | 1 |  |
+| **listOrders** | 35 | function | 4 |  |
+| **getOrderStats** | 127 | function | 2 |  |
+| **getOrder** | 140 | function | 2 |  |
+| **searchProductsForOrder** | 170 | function | 1 | Product search for the order builder. |
+| addHistory | 233 | function | 3 |  |
+| **getOpsQueue** | 243 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 299 | function | 1 |  |
+| **refundOrder** | 328 | function | 1 |  |
+| **createOrder** | 359 | function | 2 |  |
+| **updateOrderStatus** | 599 | function | 3 |  |
+| **updateOrderPayment** | 751 | function | 1 |  |
+| **updateOrderDelivery** | 893 | function | 2 |  |
+| **updateOrderNote** | 979 | function | 1 |  |
 
 ### app/actions/shop.ts
 
@@ -2665,18 +2668,18 @@
 | waitForInvoicePaymentUrl | 292 | function | 1 |  |
 | buildIdempotentCheckoutResult | 333 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
 | **createStorefrontOrder** | 387 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 998 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1312 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1322 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1340 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1435 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1439 | function | 4 |  |
-| **getMyOrderSummary** | 1492 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1509 | function | 2 |  |
-| resolveFeedbackProductId | 1537 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1554 | function | 2 |  |
-| **submitQuestion** | 1594 | function | 2 |  |
-| isFeedbackRateLimited | 1625 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| **createOneClickOrder** | 1000 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1314 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1324 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1342 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1438 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1442 | function | 4 |  |
+| **getMyOrderSummary** | 1495 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1512 | function | 2 |  |
+| resolveFeedbackProductId | 1540 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1557 | function | 2 |  |
+| **submitQuestion** | 1597 | function | 2 |  |
+| isFeedbackRateLimited | 1628 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/orders/[id]/page.tsx
 
@@ -2842,15 +2845,15 @@
 | exec | 8 | function | 5 |  |
 | **adjustStockForOrder** | 16 | function | 2 | `sign: 1` restores stock (cancel / full refund), `sign: -1` re-deducts it. |
 | bumpProductStock | 102 | function | 1 |  |
-| takeAvailable | 185 | function | 1 | Writes off what a preorder line can take from the shelf, down to zero. |
-| **claimStockRestore** | 223 | function | 1 | Atomically claim the one-time restock for an order. |
-| **claimStockRededuct** | 237 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
-| **restoreStockOnce** | 258 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
-| **cancelRefundedUnshipped** | 287 | function | 3 | A fully refunded order that has not left the shop must not stay in the packing queue: its stock is already back. |
-| **applyOrderFulfillment** | 349 | function | 5 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
-| **neverFulfilled** | 563 | function | 1 | True for an online order that was never paid: its stock, promo code and customer totals were left untouched, so confirming it by hand must… |
-| claimAndFulfillPaidOrder | 579 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
-| **finalizePaidOrder** | 613 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
+| takeAvailable | 191 | function | 1 | Writes off what a preorder line can take from the shelf, down to zero. |
+| **claimStockRestore** | 229 | function | 1 | Atomically claim the one-time restock for an order. |
+| **claimStockRededuct** | 243 | function | 1 | Atomically claim a re-deduct after a cancelled order is reopened. |
+| **restoreStockOnce** | 264 | function | 4 | Restore stock for a fully refunded / cancelled order exactly once. |
+| **cancelRefundedUnshipped** | 293 | function | 3 | A fully refunded order that has not left the shop must not stay in the packing queue: its stock is already back. |
+| **applyOrderFulfillment** | 355 | function | 5 | Applies the real-world side effects of a placed order exactly once: decrements inventory, updates customer stats, records promo usage, and… |
+| **neverFulfilled** | 578 | function | 1 | True for an online order whose stock, promo code and customer totals were left untouched, so confirming it by hand must do it. |
+| claimAndFulfillPaidOrder | 594 | function | 1 | The claim + fulfillment half of finalizePaidOrder, on a caller-owned connection. |
+| **finalizePaidOrder** | 628 | function | 2 | Promotes an online order from "pending_payment" to a real order once payment is confirmed. |
 
 ### lib/shop/order-totals.ts
 
@@ -3559,39 +3562,42 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getCategories** | 19 | function | 4 | SECURITY: no permission check — reachable directly as a server action regardless of which page imports it, exposing hidden/invisible catego… |
-| validate | 47 | function | 2 |  |
-| lockCategoryTree | 69 | function | 3 | Tree edits run one at a time: two parallel moves could form a cycle, a parallel delete an orphan. |
-| assertParentExists | 73 | function | 2 |  |
-| generateUniqueCategorySlug | 85 | function | 2 | Unique category slug (fix 4): the old bare `slugify` let two categories share one slug. |
-| **createCategory** | 107 | function | 1 |  |
-| getCategoryDescendantIds | 140 | function | 1 | All descendant category ids (children, grandchildren, …) via visited-set BFS. |
-| **updateCategory** | 160 | function | 1 |  |
-| **deleteCategory** | 214 | function | 1 |  |
-| **toggleCategoryVisibility** | 237 | function | 1 |  |
+| validate | 48 | function | 2 |  |
+| lockCategoryTree | 70 | function | 3 | Tree edits run one at a time: two parallel moves could form a cycle, a parallel delete an orphan. |
+| assertParentExists | 74 | function | 2 |  |
+| generateUniqueCategorySlug | 86 | function | 2 | Unique category slug (fix 4): the old bare `slugify` let two categories share one slug. |
+| **createCategory** | 108 | function | 1 |  |
+| getCategoryAncestorIds | 141 | function | 2 | Ids of the category's parent, grandparent, … |
+| unlinkFormerParents | 162 | function | 1 | The product form links a product to its category and to every parent of it. |
+| getCategoryDescendantIds | 196 | function | 2 | All descendant category ids (children, grandchildren, …) via visited-set BFS. |
+| **updateCategory** | 216 | function | 1 |  |
+| **deleteCategory** | 272 | function | 1 |  |
+| **toggleCategoryVisibility** | 295 | function | 1 |  |
 
 ### app/actions/groups.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getGroups** | 25 | function | 3 | SECURITY: these three reads had no permission check — reachable directly as server actions regardless of which page imports them. |
-| **getSiteGroups** | 42 | function | 2 |  |
-| **getMarketplaceCategories** | 47 | function | 2 |  |
-| validate | 61 | function | 2 |  |
-| generateUniqueGroupSlug | 81 | function | 2 | Unique group slug (fix 3): the old bare `slugify` let two groups share one slug. |
-| **createGroup** | 103 | function | 1 |  |
-| **updateGroup** | 124 | function | 1 |  |
-| **deleteGroup** | 169 | function | 1 |  |
-| **toggleGroupActive** | 206 | function | 1 |  |
+| assertCanReadGroups | 22 | function | 3 | The product form shows them too, and the "Manager" role has no access to the section itself. |
+| **getGroups** | 30 | function | 3 | SECURITY: these three reads had no permission check — reachable directly as server actions regardless of which page imports them. |
+| **getSiteGroups** | 47 | function | 2 |  |
+| **getMarketplaceCategories** | 52 | function | 2 |  |
+| validate | 66 | function | 2 |  |
+| generateUniqueGroupSlug | 86 | function | 2 | Unique group slug (fix 3): the old bare `slugify` let two groups share one slug. |
+| **createGroup** | 108 | function | 1 |  |
+| **updateGroup** | 129 | function | 1 |  |
+| **deleteGroup** | 174 | function | 1 |  |
+| **toggleGroupActive** | 211 | function | 1 |  |
 
 ### app/actions/import.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getImportTasks** | 29 | function | 1 |  |
-| **deleteImportTask** | 38 | function | 1 |  |
-| updateImportedProduct | 58 | function | 1 | Updates one product and journals the stock change. |
-| mergeErrorLog | 103 | function | 1 | The log of the earlier batches plus the new lines, 50 at most. |
-| **runImport** | 108 | function | 1 |  |
+| **getImportTasks** | 32 | function | 1 |  |
+| **deleteImportTask** | 41 | function | 1 |  |
+| updateImportedProduct | 62 | function | 1 | Updates one product and journals the stock change. |
+| mergeErrorLog | 107 | function | 1 | The log of the earlier batches plus the new lines, 50 at most. |
+| **runImport** | 112 | function | 1 |  |
 
 ### app/actions/products.ts
 
@@ -3600,34 +3606,34 @@
 | **getProducts** | 56 | function | 1 |  |
 | **getProduct** | 131 | function | 2 |  |
 | validateProduct | 218 | function | 2 |  |
-| cleanOptions | 287 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
-| cleanVariants | 303 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
-| toProductRow | 322 | function | 3 |  |
-| resolveStock | 398 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
-| syncRelations | 445 | function | 3 |  |
-| skuConflictError | 546 | function | 2 |  |
-| **createProduct** | 551 | function | 1 |  |
-| **updateProduct** | 595 | function | 1 |  |
-| **softDeleteProducts** | 667 | function | 1 |  |
-| **setProductsVisibility** | 687 | function | 1 |  |
-| **bulkSetProductCharacteristics** | 706 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
-| withSuffix | 768 | function | 1 | Appends a suffix without exceeding the column length. |
-| **duplicateProduct** | 772 | function | 1 |  |
-| **getTrashedProducts** | 861 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
-| **restoreProducts** | 870 | function | 1 |  |
-| deleteTrashed | 882 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
-| **permanentlyDeleteProducts** | 900 | function | 1 |  |
-| **getLowStockProducts** | 916 | function | 1 | Business alert: visible products that are running out of stock. |
-| **emptyTrash** | 941 | function | 1 |  |
-| uniqueIds | 953 | function | 9 |  |
-| splitVariantProducts | 960 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
-| **updateProductPrice** | 971 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
-| **updateProductStock** | 996 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
-| **bulkSetProductPrice** | 1058 | function | 1 |  |
-| **bulkSetProductDiscount** | 1091 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
-| **bulkAdjustProductStock** | 1135 | function | 1 |  |
-| **bulkSetProductCategory** | 1202 | function | 1 |  |
-| **getStockMovements** | 1223 | function | 1 |  |
+| cleanOptions | 289 | function | 2 | Clean/validate the option axes, dropping empty names and values. |
+| cleanVariants | 305 | function | 4 | Keep only variants whose options match the defined axes and have a valid non-negative price. |
+| toProductRow | 324 | function | 3 |  |
+| resolveStock | 400 | function | 1 | The form submits the stock it was opened with, so units sold meanwhile would come back on save. |
+| syncRelations | 447 | function | 3 |  |
+| skuConflictError | 549 | function | 2 |  |
+| **createProduct** | 554 | function | 1 |  |
+| **updateProduct** | 598 | function | 1 |  |
+| **softDeleteProducts** | 670 | function | 1 |  |
+| **setProductsVisibility** | 690 | function | 1 |  |
+| **bulkSetProductCharacteristics** | 709 | function | 1 | Bulk brand + characteristics: upsert the given name→value pairs for every selected product. |
+| withSuffix | 771 | function | 1 | Appends a suffix without exceeding the column length. |
+| **duplicateProduct** | 775 | function | 1 |  |
+| **getTrashedProducts** | 864 | function | 1 | SECURITY: was missing the same 'trash' permission check that guards restoreProducts/permanentlyDeleteProducts/emptyTrash below. |
+| **restoreProducts** | 873 | function | 1 |  |
+| deleteTrashed | 885 | function | 2 | Deletes products that are in the trash (all of them, or the given ids) with their links. |
+| **permanentlyDeleteProducts** | 903 | function | 1 |  |
+| **getLowStockProducts** | 919 | function | 1 | Business alert: visible products that are running out of stock. |
+| **emptyTrash** | 944 | function | 1 |  |
+| uniqueIds | 956 | function | 9 |  |
+| splitVariantProducts | 963 | function | 5 | BUGFIX: products with variants_enabled derive price/quantity from the variant matrix (MIN/SUM) — writing the aggregates directly desyncs th… |
+| **updateProductPrice** | 974 | function | 1 | Inline price edit from the products table (single product, no variant matrix). |
+| **updateProductStock** | 999 | function | 1 | Inline stock edit from the products table (single product, absolute value). |
+| **bulkSetProductPrice** | 1061 | function | 1 |  |
+| **bulkSetProductDiscount** | 1095 | function | 1 | Bulk discount: percent 1-99 sets old_price = current price (kept if a higher old price already exists) and price = base * (1 - percent/100)… |
+| **bulkAdjustProductStock** | 1139 | function | 1 |  |
+| **bulkSetProductCategory** | 1206 | function | 1 |  |
+| **getStockMovements** | 1227 | function | 1 |  |
 
 ### app/admin/categories/page.tsx
 
@@ -3729,11 +3735,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 39 | function | 2 |  |
-| parseXML | 46 | function | 1 |  |
-| statusConfig | 58 | function | 1 |  |
-| PromImportCard | 77 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| **ImportManager** | 222 | component | 1 |  |
+| tpl | 40 | function | 2 |  |
+| parseXML | 47 | function | 1 |  |
+| statusConfig | 59 | function | 1 |  |
+| PromImportCard | 78 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
+| **ImportManager** | 223 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -3878,16 +3884,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **decodeFeedFile** | 30 | function | 1 | Text of an uploaded price list. |
-| **feedItemRow** | 45 | function | 1 | One product of an XML price list; understands our tags and the YML ones Prom exports. |
-| **parseCSV** | 93 | function | 1 |  |
-| **parseFeedNumber** | 175 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
+| **decodeFeedFile** | 32 | function | 1 | Text of an uploaded price list. |
+| **feedItemRow** | 47 | function | 1 | One product of an XML price list; understands our tags and the YML ones Prom exports. |
+| **parseCSV** | 95 | function | 1 |  |
+| **parseFeedNumber** | 179 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
+| **isImportActive** | 191 | function | 2 | An import that still works, or stopped so recently that it may be continued by an open page. |
 
 ### lib/product-slug.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **withSlugRetry** | 26 | function | 13 | Runs `attempt(slug)`; on a unique-violation retries with an incremented numeric suffix (base-2, base-3, ...). |
+| **withSlugRetry** | 26 | function | 14 | Runs `attempt(slug)`; on a unique-violation retries with an incremented numeric suffix (base-2, base-3, ...). |
 | **generateUniqueSlug** | 65 | function | 5 | Generates the human-readable `/product/&lt;slug>` URL segment from the product name, disambiguating same-name products with a numeric suffix (… |
 
 ### lib/products/bulk-characteristics.ts
@@ -3907,7 +3914,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **findSkuConflict** | 20 | function | 1 | A SKU the form adds that another product already has. |
+| **findSkuConflict** | 20 | function | 2 | A SKU the form adds that another product already has. |
 
 ### lib/products/variant-matrix.ts
 
@@ -3949,7 +3956,7 @@
 | escapeFacet | 96 | function | 1 | Values may hold the separators themselves ("2,5 кВт"). |
 | unescapeFacet | 97 | function | 1 |  |
 | **parseCharFilters** | 100 | function | 3 | URL form: `Розмір:29-33,34-37;Бренд:Bosch` (values comma-separated per name). |
-| **serializeCharFilters** | 126 | function | 1 |  |
+| **serializeCharFilters** | 127 | function | 1 |  |
 
 ### lib/shop/category-aliases.ts
 
@@ -3957,7 +3964,7 @@
 |---|--:|---|--:|---|
 | foldCategoryName | 11 | function | 3 |  |
 | **categoryNameCandidates** | 22 | function | 2 |  |
-| **categoryNamesMatch** | 29 | function | 0 |  |
+| **categoryNamesMatch** | 29 | function | 1 |  |
 | **findAliasedCategory** | 36 | function | 1 | First sibling whose Ukrainian (or Russian) name aliases `nameUk`. |
 
 ### lib/shop/hero-products.ts
@@ -3990,7 +3997,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ensureUniqueSlug** | 7 | function | 4 | Generate a unique slug, appending -1, -2... |
+| **ensureUniqueSlug** | 7 | function | 5 | Generate a unique slug, appending -1, -2... |
 | **validateTitle** | 24 | function | 2 | Shared title-required validation for articles and pages. |
 
 ### lib/xlsx.ts
@@ -4288,7 +4295,7 @@
 | **fillAuditTemplate** | 30 | function | 15 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
 | **auditLog** | 38 | function | 25 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 42 | function | 1 |  |
-| **auditBy** | 82 | function | 38 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
+| **auditBy** | 82 | function | 39 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
 ### lib/server-errors.ts
 
@@ -4560,14 +4567,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **revalidateStorefront** | 11 | function | 33 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
+| **revalidateStorefront** | 11 | function | 35 | Bust the storefront read caches (catalog lists, popular/discount rails, product pages, category tree). |
 
 ### lib/shop/combine-discounts.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cents | 3 | function | 1 |  |
-| **combineDiscounts** | 13 | function | 2 | How a promo code and an automatic promotion add up on one order. |
+| **cents** | 7 | function | 5 | Sums of prices drift off the exact cent (148.77 + 73.55 + … = 299.99999999999994), and a limit of 300 then refuses an order of exactly 300. |
+| **combineDiscounts** | 17 | function | 2 | How a promo code and an automatic promotion add up on one order. |
 
 ### lib/shop/contact-links.ts
 
@@ -4674,7 +4681,7 @@
 | **productSearchCondition** | 135 | function | 1 | Product search: full-text over products.search_vector (websearch_to_tsquery('simple', q), ranked with ts_rank() — see searchRelevanceOrder)… |
 | characteristicFilterCondition | 168 | function | 1 |  |
 | **searchRelevanceOrder** | 200 | function | 1 | Relevance ordering for search results. |
-| **isChoiceAxis** | 325 | function | 5 |  |
+| **isChoiceAxis** | 325 | function | 6 |  |
 | sizesFromOptions | 329 | function | 1 |  |
 | sizesFromCharacteristics | 334 | function | 1 |  |
 | sizesFromVariantRows | 346 | function | 1 |  |
@@ -4901,12 +4908,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isValidPreset | 21 | function | 1 |  |
-| **parseFilterPresets** | 33 | function | 2 | Parse saved presets from a raw stored string. |
-| **loadFilterPresets** | 45 | function | 0 | Load saved presets for a storage key. |
-| **persistFilterPresets** | 53 | function | 0 | Persist presets for a storage key. |
-| **addFilterPreset** | 69 | function | 1 | Append a new preset. Returns the updated list; returns the original list unchanged when the name is blank. |
-| **removeFilterPreset** | 81 | function | 1 | Remove a preset by id. Returns the updated list. |
+| isValidPreset | 23 | function | 1 |  |
+| **parseFilterPresets** | 35 | function | 2 | Parse saved presets from a raw stored string. |
+| **loadFilterPresets** | 47 | function | 0 | Load saved presets for a storage key. |
+| **persistFilterPresets** | 55 | function | 0 | Persist presets for a storage key. |
+| **addFilterPreset** | 71 | function | 1 | Append a new preset. Returns the updated list; returns the original list unchanged when the name is blank. |
+| **removeFilterPreset** | 83 | function | 1 | Remove a preset by id. Returns the updated list. |
 
 ### lib/admin/hotkeys.ts
 
@@ -5181,7 +5188,7 @@
 | **parsePage** | 22 | function | 11 | Safe list page. Infinity / NaN / negatives become fallback (default 1). |
 | **normDays** | 34 | function | 18 | Clamp a dashboard `days` window. |
 | **normLimit** | 40 | function | 7 | Clamp a dashboard `limit` (1..100). |
-| **sanitizeSearch** | 46 | function | 24 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
+| **sanitizeSearch** | 46 | function | 23 | Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. |
 | **escapeLikeWildcards** | 55 | function | 12 | Escape LIKE wildcards so a literal `%` or `_` in the search term can't turn into "match everything". |
 | **ilikeEscaped** | 63 | function | 9 | ILIKE with an explicit ESCAPE clause — pair with escapeLikeWildcards() so user-typed `%`/`_` stay literal. |
 | **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
@@ -5312,3 +5319,9 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **cn** | 4 | function | 130 |  |
+
+### lib/uuid.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **newUuid** | 5 | function | 5 | A random UUID v4 in the browser. |

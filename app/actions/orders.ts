@@ -25,6 +25,7 @@ import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { isUniqueViolation } from '@/lib/db/errors'
+import { cleanTtn } from '@/lib/delivery/ttn'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import { createGuestAccessToken } from '@/lib/orders/guest-token'
 import { variantSkuMatches } from '@/lib/products/variant-sku-match'
@@ -775,6 +776,8 @@ export async function updateOrderPayment(id: number, paymentStatus: string): Pro
       .from(orders)
       .where(eq(orders.id, id))
       .limit(1)
+      // A payment callback or a colleague may be changing it right now.
+      .for('update')
     if (!current) return { success: false as const, error: 'Замовлення не знайдено' }
     if (!isPaymentStatusTransitionAllowed(current.paymentStatus, paymentStatus)) {
       return { success: false as const, error: 'Недопустимий перехід статусу оплати' }
@@ -944,7 +947,7 @@ export async function updateOrderDelivery(
   // restoring the invariant the 3.4.91 migration established — an empty
   // string must never reach the unique index, or a second order cleared the
   // same way would collide with the first.
-  const ttn = data.trackingNumber === undefined ? undefined : data.trackingNumber.trim() || null
+  const ttn = data.trackingNumber === undefined ? undefined : cleanTtn(data.trackingNumber.trim()) || null
   if (ttn !== undefined) set.trackingNumber = ttn
   if (data.deliveryStatus !== undefined) set.deliveryStatus = data.deliveryStatus
   try {

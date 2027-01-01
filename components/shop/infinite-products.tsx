@@ -62,13 +62,17 @@ export function InfiniteProducts({
     const next = page + 1
     try {
       const res = await loadMoreProducts({ ...params, page: next, perPage })
-      if (!res) return
+      if (!res) {
+        toast.error(dict.common.loadFailed)
+        return
+      }
       setItems((prev) => {
         // A product added meanwhile shifts the pages: skip the ones already shown.
         const shown = new Set(prev.map((p) => p.id))
         return [...prev, ...res.items.filter((p) => !shown.has(p.id))]
       })
-      if (res.items.length === 0 || next * perPage >= res.total) setDone(true)
+      // The server answers the last allowed page again for anything past it.
+      if (res.page < next || res.items.length === 0 || next * perPage >= res.total) setDone(true)
       setPage(next)
     } catch {
       toast.error(dict.common.loadFailed)

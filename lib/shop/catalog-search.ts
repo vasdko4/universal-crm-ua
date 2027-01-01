@@ -102,7 +102,8 @@ export function parseCharFilters(raw: string | string[] | undefined | null): Cha
   const out: CharFilter[] = []
   const seen = new Set<string>()
   for (const chunk of chunks) {
-    const cleaned = sanitizeSearch(chunk).slice(0, 400)
+    // Not sanitizeSearch(): its 200 characters cut the last value when several are ticked.
+    const cleaned = chunk.replace(/[\u0000-\u001F]/g, '').slice(0, 4000)
     if (!cleaned) continue
     for (const group of cleaned.split(';')) {
       const idx = group.indexOf(':')

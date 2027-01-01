@@ -24,6 +24,8 @@ export type PromProduct = {
   sku: string | null
   price: number | null
   oldPrice: number | null
+  /** ISO code, when Prom reports it. */
+  currency?: string | null
   /** Units in stock, when Prom reports it. */
   quantity: number | null
   /** Raw availability marker from Prom (e.g. "available"). */
@@ -99,6 +101,7 @@ export function normalizePromProduct(raw: unknown): PromProduct | null {
     sku: asString(pick(r, 'sku', 'article', 'vendor_code', 'code')),
     price: asNumber(pick(r, 'price')),
     oldPrice: asNumber(pick(r, 'old_price', 'oldPrice', 'discount_price')) ?? null,
+    currency: asString(pick(r, 'currency'))?.toUpperCase() ?? null,
     quantity: asNumber(pick(r, 'quantity', 'quantity_in_stock', 'stock', 'count')),
     presence: asString(pick(r, 'presence', 'availability', 'status')),
     isVariation: r.is_variation === true || r.is_variation === 'true' || r.is_variation === 1,

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { sendAnalyticsEvent } from '@/lib/shop/track'
 import { trackAddToCart } from '@/components/shop/google-ads'
 import { saveLastSubmit } from '@/lib/shop/last-submit'
+import { cents } from '@/lib/shop/combine-discounts'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 import { getFreshCartLines, type FreshCartLine } from '@/app/actions/cart'
 
@@ -205,7 +206,8 @@ export function CartProvider({
   useEffect(() => {
     if (!isReady) return
     const buyNow = readBuyNow()
-    const lines = [...getCartSnapshot(), ...(buyNow ? [buyNow] : [])]
+    // First, so that a long cart never pushes it out of the answer.
+    const lines = [...(buyNow ? [buyNow] : []), ...getCartSnapshot()]
     if (lines.length === 0) return
     let stale = false
     getFreshCartLines(lines.map((i) => ({ id: i.id, variantId: i.variantId ?? null })))
@@ -227,7 +229,7 @@ export function CartProvider({
 
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((s, i) => s + i.quantity, 0)
-    const total = items.reduce((s, i) => s + i.price * i.quantity, 0)
+    const total = cents(items.reduce((s, i) => s + i.price * i.quantity, 0))
     return {
       items,
       count,

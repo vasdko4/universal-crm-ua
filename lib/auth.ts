@@ -150,7 +150,12 @@ function buildAuth(google: GoogleCreds) {
       enabled: true,
       autoSignIn: true,
       minPasswordLength: 8,
+      // A reset is what one does after a theft: the thief's session must end too.
+      revokeSessionsOnPasswordReset: true,
     },
+    // The e-mail code plugin is here for password recovery only. Its sign-in
+    // would accept a guessed code past login-guard, and no mail warns the owner.
+    disabledPaths: ['/sign-in/email-otp', '/email-otp/verify-email'],
     // Google OAuth (enabled only when credentials are configured in the admin
     // center or via env vars). New Google sign-ups always become storefront
     // customers, never staff.

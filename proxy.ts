@@ -75,7 +75,8 @@ function contentSecurityPolicy(nonce: string, photoOrigin: string) {
     "font-src 'self' data:",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://region1.google-analytics.com https://*.vercel-storage.com https://*.blob.vercel-storage.com https://vitals.vercel-insights.com",
     "frame-src https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net",
-    'upgrade-insecure-requests',
+    // A shop opened by IP has no https: the browser would load no script at all.
+    ...((process.env.BETTER_AUTH_URL ?? '').startsWith('http://') ? [] : ['upgrade-insecure-requests']),
   ].join('; ')
 }
 

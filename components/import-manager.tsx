@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { runImport, deleteImportTask, type ImportRow } from "@/app/actions/import"
-import { decodeFeedFile, feedItemRow, parseCSV } from "@/lib/import-csv"
+import { decodeFeedFile, feedItemRow, isImportActive, parseCSV } from "@/lib/import-csv"
 import { startPromImport, continuePromImport } from "@/app/actions/prom-import"
 import { useAdminI18n } from "@/lib/i18n/admin/context"
 import { serverMessage } from "@/lib/i18n/server-messages"
@@ -34,6 +34,7 @@ type ImportTask = {
   failedItems: number | null
   errorLog: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 function tpl(template: string, values: Record<string, string | number>) {
@@ -479,7 +480,7 @@ export function ImportManager({
                       </TableCell>
                       {canEdit && (
                         <TableCell>
-                          {tk.status !== "processing" && tk.status !== "pending" ? (
+                          {!isImportActive(tk) ? (
                             <Button
                               variant="ghost"
                               size="icon"

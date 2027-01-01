@@ -50,7 +50,7 @@ import {
 } from '@/app/actions/orders'
 import { createTtnForOrder, printTtnForOrder } from '@/app/actions/ttn'
 import { fiscalizeOrderAction, fiscalizeRefundAction } from '@/app/actions/checkbox'
-import { carrierTrackingUrl, isNovaPoshtaOrder } from '@/lib/delivery/ttn'
+import { carrierTrackingUrl, cleanTtn, isNovaPoshtaOrder } from '@/lib/delivery/ttn'
 import { safeOpenUrl } from '@/lib/safe-url'
 import {
   getOrderStatusOptions,
@@ -289,7 +289,7 @@ export function OrderDetail({
     startTransition(async () => {
       try {
         // BUGFIX: the result used to be ignored — failures showed "saved".
-        const trimmed = tracking.trim()
+        const trimmed = cleanTtn(tracking)
         const res = await updateOrderDelivery(order.id, {
           trackingNumber: trimmed,
           // The status belongs to the number: saving the same one again must

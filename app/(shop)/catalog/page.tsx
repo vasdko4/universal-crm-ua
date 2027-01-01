@@ -177,7 +177,7 @@ export default async function CatalogPage({
         ) : (
           <InfiniteProducts
             gridClassName="product-grid"
-            key={`${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
+            key={`${locale}|${params.search ?? ''}|${params.sort}|${params.inStockOnly}|${params.discountOnly}|${params.popularOnly}|${params.minPrice ?? ''}|${params.maxPrice ?? ''}|${JSON.stringify(params.charFilters ?? [])}`}
             initialItems={items}
             total={total}
             params={{ ...params, page: undefined, perPage, locale }}

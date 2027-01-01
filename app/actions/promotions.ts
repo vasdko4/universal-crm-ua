@@ -17,6 +17,7 @@ import { normalizeCatalogPaging } from '@/lib/shop/catalog-paging'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { variantSkuMatches } from '@/lib/products/variant-sku-match'
 import { kyivDayBoundary } from '@/lib/shop/promo-dates'
+import { cents } from '@/lib/shop/combine-discounts'
 import { ADMIN_MAX_LEN, INT32_MAX, MONEY_12_2_MAX, adminStringTooLong } from '@/lib/shop/checkout-validation'
 
 export type PromotionInput = {
@@ -339,13 +340,16 @@ export async function updatePromotion(id: number, input: PromotionInput) {
   if (dup) return { success: false, error: dup }
 
   try {
-    await db
+    const updated = await db
       .update(promotions)
       .set({
         ...promotionValues(input),
         updatedAt: new Date(),
       })
       .where(eq(promotions.id, id))
+      .returning({ id: promotions.id })
+    // Deleted by a colleague while the form was open: nothing was saved.
+    if (updated.length === 0) return { success: false, error: 'Акцію не знайдено' }
   } catch (e) {
     if (isUniqueViolation(e)) return { success: false, error: DUP_CODE_ERROR }
     throw e
@@ -465,7 +469,7 @@ async function computePromoDiscount(
   const priced = promo.excludeWholesale ? lines.filter((l) => !isWholesaleLine(l)) : lines
   if (promo.excludeWholesale && priced.length === 0) return { error: 'not_applicable' }
 
-  const subtotal = priced.reduce((s, l) => s + l.price * l.quantity, 0)
+  const subtotal = cents(priced.reduce((s, l) => s + l.price * l.quantity, 0))
   if (promo.minOrderAmount != null && subtotal < Number(promo.minOrderAmount)) {
     return { error: 'min_order', minOrderAmount: Number(promo.minOrderAmount) }
   }

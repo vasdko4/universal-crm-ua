@@ -25,7 +25,7 @@ import {
   liqpayCheckStatus,
 } from '@/lib/payments/clients'
 import { settlePayment } from '@/lib/payments/settle'
-import { getProductSlugMap, getActiveDeliveryMethods, getActivePaymentMethods } from '@/lib/shop/queries'
+import { getProductSlugMap, getActiveDeliveryMethods, getActivePaymentMethods, isChoiceAxis } from '@/lib/shop/queries'
 import { evaluatePromoCode, findBestAutomaticDiscount } from '@/app/actions/promotions'
 import { applyOrderFulfillment, finalizePaidOrder, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 import { notifyNewOrder } from '@/lib/notifications'
@@ -38,7 +38,7 @@ import {
   verifyGuestAccessToken,
 } from '@/lib/orders/guest-token'
 import { normalizeUaPhone } from '@/lib/shop/phone'
-import { combineDiscounts } from '@/lib/shop/combine-discounts'
+import { cents, combineDiscounts } from '@/lib/shop/combine-discounts'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
@@ -57,8 +57,8 @@ import { stripToPlainText, parseStrictRating, safeTextField } from '@/lib/shop/s
 import { composeCheckoutNote, formatRequisitesNote } from '@/lib/payments/public-requisites'
 
 /** Same rule as listingNeedsSizeChoice() on the storefront. */
-const needsVariantChoice = (options: { values?: string[] }[] | null, variantCount: number) =>
-  variantCount > 1 && (options ?? []).some((o) => (o.values?.length ?? 0) > 1)
+const needsVariantChoice = (options: { name: string; values?: string[] }[] | null, variantCount: number) =>
+  variantCount > 1 && (options ?? []).some((o) => isChoiceAxis(String(o.name ?? '')) && (o.values?.length ?? 0) > 1)
 
 /** Product name in the shopper's language: it goes into the order, the emails and the receipt. */
 const localizedProductName = (locale: Locale) =>
@@ -335,7 +335,7 @@ async function buildIdempotentCheckoutResult(
   locale: Locale,
 ): Promise<CheckoutResult | null> {
   let paymentUrl: string | undefined
-  if (existing.paymentMethod === 'online') {
+  if (existing.paymentMethod === 'online' && Number(existing.total) > 0) {
     const [pay] = await db
       .select({ paymentUrl: payments.paymentUrl })
       .from(payments)
@@ -595,7 +595,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
     })
   }
 
-  const itemsTotal = lineItems.reduce((s, i) => s + i.price * i.quantity, 0)
+  const itemsTotal = cents(lineItems.reduce((s, i) => s + i.price * i.quantity, 0))
 
   // Minimum order amount (Настройки → Общие). Checked against the items
   // subtotal before any discount, and re-validated server-side here since the
@@ -634,7 +634,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   const autoDiscountAmount = combined.auto
 
   const deliveryRow = activeDelivery.find((m) => m.code === input.deliveryMethod)
-  const deliveryQuote = quoteDelivery(deliveryPriceOf(deliveryRow), itemsTotal - discount)
+  const deliveryQuote = quoteDelivery(deliveryPriceOf(deliveryRow), cents(itemsTotal - discount))
   const { total, deliveryCost } = computeOrderTotals({ itemsTotal, discount, deliveryCost: deliveryQuote.cost })
   const itemsCount = lineItems.reduce((s, i) => s + i.quantity, 0)
   const orderNumber = await generateUniqueOrderNumber()
@@ -645,7 +645,9 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   // Online-gateway orders start as "pending_payment": they are not finalized
   // (no stock/promo side effects, hidden from the customer's order list) until
   // the payment is confirmed. Cash/requisite orders are placed immediately.
-  const isOnline = input.paymentMethod === 'online'
+  // A promo code may cover the whole order: there is nothing to pay, and a
+  // gateway refuses an invoice for 0, so the order is placed right away.
+  const isOnline = input.paymentMethod === 'online' && total > 0
   const utm = await readUtmAttribution()
 
   // Bank-requisite preview is computed before the write so a failed format
@@ -831,7 +833,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
 
   // Payment handling.
   let paymentUrl: string | undefined
-  if (input.paymentMethod === 'online') {
+  if (isOnline) {
     const gateway = await pickLiveGateway()
     const baseUrl = getBaseUrl()
 
@@ -1404,6 +1406,7 @@ const myOrderColumns = {
   createdAt: orders.createdAt,
   total: orders.total,
   discountTotal: orders.discountTotal,
+  deliveryCost: orders.deliveryCost,
   promoCode: orders.promoCode,
   trackingNumber: orders.trackingNumber,
   customerName: orders.customerName,

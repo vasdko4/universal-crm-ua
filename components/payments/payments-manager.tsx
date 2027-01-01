@@ -8,6 +8,7 @@ import {
   createPayment,
   refreshPaymentStatus,
   refundPayment,
+  resolvePendingRefund,
   markPaymentPaid,
 } from '@/app/actions/payments'
 import type { PaymentGateway, Payment, PaymentMethod } from '@/lib/db/schema'
@@ -196,6 +197,18 @@ export function PaymentsManager({
     setActingId(p.id)
     startTransition(async () => {
       const result = await markPaymentPaid(p.id)
+      result.ok ? toast.success(result.message) : toast.error(result.message)
+      setActingId(null)
+      router.refresh()
+    })
+  }
+
+  function handleResolve(p: Payment, returned: boolean) {
+    const ask = returned ? t.payments.refundReturnedConfirm : t.payments.refundNotReturnedConfirm
+    if (!window.confirm(ask)) return
+    setActingId(p.id)
+    startTransition(async () => {
+      const result = await resolvePendingRefund(p.id, returned)
       result.ok ? toast.success(result.message) : toast.error(result.message)
       setActingId(null)
       router.refresh()
@@ -399,6 +412,19 @@ export function PaymentsManager({
                                     <CheckCircle2 className="size-4" />
                                     {t.payments.markPaid}
                                   </DropdownMenuItem>
+                                )}
+                                {canEdit && hasPendingRefund(p) && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={() => handleResolve(p, true)}>
+                                      <CheckCircle2 className="size-4" />
+                                      {t.payments.refundReturned}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleResolve(p, false)}>
+                                      <RotateCcw className="size-4" />
+                                      {t.payments.refundNotReturned}
+                                    </DropdownMenuItem>
+                                  </>
                                 )}
                                 {canEdit && canRefund && (
                                   <>

@@ -1,3 +1,5 @@
+import { newUuid } from '@/lib/uuid'
+
 /**
  * Saved filter presets for admin list pages (orders, products, ...).
  *
@@ -73,7 +75,7 @@ export function addFilterPreset<F>(
 ): FilterPreset<F>[] {
   const trimmed = name.trim()
   if (!trimmed) return presets
-  const id = crypto.randomUUID()
+  const id = newUuid()
   return [...presets, { id, name: trimmed, filters }]
 }
 

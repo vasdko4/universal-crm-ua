@@ -25,7 +25,8 @@ import {
   type PromListItem,
   type PromVariationItem,
 } from '@/lib/prom-import/scraper'
-import { findAliasedCategory } from '@/lib/shop/category-aliases'
+import { categoryNamesMatch, findAliasedCategory } from '@/lib/shop/category-aliases'
+import { ensureUniqueSlug } from '@/lib/unique-slug'
 import { trimFeedTitle } from '@/lib/shop/feed-title'
 import {
   SIZE_OPTION_NAME_UK,
@@ -177,12 +178,23 @@ async function ensureCategoryLevel(
         .where(parentId === null ? isNull(categories.parentId) : eq(categories.parentId, parentId))
       const aliased = findAliasedCategory(siblings, nameUk)
       if (aliased) return aliased.id
-      const slug = slugify(alias || nameUk) || `cat-${Date.now()}-${levelIndex}`
-      const insertedRows: { id: number }[] = await db
-        .insert(categories)
-        .values({ nameUk, nameRu, slug, parentId, isVisible: true })
-        .returning({ id: categories.id })
-      return insertedRows[0].id
+      const bySlug = async (slug: string) =>
+        (await db.select({ id: categories.id, nameUk: categories.nameUk }).from(categories).where(eq(categories.slug, slug)).limit(1))[0]
+      // The alias is Prom's address of the category. Found under another parent,
+      // it was moved there by the admin: the products follow it.
+      const moved = alias ? await bySlug(slugify(alias)) : undefined
+      if (moved && categoryNamesMatch(moved.nameUk, nameUk)) return moved.id
+      // Slugs are unique for the whole tree, names only for one parent: a taken
+      // slug used to fail every product of the category.
+      const base = slugify(alias || nameUk) || `cat-${Date.now()}-${levelIndex}`
+      const freeSlug = await ensureUniqueSlug(base, base, async (slug) => (await bySlug(slug))?.id ?? null)
+      const { result } = await withSlugRetry(freeSlug, (slug) =>
+        db
+          .insert(categories)
+          .values({ nameUk, nameRu, slug, parentId, isVisible: true })
+          .returning({ id: categories.id }),
+      )
+      return result[0].id
     } finally {
       await lockClient
         .query('SELECT pg_advisory_unlock($1, hashtext($2))', [

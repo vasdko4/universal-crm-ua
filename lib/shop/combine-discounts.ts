@@ -1,6 +1,10 @@
 export type DiscountLeg = { discount: number; discountType: 'percentage' | 'fixed'; noStacking: boolean }
 
-const cents = (n: number) => Math.round(n * 100) / 100
+/**
+ * Sums of prices drift off the exact cent (148.77 + 73.55 + … = 299.99999999999994),
+ * and a limit of 300 then refuses an order of exactly 300.
+ */
+export const cents = (n: number) => Math.round(n * 100) / 100
 
 /**
  * How a promo code and an automatic promotion add up on one order. Used by the

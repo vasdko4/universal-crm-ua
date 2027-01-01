@@ -364,7 +364,7 @@ async function sellPayload(
     discountTotal: Number(order.discount_total ?? 0),
     deliveryCost: Number(order.delivery_cost ?? 0),
     total: Number(order.total),
-    paymentType: order.payment_method === 'cod' ? 'CASH' : 'CASHLESS',
+    paymentType: order.payment_method === 'cod' || order.payment_method === 'cash' ? 'CASH' : 'CASHLESS',
     paymentLabel: settings.paymentLabel,
     email: order.customer_email,
     phone: order.customer_phone,

@@ -49,10 +49,11 @@ import { latestCode } from '@/lib/shop/wheel-storage'
 import { quoteDelivery, type DeliveryPrice } from '@/lib/shop/delivery-price'
 import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
-import { combineDiscounts } from '@/lib/shop/combine-discounts'
+import { cents, combineDiscounts } from '@/lib/shop/combine-discounts'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
 import { formatRequisitesPreview } from '@/lib/payments/public-requisites'
+import { newUuid } from '@/lib/uuid'
 
 // A3: retries for a checkout whose gateway invoice is still being created
 // by a parallel request (the server already waited ~12s inside
@@ -146,7 +147,7 @@ export function CheckoutFlow({
     () => (buyNow ? (buyNowItem ? [buyNowItem] : []) : cartItems),
     [buyNow, buyNowItem, cartItems],
   )
-  const subtotal = useMemo(() => items.reduce((s, i) => s + i.price * i.quantity, 0), [items])
+  const subtotal = useMemo(() => cents(items.reduce((s, i) => s + i.price * i.quantity, 0)), [items])
   const totalItems = useMemo(() => items.reduce((s, i) => s + i.quantity, 0), [items])
 
   // GA4 begin_checkout: fired once per checkout-page visit with a non-empty
@@ -234,7 +235,7 @@ export function CheckoutFlow({
   const [delivery, setDelivery] = useState<string>(deliveryMethods[0]?.code ?? '')
   const deliveryQuote = quoteDelivery(
     deliveryMethods.find((m) => m.code === delivery)?.deliveryPrice ?? { price: null, freeFrom: null },
-    subtotal - discount,
+    cents(subtotal - discount),
   )
   const total = Math.max(0, subtotal - discount) + deliveryQuote.cost
 
@@ -381,6 +382,8 @@ export function CheckoutFlow({
       // A branch picked for the previous address must not go with this one.
       setWarehouse(null)
       setWarehouses([])
+      // Suggestions typed for before would stay open over the filled form.
+      setCities([])
       setCityQuery(a.city || '')
       setCity(a.city ? { ref: a.cityRef || '', name: a.city, area: '', deliveryCityRef: a.cityRef || '' } : null)
       if (a.branchType === 'postomat' || a.branchType === 'branch') {
@@ -588,7 +591,7 @@ export function CheckoutFlow({
   const idempotencyKeyRef = useRef<string>('')
   useEffect(() => {
     if (idempotencyKeyRef.current) return
-    idempotencyKeyRef.current = crypto.randomUUID()
+    idempotencyKeyRef.current = newUuid()
   }, [])
   // Refs must not be read/written during render — initialize once on mount
   // instead. The debounced snapshot effect below only fires after the user
@@ -598,7 +601,7 @@ export function CheckoutFlow({
     const stored = window.localStorage.getItem('v0.cartToken')
     if (stored) cartTokenRef.current = stored
     else {
-      const token = crypto.randomUUID()
+      const token = newUuid()
       window.localStorage.setItem('v0.cartToken', token)
       cartTokenRef.current = token
     }
@@ -739,7 +742,7 @@ export function CheckoutFlow({
       const last = readLastSubmit()
       const replacesKey = last && last.fingerprint !== fingerprint ? last.key : undefined
       if (last && !replacesKey) idempotencyKeyRef.current = last.key
-      else if (idempotencyKeyRef.current === last?.key) idempotencyKeyRef.current = crypto.randomUUID()
+      else if (idempotencyKeyRef.current === last?.key) idempotencyKeyRef.current = newUuid()
       saveLastSubmit({ key: idempotencyKeyRef.current, fingerprint })
       const submitOnce = () =>
         createStorefrontOrder({ ...order, idempotencyKey: idempotencyKeyRef.current || undefined, replacesKey })

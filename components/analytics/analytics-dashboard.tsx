@@ -62,13 +62,17 @@ function untrackedLabel(t: AdminDictionary['analytics'], key: string): string {
   }
 }
 
-export function AnalyticsDashboard({
-  report,
-  funnel,
-}: {
-  report: CampaignReportResult
-  funnel: CheckoutFunnelResult
-}) {
+type DashboardProps = { report: CampaignReportResult; funnel: CheckoutFunnelResult }
+
+/**
+ * New dates start with a fresh form: the spend shown for the old period stayed
+ * in the fields, and "Save" booked it on the new one.
+ */
+export function AnalyticsDashboard(props: DashboardProps) {
+  return <PeriodDashboard key={`${props.report.from}:${props.report.to}`} {...props} />
+}
+
+function PeriodDashboard({ report, funnel }: DashboardProps) {
   const router = useRouter()
   const { dict, locale } = useAdminI18n()
   const t = dict.analytics
