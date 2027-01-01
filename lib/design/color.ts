@@ -9,7 +9,7 @@ const toGamma = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2
 /** #rrggbb or oklch(l c h) as sRGB channels 0–1. */
 function parse(color: string): Rgb {
   if (color.startsWith('#')) {
-    return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255) as Rgb
+    return [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16) / 255) as Rgb
   }
   const [l, c, h] = color.match(/[\d.]+/g)!.map(Number)
   const a = c * Math.cos((h * Math.PI) / 180)

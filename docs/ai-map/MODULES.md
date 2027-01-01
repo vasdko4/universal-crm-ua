@@ -21,7 +21,7 @@
 | [cron](#cron) | 8 | 831 | 22 | cron_jobs | db, ui, i18n, auth, shared, security и ещё 4 |
 | [cart](#cart) | 15 | 4119 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, auth и ещё 13 |
 | [chat](#chat) | 16 | 1325 | 52 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, settings, i18n, db, system и ещё 4 |
-| [design](#design) | 33 | 3551 | 138 | design_versions, store_settings | i18n, storefront, ui, shared, db, auth и ещё 8 |
+| [design](#design) | 33 | 3553 | 138 | design_versions, store_settings | i18n, storefront, ui, shared, db, auth и ещё 8 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3016 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 8 |
 | [reviews](#reviews) | 16 | 2233 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
@@ -587,7 +587,7 @@
 | [design/block-list.tsx](../../components/design/block-list.tsx) | 169 | 3 |  |
 | [design/editor.tsx](../../components/design/editor.tsx) | 253 | 1 |  |
 | [design/inputs.tsx](../../components/design/inputs.tsx) | 292 | 8 |  |
-| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 108 | 1 |  |
+| [design/preview-pane.tsx](../../components/design/preview-pane.tsx) | 110 | 1 |  |
 | [design/theme-form.tsx](../../components/design/theme-form.tsx) | 81 | 1 |  |
 | [design/use-history.ts](../../components/design/use-history.ts) | 30 | 1 |  |
 | [blocks/announcement-bar.tsx](../../components/shop/blocks/announcement-bar.tsx) | 23 | 1 |  |

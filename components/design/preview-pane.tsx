@@ -23,7 +23,7 @@ export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
 }) {
   const t = useAdminI18n().dict.design
   const [device, setDevice] = useState<Device>('desktop')
-  const [page, setPage] = useState('/')
+  const [page, setPage] = useState(0)
   const [box, setBox] = useState({ width: 0, height: 0 })
   const boxRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -68,10 +68,12 @@ export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
 
   const width = DEVICES[device]
   const scale = box.width ? Math.min(1, box.width / width) : 1
-  const path = `${textLocale === 'ru' ? '/ru' : ''}${page === '/' && textLocale === 'ru' ? '' : page}`
   const pages: [string, string | null][] = [
     [t.pageHome, '/'], [t.pageCatalog, '/catalog'], [t.pageCategory, samples.category], [t.pageProduct, samples.product], [t.pageCart, '/cart'],
   ]
+  const href = pages[page]?.[1] ?? '/'
+  const ruPath = href === '/' ? '/ru' : `/ru${href}`
+  const path = textLocale === 'ru' ? ruPath : href
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -86,8 +88,8 @@ export function PreviewPane({ saved, picked, textLocale, samples, onPick }: {
             )
           })}
         </div>
-        <select aria-label={t.page} value={page} onChange={(e) => setPage(e.target.value)} className="h-8 rounded-md border border-input bg-background px-2 text-sm">
-          {pages.filter(([, href]) => href).map(([label, href]) => <option key={href} value={href!}>{label}</option>)}
+        <select aria-label={t.page} value={page} onChange={(e) => setPage(Number(e.target.value))} className="h-8 rounded-md border border-input bg-background px-2 text-sm">
+          {pages.map(([label, to], i) => to && <option key={to} value={i}>{label}</option>)}
         </select>
         <a href={`${path}?${PREVIEW_PARAM}=1`} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ExternalLink className="size-4" /> <span className="hidden sm:inline">{t.openTab}</span>
