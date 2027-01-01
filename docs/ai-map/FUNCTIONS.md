@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 284 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 288 | function | 1 |  |
-| PAIRS | 291 | function | 1 |  |
-| **serverMessage** | 299 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 286 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 290 | function | 1 |  |
+| PAIRS | 293 | function | 1 |  |
+| **serverMessage** | 301 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
