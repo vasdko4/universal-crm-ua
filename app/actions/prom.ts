@@ -2,6 +2,7 @@
 
 import { assertWritePermission } from '@/lib/session'
 import { syncPromProducts } from '@/lib/prom/sync'
+import { revalidateStorefront } from '@/lib/shop/cache'
 import { isRateLimited } from '@/lib/api/rate-limit'
 
 /**
@@ -20,6 +21,7 @@ export async function triggerPromSync(): Promise<{ ok: boolean; summary?: string
     }
     const res = await syncPromProducts()
     if (!res.ok) return { ok: false, error: res.reason ?? 'Помилка синхронізації' }
+    revalidateStorefront()
     return { ok: true, summary: res.summary }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) }

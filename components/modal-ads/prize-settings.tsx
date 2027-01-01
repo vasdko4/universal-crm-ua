@@ -22,12 +22,13 @@ import {
   type WheelSegment,
 } from '@/lib/shop/wheel'
 import { cn } from '@/lib/utils'
+import { newUuid } from '@/lib/uuid'
 
 export const selectClass =
   'h-10 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground disabled:opacity-60'
 
 const newSegment = (promotionId: number | null): WheelSegment => ({
-  id: crypto.randomUUID().replaceAll('-', ''),
+  id: newUuid().replaceAll('-', ''),
   labelUk: '',
   labelRu: '',
   promotionId,

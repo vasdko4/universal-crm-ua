@@ -28,6 +28,8 @@ export type GatewayResult = {
   currency?: string
   /** The gateway accepted the refund but has not carried it out yet. */
   processing?: boolean
+  /** The request may have been carried out although no answer came. */
+  ambiguous?: boolean
   message?: string
   raw?: unknown
 }
@@ -118,6 +120,18 @@ export function monoRefundedAmount(cancelList: unknown): number | undefined {
     .filter((c) => c?.status === 'success')
     .reduce((sum: number, c) => sum + (Number(c.amount) || 0), 0)
   return positiveAmount(cents / 100)
+}
+
+/** The connection was never made, so the gateway did not get the request. */
+const NOT_SENT_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'UND_ERR_CONNECT_TIMEOUT'])
+
+/**
+ * A refund request that broke off midway (timeout, lost connection, unreadable
+ * answer): the money may be gone already, so it must not be sent again blindly.
+ */
+function brokenRefund(e: unknown): GatewayResult {
+  const { message, cause } = e as Error & { cause?: { code?: string } }
+  return { ok: false, ambiguous: !NOT_SENT_CODES.has(cause?.code ?? ''), message }
 }
 
 export type PendingRefundDecision =
@@ -349,7 +363,7 @@ export async function wayforpayRefund(
     }
     return { ok: false, message: data?.reason || 'Ошибка возврата', raw: data }
   } catch (e) {
-    return { ok: false, message: (e as Error).message }
+    return brokenRefund(e)
   }
 }
 
@@ -529,7 +543,7 @@ export async function monobankRefund(
     amount: Math.round(params.amount * 100),
   }
   try {
-    const { ok, data } = await monoRequest(config.token, '/invoice/cancel', 'POST', body)
+    const { ok, data, httpStatus } = await monoRequest(config.token, '/invoice/cancel', 'POST', body)
     if (ok && (data?.status === 'processing' || data?.status === 'success')) {
       return {
         ok: true,
@@ -540,9 +554,9 @@ export async function monobankRefund(
         raw: data,
       }
     }
-    return { ok: false, message: data?.errText || 'Ошибка возврата', raw: data }
+    return { ok: false, ambiguous: httpStatus >= 500, message: data?.errText || 'Ошибка возврата', raw: data }
   } catch (e) {
-    return { ok: false, message: (e as Error).message }
+    return brokenRefund(e)
   }
 }
 
@@ -713,7 +727,7 @@ export async function liqpayRefund(
     }
     return { ok: false, message: data?.err_description || data?.err_code || 'Ошибка возврата', raw: data }
   } catch (e) {
-    return { ok: false, message: (e as Error).message }
+    return brokenRefund(e)
   }
 }
 

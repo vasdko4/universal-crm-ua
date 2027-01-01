@@ -23,7 +23,7 @@ describe('A3 — idempotent repeat during the invoice window', () => {
     expect(shop).toContain('waitForInvoicePaymentUrl')
     expect(shop).toContain('IDEMPOTENT_INVOICE_WAIT_MS = 12_000')
     expect(shop).toContain('IDEMPOTENT_INVOICE_POLL_MS = 500')
-    expect(shop).toContain("if (existing.paymentMethod === 'online')")
+    expect(shop).toContain("if (existing.paymentMethod === 'online' && Number(existing.total) > 0)")
     // The waited URL is what the success payload carries.
     expect(shop).toContain('paymentUrl = waited.url')
   })

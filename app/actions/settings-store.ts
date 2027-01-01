@@ -138,8 +138,8 @@ async function writeStoreSettings(data: Partial<StoreSettingsData>) {
       merged.notifications = {
         ...current.notifications,
         ...data.notifications,
-        telegramBotToken: keepSecret(data.notifications.telegramBotToken, current.notifications.telegramBotToken),
-        telegramChatId: keepSecret(data.notifications.telegramChatId, current.notifications.telegramChatId),
+        telegramBotToken: keepSecret(data.notifications.telegramBotToken, current.notifications.telegramBotToken).trim(),
+        telegramChatId: keepSecret(data.notifications.telegramChatId, current.notifications.telegramChatId).trim(),
       }
     }
     if (data.googleAuth) {

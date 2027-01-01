@@ -99,7 +99,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {fontCss && <style>{fontCss}</style>}
           <div data-template={template.id} data-style={template.style} data-header={layout?.header} data-card={layout?.card} data-scheme={isDarkTemplate(template) ? 'dark' : 'light'} className="flex min-h-screen flex-col bg-background text-foreground">
-            <AnalyticsTracker gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined} />
+            <AnalyticsTracker />
             <GoogleTag
               adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
               gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}

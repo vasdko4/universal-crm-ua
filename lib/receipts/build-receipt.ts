@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { payments, type Order, type OrderItem } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { generateReceiptQrDataUrl } from '@/lib/payments/receipt'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 
 export type OrderReceiptData = {
@@ -24,12 +25,13 @@ export async function buildOrderReceipt(order: Order, items: OrderItem[]): Promi
     db.select().from(payments).where(eq(payments.orderReference, order.orderNumber)).limit(1),
   ])
 
-  const siteUrl = settings.seo.siteUrl?.trim() || ''
+  // With https even when the domain was typed without it: the QR code must open.
+  const siteUrl = await getPublicSiteUrl()
   const isFiscal = Boolean(payment?.receiptUrl)
   // Non-fiscal fallback: the QR just points at the store itself, never at
   // anything resembling an official fiscal check — we only link a real
   // fiscal URL when the gateway's own API actually returned one.
-  const receiptTargetUrl = isFiscal ? payment!.receiptUrl! : siteUrl || '/'
+  const receiptTargetUrl = isFiscal ? payment!.receiptUrl! : siteUrl
   const qrDataUrl = await generateReceiptQrDataUrl(receiptTargetUrl)
 
   return {

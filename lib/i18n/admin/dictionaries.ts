@@ -1051,6 +1051,10 @@ export type AdminDictionary = {
     emptyPayments: string
     refundedPrefix: string
     refundPendingPrefix: string
+    refundReturned: string
+    refundNotReturned: string
+    refundReturnedConfirm: string
+    refundNotReturnedConfirm: string
     openPayment: string
     refreshStatus: string
     markPaid: string
@@ -3460,6 +3464,10 @@ const uk: AdminDictionary = {
     emptyPayments: 'Платежів поки немає',
     refundedPrefix: 'повернення',
     refundPendingPrefix: 'очікується повернення',
+    refundReturned: 'Гроші повернуто',
+    refundNotReturned: 'Гроші не повернуто',
+    refundReturnedConfirm: 'У кабінеті платіжної системи видно, що гроші повернуто?',
+    refundNotReturnedConfirm: 'У кабінеті платіжної системи цього повернення немає? Якщо воно є, покупець може отримати гроші двічі.',
     openPayment: 'Відкрити оплату',
     refreshStatus: 'Оновити статус',
     markPaid: 'Позначити оплаченим',
@@ -5879,6 +5887,10 @@ const ru: AdminDictionary = {
     emptyPayments: 'Платежей пока нет',
     refundedPrefix: 'возврат',
     refundPendingPrefix: 'ожидается возврат',
+    refundReturned: 'Деньги возвращены',
+    refundNotReturned: 'Деньги не возвращены',
+    refundReturnedConfirm: 'В кабинете платёжной системы видно, что деньги возвращены?',
+    refundNotReturnedConfirm: 'В кабинете платёжной системы этого возврата нет? Если он есть, покупатель может получить деньги дважды.',
     openPayment: 'Открыть оплату',
     refreshStatus: 'Обновить статус',
     markPaid: 'Отметить оплаченным',

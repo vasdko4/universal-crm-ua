@@ -509,6 +509,7 @@ export default async function HomePage() {
             <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.allProducts}</h2>
           </div>
           <InfiniteProducts
+            key={locale}
             initialItems={allProductCards}
             total={allProducts.total}
             params={allProductsParams}

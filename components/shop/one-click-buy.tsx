@@ -21,6 +21,7 @@ import { GoogleAdsPurchase } from '@/components/shop/google-ads'
 import { ProductVariantSelector } from '@/components/shop/product-variant-selector'
 import type { ShopProduct, ProductVariant } from '@/lib/shop/queries'
 import { cn } from '@/lib/utils'
+import { newUuid } from '@/lib/uuid'
 
 function matchVariant(variants: ProductVariant[], selected: Record<string, string>, optionCount: number) {
   if (Object.keys(selected).length < optionCount) return null
@@ -147,7 +148,7 @@ function OneClickModal({
       setSubmitting(false)
       setSuccess(null)
       guard.reset()
-      setIdempotencyKey(crypto.randomUUID())
+      setIdempotencyKey(newUuid())
     }
   }
 

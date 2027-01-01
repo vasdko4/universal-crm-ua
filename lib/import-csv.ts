@@ -21,6 +21,8 @@ export type ImportRow = {
   unit?: string
   /** `available` of a YML offer: stock is known, its quantity is not. */
   available?: string
+  /** "ID" column of our own export. */
+  shop_id?: string
 }
 
 /**
@@ -157,7 +159,9 @@ export function parseCSV(text: string): ImportRow[] {
   if (records.length < 2) return []
 
   const rawHeaders = records[0].map((h) => h.trim().toLowerCase())
-  const headers = rawHeaders.map((h) => CSV_HEADER_ALIASES[h] ?? h)
+  const headers: string[] = rawHeaders.map((h) => CSV_HEADER_ALIASES[h] ?? h)
+  // In a supplier's file "ID" is the supplier's own number, so only our export counts.
+  if (headers[0] === "id" && rawHeaders.includes("статус наличия")) headers[0] = "shop_id"
   return records.slice(1).map((values) => {
     const row: Record<string, string> = {}
     headers.forEach((h, i) => {
@@ -179,4 +183,12 @@ export function parseFeedNumber(raw: unknown): number {
   if (/^-?\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return Number(s.replaceAll('.', '').replace(',', '.'))
   if (/^-?\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) return Number(s.replaceAll(',', ''))
   return Number.NaN
+}
+
+const IMPORT_SILENT_MS = 15 * 60_000
+
+/** An import that still works, or stopped so recently that it may be continued by an open page. */
+export function isImportActive(task: { status: string | null; updatedAt: Date | string | null }, now = Date.now()): boolean {
+  if (task.status !== 'processing' && task.status !== 'pending') return false
+  return task.updatedAt != null && now - new Date(task.updatedAt).getTime() < IMPORT_SILENT_MS
 }

@@ -6,6 +6,7 @@ import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
 import { buildOrderMessage, type StoreEmailContext } from '@/lib/order-messages'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { getProductSlugMap } from '@/lib/shop/queries'
 import { noteLooksLikeRequisites, splitOrderNote } from '@/lib/payments/public-requisites'
 import { looksLikeEmail } from '@/lib/text'
@@ -20,6 +21,7 @@ function money(v: string | number, currency = 'UAH', locale: string = 'uk') {
 /**
  * Sends a Telegram message via the Bot API. Returns false when Telegram is
  * unreachable or misconfigured — callers treat notifications as best-effort.
+ * A saved token may carry a pasted space: the test message trims it, so orders must too.
  */
 export async function sendTelegramMessage(
   botToken: string,
@@ -27,10 +29,10 @@ export async function sendTelegramMessage(
   text: string,
 ): Promise<boolean> {
   try {
-    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const res = await fetch(`https://api.telegram.org/bot${botToken.trim()}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
+      body: JSON.stringify({ chat_id: chatId.trim(), text, parse_mode: 'HTML' }),
       signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) {
@@ -57,11 +59,11 @@ export async function sendTelegramPhoto(
   caption: string,
 ): Promise<boolean> {
   try {
-    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+    const res = await fetch(`https://api.telegram.org/bot${botToken.trim()}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        chat_id: chatId,
+        chat_id: chatId.trim(),
         photo: photoUrl,
         caption,
         parse_mode: 'HTML',
@@ -375,12 +377,10 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
   const o = normalizeOrder(orderRes.rows[0])
   const items = itemsRes.rows.map(normalizeItem)
   const productSlugs = await getProductSlugMap(items.map((i) => i.productId))
-  const envUrl = process.env.NEXT_PUBLIC_SITE_URL
-    ? String(process.env.NEXT_PUBLIC_SITE_URL)
-    : process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : ''
-  const siteUrl = (settings.seo?.siteUrl || envUrl).replace(/\/$/, '')
+  // Not the raw setting: "mystore.com" typed without https gives dead links in the letter.
+  const hasDomain = settings.seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || process.env.BETTER_AUTH_URL
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  const siteUrl = !hasDomain && vercelHost ? `https://${vercelHost}` : await getPublicSiteUrl()
   const storeCtx: StoreEmailContext = {
     storeName: settings.storeName,
     siteUrl,

@@ -467,9 +467,15 @@ try {
   // come before its parent (product_variants before products). Foreign keys
   // are taken off for the load and put back, and so checked, before COMMIT.
   const { rows: foreignKeys } = await client.query(
-    `SELECT format('ALTER TABLE %s DROP CONSTRAINT %I', conrelid::regclass, conname) AS drop,
-            format('ALTER TABLE %s ADD CONSTRAINT %I %s', conrelid::regclass, conname, pg_get_constraintdef(oid)) AS add
-       FROM pg_constraint
+    `SELECT c.relname AS table,
+            format('DELETE FROM %s c WHERE c.%I IS NOT NULL AND NOT EXISTS (SELECT 1 FROM %s p WHERE p.%I = c.%I)',
+                   conrelid::regclass, child.attname, confrelid::regclass, parent.attname, child.attname) AS orphans,
+            format('ALTER TABLE %s DROP CONSTRAINT %I', conrelid::regclass, conname) AS drop,
+            format('ALTER TABLE %s ADD CONSTRAINT %I %s', conrelid::regclass, conname, pg_get_constraintdef(k.oid)) AS add
+       FROM pg_constraint k
+       JOIN pg_class c ON c.oid = k.conrelid
+       JOIN pg_attribute child ON child.attrelid = k.conrelid AND child.attnum = k.conkey[1]
+       JOIN pg_attribute parent ON parent.attrelid = k.confrelid AND parent.attnum = k.confkey[1]
       WHERE contype = 'f' AND connamespace = 'public'::regnamespace`,
   )
   for (const fk of foreignKeys) await client.query(fk.drop)
@@ -574,6 +580,13 @@ try {
       [table],
     )
     console.log(`  ${table}.id: sequence ${seq} → MAX(id) (legacy manifest, no recorded positions)`)
+  }
+  // A table newer than the backup was not truncated: its rows may refer to rows
+  // the backup does not have, and the key could not be put back.
+  for (const fk of foreignKeys) {
+    if (truncated.has(fk.table)) continue
+    const { rowCount } = await client.query(fk.orphans)
+    if (rowCount) console.log(`  ${fk.table}: ${rowCount} rows removed, they belong to rows missing from the backup`)
   }
   for (const fk of foreignKeys) await client.query(fk.add)
   await client.query('COMMIT')

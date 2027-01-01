@@ -25,12 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ArticlesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>
+  searchParams: Promise<{ category?: string | string[] }>
 }) {
   const { category } = await searchParams
   const { dict, locale } = await getServerDictionary()
   const lp = (path: string) => localizedPath(path, locale)
-  const categorySlug = sanitizeSearch(category ?? '').trim() || undefined
+  // A repeated ?category= arrives as an array.
+  const categorySlug = sanitizeSearch([category ?? ''].flat()[0]).trim() || undefined
   const [rawArticles, rawCategories] = await Promise.all([
     getPublishedArticles({ categorySlug, locale }),
     getPublishedArticleCategories(),

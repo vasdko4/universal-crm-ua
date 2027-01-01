@@ -235,6 +235,13 @@ export default async function MyOrderDetailPage({
             <span className="font-medium text-primary">−{formatPrice(Number(order.discountTotal), 'UAH', locale)}</span>
           </div>
         )}
+        {/* Part of the total: without it the lines above do not add up. */}
+        {Number(order.deliveryCost) > 0 && (
+          <div className="flex items-center justify-between border-t border-border px-4 pt-4 text-sm sm:px-5">
+            <span className="text-muted-foreground">{dict.cart.delivery}</span>
+            <span className="text-card-foreground">{formatPrice(Number(order.deliveryCost), 'UAH', locale)}</span>
+          </div>
+        )}
         <div className="flex items-center justify-between border-t border-border px-4 py-4 sm:px-5">
           <span className="font-semibold text-card-foreground">{t.grandTotal}</span>
           <span className="text-lg font-bold text-primary">{formatPrice(Number(order.total), 'UAH', locale)}</span>

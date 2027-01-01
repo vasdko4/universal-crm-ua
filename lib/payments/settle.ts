@@ -258,7 +258,8 @@ export async function settlePayment(
     const paymentStatus =
       status === 'paid'
         ? 'paid'
-        : refundKind === 'partially_refunded'
+        : // A repeated callback about an earlier part must not reopen a full refund.
+          refundKind === 'partially_refunded' && order.paymentStatus !== 'refunded'
           ? 'partially_refunded'
           : status === 'refunded'
             ? 'refunded'

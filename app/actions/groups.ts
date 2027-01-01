@@ -18,12 +18,17 @@ import { ensureUniqueSlug } from '@/lib/unique-slug'
 import { withSlugRetry } from '@/lib/product-slug'
 import { ADMIN_MAX_LEN, INT32_MAX, adminStringTooLong, toIntInRange } from '@/lib/shop/checkout-validation'
 
+/** The product form shows them too, and the "Manager" role has no access to the section itself. */
+function assertCanReadGroups() {
+  return assertPermission('products').catch(() => assertPermission('groups'))
+}
+
 // SECURITY: these three reads had no permission check — reachable directly
 // as server actions regardless of which page imports them. Only ever called
 // from admin pages (the storefront's own homepage-section/marketplace-sync
 // queries live elsewhere), so a straight guard is safe here.
 export async function getGroups() {
-  await assertPermission('groups')
+  await assertCanReadGroups()
   const [rows, counts] = await Promise.all([
     db.select().from(productGroups).orderBy(asc(productGroups.sortOrder), asc(productGroups.id)),
     db
@@ -40,12 +45,12 @@ export async function getGroups() {
 }
 
 export async function getSiteGroups() {
-  await assertPermission('groups')
+  await assertCanReadGroups()
   return db.select().from(siteGroups).orderBy(asc(siteGroups.sortOrder))
 }
 
 export async function getMarketplaceCategories() {
-  await assertPermission('groups')
+  await assertCanReadGroups()
   return db.select().from(marketplaceCategories).orderBy(asc(marketplaceCategories.id))
 }
 

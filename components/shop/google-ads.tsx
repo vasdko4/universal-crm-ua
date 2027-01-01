@@ -79,6 +79,24 @@ ${configCalls}`}
   )
 }
 
+// Best-effort mapping from a storefront path to the dynamic-remarketing page
+// type Google Ads expects. Product pages fire their own more specific event
+// (view_item, in ProductViewTracker) so they're excluded here.
+function pageTypeFor(pathname: string): EcommPageType | null {
+  if (pathname === '/' || /^\/(ru)\/?$/.test(pathname)) return 'home'
+  if (/^\/(ru\/)?category(\/|$)/.test(pathname)) return 'category'
+  if (/^\/(ru\/)?catalog(\/|$)/.test(pathname)) return 'category'
+  if (/^\/(ru\/)?cart(\/|$)/.test(pathname)) return 'cart'
+  if (/^\/(ru\/)?product(\/|$)/.test(pathname)) return null
+  return null
+}
+
+/** One page_view carries both the path and the remarketing type: two events counted every page twice. */
+export function pageViewParams(pathname: string) {
+  const pageType = pageTypeFor(pathname)
+  return { page_path: pathname, ...(pageType ? ecommParams(pageType) : {}) }
+}
+
 // GA4's own `config` call only reports a page_view for the very first load;
 // client-side route changes (this is a SPA) need a manual page_view per
 // navigation. Mounted once in the shop layout, alongside GoogleTag.
@@ -95,7 +113,7 @@ export function GoogleAnalyticsPageview({ gaId }: { gaId?: string }) {
       return
     }
     if (typeof window.gtag === 'function') {
-      window.gtag('event', 'page_view', { page_path: pathname })
+      window.gtag('event', 'page_view', pageViewParams(pathname))
     }
   }, [gaId, pathname])
 
@@ -117,18 +135,6 @@ function ecommParams(pagetype: EcommPageType, prodIds?: (string | number)[], tot
     ...(prodIds && prodIds.length ? { ecomm_prodid: prodIds.map(String) } : {}),
     ...(totalValue != null ? { ecomm_totalvalue: totalValue } : {}),
   }
-}
-
-// Fires a dynamic-remarketing pageview for pages with no dedicated e-commerce
-// event of their own (home, category listing, search results). Call once per
-// navigation; safe no-op without a configured GA/Ads id.
-export function trackPageType(
-  gaId: string | undefined,
-  pagetype: EcommPageType,
-  prodIds?: (string | number)[],
-) {
-  if (!gaId || !isValidGaId(gaId)) return
-  fireGtagEvent('page_view', ecommParams(pagetype, prodIds))
 }
 
 // GA4 recommended e-commerce event: fired once per product page view.

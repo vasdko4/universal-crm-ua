@@ -2,13 +2,15 @@
 
 import { db, dbForClient, withDbClient } from '@/lib/db'
 import { importTasks, products } from '@/lib/db/schema'
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, or, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { revalidateStorefront } from '@/lib/shop/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { recordStockMovement } from '@/lib/shop/stock-ledger'
-import { parseFeedNumber } from '@/lib/import-csv'
+import { isImportActive, parseFeedNumber } from '@/lib/import-csv'
 import { generateUniqueSlug, withSlugRetry } from '@/lib/product-slug'
+import { findSkuConflict } from '@/lib/products/sku-conflict'
+import { INT32_MAX } from '@/lib/shop/checkout-validation'
 
 export type ImportRow = {
   name_uk?: string
@@ -24,6 +26,7 @@ export type ImportRow = {
   meta_description_ru?: string
   unit?: string
   available?: string
+  shop_id?: string
 }
 
 export async function getImportTasks() {
@@ -39,8 +42,9 @@ export async function deleteImportTask(id: number) {
   await assertWritePermission('import')
   const [task] = await db.select().from(importTasks).where(eq(importTasks.id, id)).limit(1)
   if (!task) return { success: false, error: 'Запис не знайдено' }
-  // Don't allow deleting a running import
-  if (task.status === 'processing' || task.status === 'pending') {
+  // A batch takes seconds and touches the record, so a silent one is not running:
+  // the server was restarted, or the page with the Prom import was closed.
+  if (isImportActive(task)) {
     return { success: false, error: 'Не можна видалити активний імпорт' }
   }
   await db.delete(importTasks).where(eq(importTasks.id, id))
@@ -200,6 +204,20 @@ export async function runImport(
           .where(and(eq(products.sku, sku), isNull(products.deletedAt)))
           .limit(1)
       }
+      // Our own export carries the ID: without a SKU there is nothing else to match
+      // by. The name must match too, the file may be from another shop.
+      const shopId = Number(row.shop_id)
+      const sameName = or(
+        nameUk ? eq(sql`btrim(${products.nameUk})`, nameUk) : undefined,
+        nameRu ? eq(sql`btrim(${products.nameRu})`, nameRu) : undefined,
+      )
+      if (existing.length === 0 && sameName && Number.isInteger(shopId) && shopId > 0 && shopId <= INT32_MAX) {
+        existing = await db
+          .select({ id: products.id, slug: products.slug })
+          .from(products)
+          .where(and(eq(products.id, shopId), sameName, isNull(products.deletedAt)))
+          .limit(1)
+      }
       if (existing.length === 0 && !nameRu && !nameUk) throw new Error('немає назви')
       if ((nameRu && nameRu.length > 255) || (nameUk && nameUk.length > 255)) {
         throw new Error('назва товару перевищує 255 символів')
@@ -280,6 +298,10 @@ export async function runImport(
           })
         }
       } else {
+        // The same rule as in the product form. Price lists name every size by its
+        // own SKU, and each row became one more product next to the one with sizes.
+        const taken = await findSkuConflict([sku])
+        if (taken) throw new Error(`артикул «${taken.sku}» вже має товар «${taken.name}»`)
         const nameForSlug = nameUk || nameRu || sku || 'product'
         // Generate the slug BEFORE the insert so the row is never created
         // with slug = NULL (the old separate UPDATE left a window where the

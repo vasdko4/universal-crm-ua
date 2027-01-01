@@ -221,6 +221,7 @@ export const ADMIN_MAX_LEN = {
   productName: 255, // products.name_uk / name_ru varchar(255)
   sku: 100, // products.sku, product_variants.sku varchar(100)
   barcode: 100, // products.barcode varchar(100)
+  unit: 50, // products.unit varchar(50)
   image: 500, // products.image varchar(500)
   metaTitle: 255, // products.meta_title_uk / meta_title_ru varchar(255)
   feedTitle: 150, // products.feed_title_uk / feed_title_ru varchar(150)

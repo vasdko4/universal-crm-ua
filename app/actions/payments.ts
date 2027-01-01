@@ -272,7 +272,6 @@ export async function createPayment(input: {
   }
   if (
     typeof input.description !== 'string' ||
-    !input.description.trim() ||
     input.description.trim().length > 2000 ||
     (input.customerName != null && (typeof input.customerName !== 'string' || input.customerName.length > 255)) ||
     (input.customerEmail != null && (typeof input.customerEmail !== 'string' || input.customerEmail.length > 255)) ||
@@ -345,7 +344,7 @@ export async function createPayment(input: {
       amount: input.amount.toFixed(2),
       currency: input.currency,
       status: result.ok ? 'pending' : 'failed',
-      description: input.description,
+      description: input.description.trim() || 'Оплата заказа',
       customerName: input.customerName,
       customerEmail: input.customerEmail,
       customerPhone: input.customerPhone,
@@ -394,7 +393,9 @@ export async function refreshPaymentStatus(paymentId: number): Promise<ActionRes
     // Non-terminal gateway answers (Pending, RefundInProcessing, hold) must
     // not run settlePayment — that maps everything else to unpaid and would
     // wipe a paid/refunded order. logEvent above already recorded the probe.
-    if (result.status === 'paid' || result.status === 'refunded') {
+    // A dead invoice is settled like in the callback: nothing else closes an
+    // invoice issued by hand, it stayed "pending" forever.
+    if (result.status !== 'pending') {
       await settlePayment(payment.orderReference, result.status, {
         eventType: 'status',
         amount: result.amount,
@@ -568,6 +569,52 @@ export async function refundPayment(
     )
   }
   return result
+}
+
+/**
+ * Closes a refund whose answer never came, by what the admin saw in the gateway
+ * cabinet. A gateway that reports only "paid" can never settle it itself, and
+ * the payment would stay blocked for any further refund.
+ */
+export async function resolvePendingRefund(paymentId: number, returned: boolean): Promise<ActionResult> {
+  const me = await assertWritePermission('payments')
+  const [payment] = await db.select().from(payments).where(eq(payments.id, paymentId))
+  const pending = Number(payment?.pendingRefundAmount ?? 0)
+  if (!payment || pending <= 0) return { ok: false, message: 'Нет возврата, который ждёт подтверждения' }
+  const sum = `${pending.toFixed(2)} ${payment.currency}`
+
+  if (!returned) {
+    // The gateway's own word wins over a hasty click: releasing money already
+    // returned would let it be returned twice.
+    const gateway = await getGateway(payment.gatewayCode)
+    const config = decryptConfigSecrets((gateway?.config ?? {}) as Record<string, string>, GATEWAY_SECRET_KEYS)
+    const check = await reconcilePendingRefundAtGateway(payment, config).catch(() => null)
+    if (check?.outcome === 'finalized') {
+      return { ok: false, message: `Шлюз подтверждает возврат ${sum}. Отметьте, что деньги возвращены.` }
+    }
+  }
+
+  const plan = refundPlan(Number(payment.amount), Number(payment.refundedAmount), pending)
+  if (returned && !plan.ok) return { ok: false, message: 'Сумма возврата превышает сумму платежа' }
+  const changed =
+    returned && plan.ok
+      ? await finalizeRefundReserve(paymentId, pending, plan.newRefunded, plan.status)
+      : await clearRefundReserve(paymentId, pending)
+  if (!changed) return { ok: false, message: 'Возврат уже обработан, обновите страницу' }
+
+  const message = returned
+    ? `Возврат ${sum} отмечен выполненным по кабинету шлюза`
+    : `Возврат ${sum} отмечен несостоявшимся по кабинету шлюза`
+  await logEvent(payment.id, 'refund', { ok: returned, status: returned ? 'refunded' : undefined, message }, pending)
+  if (returned && plan.ok) await completeRefundOrderSideEffects(payment, pending, plan.status, me.name)
+  void auditBy(me, { action: 'update', entity: 'payment', entityId: paymentId }, returned ? 'refundDone' : 'refundFailed', {
+    amount: pending.toFixed(2),
+    currency: payment.currency,
+    order: payment.orderReference,
+    reason: message,
+  })
+  revalidatePath('/admin/payments')
+  return { ok: true, message }
 }
 
 type RefundAttempt = { payment?: typeof payments.$inferSelect; amount?: number; sent?: boolean }
@@ -762,16 +809,7 @@ async function runRefund(
       return { ok: false, message: 'Неизвестный шлюз' }
     }
   } catch (e) {
-    // The gateway call itself threw (network/timeout): the refund may or may
-    // not have happened at the gateway — an ambiguous answer. Do NOT roll
-    // back: retrying after a rollback could double-refund. The pending
-    // reserve stays as the marker (visible in the admin list as "refund
-    // pending"); the next retry reconciles it against the gateway first.
-    return {
-      ok: false,
-      ambiguous: true,
-      message: `Не удалось подтвердить статус возврата у шлюза (${(e as Error).message || 'ошибка соединения'}). Возврат, возможно, уже выполнен — сумма ${refundAmount.toFixed(2)} ${payment.currency} зарезервирована как ожидающая подтверждения, проверьте в кабинете шлюза перед повтором.`,
-    }
+    result = { ok: false, ambiguous: true, message: (e as Error).message }
   }
 
   // A logging failure must not drop the order-side updates after a
@@ -780,6 +818,20 @@ async function runRefund(
     await logEvent(payment.id, 'refund', result, refundAmount)
   } catch (e) {
     console.error('[refundPayment] logEvent failed:', (e as Error).message, { paymentId })
+  }
+
+  if (!result.ok && result.ambiguous) {
+    // The call broke off (network/timeout): the refund may or may not have
+    // happened at the gateway. Do NOT roll back: retrying after a rollback
+    // could double-refund. The pending reserve stays as the marker (visible in
+    // the admin list as "refund pending"); the next retry reconciles it
+    // against the gateway first.
+    revalidatePath('/admin/payments')
+    return {
+      ok: false,
+      ambiguous: true,
+      message: `Не удалось подтвердить статус возврата у шлюза (${result.message || 'ошибка соединения'}). Возврат, возможно, уже выполнен — сумма ${refundAmount.toFixed(2)} ${payment.currency} зарезервирована как ожидающая подтверждения, проверьте в кабинете шлюза перед повтором.`,
+    }
   }
 
   if (!result.ok) {

@@ -85,7 +85,8 @@ async function visitorToken(): Promise<string> {
     maxAge: 365 * 24 * 60 * 60,
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    // Over plain http the browser drops a secure cookie, and everybody could draw again and again.
+    secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
   })
   return token
 }

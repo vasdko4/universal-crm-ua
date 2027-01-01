@@ -1,6 +1,7 @@
 'use client'
 
 import { readConsentCookie } from '@/lib/shop/consent'
+import { newUuid } from '@/lib/uuid'
 
 // Lightweight client-side analytics sender. Fire-and-forget: failures are
 // silently ignored so tracking never breaks the storefront UX.
@@ -20,7 +21,7 @@ export function getAnalyticsSessionId(): string {
   try {
     let id = localStorage.getItem(SESSION_KEY)
     if (!id) {
-      id = crypto.randomUUID()
+      id = newUuid()
       localStorage.setItem(SESSION_KEY, id)
     }
     return id

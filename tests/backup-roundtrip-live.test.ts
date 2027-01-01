@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -52,5 +53,27 @@ describe.skipIf(!live.available)('a nightly backup of the shop database', () => 
     ])
     expect((await pool.query('SELECT id FROM orders')).rows).toEqual(rows)
     expect(await countKeys()).toBe(keys)
+  })
+
+  it('restores a backup made before a table that refers to later rows', async () => {
+    await pool.query('DELETE FROM orders')
+    const order = async (number: string): Promise<number> =>
+      (await pool.query('INSERT INTO orders (order_number, total) VALUES ($1, 100) RETURNING id', [number])).rows[0].id
+    const old = await order('OLD')
+    // The backup comes from a version without this table.
+    await pool.query('DROP TABLE fiscal_refunds')
+    const { runDatabaseBackup } = await import('@/lib/shop/db-backup')
+    await runDatabaseBackup()
+    await pool.query(readFileSync(resolve(import.meta.dirname, '../migrations/029_fiscal_refunds.sql'), 'utf8'))
+    const later = await order('LATER')
+    await pool.query(
+      `INSERT INTO fiscal_refunds (order_id, receipt_id, amount) VALUES ($1, 'kept', 10), ($2, 'lost', 10)`,
+      [old, later],
+    )
+
+    const { stdout } = await promisify(execFile)(process.execPath, [script, '--latest'], { env: process.env })
+    expect(stdout).toContain('fiscal_refunds: 1 rows')
+    expect((await pool.query('SELECT order_number FROM orders')).rows).toEqual([{ order_number: 'OLD' }])
+    expect((await pool.query('SELECT receipt_id FROM fiscal_refunds')).rows).toEqual([{ receipt_id: 'kept' }])
   })
 })

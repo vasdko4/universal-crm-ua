@@ -541,6 +541,7 @@
    "app/actions/categories.ts#getCategories",
    "app/actions/categories.ts#assertParentExists",
    "app/actions/categories.ts#generateUniqueCategorySlug",
+   "app/actions/categories.ts#getCategoryAncestorIds",
    "app/actions/categories.ts#getCategoryDescendantIds",
    "app/actions/categories.ts#updateCategory",
    "app/actions/categories.ts#deleteCategory",
@@ -2078,6 +2079,7 @@
    "app/actions/orders.ts#updateOrderPayment",
    "app/actions/payments.ts#getPayments",
    "app/actions/payments.ts#refreshPaymentStatus",
+   "app/actions/payments.ts#resolvePendingRefund",
    "app/actions/payments.ts#runRefund",
    "app/actions/payments.ts#markPaymentPaid",
    "app/actions/shop.ts#waitForInvoicePaymentUrl",
@@ -2158,6 +2160,7 @@
   "readBy": [
    "app/actions/analytics.ts#getCategorySales",
    "app/actions/categories.ts#getCategories",
+   "app/actions/categories.ts#unlinkFormerParents",
    "app/actions/products.ts#getProducts",
    "app/actions/products.ts#getProduct",
    "app/actions/prom-import.ts#runImportBatch",
@@ -2169,6 +2172,7 @@
    "lib/shop/queries.ts#_getShopCategories"
   ],
   "writtenBy": [
+   "app/actions/categories.ts#unlinkFormerParents",
    "app/actions/categories.ts#deleteCategory",
    "app/actions/demo-catalog.ts#loadDemoCatalog",
    "app/actions/products.ts#syncRelations",

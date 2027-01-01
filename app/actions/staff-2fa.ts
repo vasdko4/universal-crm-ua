@@ -118,7 +118,9 @@ async function setTwoFactorCookie(userId: string) {
   jar.set(COOKIE, twoFactorCookieValue(userId, cookieSecret(), sessionId), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    // Same rule as the session cookie (lib/auth.ts): over plain http the browser
+    // drops a secure cookie, and the code would be asked for again and again.
+    secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
     path: '/',
     maxAge: MAX_AGE,
   })

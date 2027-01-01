@@ -65,7 +65,7 @@ flowchart LR
 | [analytics_events](#analytics_events) | analyticsEvents | 14 | 12 | 5 |
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 8 |
-| [categories](#categories) | categories | 13 | 20 | 7 |
+| [categories](#categories) | categories | 13 | 21 | 7 |
 | [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 4 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
@@ -91,8 +91,8 @@ flowchart LR
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
 | [payment_methods](#payment_methods) | paymentMethods | 8 | 8 | 1 |
-| [payments](#payments) | payments | 19 | 18 | 10 |
-| [product_category](#product_category) | productCategory | 4 | 11 | 7 |
+| [payments](#payments) | payments | 19 | 19 | 10 |
+| [product_category](#product_category) | productCategory | 4 | 12 | 8 |
 | [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 12 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
@@ -183,7 +183,7 @@ flowchart LR
 - Логические связи: parent_id → categories.id
 - Индексы: `idx_categories_parent_id` (parent_id); `idx_categories_slug` UNIQUE (slug)
 - Пишут: `app/actions/categories.ts#createCategory`, `app/actions/categories.ts#updateCategory`, `app/actions/categories.ts#deleteCategory`, `app/actions/categories.ts#toggleCategoryVisibility`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/prom-import.ts#ensureCategoryLevel`, `lib/demo-cleanup.ts#deleteDemoRows`
-- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/categories.ts#assertParentExists`, `app/actions/categories.ts#generateUniqueCategorySlug`, `app/actions/categories.ts#getCategoryDescendantIds`, `app/actions/categories.ts#updateCategory`, `app/actions/categories.ts#deleteCategory`, `app/actions/products.ts#syncRelations` и ещё 12
+- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/categories.ts#assertParentExists`, `app/actions/categories.ts#generateUniqueCategorySlug`, `app/actions/categories.ts#getCategoryAncestorIds`, `app/actions/categories.ts#getCategoryDescendantIds`, `app/actions/categories.ts#updateCategory`, `app/actions/categories.ts#deleteCategory` и ещё 13
 
 ### cron_jobs
 
@@ -411,7 +411,7 @@ flowchart LR
 - Логические связи: order_reference → orders.order_number
 - Индексы: `payments_order_reference_key` UNIQUE (order_reference); `idx_payments_invoice_id` (invoice_id)
 - Пишут: `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#createPayment`, `app/actions/payments.ts#finalizeRefundReserve`, `app/actions/payments.ts#clearRefundReserve`, `app/actions/payments.ts#runRefund`, `app/actions/shop.ts#createStorefrontOrder`, `lib/payments/expire-pending.ts#expirePendingPayments`, `lib/payments/expire-pending.ts#postpone`, `lib/payments/settle.ts#settlePayment`, `lib/payments/settle.ts#recordGatewayRefund`
-- Читают: `app/actions/orders.ts#refundOrder`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#getPayments`, `app/actions/payments.ts#refreshPaymentStatus`, `app/actions/payments.ts#runRefund`, `app/actions/payments.ts#markPaymentPaid`, `app/actions/shop.ts#waitForInvoicePaymentUrl`, `app/actions/shop.ts#buildIdempotentCheckoutResult` и ещё 10
+- Читают: `app/actions/orders.ts#refundOrder`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/payments.ts#getPayments`, `app/actions/payments.ts#refreshPaymentStatus`, `app/actions/payments.ts#resolvePendingRefund`, `app/actions/payments.ts#runRefund`, `app/actions/payments.ts#markPaymentPaid`, `app/actions/shop.ts#waitForInvoicePaymentUrl` и ещё 11
 
 ### product_category
 
@@ -420,8 +420,8 @@ flowchart LR
 - Колонки: `id` serial, `product_id` integer, `category_id` integer, `created_at` timestamptz?
 - Логические связи: product_id → products.id, category_id → categories.id
 - Индексы: `product_category_product_id_category_id_key` UNIQUE (product_id, category_id); `idx_product_category_category_id` (category_id)
-- Пишут: `app/actions/categories.ts#deleteCategory`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/products.ts#bulkSetProductCategory`, `app/actions/prom-import.ts#runImportBatch`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/demo-cleanup.ts#deleteDemoRows`, `lib/shop/queries.ts#catalogConditions` и ещё 3
+- Пишут: `app/actions/categories.ts#unlinkFormerParents`, `app/actions/categories.ts#deleteCategory`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/products.ts#bulkSetProductCategory`, `app/actions/prom-import.ts#runImportBatch`, `scripts/seed-100-products.mjs#main`
+- Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/categories.ts#unlinkFormerParents`, `app/actions/products.ts#getProducts`, `app/actions/products.ts#getProduct`, `app/actions/prom-import.ts#runImportBatch`, `app/api/admin/products/export/route.ts#GET`, `lib/demo-cleanup.ts#deleteDemoRows` и ещё 4
 
 ### product_characteristics
 

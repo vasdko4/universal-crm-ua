@@ -7,6 +7,9 @@ import { products, productVariants } from '@/lib/db/schema'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { CHECKOUT_LIMITS, toIntInRange } from '@/lib/shop/checkout-validation'
 
+/** Above the checkout limit: a line missing from the answer is shown as no longer for sale. */
+const MAX_LINES = 200
+
 export type FreshCartLine = { id: number; variantId: number | null; price: number; maxQuantity: number }
 
 /**
@@ -19,7 +22,7 @@ export async function getFreshCartLines(
 ): Promise<FreshCartLine[] | null> {
   if (!Array.isArray(lines)) return []
   if (await isRateLimited('cart-refresh', clientIpFromHeaders(await headers()), 60)) return null
-  const wanted = lines.slice(0, CHECKOUT_LIMITS.maxItems).flatMap((l) => {
+  const wanted = lines.slice(0, MAX_LINES).flatMap((l) => {
     const id = toIntInRange(l?.id, 1, 2_147_483_647)
     return id == null ? [] : [{ id, variantId: toIntInRange(l.variantId, 1, 2_147_483_647) }]
   })

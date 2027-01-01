@@ -2,7 +2,7 @@
 
 import { db, dbForClient, withDbClient } from '@/lib/db'
 import { categories, productCategory, products } from '@/lib/db/schema'
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { assertPermission, assertWritePermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
@@ -17,7 +17,8 @@ import { ADMIN_MAX_LEN, INT32_MAX, adminStringTooLong, toIntInRange } from '@/li
 // (the storefront's own category list uses a separate, already-filtered
 // query). Only ever called from admin pages, so a straight guard is safe.
 export async function getCategories() {
-  await assertPermission('categories')
+  // The product list and form need them too, and the "Manager" role has no access to the section itself.
+  await assertPermission('products').catch(() => assertPermission('categories'))
   const [rows, counts] = await Promise.all([
     db.select().from(categories).orderBy(asc(categories.sortOrder), asc(categories.id)),
     db
@@ -136,6 +137,61 @@ export async function createCategory(input: CategoryInput) {
   return { success: true }
 }
 
+/** Ids of the category's parent, grandparent, … */
+async function getCategoryAncestorIds(tx: Reader, id: number): Promise<number[]> {
+  const out: number[] = []
+  let current: number | null = id
+  while (current != null) {
+    const rows: { parentId: number | null }[] = await tx
+      .select({ parentId: categories.parentId })
+      .from(categories)
+      .where(eq(categories.id, current))
+    const parentId: number | null = rows[0]?.parentId ?? null
+    if (parentId == null || parentId === id || out.includes(parentId)) break
+    out.push(parentId)
+    current = parentId
+  }
+  return out
+}
+
+/**
+ * The product form links a product to its category and to every parent of it.
+ * After a move the links to the former parents are wrong: the products would
+ * stay on the old parent's page. Kept when another category there has the product.
+ */
+async function unlinkFormerParents(tx: ReturnType<typeof dbForClient>, id: number, before: number[]) {
+  const after = await getCategoryAncestorIds(tx, id)
+  const former = before.filter((a) => !after.includes(a))
+  if (former.length === 0) return
+  const moved = [id, ...(await getCategoryDescendantIds(tx, id))]
+  // The last former parent is the topmost one, so its tree holds the others.
+  const remaining = (await getCategoryDescendantIds(tx, former[former.length - 1])).filter(
+    (c) => !former.includes(c) && !moved.includes(c),
+  )
+  const linkedTo = async (ids: number[]) =>
+    ids.length === 0
+      ? []
+      : (
+          await tx
+            .select({ productId: productCategory.productId })
+            .from(productCategory)
+            .where(inArray(productCategory.categoryId, ids))
+        ).map((r) => r.productId)
+  const elsewhere = new Set(await linkedTo(remaining))
+  const productIds = [...new Set(await linkedTo(moved))].filter((p) => !elsewhere.has(p))
+  // One statement takes at most 65535 parameters.
+  for (let i = 0; i < productIds.length; i += 1000) {
+    await tx
+      .delete(productCategory)
+      .where(
+        and(
+          inArray(productCategory.categoryId, former),
+          inArray(productCategory.productId, productIds.slice(i, i + 1000)),
+        ),
+      )
+  }
+}
+
 /** All descendant category ids (children, grandchildren, …) via visited-set BFS. */
 async function getCategoryDescendantIds(tx: Reader, rootId: number): Promise<number[]> {
   const visited = new Set<number>([rootId])
@@ -187,6 +243,7 @@ export async function updateCategory(id: number, input: CategoryInput) {
         .limit(1)
       if (!current) return { error: 'Категория не найдена' }
       const slug = current.slug || candidate
+      const parentsBefore = await getCategoryAncestorIds(tx, id)
       await tx
         .update(categories)
         .set({
@@ -202,6 +259,7 @@ export async function updateCategory(id: number, input: CategoryInput) {
           updatedAt: new Date(),
         })
         .where(eq(categories.id, id))
+      await unlinkFormerParents(tx, id, parentsBefore)
       return { error: null }
     })
   })

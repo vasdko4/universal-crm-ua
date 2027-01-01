@@ -64,6 +64,7 @@ export function digitsPhone(phone: string): string {
   const d = phone.replace(/\D/g, '')
   if (d.startsWith('380') && d.length >= 12) return d.slice(0, 12)
   if (d.startsWith('0') && d.length >= 10) return `380${d.slice(1, 10)}`
+  if (d.startsWith('80') && d.length === 11) return `3${d}`
   if (d.length === 9) return `380${d}`
   return d
 }
@@ -79,8 +80,8 @@ export function declaredCost(cost: number): number {
   return Math.max(1, Math.round(cost))
 }
 
-function todayUa(): string {
-  const now = new Date()
+/** dd.mm.yyyy in Kyiv, the day Nova Poshta counts by; the server usually runs in UTC. */
+export function kyivDate(now = new Date()): string {
   const kyiv = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }))
   const dd = String(kyiv.getDate()).padStart(2, '0')
   const mm = String(kyiv.getMonth() + 1).padStart(2, '0')
@@ -110,7 +111,7 @@ export function buildInternetDocumentPayload(input: {
   const props: InternetDocumentProperties = {
     PayerType: input.payerType ?? 'Sender',
     PaymentMethod: 'Cash',
-    DateTime: todayUa(),
+    DateTime: kyivDate(),
     CargoType: 'Parcel',
     Weight: String(weight),
     ServiceType: serviceType,
@@ -189,6 +190,12 @@ export function parcelWeightKg(
   // Partial weights used to understate the parcel: the unweighed lines were
   // silently dropped. Add the default once for the unknown portion instead.
   return Math.max(0.1, Number((sum + (missing > 0 ? fallback : 0)).toFixed(2)))
+}
+
+/** Carriers show the number in groups ("20 4500 1234 5678"); their API wants the digits alone. */
+export function cleanTtn(raw: string): string {
+  const v = raw.trim()
+  return /^[\d\s]+$/.test(v) ? v.replace(/\s/g, '') : v
 }
 
 export function parseTtnFromSaveResponse(data: unknown): string | null {

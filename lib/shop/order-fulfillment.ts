@@ -104,7 +104,12 @@ async function bumpProductStock(
   input: { productId: number; variantId: number | null; qty: number; sign: 1 | -1; orderId: number },
 ) {
   const { productId, variantId, qty, sign, orderId } = input
-  if (variantId != null) {
+  // The product may have been switched to "no variants" after the sale: its own
+  // quantity is the stock now, and the sum of its variants is nothing.
+  const hasVariants =
+    variantId != null &&
+    Boolean((await q.query(`SELECT 1 FROM product_variants WHERE product_id = $1 LIMIT 1`, [productId])).rowCount)
+  if (hasVariants) {
     // Atomic read-modify-write: one statement returns the quantity before
     // and after the clamped UPDATE, so concurrent bumps can't make the
     // ledger record a stale (phantom) delta. Both CTEs see the statement
@@ -170,7 +175,8 @@ async function bumpProductStock(
   await recordStockMovement(
     {
       productId,
-      variantId: null,
+      // Kept, so the ledger of the order still adds up to zero.
+      variantId,
       delta: sign * actualProdQty,
       quantityAfter: afterProdQty,
       reason: sign === 1 ? 'cancel' : 'sale',
@@ -377,21 +383,27 @@ export async function applyOrderFulfillment(
   // "Preorder" only allows buying past zero: pieces that are in stock are
   // written off like any other, the rest of the line is made to order.
   const preorderIds = new Set<number>()
+  // Variants may be removed while the order waits for payment: the product's
+  // own quantity is the stock then.
+  const withVariants = new Set<number>()
   {
     const ids = [...new Set(items.map((i) => i.productId).filter((x): x is number => x != null))]
     if (ids.length > 0) {
-      const { rows } = await q.query<{ id: number; availability_mode: string }>(
-        `SELECT id, availability_mode FROM products WHERE id = ANY($1::int[])`,
+      const { rows } = await q.query<{ id: number; availability_mode: string; has_variants: boolean }>(
+        `SELECT id, availability_mode,
+                EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = products.id) AS has_variants
+           FROM products WHERE id = ANY($1::int[])`,
         [ids],
       )
       for (const r of rows) {
         if (r.availability_mode === 'preorder') preorderIds.add(Number(r.id))
+        if (r.has_variants) withVariants.add(Number(r.id))
       }
     }
   }
 
   for (const i of items) {
-    if (i.variantId != null) {
+    if (i.variantId != null && (i.productId == null || withVariants.has(i.productId))) {
       if (i.productId != null && preorderIds.has(i.productId)) {
         await takeAvailable(q, 'product_variants', i.productId, i.variantId, i.quantity, orderId)
         variantProductIds.add(i.productId)
@@ -449,6 +461,7 @@ export async function applyOrderFulfillment(
         await recordStockMovement(
           {
             productId: i.productId,
+            variantId: i.variantId,
             delta: -i.quantity,
             quantityAfter: Number(productRes.rows[0]?.quantity),
             reason: 'sale',
@@ -469,9 +482,10 @@ export async function applyOrderFulfillment(
   for (const productId of variantProductIds) {
     const bumps = productOrderBumps.get(productId) ?? 0
     await q.query(
+      // No rows to sum: the variants were removed while the order was waiting for payment.
       `UPDATE products SET orders_count = COALESCE(orders_count,0) + $2,
-         quantity = COALESCE((SELECT SUM(quantity) FROM product_variants WHERE product_id = $1), 0),
-         is_in_stock = COALESCE((SELECT SUM(quantity) FROM product_variants WHERE product_id = $1), 0) > 0 WHERE id = $1`,
+         quantity = COALESCE((SELECT SUM(quantity) FROM product_variants WHERE product_id = $1), quantity),
+         is_in_stock = COALESCE((SELECT SUM(quantity) FROM product_variants WHERE product_id = $1) > 0, is_in_stock) WHERE id = $1`,
       [productId, bumps],
     )
   }
@@ -557,13 +571,14 @@ export async function applyOrderFulfillment(
 }
 
 /**
- * True for an online order that was never paid: its stock, promo code and
- * customer totals were left untouched, so confirming it by hand must do it.
+ * True for an online order whose stock, promo code and customer totals were
+ * left untouched, so confirming it by hand must do it. Also a paid one: the
+ * payment may be recorded while the write-off failed, or arrive after a cancel.
  */
 export async function neverFulfilled(orderId: number, client: PoolClient): Promise<boolean> {
   const { rowCount } = await client.query(
     `SELECT 1 FROM orders o
-      WHERE o.id = $1 AND o.payment_method = 'online' AND o.payment_status = 'unpaid'
+      WHERE o.id = $1 AND o.payment_method = 'online' AND o.payment_status IN ('unpaid', 'paid')
         AND NOT EXISTS (SELECT 1 FROM stock_movements m WHERE m.order_id = o.id)
         AND NOT EXISTS (SELECT 1 FROM analytics_events e WHERE e.order_id = o.id AND e.type = 'order')`,
     [orderId],

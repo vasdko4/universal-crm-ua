@@ -227,6 +227,8 @@ function validateProduct(input: ProductInput): string | null {
     return `SKU не должен превышать ${ADMIN_MAX_LEN.sku} символов`
   if (adminStringTooLong(input.barcode, ADMIN_MAX_LEN.barcode))
     return `Штрихкод не должен превышать ${ADMIN_MAX_LEN.barcode} символов`
+  if (adminStringTooLong(input.unit, ADMIN_MAX_LEN.unit))
+    return `Единица измерения не должна превышать ${ADMIN_MAX_LEN.unit} символов`
   if (adminStringTooLong(input.image, ADMIN_MAX_LEN.image))
     return `Ссылка на изображение не должна превышать ${ADMIN_MAX_LEN.image} символов`
   if (adminStringTooLong(input.metaTitleUk, ADMIN_MAX_LEN.metaTitle) || adminStringTooLong(input.metaTitleRu, ADMIN_MAX_LEN.metaTitle))
@@ -517,7 +519,8 @@ async function syncRelations(
   for (let i = 0; i < variants.length; i++) {
     const v = variants[i]
     const qty = Math.max(0, Math.trunc(v.quantity || 0))
-    const old = v.oldPrice == null || v.oldPrice === '' ? null : v.oldPrice
+    // A plain text field: "199,50" passes the check above and must reach the column as a number.
+    const old = v.oldPrice == null || v.oldPrice === '' ? null : v.oldPrice.trim().replace(',', '.')
     const row = {
       productId,
       options: v.options,
@@ -1086,6 +1089,7 @@ export async function bulkSetProductPrice(ids: number[], price: number) {
  * higher old price already exists) and price = base * (1 - percent/100),
  * where base is old_price when present so re-applying does not compound.
  * An old price below the current one is stale and ignored (GREATEST).
+ * A product without a price stays without one: the 0.01 minimum would put it on sale.
  * Percent 0 clears the discount: price returns to old_price.
  */
 export async function bulkSetProductDiscount(ids: number[], percent: number) {
@@ -1111,7 +1115,7 @@ export async function bulkSetProductDiscount(ids: number[], percent: number) {
             SET old_price = GREATEST(old_price, price),
                 price = GREATEST(ROUND(GREATEST(old_price, price) * $2 / 100, 2), 0.01),
                 updated_at = NOW()
-          WHERE id = ANY($1)`,
+          WHERE id = ANY($1) AND GREATEST(old_price, price) > 0`,
         [plain, 100 - percent],
       )
     }

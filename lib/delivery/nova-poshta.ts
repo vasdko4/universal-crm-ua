@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from '@/lib/http'
-import { digitsPhone, type InternetDocumentProperties } from './ttn'
+import { digitsPhone, kyivDate, type InternetDocumentProperties } from './ttn'
 
 const NP_ENDPOINT = 'https://api.novaposhta.ua/v2.0/json/'
 
@@ -98,9 +98,10 @@ function demoWarehouses(city: string, query: string, type: 'branch' | 'postomat'
 /* ------------------------------- Публичные методы ------------------------------- */
 
 // Коды статусов Нова Пошта: 9/10/11 — получена, 106 — получена и создана
-// накладная обратной доставки (деньги, документы), остальные 10x — возврат/отказ.
+// накладная обратной доставки (деньги, документы), 104 — изменён адрес, посылка
+// едет дальше, остальные 10x — возврат/отказ.
 const DELIVERED_CODES = new Set(['9', '10', '11', '106'])
-const RETURNED_CODES = new Set(['102', '103', '104', '105', '108'])
+const RETURNED_CODES = new Set(['102', '103', '105', '108'])
 
 /**
  * Запрашивает статусы накладных (ТТН) через TrackingDocument/getStatusDocuments.
@@ -168,12 +169,6 @@ export type NpRecentDocument = {
   dateTime: string
 }
 
-function npDate(d: Date): string {
-  const dd = String(d.getDate()).padStart(2, '0')
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  return `${dd}.${mm}.${d.getFullYear()}`
-}
-
 /**
  * Lists the sender's waybills created in the last `daysBack` days, filtered
  * to the recipient phone. Both sides are normalized with digitsPhone() to
@@ -196,8 +191,8 @@ export async function findRecentDocumentsByPhone(
   const from = new Date()
   from.setDate(from.getDate() - Math.max(0, daysBack))
   const resp = await npRequest<Record<string, unknown>>(apiKey, 'InternetDocument', 'getDocumentList', {
-    DateTimeFrom: npDate(from),
-    DateTimeTo: npDate(to),
+    DateTimeFrom: kyivDate(from),
+    DateTimeTo: kyivDate(to),
     GetFullList: '1',
   })
   if (!resp.success) {

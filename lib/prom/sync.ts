@@ -48,6 +48,7 @@ type EngineProduct = {
   promId: number | null
   sku: string | null
   price: number
+  currency: string
   oldPrice: number | null
   quantity: number
   isInStock: boolean
@@ -249,7 +250,7 @@ async function runSyncPromProducts(
   // 2) Load engine products. Match key is the SKU (normalized); prom_id is a
   // fallback for products imported with a real Prom id.
   const { rows } = await pool.query(
-    `SELECT id, prom_id, sku, price, old_price, quantity, is_in_stock, stock_status, availability_mode,
+    `SELECT id, prom_id, sku, price, currency, old_price, quantity, is_in_stock, stock_status, availability_mode,
             (variants_enabled AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = products.id)) AS has_variants
        FROM products
       WHERE deleted_at IS NULL
@@ -268,6 +269,7 @@ async function runSyncPromProducts(
       promId: rawPromId !== null && Number.isFinite(rawPromId) ? rawPromId : null,
       sku: normSku(r.sku === null ? null : String(r.sku)),
       price: Number(r.price) || 0,
+      currency: String(r.currency || 'UAH').toUpperCase(),
       oldPrice: r.old_price === null ? null : Number(r.old_price),
       quantity: Number(r.quantity) || 0,
       isInStock: Boolean(r.is_in_stock),
@@ -342,6 +344,7 @@ async function runSyncPromProducts(
   let matched = 0
   let matchedBySku = 0
   let matchedByPromId = 0
+  let otherCurrencyPrices = 0
   const detailQueue: { ep: EngineProduct; pp: PromProduct }[] = []
   for (const ep of engineProducts) {
     // prom_id first, then SKU.
@@ -365,7 +368,10 @@ async function runSyncPromProducts(
     // is intentionally left alone: the Prom API does not report it, so
     // syncing it would wipe discounts based on absence of evidence.
     // 0 means "price on request" on Prom, never a selling price.
-    if (cfg.syncPrices && pp.price !== null && pp.price > 0) {
+    // A price in another currency is not converted: 25 USD must not become 25 UAH.
+    const otherCurrency = Boolean(pp.currency && pp.currency !== ep.currency)
+    if (cfg.syncPrices && otherCurrency) otherCurrencyPrices++
+    if (cfg.syncPrices && pp.price !== null && pp.price > 0 && !otherCurrency) {
       if (Math.abs(ep.price - pp.price) > 0.005) {
         // Checkout charges the variant's price, so the variants that shared
         // the old product price move with it; a different one was set by hand.
@@ -463,6 +469,7 @@ async function runSyncPromProducts(
   if (result.unmatched > 0) parts.push(`немає в Prom: ${result.unmatched}`)
   if (result.newOnProm > 0) parts.push(`нових в Prom: ${result.newOnProm}`)
   if (result.variationsSkipped > 0) parts.push(`варіантів пропущено: ${result.variationsSkipped}`)
+  if (otherCurrencyPrices > 0) parts.push(`ціни в іншій валюті пропущено: ${otherCurrencyPrices}`)
   if (result.errors.length > 0) parts.push(`помилок: ${result.errors.length}`)
   if (promTruncated) parts.push('увага: каталог Prom усічено лімітом 50 сторінок')
   result.summary = parts.join('; ')
