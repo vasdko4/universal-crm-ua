@@ -545,6 +545,19 @@ export type Dictionary = {
   // resolved via getLocale() server-side since, unlike static page text, they
   // are only ever built once, at the moment of the error, not re-rendered
   // per-locale by the page.
+  chat: {
+    title: string
+    close: string
+    greeting: string
+    offline: string
+    name: string
+    contact: string
+    message: string
+    send: string
+    tooFast: string
+    needContact: string
+    failed: string
+  }
   unsubscribe: {
     title: string
     text: string
@@ -1197,6 +1210,19 @@ const uk: Dictionary = {
     defaultDescription:
       'Якісні товари від перевірених брендів. Доставка по всій Україні та гарантія на кожен товар.',
     defaultKeyword: 'інтернет-магазин',
+  },
+  chat: {
+    title: 'Онлайн-чат',
+    close: 'Закрити чат',
+    greeting: 'Вітаємо! Напишіть, і ми допоможемо з вибором.',
+    offline: 'Зараз ми не на зв’язку. Залиште повідомлення, і ми відповімо в робочий час.',
+    name: 'Ім’я',
+    contact: 'Телефон або email',
+    message: 'Ваше повідомлення',
+    send: 'Надіслати',
+    tooFast: 'Забагато повідомлень. Зачекайте хвилину.',
+    needContact: 'Залиште телефон або email, щоб ми могли відповісти.',
+    failed: 'Не надіслано. Спробуйте ще раз.',
   },
   unsubscribe: {
     title: 'Відписатися від нагадувань',
@@ -1855,6 +1881,19 @@ const ru: Dictionary = {
     defaultDescription:
       'Качественные товары от проверенных брендов. Доставка по всей Украине и гарантия на каждый товар.',
     defaultKeyword: 'интернет-магазин',
+  },
+  chat: {
+    title: 'Онлайн-чат',
+    close: 'Закрыть чат',
+    greeting: 'Здравствуйте! Напишите, и мы поможем с выбором.',
+    offline: 'Сейчас мы не на связи. Оставьте сообщение, и мы ответим в рабочее время.',
+    name: 'Имя',
+    contact: 'Телефон или email',
+    message: 'Ваше сообщение',
+    send: 'Отправить',
+    tooFast: 'Слишком много сообщений. Подождите минуту.',
+    needContact: 'Оставьте телефон или email, чтобы мы могли ответить.',
+    failed: 'Не отправлено. Попробуйте ещё раз.',
   },
   unsubscribe: {
     title: 'Отписаться от напоминаний',

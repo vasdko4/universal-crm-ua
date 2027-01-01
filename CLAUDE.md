@@ -138,6 +138,16 @@ anonymous visitor: an automatic letter takes names and prices from `products`, n
 from the cart. Every such letter has a signed unsubscribe link (`mail_optouts`).
 Review photos: `app/api/reviews/[id]/photos`. `/admin/attention`: `lib/orders/attention.ts`.
 
+## Live Chat
+
+`lib/chat/`, switches and operators in Настройки → Онлайн-чат, inbox `/admin/chat`. The
+window (`components/shop/chat-panel.tsx`) opens from the contact button and polls
+`/api/chat`; the visitor is known by an httpOnly cookie, the database keeps its hash.
+Telegram: the bot of Настройки → Уведомления, webhook `/api/telegram/chat` checked by
+`webhookSecret`. An operator answers by replying to the bot's message
+(`chat_telegram_messages` maps it to the conversation). Never call `setWebhook` over
+another program's address. Chat answers are `no-store`: they must not reach a CDN cache.
+
 ## Google Ads
 
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in

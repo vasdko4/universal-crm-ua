@@ -1,4 +1,5 @@
 import type { Locale } from '@/lib/i18n/config'
+import type { BotStatus } from '@/lib/chat/telegram'
 import type { AttentionKind } from '@/lib/orders/attention'
 
 /**
@@ -643,6 +644,32 @@ export type AdminDictionary = {
     navBranding: string
     navContacts: string
     navWidget: string
+    navChat: string
+    chatEnabled: string
+    chatEnabledDesc: string
+    chatHours: string
+    chatHoursDesc: string
+    chatContact: string
+    chatContactDesc: string
+    chatGreetingUk: string
+    chatGreetingRu: string
+    chatOfflineUk: string
+    chatOfflineRu: string
+    chatTelegram: string
+    chatTelegramDesc: string
+    chatConnect: string
+    chatOperators: string
+    chatOperatorsDesc: string
+    chatLinked: string
+    chatNotLinked: string
+    chatOperatorActive: string
+    chatOperatorRemove: string
+    chatLinkLabel: string
+    chatCopy: string
+    chatCopied: string
+    chatOperatorName: string
+    chatOperatorAdd: string
+    chatBot: Record<BotStatus['state'], string>
     navSocial: string
     navEmail: string
     navNotifications: string
@@ -1705,6 +1732,25 @@ export type AdminDictionary = {
     toastRemoved: string
     toastNoProduct: string
   }
+  chat: {
+    title: string
+    subtitle: string
+    empty: string
+    choose: string
+    visitor: string
+    online: string
+    offline: string
+    closed: string
+    back: string
+    finish: string
+    remove: string
+    removeTitle: string
+    removeText: string
+    reply: string
+    send: string
+    newMessage: string
+    open: string
+  }
   attention: {
     title: string
     subtitle: string
@@ -2526,6 +2572,7 @@ const uk: AdminDictionary = {
     guides: 'Інструкції',
     orders: 'Замовлення',
     abandoned_carts: 'Покинуті кошики',
+    chat: 'Онлайн-чат',
     attentionNav: 'Потребує уваги',
     customers: 'Клієнти',
     products: 'Товари',
@@ -3058,6 +3105,40 @@ const uk: AdminDictionary = {
     navBranding: 'Логотип',
     navContacts: 'Контакти',
     navWidget: 'Кнопка звʼязку',
+    navChat: 'Онлайн-чат',
+    chatEnabled: 'Чат на сайті',
+    chatEnabledDesc: 'Відкривається з кнопки зв’язку. Не забудьте натиснути «Зберегти».',
+    chatHours: 'Враховувати робочі години',
+    chatHoursDesc: 'Поза робочими годинами з вкладки «Контакти» чат попереджає, що відповідь буде пізніше.',
+    chatContact: 'Обов’язковий контакт',
+    chatContactDesc: 'Без телефону або email не можна надіслати перше повідомлення.',
+    chatGreetingUk: 'Привітання (укр.)',
+    chatGreetingRu: 'Привітання (рос.)',
+    chatOfflineUk: 'Коли немає на зв’язку (укр.)',
+    chatOfflineRu: 'Коли немає на зв’язку (рос.)',
+    chatTelegram: 'Відповіді з Telegram',
+    chatTelegramDesc: 'Використовується бот із вкладки «Сповіщення».',
+    chatConnect: 'Підключити',
+    chatOperators: 'Оператори',
+    chatOperatorsDesc: 'Додайте людину й надішліть їй посилання. Вона відкриє його та натисне «Старт» у боті. Посилання одноразове. Ім’я бачить покупець.',
+    chatLinked: 'Telegram підключено',
+    chatNotLinked: 'Ще не відкрив посилання',
+    chatOperatorActive: 'Отримує повідомлення',
+    chatOperatorRemove: 'Видалити оператора',
+    chatLinkLabel: 'Посилання для оператора',
+    chatCopy: 'Скопіювати посилання',
+    chatCopied: 'Скопійовано',
+    chatOperatorName: 'Ім’я оператора',
+    chatOperatorAdd: 'Додати',
+    chatBot: {
+      no_token: 'спочатку збережіть токен бота у вкладці «Сповіщення».',
+      bad_token: 'Telegram не приймає токен бота. Перевірте його у вкладці «Сповіщення».',
+      no_https: 'потрібна адреса сайту з https. Вкажіть її у вкладці SEO.',
+      foreign: 'повідомлення цього бота вже отримує інша програма ({host}). Створіть для магазину окремого бота в @BotFather.',
+      off: 'відповіді ще не підключено.',
+      on: 'підключено, відповіді з Telegram приходять на сайт.',
+      network: 'Telegram зараз не відповідає.',
+    },
     navSocial: 'Соцмережі',
     navEmail: 'Email',
     navNotifications: 'Сповіщення',
@@ -4151,6 +4232,25 @@ const uk: AdminDictionary = {
     toastRemoved: 'Прибрано з топу',
     toastNoProduct: "Товар не пов'язаний з каталогом",
   },
+  chat: {
+    title: 'Онлайн-чат',
+    subtitle: 'Повідомлення з вітрини. Відповідати можна тут або з Telegram.',
+    empty: 'Поки що ніхто не писав',
+    choose: 'Оберіть діалог',
+    visitor: 'Відвідувач',
+    online: 'на сайті',
+    offline: 'не на сайті',
+    closed: 'завершено',
+    back: 'До списку',
+    finish: 'Завершити',
+    remove: 'Видалити',
+    removeTitle: 'Видалити діалог?',
+    removeText: 'Переписку буде видалено назавжди.',
+    reply: 'Ваша відповідь',
+    send: 'Надіслати',
+    newMessage: 'Нове повідомлення в чаті',
+    open: 'Відкрити чат',
+  },
   attention: {
     title: 'Потребує уваги',
     subtitle: 'Замовлення, з якими треба щось зробити. Зникають зі списку самі, коли проблему вирішено.',
@@ -4989,6 +5089,7 @@ const ru: AdminDictionary = {
     guides: 'Инструкции',
     orders: 'Заказы',
     abandoned_carts: 'Брошенные корзины',
+    chat: 'Онлайн-чат',
     attentionNav: 'Требует внимания',
     customers: 'Клиенты',
     products: 'Товары',
@@ -5521,6 +5622,40 @@ const ru: AdminDictionary = {
     navBranding: 'Логотип',
     navContacts: 'Контакты',
     navWidget: 'Кнопка связи',
+    navChat: 'Онлайн-чат',
+    chatEnabled: 'Чат на сайте',
+    chatEnabledDesc: 'Открывается из кнопки связи. Не забудьте нажать «Сохранить».',
+    chatHours: 'Учитывать рабочие часы',
+    chatHoursDesc: 'Вне рабочих часов из вкладки «Контакты» чат предупреждает, что ответ будет позже.',
+    chatContact: 'Обязательный контакт',
+    chatContactDesc: 'Без телефона или email нельзя отправить первое сообщение.',
+    chatGreetingUk: 'Приветствие (укр.)',
+    chatGreetingRu: 'Приветствие (рус.)',
+    chatOfflineUk: 'Когда нет на связи (укр.)',
+    chatOfflineRu: 'Когда нет на связи (рус.)',
+    chatTelegram: 'Ответы из Telegram',
+    chatTelegramDesc: 'Используется бот из вкладки «Уведомления».',
+    chatConnect: 'Подключить',
+    chatOperators: 'Операторы',
+    chatOperatorsDesc: 'Добавьте человека и отправьте ему ссылку. Он откроет её и нажмёт «Старт» в боте. Ссылка одноразовая. Имя видит покупатель.',
+    chatLinked: 'Telegram подключён',
+    chatNotLinked: 'Ещё не открыл ссылку',
+    chatOperatorActive: 'Получает сообщения',
+    chatOperatorRemove: 'Удалить оператора',
+    chatLinkLabel: 'Ссылка для оператора',
+    chatCopy: 'Скопировать ссылку',
+    chatCopied: 'Скопировано',
+    chatOperatorName: 'Имя оператора',
+    chatOperatorAdd: 'Добавить',
+    chatBot: {
+      no_token: 'сначала сохраните токен бота во вкладке «Уведомления».',
+      bad_token: 'Telegram не принимает токен бота. Проверьте его во вкладке «Уведомления».',
+      no_https: 'нужен адрес сайта с https. Укажите его во вкладке SEO.',
+      foreign: 'сообщения этого бота уже получает другая программа ({host}). Создайте для магазина отдельного бота в @BotFather.',
+      off: 'ответы ещё не подключены.',
+      on: 'подключено, ответы из Telegram приходят на сайт.',
+      network: 'Telegram сейчас не отвечает.',
+    },
     navSocial: 'Соцсети',
     navEmail: 'Email',
     navNotifications: 'Уведомления',
@@ -6613,6 +6748,25 @@ const ru: AdminDictionary = {
     toastAdded: 'Добавлено в топ продаж',
     toastRemoved: 'Убрано из топа',
     toastNoProduct: 'Товар не связан с каталогом',
+  },
+  chat: {
+    title: 'Онлайн-чат',
+    subtitle: 'Сообщения с витрины. Отвечать можно здесь или из Telegram.',
+    empty: 'Пока никто не писал',
+    choose: 'Выберите диалог',
+    visitor: 'Посетитель',
+    online: 'на сайте',
+    offline: 'не на сайте',
+    closed: 'завершён',
+    back: 'К списку',
+    finish: 'Завершить',
+    remove: 'Удалить',
+    removeTitle: 'Удалить диалог?',
+    removeText: 'Переписка удалится навсегда.',
+    reply: 'Ваш ответ',
+    send: 'Отправить',
+    newMessage: 'Новое сообщение в чате',
+    open: 'Открыть чат',
   },
   attention: {
     title: 'Требует внимания',

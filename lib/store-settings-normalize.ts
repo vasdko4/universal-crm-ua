@@ -177,6 +177,18 @@ export type CheckboxSettings = {
   paymentLabel: string
 }
 
+/** Live chat (lib/chat). An empty text means the standard one in the visitor's language. */
+export type ChatSettings = {
+  enabled: boolean
+  /** Outside the hours from Settings → Contacts the window says that nobody is there. */
+  byWorkingHours: boolean
+  contactRequired: boolean
+  greetingUk: string
+  greetingRu: string
+  offlineUk: string
+  offlineRu: string
+}
+
 export type StoreSettingsData = {
   /** Set by stripSecrets only: which hidden secrets are stored, so a form can tell "saved" from "empty". */
   secretsSaved?: { googleAuth: boolean; prom: boolean }
@@ -235,6 +247,7 @@ export type StoreSettingsData = {
   prom: PromSettings
   storage: StorageSettings
   checkbox: CheckboxSettings
+  chat: ChatSettings
 }
 
 /**
@@ -371,6 +384,7 @@ export const DEFAULTS: StoreSettingsData = {
     lastSyncAt: null,
     lastSyncSummary: null,
   },
+  chat: { enabled: false, byWorkingHours: true, contactRequired: false, greetingUk: '', greetingRu: '', offlineUk: '', offlineRu: '' },
   checkbox: {
     enabled: false,
     testMode: false,
@@ -818,6 +832,19 @@ export function normalizeStoreSettingsRow(row: unknown): StoreSettingsData {
         pinCode: asString(merged.pinCode, ''),
         autoOpenShift: asBool(merged.autoOpenShift, DEFAULTS.checkbox.autoOpenShift),
         paymentLabel: asString(merged.paymentLabel, DEFAULTS.checkbox.paymentLabel),
+      }
+    })(),
+    chat: (() => {
+      const merged = mergeObject(DEFAULTS.chat, col(src, 'chat', 'chat'))
+      const text = (value: unknown) => asString(value, '').slice(0, 500)
+      return {
+        enabled: asBool(merged.enabled, DEFAULTS.chat.enabled),
+        byWorkingHours: asBool(merged.byWorkingHours, DEFAULTS.chat.byWorkingHours),
+        contactRequired: asBool(merged.contactRequired, DEFAULTS.chat.contactRequired),
+        greetingUk: text(merged.greetingUk),
+        greetingRu: text(merged.greetingRu),
+        offlineUk: text(merged.offlineUk),
+        offlineRu: text(merged.offlineRu),
       }
     })(),
   }

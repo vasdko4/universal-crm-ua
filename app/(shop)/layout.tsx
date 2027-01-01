@@ -28,6 +28,7 @@ import { getPublicFestive } from '@/app/actions/festive'
 import { isSetupNeeded } from '@/app/actions/setup'
 import { getShopCategories } from '@/lib/shop/queries'
 import { getPromotionToAnnounce } from '@/lib/shop/queries'
+import { publicChat } from '@/lib/chat/public'
 import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
 import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateLayout } from '@/lib/shop/template-layouts'
@@ -68,6 +69,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     getPublicFestive(locale).catch(() => ({ effect: null, game: null })),
   ])
 
+  const chat = publicChat(settings, locale, dict)
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'
   const template = getTemplate(settings?.activeTemplate ?? 'classic')
@@ -143,7 +145,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           </div>
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
           <PhoneGuard />
-          {settings?.contact.widget && <ContactWidgetButton widget={settings.contact.widget} />}
+          {settings && <ContactWidgetButton widget={settings.contact.widget} chat={chat} />}
           {!chosenLocale && (
             <LocaleModal
               defaultLocale={settings?.defaultLocale ?? 'uk'}

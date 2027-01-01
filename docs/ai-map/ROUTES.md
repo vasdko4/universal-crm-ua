@@ -8,6 +8,7 @@
 
 | Метод | URL | Проверки | Пишет | Код |
 |---|---|---|---|---|
+| GET | /api/admin/chat | `getAdminUserWithPermission('chat')` | chat_threads | [chat/route.ts:14](../../app/api/admin/chat/route.ts#L14) |
 | GET | /api/admin/np-label | `getAdminUserWithPermission('orders')`, `isRateLimited('admin-np-label')` | — | [np-label/route.ts:15](../../app/api/admin/np-label/route.ts#L15) |
 | GET | /api/admin/products/export | `getAdminUserWithPermission('products')`, `isRateLimited('admin-products-export')` | — | [export/route.ts:10](../../app/api/admin/products/export/route.ts#L10) |
 | POST | /api/admin/upload | `csrfCheck`, `getAdminUserWithWritePermission('products')`, `getAdminUserWithWritePermission('settings')`, `isRateLimited('admin-upload')` | media_library | [upload/route.ts:23](../../app/api/admin/upload/route.ts#L23) |
@@ -18,7 +19,9 @@
 | PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:20](../../app/api/articles/%5Bid%5D/route.ts#L20) |
 | GET | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
 | POST | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
-| GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:58](../../app/api/cron/analytics-retention/route.ts#L58) |
+| GET | /api/chat | `isRateLimitedHot('chat-read')` | chat_threads | [chat/route.ts:32](../../app/api/chat/route.ts#L32) |
+| POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:41](../../app/api/chat/route.ts#L41) |
+| GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:59](../../app/api/cron/analytics-retention/route.ts#L59) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/db-backup | `authorizeCronRequest` | cron_jobs, error_logs | [db-backup/route.ts:18](../../app/api/cron/db-backup/route.ts#L18) |
 | GET | /api/cron/delivery-sync | `authorizeCronRequest` | cron_jobs, error_logs, notification_outbox, order_history, orders | [delivery-sync/route.ts:26](../../app/api/cron/delivery-sync/route.ts#L26) |
@@ -54,6 +57,7 @@
 | PATCH | /api/reviews/[id] | `csrfCheck`, `getAdminUserWithWritePermission('reviews')` | product_reviews | [[id]/route.ts:8](../../app/api/reviews/%5Bid%5D/route.ts#L8) |
 | POST | /api/reviews/[id]/photos | `csrfCheck`, `isRateLimited('review-photos')` | product_reviews | [photos/route.ts:18](../../app/api/reviews/%5Bid%5D/photos/route.ts#L18) |
 | GET | /api/search | `isRateLimited('search')` | — | [search/route.ts:7](../../app/api/search/route.ts#L7) |
+| POST | /api/telegram/chat | **нет** | chat_messages, chat_operators, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:10](../../app/api/telegram/chat/route.ts#L10) |
 | POST | /api/track | `csrfCheck`, `isRateLimited('track')` | analytics_events, geo_cache, products | [track/route.ts:10](../../app/api/track/route.ts#L10) |
 | GET | /api/v1/categories | `isRateLimited('v1-categories')` | — | [categories/route.ts:14](../../app/api/v1/categories/route.ts#L14) |
 | GET | /api/v1/delivery/nova-poshta/cities | `isRateLimited('v1-np-cities')` | — | [cities/route.ts:16](../../app/api/v1/delivery/nova-poshta/cities/route.ts#L16) |
@@ -109,6 +113,7 @@
 | /admin/attention | `requirePermission('orders')` | orders | [attention/page.tsx:10](../../app/admin/attention/page.tsx#L10) |
 | /admin/bestsellers | **нет** | — | [bestsellers/page.tsx:6](../../app/admin/bestsellers/page.tsx#L6) |
 | /admin/categories | `requirePermission('categories')` | categories, product_category, products | [categories/page.tsx:7](../../app/admin/categories/page.tsx#L7) |
+| /admin/chat | `requirePermission('chat')` | chat_messages, chat_threads | [chat/page.tsx:7](../../app/admin/chat/page.tsx#L7) |
 | /admin/cron | `requireOwner('system_cron')` | cron_jobs, store_settings, user | [cron/page.tsx:9](../../app/admin/cron/page.tsx#L9) |
 | /admin/customers | `requirePermission('customers')` | customer_contacts, customers, orders, payments | [customers/page.tsx:9](../../app/admin/customers/page.tsx#L9) |
 | /admin/delivery | `requirePermission('delivery')` | delivery_methods | [delivery/page.tsx:7](../../app/admin/delivery/page.tsx#L7) |
@@ -217,6 +222,14 @@
 | updateCategory | `assertWritePermission('categories')` | categories | [actions/categories.ts:216](../../app/actions/categories.ts#L216) |
 | deleteCategory | `assertWritePermission('categories')` | categories, product_category | [actions/categories.ts:272](../../app/actions/categories.ts#L272) |
 | toggleCategoryVisibility | `assertWritePermission('categories')` | categories | [actions/categories.ts:295](../../app/actions/categories.ts#L295) |
+| replyInChat | `assertWritePermission('chat')` | — | [actions/chat.ts:15](../../app/actions/chat.ts#L15) |
+| closeChat | `assertWritePermission('chat')` | — | [actions/chat.ts:24](../../app/actions/chat.ts#L24) |
+| deleteChat | `assertWritePermission('chat')` | chat_threads | [actions/chat.ts:29](../../app/actions/chat.ts#L29) |
+| getChatSetup | `assertPermission('settings')`, `assertWritePermission('settings')` | — | [actions/chat.ts:38](../../app/actions/chat.ts#L38) |
+| connectChatBot | `assertWritePermission('settings')` | — | [actions/chat.ts:57](../../app/actions/chat.ts#L57) |
+| addChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:62](../../app/actions/chat.ts#L62) |
+| setChatOperatorActive | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:73](../../app/actions/chat.ts#L73) |
+| removeChatOperator | `assertWritePermission('settings')` | chat_operators | [actions/chat.ts:78](../../app/actions/chat.ts#L78) |
 | testCheckbox | `assertWritePermission('settings')` | — | [actions/checkbox.ts:28](../../app/actions/checkbox.ts#L28) |
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
@@ -371,10 +384,10 @@
 | unsubscribe | **нет** | — | [actions/reminders.ts:51](../../app/actions/reminders.ts#L51) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
-| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:290](../../app/actions/settings-store.ts#L290) |
-| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:360](../../app/actions/settings-store.ts#L360) |
-| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:382](../../app/actions/settings-store.ts#L382) |
-| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:394](../../app/actions/settings-store.ts#L394) |
+| updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:291](../../app/actions/settings-store.ts#L291) |
+| clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:361](../../app/actions/settings-store.ts#L361) |
+| getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:383](../../app/actions/settings-store.ts#L383) |
+| sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:395](../../app/actions/settings-store.ts#L395) |
 | getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:49](../../app/actions/settings.ts#L49) |
 | updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:68](../../app/actions/settings.ts#L68) |
 | npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:139](../../app/actions/settings.ts#L139) |
@@ -448,7 +461,7 @@
 | `BACKUP_ENCRYPTION_KEY_ID` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_S3_BUCKET` | да | [lib/storage.ts](../../lib/storage.ts) |
 | `BETTER_AUTH_SECRET` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [lib/auth.ts](../../lib/auth.ts), [reminders/optout.ts](../../lib/reminders/optout.ts), [lib/secrets.ts](../../lib/secrets.ts) и ещё 4 |
-| `BETTER_AUTH_URL` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts) и ещё 3 |
+| `BETTER_AUTH_URL` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [chat/route.ts](../../app/api/chat/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) и ещё 4 |
 | `BLOB_READ_WRITE_TOKEN` | да | [upload/route.ts](../../app/api/admin/upload/route.ts), [lib/storage.ts](../../lib/storage.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `CI` | **нет** | [next.config.mjs](../../next.config.mjs), [playwright.config.ts](../../playwright.config.ts) |
 | `CRON_SECRET` | да | [actions/cron.ts](../../app/actions/cron.ts), [analytics-retention/route.ts](../../app/api/cron/analytics-retention/route.ts), [anomaly-alert/route.ts](../../app/api/cron/anomaly-alert/route.ts), [db-backup/route.ts](../../app/api/cron/db-backup/route.ts) и ещё 8 |
@@ -484,7 +497,7 @@
 | `UPSTASH_REDIS_REST_TOKEN` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `UPSTASH_REDIS_REST_URL` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `V0_RUNTIME_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
-| `VERCEL` | **нет** | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts), [api/csrf.ts](../../lib/api/csrf.ts) и ещё 9 |
+| `VERCEL` | **нет** | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [chat/route.ts](../../app/api/chat/route.ts), [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) и ещё 10 |
 | `VERCEL_BRANCH_URL` | **нет** | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `VERCEL_PROJECT_PRODUCTION_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts) |
 | `VERCEL_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/seo.ts](../../lib/seo.ts) |

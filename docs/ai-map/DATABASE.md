@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 60 таблиц. Полные списки читающих и пишущих функций: `database.json`.
+Источник: `db/schema.sql` и затем `db/migrate.sql` (установщик применяет оба). 64 таблиц. Полные списки читающих и пишущих функций: `database.json`.
 
 Внешние ключи есть только у части таблиц. Остальные связи логические: их поддерживает код приложения, а не PostgreSQL. Знак «?» — колонка допускает NULL, «ᵐ» — колонка добавлена только в `migrate.sql`.
 
@@ -18,6 +18,8 @@ flowchart LR
   analytics_events["analytics_events"] -.->|order_id| orders["orders"]
   articles["articles"] -.->|category_id| article_categories["article_categories"]
   categories["categories"] -.->|parent_id| categories["categories"]
+  chat_messages["chat_messages"] -->|thread_id| chat_threads["chat_threads"]
+  chat_telegram_messages["chat_telegram_messages"] -->|thread_id| chat_threads["chat_threads"]
   customer_contacts["customer_contacts"] -.->|customer_id| customers["customers"]
   fiscal_refunds["fiscal_refunds"] -->|order_id| orders["orders"]
   marketplace_categories["marketplace_categories"] -.->|parent_id| marketplace_categories["marketplace_categories"]
@@ -68,6 +70,10 @@ flowchart LR
 | [article_categories](#article_categories) | articleCategories | 6 | 8 | 1 |
 | [articles](#articles) | articles | 21 | 10 | 8 |
 | [categories](#categories) | categories | 13 | 21 | 7 |
+| [chat_messages](#chat_messages) | — (сырой SQL) | 7 | 4 | 2 |
+| [chat_operators](#chat_operators) | — (сырой SQL) | 7 | 5 | 4 |
+| [chat_telegram_messages](#chat_telegram_messages) | — (сырой SQL) | 3 | 1 | 2 |
+| [chat_threads](#chat_threads) | — (сырой SQL) | 11 | 5 | 7 |
 | [cron_jobs](#cron_jobs) | — (сырой SQL) | 6 | 4 | 4 |
 | [customer_contacts](#customer_contacts) | customerContacts | 6 | 1 | 2 |
 | [customers](#customers) | customers | 14 | 6 | 8 |
@@ -114,7 +120,7 @@ flowchart LR
 | [site_groups](#site_groups) | siteGroups | 8 | 1 | 0 |
 | [stock_alerts](#stock_alerts) | stockAlerts | 7 | 2 | 3 |
 | [stock_movements](#stock_movements) | stockMovements | 10 | 3 | 2 |
-| [store_settings](#store_settings) | storeSettings | 29 | 9 | 6 |
+| [store_settings](#store_settings) | storeSettings | 30 | 9 | 6 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 30 | 19 |
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
@@ -188,6 +194,44 @@ flowchart LR
 - Индексы: `idx_categories_parent_id` (parent_id); `idx_categories_slug` UNIQUE (slug)
 - Пишут: `app/actions/categories.ts#createCategory`, `app/actions/categories.ts#updateCategory`, `app/actions/categories.ts#deleteCategory`, `app/actions/categories.ts#toggleCategoryVisibility`, `app/actions/demo-catalog.ts#loadDemoCatalog`, `app/actions/prom-import.ts#ensureCategoryLevel`, `lib/demo-cleanup.ts#deleteDemoRows`
 - Читают: `app/actions/analytics.ts#getCategorySales`, `app/actions/categories.ts#getCategories`, `app/actions/categories.ts#assertParentExists`, `app/actions/categories.ts#generateUniqueCategorySlug`, `app/actions/categories.ts#getCategoryAncestorIds`, `app/actions/categories.ts#getCategoryDescendantIds`, `app/actions/categories.ts#updateCategory`, `app/actions/categories.ts#deleteCategory` и ещё 13
+
+### chat_messages
+
+[db/schema.sql:1137](../../db/schema.sql#L1137)
+
+- Колонки: `id` serial, `thread_id` integer, `author` varchar(10), `staff_name` varchar(80)?, `body` text, `telegram_update_id` bigint?, `created_at` timestamptz
+- Внешние ключи: thread_id → chat_threads.id (CASCADE)
+- Индексы: `telegram_update_id (inline)` UNIQUE (telegram_update_id); `idx_chat_messages_thread` (thread_id, id)
+- Пишут: `lib/chat/store.ts#addVisitorMessage`, `lib/chat/store.ts#addStaffMessage`
+- Читают: `lib/chat/store.ts#messagesOf`, `lib/chat/store.ts#listThreads`, `lib/chat/store.ts#countUnread`, `lib/chat/store.ts#markStaffRead`
+
+### chat_operators
+
+[db/schema.sql:1149](../../db/schema.sql#L1149)
+
+- Колонки: `id` serial, `name` varchar(80), `link_code` varchar(64)?, `telegram_chat_id` varchar(32)?, `telegram_name` varchar(120)?, `is_active` boolean, `created_at` timestamptz
+- Индексы: `link_code (inline)` UNIQUE (link_code); `telegram_chat_id (inline)` UNIQUE (telegram_chat_id)
+- Пишут: `app/actions/chat.ts#addChatOperator`, `app/actions/chat.ts#setChatOperatorActive`, `app/actions/chat.ts#removeChatOperator`, `lib/chat/webhook.ts#link`
+- Читают: `app/actions/chat.ts#getChatSetup`, `app/actions/chat.ts#addChatOperator`, `lib/chat/telegram.ts#toOperators`, `lib/chat/webhook.ts#operatorOf`, `lib/chat/webhook.ts#link`
+
+### chat_telegram_messages
+
+[db/schema.sql:1160](../../db/schema.sql#L1160)
+
+- Колонки: `telegram_chat_id` varchar(32), `message_id` bigint, `thread_id` integer
+- Внешние ключи: thread_id → chat_threads.id (CASCADE)
+- Индексы: `idx_chat_telegram_thread` (thread_id)
+- Пишут: `lib/chat/telegram.ts#toOperators`, `lib/chat/webhook.ts#handleUpdate`
+- Читают: `lib/chat/webhook.ts#handleUpdate`
+
+### chat_threads
+
+[db/schema.sql:1121](../../db/schema.sql#L1121)
+
+- Колонки: `id` serial, `token_hash` varchar(64), `name` varchar(80)?, `contact` varchar(120)?, `locale` varchar(5), `page` varchar(300)?, `closed_at` timestamptz?, `seen_at` timestamptz, `staff_read_id` integer, `created_at` timestamptz, `updated_at` timestamptz
+- Индексы: `token_hash (inline)` UNIQUE (token_hash); `idx_chat_threads_updated` (updated_at DESC)
+- Пишут: `app/actions/chat.ts#deleteChat`, `lib/chat/store.ts#createThread`, `lib/chat/store.ts#addVisitorMessage`, `lib/chat/store.ts#addStaffMessage`, `lib/chat/store.ts#markVisitorSeen`, `lib/chat/store.ts#markStaffRead`, `lib/chat/store.ts#closeThread`
+- Читают: `lib/chat/store.ts#findThread`, `lib/chat/store.ts#addStaffMessage`, `lib/chat/store.ts#listThreads`, `lib/chat/store.ts#countUnread`, `lib/chat/store.ts#threadInfo`
 
 ### cron_jobs
 
@@ -606,7 +650,7 @@ flowchart LR
 
 [db/schema.sql:681](../../db/schema.sql#L681)
 
-- Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean
+- Колонки: `id` integer, `store_name` varchar(255), `store_description` text?, `logo_url` varchar(500)?, `favicon_url` varchar(500)?, `open_cart_after_add` boolean, `storefront_cache_enabled` boolean, `default_locale` varchar(5), `locale_prompt_mode` varchar(20), `active_template` varchar(30), `admin_theme` varchar(20), `social` jsonb, `google_ads` jsonb, `merchant_feed` jsonb, `email_settings` jsonb, `contact` jsonb, `seo` jsonb, `notifications` jsonb, `google_auth` jsonb, `home_hero` jsonb, `home_benefits` jsonb, `ads_spend` jsonb, `updated_at` timestamptz?, `min_order` jsonb, `prom` jsonb, `session_binding_enabled` boolean, `storage` jsonb, `checkbox` jsonb, `require_staff_2fa` boolean, `chat` jsonb
 - Пишут: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `app/actions/setup.ts#runSetup`, `app/actions/staff-2fa.ts#setStaffTwoFactorRequired`, `lib/prom/sync.ts#runSyncPromProducts`, `scripts/encrypt-secrets.mjs#main`
 - Читают: `app/actions/analytics.ts#saveCampaignSpend`, `app/actions/settings-store.ts#writeStoreSettings`, `lib/auth.ts#readGoogleCreds`, `lib/net/storage-origin.ts#load`, `lib/prom/scheduler.ts#readSchedule`, `lib/session.ts#validateSessionBinding`, `lib/session.ts#staffTwoFactorRequired`, `lib/store-settings.ts#readSettingsRow` и ещё 1
 

@@ -4144,6 +4144,11 @@
     "name": "require_staff_2fa",
     "type": "boolean",
     "notNull": true
+   },
+   {
+    "name": "chat",
+    "type": "jsonb",
+    "notNull": true
    }
   ],
   "foreignKeys": [],
@@ -5617,6 +5622,283 @@
   ],
   "writtenBy": [
    "lib/reminders/optout.ts#optOut"
+  ]
+ },
+ "chat_threads": {
+  "file": "db/schema.sql",
+  "line": 1121,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "token_hash",
+    "type": "varchar(64)",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(80)",
+    "notNull": false
+   },
+   {
+    "name": "contact",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "locale",
+    "type": "varchar(5)",
+    "notNull": true
+   },
+   {
+    "name": "page",
+    "type": "varchar(300)",
+    "notNull": false
+   },
+   {
+    "name": "closed_at",
+    "type": "timestamptz",
+    "notNull": false
+   },
+   {
+    "name": "seen_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "staff_read_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   },
+   {
+    "name": "updated_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "token_hash (inline)",
+    "unique": true,
+    "on": "(token_hash)"
+   },
+   {
+    "name": "idx_chat_threads_updated",
+    "unique": false,
+    "on": "(updated_at DESC)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "lib/chat/store.ts#findThread",
+   "lib/chat/store.ts#addStaffMessage",
+   "lib/chat/store.ts#listThreads",
+   "lib/chat/store.ts#countUnread",
+   "lib/chat/store.ts#threadInfo"
+  ],
+  "writtenBy": [
+   "app/actions/chat.ts#deleteChat",
+   "lib/chat/store.ts#createThread",
+   "lib/chat/store.ts#addVisitorMessage",
+   "lib/chat/store.ts#addStaffMessage",
+   "lib/chat/store.ts#markVisitorSeen",
+   "lib/chat/store.ts#markStaffRead",
+   "lib/chat/store.ts#closeThread"
+  ]
+ },
+ "chat_messages": {
+  "file": "db/schema.sql",
+  "line": 1137,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "thread_id",
+    "type": "integer",
+    "notNull": true
+   },
+   {
+    "name": "author",
+    "type": "varchar(10)",
+    "notNull": true
+   },
+   {
+    "name": "staff_name",
+    "type": "varchar(80)",
+    "notNull": false
+   },
+   {
+    "name": "body",
+    "type": "text",
+    "notNull": true
+   },
+   {
+    "name": "telegram_update_id",
+    "type": "bigint",
+    "notNull": false
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "thread_id",
+    "references": "chat_threads.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "telegram_update_id (inline)",
+    "unique": true,
+    "on": "(telegram_update_id)"
+   },
+   {
+    "name": "idx_chat_messages_thread",
+    "unique": false,
+    "on": "(thread_id, id)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "lib/chat/store.ts#messagesOf",
+   "lib/chat/store.ts#listThreads",
+   "lib/chat/store.ts#countUnread",
+   "lib/chat/store.ts#markStaffRead"
+  ],
+  "writtenBy": [
+   "lib/chat/store.ts#addVisitorMessage",
+   "lib/chat/store.ts#addStaffMessage"
+  ]
+ },
+ "chat_operators": {
+  "file": "db/schema.sql",
+  "line": 1149,
+  "columns": [
+   {
+    "name": "id",
+    "type": "serial",
+    "notNull": true
+   },
+   {
+    "name": "name",
+    "type": "varchar(80)",
+    "notNull": true
+   },
+   {
+    "name": "link_code",
+    "type": "varchar(64)",
+    "notNull": false
+   },
+   {
+    "name": "telegram_chat_id",
+    "type": "varchar(32)",
+    "notNull": false
+   },
+   {
+    "name": "telegram_name",
+    "type": "varchar(120)",
+    "notNull": false
+   },
+   {
+    "name": "is_active",
+    "type": "boolean",
+    "notNull": true
+   },
+   {
+    "name": "created_at",
+    "type": "timestamptz",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [],
+  "indexes": [
+   {
+    "name": "link_code (inline)",
+    "unique": true,
+    "on": "(link_code)"
+   },
+   {
+    "name": "telegram_chat_id (inline)",
+    "unique": true,
+    "on": "(telegram_chat_id)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "app/actions/chat.ts#getChatSetup",
+   "app/actions/chat.ts#addChatOperator",
+   "lib/chat/telegram.ts#toOperators",
+   "lib/chat/webhook.ts#operatorOf",
+   "lib/chat/webhook.ts#link"
+  ],
+  "writtenBy": [
+   "app/actions/chat.ts#addChatOperator",
+   "app/actions/chat.ts#setChatOperatorActive",
+   "app/actions/chat.ts#removeChatOperator",
+   "lib/chat/webhook.ts#link"
+  ]
+ },
+ "chat_telegram_messages": {
+  "file": "db/schema.sql",
+  "line": 1160,
+  "columns": [
+   {
+    "name": "telegram_chat_id",
+    "type": "varchar(32)",
+    "notNull": true
+   },
+   {
+    "name": "message_id",
+    "type": "bigint",
+    "notNull": true
+   },
+   {
+    "name": "thread_id",
+    "type": "integer",
+    "notNull": true
+   }
+  ],
+  "foreignKeys": [
+   {
+    "column": "thread_id",
+    "references": "chat_threads.id",
+    "onDelete": "CASCADE"
+   }
+  ],
+  "indexes": [
+   {
+    "name": "idx_chat_telegram_thread",
+    "unique": false,
+    "on": "(thread_id)"
+   }
+  ],
+  "drizzle": null,
+  "logicalRefs": [],
+  "readBy": [
+   "lib/chat/webhook.ts#handleUpdate"
+  ],
+  "writtenBy": [
+   "lib/chat/telegram.ts#toOperators",
+   "lib/chat/webhook.ts#handleUpdate"
   ]
  }
 }
