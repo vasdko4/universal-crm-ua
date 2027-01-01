@@ -45,9 +45,10 @@ export function codeProblem(css: string): CodeProblem | null {
   const readings = [css, withoutComments(css)].map((text) => unescapeCss(text).toLowerCase())
   if (readings.some((text) => text.includes('@import'))) return 'import'
   // The browser drops tabs and line breaks inside an address, so they are dropped here too.
-  const addresses = readings.map((text) => text.replace(/[\t\n\r\f]/g, '').replace(/url\(\s*(["']?)data:image\/[^"')]*\1\s*\)/g, ''))
+  // Runs of spaces are cut to one: this is checked on every page view and must stay linear.
+  const addresses = readings.map((text) => text.replace(/[\t\n\r\f]/g, '').replace(/\s+/g, ' ').replace(/url\( ?(["']?)data:image\/[^"'()]*\1 ?\)/g, ''))
   const isOutside = (text: string) =>
-    /url\(\s*["']?\s*(?:[a-z][a-z0-9+.-]*:|[/\\]{2})/.test(text) || /["']\s*(?:(?:https?|ftp|wss?|blob|data):|[/\\]{2})/.test(text)
+    /url\( ?["']? ?(?:[a-z][a-z0-9+.-]*:|[/\\]{2})/.test(text) || /["'] ?(?:(?:https?|ftp|wss?|blob|data):|[/\\]{2})/.test(text)
   return addresses.some(isOutside) ? 'outside' : null
 }
 
