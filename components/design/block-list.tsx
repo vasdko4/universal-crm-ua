@@ -4,15 +4,16 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, GripVertical, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { canHideContent } from '@/lib/design/pages'
+import { canHideContent, pageKind } from '@/lib/design/pages'
 import { BLOCK_DEFS, BLOCK_GROUPS, fitsPage, MAX_BLOCKS, newId, type Block, type BlockType } from '@/lib/design/blocks'
+import type { BlockStats } from '@/lib/design/clicks'
 import { PRESETS, starterBlock } from '@/lib/design/presets'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
 const iconButton = 'flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30'
 
-export function BlockList({ blocks, page, picked, disabled, custom, onPick, onChange, onReset }: {
+export function BlockList({ blocks, page, picked, disabled, custom, stats, onPick, onChange, onReset }: {
   blocks: Block[]
   /** 'home' or a key of lib/design/pages.ts. */
   page: string
@@ -20,6 +21,7 @@ export function BlockList({ blocks, page, picked, disabled, custom, onPick, onCh
   disabled: boolean
   /** The page differs from the one of the template. */
   custom: boolean
+  stats: BlockStats
   onPick: (id: string) => void
   onChange: (blocks: Block[], picked?: string) => void
   onReset: () => void
@@ -91,6 +93,7 @@ export function BlockList({ blocks, page, picked, disabled, custom, onPick, onCh
             <button type="button" onClick={() => onPick(b.id)} className={cn('min-w-0 flex-1 px-1 py-1 text-left', b.hidden && 'opacity-50')}>
               <span className="block truncate text-sm font-medium text-foreground">{BLOCK_DEFS[b.type].label[lang]}</span>
               {title(b) && <span className="block truncate text-xs text-muted-foreground">{title(b)}</span>}
+              <StatsLine stats={stats[b.id]} />
             </button>
             <button type="button" className={cn(iconButton, 'md:hidden')} disabled={disabled || i === 0} aria-label={t.up} onClick={() => move(i, i - 1)}><ArrowUp className="size-4" /></button>
             <button type="button" className={cn(iconButton, 'md:hidden')} disabled={disabled || i === blocks.length - 1} aria-label={t.down} onClick={() => move(i, i + 1)}><ArrowDown className="size-4" /></button>
@@ -136,7 +139,7 @@ export function BlockList({ blocks, page, picked, disabled, custom, onPick, onCh
                 <h3 className="text-sm font-semibold text-foreground">{label[lang]}</h3>
                 <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
                   {(Object.keys(BLOCK_DEFS) as BlockType[])
-                    .filter((type) => BLOCK_DEFS[type].group === group && fitsPage(type, home) && !(BLOCK_DEFS[type].builtin && blocks.some((b) => b.type === type)))
+                    .filter((type) => BLOCK_DEFS[type].group === group && fitsPage(type, pageKind(page)) && !(BLOCK_DEFS[type].builtin && blocks.some((b) => b.type === type)))
                     .map((type) => <ChoiceCard key={type} title={BLOCK_DEFS[type].label[lang]} text={BLOCK_DEFS[type].about[lang]} onClick={() => add(type)} />)}
                 </div>
               </div>
@@ -145,6 +148,17 @@ export function BlockList({ blocks, page, picked, disabled, custom, onPick, onCh
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+/** Views and presses for the last month; nothing until the block was seen. */
+export function StatsLine({ stats, label }: { stats?: BlockStats[string]; label?: string }) {
+  const t = useAdminI18n().dict.design
+  if (!stats) return null
+  return (
+    <span className="block truncate text-xs tabular-nums text-muted-foreground" title={t.statsHint}>
+      {label && `${label}: `}{stats.views} {t.statsViews}, {stats.clicks} {t.statsClicks}
+    </span>
   )
 }
 

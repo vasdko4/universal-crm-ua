@@ -4,6 +4,7 @@ import { sendMail } from '@/lib/mailer'
 import { getDeliveryMethodLabel } from '@/lib/order-status'
 import { keepAlive } from '@/lib/keep-alive'
 import { reportError } from '@/lib/server-errors'
+import { currentLetterLook } from '@/lib/design/current-letter'
 import { buildOrderMessage, type StoreEmailContext } from '@/lib/order-messages'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getPublicSiteUrl } from '@/lib/seo'
@@ -385,6 +386,7 @@ async function loadOrderNotificationContext(orderId: number): Promise<OrderNotif
     storeName: settings.storeName,
     siteUrl,
     logoUrl: settings.logoUrl,
+    look: await currentLetterLook(),
     phone: settings.contact?.phones?.find(Boolean) ?? null,
     supportEmail: (settings.emailSettings?.fromEmail as string) || null,
     locale: (o.locale ?? settings.defaultLocale) === 'ru' ? ('ru' as const) : ('uk' as const),

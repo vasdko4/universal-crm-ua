@@ -6,11 +6,15 @@
  * (same header/footer language as the order emails in lib/order-messages.ts).
  */
 
+import { letterFooter, PLAIN_LETTER, type LetterLook } from '@/lib/design/letter-look'
+
 export type AuthMailBranding = {
   storeName?: string
   siteUrl?: string
   logoUrl?: string | null
   supportEmail?: string | null
+  /** Colours from the constructor of the shop. */
+  look?: LetterLook
 }
 
 function esc(s: string): string {
@@ -34,10 +38,13 @@ export function codeMailHtml(opts: {
   const storeName = branding.storeName || 'Наш магазин'
   const siteUrl = (branding.siteUrl || '').replace(/\/$/, '')
   // A mail client cannot open a path of the site, only a full address.
-  const logoUrl = branding.logoUrl?.startsWith('/') ? siteUrl && `${siteUrl}${branding.logoUrl}` : branding.logoUrl
+  const look = branding.look ?? PLAIN_LETTER
+  const logo = look.logo ?? branding.logoUrl
+  const logoUrl = logo?.startsWith('/') ? siteUrl && `${siteUrl}${logo}` : logo
+  const footer = letterFooter(look, locale)
   const logoHtml = logoUrl
     ? `<img src="${esc(logoUrl)}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
-    : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(storeName)}</span>`
+    : `<span style="font-size:20px;font-weight:700;color:${look.headText};letter-spacing:-0.02em">${esc(storeName)}</span>`
   const footerService =
     locale === 'ru'
       ? 'Это сервисное письмо — отвечать на него не нужно.'
@@ -51,7 +58,7 @@ export function codeMailHtml(opts: {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
-  <tr><td style="padding:24px 28px;border-bottom:1px solid #ececea">
+  <tr><td style="padding:24px 28px;background:${look.head};border-bottom:1px solid #ececea">
     ${siteUrl ? `<a href="${esc(siteUrl)}" style="text-decoration:none">${logoHtml}</a>` : logoHtml}
   </td></tr>
   <tr><td style="padding:28px">
@@ -64,6 +71,7 @@ export function codeMailHtml(opts: {
   <tr><td style="padding:18px 28px;background:#fafaf8;border-top:1px solid #ececea">
     <p style="margin:0 0 2px;font-size:13px;color:#6b6b68"><strong style="color:#1a1a1a">${esc(storeName)}</strong></p>
     ${branding.supportEmail ? `<p style="margin:0;font-size:13px;color:#6b6b68">Email: <a href="mailto:${esc(branding.supportEmail)}" style="color:#6b6b68">${esc(branding.supportEmail)}</a></p>` : ''}
+    ${footer ? `<p style="margin:8px 0 0;font-size:13px;color:#6b6b68;white-space:pre-line">${esc(footer)}</p>` : ''}
     <p style="margin:8px 0 0;font-size:12px;color:#9a9a97">${esc(footerService)}</p>
   </td></tr>
 </table>

@@ -75,6 +75,27 @@ export const MOBILE: Field[] = [
   hide('mbNoTrust', 'переваги у футері', 'преимущества в подвале'),
 ]
 
+/** Between a phone and a computer. What is not set follows the phone settings. */
+export const TABLET: Field[] = [
+  { key: 'tbTitle', kind: 'number', label: ['Розмір заголовків', 'Размер заголовков'], min: 55, max: 140, step: 5, def: 55, unit: '%', asis: true },
+  { key: 'tbText', kind: 'number', label: ['Розмір усього тексту', 'Размер всего текста'], min: 85, max: 125, step: 5, def: 85, unit: '%', asis: true },
+  {
+    key: 'tbColumns', kind: 'select', label: ['Товарів у ряд', 'Товаров в ряд'],
+    options: [ASIS, ['2', ['Два', 'Два']], ['3', ['Три', 'Три']], ['4', ['Чотири', 'Четыре']]],
+  },
+  {
+    key: 'tbSpacing', kind: 'select', label: ['Відстань між блоками', 'Расстояние между блоками'],
+    options: [ASIS, ['0.75', ['Щільно', 'Плотно']], ['1.75', ['Звичайна', 'Обычное']], ['3', ['Просторо', 'Просторно']]],
+  },
+  {
+    key: 'tbButtons', kind: 'select', label: ['Кнопки блоків', 'Кнопки блоков'],
+    options: [ASIS, ['wide', ['На всю ширину', 'На всю ширину']], ['auto', ['За розміром тексту', 'По размеру текста']]],
+  },
+  hide('tbNoOneClick', '«Купити в 1 клік»', '«Купить в 1 клик»'),
+  hide('tbNoStock', 'рядок наявності', 'строку наличия'),
+  hide('tbNoContact', 'кнопку зв’язку', 'кнопку связи'),
+]
+
 const RIMS: readonly (readonly [WheelRim, ...Option[1]])[] = [
   ['line', 'Тонка лінія', 'Тонкая линия'], ['solid', 'Суцільний', 'Сплошной'], ['bulbs', 'Лампочки', 'Лампочки'], ['beads', 'Намистини', 'Бусины'],
   ['ticks', 'Поділки', 'Деления'], ['dash', 'Пунктир', 'Пунктир'], ['petals', 'Пелюстки', 'Лепестки'], ['gear', 'Шестерня', 'Шестерня'],
@@ -162,5 +183,16 @@ export function extraCss(page: string, body: string, theme: Values): string {
   gone('mbNoStock', `${page} .tpl-card .tpl-card-stock`, phone)
   gone('mbNoContact', `${body} .tpl-contact.tpl-contact`, phone)
   gone('mbNoTrust', `${page} .tpl-footer-trust`, phone)
-  return rules.join('') + (phone.length > 0 ? `@media(max-width:1023.98px){${phone.join('')}}` : '')
+
+  // After the phone rules: on a tablet both apply and the last one wins.
+  const tablet: string[] = []
+  if (typeof theme.tbText === 'number') tablet.push(`html:has(${page}){font-size:${theme.tbText}%}`)
+  if (theme.tbColumns) tablet.push(`${page} :is(.product-grid,.grid:has(>.tpl-card)){grid-template-columns:repeat(${Number(theme.tbColumns)},minmax(0,1fr))}`)
+  if (theme.tbSpacing) tablet.push(`${page} .tpl-section.tpl-section{padding-block:${Number(theme.tbSpacing)}rem}`)
+  if (theme.tbButtons) tablet.push(`${page} :is(.blk-btn,.blk-actions){width:${theme.tbButtons === 'wide' ? '100%' : 'auto'}}`)
+  gone('tbNoOneClick', `${page} .tpl-card .tpl-card-oneclick`, tablet)
+  gone('tbNoStock', `${page} .tpl-card .tpl-card-stock`, tablet)
+  gone('tbNoContact', `${body} .tpl-contact.tpl-contact`, tablet)
+  const media = (query: string, list: string[]) => (list.length > 0 ? `@media${query}{${list.join('')}}` : '')
+  return rules.join('') + media('(max-width:1023.98px)', phone) + media('(min-width:640px) and (max-width:1023.98px)', tablet)
 }

@@ -46,6 +46,7 @@ const PRUNE = [
   { key: 'deletedStockAlerts', sql: `DELETE FROM stock_alerts WHERE COALESCE(sent_at, created_at + INTERVAL '275 days') < NOW() - INTERVAL '90 days'` },
   { key: 'deletedChats', sql: `DELETE FROM chat_threads WHERE updated_at < NOW() - INTERVAL '180 days'` },
   { key: 'deletedIpBans', sql: `DELETE FROM ip_bans WHERE banned_until < NOW() - INTERVAL '30 days'` },
+  { key: 'deletedBlockStats', sql: `DELETE FROM design_clicks WHERE day < CURRENT_DATE - 180` },
 ] as const
 
 /**

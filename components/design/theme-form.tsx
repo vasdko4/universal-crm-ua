@@ -2,10 +2,12 @@
 
 import type { CSSProperties } from 'react'
 import { RotateCcw } from 'lucide-react'
+import { FontsBox } from '@/components/design/fonts-box'
 import { FieldList } from '@/components/design/inputs'
 import { WheelGraphic } from '@/components/shop/wheel-graphic'
 import { Button } from '@/components/ui/button'
 import type { Value, Values } from '@/lib/design/fields'
+import type { OwnFont } from '@/lib/design/fonts'
 import { COLOR_SETS } from '@/lib/design/presets'
 import { adjustedColors, normalizeTheme, THEME_GROUPS, themeFieldsFor, themePalette } from '@/lib/design/theme'
 import { themeWheel } from '@/lib/design/theme-extra'
@@ -14,11 +16,13 @@ import { getTemplate, TEMPLATES, type TemplateId, type TemplatePreset } from '@/
 import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 
 /** Template and everything that can be changed on top of it. */
-export function ThemeForm({ template, theme, disabled, textLocale, onTemplate, onTheme }: {
+export function ThemeForm({ template, theme, disabled, textLocale, fonts, onFonts, onTemplate, onTheme }: {
   template: TemplateId
   theme: Values
   disabled: boolean
   textLocale: 'uk' | 'ru'
+  fonts: OwnFont[]
+  onFonts: (fonts: OwnFont[]) => void
   onTemplate: (id: TemplateId) => void
   onTheme: (theme: Values, mark?: string) => void
 }) {
@@ -64,7 +68,8 @@ export function ThemeForm({ template, theme, disabled, textLocale, onTemplate, o
         <details key={group.id} open={i === 0} className="rounded-lg border border-border">
           <summary className="cursor-pointer px-3 py-2.5 text-sm font-semibold text-foreground">{group.label[lang]}</summary>
           <div className="flex flex-col gap-4 border-t border-border p-3">
-            <FieldList fields={themeFieldsFor(template, group.fields)} values={theme} onChange={set} categories={[]} textLocale={textLocale} disabled={disabled} />
+            <FieldList fields={themeFieldsFor(template, group.fields)} values={theme} onChange={set} categories={[]} textLocale={textLocale} disabled={disabled} fonts={fonts} />
+            {group.id === 'type' && <FontsBox fonts={fonts} disabled={disabled} onFonts={onFonts} />}
             {group.id === 'wheel' && <WheelSample template={preset} theme={theme} />}
             {group.id === 'colors' && Object.keys(moved).length > 0 && (
               <p className="flex flex-wrap items-center gap-2 rounded-md bg-muted p-2.5 text-xs leading-snug text-muted-foreground">

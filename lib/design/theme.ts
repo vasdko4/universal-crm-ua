@@ -1,5 +1,5 @@
 import { contrast, inkOn, isDark, luminance, mix, readable, toHex } from '@/lib/design/color'
-import { extraCss, FOOTER, HEADER, MOBILE, WHEEL } from '@/lib/design/theme-extra'
+import { extraCss, FOOTER, HEADER, MOBILE, TABLET, WHEEL } from '@/lib/design/theme-extra'
 import { cleanValues, defaultValue, sameValue, type Field, type Option, type Values } from '@/lib/design/fields'
 import { isDarkTemplate, type TemplateFont, type TemplatePreset } from '@/lib/shop/templates'
 import { templateLayout, type CardLayout, type HeaderLayout, type HeroLayout, type TemplateLayout } from '@/lib/shop/template-layouts'
@@ -64,8 +64,8 @@ const COLORS: Field[] = [
   { key: 'pop', kind: 'color', label: ['Акцент: значки та виділення', 'Акцент: значки и выделение'] },
 ]
 const TYPE: Field[] = [
-  { key: 'displayFont', kind: 'select', label: ['Шрифт заголовків', 'Шрифт заголовков'], options: fontOptions },
-  { key: 'textFont', kind: 'select', label: ['Шрифт тексту', 'Шрифт текста'], options: fontOptions },
+  { key: 'displayFont', kind: 'select', label: ['Шрифт заголовків', 'Шрифт заголовков'], options: fontOptions, fonts: true },
+  { key: 'textFont', kind: 'select', label: ['Шрифт тексту', 'Шрифт текста'], options: fontOptions, fonts: true },
   { key: 'titleScale', kind: 'number', label: ['Розмір заголовків', 'Размер заголовков'], min: 70, max: 140, step: 5, def: 100, unit: '%' },
   { key: 'textScale', kind: 'number', label: ['Розмір усього тексту', 'Размер всего текста'], min: 90, max: 120, step: 5, def: 100, unit: '%' },
   {
@@ -126,12 +126,13 @@ export const THEME_GROUPS: readonly { id: string; label: [string, string]; field
   { id: 'header', label: ['Шапка', 'Шапка'], fields: HEADER },
   { id: 'footer', label: ['Футер', 'Подвал'], fields: FOOTER },
   { id: 'mobile', label: ['Телефон', 'Телефон'], fields: MOBILE },
+  { id: 'tablet', label: ['Планшет', 'Планшет'], fields: TABLET },
   { id: 'wheel', label: ['Рулетка', 'Рулетка'], fields: WHEEL },
 ]
 const THEME_FIELDS = THEME_GROUPS.flatMap((g) => g.fields)
 
 /** The classic template has its own header, banner and card, and no painted surfaces. */
-const NOT_FOR_CLASSIC = new Set(['header', 'hero', 'productCard', 'deep', 'pop', 'titleScale', 'mbTitle', 'mbNoBrand', 'hdNoCats'])
+const NOT_FOR_CLASSIC = new Set(['header', 'hero', 'productCard', 'deep', 'pop', 'titleScale', 'mbTitle', 'tbTitle', 'mbNoBrand', 'hdNoCats'])
 export const themeFieldsFor = (templateId: string, fields: readonly Field[]) =>
   templateId !== 'classic' ? fields : fields.filter((f) => !NOT_FOR_CLASSIC.has(f.key))
 
@@ -232,6 +233,7 @@ export function themeLayout(template: TemplatePreset, theme: Values): TemplateLa
 
 /** Headline size on top of the one the font needs. */
 export const themeMobileScale = (theme: Values) => (typeof theme.mbTitle === 'number' ? theme.mbTitle / 100 : 1)
+export const themeTabletScale = (theme: Values) => (typeof theme.tbTitle === 'number' ? theme.tbTitle / 100 : null)
 export const themeTitleScale = (theme: Values) => (typeof theme.titleScale === 'number' ? theme.titleScale / 100 : 1)
 
 /** The template with the owner's fonts, for templateFontCss. Classic keeps the site font unless asked. */

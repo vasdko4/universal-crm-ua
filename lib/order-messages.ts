@@ -1,3 +1,4 @@
+import { letterFooter, PLAIN_LETTER, type LetterLook } from '@/lib/design/letter-look'
 import type { Order, OrderItem } from '@/lib/db/schema'
 import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
 import { carrierTrackingUrl } from '@/lib/delivery/ttn'
@@ -60,6 +61,8 @@ export type StoreEmailContext = {
   phone?: string | null
   supportEmail?: string | null
   locale?: 'uk' | 'ru'
+  /** Colours from the constructor of the shop. */
+  look?: LetterLook
 }
 
 export function buildOrderMessage(
@@ -77,6 +80,8 @@ export function buildOrderMessage(
     throw new Error(`Unknown order message kind: ${String(kind)}`)
   }
   const storeName = store.storeName || 'Наш магазин'
+  const look = store.look ?? PLAIN_LETTER
+  const logoUrl = look.logo ?? store.logoUrl
   const siteUrl = (store.siteUrl || '').replace(/\/$/, '')
   const loc: 'uk' | 'ru' = store.locale === 'ru' ? 'ru' : 'uk'
   const L = loc === 'ru'
@@ -268,9 +273,10 @@ ${L.footer}`
     })
     .join('')
 
-  const logoHtml = store.logoUrl
-    ? `<img src="${esc(safeUrl(store.logoUrl, store.siteUrl))}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
-    : `<span style="font-size:20px;font-weight:700;color:#1a1a1a;letter-spacing:-0.02em">${esc(storeName)}</span>`
+  const footer = letterFooter(look, loc)
+  const logoHtml = logoUrl
+    ? `<img src="${esc(safeUrl(logoUrl, store.siteUrl))}" height="36" alt="${esc(storeName)}" style="display:block;max-height:36px;width:auto" />`
+    : `<span style="font-size:20px;font-weight:700;color:${look.headText};letter-spacing:-0.02em">${esc(storeName)}</span>`
 
   const trackingHtml = order.trackingNumber
     ? `<div style="margin-top:16px;padding:20px;background:#f0f7f1;border:2px solid #4a8a55;border-radius:12px;text-align:center">
@@ -297,7 +303,7 @@ ${L.footer}`
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a">
-  <tr><td style="padding:24px 28px;border-bottom:1px solid #ececea">
+  <tr><td style="padding:24px 28px;background:${look.head};border-bottom:1px solid #ececea">
     ${siteUrl ? `<a href="${esc(siteUrl)}" style="text-decoration:none">${logoHtml}</a>` : logoHtml}
   </td></tr>
   <tr><td style="padding:28px 28px 8px">
@@ -322,13 +328,14 @@ ${L.footer}`
       ${esc(L.statusOrder)}: <strong style="color:#1a1a1a">${esc(statusLabel)}</strong>
       ${deliveryLine ? `<br/>${esc(deliveryLine)}` : ''}
     </div>
-    ${siteUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="border-radius:8px;background:#1a1a1a"><a href="${esc(siteUrl)}/account/orders" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none">${esc(L.myOrders)}</a></td></tr></table>` : ''}
+    ${siteUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="border-radius:8px;background:${look.button}"><a href="${esc(siteUrl)}/account/orders" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:600;color:${look.buttonText};text-decoration:none">${esc(L.myOrders)}</a></td></tr></table>` : ''}
   </td></tr>
   <tr><td style="padding:20px 28px;background:#fafaf8;border-top:1px solid #ececea">
     <p style="margin:0 0 4px;font-size:13px;color:#6b6b68">${esc(L.regards)}, ${esc(L.team)} <strong style="color:#1a1a1a">${esc(storeName)}</strong></p>
     ${store.phone ? `<p style="margin:0 0 2px;font-size:13px;color:#6b6b68">${esc(L.phone)}: <a href="tel:${store.phone.replace(/[^+\d]/g, '')}" style="color:#6b6b68">${esc(store.phone)}</a></p>` : ''}
     ${store.supportEmail ? `<p style="margin:0 0 2px;font-size:13px;color:#6b6b68">Email: <a href="mailto:${esc(store.supportEmail)}" style="color:#6b6b68">${esc(store.supportEmail)}</a></p>` : ''}
     ${siteUrl ? `<p style="margin:0 0 8px;font-size:13px;color:#6b6b68"><a href="${esc(siteUrl)}" style="color:#6b6b68">${esc(siteUrl.replace(/^https?:\/\//, ''))}</a></p>` : ''}
+    ${footer ? `<p style="margin:8px 0 0;font-size:13px;color:#6b6b68;white-space:pre-line">${esc(footer)}</p>` : ''}
     <p style="margin:8px 0 0;font-size:12px;color:#9a9a97">${esc(L.footerHtml)} ${esc(storeName)}. ${esc(L.service)}</p>
   </td></tr>
 </table>

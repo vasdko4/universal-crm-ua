@@ -1,4 +1,7 @@
 import { getShopUser, getAdminUser } from '@/lib/session'
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
+import { getDesign } from '@/lib/design/current'
+import { reader } from '@/lib/design/fields'
 import { AccountNav } from '@/components/shop/account-nav'
 import { SessionExpiredRedirect } from '@/components/shop/session-expired-redirect'
 import { EmailVerifyBanner } from '@/components/shop/auth/email-verify-banner'
@@ -19,7 +22,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
   const isAdmin = Boolean(adminUser && adminUser.permissions.length > 0)
   const firstName = user.name.trim().split(/\s+/)[0] || user.email.split('@')[0]
 
+  const greeting = reader((await getDesign()).shop, locale).text('acText')
+
   return (
+    <PageBlocks page="account" locale={locale}>
     <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
       <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-primary" />
@@ -32,7 +38,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
             <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {fillTemplate(dict.account.greeting, { name: firstName })}
             </h1>
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">{user.email}</p>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">{greeting || user.email}</p>
           </div>
         </div>
       </header>
@@ -44,5 +50,6 @@ export default async function AccountLayout({ children }: { children: React.Reac
         </div>
       </div>
     </div>
+    </PageBlocks>
   )
 }

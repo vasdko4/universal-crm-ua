@@ -33,6 +33,10 @@
       "schedule": "20 9 * * *"
     },
     {
+      "path": "/api/cron/design-plans",
+      "schedule": "10 22 * * *"
+    },
+    {
       "path": "/api/cron/prom-sync",
       "schedule": "15 2 * * *"
     }

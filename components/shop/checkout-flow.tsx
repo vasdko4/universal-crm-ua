@@ -96,6 +96,7 @@ export function CheckoutFlow({
   initialPhone,
   initialName,
   initialEmail,
+  texts,
 }: {
   deliveryMethods: Method[]
   paymentMethods: Method[]
@@ -110,6 +111,8 @@ export function CheckoutFlow({
   initialPhone?: string
   initialName?: string
   initialEmail?: string
+  /** Words of the owner from the constructor; `trust` null = no phrases under the button, empty = the usual ones. */
+  texts: { delivery: string; payment: string; trust: string[] | null }
 }) {
   const router = useRouter()
   const { dict, locale } = useI18n()
@@ -1055,6 +1058,7 @@ export function CheckoutFlow({
         {/* Step 2 — Delivery */}
         <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
           <SectionHeader icon={Truck} step={2} title={t.delivery} stepLabel={t.step} />
+          {texts.delivery && <OwnerNote text={texts.delivery} />}
           <div className="mt-4 flex flex-col gap-3">
             {deliveryMethods.map((m) => (
               <OptionCard
@@ -1263,6 +1267,7 @@ export function CheckoutFlow({
         {/* Step 3 — Payment */}
         <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
           <SectionHeader icon={CreditCard} step={3} title={t.payment} stepLabel={t.step} />
+          {texts.payment && <OwnerNote text={texts.payment} />}
           <div className="mt-4 flex flex-col gap-3">
             {availablePayments.length === 0 && (
               <p id="no-payment" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-foreground">
@@ -1518,25 +1523,30 @@ export function CheckoutFlow({
           <p className="mt-3 text-center text-xs text-muted-foreground">{t.terms}</p>
 
           {/* Trust badges */}
-          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-border pt-5">
-            <div className="flex flex-col items-center gap-1.5 text-center">
-              <Package className="size-5 text-primary" />
-              <span className="text-[10px] leading-tight text-muted-foreground">{t.trustFreeShipping}</span>
+          {texts.trust && (
+            <div className="mt-5 flex gap-2 border-t border-border pt-5">
+              {(texts.trust.length > 0 ? texts.trust : [t.trustFreeShipping, t.trustReturn, t.trustSecurePayment]).map((text, i) => {
+                const Icon = TRUST_ICONS[i]
+                return (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-1.5 text-center">
+                    <Icon className="size-5 text-primary" />
+                    <span className="text-[10px] leading-tight text-muted-foreground">{text}</span>
+                  </div>
+                )
+              })}
             </div>
-            <div className="flex flex-col items-center gap-1.5 text-center">
-              <RotateCcw className="size-5 text-primary" />
-              <span className="text-[10px] leading-tight text-muted-foreground">{t.trustReturn}</span>
-            </div>
-            <div className="flex flex-col items-center gap-1.5 text-center">
-              <ShieldCheck className="size-5 text-primary" />
-              <span className="text-[10px] leading-tight text-muted-foreground">{t.trustSecurePayment}</span>
-            </div>
-          </div>
+          )}
         </div>
       </aside>
     </div>
   )
 }
+
+const TRUST_ICONS = [Package, RotateCcw, ShieldCheck]
+
+const OwnerNote = ({ text }: { text: string }) => (
+  <p className="mt-3 whitespace-pre-line rounded-xl bg-muted/40 px-4 py-3 text-sm text-muted-foreground">{text}</p>
+)
 
 function SectionHeader({
   icon: Icon,

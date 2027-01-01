@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { ImageIcon, Loader2, Search, Upload, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, EyeOff, ImageIcon, Loader2, Search, Upload, X } from 'lucide-react'
 import { findDesignProducts, getDesignProducts, type ProductChoice } from '@/app/actions/design'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,12 +9,15 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/lib/admin-toast'
-import { defaultValue, type Field, type Localized, type Value, type Values } from '@/lib/design/fields'
+import { ItemButton } from '@/components/design/item-button'
+import { defaultValue, partsOf, type Field, type Localized, type Option, type Value, type Values } from '@/lib/design/fields'
+import type { OwnFont } from '@/lib/design/fonts'
+import { fontValue } from '@/lib/design/font-value'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
 export type CategoryChoice = { id: number; name: string; child: boolean }
-type FormContext = { categories: CategoryChoice[]; textLocale: 'uk' | 'ru'; disabled: boolean }
+type FormContext = { categories: CategoryChoice[]; textLocale: 'uk' | 'ru'; disabled: boolean; fonts?: OwnFont[] }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
 
@@ -62,7 +65,7 @@ function FieldRow(props: RowProps) {
   )
 }
 
-function Control({ field, value, onChange, disabled, categories, textLocale, id, label }: RowProps & { id: string; label: string }) {
+function Control({ field, value, onChange, disabled, categories, textLocale, fonts = [], id, label }: RowProps & { id: string; label: string }) {
   const { locale, dict } = useAdminI18n()
   const t = locale === 'ru' ? 1 : 0
   switch (field.kind) {
@@ -82,8 +85,15 @@ function Control({ field, value, onChange, disabled, categories, textLocale, id,
       return (
         <select id={id} disabled={disabled} className={selectClass} value={value as string} onChange={(e) => onChange(e.target.value)}>
           {field.options.map(([v, text]) => <option key={v} value={v}>{text[t]}</option>)}
+          {field.fonts && fonts.length > 0 && (
+            <optgroup label={dict.design.fonts}>
+              {fonts.map((f) => <option key={f.id} value={fontValue(f)}>{f.name}</option>)}
+            </optgroup>
+          )}
         </select>
       )
+    case 'parts':
+      return <PartsInput options={field.options} value={value} disabled={disabled} onChange={onChange} />
     case 'number': {
       const asis = field.asis && value === field.def
       return (
@@ -132,6 +142,36 @@ function Control({ field, value, onChange, disabled, categories, textLocale, id,
     default:
       return null
   }
+}
+
+/** Order and presence of the parts of a page. */
+function PartsInput({ options, value, disabled, onChange }: { options: readonly Option[]; value: Value; disabled: boolean; onChange: (v: string[]) => void }) {
+  const { dict, locale } = useAdminI18n()
+  const t = dict.design
+  const parts = partsOf(options, value)
+  const send = (next: typeof parts) => onChange(next.map((p) => (p.hidden ? `-${p.id}` : p.id)))
+  const swap = (a: number, b: number) => {
+    const next = [...parts]
+    ;[next[a], next[b]] = [next[b], next[a]]
+    send(next)
+  }
+  return (
+    <ol className="flex flex-col gap-1">
+      {parts.map((part, i) => {
+        const text = options.find(([id]) => id === part.id)?.[1][locale === 'ru' ? 1 : 0] ?? part.id
+        return (
+          <li key={part.id} className="flex items-center gap-0.5 rounded-md border border-border bg-card py-1 pl-2.5 pr-1 text-sm">
+            <span className={cn('min-w-0 flex-1', part.hidden && 'opacity-50')}>{text}</span>
+            <ItemButton label={`${t.up}: ${text}`} disabled={disabled || i === 0} onClick={() => swap(i, i - 1)}><ArrowUp className="size-4" /></ItemButton>
+            <ItemButton label={`${t.down}: ${text}`} disabled={disabled || i === parts.length - 1} onClick={() => swap(i, i + 1)}><ArrowDown className="size-4" /></ItemButton>
+            <ItemButton label={`${part.hidden ? t.show : t.hide}: ${text}`} disabled={disabled} onClick={() => send(parts.map((p) => (p.id === part.id ? { ...p, hidden: !p.hidden } : p)))}>
+              {part.hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </ItemButton>
+          </li>
+        )
+      })}
+    </ol>
+  )
 }
 
 /** Sends the value when the typing is over: half an address is not an address. */

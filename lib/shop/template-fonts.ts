@@ -76,21 +76,41 @@ const LOOK: Partial<Record<TemplateFont, { scale?: number; weight?: number; trac
   unbounded: { scale: 0.74, weight: 600, tracking: '-0.03em' },
 }
 
+/** "own:3v" of the constructor: a file of design_fonts, see lib/design/fonts.ts. */
+const ownFont = (font: string) => /^own:(\d+)(v?)$/.exec(font)
+const family = (font: TemplateFont) => {
+  const own = ownFont(font)
+  return own ? `'own-${own[1]}',system-ui,sans-serif` : FAMILIES[font]
+}
+/** A file with one weight is shown as it was drawn; one with all of them carries a bold headline. */
+const look = (font: TemplateFont): { scale?: number; weight?: number; tracking?: string } => {
+  const own = ownFont(font)
+  return own ? { weight: own[2] ? 700 : 400, tracking: '0' } : (LOOK[font] ?? {})
+}
+function ownFontFace(font: TemplateFont): string {
+  const own = ownFont(font)
+  return own
+    ? `@font-face{font-family:'own-${own[1]}';src:url(/api/design-font/${own[1]});font-display:swap${own[2] ? ';font-weight:100 900' : ''}}`
+    : ''
+}
+
 /**
  * CSS that hands the template fonts to <body>, so dialogs, the cart drawer and
- * the mobile bar (portals outside the shop wrapper) use them too. `titleScale`
- * and `mobileScale` are the headline sizes chosen in the constructor.
+ * the mobile bar (portals outside the shop wrapper) use them too. `titleScale`,
+ * `mobileScale` and `tabletScale` are the headline sizes chosen in the constructor.
  */
-export function templateFontCss(template: TemplatePreset, titleScale = 1, mobileScale = 1): string | null {
+export function templateFontCss(template: TemplatePreset, titleScale = 1, mobileScale = 1, tabletScale: number | null = null): string | null {
   if (!template.fonts) return null
   const { display, text } = template.fonts
-  const { scale = 1, weight = 700, tracking = '-0.02em' } = LOOK[display] ?? {}
+  const { scale = 1, weight = 700, tracking = '-0.02em' } = look(display)
   const body = `body:has([data-template='${template.id}'])`
   const size = (k: number) => `--display-scale:${Number((scale * titleScale * k).toFixed(3))}`
   return (
+    [...new Set([display, text])].map(ownFontFace).join('') +
     `${body}{` +
-    `--font-display:${FAMILIES[display]};--font-text:${FAMILIES[text]};` +
+    `--font-display:${family(display)};--font-text:${family(text)};` +
     `${size(1)};--display-weight:${weight};--display-tracking:${tracking}}` +
-    (mobileScale === 1 ? '' : `@media(max-width:1023.98px){${body}{${size(mobileScale)}}}`)
+    (mobileScale === 1 ? '' : `@media(max-width:1023.98px){${body}{${size(mobileScale)}}}`) +
+    (tabletScale === null ? '' : `@media(min-width:640px) and (max-width:1023.98px){${body}{${size(tabletScale)}}}`)
   )
 }

@@ -14,9 +14,11 @@ type Props = {
   discount?: number
   noPhotoLabel: string
   selectedImage?: string | null
+  /** Chosen in the constructor: '' thumbnails beside, 'bottom' under the photo, 'none', 'grid' every photo at once on a computer. */
+  view?: string
 }
 
-export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, selectedImage }: Props) {
+export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, selectedImage, view = '' }: Props) {
   const { dict } = useI18n()
   const gallery = images.filter(Boolean)
   const [active, setActive] = useState(0)
@@ -39,7 +41,9 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
   const count = gallery.length
   const safeActive = Math.min(active, Math.max(count - 1, 0))
   const current = hasImages ? gallery[safeActive] : null
-  const hasThumbs = count > 1
+  const hasThumbs = count > 1 && view !== 'none'
+  const beside = view !== 'bottom'
+  const tiles = view === 'grid' && count > 1
 
   // The src that has actually finished loading. The frame keeps showing
   // the previous photo until the next one arrives (no `key` remount below),
@@ -99,7 +103,24 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
   }
 
   return (
-    <div className="flex w-full flex-col gap-2 lg:flex-row lg:items-start lg:gap-3">
+    <>
+    {tiles && (
+      <div className="hidden w-full grid-cols-2 gap-3 lg:grid">
+        {gallery.map((src, i) => (
+          <button
+            key={src + i} type="button" aria-label={`${alt} — ${i + 1}`}
+            onClick={() => {
+              setActive(i)
+              setLightboxOpen(true)
+            }}
+            className={cn('relative aspect-square cursor-zoom-in overflow-hidden rounded-2xl border bg-white dark:bg-card', src === selectedImage ? 'border-primary ring-2 ring-primary/25' : 'border-border', i === 0 && count % 2 === 1 && 'col-span-2')}
+          >
+            <LoadingImage src={src} alt="" fill quality={85} sizes={i === 0 && count % 2 === 1 ? '50vw' : '25vw'} unoptimized={isProxiedMedia(src)} className="object-contain" />
+          </button>
+        ))}
+      </div>
+    )}
+    <div className={cn('flex w-full flex-col gap-2', beside && 'lg:flex-row lg:items-start lg:gap-3', tiles && 'lg:hidden')}>
       {/* The other photos are warmed up only after the current one has
           loaded (see the hidden <Image>s in the main frame below) — never
           all of them up front: on slow connections the hidden full-size
@@ -107,7 +128,10 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
       {hasThumbs && (
         <div
           ref={thumbStripRef}
-          className="order-2 flex gap-1.5 overflow-x-auto overflow-y-hidden px-0.5 pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden lg:order-1 lg:max-h-[min(100%,560px)] lg:w-[72px] lg:shrink-0 lg:flex-col lg:gap-2 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-width:thin] lg:[&::-webkit-scrollbar]:block"
+          className={cn(
+            'order-2 flex gap-1.5 overflow-x-auto overflow-y-hidden px-0.5 pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
+            beside && 'lg:order-1 lg:max-h-[min(100%,560px)] lg:w-[72px] lg:shrink-0 lg:flex-col lg:gap-2 lg:overflow-y-auto lg:overflow-x-hidden lg:[scrollbar-width:thin] lg:[&::-webkit-scrollbar]:block',
+          )}
         >
           {gallery.map((src, i) => (
             <button
@@ -145,7 +169,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
         role="region"
         aria-label={alt}
         aria-roledescription="carousel"
-        className="group relative order-1 min-w-0 flex-1 aspect-square overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-card sm:aspect-[4/3] lg:order-2"
+        className={cn('group relative order-1 min-w-0 flex-1 aspect-square overflow-hidden rounded-2xl border border-border bg-white outline-none focus-visible:ring-2 focus-visible:ring-primary/50 dark:bg-card sm:aspect-[4/3]', beside ? 'lg:order-2' : 'flex-none')}
       >
         {current ? (
           <button
@@ -248,6 +272,8 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
         )}
       </div>
 
+    </div>
+
       {lightboxOpen && current ? (
         <Lightbox
           gallery={gallery}
@@ -262,7 +288,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
           }}
         />
       ) : null}
-    </div>
+    </>
   )
 }
 

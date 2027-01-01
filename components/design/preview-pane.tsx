@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ExternalLink, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { PREVIEW_PARAM, type FromPreview, type ToPreview } from '@/lib/design/preview'
+import { PageOptions, type PageChoice } from '@/components/design/page-options'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
@@ -18,7 +19,7 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
   saved: number
   picked: string | null
   textLocale: 'uk' | 'ru'
-  pages: { key: string; label: string; href: string }[]
+  pages: PageChoice[]
   page: string
   onPage: (key: string) => void
   onPick: (id: string) => void
@@ -87,7 +88,7 @@ export function PreviewPane({ saved, picked, textLocale, pages, page, onPage, on
           })}
         </div>
         <select aria-label={t.page} value={page} onChange={(e) => onPage(e.target.value)} className="h-8 max-w-52 rounded-md border border-input bg-background px-2 text-sm">
-          {pages.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+          <PageOptions pages={pages} />
         </select>
         <a href={`${path}?${PREVIEW_PARAM}=1`} target="_blank" rel="noopener" className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ExternalLink className="size-4" /> <span className="hidden sm:inline">{t.openTab}</span>

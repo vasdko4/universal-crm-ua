@@ -606,7 +606,7 @@ export default async function HomePage() {
         </div>
       )}
       {blocks.map((block) => (
-        <BlockFrame key={block.id} block={block} preview={design.preview} locale={locale}>
+        <BlockFrame key={block.id} block={block} preview={design.preview} locale={locale} counted={design.ownHome}>
           {content(block)}
         </BlockFrame>
       ))}

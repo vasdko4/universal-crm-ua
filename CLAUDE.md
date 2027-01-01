@@ -122,7 +122,15 @@ A template = palette + fonts + texts on top of one of 7 art directions
   wheel settings: `theme-extra.ts`, over hook classes `hd-*`, `ft-*`, `mb-*`. Own CSS per
   template: `code.ts` refuses broken code and other sites. `off` in the live row hides all
   of it from visitors at once. Blocks of other pages: `pages.ts`, printed by `PageBlocks`
-  around the page (`content` block). Own templates: table `design_templates`.
+  around the page (`content` block); `c:<id>` is one category and wins over its parent
+  and over `category`; checkout and account take only quiet blocks (`fitsPage`). Insides of
+  the product, catalog, checkout, account pages and letters: `shop-fields.ts` (`config.shop`),
+  drawn by the pages themselves and `page-parts.css`. Own templates: table `design_templates`.
+  Designs for some days: `design_plans`, chosen on read by `readShownDesign()`, so a plan
+  starts and ends without cron; `design-plans` cron only tidies up. Every save of a draft
+  carries the stamp it was made from: another one means somebody else saved (`conflict`).
+  Own fonts: `design_fonts`, named `own:<id>` in the theme. Views and presses of blocks:
+  `data-stat` + `block-stats.tsx` → `design_clicks`, numbers per day, nothing about people.
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server

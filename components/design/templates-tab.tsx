@@ -3,24 +3,28 @@
 import { useRef, useState } from 'react'
 import { Download, Save, Trash2, Upload } from 'lucide-react'
 import { deleteDesignTemplate, getDesignTemplate, saveDesignTemplate } from '@/app/actions/design'
+import { PlansBox } from '@/components/design/plans-box'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/lib/admin-toast'
 import { normalizeDesign, type DesignConfig } from '@/lib/design/config'
+import type { DesignPlan } from '@/lib/design/plans'
 import type { DesignVersion, OwnTemplate } from '@/lib/design/store'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { getTemplate, type TemplateId } from '@/lib/shop/templates'
 
 /** Own templates, a design file and the published versions. */
-export function TemplatesTab({ config, template, initial, versions, disabled, busy, onOpen, onVersion }: {
+export function TemplatesTab({ config, template, initial, plans, versions, disabled, busy, onOpen, onPlans, onVersion }: {
   config: DesignConfig
   template: TemplateId
   initial: OwnTemplate[]
+  plans: DesignPlan[]
   versions: DesignVersion[]
   disabled: boolean
   busy: boolean
   onOpen: (config: DesignConfig) => void
+  onPlans: (plans: DesignPlan[]) => void
   onVersion: (id: number) => void
 }) {
   const { dict, locale } = useAdminI18n()
@@ -100,6 +104,8 @@ export function TemplatesTab({ config, template, initial, versions, disabled, bu
           })}
         </ul>
       </section>
+
+      <PlansBox config={{ ...config, template }} plans={plans} disabled={locked} onPlans={onPlans} onOpen={onOpen} />
 
       <section className="flex flex-col gap-2 border-t border-border pt-4">
         <p className="text-sm text-muted-foreground">{t.fileHint}</p>

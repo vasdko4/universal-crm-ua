@@ -1,3 +1,6 @@
+import { PageBlocks } from '@/components/shop/blocks/page-blocks'
+import { getDesign } from '@/lib/design/current'
+import { reader } from '@/lib/design/fields'
 import type { Metadata } from 'next'
 import { CheckoutFlow } from '@/components/shop/checkout-flow'
 import {
@@ -87,10 +90,17 @@ export default async function CheckoutPage({
     deliveryPrice: deliveryPriceOf(d),
   }))
 
+  const own = reader((await getDesign()).shop, locale)
+
   return (
+    <PageBlocks page="checkout" locale={locale}>
     <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
       <h1 className="mb-6 text-2xl font-bold text-foreground md:text-3xl">{dict.checkout.title}</h1>
       <CheckoutFlow
+        texts={{
+          delivery: own.text('coDelivery'), payment: own.text('coPayment'),
+          trust: own.on('coNoTrust') ? null : own.text('coTrust').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3),
+        }}
         deliveryMethods={deliveries}
         paymentMethods={payments}
         buyNow={buyNow}
@@ -116,5 +126,6 @@ export default async function CheckoutPage({
         {sellerLine ? <p className="mt-3">{sellerLine}</p> : null}
       </section>
     </div>
+    </PageBlocks>
   )
 }

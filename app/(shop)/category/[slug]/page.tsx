@@ -1,10 +1,11 @@
+import { categoryPage } from '@/lib/design/pages'
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CatalogToolbar } from '@/components/shop/catalog-toolbar'
-import { InfiniteProducts } from '@/components/shop/infinite-products'
+import { CatalogView } from '@/components/shop/catalog-view'
+import { getDesign } from '@/lib/design/current'
 import { JsonLd } from '@/components/shop/json-ld'
 import { getCatalogProducts, getCatalogFacets, getCategoryBySlugOrId, getPriceBounds, getShopCategories, type CatalogParams } from '@/lib/shop/queries'
 import { parseCharFilters } from '@/lib/shop/catalog-search'
@@ -117,6 +118,7 @@ export default async function CategoryPage({
     getCatalogFacets(catalogParams),
     getShopCategories(locale),
   ])
+  const { shop } = await getDesign()
   const childCategories = categories.filter((c) => c.parentId === categoryId)
 
   // Product listing structured data helps this category surface in search.
@@ -134,7 +136,7 @@ export default async function CategoryPage({
   }
 
   return (
-    <PageBlocks page="category" locale={locale}>
+    <PageBlocks page={[categoryPage(categoryId), ...(category.parentId ? [categoryPage(category.parentId)] : []), 'category']} locale={locale}>
       <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
         <JsonLd data={[breadcrumbLd, itemListLd]} />
         <nav className="mb-3 hidden text-sm text-muted-foreground lg:block">
@@ -149,7 +151,7 @@ export default async function CategoryPage({
           <p className="mb-4 max-w-2xl text-sm text-muted-foreground lg:mb-6">{category.description}</p>
         )}
 
-        {childCategories.length > 0 && (
+        {childCategories.length > 0 && shop.ctNoChips !== true && (
           <div className="-mx-3 mb-4 flex flex-nowrap gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
             {childCategories.map((cat) => (
               <Link
@@ -163,22 +165,16 @@ export default async function CategoryPage({
           </div>
         )}
 
-        <div className="space-y-6">
-          <CatalogToolbar total={total} priceBounds={priceBounds} facets={facets} />
-          {items.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border py-20 text-center">
-              <p className="text-muted-foreground">{dict.catalog.nothingFound}</p>
-            </div>
-          ) : (
-            <InfiniteProducts
-              gridClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-5 lg:gap-4"
-              key={`${locale}|${categoryId}|${catalogParams.sort}|${catalogParams.inStockOnly}|${catalogParams.discountOnly}|${catalogParams.minPrice ?? ''}|${catalogParams.maxPrice ?? ''}|${get('chars') ?? ''}`}
-              initialItems={items}
-              total={total}
-              params={catalogParams}
-            />
-          )}
-        </div>
+        <CatalogView
+          categoryIds={[categoryId, category.parentId ?? 0]}
+          total={total}
+          priceBounds={priceBounds}
+          facets={facets}
+          items={items}
+          params={catalogParams}
+          gridClassName="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-5 lg:gap-4"
+          listKey={`${locale}|${categoryId}|${catalogParams.sort}|${catalogParams.inStockOnly}|${catalogParams.discountOnly}|${catalogParams.minPrice ?? ''}|${catalogParams.maxPrice ?? ''}|${get('chars') ?? ''}`}
+        />
       </div>
     </PageBlocks>
   )

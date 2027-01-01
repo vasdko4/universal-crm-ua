@@ -9,16 +9,26 @@ const emptyNote = (block: Block, locale: Locale) =>
 
 /**
  * Background, spacing, width and audience of a block. A block nobody restyled
- * goes to the page without a wrapper, exactly as the template prints it; the
- * preview always needs one, to know which block was clicked.
+ * goes to the page without a wrapper, exactly as the template prints it. The
+ * preview always needs one, to know which block was clicked, and so does the
+ * statistics of a page built in the constructor.
  */
-export function BlockFrame({ block, preview, locale, children }: { block: Block; preview: boolean; locale: Locale; children: ReactNode }) {
-  if (isPlain(block) && !preview) return children
+export function BlockFrame({ block, preview, locale, counted = true, children }: {
+  block: Block
+  preview: boolean
+  locale: Locale
+  /** False for the page of the template nobody rebuilt: its blocks are not counted and stay without a wrapper. */
+  counted?: boolean
+  children: ReactNode
+}) {
+  const own = counted && block.type !== 'content'
+  if (isPlain(block) && !preview && !own) return children
   const { look } = block
   const custom = look.bg === 'custom' && typeof look.bgColor === 'string' && look.bgColor ? look.bgColor : null
   const photo = look.bg === 'photo' && typeof look.bgImage === 'string' ? look.bgImage : ''
   const style = {
     ...(custom && { '--blk-bg': custom, '--blk-fg': inkOn(custom) }),
+    ...(look.colsTablet && { '--blk-cols-tablet': look.colsTablet }),
     ...(photo && { '--blk-photo': `url(${JSON.stringify(photo)})`, '--blk-shade': `${look.bgShade}%` }),
   } as CSSProperties
   const flag = (key: string) => (look[key] ? String(look[key]) : undefined)
@@ -27,17 +37,19 @@ export function BlockFrame({ block, preview, locale, children }: { block: Block;
       id={flag('anchor')}
       className="blk"
       data-block={preview ? block.id : undefined}
+      data-stat={own && !preview ? block.id : undefined}
       data-empty={preview ? emptyNote(block, locale) : undefined}
       data-bg={(look.bg === 'custom' && !custom) || (look.bg === 'photo' && !photo) ? undefined : flag('bg')}
       data-boxed={flag('boxed')}
       data-pad={flag('pad')}
       data-pad-mobile={flag('padMobile')}
       data-cols-mobile={flag('colsMobile')}
+      data-cols-tablet={flag('colsTablet')}
       data-title={flag('titleSize')}
       data-width={flag('width')}
       data-center={flag('center')}
       data-device={flag('device')}
-      style={custom || photo ? style : undefined}
+      style={Object.keys(style).length > 0 ? style : undefined}
     >
       {children}
     </div>

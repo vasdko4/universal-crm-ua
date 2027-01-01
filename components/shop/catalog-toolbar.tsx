@@ -13,8 +13,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { LayoutGrid, Rows3, SlidersHorizontal, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/client'
+import { rememberCatalogView, type CatalogViewMode } from '@/lib/shop/catalog-view'
+import { cn } from '@/lib/utils'
 import type { CatalogFacet } from '@/lib/shop/catalog-search'
 import { facetLabel, parseCharFilters, serializeCharFilters } from '@/lib/shop/catalog-search'
 
@@ -22,6 +24,8 @@ export function CatalogToolbar({
   total,
   priceBounds,
   facets = [],
+  side = false,
+  mode,
 }: {
   total: number
   /** Real min/max price across the products this filter currently applies
@@ -29,6 +33,10 @@ export function CatalogToolbar({
    *  prices instead of empty boxes. */
   priceBounds?: { min: number; max: number }
   facets?: CatalogFacet[]
+  /** A column beside the goods on a computer, with every filter open. */
+  side?: boolean
+  /** Grid or list now; set when the visitor may switch. */
+  mode?: CatalogViewMode
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -107,6 +115,11 @@ export function CatalogToolbar({
     navigate(next)
   }
 
+  function switchView(next: CatalogViewMode) {
+    rememberCatalogView(next)
+    startTransition(() => router.refresh())
+  }
+
   const priceActive = Boolean(minPrice || maxPrice)
   const activeCount = [inStock, discount, priceActive, charFilters.length > 0].filter(Boolean).length
   const priceLabel = priceActive
@@ -117,8 +130,73 @@ export function CatalogToolbar({
         : `${dict.catalog.priceTo} ${maxPrice} ₴`
     : dict.catalog.price
 
+  const priceForm = (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        applyPrice()
+      }}
+    >
+      <p className="text-sm font-medium text-foreground">
+        {dict.catalog.price}, ₴
+        {priceBounds && priceBounds.max > priceBounds.min && (
+          <span className="ml-1 font-normal text-muted-foreground">
+            ({priceBounds.min} – {priceBounds.max})
+          </span>
+        )}
+      </p>
+      <div className="flex items-center gap-2">
+        <Input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step="any"
+          placeholder={priceBounds ? String(priceBounds.min) : dict.catalog.priceFrom}
+          value={draftMin}
+          onChange={(e) => setDraftMin(e.target.value)}
+          aria-label={dict.catalog.priceFrom}
+        />
+        <span className="text-muted-foreground">—</span>
+        <Input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step="any"
+          placeholder={priceBounds ? String(priceBounds.max) : dict.catalog.priceTo}
+          value={draftMax}
+          onChange={(e) => setDraftMax(e.target.value)}
+          aria-label={dict.catalog.priceTo}
+        />
+      </div>
+      <Button type="submit" size="sm">
+        {dict.catalog.apply}
+      </Button>
+    </form>
+  )
+  const facetValues = (facet: CatalogFacet) => (
+    <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
+      {facet.values.map((v) => {
+        const on = charFilters.some((f) => f.name === facet.name && f.value === v.value)
+        return (
+          <li key={v.value}>
+            <button
+              type="button"
+              onClick={() => toggleChar(facet.name, v.value)}
+              className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm ${on ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-accent'}`}
+            >
+              <span className="truncate">{v.value}</span>
+              <span className="ml-2 shrink-0 text-xs text-muted-foreground">{v.count}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+  const onPhone = side ? 'lg:hidden' : ''
+
   return (
-    <div data-pending={pending || undefined} aria-busy={pending} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:sticky lg:top-[var(--header-h,155px)] lg:z-30 lg:bg-card/95 lg:backdrop-blur [&~*]:transition-opacity data-[pending]:[&~*]:opacity-50">
+    <div data-pending={pending || undefined} aria-busy={pending} className={cn('flex flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:sticky lg:top-[var(--header-h,155px)] lg:z-30 lg:bg-card/95 lg:backdrop-blur [&~*]:transition-opacity data-[pending]:[&~*]:opacity-50', side && 'ct-tools')}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="text-sm text-muted-foreground">
           {dict.catalog.found}: <span className="font-semibold text-foreground">{total}</span>
@@ -127,7 +205,7 @@ export function CatalogToolbar({
           {/* The trigger had no accessible name (axe: "Buttons do not have
               an accessible name" on the category page); the visible label
               comes from the selected option, which the audit does not count. */}
-          <SelectTrigger className="w-52 shrink-0" aria-label={dict.catalog.sort}>
+          <SelectTrigger className={cn('w-52 shrink-0', side && 'lg:w-full')} aria-label={dict.catalog.sort}>
             {/* Named here: the library fills it only after the page has started. */}
             <SelectValue>{SORT_OPTIONS.find((o) => o.value === sort)?.label}</SelectValue>
           </SelectTrigger>
@@ -139,9 +217,22 @@ export function CatalogToolbar({
             ))}
           </SelectContent>
         </Select>
+        {mode && (
+          <div className="flex rounded-md border border-border p-0.5" role="group" aria-label={dict.catalog.view}>
+            {([['grid', LayoutGrid, dict.catalog.viewGrid], ['list', Rows3, dict.catalog.viewList]] as const).map(([id, Icon, label]) => (
+              <button
+                key={id} type="button" aria-pressed={mode === id} aria-label={label} title={label} onClick={() => switchView(id)}
+                className={cn('rounded p-1.5', mode === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
+              >
+                <Icon className="size-4" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', side && 'lg:flex-col lg:items-stretch lg:gap-y-3')}>
+        {side && <div className="hidden lg:block">{priceForm}</div>}
         <Popover
           open={priceOpen}
           onOpenChange={(open) => {
@@ -156,55 +247,14 @@ export function CatalogToolbar({
             <Button
               variant={priceActive ? 'default' : 'outline'}
               size="sm"
-              className="h-8 shrink-0 gap-1.5"
+              className={cn('h-8 shrink-0 gap-1.5', onPhone)}
             >
               <SlidersHorizontal className="size-3.5" />
               {priceLabel}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-64">
-            <form
-              className="flex flex-col gap-3"
-              onSubmit={(e) => {
-                e.preventDefault()
-                applyPrice()
-              }}
-            >
-              <p className="text-sm font-medium text-foreground">
-                {dict.catalog.price}, ₴
-                {priceBounds && priceBounds.max > priceBounds.min && (
-                  <span className="ml-1 font-normal text-muted-foreground">
-                    ({priceBounds.min} – {priceBounds.max})
-                  </span>
-                )}
-              </p>
-              <div className="flex items-center gap-2">
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="any"
-                  placeholder={priceBounds ? String(priceBounds.min) : dict.catalog.priceFrom}
-                  value={draftMin}
-                  onChange={(e) => setDraftMin(e.target.value)}
-                  aria-label={dict.catalog.priceFrom}
-                />
-                <span className="text-muted-foreground">—</span>
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="any"
-                  placeholder={priceBounds ? String(priceBounds.max) : dict.catalog.priceTo}
-                  value={draftMax}
-                  onChange={(e) => setDraftMax(e.target.value)}
-                  aria-label={dict.catalog.priceTo}
-                />
-              </div>
-              <Button type="submit" size="sm">
-                {dict.catalog.apply}
-              </Button>
-            </form>
+            {priceForm}
           </PopoverContent>
         </Popover>
 
@@ -230,8 +280,14 @@ export function CatalogToolbar({
         </div>
       </div>
 
+      {side && facets.map((facet, i) => (
+        <details key={facet.name} open={i < 4 || charFilters.some((f) => f.name === facet.name)} className="hidden border-t border-border pt-3 lg:block">
+          <summary className="cursor-pointer text-sm font-semibold text-foreground">{facetLabel(facet.name, locale === 'ru' ? 'ru' : 'uk')}</summary>
+          <div className="pt-2">{facetValues(facet)}</div>
+        </details>
+      ))}
       {facets.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center gap-2', onPhone)}>
           {facets.map((facet) => {
             const selected = charFilters.filter((f) => f.name === facet.name)
             const label = facetLabel(facet.name, locale === 'ru' ? 'ru' : 'uk')
@@ -256,23 +312,7 @@ export function CatalogToolbar({
                   className="w-56 p-2"
                 >
                   <p className="px-1 pb-2 text-sm font-medium text-foreground">{label}</p>
-                  <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto">
-                    {facet.values.map((v) => {
-                      const on = charFilters.some((f) => f.name === facet.name && f.value === v.value)
-                      return (
-                        <li key={v.value}>
-                          <button
-                            type="button"
-                            onClick={() => toggleChar(facet.name, v.value)}
-                            className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm ${on ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-accent'}`}
-                          >
-                            <span className="truncate">{v.value}</span>
-                            <span className="ml-2 shrink-0 text-xs text-muted-foreground">{v.count}</span>
-                          </button>
-                        </li>
-                      )
-                    })}
-                  </ul>
+                  {facetValues(facet)}
                 </PopoverContent>
               </Popover>
             )

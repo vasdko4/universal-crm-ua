@@ -1,3 +1,4 @@
+import { currentLetterLook } from '@/lib/design/current-letter'
 import { betterAuth } from 'better-auth'
 import { emailOTP } from 'better-auth/plugins'
 import { createAuthMiddleware, APIError } from 'better-auth/api'
@@ -130,6 +131,7 @@ function buildAuth(google: GoogleCreds) {
             storeName: settings?.storeName,
             siteUrl: await getPublicSiteUrl(),
             logoUrl: settings?.logoUrl,
+            look: await currentLetterLook(),
             supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
           })
           try {

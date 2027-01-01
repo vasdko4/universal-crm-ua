@@ -2,6 +2,7 @@ import { cleanCode } from '@/lib/design/code'
 import { normalizePages } from '@/lib/design/pages'
 import { normalizeBlocks, type Block } from '@/lib/design/blocks'
 import { cleanValues, inDates, type Field, type Values } from '@/lib/design/fields'
+import { SHOP_FIELDS } from '@/lib/design/shop-fields'
 import { normalizeTheme } from '@/lib/design/theme'
 import { isTemplateId, type TemplateId } from '@/lib/shop/templates'
 
@@ -46,10 +47,12 @@ export type DesignConfig = {
   pages: Record<string, Block[]>
   /** Main menu; empty = the standard one. */
   menu: Values[]
+  /** Insides of the product page, catalog, checkout, account and letters. */
+  shop: Values
 }
 
 export const EMPTY_DESIGN: DesignConfig = {
-  off: false, template: null, blocks: null, themes: {}, bar: cleanValues(BAR_FIELDS, {}), codes: {}, pages: {}, menu: [],
+  off: false, template: null, blocks: null, themes: {}, bar: cleanValues(BAR_FIELDS, {}), codes: {}, pages: {}, menu: [], shop: cleanValues(SHOP_FIELDS, {}),
 }
 
 /** The only way a stored or received design gets in: unknown parts are dropped. */
@@ -75,6 +78,7 @@ export function normalizeDesign(raw: unknown): DesignConfig {
     codes,
     pages: normalizePages(source.pages),
     menu: Array.isArray(source.menu) ? source.menu.slice(0, MAX_MENU).map((m) => cleanValues(MENU_FIELDS, m)) : [],
+    shop: cleanValues(SHOP_FIELDS, source.shop),
   }
 }
 

@@ -142,6 +142,45 @@ export type AdminDictionary = {
   }
   navSections: Record<string, string>
   design: {
+    planned: string
+    planRemoved: string
+    plans: string
+    plansHint: string
+    planName: string
+    planFrom: string
+    planTo: string
+    planAdd: string
+    planNow: string
+    planNowHint: string
+    planForever: string
+    planDates: string
+    planPast: string
+    planFull: string
+    planOpened: string
+    planDelete: string
+    fonts: string
+    fontsHint: string
+    fontAdd: string
+    fontDelete: string
+    fontSample: string
+    pagesShop: string
+    pagesCategories: string
+    pagesInfo: string
+    categoryHint: string
+    quietHint: string
+    bannerStats: string
+    statsViews: string
+    statsClicks: string
+    statsHint: string
+    lettersTitle: string
+    lettersHint: string
+    letterShow: string
+    conflict: string
+    conflictPublished: string
+    conflictSomeone: string
+    conflictHint: string
+    conflictTheirs: string
+    conflictMine: string
     tabCode: string
     tabTemplates: string
     isOn: string
@@ -1729,6 +1768,8 @@ export type AdminDictionary = {
     anomalyAlertDesc: string
     dbBackupName: string
     dbBackupDesc: string
+    designPlansName: string
+    designPlansDesc: string
     demoCleanupName: string
     demoCleanupDesc: string
     remindersName: string
@@ -2670,6 +2711,45 @@ const uk: AdminDictionary = {
     Система: 'Система',
   },
   design: {
+    planned: 'Заплановано',
+    planRemoved: 'План видалено',
+    plans: 'За розкладом',
+    plansHint: 'Це оформлення увімкнеться в перший день о 00:00 і саме зникне після останнього. Без останнього дня залишиться назавжди',
+    planName: 'Назва, наприклад «Новий рік»',
+    planFrom: 'Перший день',
+    planTo: 'Останній день',
+    planAdd: 'Запланувати це оформлення',
+    planNow: 'зараз на сайті',
+    planNowHint: 'Зараз покупці бачать оформлення за розкладом. Опубліковані зміни з’являться після нього:',
+    planForever: 'залишиться',
+    planDates: 'Перевірте дні: останній не може бути раніше першого',
+    planPast: 'Цей час уже минув',
+    planFull: 'Уже є 20 планів. Видаліть зайвий',
+    planOpened: 'Оформлення відкрито як чернетку',
+    planDelete: 'Видалити план',
+    fonts: 'Свої шрифти',
+    fontsHint: 'WOFF2, WOFF, TTF або OTF до 2 МБ. Перевірте, що в шрифті є літери і, ї, є, ґ',
+    fontAdd: 'Завантажити шрифт',
+    fontDelete: 'Видалити шрифт',
+    fontSample: 'Ґанок, їжак, єнот 1 250 ₴',
+    pagesShop: 'Магазин',
+    pagesCategories: 'Окрема категорія',
+    pagesInfo: 'Сторінки',
+    categoryHint: 'Поки тут нічого не змінено, категорія показує блоки з «Усі категорії»',
+    quietHint: 'Тут лише блоки, які не відволікають від замовлення',
+    bannerStats: 'Банер',
+    statsViews: 'показів',
+    statsClicks: 'натискань',
+    statsHint: 'Покази та натискання за 30 днів',
+    lettersTitle: 'Листи покупцям',
+    lettersHint: 'Листи про замовлення, коди входу та нагадування',
+    letterShow: 'Показати приклад листа',
+    conflict: '{who} теж змінює оформлення',
+    conflictPublished: '{who} уже опублікував(-ла) інше оформлення',
+    conflictSomeone: 'Інша людина або вкладка',
+    conflictHint: 'Ваші останні зміни ще не збережено. Що залишити?',
+    conflictTheirs: 'Взяти їхнє',
+    conflictMine: 'Залишити моє',
     tabCode: 'Код',
     tabTemplates: 'Шаблони',
     isOn: 'Увімкнено',
@@ -4333,6 +4413,8 @@ const uk: AdminDictionary = {
     anomalyAlertDesc: 'Перевірка аномалій у продажах і сповіщення',
     dbBackupName: 'Бекап бази даних',
     dbBackupDesc: 'Щоденне резервне копіювання PostgreSQL',
+    designPlansName: 'Оформлення за розкладом',
+    designPlansDesc: 'Публікує заплановане в конструкторі оформлення без останнього дня і прибирає плани, що завершилися',
     demoCleanupName: 'Видалення демо-даних',
     demoCleanupDesc: 'Коли в магазині є свої товари, видаляє незмінені демо-товари, порожні демо-категорії та картинки, які ніде не використовуються',
     remindersName: 'Листи та нагадування',
@@ -5292,6 +5374,45 @@ const ru: AdminDictionary = {
     Система: 'Система',
   },
   design: {
+    planned: 'Запланировано',
+    planRemoved: 'План удалён',
+    plans: 'По расписанию',
+    plansHint: 'Это оформление включится в первый день в 00:00 и само исчезнет после последнего. Без последнего дня останется навсегда',
+    planName: 'Название, например «Новый год»',
+    planFrom: 'Первый день',
+    planTo: 'Последний день',
+    planAdd: 'Запланировать это оформление',
+    planNow: 'сейчас на сайте',
+    planNowHint: 'Сейчас покупатели видят оформление по расписанию. Опубликованные изменения появятся после него:',
+    planForever: 'останется',
+    planDates: 'Проверьте дни: последний не может быть раньше первого',
+    planPast: 'Это время уже прошло',
+    planFull: 'Уже есть 20 планов. Удалите лишний',
+    planOpened: 'Оформление открыто как черновик',
+    planDelete: 'Удалить план',
+    fonts: 'Свои шрифты',
+    fontsHint: 'WOFF2, WOFF, TTF или OTF до 2 МБ. Проверьте, что в шрифте есть буквы і, ї, є, ґ',
+    fontAdd: 'Загрузить шрифт',
+    fontDelete: 'Удалить шрифт',
+    fontSample: 'Ґанок, їжак, єнот 1 250 ₴',
+    pagesShop: 'Магазин',
+    pagesCategories: 'Отдельная категория',
+    pagesInfo: 'Страницы',
+    categoryHint: 'Пока здесь ничего не изменено, категория показывает блоки из «Все категории»',
+    quietHint: 'Здесь только блоки, которые не отвлекают от заказа',
+    bannerStats: 'Баннер',
+    statsViews: 'показов',
+    statsClicks: 'нажатий',
+    statsHint: 'Показы и нажатия за 30 дней',
+    lettersTitle: 'Письма покупателям',
+    lettersHint: 'Письма о заказе, коды входа и напоминания',
+    letterShow: 'Показать пример письма',
+    conflict: '{who} тоже меняет оформление',
+    conflictPublished: '{who} уже опубликовал(а) другое оформление',
+    conflictSomeone: 'Другой человек или вкладка',
+    conflictHint: 'Ваши последние изменения ещё не сохранены. Что оставить?',
+    conflictTheirs: 'Взять их вариант',
+    conflictMine: 'Оставить мой',
     tabCode: 'Код',
     tabTemplates: 'Шаблоны',
     isOn: 'Включён',
@@ -6955,6 +7076,8 @@ const ru: AdminDictionary = {
     anomalyAlertDesc: 'Проверка аномалий в продажах и уведомления',
     dbBackupName: 'Бекап базы данных',
     dbBackupDesc: 'Ежедневное резервное копирование PostgreSQL',
+    designPlansName: 'Оформление по расписанию',
+    designPlansDesc: 'Публикует запланированное в конструкторе оформление без последнего дня и убирает завершённые планы',
     demoCleanupName: 'Удаление демо-данных',
     demoCleanupDesc: 'Когда в магазине есть свои товары, удаляет неизменённые демо-товары, пустые демо-категории и картинки, которые нигде не используются',
     remindersName: 'Письма и напоминания',

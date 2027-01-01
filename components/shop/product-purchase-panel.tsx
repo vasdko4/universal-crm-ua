@@ -43,6 +43,23 @@ function matchVariant(variants: ProductVariant[], selected: Record<string, strin
   )
 }
 
+/** What the owner chose for this page in the constructor (lib/design/shop-fields.ts). */
+export type ProductInside = {
+  gallery: string
+  photo: string
+  note: string
+  noOneClick: boolean
+  noSku: boolean
+  noSold: boolean
+  noTrust: boolean
+  noPay: boolean
+}
+const COLUMNS: Record<string, string> = {
+  wide: 'lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)]',
+  narrow: 'lg:grid-cols-[minmax(0,0.8fr)_minmax(340px,1fr)]',
+  right: 'lg:grid-cols-[minmax(340px,1fr)_minmax(0,1.15fr)]',
+}
+
 export function ProductPurchasePanel({
   product,
   reviewAvg,
@@ -52,6 +69,7 @@ export function ProductPurchasePanel({
   paymentMethods = [],
   promo = null,
   stockAlerts = false,
+  inside,
 }: {
   product: ShopProduct
   reviewAvg: number
@@ -62,6 +80,7 @@ export function ProductPurchasePanel({
   promo?: { name: string; endsAt: string | null } | null
   /** Offer a letter when a sold-out product is back. */
   stockAlerts?: boolean
+  inside: ProductInside
 }) {
   const { add } = useCart()
   const { dict, locale } = useI18n()
@@ -151,16 +170,17 @@ export function ProductPurchasePanel({
 
   return (
     <>
-    <div ref={panelRef} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,1fr)] lg:gap-10">
+    <div ref={panelRef} className={cn('grid grid-cols-1 items-start gap-4 lg:gap-10', COLUMNS[inside.photo] ?? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(340px,1fr)]')}>
       <ProductGallery
         images={galleryImages}
         alt={product.name}
         discount={discount}
         noPhotoLabel={labels.noPhoto}
+        view={inside.gallery}
         selectedImage={selectedVariant?.image ? galleryMediaPath(selectedVariant.image) : null}
       />
 
-      <div className="space-y-4 lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-5">
+      <div className={cn('space-y-4 lg:rounded-2xl lg:border lg:border-border lg:bg-card lg:p-5', inside.photo === 'right' && 'lg:order-first')}>
         <h1 className="text-lg font-semibold leading-snug tracking-tight text-foreground lg:text-[22px]">
           {product.name}
         </h1>
@@ -185,7 +205,7 @@ export function ProductPurchasePanel({
               </span>
             </div>
           )}
-          {(selectedVariant?.sku ?? product.sku) && (
+          {!inside.noSku && (selectedVariant?.sku ?? product.sku) && (
             <span className="text-sm text-muted-foreground">
               {labels.sku}: {selectedVariant?.sku ?? product.sku}
             </span>
@@ -209,7 +229,7 @@ export function ProductPurchasePanel({
                   ? labels.inStock
                   : labels.outOfStock}
           </span>
-          {product.purchasedCount > 0 && (
+          {!inside.noSold && product.purchasedCount > 0 && (
             <span className="text-sm text-muted-foreground">
               {fillTemplate(
                 pluralize(product.purchasedCount, dict.product.purchasedOne, dict.product.purchasedFew, dict.product.purchasedMany),
@@ -309,11 +329,13 @@ export function ProductPurchasePanel({
                 </Button>
                 <FavoriteButton productId={product.id} size="lg" className="h-11 shrink-0" />
               </div>
-              <OneClickBuyButton
-                product={product}
-                variantId={selectedVariant?.id}
-                className="tpl-cta h-11 w-full rounded-full border-primary/40 bg-primary/5 text-base text-primary hover:bg-primary/10 hover:text-primary"
-              />
+              {!inside.noOneClick && (
+                <OneClickBuyButton
+                  product={product}
+                  variantId={selectedVariant?.id}
+                  className="tpl-cta h-11 w-full rounded-full border-primary/40 bg-primary/5 text-base text-primary hover:bg-primary/10 hover:text-primary"
+                />
+              )}
             </div>
           </div>
         ) : (
@@ -328,24 +350,28 @@ export function ProductPurchasePanel({
           </div>
         )}
 
-        <div className="space-y-2 border-t border-border pt-4">
-          {deliveryMethods.some((m) => m.code === 'nova_poshta') && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Truck className="size-4 shrink-0 text-primary" />
-              {locale === 'ru' ? 'Нова Пошта по всей Украине' : 'Нова Пошта по всій Україні'}
-            </div>
-          )}
-          {offlinePayment && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CreditCard className="size-4 shrink-0 text-primary" /> {offlinePayment}
-            </div>
-          )}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ShieldCheck className="size-4 shrink-0 text-primary" /> {tp.officialWarranty}
-          </div>
-        </div>
+        {inside.note && <p className="whitespace-pre-line rounded-xl bg-muted/50 px-4 py-3 text-sm text-foreground">{inside.note}</p>}
 
-        <PaymentDeliveryBadges delivery={deliveryMethods} payment={paymentMethods} />
+        {!inside.noTrust && (
+          <div className="space-y-2 border-t border-border pt-4">
+            {deliveryMethods.some((m) => m.code === 'nova_poshta') && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Truck className="size-4 shrink-0 text-primary" />
+                {locale === 'ru' ? 'Нова Пошта по всей Украине' : 'Нова Пошта по всій Україні'}
+              </div>
+            )}
+            {offlinePayment && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CreditCard className="size-4 shrink-0 text-primary" /> {offlinePayment}
+              </div>
+            )}
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <ShieldCheck className="size-4 shrink-0 text-primary" /> {tp.officialWarranty}
+            </div>
+          </div>
+        )}
+
+        {!inside.noPay && <PaymentDeliveryBadges delivery={deliveryMethods} payment={paymentMethods} />}
       </div>
 
       {/* The mobile sticky buy bar is intentionally removed: the price and

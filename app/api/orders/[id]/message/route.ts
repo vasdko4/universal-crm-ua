@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { sendMail } from '@/lib/mailer'
 import { getOrder } from '@/app/actions/orders'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
+import { currentLetterLook } from '@/lib/design/current-letter'
 import {
   buildOrderMessage,
   isValidOrderMessageChannel,
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       storeName: storeSettings.storeName,
       siteUrl: await getPublicSiteUrl(),
       logoUrl: storeSettings.logoUrl,
+      look: await currentLetterLook(),
       phone: storeSettings.contact?.phones?.find(Boolean) ?? null,
       supportEmail: (storeSettings.emailSettings?.fromEmail as string) || null,
       locale: (order.locale ?? storeSettings.defaultLocale) === 'ru' ? 'ru' : 'uk',

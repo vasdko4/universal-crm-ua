@@ -1,5 +1,6 @@
 'use server'
 
+import { currentLetterLook } from '@/lib/design/current-letter'
 import { randomInt } from 'crypto'
 import { pool } from '@/lib/db'
 import { getAuth } from '@/lib/auth'
@@ -147,6 +148,7 @@ export async function sendEmailVerification() {
     storeName: settings?.storeName,
     siteUrl: await getPublicSiteUrl(),
     logoUrl: settings?.logoUrl,
+    look: await currentLetterLook(),
     supportEmail: (settings?.emailSettings?.fromEmail as string) || null,
   })
   const sent = await codeSent({ to: email, subject: mail.subject, text: mail.text, html: mail.html })
