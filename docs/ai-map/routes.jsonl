@@ -127,7 +127,7 @@
 {"url":"/feed/tiktok.xml","type":"route","method":"GET","file":"app/feed/tiktok.xml/route.ts","line":7,"reads":["order_items","orders","product_characteristics","product_variants","products","store_settings"]}
 {"url":"/order/[orderNumber]","type":"page","method":"GET","file":"app/(shop)/order/[orderNumber]/page.tsx","line":74,"reads":["order_items","orders","payment_methods","payments","products","store_settings"]}
 {"url":"/p/[slug]","type":"page","method":"GET","file":"app/(shop)/p/[slug]/page.tsx","line":31,"reads":["pages"]}
-{"url":"/product/[slug]","type":"page","method":"GET","file":"app/(shop)/product/[slug]/page.tsx","line":137,"reads":["categories","delivery_methods","order_items","orders","payment_gateways","payment_methods","product_category","product_characteristics","product_group_items","product_questions","product_reviews","product_variants","products","promotions","store_settings"]}
+{"url":"/product/[slug]","type":"page","method":"GET","file":"app/(shop)/product/[slug]/page.tsx","line":138,"reads":["categories","delivery_methods","order_items","orders","payment_gateways","payment_methods","product_category","product_characteristics","product_group_items","product_questions","product_reviews","product_variants","products","promotions","store_settings"]}
 {"url":"/promotions","type":"page","method":"GET","file":"app/(shop)/promotions/page.tsx","line":59,"reads":["order_items","orders","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/robots.txt","type":"meta","method":"GET","file":"app/robots.ts","line":11,"reads":["store_settings"]}
 {"url":"/setup","type":"page","method":"GET","file":"app/setup/page.tsx","line":16,"reads":["user"]}

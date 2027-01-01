@@ -1,11 +1,13 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/shop/product-card'
 import { loadMoreProducts } from '@/app/actions/catalog'
 import type { ShopProduct, CatalogParams } from '@/lib/shop/queries'
+import { listShown, recallList, rememberList } from '@/lib/shop/list-memory'
 import { useI18n } from '@/lib/i18n/client'
 
 /**
@@ -38,13 +40,20 @@ export function InfiniteProducts({
 }) {
   const { dict } = useI18n()
   const perPage = params.perPage ?? 24
-  const [items, setItems] = useState<ShopProduct[]>(initialItems)
-  const [page, setPage] = useState(1)
+  const memoryKey = JSON.stringify(params)
+  const [saved] = useState(() => recallList<{ items: ShopProduct[]; page: number; done: boolean }>(memoryKey))
+  const [items, setItems] = useState<ShopProduct[]>(saved?.items ?? initialItems)
+  const [page, setPage] = useState(saved?.page ?? 1)
   const [loading, setLoading] = useState(false)
-  const [done, setDone] = useState(initialItems.length >= total)
+  const [done, setDone] = useState(saved?.done ?? initialItems.length >= total)
   const busyRef = useRef(false)
 
   const label = dict.common.showMore
+
+  useEffect(listShown, [])
+  useEffect(() => {
+    if (page > 1) rememberList(memoryKey, { items, page, done })
+  }, [memoryKey, items, page, done])
 
   const loadMore = useCallback(async () => {
     if (busyRef.current || done) return
@@ -61,11 +70,13 @@ export function InfiniteProducts({
       })
       if (res.items.length === 0 || next * perPage >= res.total) setDone(true)
       setPage(next)
+    } catch {
+      toast.error(dict.common.loadFailed)
     } finally {
       setLoading(false)
       busyRef.current = false
     }
-  }, [page, params, perPage, done])
+  }, [page, params, perPage, done, dict])
 
   return (
     <div className="space-y-6">

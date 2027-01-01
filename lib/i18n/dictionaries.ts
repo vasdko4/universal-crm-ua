@@ -28,6 +28,7 @@ export type Dictionary = {
     contactUs: string
     phone: string
     showMore: string
+    loadFailed: string
     notNowThanks: string
   }
   nav: {
@@ -670,6 +671,7 @@ const uk: Dictionary = {
     contactUs: "Зв'язатися з магазином",
     phone: 'Телефон',
     showMore: 'Показати ще',
+    loadFailed: 'Не вдалося завантажити. Спробуйте ще раз.',
     notNowThanks: 'Не зараз, дякую',
   },
   nav: {
@@ -1310,6 +1312,7 @@ const ru: Dictionary = {
     contactUs: 'Связаться с магазином',
     phone: 'Телефон',
     showMore: 'Показать ещё',
+    loadFailed: 'Не удалось загрузить. Попробуйте ещё раз.',
     notNowThanks: 'Не сейчас, спасибо',
   },
   nav: {

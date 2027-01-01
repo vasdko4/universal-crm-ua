@@ -36,7 +36,16 @@ function Stars({ value, size = 'size-4' }: { value: number; size?: string }) {
   )
 }
 
-export function ProductReviews({ productId, reviews }: { productId: number; reviews: Review[] }) {
+export function ProductReviews({
+  productId,
+  reviews,
+  total = reviews.length,
+}: {
+  productId: number
+  reviews: Review[]
+  /** All approved reviews; the list holds only the newest. */
+  total?: number
+}) {
   const { dict } = useI18n()
   const tp = dict.product
   const [open, setOpen] = useState(false)
@@ -68,7 +77,7 @@ export function ProductReviews({ productId, reviews }: { productId: number; revi
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-semibold text-foreground">{tp.reviews} ({reviews.length})</h3>
+        <h3 className="text-xl font-semibold text-foreground">{tp.reviews} ({total})</h3>
         <Button variant="outline" onClick={() => setOpen((v) => !v)}>
           {open ? tp.cancel : tp.writeReview}
         </Button>

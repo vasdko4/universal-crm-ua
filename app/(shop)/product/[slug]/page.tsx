@@ -2,6 +2,7 @@ import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
+import { ProductDescription } from '@/components/shop/product-description'
 import { ProductTabs } from '@/components/shop/product-tabs'
 import { ProductCard } from '@/components/shop/product-card'
 import { FrequentlyBoughtTogether } from '@/components/shop/frequently-bought-together'
@@ -319,7 +320,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="mt-6 lg:mt-12">
         <ProductTabs
           productId={product.id}
-          description={product.description ? rewritePromHtmlImages(product.description, siteUrl) : product.description}
+          description={
+            product.description ? <ProductDescription html={rewritePromHtmlImages(product.description, siteUrl)} /> : null
+          }
           characteristics={characteristics}
           reviewCount={summary.count}
           reviews={reviews.map((r) => ({

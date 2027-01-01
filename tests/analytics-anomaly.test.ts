@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { evaluateAnomalies, readAnomalyConfig, isDaytime, kyivHour, zeroOrderLookbackHours, type AnomalyConfig } from '@/lib/analytics/anomaly'
+import { evaluateAnomalies, usualOrders, readAnomalyConfig, isDaytime, kyivHour, zeroOrderLookbackHours, type AnomalyConfig } from '@/lib/analytics/anomaly'
 
 const CONFIG: AnomalyConfig = {
   zeroOrderHours: 6,
@@ -67,6 +67,7 @@ describe('evaluateAnomalies', () => {
   const base = {
     now: DAYTIME,
     ordersLastNHours: 4,
+    usualOrders: 8,
     cancelsLast24h: 1,
     baselineDailyCancels: 1,
     config: CONFIG,
@@ -76,6 +77,12 @@ describe('evaluateAnomalies', () => {
     const alerts = evaluateAnomalies({ ...base, ordersLastNHours: 0 })
     expect(alerts).toHaveLength(1)
     expect(alerts[0].kind).toBe('zero_orders')
+  })
+
+  it('a shop with an order or two a day is not paged after a quiet morning', () => {
+    const quiet = { ...base, ordersLastNHours: 0 }
+    expect(evaluateAnomalies({ ...quiet, usualOrders: usualOrders(20, CONFIG) })).toHaveLength(0)
+    expect(evaluateAnomalies({ ...quiet, usualOrders: usualOrders(200, CONFIG) })).toHaveLength(1)
   })
 
   it('stays quiet on zero orders at night', () => {
