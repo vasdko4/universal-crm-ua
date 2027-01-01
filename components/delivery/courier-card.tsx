@@ -44,7 +44,7 @@ export function CourierCard({ method }: { method: DeliveryMethod }) {
   function save() {
     if (!/^\d{1,6}$/.test(form.googleDaily.trim())) return void toast.error(t.courierDailyInvalid)
     const where = zoneOfDraft(zone)
-    if (where === null) return void toast.error(zone.mode === 'area' ? t.zoneAreaInvalid : t.zoneCircleInvalid)
+    if (where === null) return void toast.error(zone.mode === 'cities' ? t.zoneCitiesInvalid : t.zoneCircleInvalid)
     startTransition(async () => {
       const result = await updateDeliveryMethod('courier', {
         isActive,

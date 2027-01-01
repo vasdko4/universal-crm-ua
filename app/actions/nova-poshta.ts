@@ -28,8 +28,9 @@ async function getApiKey(): Promise<string | null> {
 }
 
 async function npRequest(modelName: string, calledMethod: string, methodProperties: Record<string, unknown>) {
-  const apiKey = await getApiKey()
-  if (!apiKey) return { success: false, error: 'Нова Пошта не настроена', data: [] }
+  // The list of settlements is public, the rest asks for a key.
+  const apiKey = (await getApiKey()) ?? ''
+  if (!apiKey && calledMethod !== 'searchSettlements') return { success: false, error: 'Нова Пошта не настроена', data: [] }
   try {
     // BUGFIX: no timeout — a hung NP API hung the city/warehouse
     // autocomplete server action. (lib/delivery/nova-poshta.ts already

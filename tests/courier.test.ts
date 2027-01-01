@@ -10,11 +10,10 @@ vi.mock('@/lib/session', () => ({ assertWritePermission: async () => ({}) }))
 const report = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/server-errors', () => ({ reportError: report }))
 
-import { checkCourierZone, searchCourierAddress } from '@/app/actions/courier'
+import { checkCourierZone, findCourierStart, searchCourierAddress } from '@/app/actions/courier'
 import { formatDoorAddress, parseDoorAddress } from '@/lib/delivery/door-address'
 import { carrierTrackingUrl, isNovaPoshtaOrder } from '@/lib/delivery/ttn'
-import { fitZoom, kmToPixels, toPixels, toPoint } from '@/lib/delivery/map-math'
-import { inZone, parseZone, zoneBounds, zoneText } from '@/lib/delivery/zone'
+import { inZone, parseZone, zoneBounds, zoneText, type MapZone } from '@/lib/delivery/zone'
 import { courierOptions } from '@/lib/delivery/google-places'
 
 const answer = (...texts: string[]) => Response.json({ suggestions: texts.map((text) => ({ placePrediction: { placeId: `id ${text}`, text: { text } } })) })
@@ -85,11 +84,11 @@ describe('the zone of the courier', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('knows a point inside a circle and inside a drawn area', () => {
-    const c = parseZone(circle)!
+    const c = parseZone(circle) as MapZone
     expect(inZone(c, { lat: 50.55, lng: 30.6 })).toBe(true)
     expect(inZone(c, LVIV)).toBe(false)
     // A corner cut out of the square stays outside.
-    const area = parseZone(JSON.stringify({ points: [[50, 30], [51, 30], [51, 31], [50.5, 30.5], [50, 31]] }))!
+    const area = parseZone(JSON.stringify({ points: [[50, 30], [51, 30], [51, 31], [50.5, 30.5], [50, 31]] })) as MapZone
     expect(inZone(area, { lat: 50.5, lng: 30.2 })).toBe(true)
     expect(inZone(area, { lat: 50.5, lng: 30.9 })).toBe(false)
     expect(inZone(area, LVIV)).toBe(false)
@@ -98,19 +97,43 @@ describe('the zone of the courier', () => {
     expect(box.high.lng).toBeGreaterThan(KYIV.lng + 0.2)
   })
 
-  it('puts a press on the map where it was made', () => {
-    // Tile 9/299/172 of OpenStreetMap is the centre of Kyiv.
-    const at = toPixels(KYIV, 9)
-    expect([Math.floor(at.x / 256), Math.floor(at.y / 256)]).toEqual([299, 172])
-    const back = toPoint(at, 9)
-    expect(back.lat).toBeCloseTo(KYIV.lat, 6)
-    expect(back.lng).toBeCloseTo(KYIV.lng, 6)
-    // The drawn circle and the check agree: a point on its edge is as far as the settings say.
-    const edge = toPoint({ x: at.x + kmToPixels(20, KYIV.lat, 9), y: at.y }, 9)
-    expect(inZone({ type: 'circle', center: KYIV, km: 20.1 }, edge)).toBe(true)
-    expect(inZone({ type: 'circle', center: KYIV, km: 19.9 }, edge)).toBe(false)
-    const { low, high } = zoneBounds({ type: 'circle', center: KYIV, km: 20 })
-    expect(fitZoom(low, high, 300, 320)).toBe(9)
+  it('takes a list of cities typed by hand or picked from the directory', async () => {
+    const kyiv = 'м. Київ, Київська обл.'
+    const zone = zoneText({ type: 'cities', cities: [kyiv, 'Бровари'] })
+    expect(parseZone(zone)).toEqual({ type: 'cities', cities: [kyiv, 'Бровари'] })
+    expect(parseZone('{"cities":[]}')).toBeUndefined()
+    shop.methods = [{ code: 'courier', config: { zone } }]
+    const status = async (at: Parameters<typeof checkCourierZone>[0]) => (await checkCourierZone(at)).status
+    expect(await status({ city: kyiv, street: 'будь-яка' })).toBe('inside')
+    expect(await status({ city: 'київ' })).toBe('inside')
+    expect(await status({ city: 'м. Бровари, Броварський р-н, Київська обл.' })).toBe('inside')
+    expect(await status({ city: 'м. Львів, Львівська обл.' })).toBe('outside')
+    // The same name in another region is another place.
+    expect(await status({ city: 'с. Київ, Миколаївський р-н, Миколаївська обл.' })).toBe('outside')
+    // Typed by hand and not known: people decide, the order is not lost.
+    expect(await status({ city: 'Киев' })).toBe('unknown')
+    expect(await status({ address: 'вулиця Хрещатик, 1, Київ' })).toBe('inside')
+    expect(await status({ address: 'Городоцька 7' })).toBe('unknown')
+    expect(google).not.toHaveBeenCalled()
+  })
+
+  it('asks Google for the city when the line does not name one of ours', async () => {
+    shop.methods = [{ code: 'courier', config: { apiKey: 'test-key', zone: zoneText({ type: 'cities', cities: ['Київ'] }) } }]
+    google.mockImplementation(async (url) =>
+      url.includes('autocomplete')
+        ? answer('улица Крещатик, 9, Киев')
+        : Response.json({ location: { latitude: KYIV.lat, longitude: KYIV.lng }, addressComponents: [{ longText: 'Київ', types: ['locality'] }] }),
+    )
+    expect(await checkCourierZone({ address: 'улица Крещатик, 9, Киев' })).toEqual({ status: 'inside' })
+  })
+
+  it('finds where the courier starts by a street and keeps its address', async () => {
+    google.mockResolvedValue(Response.json({ data: [{ Addresses: [{ Present: 'вул. Хрещатик', Location: { lat: KYIV.lat, lon: KYIV.lng } }] }] }))
+    const ref = 'e718a680-4b33-11e4-ab6d-005056801329'
+    expect(await findCourierStart(ref, 'вул. Хрещатик')).toEqual(KYIV)
+    expect(await findCourierStart('', 'вул. Хрещатик')).toBeNull()
+    const from = 'м. Київ, вул. Хрещатик'
+    expect(parseZone(zoneText({ type: 'circle', center: KYIV, km: 5, from }))).toEqual({ type: 'circle', center: KYIV, km: 5, from })
   })
 
   it('does not take a broken zone for "everywhere"', () => {

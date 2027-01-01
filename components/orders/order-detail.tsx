@@ -62,6 +62,7 @@ import {
 import type { FiscalizeResult } from '@/lib/checkbox'
 import type { Order, OrderItem, OrderHistoryEntry } from '@/lib/db/schema'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { DeliveryPlaceFields, isDoorDelivery, placeFields, type DeliveryPlace } from '@/components/orders/delivery-place'
 import { OrderReceiptSection } from '@/components/orders/order-receipt-section'
 
 function money(v: string | number, locale: string = 'uk') {
@@ -117,6 +118,7 @@ export function OrderDetail({
   // the confirm dialog; confirming calls createTtnForOrder with forceCreate.
   const [ttnForceDialog, setTtnForceDialog] = useState<string | null>(null)
   const [payer, setPayer] = useState(defaultPayer)
+  const [newPlace, setNewPlace] = useState<DeliveryPlace | null>(null)
   const [fiscalizing, setFiscalizing] = useState(false)
 
   async function issueFiscalReceipt(issue: () => Promise<FiscalizeResult>) {
@@ -132,6 +134,18 @@ export function OrderDetail({
     } finally {
       setFiscalizing(false)
     }
+  }
+
+  function savePlace() {
+    if (!newPlace) return
+    if (!newPlace.place.trim()) return void toast.error(t.addressEmpty)
+    startTransition(async () => {
+      const res = await updateOrderDelivery(order.id, placeFields(order.deliveryMethod, newPlace))
+      if (!res.success) return void toast.error(res.error ?? dict.common.actionFailed)
+      toast.success(t.addressSaved)
+      setNewPlace(null)
+      router.refresh()
+    })
   }
 
   const orderStatuses = getOrderStatusOptions(locale)
@@ -678,6 +692,27 @@ export function OrderDetail({
                   <span className="text-right text-foreground">
                     {[order.deliveryCity, order.deliveryBranch, order.deliveryAddress].filter(Boolean).join(', ')}
                   </span>
+                </div>
+              )}
+              {/* After a waybill the parcel goes where the waybill says. */}
+              {canEdit && !order.trackingNumber && order.deliveryMethod !== 'pickup' && !newPlace && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="self-end"
+                  onClick={() => setNewPlace({ city: order.deliveryCity ?? '', place: (isDoorDelivery(order.deliveryMethod) ? order.deliveryAddress : order.deliveryBranch) ?? '' })}
+                >
+                  <MapPin className="size-4" /> {t.changeAddress}
+                </Button>
+              )}
+              {newPlace && (
+                <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
+                  <DeliveryPlaceFields method={order.deliveryMethod} value={newPlace} onChange={setNewPlace} />
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" size="sm" disabled={isPending} onClick={() => setNewPlace(null)}>{cancelLabel}</Button>
+                    <Button type="button" size="sm" disabled={isPending} onClick={savePlace}>{dict.common.save}</Button>
+                  </div>
                 </div>
               )}
               <div className="flex justify-between">

@@ -30,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { DeliveryPlaceFields, placeFields } from '@/components/orders/delivery-place'
 import { createOrder, searchProductsForOrder } from '@/app/actions/orders'
 import Link from 'next/link'
 import { getDeliveryMethodLabel, getPaymentMethodLabel } from '@/lib/order-status'
@@ -75,8 +76,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
   const [customerEmail, setCustomerEmail] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('')
   const [deliveryMethod, setDeliveryMethod] = useState('')
-  const [deliveryCity, setDeliveryCity] = useState('')
-  const [deliveryBranch, setDeliveryBranch] = useState('')
+  const [place, setPlace] = useState({ city: '', place: '' })
   const [deliveryCost, setDeliveryCost] = useState('0')
   const [note, setNote] = useState('')
   const [tags, setTags] = useState<string[]>([])
@@ -177,8 +177,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
         customerEmail: customerEmail || undefined,
         paymentMethod: paymentMethod || undefined,
         deliveryMethod: deliveryMethod || undefined,
-        deliveryCity: deliveryCity || undefined,
-        ...(deliveryMethod === 'courier' || deliveryMethod === 'np_courier' ? { deliveryAddress: deliveryBranch || undefined } : { deliveryBranch: deliveryBranch || undefined }),
+        ...placeFields(deliveryMethod, place),
         deliveryCost: Number.parseFloat(deliveryCost) || 0,
         items: items.map((i) => ({
           productId: i.productId,
@@ -333,8 +332,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
                 </Select>
                 {deliveryMethod && (
                   <>
-                    <Input value={deliveryCity} onChange={(e) => setDeliveryCity(e.target.value)} placeholder={t.city} />
-                    <Input value={deliveryBranch} onChange={(e) => setDeliveryBranch(e.target.value)} placeholder={t.branch} />
+                    <DeliveryPlaceFields key={deliveryMethod} method={deliveryMethod} value={place} onChange={setPlace} />
                     <div className="flex items-center gap-2">
                       <Label htmlFor="d-cost" className="text-sm text-muted-foreground">{t.cost}</Label>
                       <Input id="d-cost" type="number" min="0" value={deliveryCost} onChange={(e) => setDeliveryCost(e.target.value)} className="w-28" />

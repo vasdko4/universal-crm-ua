@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Picked one by one: the rest of the config holds the key of Google. */
 function publicCourier(method: Parameters<typeof courierOptions>[0], locale: string) {
   const { cash, hasSearch, noteUk, noteRu, zone } = courierOptions(method)
-  return { cash, zone: zone !== null, search: hasSearch, note: locale === 'ru' ? noteRu : noteUk }
+  return { cash, zone: zone !== null, search: hasSearch, cities: zone?.type === 'cities' ? zone.cities.map((c) => c.split(',')[0]) : [], note: locale === 'ru' ? noteRu : noteUk }
 }
 
 export default async function CheckoutPage({

@@ -482,7 +482,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   let zoneUnknown = false
   if (input.deliveryMethod === 'courier') {
     const street = parseDoorAddress(input.deliveryAddress ?? '').street
-    const at = input.deliveryCityRef ? { cityRef: input.deliveryCityRef, street } : { address: input.deliveryAddress }
+    const at = input.deliveryCityRef ? { city: input.deliveryCity, cityRef: input.deliveryCityRef, street } : { city: input.deliveryCity, address: input.deliveryAddress }
     const { status } = await courierZone(courier, at, ip)
     if (status === 'outside') return { success: false, error: t.courierOutside }
     zoneUnknown = status === 'unknown'

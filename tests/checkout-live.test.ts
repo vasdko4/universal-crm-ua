@@ -312,5 +312,7 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(await refs()).toEqual({ c: 'c', w: 'w' })
     await updateOrderDelivery(rows[0].id, { deliveryBranch: 'Відділення №2' })
     expect(await refs()).toEqual({ c: 'c', w: null })
+    const { rows: history } = await pool.query(`SELECT message FROM order_history WHERE order_id = $1 AND type = 'delivery' ORDER BY id`, [rows[0].id])
+    expect(history.map((h) => h.message)).toEqual([expect.stringContaining('Київ, Відділення №1'), expect.stringContaining('Відділення №2')])
   })
 })

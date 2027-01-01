@@ -245,10 +245,11 @@
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
 | fiscalizeRefundAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:62](../../app/actions/checkbox.ts#L62) |
-| searchCourierAddress | **нет** | — | [actions/courier.ts:19](../../app/actions/courier.ts#L19) |
-| searchStreets | `isRateLimited('np-street')` | — | [actions/courier.ts:26](../../app/actions/courier.ts#L26) |
-| checkCourierZone | `isRateLimited('courier-zone')` | — | [actions/courier.ts:32](../../app/actions/courier.ts#L32) |
-| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:40](../../app/actions/courier.ts#L40) |
+| searchCourierAddress | **нет** | — | [actions/courier.ts:20](../../app/actions/courier.ts#L20) |
+| searchStreets | `isRateLimited('np-street')` | — | [actions/courier.ts:27](../../app/actions/courier.ts#L27) |
+| checkCourierZone | `isRateLimited('courier-zone')` | — | [actions/courier.ts:33](../../app/actions/courier.ts#L33) |
+| findCourierStart | `assertWritePermission('delivery')` | — | [actions/courier.ts:41](../../app/actions/courier.ts#L41) |
+| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:49](../../app/actions/courier.ts#L49) |
 | getCronJobsAdmin | **нет** | — | [actions/cron.ts:21](../../app/actions/cron.ts#L21) |
 | setCronJobEnabledAction | **нет** | — | [actions/cron.ts:40](../../app/actions/cron.ts#L40) |
 | runCronJobNow | `isRateLimited('cron-run-now')` | — | [actions/cron.ts:66](../../app/actions/cron.ts#L66) |
@@ -344,9 +345,9 @@
 | sendTestTelegram | `assertWritePermission('settings')`, `isRateLimited('telegram-test')` | — | [actions/notifications.ts:28](../../app/actions/notifications.ts#L28) |
 | getTelegramSetup | `assertPermission('settings')` | — | [actions/notifications.ts:67](../../app/actions/notifications.ts#L67) |
 | connectTelegramBot | `assertWritePermission('settings')`, `isRateLimited('telegram-connect')` | — | [actions/notifications.ts:75](../../app/actions/notifications.ts#L75) |
-| searchCities | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:53](../../app/actions/nova-poshta.ts#L53) |
-| loadNovaPoshtaSender | `assertWritePermission('delivery')` | delivery_methods | [actions/nova-poshta.ts:75](../../app/actions/nova-poshta.ts#L75) |
-| searchWarehouses | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:116](../../app/actions/nova-poshta.ts#L116) |
+| searchCities | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:54](../../app/actions/nova-poshta.ts#L54) |
+| loadNovaPoshtaSender | `assertWritePermission('delivery')` | delivery_methods | [actions/nova-poshta.ts:76](../../app/actions/nova-poshta.ts#L76) |
+| searchWarehouses | `isRateLimited('np-search')` | — | [actions/nova-poshta.ts:117](../../app/actions/nova-poshta.ts#L117) |
 | listOrders | `assertPermission('orders')` | — | [actions/orders.ts:36](../../app/actions/orders.ts#L36) |
 | getOrderStats | `assertPermission('orders')` | — | [actions/orders.ts:128](../../app/actions/orders.ts#L128) |
 | getOrder | `assertPermission('orders')` | — | [actions/orders.ts:141](../../app/actions/orders.ts#L141) |
@@ -358,7 +359,7 @@
 | updateOrderStatus | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:602](../../app/actions/orders.ts#L602) |
 | updateOrderPayment | `assertWritePermission('orders')`, `assertWritePermission('payments')`, `getAdminUser` | orders, payments | [actions/orders.ts:754](../../app/actions/orders.ts#L754) |
 | updateOrderDelivery | `assertWritePermission('orders')`, `getAdminUser` | orders | [actions/orders.ts:896](../../app/actions/orders.ts#L896) |
-| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:982](../../app/actions/orders.ts#L982) |
+| updateOrderNote | `assertWritePermission('orders')` | orders | [actions/orders.ts:986](../../app/actions/orders.ts#L986) |
 | getPages | `assertPermission('pages')` | — | [actions/pages.ts:50](../../app/actions/pages.ts#L50) |
 | getPageById | `assertPermission('pages')` | — | [actions/pages.ts:68](../../app/actions/pages.ts#L68) |
 | getPublicPublishedPages | **нет** | — | [actions/pages.ts:76](../../app/actions/pages.ts#L76) |

@@ -514,9 +514,9 @@ export async function createOrder(input: {
           customerPhone,
           customerEmail: input.customerEmail,
           deliveryMethod: input.deliveryMethod,
-          deliveryCity: input.deliveryCity,
-          deliveryBranch: input.deliveryBranch,
-          deliveryAddress: input.deliveryAddress,
+          deliveryCity: input.deliveryCity || null,
+          deliveryBranch: input.deliveryBranch || null,
+          deliveryAddress: input.deliveryAddress || null,
           paymentMethod: input.paymentMethod,
           paymentStatus: input.paymentStatus ?? 'unpaid',
           itemsTotal: itemsTotal.toFixed(2),
@@ -973,6 +973,10 @@ export async function updateOrderDelivery(
         number: ttn,
       }),
     )
+  }
+  const place = [data.deliveryCity, data.deliveryBranch, data.deliveryAddress].filter(Boolean).join(', ')
+  if (place) {
+    await addHistory(id, 'delivery', fillAuditTemplate(getAdminDictionary(user.locale).auditLog.addressChanged, { address: place }))
   }
   revalidatePath(`/admin/orders/${id}`)
   revalidatePath('/account/orders')

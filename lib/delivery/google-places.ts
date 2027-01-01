@@ -67,7 +67,7 @@ export async function suggestAddresses(
   locale: 'uk' | 'ru',
   zone?: Zone | null,
 ): Promise<{ ok: true; items: Suggestion[] } | Failed> {
-  const near = zone ? zoneBounds(zone) : UKRAINE
+  const near = zone && zone.type !== 'cities' ? zoneBounds(zone) : UKRAINE
   const res = await ask<{ suggestions?: { placePrediction?: { placeId?: string; text?: { text?: string } } }[] }>(
     apiKey,
     'places:autocomplete',
