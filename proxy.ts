@@ -1,4 +1,5 @@
 import { isFileDeleted } from '@/lib/deleted-files'
+import { PREVIEW_HEADER, PREVIEW_PARAM } from '@/lib/design/preview'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
 import { storefrontAuthShortcut } from '@/lib/shop/auth-shortcuts'
@@ -43,7 +44,7 @@ function isLocaleExempt(pathname: string) {
 
 const HSTS = 'max-age=31536000; includeSubDomains; preload'
 
-function contentSecurityPolicy(nonce: string, photoOrigin: string) {
+function contentSecurityPolicy(nonce: string, photoOrigin: string, framed: boolean) {
   // React dev mode (callstack reconstruction) and Turbopack HMR both need
   // eval(), which production never uses — the strict policy below stays intact
   // in real builds, this only loosens it while running `next dev`.
@@ -56,7 +57,8 @@ function contentSecurityPolicy(nonce: string, photoOrigin: string) {
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    "frame-ancestors 'none'",
+    // Only the preview of the constructor may be framed, and only by the admin.
+    `frame-ancestors ${framed ? "'self'" : "'none'"}`,
     // Nonce + strict-dynamic: Next boot scripts and gtag.js (nonce on <Script>)
     // may load further scripts. Host allowlists on script-src are ignored once
     // a nonce is present in CSP3, so they only diluted the policy for scanners.
@@ -74,7 +76,8 @@ function contentSecurityPolicy(nonce: string, photoOrigin: string) {
     `img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://images.unsplash.com https://*.prom.ua https://*.prom.st https://www.google.com https://www.google.com.ua https://*.google.no https://www.googletagmanager.com https://www.google-analytics.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.gstatic.com${photoOrigin ? ` ${photoOrigin}` : ''}`,
     "font-src 'self' data:",
     "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net https://region1.google-analytics.com https://*.vercel-storage.com https://*.blob.vercel-storage.com https://vitals.vercel-insights.com",
-    "frame-src https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net",
+    // 'self': the preview of the constructor. YouTube: its video block.
+    "frame-src 'self' https://www.youtube-nocookie.com https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net",
     // A shop opened by IP has no https: the browser would load no script at all.
     ...((process.env.BETTER_AUTH_URL ?? '').startsWith('http://') ? [] : ['upgrade-insecure-requests']),
   ].join('; ')
@@ -177,8 +180,12 @@ export async function proxy(request: NextRequest) {
   // the URL, not a cookie) as authoritative so the same URL always renders the
   // same language for every visitor, including crawlers with no cookies.
   const nonce = crypto.randomUUID().replace(/-/g, '')
-  const csp = contentSecurityPolicy(nonce, await storageImageOrigin())
+  const isPreview = request.nextUrl.searchParams.get(PREVIEW_PARAM) === '1' && !isLocaleExempt(innerPathname)
+  const csp = contentSecurityPolicy(nonce, await storageImageOrigin(), isPreview)
   const requestHeaders = new Headers(request.headers)
+  // The shop shows the draft only when the session may edit it (lib/design/current.ts).
+  if (isPreview) requestHeaders.set(PREVIEW_HEADER, '1')
+  else requestHeaders.delete(PREVIEW_HEADER)
   requestHeaders.set('x-pathname', innerPathname)
   // API URLs carry no language: keep the one the client asked for (the app
   // sends ?locale= or x-locale, a shop page is known by its Referer).
@@ -195,7 +202,13 @@ export async function proxy(request: NextRequest) {
   } else {
     response = NextResponse.next({ request: { headers: requestHeaders } })
   }
-  return withSecurityHeaders(response, csp)
+  withSecurityHeaders(response, csp)
+  if (isPreview) {
+    response.headers.set('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('X-Robots-Tag', 'noindex')
+  }
+  return response
 }
 
 export const config = {

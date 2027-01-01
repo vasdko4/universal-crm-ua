@@ -30,10 +30,10 @@ import { getShopCategories } from '@/lib/shop/queries'
 import { getPromotionToAnnounce } from '@/lib/shop/queries'
 import { publicChat } from '@/lib/chat/public'
 import { getMenuPages, getPublishedLegalPages } from '@/lib/shop/pages'
-import { getTemplate, isDarkTemplate } from '@/lib/shop/templates'
-import { templateLayout } from '@/lib/shop/template-layouts'
+import { getDesign } from '@/lib/design/current'
+import { AnnouncementBar } from '@/components/shop/blocks/announcement-bar'
+import { PreviewBridge } from '@/components/shop/blocks/preview-bridge'
 import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
-import { templateFontCss } from '@/lib/shop/template-fonts'
 import { headers } from 'next/headers'
 import { getLocale, hasLocaleCookie, getDictionary } from '@/lib/i18n/server'
 import { ensureProductSizesBackfill } from '@/lib/shop/backfill-product-sizes'
@@ -43,6 +43,7 @@ import './wheel.css'
 import './festive.css'
 import './games.css'
 import './popup-motion.css'
+import './blocks.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,11 +53,12 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   await ensureProductSizesBackfill()
   await ensureFeedTitlesBackfill()
 
-  const [settings, locale, chosenLocale, googleAuthEnabled] = await Promise.all([
+  const [settings, locale, cookieLocale, googleAuthEnabled, design] = await Promise.all([
     getStoreSettingsInternal().catch(() => null),
     getLocale(),
     hasLocaleCookie(),
     getGoogleAuthEnabled(),
+    getDesign(),
   ])
   const dict = getDictionary(locale)
   const [categoriesRaw, legalLinks, menuPages, modalAdsList, promoPopup, wheel, festive] = await Promise.all([
@@ -72,9 +74,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const chat = publicChat(settings, locale, dict)
   const nonce = (await headers()).get('x-nonce')
   const storeName = settings?.storeName?.trim() || 'Мій магазин'
-  const template = getTemplate(settings?.activeTemplate ?? 'classic')
-  const layout = templateLayout(template)
-  const fontCss = templateFontCss(template)
+  const { template, layout, preview } = design
+  // No windows over the page in the preview of the constructor, and no statistics.
+  const chosenLocale = cookieLocale && !preview
   const Header = template.style === 'classic' ? SiteHeader : StyledHeader
   const categories: HeaderCategory[] = categoriesRaw.map((c) => ({
     id: c.id,
@@ -99,17 +101,24 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       >
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
-          {fontCss && <style>{fontCss}</style>}
-          <div data-template={template.id} data-style={template.style} data-header={layout?.header} data-card={layout?.card} data-scheme={isDarkTemplate(template) ? 'dark' : 'light'} className="flex min-h-screen flex-col bg-background text-foreground">
-            <AnalyticsTracker />
-            <GoogleTag
-              adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
-              gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
-              nonce={nonce}
-            />
-            <GoogleAnalyticsPageview
-              gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
-            />
+          {design.css && <style dangerouslySetInnerHTML={{ __html: design.css }} />}
+          <div data-template={template.id} data-style={template.style} data-header={layout?.header} data-card={layout?.card} data-scheme={design.scheme} data-reveal={design.reveal} className="flex min-h-screen flex-col bg-background text-foreground">
+            {preview ? (
+              <PreviewBridge />
+            ) : (
+              <>
+                <AnalyticsTracker />
+                <GoogleTag
+                  adsId={settings?.googleAds.enabled ? settings.googleAds.conversionId : undefined}
+                  gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
+                  nonce={nonce}
+                />
+                <GoogleAnalyticsPageview
+                  gaId={settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined}
+                />
+              </>
+            )}
+            <AnnouncementBar bar={design.bar} locale={locale} />
             <Header
               layout={layout?.header}
               storeName={storeName}
@@ -127,7 +136,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
                   : null
               }
             />
-            {festive.effect && <FestiveLayer effect={festive.effect} />}
+            {festive.effect && !preview && <FestiveLayer effect={festive.effect} />}
             <main className="flex-1">{children}</main>
             <SiteFooter
               storeName={storeName}
@@ -146,7 +155,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <MobileBottomNav googleAuthEnabled={googleAuthEnabled} categories={categories} />
           <PhoneGuard />
           {settings && <ContactWidgetButton widget={settings.contact.widget} chat={chat} />}
-          {!chosenLocale && (
+          {!cookieLocale && !preview && (
             <LocaleModal
               defaultLocale={settings?.defaultLocale ?? 'uk'}
               mode={settings?.localePromptMode === 'modal' ? 'modal' : 'browser'}
@@ -159,7 +168,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           {chosenLocale && process.env.PROMO_POPUP_ENABLED !== '0' && promoPopup && (
             <PromoPopupHost promo={promoPopup} themed={template.style !== 'classic'} />
           )}
-          {((settings?.googleAds.enabled && settings.googleAds.conversionId) ||
+          {!preview && ((settings?.googleAds.enabled && settings.googleAds.conversionId) ||
             (settings?.googleAds.gaEnabled && settings.googleAds.gaMeasurementId)) && (
             <CookieConsentModal />
           )}

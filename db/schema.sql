@@ -590,6 +590,17 @@ CREATE TABLE IF NOT EXISTS wheel_spins (
 );
 CREATE INDEX IF NOT EXISTS wheel_spins_visitor_idx ON wheel_spins (visitor_hash, created_at DESC);
 
+-- Конструктор витрины: черновик, опубликованный вид и прошлые версии.
+CREATE TABLE IF NOT EXISTS design_versions (
+  id serial PRIMARY KEY,
+  state varchar(10) NOT NULL,
+  config jsonb NOT NULL DEFAULT '{}'::jsonb,
+  author varchar(120),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Черновик и опубликованная версия всегда одни.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_design_versions_current ON design_versions (state) WHERE state IN ('draft', 'live');
+
 -- Праздничные эффекты и игры: 'effects' — оформление витрины, остальные строки — игры.
 CREATE TABLE IF NOT EXISTS festive_settings (
   id varchar(32) PRIMARY KEY,

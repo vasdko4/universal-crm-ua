@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, BadgePercent, ChevronRight, Flame, LayoutGrid, Truck, ShieldCheck, CreditCard, Headphones } from 'lucide-react'
@@ -8,12 +8,15 @@ import { PromoTimer } from '@/components/shop/promo-timer'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { socialHrefs } from '@/lib/shop/contact-links'
-import { getTemplate } from '@/lib/shop/templates'
-import { templateLayout } from '@/lib/shop/template-layouts'
+import { BlockFrame } from '@/components/shop/blocks/frame'
+import { DesignBlock } from '@/components/shop/blocks'
+import { isSection, isShown, type Block } from '@/lib/design/blocks'
+import { getDesign } from '@/lib/design/current'
+import { reader } from '@/lib/design/fields'
 import { pickHeroProducts } from '@/lib/shop/hero-products'
 import { heroText } from '@/lib/shop/hero-text'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
-import { CATEGORY_COLUMNS, homeSectionOrder, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
+import { CATEGORY_COLUMNS, balancedColumns, homeRowSize, type HomeSectionId } from '@/lib/shop/home-layout'
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
@@ -123,9 +126,13 @@ export default async function HomePage() {
   // discounted + 24 "all products" cards (~48 cards, ~75 images, ~543 KB of
   // HTML) before a shopper scrolled anywhere. Each block now ships one short
   // row and the rest arrives through "Показати ще" (server pagination).
-  const settings = await getStoreSettingsInternal().catch(() => null)
-  const template = getTemplate(settings?.activeTemplate ?? 'classic')
-  const layout = templateLayout(template)
+  const [settings, design] = await Promise.all([getStoreSettingsInternal().catch(() => null), getDesign()])
+  const { template, layout } = design
+  const now = new Date()
+  // The preview shows scheduled blocks too, hidden ones never.
+  const blocks = design.blocks.filter((b) => (design.preview ? !b.hidden : isShown(b, now)))
+  /** What the owner changed in a ready-made section; 0 and '' mean "as in the template". */
+  const own = (id: HomeSectionId) => reader(blocks.find((b) => b.type === id)?.values ?? {}, locale)
   const isClassic = template.style === 'classic'
   const HOME_ROW_SIZE = homeRowSize(template.style)
   const HOME_CATALOG_PAGE_SIZE = 12
@@ -137,8 +144,8 @@ export default async function HomePage() {
     hideOutOfStock: true as const,
   }
   const [popular, discounted, categories, allProducts, campaign, deal] = await Promise.all([
-    getPopularProducts(HOME_ROW_SIZE, locale),
-    getDiscountedProducts(HOME_ROW_SIZE, locale),
+    getPopularProducts(own('popular').num('count') || HOME_ROW_SIZE, locale),
+    getDiscountedProducts(own('discounts').num('count') || HOME_ROW_SIZE, locale),
     getShopCategories(locale),
     getCatalogProducts(allProductsParams),
     // Live campaign banner (3.4.103): the soonest-ending active automatic
@@ -147,6 +154,7 @@ export default async function HomePage() {
     getDealOfTheDay(locale),
   ])
   const topCategories = categories.filter((cat) => !cat.parentId).slice(0, 12)
+  const categoryTiles = topCategories.slice(0, own('categories').num('count') || 12)
 
   // Admin-configured hero content (Настройки → Главная страница) overrides
   // the built-in defaults per field; empty values fall back to HOME_CONTENT.
@@ -252,14 +260,14 @@ export default async function HomePage() {
 
   const sections: Record<HomeSectionId, ReactNode> = {
     // Categories — Prom-style tiles, top-level categories only
-    categories: topCategories.length > 0 && (
+    categories: categoryTiles.length > 0 && (
         <section className="tpl-section tpl-section-categories mx-auto max-w-7xl px-3 py-4 sm:px-4 lg:px-8 lg:py-8">
           <div className="tpl-head mb-4 flex items-center justify-between lg:mb-5">
             <div className="flex items-center gap-2.5">
               <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <LayoutGrid className="size-4 lg:size-5" />
               </span>
-              <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.categories}</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{own('categories').text('title') || c.categories}</h2>
             </div>
             <Link href={lp('/catalog')} aria-label={c.viewAllCategories} className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               {c.viewAll} <ArrowRight className="size-4" />
@@ -267,9 +275,9 @@ export default async function HomePage() {
           </div>
           <div
           className="tpl-cats grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
-          style={isClassic ? undefined : ({ '--cols': balancedColumns(topCategories.length, CATEGORY_COLUMNS[template.style] ?? [3, 4, 5, 6]) } as CSSProperties)}
+          style={isClassic ? undefined : ({ '--cols': balancedColumns(categoryTiles.length, CATEGORY_COLUMNS[template.style] ?? [3, 4, 5, 6]) } as CSSProperties)}
         >
-            {topCategories.map((cat) => (
+            {categoryTiles.map((cat) => (
               <Link
                 key={cat.id}
                 href={lp(cat.slug ? `/category/${cat.slug}` : '/catalog')}
@@ -334,7 +342,7 @@ export default async function HomePage() {
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">
                 <Link href={lp('/catalog?popular=1')} className="hover:text-primary">
-                  {c.popular}
+                  {own('popular').text('title') || c.popular}
                 </Link>
               </h2>
             </div>
@@ -361,7 +369,7 @@ export default async function HomePage() {
               <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
                 <BadgePercent className="size-4 lg:size-5" />
               </span>
-              <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.discounts}</h2>
+              <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{own('discounts').text('title') || c.discounts}</h2>
             </div>
             <Link href={lp('/catalog?discount=1')} aria-label={c.viewAllDiscounts} className="tpl-head-link flex items-center gap-1 text-sm font-medium text-primary hover:underline">
               {c.viewAll} <ArrowRight className="size-4" />
@@ -387,7 +395,7 @@ export default async function HomePage() {
                 <Flame className="size-4 lg:size-5" />
               </span>
               <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">
-                {c.dealOfDay}
+                {own('deal').text('title') || c.dealOfDay}
               </h2>
             </div>
             <Link
@@ -478,7 +486,7 @@ export default async function HomePage() {
             />
           </Link>
           <div className="tpl-spotlight-body">
-            <p className="tpl-eyebrow">{c.spotlight}</p>
+            <p className="tpl-eyebrow">{own('spotlight').text('title') || c.spotlight}</p>
             <h2 className="tpl-spotlight-title">
               <Link href={lp(`/product/${spotlight.slug}`)}>{spotlight.name}</Link>
             </h2>
@@ -506,7 +514,7 @@ export default async function HomePage() {
             <span className="tpl-head-icon flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary lg:size-9">
               <LayoutGrid className="size-4 lg:size-5" />
             </span>
-            <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{c.allProducts}</h2>
+            <h2 className="text-lg font-bold tracking-tight text-foreground lg:text-2xl">{own('all').text('title') || c.allProducts}</h2>
           </div>
           <InfiniteProducts
             key={locale}
@@ -518,6 +526,32 @@ export default async function HomePage() {
           />
         </section>
       ),
+  }
+
+  // The layout of the first screen depends on the template.
+  const heroBlock = (
+    <HomeHero
+      style={template.style}
+      layout={layout?.hero ?? null}
+      content={hero}
+      imageUrl={heroImageUrl}
+      slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
+      hasCustomSlides={hasCustomSlides}
+      products={heroProducts}
+      categories={topCategories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        slug: cat.slug,
+        image: cat.image,
+      }))}
+      ticker={benefits.map((b) => b.title)}
+      locale={locale}
+    />
+  )
+
+  const content = (block: Block): ReactNode => {
+    if (block.type === 'hero') return heroBlock
+    return isSection(block.type) ? sections[block.type] : <DesignBlock block={block} locale={locale} />
   }
 
   return (
@@ -556,27 +590,10 @@ export default async function HomePage() {
           </Link>
         </div>
       )}
-      {/* Hero — layout depends on the active storefront template */}
-      <HomeHero
-        style={template.style}
-        layout={layout?.hero ?? null}
-        content={hero}
-        imageUrl={heroImageUrl}
-        slides={resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)}
-        hasCustomSlides={hasCustomSlides}
-        products={heroProducts}
-        categories={topCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-          slug: cat.slug,
-          image: cat.image,
-        }))}
-        ticker={benefits.map((b) => b.title)}
-        locale={locale}
-      />
-
-      {homeSectionOrder(template.style, layout?.hero).map((id) => (
-        <Fragment key={id}>{sections[id]}</Fragment>
+      {blocks.map((block) => (
+        <BlockFrame key={block.id} block={block} preview={design.preview} locale={locale}>
+          {content(block)}
+        </BlockFrame>
       ))}
     </div>
   )

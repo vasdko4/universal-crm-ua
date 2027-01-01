@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2401. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2539. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 95 |  |
+| **useAdminI18n** | 59 | hook | 106 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 7469 | function | 54 |  |
+| **getAdminDictionary** | 7672 | function | 55 |  |
 
 ### lib/i18n/client.tsx
 
@@ -60,7 +60,7 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 7 |  |
-| **localizedPath** | 23 | function | 81 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **localizedPath** | 23 | function | 87 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
@@ -77,7 +77,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **pluralize** | 5 | function | 9 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
+| **pluralize** | 5 | function | 10 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 
 ### lib/i18n/request-locale.ts
 
@@ -431,14 +431,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ALL_PERMISSIONS** | 164 | function | 2 |  |
-| **GRANTABLE_PERMISSIONS** | 174 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
-| **isOwner** | 178 | function | 2 |  |
-| **writePermission** | 182 | function | 4 |  |
-| **readPermission** | 186 | function | 4 |  |
-| **hasPermission** | 190 | function | 12 |  |
-| **canWrite** | 207 | function | 5 | Mutating a section: `*` or `{key}:write`. |
-| **permissionForPath** | 218 | function | 1 | Map a path to the permission that guards it. |
+| **ALL_PERMISSIONS** | 167 | function | 2 |  |
+| **GRANTABLE_PERMISSIONS** | 177 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
+| **isOwner** | 181 | function | 2 |  |
+| **writePermission** | 185 | function | 4 |  |
+| **readPermission** | 189 | function | 4 |  |
+| **hasPermission** | 193 | function | 12 |  |
+| **canWrite** | 210 | function | 5 | Mutating a section: `*` or `{key}:write`. |
+| **permissionForPath** | 221 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
 
@@ -458,14 +458,14 @@
 | **mustEnrollTwoFactor** | 325 | function | 7 | True when 2FA is mandatory and this user has not enabled it yet. |
 | **staffTwoFactorSatisfied** | 334 | function | 11 |  |
 | **requireAdmin** | 365 | function | 5 |  |
-| **requirePermission** | 381 | function | 25 | Guard a page by permission. |
+| **requirePermission** | 381 | function | 26 | Guard a page by permission. |
 | **requireOwner** | 389 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 397 | function | 5 | Guard a page by write permission. |
-| **assertPermission** | 405 | function | 69 | Guard a server action or API route by permission. |
-| **getAdminUserWithPermission** | 415 | function | 5 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
+| **assertPermission** | 405 | function | 72 | Guard a server action or API route by permission. |
+| **getAdminUserWithPermission** | 415 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 424 | function | 14 |  |
 | **assertOwner** | 431 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
-| **assertWritePermission** | 440 | function | 109 |  |
+| **assertWritePermission** | 440 | function | 113 |  |
 
 ### lib/shop/auth-emails.ts
 
@@ -644,7 +644,7 @@
 |---|--:|---|--:|---|
 | hasControlChars | 7 | function | 2 |  |
 | **safeInternalPath** | 15 | function | 2 | Same-origin path for post-login redirects. |
-| **safeOpenUrl** | 34 | function | 1 | Relative app paths (`/api/...`) or absolute URLs whose scheme is allowlisted. |
+| **safeOpenUrl** | 34 | function | 3 | Relative app paths (`/api/...`) or absolute URLs whose scheme is allowlisted. |
 
 ### lib/secrets.ts
 
@@ -753,12 +753,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 13 | function | 1 |  |
-| hasSessionCookie | 24 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 40 | function | 1 |  |
-| contentSecurityPolicy | 46 | function | 1 |  |
-| withSecurityHeaders | 83 | function | 1 |  |
-| **proxy** | 92 | function | 0 |  |
+| isProtectedAccountPath | 14 | function | 1 |  |
+| hasSessionCookie | 25 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 41 | function | 1 |  |
+| contentSecurityPolicy | 47 | function | 1 |  |
+| withSecurityHeaders | 86 | function | 1 |  |
+| **proxy** | 95 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -826,7 +826,7 @@
 | toInt | 32 | function | 1 | Pool sizing for high concurrency. |
 | initClient | 73 | function | 1 |  |
 | **dbForClient** | 108 | function | 32 | Drizzle bound to a borrowed pool client — use inside withDbClient(). |
-| **withDbClient** | 117 | function | 28 | Run `fn` in a single Postgres transaction on one connection. |
+| **withDbClient** | 117 | function | 29 | Run `fn` in a single Postgres transaction on one connection. |
 
 ### lib/db/migrate-runner.ts
 
@@ -848,7 +848,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **schemaMigrations** | 912 | function | 0 |  |
+| **schemaMigrations** | 921 | function | 0 |  |
 
 ### lib/shop/backup-crypto.ts
 
@@ -2305,7 +2305,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **kyivDayBoundary** | 15 | function | 3 |  |
+| **kyivDayBoundary** | 15 | function | 5 |  |
 
 ### lib/shop/promo-usage.ts
 
@@ -2869,6 +2869,301 @@
 | link | 27 | function | 1 | `/start &lt;code>` from the link in the settings. |
 | **handleUpdate** | 41 | function | 1 | One update of the bot. Strangers get no answer about the shop. |
 
+## design — Конструктор витрины
+
+### app/actions/design.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getDesignAdmin** | 28 | function | 1 |  |
+| **saveDesignDraft** | 53 | function | 1 | Called after every change in the editor; visitors see nothing of it. |
+| log | 59 | function | 1 |  |
+| **publishDesignDraft** | 63 | function | 1 |  |
+| **discardDesignDraft** | 79 | function | 1 | Back to what is on the site now. |
+| **openDesignVersion** | 86 | function | 1 | An earlier version opens as a draft: it is looked at first, then published. |
+| **findDesignProducts** | 93 | function | 1 |  |
+| **getDesignProducts** | 102 | function | 1 | Names of the products already chosen in a block. |
+
+### app/admin/design/page.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **DesignPage** | 5 | component | 0 |  |
+
+### components/design/block-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **BlockForm** | 11 | component | 1 | Settings of one block: its content, its repeated parts, its look. |
+| ItemButton | 76 | component | 1 | A button inside &lt;summary>: the click must not fold the card. |
+
+### components/design/block-list.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **BlockList** | 14 | component | 1 |  |
+| ChoiceCard | 145 | component | 1 |  |
+| PickedActions | 154 | component | 1 |  |
+
+### components/design/editor.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **DesignEditor** | 26 | component | 1 |  |
+
+### components/design/inputs.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **FieldList** | 22 | component | 3 | Draws any list of fields described in lib/design. |
+| FieldRow | 34 | component | 1 |  |
+| Control | 65 | component | 1 |  |
+| DraftInput | 138 | component | 2 | Sends the value when the typing is over: half an address is not an address. |
+| ColorInput | 149 | component | 1 |  |
+| DraftHex | 167 | component | 1 |  |
+| ImageInput | 182 | component | 1 |  |
+| ProductsInput | 229 | component | 1 |  |
+
+### components/design/preview-pane.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PreviewPane** | 17 | component | 1 | The real shop page with the draft, in a frame as wide as the chosen device and scaled down to fit. |
+
+### components/design/theme-form.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ThemeForm** | 13 | component | 1 | Template and everything that can be changed on top of it. |
+
+### components/design/use-history.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **useHistory** | 10 | hook | 1 | State with undo and redo. `mark` names what is being changed. |
+
+### components/shop/blocks/announcement-bar.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **AnnouncementBar** | 9 | component | 1 | Strip above the header, set in the constructor. |
+
+### components/shop/blocks/countdown.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **Countdown** | 13 | component | 1 | The whole block goes away when the time is over, even on a page left open. |
+
+### components/shop/blocks/frame.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| emptyNote | 7 | function | 1 | Said in the preview in place of a block that has nothing to show yet. |
+| **BlockFrame** | 15 | component | 1 | Background, spacing, width and audience of a block. |
+
+### components/shop/blocks/index.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **DesignBlock** | 37 | component | 1 | A block added in the constructor. |
+
+### components/shop/blocks/media-blocks.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| shade | 9 | function | 2 |  |
+| grid | 10 | function | 2 |  |
+| **BannerBlock** | 13 | component | 1 |  |
+| **TilesBlock** | 33 | component | 1 |  |
+| **SliderBlock** | 55 | component | 1 |  |
+| **MediaBlock** | 71 | component | 1 |  |
+| **GalleryBlock** | 92 | component | 1 |  |
+| **VideoBlock** | 112 | component | 1 |  |
+| **LogosBlock** | 124 | component | 1 |  |
+
+### components/shop/blocks/parts.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **SmartLink** | 15 | component | 3 | A page of the shop in the language of the visitor, or an outside address in a new tab. |
+| **MaybeLink** | 28 | component | 5 | Wraps the content in a link only when the owner gave an address. |
+| **BlockButton** | 33 | component | 5 |  |
+| **Section** | 45 | component | 17 | Section of the page with the heading of the template. |
+| **Photo** | 59 | component | 7 |  |
+| bold | 63 | function | 1 |  |
+| **RichText** | 67 | component | 6 | Paragraphs, "- " lists and **bold**: plain text in, no HTML. |
+
+### components/shop/blocks/preview-bridge.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **PreviewBridge** | 11 | component | 1 | Lives only in the preview frame of the constructor: reloads the page data after a change, outlines the chosen block and reports the clicked… |
+
+### components/shop/blocks/recent-products.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **RecentProducts** | 11 | component | 1 | The history lives in the browser, so a new visitor simply does not see the block. |
+
+### components/shop/blocks/shop-blocks.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **ProductRow** | 22 | component | 1 |  |
+| **ProductsBlock** | 30 | component | 1 |  |
+| **ChosenCategoriesBlock** | 60 | component | 1 |  |
+| **RecentBlock** | 86 | component | 1 |  |
+
+### components/shop/blocks/text-blocks.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| columns | 11 | function | 1 |  |
+| **TextBlock** | 13 | component | 1 |  |
+| **StepsBlock** | 25 | component | 1 |  |
+| **TickerBlock** | 43 | component | 1 |  |
+| **CountdownBlock** | 60 | component | 1 |  |
+| **CtaBlock** | 75 | component | 1 |  |
+| **SpacerBlock** | 93 | component | 1 |  |
+| **ArticlesBlock** | 106 | component | 1 |  |
+
+### components/shop/blocks/trust-blocks.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| columns | 19 | function | 2 |  |
+| **FeaturesBlock** | 21 | component | 1 |  |
+| **StatsBlock** | 42 | component | 1 |  |
+| **FaqBlock** | 59 | component | 1 |  |
+| **ReviewsBlock** | 91 | component | 1 |  |
+| **ContactsBlock** | 115 | component | 1 |  |
+
+### components/shop/blocks/video-player.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **VideoPlayer** | 8 | component | 1 | YouTube is asked for nothing until the visitor presses play. |
+
+### lib/design/blocks.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| count | 48 | function | 1 |  |
+| columns | 51 | function | 1 |  |
+| startingWith | 55 | function | 2 | Puts the usual choice of a block first: the first option is the default. |
+| view | 56 | function | 1 |  |
+| ratio | 60 | function | 1 |  |
+| **isBlockType** | 316 | function | 1 |  |
+| record | 317 | function | 1 |  |
+| **newId** | 320 | function | 4 | Not crypto.randomUUID: a shop opened by IP has no secure context. |
+| **emptyItem** | 322 | function | 1 |  |
+| **newBlock** | 324 | function | 7 |  |
+| normalizeBlock | 328 | function | 3 |  |
+| **normalizeBlocks** | 344 | function | 1 | Unknown blocks are dropped, ids stay unique, a ready-made section appears once. |
+| **templateBlocks** | 363 | function | 2 | The home page as the template builds it. |
+| **isShown** | 367 | function | 1 |  |
+| **isPlain** | 370 | function | 1 | A block nobody restyled is printed without a wrapper, exactly as the template does it. |
+| **isSection** | 374 | function | 1 |  |
+
+### lib/design/color.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| clip | 5 | function | 3 |  |
+| toLinear | 6 | function | 1 |  |
+| toGamma | 7 | function | 1 |  |
+| parse | 10 | function | 3 | #rrggbb or oklch(l c h) as sRGB channels 0–1. |
+| **toHex** | 27 | function | 2 |  |
+| **luminance** | 31 | function | 3 |  |
+| **contrast** | 36 | function | 3 |  |
+| **mix** | 42 | function | 3 | `share` of the second colour over the first. |
+| **isDark** | 47 | function | 1 |  |
+| **inkOn** | 50 | function | 3 | Text for a surface: a tinted ink or white, whichever reads better. |
+| **readable** | 62 | function | 1 | The same colour, darkened or lightened just enough to be read on every given surface. |
+
+### lib/design/config.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **normalizeDesign** | 36 | function | 6 | The only way a stored or received design gets in: unknown parts are dropped. |
+| **isBarShown** | 52 | function | 1 |  |
+
+### lib/design/current.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getDesign** | 32 | function | 2 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=1) opens… |
+
+### lib/design/fields.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| isRecord | 48 | function | 3 |  |
+| str | 49 | function | 2 |  |
+| **cleanLink** | 52 | function | 1 | Pages of the shop and ordinary links; a script address never gets through. |
+| **defaultValue** | 58 | function | 4 |  |
+| cleanValue | 78 | function | 1 |  |
+| **cleanValues** | 118 | function | 5 | Keeps only known fields, each of them valid. |
+| **sameValue** | 123 | function | 1 |  |
+| **reader** | 126 | function | 4 | Typed readers: a block component must not care how a value is stored. |
+| **inDates** | 144 | function | 2 | Dates are whole Kyiv days: from 00:00 of the first to 23:59:59 of the last. |
+
+### lib/design/presets.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| t | 9 | function | 5 |  |
+| steps | 13 | function | 1 |  |
+| faq | 21 | function | 1 |  |
+| question | 28 | function | 1 |  |
+| fresh | 35 | function | 1 |  |
+| reviews | 36 | function | 1 |  |
+| look | 37 | function | 1 |  |
+| **starterBlock** | 92 | function | 1 |  |
+
+### lib/design/reviews.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **getBestReviews** | 9 | function | 1 | Approved reviews with a text, newest first, about products still on sale. |
+
+### lib/design/store.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| readLiveRow | 10 | function | 1 |  |
+| **readLiveDesign** | 20 | function | 1 | What visitors see. A database without the table yet shows the template as it is. |
+| **readDraftDesign** | 30 | function | 3 | The draft, or the live version when nothing is being changed. |
+| UPSERT | 39 | function | 2 |  |
+| **writeDraft** | 44 | function | 2 |  |
+| **deleteDraft** | 48 | function | 1 |  |
+| **publishDesign** | 56 | function | 1 | Puts a version on the site in one transaction: the live one becomes an old one, the template of the version is switched on, the draft is go… |
+| **listVersions** | 89 | function | 2 |  |
+| **readVersion** | 97 | function | 1 |  |
+
+### lib/design/theme.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| options | 52 | function | 1 |  |
+| THEME_FIELDS | 130 | function | 1 |  |
+| **themeFieldsFor** | 134 | function | 1 |  |
+| **normalizeTheme** | 138 | function | 2 | Only what the owner changed: everything else keeps following the template. |
+| color | 143 | function | 2 |  |
+| **themePalette** | 152 | function | 3 | CSS variables for the chosen colours. |
+| **adjustedColors** | 202 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
+| **themeScheme** | 215 | function | 2 |  |
+| **themeLayout** | 222 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
+| **themeTitleScale** | 233 | function | 1 | Headline size on top of the one the font needs. |
+| **themeTemplate** | 236 | function | 1 | The template with the owner's fonts, for templateFontCss. |
+| **themeCss** | 268 | function | 1 | CSS of the changed settings; empty when nothing was changed. |
+
+### lib/design/video.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **youtubeId** | 2 | function | 1 | Video id from any form of a YouTube address; null for everything else. |
+
 ## orders — Заказы
 
 ### app/(shop)/order/[orderNumber]/page.tsx
@@ -3249,7 +3544,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getRecentlyViewedProducts** | 11 | function | 1 | Resolves full product data for a "recently viewed" id list kept purely in the visitor's own localStorage (no account/DB storage — same gues… |
+| **getRecentlyViewedProducts** | 11 | function | 2 | Resolves full product data for a "recently viewed" id list kept purely in the visitor's own localStorage (no account/DB storage — same gues… |
 
 ### app/admin/customers/page.tsx
 
@@ -3352,7 +3647,7 @@
 |---|--:|---|--:|---|
 | readIds | 7 | function | 2 |  |
 | **recordProductView** | 21 | function | 1 | Records a product view: moves the id to the front, dedupes, caps the list. |
-| **getRecentlyViewedIds** | 34 | function | 1 | Returns recently viewed ids, most-recent-first, excluding the product currently being displayed (no point recommending the page you're on). |
+| **getRecentlyViewedIds** | 34 | function | 2 | Returns recently viewed ids, most-recent-first, excluding the product currently being displayed (no point recommending the page you're on). |
 
 ## reviews — Отзывы и вопросы
 
@@ -3634,14 +3929,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ArticleCard** | 8 | component | 2 |  |
+| **ArticleCard** | 8 | component | 3 |  |
 
 ### lib/shop/articles.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getPublishedArticleCategories** | 25 | function | 1 | Categories that have at least one published article, with counts. |
-| **getPublishedArticles** | 40 | function | 1 |  |
+| **getPublishedArticles** | 40 | function | 2 |  |
 | **getArticleBySlug** | 89 | function | 2 | cache(): the page and its metadata share one read, so a visit is one view. |
 | **getRelatedArticles** | 131 | function | 1 |  |
 
@@ -3765,7 +4060,7 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 34 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **isProxiedMedia** | 26 | function | 35 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
 | **cardThumbUrl** | 42 | function | 1 | The 400px copy stored next to an imported photo, on the local disk or in the S3 bucket (which has no optimizer, so a card would load the or… |
 | **storefrontMediaUrl** | 52 | function | 5 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 68 | function | 3 | Listing/gallery `&lt;Image>` src. |
@@ -4116,7 +4411,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductCard** | 24 | component | 6 |  |
+| **ProductCard** | 24 | component | 8 |  |
 
 ### components/shop/product-description.tsx
 
@@ -4385,8 +4680,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **DesignSection** | 65 | component | 1 |  |
-| TemplateGroup | 203 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
+| **DesignSection** | 66 | component | 1 |  |
+| TemplateGroup | 206 | component | 1 | One group of template cards (niche or base) with mini storefront previews. |
 
 ### components/settings/email-tab.tsx
 
@@ -4504,7 +4799,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 57 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 61 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -4591,7 +4886,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **fillAuditTemplate** | 30 | function | 15 | Fills `{{name}}`-style placeholders in an audit-log dictionary string, e.g. |
-| **auditLog** | 38 | function | 25 | Fire-and-forget audit logging for the admin center. |
+| **auditLog** | 38 | function | 26 | Fire-and-forget audit logging for the admin center. |
 | writeAuditLog | 42 | function | 1 |  |
 | **auditBy** | 82 | function | 39 | auditLog() for the common case: the acting admin is known and the message comes from the `auditLog` dictionary section in that admin's lang… |
 
@@ -4622,7 +4917,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 49 | component | 0 |  |
+| **ShopLayout** | 50 | component | 0 |  |
 
 ### app/(shop)/not-found.tsx
 
@@ -4634,8 +4929,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 106 | function | 0 |  |
-| **HomePage** | 117 | component | 0 |  |
+| **generateMetadata** | 109 | function | 0 |  |
+| **HomePage** | 120 | component | 0 |  |
 
 ### app/error.tsx
 
@@ -4705,7 +5000,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **HomeHeroCarousel** | 13 | component | 2 |  |
+| **HomeHeroCarousel** | 13 | component | 3 |  |
 
 ### components/shop/home-hero.tsx
 
@@ -4743,7 +5038,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **JsonLd** | 5 | component | 7 | Renders a JSON-LD structured-data script for search engines. |
+| **JsonLd** | 5 | component | 8 | Renders a JSON-LD structured-data script for search engines. |
 
 ### components/shop/loading-image.tsx
 
@@ -4795,7 +5090,7 @@
 | TelegramIcon | 26 | component | 1 |  |
 | ViberIcon | 33 | component | 1 |  |
 | TikTokIcon | 40 | component | 1 |  |
-| **formatWorkingHours** | 55 | function | 2 | Groups consecutive days with identical hours into ranges, e.g. |
+| **formatWorkingHours** | 55 | function | 3 | Groups consecutive days with identical hours into ranges, e.g. |
 | **SiteFooter** | 100 | component | 1 |  |
 
 ### components/shop/site-header.tsx
@@ -4992,9 +5287,9 @@
 | toOptions | 441 | function | 1 |  |
 | toShopProduct | 461 | function | 10 |  |
 | **listingNeedsSizeChoice** | 528 | function | 1 | Slims a product down to what a listing card actually renders. |
-| **toListingCard** | 536 | function | 4 |  |
+| **toListingCard** | 536 | function | 5 |  |
 | buildProductSelect | 550 | function | 10 |  |
-| **getCatalogProducts** | 637 | function | 6 |  |
+| **getCatalogProducts** | 637 | function | 9 |  |
 | catalogConditions | 642 | function | 3 | Everything the shopper filtered by; null conditions mean nothing can match. |
 | _getCatalogProducts | 716 | function | 1 |  |
 | filterParams | 785 | function | 2 | Min/max price across the products the price filter actually applies to (same visibility + category scope as getCatalogProducts, minus the p… |
@@ -5005,7 +5300,7 @@
 | _getPriceBounds | 864 | function | 1 |  |
 | **getPopularProducts** | 878 | function | 1 |  |
 | _getPopularProducts | 882 | function | 1 |  |
-| **getProductsByIds** | 904 | function | 2 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
+| **getProductsByIds** | 904 | function | 3 | Fetch a set of visible products by id, preserving the given id order (used by the favorites page which orders by most-recently-added). |
 | hasChoiceOptions | 923 | function | 2 | True when a variant still has at least one purchasable choice axis. |
 | mapVariantRow | 927 | function | 3 |  |
 | **getFeedProducts** | 950 | function | 1 | Bulk data for the Google Merchant Center feed (app/feed/google-merchant.xml). |
@@ -5023,7 +5318,7 @@
 | **getApprovedReviews** | 1261 | function | 2 |  |
 | **getReviewSummary** | 1278 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
 | **getAnsweredQuestions** | 1288 | function | 1 |  |
-| **getShopCategories** | 1302 | function | 5 |  |
+| **getShopCategories** | 1302 | function | 8 |  |
 | _getShopCategories | 1306 | function | 1 |  |
 | **getCategoryAndDescendantIds** | 1429 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
 | _getCategoryAndDescendantIds | 1437 | function | 1 |  |
@@ -5082,21 +5377,21 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **templateFontCss** | 83 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
+| **templateFontCss** | 84 | function | 1 | CSS that hands the template fonts to &lt;body>, so dialogs, the cart drawer and the mobile bar (portals outside the shop wrapper) use them too. |
 
 ### lib/shop/template-layouts.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **templateLayout** | 99 | function | 3 | Null for classic, which has its own header, banner and card. |
+| **templateLayout** | 99 | function | 2 | Null for classic, which has its own header, banner and card. |
 
 ### lib/shop/templates.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **TEMPLATE_IDS** | 833 | function | 1 |  |
-| **isTemplateId** | 835 | function | 0 |  |
-| **getTemplate** | 840 | function | 8 | Resolve a template preset by id, falling back to "classic". |
+| **isTemplateId** | 835 | function | 1 |  |
+| **getTemplate** | 840 | function | 11 | Resolve a template preset by id, falling back to "classic". |
 | **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
 ## admin — Админка: каркас
@@ -5251,7 +5546,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 111 |  |
+| **Button** | 42 | component | 117 |  |
 
 ### components/ui/card.tsx
 
@@ -5269,11 +5564,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **DialogOverlay** | 17 | component | 2 |  |
-| **DialogContent** | 32 | component | 23 |  |
-| **DialogHeader** | 56 | component | 17 |  |
+| **DialogContent** | 32 | component | 24 |  |
+| **DialogHeader** | 56 | component | 18 |  |
 | **DialogFooter** | 70 | component | 11 |  |
-| **DialogTitle** | 84 | component | 24 |  |
-| **DialogDescription** | 99 | component | 14 |  |
+| **DialogTitle** | 84 | component | 25 |  |
+| **DialogDescription** | 99 | component | 15 |  |
 
 ### components/ui/dropdown-menu.tsx
 
@@ -5293,13 +5588,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 75 |  |
+| **Input** | 5 | component | 79 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 60 |  |
+| **Label** | 13 | component | 61 |  |
 
 ### components/ui/popover.tsx
 
@@ -5347,7 +5642,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Switch** | 8 | component | 35 |  |
+| **Switch** | 8 | component | 36 |  |
 
 ### components/ui/table.tsx
 
@@ -5374,7 +5669,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Textarea** | 5 | component | 22 |  |
+| **Textarea** | 5 | component | 23 |  |
 
 ## devops — Сборка, деплой, скрипты
 
@@ -5395,7 +5690,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **moduleOf** | 41 | function | 1 |  |
+| **moduleOf** | 42 | function | 1 |  |
 
 ### scripts/ai-map.mjs
 
@@ -5524,7 +5819,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 13 | hook | 50 | useTransition for admin actions. |
+| **useAdminTransition** | 13 | hook | 51 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 
@@ -5593,7 +5888,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 132 |  |
+| **cn** | 4 | function | 144 |  |
 
 ### lib/uuid.ts
 

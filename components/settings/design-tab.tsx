@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
+import Link from 'next/link'
 import { toast } from '@/lib/admin-toast'
 import {
   Store,
@@ -63,7 +64,7 @@ import {
 import type { SectionProps } from './settings-types'
 
 export function DesignSection({ data, setData, t }: SectionProps) {
-  const { locale, canWrite } = useAdminI18n()
+  const { dict, locale, canWrite } = useAdminI18n()
   const canEdit = canWrite('settings')
   const nicheTemplates = TEMPLATES.filter((tpl) => tpl.niche)
   const baseTemplates = TEMPLATES.filter((tpl) => !tpl.niche)
@@ -72,7 +73,9 @@ export function DesignSection({ data, setData, t }: SectionProps) {
       <div className="flex flex-col gap-4">
         <div>
           <h2 className="text-base font-semibold text-foreground">{t.templateTitle}</h2>
-          <p className="text-sm text-muted-foreground">{t.templateDesc}</p>
+          <p className="text-sm text-muted-foreground">
+            {t.templateDesc} <Link href="/admin/design" className="font-medium text-primary underline">{dict.navItems.design}</Link>
+          </p>
         </div>
         {nicheTemplates.length > 0 && (
           <TemplateGroup

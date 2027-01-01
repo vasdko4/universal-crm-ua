@@ -25,7 +25,9 @@ export async function POST(request: NextRequest) {
   const csrf = csrfCheck(request)
   if (csrf) return csrf
   const admin =
-    (await getAdminUserWithWritePermission('products')) ?? (await getAdminUserWithWritePermission('settings'))
+    (await getAdminUserWithWritePermission('products')) ??
+    (await getAdminUserWithWritePermission('settings')) ??
+    (await getAdminUserWithWritePermission('design'))
   if (!admin) {
     return NextResponse.json({ error: 'Доступ запрещён' }, { status: 403 })
   }

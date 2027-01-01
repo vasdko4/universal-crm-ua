@@ -111,6 +111,14 @@ A template = palette + fonts + texts on top of one of 7 art directions
   (admin settings win).
 - `tests/templates.test.ts` enforces AA contrast for every palette.
 
+- Constructor (`/admin/design`, permission `design`): everything is described by data
+  in `lib/design/` and drawn by one form (`components/design/inputs.tsx`). A new home
+  block = its definition in `blocks.ts` + `starterBlock` in `presets.ts` + a component
+  in `components/shop/blocks/`. Changes on top of a template: `theme.ts` (`themeCss` is
+  empty for an untouched one; colours are shifted to stay AA, tested). `getDesign()` is
+  the only way pages read the design. Versions are rows of `design_versions` (`draft`,
+  `live`, `old`); the draft is seen only with `?design-preview=1` by staff with the
+  permission, and only that answer may be framed (`proxy.ts`).
 - Discount wheel (`/admin/modal-ads/wheel`): look per template in
   `lib/shop/wheel-looks.ts` (rim, colouring, emblem, headline), window per art
   direction in `app/(shop)/wheel.css`, rules in `lib/shop/wheel.ts`. The server
