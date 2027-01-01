@@ -7,13 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { canHideContent, pageKind } from '@/lib/design/pages'
 import { BLOCK_DEFS, BLOCK_GROUPS, fitsPage, MAX_BLOCKS, newId, type Block, type BlockType } from '@/lib/design/blocks'
 import type { BlockStats } from '@/lib/design/clicks'
-import { PRESETS, starterBlock } from '@/lib/design/presets'
+import { PRESETS, starterBlock, type Preset } from '@/lib/design/presets'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { cn } from '@/lib/utils'
 
 const iconButton = 'flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30'
 
-export function BlockList({ blocks, page, picked, disabled, custom, stats, empty, onPick, onChange, onReset }: {
+export function BlockList({ blocks, page, picked, disabled, custom, stats, empty, onPick, onChange, onPreset, onReset }: {
   blocks: Block[]
   /** 'home' or a key of lib/design/pages.ts. */
   page: string
@@ -26,6 +26,8 @@ export function BlockList({ blocks, page, picked, disabled, custom, stats, empty
   empty: string[]
   onPick: (id: string) => void
   onChange: (blocks: Block[], picked?: string) => void
+  /** A ready home page, for some trades with a template and settings of other pages. */
+  onPreset: (preset: Preset) => void
   onReset: () => void
 }) {
   const { dict, locale } = useAdminI18n()
@@ -132,7 +134,7 @@ export function BlockList({ blocks, page, picked, disabled, custom, stats, empty
               {PRESETS.map((p) => (
                 <ChoiceCard key={p.id} title={p.label[lang]} text={p.about[lang]} onClick={() => {
                   setDialog(null)
-                  onChange(p.build(), '')
+                  onPreset(p)
                 }} />
               ))}
             </div>

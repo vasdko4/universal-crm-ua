@@ -1,4 +1,5 @@
 import { sanitizeSearch } from '@/lib/api/helpers'
+import { sideLabel, sideOfFacet } from '@/lib/shop/dimensions'
 
 /**
  * Split a shopper query into AND-tokens.
@@ -82,14 +83,31 @@ const FACET_LABEL_RU: Record<string, string> = {
   материал: 'Материал',
 }
 
+/** More filters for a furniture shop, shown only when the owner switches them on in the constructor. */
+const FURNITURE_FACETS: readonly (readonly [uk: string, ru: string])[] = [
+  ['Матеріал фасаду', 'Материал фасада'], ['Матеріал корпусу', 'Материал корпуса'], ['Матеріал оббивки', 'Материал обивки'],
+  ['Матеріал каркаса', 'Материал каркаса'], ['Матеріал стільниці', 'Материал столешницы'], ['Матеріал ніжок', 'Материал ножек'],
+  ['Колір корпусу', 'Цвет корпуса'], ['Колір фасаду', 'Цвет фасада'], ['Колір оббивки', 'Цвет обивки'],
+  ['Стиль', 'Стиль'], ['Форма', 'Форма'], ['Призначення', 'Назначение'],
+  ['Кількість місць', 'Количество мест'], ['Кількість дверей', 'Количество дверей'], ['Кількість ящиків', 'Количество ящиков'],
+  ['Кількість полиць', 'Количество полок'], ['Тип дверей', 'Тип дверей'], ['Спальне місце', 'Спальное место'],
+  ['Механізм трансформації', 'Механизм трансформации'], ['Наповнювач', 'Наполнитель'],
+]
+export const FURNITURE_KEYS: readonly string[] = [...new Set(FURNITURE_FACETS.flat().map((n) => n.toLowerCase()))]
+
 export function facetLabel(name: string, locale: 'uk' | 'ru' = 'uk'): string {
   const key = name.trim().toLowerCase()
+  const side = sideOfFacet(key)
+  if (side) return sideLabel(side, locale)
+  const furniture = FURNITURE_FACETS.find((pair) => pair.some((n) => n.toLowerCase() === key))
+  if (furniture) return furniture[locale === 'ru' ? 1 : 0]
   const map = locale === 'ru' ? FACET_LABEL_RU : FACET_LABEL_UK
   return map[key] ?? name
 }
 
 export function isFacetKey(name: string): boolean {
-  return FACET_KEYS.includes(name.trim().toLowerCase() as (typeof FACET_KEYS)[number])
+  const key = name.trim().toLowerCase()
+  return (FACET_KEYS as readonly string[]).includes(key) || FURNITURE_KEYS.includes(key) || sideOfFacet(key) !== undefined
 }
 
 // Values may hold the separators themselves ("2,5 кВт").

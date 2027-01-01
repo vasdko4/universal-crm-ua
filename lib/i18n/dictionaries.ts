@@ -161,6 +161,13 @@ export type Dictionary = {
     promoNoEndDate: string
     cancel: string
     noDescription: string
+    cm: string
+    sizesTitle: string
+    fitTitle: string
+    fitHint: string
+    fitYes: string
+    fitPart: string
+    fitNo: string
     rating: string
     yourName: string
     yourNamePlaceholder: string
@@ -275,6 +282,8 @@ export type Dictionary = {
     requisitesManagerContact: string
     comment: string
     commentPlaceholder: string
+    services: string
+    servicesHint: string
     placeOrder: string
     submitting: string
     terms: string
@@ -837,6 +846,13 @@ const uk: Dictionary = {
     promoNoEndDate: 'Акція діє безстроково',
     cancel: 'Скасувати',
     noDescription: 'Опис відсутній.',
+    cm: 'см',
+    sizesTitle: 'Розміри',
+    fitTitle: 'Чи поміститься у вас?',
+    fitHint: 'Впишіть, скільки місця маєте. Можна не все.',
+    fitYes: 'Поміститься',
+    fitPart: 'За вказаними розмірами поміститься',
+    fitNo: 'Не поміститься, завеликі:',
     rating: 'Оцінка',
     yourName: "Ім'я",
     yourNamePlaceholder: "Ваше ім'я",
@@ -951,6 +967,8 @@ const uk: Dictionary = {
     requisitesManagerContact: 'Менеджер звʼяжеться з вами найближчим часом, щоб уточнити деталі оплати',
     comment: 'Коментар до замовлення',
     commentPlaceholder: 'Додаткова інформація для менеджера',
+    services: 'Додаткові послуги',
+    servicesHint: 'До суми замовлення не входять: вартість і час підтвердить менеджер.',
     placeOrder: 'Підтвердити замовлення',
     submitting: 'Оформлюємо…',
     terms: 'Натискаючи кнопку, ви погоджуєтесь з умовами обробки замовлення',
@@ -1511,6 +1529,13 @@ const ru: Dictionary = {
     promoNoEndDate: 'Акция действует бессрочно',
     cancel: 'Отмена',
     noDescription: 'Описание отсутствует.',
+    cm: 'см',
+    sizesTitle: 'Размеры',
+    fitTitle: 'Поместится ли у вас?',
+    fitHint: 'Впишите, сколько места есть. Можно не всё.',
+    fitYes: 'Поместится',
+    fitPart: 'По указанным размерам поместится',
+    fitNo: 'Не поместится, слишком большие:',
     rating: 'Оценка',
     yourName: 'Имя',
     yourNamePlaceholder: 'Ваше имя',
@@ -1625,6 +1650,8 @@ const ru: Dictionary = {
     requisitesManagerContact: 'Менеджер свяжется с вами в ближайшее время, чтобы уточнить детали оплаты',
     comment: 'Комментарий к заказу',
     commentPlaceholder: 'Дополнительная информация для менеджера',
+    services: 'Дополнительные услуги',
+    servicesHint: 'В сумму заказа не входят: стоимость и время подтвердит менеджер.',
     placeOrder: 'Подтвердить заказ',
     submitting: 'Оформляем…',
     terms: 'Нажимая кнопку, вы соглашаетесь с условиями обработки заказа',

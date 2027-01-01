@@ -112,13 +112,13 @@ export default async function CategoryPage({
     perPage: 24,
     locale,
   }
+  const { shop } = await getDesign()
   const [{ items, total, page, perPage }, priceBounds, facets, categories] = await Promise.all([
     getCatalogProducts(catalogParams),
     getPriceBounds(catalogParams),
-    getCatalogFacets(catalogParams),
+    getCatalogFacets({ ...catalogParams, furniture: shop.ctFurniture === true }),
     getShopCategories(locale),
   ])
-  const { shop } = await getDesign()
   const childCategories = categories.filter((c) => c.parentId === categoryId)
 
   // Product listing structured data helps this category surface in search.

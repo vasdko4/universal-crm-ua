@@ -94,6 +94,25 @@ describe.skipIf(!live.available)('storefront and payment reads on a live databas
     await pool.query('UPDATE products SET price = $1 WHERE id IN (5, 6)', [before])
   })
 
+  it('furniture sizes are filtered by range, and offered only where asked', async () => {
+    const { getCatalogFacets, getCatalogProducts } = await import('@/lib/shop/queries')
+    await pool.query(`INSERT INTO product_characteristics (product_id, name, value) VALUES
+      (5, 'Ширина', '75 см'), (6, 'Ширина, мм', '800'), (7, 'Габарити (ШхВхГ)', '200х90х95 см'), (8, 'Ширина сидіння', '70 см'), (5, 'Стиль', 'Лофт'), (6, 'Стиль', 'Лофт')`)
+    const found = async (...charFilters: { name: string; value: string }[]) =>
+      (await getCatalogProducts({ charFilters })).items.map((p) => p.id).sort()
+    expect(await found({ name: 'Ширина', value: '60–80 см' })).toEqual([5, 6])
+    expect(await found({ name: 'Ширина', value: '60–80 см' }, { name: 'Ширина', value: '160–200 см' })).toEqual([5, 6, 7])
+    expect(await found({ name: 'Ширина', value: '60–80 см' }, { name: 'Висота', value: '80–100 см' })).toEqual([])
+    const names = async (furniture: boolean) => (await getCatalogFacets({ furniture })).map((f) => f.name)
+    expect((await names(true)).slice(0, 3)).toEqual(['Ширина', 'Висота', 'Глибина'])
+    expect(await names(true)).toContain('Стиль')
+    expect(await names(false)).not.toEqual(expect.arrayContaining(['Ширина']))
+    expect(await names(false)).not.toContain('Стиль')
+    const width = (await getCatalogFacets({ furniture: true, charFilters: [{ name: 'Ширина', value: '60–80 см' }] })).find((f) => f.name === 'Ширина')
+    expect(width?.values).toEqual([{ value: '60–80 см', count: 2 }, { value: '160–200 см', count: 1 }])
+    await pool.query(`DELETE FROM product_characteristics WHERE name ~ '^(Шир|Габ|Стиль)'`)
+  })
+
   it('a promotion badge promises only what the product alone gets', async () => {
     const { attachPromoBadges, getProductsByIds } = await import('@/lib/shop/queries')
     await pool.query('DELETE FROM promotions')

@@ -112,7 +112,7 @@ export function CheckoutFlow({
   initialName?: string
   initialEmail?: string
   /** Words of the owner from the constructor; `trust` null = no phrases under the button, empty = the usual ones. */
-  texts: { delivery: string; payment: string; trust: string[] | null }
+  texts: { delivery: string; payment: string; trust: string[] | null; services: string[] }
 }) {
   const router = useRouter()
   const { dict, locale } = useI18n()
@@ -307,6 +307,7 @@ export function CheckoutFlow({
     setPhone(formatUaPhoneInput(raw))
   }
   const [note, setNote] = useState('')
+  const [services, setServices] = useState<string[]>([])
 
   // Logged-in customers never type their email: it is taken from the account
   // and the field is hidden. The session loads asynchronously, so adjust the
@@ -732,7 +733,8 @@ export function CheckoutFlow({
           deliveryWarehouseRef: isNova ? warehouse?.ref : undefined,
           deliveryAddress: isCourier ? courierAddress.trim() : undefined,
           paymentMethod: payment,
-          note: note.trim() || undefined,
+          // The staff read the same note, so the chosen services stand first in it.
+          note: [services.length > 0 && `${t.services}: ${services.join('; ')}`, note.trim()].filter(Boolean).join('\n') || undefined,
           promoCode: applied?.code || undefined,
           items: items.map((i) => ({ productId: i.id, quantity: i.quantity, variantId: i.variantId ?? undefined })),
           cartToken: cartTokenRef.current || undefined,
@@ -1310,6 +1312,22 @@ export function CheckoutFlow({
                 </div>
               ))}
           </div>
+
+          {texts.services.length > 0 && (
+            <fieldset className="mt-4 rounded-xl border border-border px-4 pb-3">
+              <legend className="px-1 text-sm font-medium text-foreground">{t.services}</legend>
+              {texts.services.map((name) => (
+                <label key={name} className="flex cursor-pointer items-center gap-3 py-1.5 text-sm text-foreground">
+                  <input
+                    type="checkbox" checked={services.includes(name)} className="size-4 shrink-0 accent-primary"
+                    onChange={(e) => setServices(texts.services.filter((s) => (s === name ? e.target.checked : services.includes(s))))}
+                  />
+                  {name}
+                </label>
+              ))}
+              <p className="mt-1 text-xs text-muted-foreground">{t.servicesHint}</p>
+            </fieldset>
+          )}
 
           <div className="mt-4">
             <Field label={t.comment}>
