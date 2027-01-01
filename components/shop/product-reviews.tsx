@@ -162,8 +162,12 @@ export function ProductReviews({
             <div className="flex flex-wrap gap-2">
               {photos.map((p, i) => (
                 <div key={p.preview} className="relative size-20 overflow-hidden rounded-lg border border-border bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a local file, not yet on the server */}
-                  <img src={p.preview} alt={p.file.name} className="size-full object-contain" />
+                  <div
+                    role="img"
+                    aria-label={p.file.name}
+                    className="size-full bg-contain bg-center bg-no-repeat"
+                    style={{ backgroundImage: `url("${p.preview}")` }}
+                  />
                   <button
                     type="button"
                     onClick={() => removePhoto(i)}

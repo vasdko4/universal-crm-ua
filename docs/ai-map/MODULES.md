@@ -22,7 +22,7 @@
 | [cart](#cart) | 15 | 4119 | 59 | abandoned_carts | i18n, storefront, ui, shared, db, auth и ещё 13 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3016 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 8 |
-| [reviews](#reviews) | 16 | 2229 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
+| [reviews](#reviews) | 16 | 2233 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
 | [content](#content) | 21 | 3369 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 6 |
 | [media](#media) | 18 | 1679 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
 | [catalog](#catalog) | 66 | 12099 | 182 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, shared, storefront, db, auth и ещё 16 |
@@ -645,7 +645,7 @@
 | [feedback/feedback-manager.tsx](../../components/feedback/feedback-manager.tsx) | 614 | 9 |  |
 | [shop/google-reviews-optin.tsx](../../components/shop/google-reviews-optin.tsx) | 80 | 2 |  |
 | [shop/product-questions.tsx](../../components/shop/product-questions.tsx) | 95 | 1 |  |
-| [shop/product-reviews.tsx](../../components/shop/product-reviews.tsx) | 259 | 3 |  |
+| [shop/product-reviews.tsx](../../components/shop/product-reviews.tsx) | 263 | 3 |  |
 | [shop/template-preview.tsx](../../components/shop/template-preview.tsx) | 261 | 4 |  |
 | [shop/review-photos.ts](../../lib/shop/review-photos.ts) | 7 | 2 |  |
 | [shop/review-summary.ts](../../lib/shop/review-summary.ts) | 22 | 1 | How many of the newest approved reviews the product page lists. |
