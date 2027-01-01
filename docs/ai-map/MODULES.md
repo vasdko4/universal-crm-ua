@@ -21,7 +21,7 @@
 | [notifications](#notifications) | 21 | 2407 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, design и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4187 | 60 | abandoned_carts | storefront, i18n, ui, shared, db, design и ещё 14 |
-| [staff-bot](#staff-bot) | 18 | 1788 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
+| [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1367 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5800 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 31 | 7306 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
@@ -578,7 +578,7 @@
 | [settings/telegram-setup.tsx](../../components/settings/telegram-setup.tsx) | 214 | 1 |  |
 | [components/telegram-link.tsx](../../components/telegram-link.tsx) | 78 | 1 |  |
 | [bot/access.ts](../../lib/bot/access.ts) | 83 | 9 |  |
-| [bot/api.ts](../../lib/bot/api.ts) | 39 | 3 |  |
+| [bot/api.ts](../../lib/bot/api.ts) | 41 | 3 |  |
 | [bot/chats.ts](../../lib/bot/chats.ts) | 89 | 6 |  |
 | [bot/marketing.ts](../../lib/bot/marketing.ts) | 113 | 8 |  |
 | [bot/notify.ts](../../lib/bot/notify.ts) | 75 | 6 |  |

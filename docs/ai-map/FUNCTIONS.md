@@ -2839,7 +2839,7 @@
 |---|--:|---|--:|---|
 | **botToken** | 6 | function | 6 |  |
 | **callBot** | 11 | function | 14 | `error` is Telegram's own words, or 'network'. |
-| **sendTo** | 27 | function | 3 | News the person did not ask for: without a sound in their quiet hours. |
+| **sendTo** | 29 | function | 3 | News the person did not ask for: without a sound in their quiet hours. |
 
 ### lib/bot/chats.ts
 
