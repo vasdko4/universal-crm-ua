@@ -21,7 +21,7 @@
 | [cron](#cron) | 9 | 889 | 23 | cron_jobs | db, ui, i18n, system, security, auth и ещё 6 |
 | [cart](#cart) | 15 | 4143 | 60 | abandoned_carts | i18n, storefront, ui, shared, db, design и ещё 14 |
 | [chat](#chat) | 16 | 1325 | 52 | chat_messages, chat_operators, chat_telegram_messages, chat_threads | shared, ui, settings, i18n, db, system и ещё 4 |
-| [design](#design) | 60 | 5543 | 235 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
+| [design](#design) | 60 | 5544 | 235 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 31 | 7289 | 112 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, db, storefront, security и ещё 13 |
 | [customers](#customers) | 30 | 3023 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, ui, shared, storefront, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2233 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 5 |
@@ -620,7 +620,7 @@
 | [blocks/trust-blocks.tsx](../../components/shop/blocks/trust-blocks.tsx) | 151 | 6 |  |
 | [blocks/video-player.tsx](../../components/shop/blocks/video-player.tsx) | 29 | 1 |  |
 | [design/blocks.ts](../../lib/design/blocks.ts) | 428 | 17 |  |
-| [design/clicks.ts](../../lib/design/clicks.ts) | 34 | 3 |  |
+| [design/clicks.ts](../../lib/design/clicks.ts) | 35 | 3 |  |
 | [design/code.ts](../../lib/design/code.ts) | 62 | 6 | CSS written by the owner. It goes to the page as it is, so what could leave the style sheet or call another site is refused, not repaired: the owner sees the reason in the editor and the shop keeps w… |
 | [design/color.ts](../../lib/design/color.ts) | 72 | 11 | Colour maths of the constructor: every colour the owner picks must stay readable. |
 | [design/config.ts](../../lib/design/config.ts) | 85 | 2 |  |

@@ -12,7 +12,8 @@ export const cleanIds = (raw: unknown): string[] =>
 
 /** One visit of a page; ids are checked against the design by the caller. */
 export async function countBlocks(seen: string[], pressed: string[]): Promise<void> {
-  const ids = [...new Set([...seen, ...pressed])].sort()
+  // One order for everybody: two visitors at once must not wait for each other's rows.
+  const ids = [...new Set([...seen, ...pressed])].sort((a, b) => a.localeCompare(b))
   if (ids.length === 0) return
   await pool.query(
     `INSERT INTO design_clicks (block_id, day, views, clicks)

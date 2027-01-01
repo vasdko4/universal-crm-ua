@@ -3176,7 +3176,7 @@
 |---|--:|---|--:|---|
 | **cleanIds** | 10 | function | 1 |  |
 | **countBlocks** | 14 | function | 1 | One visit of a page; ids are checked against the design by the caller. |
-| **readBlockStats** | 26 | function | 1 | The last month; a database without the table yet has no numbers. |
+| **readBlockStats** | 27 | function | 1 | The last month; a database without the table yet has no numbers. |
 
 ### lib/design/code.ts
 
