@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { Loader2, Package, Search, ShoppingCart } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -49,7 +50,9 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
         .then((found) => {
           if (seq.current === current) setResults(found)
         })
-        .catch(() => {})
+        .catch(() => {
+          if (seq.current === current) toast.error(dict.common.actionFailed)
+        })
         .finally(() => {
           if (seq.current === current) setLoading(false)
         })

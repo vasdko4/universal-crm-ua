@@ -17,9 +17,10 @@ type Entry = MetadataRoute.Sitemap[number]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Honor the same global "hide from search engines" switch as robots.txt
-  // and the Merchant feed — and fail closed when settings can't be read.
+  // and the Merchant feed. Unreadable settings are a 500, see robots.ts.
   const s = await getStoreSettingsOrNull()
-  if (s == null || s.seo?.indexingEnabled === false) return []
+  if (s == null) throw new Error('Store settings are unreadable')
+  if (s.seo?.indexingEnabled === false) return []
   const now = new Date()
   // Uses the domain configured in store settings (falls back to env/auto).
   const base = await getCanonicalSiteUrl()
@@ -48,11 +49,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bilingual('/articles', { lastModified: now, changeFrequency: 'weekly', priority: 0.6 }),
   ]
 
+  // A failed read throws: search engines keep the previous sitemap on a 500,
+  // while a shorter one tells them the missing pages are gone.
   const [products, categories, articleRows, pageRows] = await Promise.all([
-    getSitemapProducts().catch(() => []),
-    getSitemapCategories().catch(() => []),
-    getSitemapArticles().catch(() => []),
-    getSitemapPages().catch(() => []),
+    getSitemapProducts(),
+    getSitemapCategories(),
+    getSitemapArticles(),
+    getSitemapPages(),
   ])
 
   const categoryRoutes: MetadataRoute.Sitemap = categories.flatMap((c) =>

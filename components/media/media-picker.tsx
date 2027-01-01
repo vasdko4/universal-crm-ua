@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Image from 'next/image'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
+import { toast } from 'sonner'
 import { Images, Loader2, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,7 +39,7 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
         setItems(page.items)
         setHasMore(page.hasMore)
       })
-      .catch(() => {})
+      .catch(() => toast.error(dict.common.actionFailed))
       .finally(() => {
         if (seq.current === current) setLoading(false)
       })

@@ -36,6 +36,7 @@ export default async function SignInPage() {
     <SignInForm
       storeName={settings?.storeName ?? dict.sidebar.adminCenter}
       copy={dict.signIn}
+      actionFailedText={dict.common.actionFailed}
       initialNeedsOtp={Boolean(user && !twoFaOk)}
     />
   )

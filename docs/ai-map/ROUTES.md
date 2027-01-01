@@ -145,7 +145,7 @@
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
 | /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:74](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L74) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
-| /product/[slug] | **нет** | categories, delivery_methods, order_items, orders, payment_gateways, payment_methods и ещё 9 | [[slug]/page.tsx:138](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L138) |
+| /product/[slug] | **нет** | categories, delivery_methods, order_items, orders, payment_gateways, payment_methods и ещё 9 | [[slug]/page.tsx:140](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L140) |
 | /promotions | **нет** | order_items, orders, product_characteristics, product_group_items, product_variants, products и ещё 2 | [promotions/page.tsx:59](../../app/%28shop%29/promotions/page.tsx#L59) |
 | /setup | **нет** | user | [setup/page.tsx:16](../../app/setup/page.tsx#L16) |
 | /sign-in | `getAdminUser`, `staffTwoFactorSatisfied` | store_settings, user | [sign-in/page.tsx:21](../../app/sign-in/page.tsx#L21) |
@@ -372,8 +372,8 @@
 | npSearchWarehouses | `assertPermission('delivery')` | — | [actions/settings.ts:159](../../app/actions/settings.ts#L159) |
 | getPaymentMethods | `assertPermission('payments')` | — | [actions/settings.ts:193](../../app/actions/settings.ts#L193) |
 | updatePaymentMethod | `assertWritePermission('payments')` | payment_methods | [actions/settings.ts:208](../../app/actions/settings.ts#L208) |
-| isSetupNeeded | **нет** | — | [actions/setup.ts:67](../../app/actions/setup.ts#L67) |
-| runSetup | `authorizeSetupToken` | delivery_methods, store_settings, user | [actions/setup.ts:121](../../app/actions/setup.ts#L121) |
+| isSetupNeeded | **нет** | — | [actions/setup.ts:69](../../app/actions/setup.ts#L69) |
+| runSetup | `authorizeSetupToken` | delivery_methods, store_settings, user | [actions/setup.ts:124](../../app/actions/setup.ts#L124) |
 | checkPhoneAvailable | `isRateLimited('phone-available')` | — | [actions/shop-auth.ts:59](../../app/actions/shop-auth.ts#L59) |
 | finalizeCustomerRole | `getShopUser` | user | [actions/shop-auth.ts:76](../../app/actions/shop-auth.ts#L76) |
 | sendEmailVerification | `getShopUser`, `isRateLimited('email-verify-req')` | user, verification | [actions/shop-auth.ts:100](../../app/actions/shop-auth.ts#L100) |

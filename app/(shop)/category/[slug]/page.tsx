@@ -26,7 +26,7 @@ export async function generateMetadata({
   const { slug } = await params
   if (!slug) notFound()
   const locale = await getLocale()
-  const category = await loadCategory(slug, locale).catch(() => null)
+  const category = await loadCategory(slug, locale)
   if (!category) notFound()
   const sp = await searchParams
   const get = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]) as string | undefined

@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { getAuth } from '@/lib/auth'
 import { pool } from '@/lib/db'
+import { getConnectionString } from '@/lib/db/config'
+import { meansNotInstalled } from '@/lib/db/not-installed'
 import { revalidateTag } from 'next/cache'
 import { normalizeOrigin } from '@/lib/seo'
 import { TEMPLATES } from '@/lib/shop/templates'
@@ -66,12 +68,13 @@ ON CONFLICT ("slug") DO NOTHING;
 
 export async function isSetupNeeded(): Promise<boolean> {
   try {
-    const res = await pool.query('SELECT COUNT(*)::int AS c FROM "user"')
-    return (res.rows[0]?.c ?? 0) === 0
-  } catch {
-    // If the query fails (e.g. schema missing) the app is not usable anyway;
-    // treat as "needs setup" so the wizard surfaces a clear message.
-    return true
+    const res = await pool.query('SELECT EXISTS (SELECT 1 FROM "user") AS installed')
+    return !res.rows[0]?.installed
+  } catch (e) {
+    // No database or no tables yet: the wizard explains what to do. An outage
+    // of a working shop goes to the error page instead.
+    if (meansNotInstalled(e, Boolean(getConnectionString()))) return true
+    throw e
   }
 }
 

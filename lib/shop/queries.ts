@@ -1,3 +1,4 @@
+import { toRowId } from '@/lib/shop/row-id'
 import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { singleFlight } from '@/lib/cache/single-flight'
@@ -1506,13 +1507,10 @@ export function getCategoryBySlug(slug: string, locale: Locale = 'uk') {
  * so old /category/123 links keep working.
  */
 export async function getCategoryBySlugOrId(param: string, locale: Locale = 'uk') {
-  const bySlug = await getCategoryBySlug(param, locale).catch(() => null)
+  const bySlug = await getCategoryBySlug(param, locale)
   if (bySlug) return bySlug
-  const id = Number(param)
-  if (Number.isInteger(id) && id > 0) {
-    return getCategoryById(id, locale).catch(() => null)
-  }
-  return null
+  const id = toRowId(param)
+  return id ? getCategoryById(id, locale) : null
 }
 
 /** Minimal product rows for building the sitemap (id + last modified). */

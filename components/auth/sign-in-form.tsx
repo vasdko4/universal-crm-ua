@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
+import { authCallFailed } from '@/lib/shop/action-failed'
 import { currentUserRequiresTwoFactor, verifyStaffTwoFactorLogin } from '@/app/actions/staff-2fa'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,10 +15,12 @@ import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 export function SignInForm({
   storeName,
   copy,
+  actionFailedText,
   initialNeedsOtp = false,
 }: {
   storeName: string
   copy: AdminDictionary['signIn']
+  actionFailedText: string
   initialNeedsOtp?: boolean
 }) {
   const router = useRouter()
@@ -33,13 +36,21 @@ export function SignInForm({
     setError(null)
     setLoading(true)
 
-    const { error } = await authClient.signIn.email({ email, password })
+    const { error } = await authClient.signIn.email({ email, password }).catch(authCallFailed)
     if (error) {
       setLoading(false)
-      setError(error.status === 429 ? copy.tooMany : copy.invalid)
+      if (error.status === 0) setError(actionFailedText)
+      else setError(error.status === 429 ? copy.tooMany : copy.invalid)
       return
     }
-    if (await currentUserRequiresTwoFactor()) {
+    // null: the answer was lost. The admin layout asks for the code anyway.
+    const requires = await currentUserRequiresTwoFactor().catch(() => null)
+    if (requires === null) {
+      setLoading(false)
+      setError(actionFailedText)
+      return
+    }
+    if (requires) {
       setNeedsOtp(true)
       setLoading(false)
       return
@@ -53,7 +64,7 @@ export function SignInForm({
     e.preventDefault()
     setError(null)
     setLoading(true)
-    const res = await verifyStaffTwoFactorLogin(otp)
+    const res = await verifyStaffTwoFactorLogin(otp).catch(() => ({ ok: false as const, error: actionFailedText }))
     setLoading(false)
     if (!res.ok) {
       setError(res.error ?? copy.invalid)

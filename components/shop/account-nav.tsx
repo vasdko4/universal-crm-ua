@@ -13,6 +13,7 @@ import {
   TicketPercent,
   User,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { authClient } from '@/lib/auth-client'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath, stripLocalePrefix } from '@/lib/i18n/config'
@@ -49,7 +50,12 @@ export function AccountNav({ isAdmin = false }: { isAdmin?: boolean }) {
     exact ? current === href : current === href || current.startsWith(href + '/')
 
   async function logout() {
-    await authClient.signOut()
+    try {
+      await authClient.signOut()
+    } catch {
+      toast.error(dict.account.genericError)
+      return
+    }
     router.push(lp('/'))
     router.refresh()
   }
