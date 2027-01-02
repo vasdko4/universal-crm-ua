@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { CONSENT_COOKIE, readConsentCookie } from '@/lib/shop/consent'
+import { adsItemId } from '@/lib/shop/ads-item-id'
 
 declare global {
   interface Window {
@@ -15,7 +16,9 @@ declare global {
 const isValidAdsId = (id: string) => /^AW-\w+$/.test(id)
 const isValidGaId = (id: string) => /^G-\w+$/.test(id)
 
-type CartItem = { id: number; name: string; price: number; quantity: number; sku?: string | null }
+type CartItem = { id: number; variantId?: number | null; name: string; price: number; quantity: number }
+
+const itemId = (item: CartItem) => adsItemId(item.id, item.variantId)
 
 // Dynamic remarketing "page type" Google Ads expects in the `ecomm_pagetype`
 // parameter — lets Shopping/Display remarketing show the exact products a
@@ -129,10 +132,10 @@ function fireGtagEvent(name: string, params: Record<string, unknown>) {
 // GA4/Ads event params. Google's classic dynamic remarketing tag reads these
 // off the same dataLayer pushes gtag() makes, so no separate tag/script is
 // needed — see https://support.google.com/google-ads/answer/6053288.
-function ecommParams(pagetype: EcommPageType, prodIds?: (string | number)[], totalValue?: number) {
+function ecommParams(pagetype: EcommPageType, prodIds?: string[], totalValue?: number) {
   return {
     ecomm_pagetype: pagetype,
-    ...(prodIds && prodIds.length ? { ecomm_prodid: prodIds.map(String) } : {}),
+    ...(prodIds && prodIds.length ? { ecomm_prodid: prodIds } : {}),
     ...(totalValue != null ? { ecomm_totalvalue: totalValue } : {}),
   }
 }
@@ -144,9 +147,9 @@ export function trackViewItem(gaId: string | undefined, item: CartItem, currency
     currency,
     value: item.price,
     items: [
-      { item_id: item.sku || String(item.id), item_name: item.name, price: item.price, quantity: 1 },
+      { item_id: itemId(item), item_name: item.name, price: item.price, quantity: 1 },
     ],
-    ...ecommParams('product', [item.sku || item.id]),
+    ...ecommParams('product', [itemId(item)]),
   })
 }
 
@@ -158,13 +161,13 @@ export function trackAddToCart(gaId: string | undefined, item: CartItem, currenc
     value: item.price * item.quantity,
     items: [
       {
-        item_id: item.sku || String(item.id),
+        item_id: itemId(item),
         item_name: item.name,
         price: item.price,
         quantity: item.quantity,
       },
     ],
-    ...ecommParams('cart', [item.sku || item.id]),
+    ...ecommParams('cart', [itemId(item)]),
   })
 }
 
@@ -183,14 +186,14 @@ export function trackBeginCheckout(
     currency,
     value,
     items: ga4Items(items),
-    ...ecommParams('cart', items.map((i) => i.sku || i.id), value),
+    ...ecommParams('cart', items.map((i) => itemId(i)), value),
   })
 }
 
 // Shared GA4 item mapping used by the e-commerce events below.
 function ga4Items(items: CartItem[]) {
   return items.map((it) => ({
-    item_id: it.sku || String(it.id),
+    item_id: itemId(it),
     item_name: it.name,
     price: it.price,
     quantity: it.quantity,
@@ -218,7 +221,7 @@ export function trackAddShippingInfo(
     items: ga4Items(items),
     ...ecommParams(
       'cart',
-      items.map((i) => i.sku || i.id),
+      items.map((i) => itemId(i)),
       value,
     ),
   })
@@ -246,7 +249,7 @@ export function trackAddPaymentInfo(
     items: ga4Items(items),
     ...ecommParams(
       'cart',
-      items.map((i) => i.sku || i.id),
+      items.map((i) => itemId(i)),
       value,
     ),
   })
@@ -335,14 +338,14 @@ export function GoogleAdsPurchase({
           value,
           currency,
           items: (items ?? []).map((it) => ({
-            item_id: it.sku || String(it.id),
+            item_id: itemId(it),
             item_name: it.name,
             price: it.price,
             quantity: it.quantity,
           })),
           ...ecommParams(
             'purchase',
-            (items ?? []).map((it) => it.sku || it.id),
+            (items ?? []).map((it) => itemId(it)),
             value,
           ),
         })

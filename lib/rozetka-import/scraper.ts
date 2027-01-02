@@ -24,7 +24,7 @@
 
 import { decodeHtmlEntities } from '@/lib/html-entities'
 import { fetchWithTimeout } from '@/lib/http'
-import { readCappedText, slugify, toSafePrice, honestOldPrice } from '@/lib/prom-import/scraper'
+import { metaDescription, readCappedText, slugify, toSafePrice, honestOldPrice } from '@/lib/prom-import/scraper'
 
 export { slugify }
 
@@ -368,9 +368,6 @@ export function parseProductHtml(html: string, fallbackId: number): ParsedRozetk
     .filter((c) => !/^(rozetka|головна|главная)$/i.test(c))
     .slice(-3)
 
-  const metaDescription =
-    html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/i)?.[1] ?? ''
-
   return {
     rozetkaId,
     name,
@@ -386,7 +383,7 @@ export function parseProductHtml(html: string, fallbackId: number): ParsedRozetk
     brand,
     attributesUk: parseCharacteristics(html),
     metaTitleUk: stripTags(titleTag).replace(/\s*[–—-]\s*купити.*$/i, '').slice(0, 255),
-    metaDescriptionUk: decodeHtmlEntities(metaDescription).trim(),
+    metaDescriptionUk: metaDescription(html),
   }
 }
 

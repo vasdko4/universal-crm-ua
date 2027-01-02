@@ -1,3 +1,4 @@
+import { adsItemId } from '@/lib/shop/ads-item-id'
 import { preorderTerm } from '@/lib/shop/preorder'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { decodeHtmlEntities } from '@/lib/html-entities'
@@ -180,7 +181,7 @@ export function expandFeedOffers(p: FeedProduct): MerchantOffer[] {
       const price = v.price > 0 ? v.price : p.price
       return {
         ...base,
-        id: `${p.id}-${v.id}`,
+        id: adsItemId(p.id, v.id),
         itemGroupId: String(p.id),
         name: extra ? `${displayName} — ${extra}` : displayName,
         price,
@@ -204,7 +205,7 @@ export function expandFeedOffers(p: FeedProduct): MerchantOffer[] {
   return [
     {
       ...base,
-      id: String(p.id),
+      id: adsItemId(p.id),
       name: displayName,
       price: p.price,
       oldPrice: p.oldPrice,

@@ -251,7 +251,7 @@ export function CartProvider({
         // the stock cap → no change), and report the real added delta.
         if (added > 0) {
           sendAnalyticsEvent({ type: 'add_to_cart', productId: item.id })
-          trackAddToCart(gaId, { id: item.id, name: item.name, price: item.price, quantity: added })
+          trackAddToCart(gaId, { id: item.id, variantId: item.variantId, name: item.name, price: item.price, quantity: added })
         }
       },
       remove: (key) => persistCart(getCartSnapshot().filter((i) => i.key !== key)),

@@ -25,7 +25,7 @@ export function AnalyticsTracker() {
 }
 
 // Tracks a product detail view. Mount on the product page with the product id.
-// Optional gaId/name/price/sku/currency also fire the GA4 view_item event
+// Optional gaId/name/price/variantId/currency also fire the GA4 view_item event
 // alongside our own internal analytics_events row.
 export function ProductViewTracker({
   productId,
@@ -33,7 +33,7 @@ export function ProductViewTracker({
   gaId,
   name,
   price,
-  sku,
+  variantId,
   currency,
 }: {
   productId: number
@@ -41,7 +41,8 @@ export function ProductViewTracker({
   gaId?: string
   name?: string
   price?: number
-  sku?: string | null
+  /** The one shown first: the Merchant feed knows only the variants of such a product. */
+  variantId?: number | null
   currency?: string
 }) {
   const tracked = useRef(false)
@@ -55,9 +56,9 @@ export function ProductViewTracker({
       path: `/product/${slug || productId}`,
     })
     if (gaId && name != null && price != null) {
-      trackViewItem(gaId, { id: productId, name, price, quantity: 1, sku }, currency)
+      trackViewItem(gaId, { id: productId, name, price, quantity: 1, variantId }, currency)
     }
-  }, [productId, slug, gaId, name, price, sku, currency])
+  }, [productId, slug, gaId, name, price, variantId, currency])
 
   return null
 }

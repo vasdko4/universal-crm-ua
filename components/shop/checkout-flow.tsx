@@ -179,7 +179,7 @@ export function CheckoutFlow({
     beginCheckoutFired.current = true
     trackBeginCheckout(
       gaId,
-      items.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
+      items.map((i) => ({ id: i.id, variantId: i.variantId, name: i.name, price: i.price, quantity: i.quantity })),
     )
   }, [gaId, items])
 
@@ -448,7 +448,7 @@ export function CheckoutFlow({
   // Snapshot of the ordered items + delivery captured before the cart is cleared,
   // so the confirmation screen can show what the customer actually ordered.
   const [orderSnapshot, setOrderSnapshot] = useState<{
-    items: { id: number; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
+    items: { id: number; variantId?: number | null; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
     deliveryLabel: string
     deliveryPlace?: string
   } | null>(null)
@@ -532,7 +532,7 @@ export function CheckoutFlow({
     shippingInfoFired.current = true
     trackAddShippingInfo(
       gaId,
-      items.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
+      items.map((i) => ({ id: i.id, variantId: i.variantId, name: i.name, price: i.price, quantity: i.quantity })),
       {
         shippingTier: methodLabel(delivery, deliveryMethods.find((m) => m.code === delivery)?.name ?? delivery),
         coupon: applied?.code,
@@ -552,7 +552,7 @@ export function CheckoutFlow({
     paymentInfoFired.current = true
     trackAddPaymentInfo(
       gaId,
-      items.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
+      items.map((i) => ({ id: i.id, variantId: i.variantId, name: i.name, price: i.price, quantity: i.quantity })),
       {
         paymentType: methodLabel(code, paymentMethods.find((m) => m.code === code)?.name ?? code),
         coupon: applied?.code,
@@ -945,6 +945,7 @@ export function CheckoutFlow({
       setOrderSnapshot({
         items: items.map((i) => ({
           id: i.id,
+          variantId: i.variantId,
           name: i.name,
           price: i.price,
           quantity: i.quantity,
@@ -1834,7 +1835,7 @@ function OrderSuccess({
 }: {
   result: CheckoutResult & { success: true }
   snapshot: {
-    items: { id: number; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
+    items: { id: number; variantId?: number | null; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
     deliveryLabel: string
     deliveryPlace?: string
   } | null

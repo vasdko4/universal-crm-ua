@@ -147,10 +147,10 @@ export default async function OrderConfirmationPage({
           currency="UAH"
           items={items.map((it) => ({
             id: it.productId ?? 0,
+            variantId: it.variantId,
             name: it.name,
             price: Number(it.price),
             quantity: it.quantity,
-            sku: it.sku,
           }))}
           enhancedConversions={gads?.enhancedConversionsEnabled ?? false}
           customerEmail={order.customerEmail}
