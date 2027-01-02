@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { fitToFrame, preparePhoto } from '@/lib/shop/photo-cutout'
-import { isPhotoFrame } from '@/lib/shop/photo-frame'
+import { isPhotoFit } from '@/lib/shop/photo-frame'
 import { readShopPhoto } from '@/lib/shop/photo-source'
 
 const KEEP = 24
@@ -34,7 +34,7 @@ async function make(src: string, frame: Parameters<typeof fitToFrame>[1]): Promi
 export async function GET(req: NextRequest) {
   const src = req.nextUrl.searchParams.get('src') ?? ''
   const frame = req.nextUrl.searchParams.get('f')
-  if (!src || !isPhotoFrame(frame)) return new NextResponse('Bad request', { status: 400 })
+  if (!src || !isPhotoFit(frame)) return new NextResponse('Bad request', { status: 400 })
 
   const key = `${frame} ${src}`
   let answer = ready.get(key)

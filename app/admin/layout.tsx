@@ -60,6 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         user={{ name: user.name, email: user.email, role: user.role, permissions: user.permissions }}
         storeName={settings?.storeName ?? dict.sidebar.adminCenter}
         logoUrl={settings?.logoUrl ?? null}
+        faviconUrl={settings?.faviconUrl ?? null}
         adminTheme={adminTheme}
       >
         {children}

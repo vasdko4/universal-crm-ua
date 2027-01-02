@@ -347,7 +347,7 @@ function MarketHero({ content: c, locale, imageUrl, products, categories, slides
                 >
                   <span className="relative size-8 shrink-0 overflow-hidden rounded-md bg-muted">
                     {cat.image && (
-                      <Image src={cat.image} alt="" fill sizes="32px" unoptimized={isProxiedMedia(cat.image)} className="bg-white object-contain" />
+                      <Image src={cat.image} alt="" fill sizes="32px" unoptimized={isProxiedMedia(cat.image)} className="object-cover" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{cat.name}</span>

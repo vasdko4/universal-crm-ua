@@ -1,5 +1,6 @@
 'use client'
 
+import { StoreMark } from '@/components/store-mark'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -34,16 +35,12 @@ const fetcher = (url: string) => fetch(url).then((r) => {
 export function SearchBox({
   onNavigate,
   autoFocus = false,
-  leadingIcon,
-  leadingIconHref,
-  leadingIconAlt = '',
+  brand,
 }: {
   onNavigate?: () => void
   autoFocus?: boolean
   /** Small square brand mark rendered inside the input on the left (mobile, Prom-style). */
-  leadingIcon?: string | null
-  leadingIconHref?: string
-  leadingIconAlt?: string
+  brand?: { name: string; faviconUrl: string | null; logoUrl: string | null }
 }) {
   const router = useRouter()
   const { dict, locale } = useI18n()
@@ -104,20 +101,13 @@ export function SearchBox({
     <div ref={rootRef} className="relative w-full">
       <form onSubmit={onSubmit} role="search">
         <Search className="pointer-events-none absolute right-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground lg:left-3 lg:right-auto lg:size-4" />
-        {leadingIcon ? (
+        {brand ? (
           <Link
-            href={leadingIconHref ?? '/'}
-            aria-label={leadingIconAlt}
+            href={lp('/')}
+            aria-label={brand.name}
             className="absolute left-3 top-1/2 -translate-y-1/2 lg:hidden"
           >
-            <Image
-              src={leadingIcon}
-              alt=""
-              width={24}
-              height={24}
-              unoptimized={isProxiedMedia(leadingIcon)}
-              className="size-6 rounded-md object-contain"
-            />
+            <StoreMark {...brand} className="size-6 bg-transparent p-0" letterClassName="size-6 bg-primary text-sm text-primary-foreground" />
           </Link>
         ) : null}
         <Input
@@ -130,7 +120,7 @@ export function SearchBox({
           onKeyDown={onKeyDown}
           placeholder={dict.nav.searchPlaceholder}
           className={`h-11 rounded-xl border-border bg-background pr-11 shadow-none lg:rounded-full lg:bg-muted/40 lg:pl-9 lg:pr-4 ${
-            leadingIcon ? 'pl-11' : 'pl-3.5'
+            brand ? 'pl-11' : 'pl-3.5'
           }`}
           aria-label={dict.common.search}
           // aria-expanded is not a valid attribute on a plain textbox input

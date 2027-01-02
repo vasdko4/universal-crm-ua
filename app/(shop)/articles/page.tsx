@@ -96,7 +96,7 @@ export default async function ArticlesPage({
                     : 'border-border bg-card text-foreground hover:border-primary'
                 }`}
               >
-                {c.name} <span className="opacity-60">({c.count})</span>
+                {c.name} <span className="opacity-80">({c.count})</span>
               </Link>
             ))}
           </nav>

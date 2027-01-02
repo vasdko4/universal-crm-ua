@@ -29,13 +29,13 @@
 | [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
 | [content](#content) | 21 | 3376 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1681 | 63 | media_library, order_items, products | ui, auth, settings, security, shared, db и ещё 4 |
-| [catalog](#catalog) | 70 | 12682 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
+| [catalog](#catalog) | 70 | 12673 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4640 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 68 | 15043 | 287 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
-| [admin](#admin) | 18 | 1747 | 35 | — | i18n, auth, ui, catalog, shared, orders и ещё 8 |
+| [storefront](#storefront) | 70 | 15154 | 289 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16955 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 16957 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 18 | 624 | 48 | — | i18n |
 
 ## i18n
@@ -888,7 +888,7 @@
 
 - Читает: categories, import_tasks, marketplace_categories, order_items, orders, product_category, product_characteristics, product_group_items, product_groups, product_variants, products, promotions, site_groups, stock_movements
 - Пишет: categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups, product_variants, products
-- Зависит от: ui, i18n, storefront, shared, db, auth, design, media, cart, security, feeds, payments, admin, analytics, customers, prom, reviews, system, settings, orders, rozetka, setup, promotions, notifications
+- Зависит от: ui, i18n, storefront, shared, db, auth, design, media, cart, security, feeds, admin, payments, analytics, customers, prom, reviews, system, settings, orders, rozetka, setup, promotions, notifications
 - Используется в: content, customers, promotions, cart, storefront, orders, analytics, design, prom, rozetka, admin, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -932,7 +932,7 @@
 | [shop/catalog-view.tsx](../../components/shop/catalog-view.tsx) | 67 | 1 |  |
 | [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 215 | 1 |  |
 | [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 124 | 1 |  |
-| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 305 | 1 |  |
+| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 306 | 1 |  |
 | [shop/product-description.tsx](../../components/shop/product-description.tsx) | 12 | 1 |  |
 | [shop/product-dimensions.tsx](../../components/shop/product-dimensions.tsx) | 95 | 2 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 484 | 2 |  |
@@ -940,7 +940,7 @@
 | [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 89 | 1 |  |
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 106 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
-| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 209 | 2 |  |
+| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 199 | 2 |  |
 | [shop/use-catalog-view.ts](../../components/shop/use-catalog-view.ts) | 17 | 2 |  |
 | [components/trash-manager.tsx](../../components/trash-manager.tsx) | 278 | 1 |  |
 | [lib/csv.ts](../../lib/csv.ts) | 15 | 1 | Escape a value for CSV: wrap in quotes and double any inner quotes. |
@@ -1044,7 +1044,7 @@
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2502 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2549 | 0 |  |
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
@@ -1057,6 +1057,7 @@
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
 | [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 187 | 3 |  |
+| [shop/header-logo.tsx](../../components/shop/header-logo.tsx) | 37 | 2 |  |
 | [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 198 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 661 | 28 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
@@ -1064,12 +1065,12 @@
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 124 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 192 | 1 |  |
 | [shop/not-found-message.tsx](../../components/shop/not-found-message.tsx) | 34 | 1 |  |
-| [shop/photo-fill.tsx](../../components/shop/photo-fill.tsx) | 77 | 4 |  |
+| [shop/photo-fill.tsx](../../components/shop/photo-fill.tsx) | 78 | 3 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 325 | 6 |  |
-| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 237 | 4 |  |
-| [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 199 | 1 |  |
+| [shop/site-header.tsx](../../components/shop/site-header.tsx) | 235 | 4 |  |
+| [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 198 | 1 |  |
 | [shop/action-failed.ts](../../lib/shop/action-failed.ts) | 8 | 2 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | [arcade/bright-games.ts](../../lib/shop/arcade/bright-games.ts) | 397 | 7 |  |
 | [arcade/core.ts](../../lib/shop/arcade/core.ts) | 83 | 9 |  |
@@ -1090,8 +1091,8 @@
 | [shop/pending-order.ts](../../lib/shop/pending-order.ts) | 27 | 2 | The order this browser went to pay online and what it was made from. |
 | [shop/phone-owner.ts](../../lib/shop/phone-owner.ts) | 17 | 1 |  |
 | [shop/phone.ts](../../lib/shop/phone.ts) | 52 | 5 | The 9 digits after +380. They never start with 0: that is the 0 of the local form (067…) typed after the prefix, or a number that is not complete yet. |
-| [shop/photo-cutout.ts](../../lib/shop/photo-cutout.ts) | 173 | 9 |  |
-| [shop/photo-frame.ts](../../lib/shop/photo-frame.ts) | 23 | 3 | Shapes a photo may be asked for; few of them, so the cache stays small. |
+| [shop/photo-cutout.ts](../../lib/shop/photo-cutout.ts) | 182 | 9 |  |
+| [shop/photo-frame.ts](../../lib/shop/photo-frame.ts) | 25 | 3 | Shapes a photo may be asked for; few of them, so the cache stays small. |
 | [shop/photo-source.ts](../../lib/shop/photo-source.ts) | 30 | 3 |  |
 | [shop/preorder-lines.ts](../../lib/shop/preorder-lines.ts) | 30 | 2 |  |
 | [shop/preorder.ts](../../lib/shop/preorder.ts) | 48 | 5 |  |
@@ -1104,6 +1105,7 @@
 | [shop/template-fonts.ts](../../lib/shop/template-fonts.ts) | 116 | 5 |  |
 | [shop/template-layouts.ts](../../lib/shop/template-layouts.ts) | 103 | 1 |  |
 | [shop/templates.ts](../../lib/shop/templates.ts) | 848 | 4 |  |
+| [shop/tone.ts](../../lib/shop/tone.ts) | 18 | 1 |  |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
 | [public/dom-patch.js](../../public/dom-patch.js) | 19 | 0 |  |
 | [public/manifest.webmanifest](../../public/manifest.webmanifest) | 0 | 0 |  |
@@ -1113,24 +1115,25 @@
 **Админка: каркас.** Макет, меню, поиск, темы, горячие клавиши, дашборд.
 
 - Читает: delivery_methods, payment_methods, products
-- Зависит от: i18n, auth, ui, catalog, shared, orders, settings, db, chat, analytics, setup, storefront, system, payments
+- Зависит от: i18n, auth, ui, shared, catalog, orders, settings, db, chat, analytics, setup, storefront, system, payments
 - Используется в: promotions, catalog, orders, settings
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[...slug]/page.tsx](../../app/admin/%5B...slug%5D/page.tsx) | 6 | 1 |  |
-| [admin/layout.tsx](../../app/admin/layout.tsx) | 69 | 3 |  |
+| [admin/layout.tsx](../../app/admin/layout.tsx) | 70 | 3 |  |
 | [admin/not-found.tsx](../../app/admin/not-found.tsx) | 30 | 1 |  |
 | [admin/page.tsx](../../app/admin/page.tsx) | 400 | 4 |  |
 | [components/admin-header.tsx](../../components/admin-header.tsx) | 78 | 1 |  |
-| [components/admin-shell.tsx](../../components/admin-shell.tsx) | 49 | 1 |  |
-| [components/admin-sidebar.tsx](../../components/admin-sidebar.tsx) | 289 | 2 |  |
+| [components/admin-shell.tsx](../../components/admin-shell.tsx) | 52 | 1 |  |
+| [components/admin-sidebar.tsx](../../components/admin-sidebar.tsx) | 285 | 2 |  |
 | [admin/bulk-action-drawer.tsx](../../components/admin/bulk-action-drawer.tsx) | 77 | 1 |  |
 | [admin/column-toggle.tsx](../../components/admin/column-toggle.tsx) | 81 | 2 |  |
 | [admin/filter-preset-bar.tsx](../../components/admin/filter-preset-bar.tsx) | 148 | 1 |  |
 | [admin/new-order-alert.tsx](../../components/admin/new-order-alert.tsx) | 49 | 1 |  |
 | [admin/page-numbers.tsx](../../components/admin/page-numbers.tsx) | 26 | 2 |  |
 | [admin/use-admin-hotkeys.ts](../../components/admin/use-admin-hotkeys.ts) | 36 | 1 |  |
+| [components/store-mark.tsx](../../components/store-mark.tsx) | 56 | 1 |  |
 | [admin/admin-themes.ts](../../lib/admin/admin-themes.ts) | 140 | 3 | Admin panel color themes. Applied on the admin layout wrapper via [data-admin-theme="..."]. |
 | [admin/column-visibility.ts](../../lib/admin/column-visibility.ts) | 35 | 2 | Column-visibility helpers for admin tables. |
 | [admin/filter-presets.ts](../../lib/admin/filter-presets.ts) | 88 | 6 |  |
@@ -1189,7 +1192,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 286 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 288 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 223 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |

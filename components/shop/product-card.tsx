@@ -155,6 +155,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
                 roomSizes={ROOM_SIZES}
                   quality={70}
                   unoptimized={isProxiedMedia(hoverImage)}
+                  fillClassName="hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block"
                   className="hidden object-contain p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block sm:p-3"
                 />
               )}
@@ -166,7 +167,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           )}
         </Link>
 
-        <div className="tpl-card-badges absolute left-2.5 top-2.5 z-10 flex max-w-[72%] flex-col items-start gap-1">
+        <div className="tpl-card-badges absolute left-1.5 sm:left-2.5 top-2.5 z-10 flex max-w-[calc(100%-3rem)] flex-col items-start gap-1">
           {discount > 0 && (
             <span className="rounded bg-destructive px-1.5 py-0.5 text-[10px] font-semibold leading-4 text-destructive-foreground">
               −{discount}%
@@ -185,7 +186,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
           {/* «Хіт» is admin-curated; Prom imports leave isPopular unset, and
               a store-wide flag would paint the whole first page as hits. */}
           {product.isPreorder ? (
-            <span className="tpl-card-preorder rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium leading-4 text-primary-foreground">
+            <span className="tpl-card-preorder rounded bg-primary px-1 max-sm:tracking-tight sm:px-1.5 py-0.5 text-[10px] font-medium leading-4 text-primary-foreground">
               {dict.product.preorder}
             </span>
           ) : product.isComingSoon ? (
