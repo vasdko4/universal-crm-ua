@@ -122,7 +122,7 @@
 | /admin/chat | `requirePermission('chat')` | chat_messages, chat_threads | [chat/page.tsx:7](../../app/admin/chat/page.tsx#L7) |
 | /admin/cron | `requireOwner('system_cron')` | cron_jobs, store_settings, user | [cron/page.tsx:9](../../app/admin/cron/page.tsx#L9) |
 | /admin/customers | `requirePermission('customers')` | customer_contacts, customers, orders, payments | [customers/page.tsx:9](../../app/admin/customers/page.tsx#L9) |
-| /admin/delivery | `requirePermission('delivery')` | delivery_methods | [delivery/page.tsx:7](../../app/admin/delivery/page.tsx#L7) |
+| /admin/delivery | `requirePermission('delivery')` | delivery_methods, rate_limits | [delivery/page.tsx:7](../../app/admin/delivery/page.tsx#L7) |
 | /admin/design | `requirePermission('design')` | categories, design_clicks, design_fonts, design_plans, design_templates, design_versions и ещё 10 | [design/page.tsx:5](../../app/admin/design/page.tsx#L5) |
 | /admin/error-logs | `requireOwner('logs')` | error_logs, store_settings, user | [error-logs/page.tsx:8](../../app/admin/error-logs/page.tsx#L8) |
 | /admin/groups | `requirePermission('groups')` | product_group_items, product_groups, products | [groups/page.tsx:7](../../app/admin/groups/page.tsx#L7) |
@@ -245,11 +245,11 @@
 | checkboxShift | `assertWritePermission('settings')` | — | [actions/checkbox.ts:35](../../app/actions/checkbox.ts#L35) |
 | fiscalizeOrderAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:53](../../app/actions/checkbox.ts#L53) |
 | fiscalizeRefundAction | `assertWritePermission('orders')` | — | [actions/checkbox.ts:62](../../app/actions/checkbox.ts#L62) |
-| searchCourierAddress | **нет** | — | [actions/courier.ts:20](../../app/actions/courier.ts#L20) |
-| searchStreets | `isRateLimited('np-street')` | — | [actions/courier.ts:27](../../app/actions/courier.ts#L27) |
-| checkCourierZone | `isRateLimited('courier-zone')` | — | [actions/courier.ts:33](../../app/actions/courier.ts#L33) |
-| findCourierStart | `assertWritePermission('delivery')` | — | [actions/courier.ts:41](../../app/actions/courier.ts#L41) |
-| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:48](../../app/actions/courier.ts#L48) |
+| searchCourierAddress | **нет** | — | [actions/courier.ts:21](../../app/actions/courier.ts#L21) |
+| searchStreets | `isRateLimited('np-street')` | — | [actions/courier.ts:28](../../app/actions/courier.ts#L28) |
+| checkCourierZone | `isRateLimited('courier-zone')` | — | [actions/courier.ts:34](../../app/actions/courier.ts#L34) |
+| findCourierStart | `assertWritePermission('delivery')` | — | [actions/courier.ts:42](../../app/actions/courier.ts#L42) |
+| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:49](../../app/actions/courier.ts#L49) |
 | getCronJobsAdmin | **нет** | — | [actions/cron.ts:21](../../app/actions/cron.ts#L21) |
 | setCronJobEnabledAction | **нет** | — | [actions/cron.ts:40](../../app/actions/cron.ts#L40) |
 | runCronJobNow | `isRateLimited('cron-run-now')` | — | [actions/cron.ts:66](../../app/actions/cron.ts#L66) |
@@ -427,12 +427,12 @@
 | clearSiteCache | `assertWritePermission('settings')` | — | [actions/settings-store.ts:362](../../app/actions/settings-store.ts#L362) |
 | getGoogleAuthEnabled | **нет** | — | [actions/settings-store.ts:384](../../app/actions/settings-store.ts#L384) |
 | sendTestEmail | `assertWritePermission('settings')` | — | [actions/settings-store.ts:396](../../app/actions/settings-store.ts#L396) |
-| getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:50](../../app/actions/settings.ts#L50) |
-| updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:69](../../app/actions/settings.ts#L69) |
-| npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:141](../../app/actions/settings.ts#L141) |
-| npSearchWarehouses | `assertPermission('delivery')` | — | [actions/settings.ts:161](../../app/actions/settings.ts#L161) |
-| getPaymentMethods | `assertPermission('payments')` | — | [actions/settings.ts:195](../../app/actions/settings.ts#L195) |
-| updatePaymentMethod | `assertWritePermission('payments')` | payment_methods | [actions/settings.ts:210](../../app/actions/settings.ts#L210) |
+| getDeliveryMethods | `assertPermission('delivery')` | — | [actions/settings.ts:51](../../app/actions/settings.ts#L51) |
+| updateDeliveryMethod | `assertWritePermission('delivery')` | delivery_methods | [actions/settings.ts:73](../../app/actions/settings.ts#L73) |
+| npSearchCities | `assertPermission('delivery')` | — | [actions/settings.ts:151](../../app/actions/settings.ts#L151) |
+| npSearchWarehouses | `assertPermission('delivery')` | — | [actions/settings.ts:171](../../app/actions/settings.ts#L171) |
+| getPaymentMethods | `assertPermission('payments')` | — | [actions/settings.ts:205](../../app/actions/settings.ts#L205) |
+| updatePaymentMethod | `assertWritePermission('payments')` | payment_methods | [actions/settings.ts:220](../../app/actions/settings.ts#L220) |
 | isSetupNeeded | **нет** | — | [actions/setup.ts:71](../../app/actions/setup.ts#L71) |
 | runSetup | `authorizeSetupToken` | delivery_methods, store_settings, user | [actions/setup.ts:126](../../app/actions/setup.ts#L126) |
 | checkPhoneAvailable | `isRateLimited('phone-available')` | — | [actions/shop-auth.ts:71](../../app/actions/shop-auth.ts#L71) |

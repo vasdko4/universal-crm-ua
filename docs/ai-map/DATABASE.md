@@ -119,7 +119,7 @@ flowchart LR
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
 | [promotions](#promotions) | promotions | 21 | 16 | 10 |
-| [rate_limits](#rate_limits) | — (сырой SQL) | 3 | 1 | 3 |
+| [rate_limits](#rate_limits) | — (сырой SQL) | 3 | 2 | 3 |
 | [roles](#roles) | roles | 8 | 6 | 2 |
 | [schema_migrations](#schema_migrations) | schemaMigrations | 3 | 2 | 2 |
 | [session](#session) | — (сырой SQL) | 8 | 0 | 5 |
@@ -638,7 +638,7 @@ flowchart LR
 
 - Колонки: `key` varchar(200), `count` integer, `reset_at` timestamptz
 - Пишут: `app/api/cron/analytics-retention/route.ts#GET`, `lib/api/rate-limit.ts#postgresLimited`, `lib/security/login-guard.ts#countUp`
-- Читают: `lib/security/login-guard.ts#isLoginGuarded`
+- Читают: `lib/delivery/google-keys.ts#googleKeysUsed`, `lib/security/login-guard.ts#isLoginGuarded`
 
 ### roles
 

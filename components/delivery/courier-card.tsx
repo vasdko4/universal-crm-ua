@@ -3,9 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bike, Loader2, MapPin, Save } from 'lucide-react'
-import { checkCourierKey } from '@/app/actions/courier'
 import { updateDeliveryMethod } from '@/app/actions/settings'
-import { SecretClear } from '@/components/settings/secret-clear'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,6 +16,7 @@ import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { CourierZoneField, zoneDraft, zoneOfDraft } from './courier-zone-field'
 import { DeliveryPriceFields } from './delivery-price-fields'
+import { GoogleKeysField, keyDrafts, keysOfDrafts } from './google-keys-field'
 
 const KEYS_PAGE = 'https://console.cloud.google.com/apis/library/places.googleapis.com'
 
@@ -28,40 +27,36 @@ export function CourierCard({ method }: { method: DeliveryMethod }) {
   const canEdit = canWrite('delivery')
   const [isPending, startTransition] = useAdminTransition()
   const config = (method.config ?? {}) as Record<string, string>
-  const hasKey = (method as { hasSecret?: Record<string, boolean> }).hasSecret?.apiKey === true
   const [isActive, setIsActive] = useState(method.isActive ?? false)
   const [form, setForm] = useState({
     cash: config.cash ?? '',
     noteUk: config.noteUk ?? '',
     noteRu: config.noteRu ?? '',
-    googleDaily: config.googleDaily ?? '300',
   })
   const [price, setPrice] = useState({ price: config.price ?? '', freeFrom: config.freeFrom ?? '' })
-  const [apiKey, setApiKey] = useState('')
+  const [keys, setKeys] = useState(() => keyDrafts(config.googleKeys))
+  const [savedKeys, setSavedKeys] = useState(config.googleKeys)
+  // After a save the server knows the new keys by their ids.
+  if (savedKeys !== config.googleKeys) {
+    setSavedKeys(config.googleKeys)
+    setKeys(keyDrafts(config.googleKeys))
+  }
   const [zone, setZone] = useState(() => zoneDraft(config.zone ?? ''))
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
 
   function save() {
-    if (!/^\d{1,6}$/.test(form.googleDaily.trim())) return void toast.error(t.courierDailyInvalid)
+    const googleKeys = keysOfDrafts(keys)
+    if (googleKeys === null) return void toast.error(t.courierDailyInvalid)
     const where = zoneOfDraft(zone)
     if (where === null) return void toast.error(zone.mode === 'cities' ? t.zoneCitiesInvalid : t.zoneCircleInvalid)
     startTransition(async () => {
       const result = await updateDeliveryMethod('courier', {
         isActive,
-        config: { ...form, googleDaily: form.googleDaily.trim(), ...price, apiKey, zone: where },
+        config: { ...form, ...price, googleKeys, zone: where },
       })
       if (!result.ok) return void toast.error(result.message)
       toast.success(result.message)
-      setApiKey('')
       router.refresh()
-    })
-  }
-
-  function check() {
-    startTransition(async () => {
-      const result = await checkCourierKey(apiKey)
-      if (result.ok) toast.success(t.courierKeyWorks.replace('{address}', result.example))
-      else toast.error(result.error)
     })
   }
 
@@ -119,29 +114,7 @@ export function CourierCard({ method }: { method: DeliveryMethod }) {
             {t.courierGoogleHint}{' '}
             <a href={KEYS_PAGE} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">Google Cloud</a>
           </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="courier-key">{t.courierKey}</Label>
-              <Input
-                id="courier-key"
-                type="password"
-                autoComplete="new-password"
-                value={apiKey}
-                placeholder={hasKey ? '••••••••' : 'AIza...'}
-                disabled={!canEdit}
-                onChange={(e) => setApiKey(e.target.value)}
-              />
-              {hasKey && <SecretClear value={apiKey} onChange={setApiKey} disabled={!canEdit} />}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="courier-daily">{t.courierDaily}</Label>
-              <Input id="courier-daily" inputMode="numeric" value={form.googleDaily} disabled={!canEdit} onChange={(e) => set({ googleDaily: e.target.value })} />
-              <p className="text-xs text-muted-foreground">{t.courierDailyHint}</p>
-            </div>
-          </div>
-          <Button type="button" size="sm" variant="outline" className="self-start" disabled={isPending || !canEdit || (!apiKey.trim() && !hasKey)} onClick={check}>
-            {t.courierCheck}
-          </Button>
+          <GoogleKeysField value={keys} onChange={setKeys} used={JSON.parse(config.googleUsed || '{}')} disabled={!canEdit} />
         </div>
         <Button onClick={save} disabled={isPending || !canEdit} className="self-end">
           {isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}

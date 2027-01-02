@@ -1,11 +1,11 @@
-import { decryptSecret } from '@/lib/secrets'
+import { hasGoogleKeys } from './google-keys'
 import { parseZone, zoneBounds, type Point, type Zone } from './zone'
 
 /**
  * Address suggestions for the courier: Google Places API (New), Autocomplete.
  * and the coordinates of the chosen one (Place Details, Essentials fields only).
  * Every request is billed on its own, 10 000 of each kind a month are free, so
- * the shop keeps a daily limit (`googleDaily`) that stays under it.
+ * every key keeps a daily limit (google-keys.ts) that stays under it.
  */
 const API = 'https://places.googleapis.com/v1'
 /** Streets and houses only: names of companies may not be stored by Google's rules. */
@@ -14,33 +14,27 @@ const TYPES = ['street_address', 'premise', 'subpremise', 'route']
 const UKRAINE = { low: { lat: 44.2, lng: 22.1 }, high: { lat: 52.4, lng: 40.3 } }
 const toGoogle = (p: Point) => ({ latitude: p.lat, longitude: p.lng })
 
-export const GOOGLE_DAILY_DEFAULT = 300
 export const ADDRESS_MIN_LENGTH = 4
 
 /** What the courier's row in delivery_methods says; the key never leaves the server. */
 export function courierOptions(method: { code: string; config?: unknown } | undefined) {
   const c = (method?.code === 'courier' ? method.config ?? {} : {}) as Record<string, unknown>
   const text = (key: string) => String(c[key] ?? '').trim()
-  const daily = Number(text('googleDaily') || GOOGLE_DAILY_DEFAULT)
   return {
     cash: c.cash === '1',
-    hasSearch: text('apiKey') !== '',
+    hasSearch: method?.code === 'courier' && hasGoogleKeys(method),
     noteUk: text('noteUk'),
     noteRu: text('noteRu') || text('noteUk'),
     /** undefined: saved broken, so nobody can say where the courier goes. */
     zone: parseZone(text('zone')),
-    daily: Number.isInteger(daily) && daily >= 0 ? daily : GOOGLE_DAILY_DEFAULT,
   }
-}
-
-export function courierApiKey(method: { config?: unknown } | undefined): string {
-  return (decryptSecret(((method?.config ?? {}) as Record<string, string>).apiKey) || '').trim()
 }
 
 /** Every address is in Ukraine, so the country only takes room on a parcel. */
 const withoutCountry = (text: string) => text.replace(/,\s*(Україна|Украина|Ukraine)\s*(,\s*\d{5})?$/i, '$2').trim()
 
-type Failed = { ok: false; error: string }
+/** `key`: Google refused this very key, another one may work. */
+type Failed = { ok: false; error: string; key?: boolean }
 
 async function ask<T>(apiKey: string, path: string, fields: string, body?: object): Promise<{ ok: true; data: T } | Failed> {
   try {
@@ -52,7 +46,10 @@ async function ask<T>(apiKey: string, path: string, fields: string, body?: objec
       signal: AbortSignal.timeout(5_000),
     })
     const json = (await res.json().catch(() => null)) as (T & { error?: { message?: string } }) | null
-    if (!res.ok || !json) return { ok: false, error: (json?.error?.message ?? `HTTP ${res.status}`).slice(0, 300) }
+    if (!res.ok || !json) {
+      const error = (json?.error?.message ?? `HTTP ${res.status}`).slice(0, 300)
+      return { ok: false, error, key: [401, 403, 429].includes(res.status) || /api key/i.test(error) }
+    }
     return { ok: true, data: json }
   } catch {
     return { ok: false, error: 'places.googleapis.com не відповідає' }
