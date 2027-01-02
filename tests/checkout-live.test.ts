@@ -157,6 +157,19 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(await status('cart-token-returned-01', '1 day')).toBe('recovered')
   })
 
+  it('closes the cart that the form saved again when the same order is sent twice', async () => {
+    const id = await product()
+    const token = 'cart-token-back-000001'
+    const send = { cartToken: token, idempotencyKey: '5f0c1f6e-5a3c-4c55-9d0e-0f4e2f1f7a11' }
+    await pool.query(`INSERT INTO abandoned_carts (token, status) VALUES ($1, 'open')`, [token])
+    const first = await buy(id, send)
+    await pool.query(`UPDATE abandoned_carts SET status = 'open', recovered_order_number = NULL WHERE token = $1`, [token])
+    const again = await buy(id, send)
+    expect(again).toMatchObject({ success: true, orderNumber: (first as { orderNumber: string }).orderNumber })
+    const { rows } = await pool.query('SELECT status, recovered_order_number AS n FROM abandoned_carts WHERE token = $1', [token])
+    expect(rows[0]).toEqual({ status: 'dismissed', n: (first as { orderNumber: string }).orderNumber })
+  })
+
   it('refuses hidden products and products marked out of stock', async () => {
     expect((await buy(await product({ is_visible: false }))).success).toBe(false)
     expect((await buy(await product({ is_in_stock: false }))).success).toBe(false)

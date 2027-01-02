@@ -2,6 +2,7 @@ import { db, pool } from '@/lib/db'
 import { payments, paymentEvents, orders, orderHistory } from '@/lib/db/schema'
 import { desc, eq } from 'drizzle-orm'
 import { cancelRefundedUnshipped, finalizePaidOrder, restoreStockOnce } from '@/lib/shop/order-fulfillment'
+import { reopenCartOfUnpaidOrder } from '@/lib/orders/left-cart'
 import { reportError } from '@/lib/server-errors'
 import { extractGatewayReceiptUrl } from '@/lib/payments/receipt'
 import { classifyWebhookRefund } from '@/lib/payments/refund'
@@ -393,6 +394,7 @@ export async function settlePayment(
       if ((cancelled.rowCount ?? 0) > 0) {
         const { releasePromotionUsageForOrder } = await import('@/lib/shop/promo-usage')
         await releasePromotionUsageForOrder(orderReference)
+        await reopenCartOfUnpaidOrder(orderReference)
       }
     }
     // A refund initiated in the gateway cabinet (or a chargeback) never

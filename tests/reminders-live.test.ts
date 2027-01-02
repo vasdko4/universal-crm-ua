@@ -117,10 +117,35 @@ describe.skipIf(!live.available)('what the shop sends on its own', () => {
     await cart(id, 'fresh@example.com', 1)
     await cart(id, 'bought@example.com')
     await order({ customer_email: 'Bought@example.com', status: 'new' })
+    await cart(id, 'back@example.com')
+    await order({ customer_email: 'back@example.com', status: 'new', created_at: new Date(Date.now() - 6 * 3_600_000) })
     await cart(await product(0), 'soldout@example.com')
     await cart(id, 'stop@example.com')
     await optout.optOut('Stop@example.com')
     expect(await carts.remindCarts(3)).toBe(0)
+  })
+
+  it('takes up again the cart of an online order nobody paid, unless they bought otherwise', async () => {
+    const { expirePendingPayments } = await import('@/lib/payments/expire-pending')
+    const id = await product(3)
+    const unpaid = async (email: string) => {
+      const cartId = await cart(id, email)
+      const { order_number } = await order({ customer_email: email, status: 'pending_payment', payment_status: 'unpaid' })
+      // The invoice was never opened at the gateway and is days old.
+      await pool.query(`UPDATE orders SET created_at = NOW() - INTERVAL '4 days' WHERE order_number = $1`, [order_number])
+      await pool.query(`UPDATE abandoned_carts SET created_at = NOW() - INTERVAL '5 days', status = 'recovered', recovered_order_number = $2 WHERE id = $1`, [cartId, order_number])
+      await pool.query(`INSERT INTO payments (gateway_code, order_reference, amount, status) VALUES ('monobank', $1, 200, 'pending')`, [order_number])
+      return async () => (await pool.query(`SELECT status, recovered_order_number AS n FROM abandoned_carts WHERE id = $1`, [cartId])).rows[0]
+    }
+    const left = await unpaid('left@example.com')
+    const bought = await unpaid('bought@example.com')
+    await order({ customer_email: 'bought@example.com', status: 'new' })
+    expect(await carts.remindCarts(3)).toBe(0)
+    expect((await expirePendingPayments()).cancelled).toBe(2)
+    expect(await left()).toEqual({ status: 'open', n: null })
+    expect((await bought()).status).toBe('recovered')
+    expect(await carts.remindCarts(3)).toBe(1)
+    expect(mail.sent[0].to).toBe('left@example.com')
   })
 
   it('keeps the cart for later when the mail server is down, drops a refused address', async () => {

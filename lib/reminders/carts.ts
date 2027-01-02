@@ -1,5 +1,6 @@
 import { pool } from '@/lib/db'
 import { localizedPath } from '@/lib/i18n/config'
+import { LEFT_UNPAID, SAME_CART_OWNER } from '@/lib/orders/left-cart'
 import { deliver, letterMoney, letterShop, MailDownError, type Delivery, type LetterLocale, type LetterShop } from './letter'
 
 export type CartLine = { name: string; image: string | null; price: number; quantity: number }
@@ -75,9 +76,10 @@ async function currentLines(items: unknown, locale: LetterLocale): Promise<CartL
   })
 }
 
-const SAME_CART_OWNER = `(lower(x.customer_email) = lower(c.customer_email) OR NULLIF(x.customer_phone, '') = c.customer_phone)`
-
-/** One letter per address a week, and none to somebody who has bought since. */
+/**
+ * One letter per address a week, and none to somebody who has bought since. The day before
+ * counts too: Back from the payment page saves the cart of the order being paid again.
+ */
 export async function remindCarts(hours: number, limit = 30): Promise<number> {
   const { rows } = await pool.query<{ id: number; email: string; items: unknown }>(
     `SELECT DISTINCT ON (lower(c.customer_email)) c.id, c.customer_email AS email, c.items
@@ -87,7 +89,7 @@ export async function remindCarts(hours: number, limit = 30): Promise<number> {
         AND NOT EXISTS (SELECT 1 FROM mail_optouts o WHERE o.email = lower(c.customer_email))
         AND NOT EXISTS (SELECT 1 FROM abandoned_carts x
                          WHERE lower(x.customer_email) = lower(c.customer_email) AND x.reminded_at > NOW() - INTERVAL '7 days')
-        AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.created_at >= c.created_at AND ${SAME_CART_OWNER})
+        AND NOT EXISTS (SELECT 1 FROM orders x WHERE x.created_at >= c.created_at - INTERVAL '1 day' AND ${SAME_CART_OWNER} AND NOT ${LEFT_UNPAID})
         AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.items) i JOIN products p ON p.id = (i->>'productId')::numeric
                      WHERE ${BUYABLE} AND p.price > 0)
       ORDER BY lower(c.customer_email), c.updated_at DESC
