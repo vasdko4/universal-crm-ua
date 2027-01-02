@@ -7,7 +7,7 @@ import { db } from '@/lib/db'
 import { deliveryMethods } from '@/lib/db/schema'
 import { courierZone, googleSuggestions, type CourierPlace, type ZoneAnswer } from '@/lib/delivery/courier-zone'
 import { ADDRESS_MIN_LENGTH, courierApiKey, suggestAddresses } from '@/lib/delivery/google-places'
-import { streetsOf } from '@/lib/delivery/np-streets'
+import { placeOfStreet, streetsOf } from '@/lib/delivery/np-streets'
 import type { Point } from '@/lib/delivery/zone'
 import { assertWritePermission } from '@/lib/session'
 import { getActiveDeliveryMethods } from '@/lib/shop/queries'
@@ -37,12 +37,11 @@ export async function checkCourierZone(at: CourierPlace): Promise<ZoneAnswer> {
   return courierZone(courier, { city: line(at?.city), cityRef: line(at?.cityRef, 40), street: line(at?.street), address: line(at?.address, 400) }, ip)
 }
 
-/** Where the courier starts, for the distance: a street of the directory and its place. */
-export async function findCourierStart(settlementRef: string, street: string): Promise<Point | null> {
+/** Where the courier starts, for the distance: the street, or the middle of its town. */
+export async function findCourierStart(settlementRef: string, street: string): Promise<{ point: Point; exact: boolean } | null> {
   await assertWritePermission('delivery')
   const name = line(street)
-  const found = await streetsOf(line(settlementRef, 40), name)
-  return (found.find((s) => s.name === name) ?? found[0])?.point ?? null
+  return name ? placeOfStreet(line(settlementRef, 40), name) : null
 }
 
 /** The button "Check" in the admin: the typed key, or the stored one. Shows the answer of Google as it is. */

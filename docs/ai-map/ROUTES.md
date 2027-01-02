@@ -97,7 +97,7 @@
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
 | / | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [(shop)/page.tsx:112](../../app/%28shop%29/page.tsx#L112) |
-| /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:57](../../app/%28shop%29/%5Bslug%5D/page.tsx#L57) |
+| /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:58](../../app/%28shop%29/%5Bslug%5D/page.tsx#L58) |
 | /[slug]/[...rest] | **нет** | — | [[...rest]/page.tsx:4](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx#L4) |
 | /account | `getShopUser` | order_items, orders, products, promotions | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
 | /account/addresses | **нет** | user_addresses | [addresses/page.tsx:14](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L14) |
@@ -249,7 +249,7 @@
 | searchStreets | `isRateLimited('np-street')` | — | [actions/courier.ts:27](../../app/actions/courier.ts#L27) |
 | checkCourierZone | `isRateLimited('courier-zone')` | — | [actions/courier.ts:33](../../app/actions/courier.ts#L33) |
 | findCourierStart | `assertWritePermission('delivery')` | — | [actions/courier.ts:41](../../app/actions/courier.ts#L41) |
-| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:49](../../app/actions/courier.ts#L49) |
+| checkCourierKey | `assertWritePermission('delivery')` | — | [actions/courier.ts:48](../../app/actions/courier.ts#L48) |
 | getCronJobsAdmin | **нет** | — | [actions/cron.ts:21](../../app/actions/cron.ts#L21) |
 | setCronJobEnabledAction | **нет** | — | [actions/cron.ts:40](../../app/actions/cron.ts#L40) |
 | runCronJobNow | `isRateLimited('cron-run-now')` | — | [actions/cron.ts:66](../../app/actions/cron.ts#L66) |

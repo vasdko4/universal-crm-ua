@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2936. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2943. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8203 | function | 62 |  |
+| **getAdminDictionary** | 8206 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -746,9 +746,10 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **sanitizeContent** | 22 | function | 0 |  |
-| **stripToPlainText** | 38 | function | 4 | Strip user-submitted review/question text down to plain text (3.4.109, #7). |
+| **stripToPlainText** | 38 | function | 5 | Strip user-submitted review/question text down to plain text (3.4.109, #7). |
 | **parseStrictRating** | 50 | function | 1 | Strict 1..5 integer rating (3.4.109, #7). |
 | **safeTextField** | 56 | function | 2 | Trim + cap a free-text field (3.4.109, #7); empty, blank or non-string input is null. |
+| **textStart** | 63 | function | 1 | The beginning of a text for search engines, cut at a word: for a page without a description of its own. |
 
 ### proxy.ts
 
@@ -1229,8 +1230,8 @@
 | **searchCourierAddress** | 20 | function | 1 | Public: what the shopper types at checkout → addresses. |
 | **searchStreets** | 27 | function | 3 | Public: streets of the chosen city from the Nova Poshta directory. |
 | **checkCourierZone** | 33 | function | 1 | Public: does our own courier go there? |
-| **findCourierStart** | 41 | function | 1 | Where the courier starts, for the distance: a street of the directory and its place. |
-| **checkCourierKey** | 49 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
+| **findCourierStart** | 41 | function | 1 | Where the courier starts, for the distance: the street, or the middle of its town. |
+| **checkCourierKey** | 48 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
 
 ### app/actions/nova-poshta.ts
 
@@ -1304,7 +1305,7 @@
 | **zoneOfDraft** | 41 | function | 1 | What to save; null while the zone is not finished. |
 | Cities | 51 | component | 1 |  |
 | Distance | 109 | component | 1 |  |
-| **CourierZoneField** | 165 | component | 1 |  |
+| **CourierZoneField** | 168 | component | 1 |  |
 
 ### components/delivery/delivery-manager.tsx
 
@@ -1337,12 +1338,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| remember | 18 | function | 2 |  |
-| spend | 24 | function | 2 | Google bills each request to the shop: one visitor may not spend the day's share of everybody. |
-| **googleSuggestions** | 33 | function | 2 |  |
-| locate | 45 | function | 2 |  |
-| inCities | 61 | function | 1 |  |
-| **courierZone** | 79 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
+| remember | 20 | function | 2 |  |
+| spend | 26 | function | 2 | Google bills each request to the shop: one visitor may not spend the day's share of everybody. |
+| **googleSuggestions** | 35 | function | 2 |  |
+| locate | 47 | function | 2 |  |
+| inCities | 63 | function | 1 |  |
+| **courierZone** | 81 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
 
 ### lib/delivery/door-address.ts
 
@@ -1397,7 +1398,11 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | bare | 6 | function | 1 | "вул. Хрещатик" → "Хрещатик": the directory is searched by the name alone. |
-| **streetsOf** | 9 | function | 3 | Streets of a settlement in the Nova Poshta directory; public data, answered without a key. |
+| isRef | 8 | function | 2 |  |
+| ask | 11 | function | 2 | One question to the Nova Poshta directory; public data, answered without a key. |
+| pointOf | 26 | function | 2 |  |
+| **streetsOf** | 29 | function | 2 | Streets of a settlement. In small towns the directory has no places for them: `point` is null. |
+| **placeOfStreet** | 41 | function | 2 | The place of a street, or the middle of its town (`exact: false`) when the directory knows no better. |
 
 ### lib/delivery/sync-tracking.ts
 
@@ -4426,7 +4431,7 @@
 |---|--:|---|--:|---|
 | goElsewhere | 16 | function | 2 | An address without a page: its twin, a product under its old address, or a real 404. |
 | **generateMetadata** | 28 | function | 0 |  |
-| **InfoPage** | 57 | component | 0 |  |
+| **InfoPage** | 58 | component | 0 |  |
 
 ### app/(shop)/articles/[slug]/page.tsx
 
@@ -4955,12 +4960,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| tpl | 41 | function | 3 |  |
-| parseXML | 48 | function | 1 |  |
-| statusConfig | 60 | function | 1 |  |
-| PromImportCard | 79 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
-| RozetkaImportCard | 225 | component | 1 | Import a Rozetka seller's goods by URL — same polled-batch shape as Prom. |
-| **ImportManager** | 367 | component | 1 |  |
+| tpl | 42 | function | 3 |  |
+| parseXML | 49 | function | 1 |  |
+| statusConfig | 61 | function | 1 |  |
+| PromImportCard | 80 | component | 1 | Import an entire Prom.ua shop by URL: scrapes every product (photos, descriptions, categories, characteristics) straight from the public st… |
+| RozetkaImportCard | 213 | component | 1 | Import a Rozetka seller's goods by URL — same polled-batch shape as Prom. |
+| **ImportManager** | 343 | component | 1 |  |
 
 ### components/products/category-cascader.tsx
 
@@ -6661,6 +6666,13 @@
 |---|--:|---|--:|---|
 | **decodeHtmlEntities** | 6 | function | 6 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
 | fromCode | 19 | function | 1 |  |
+
+### lib/import-loop.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| wait | 5 | function | 1 |  |
+| **runImportLoop** | 11 | function | 2 | Runs an import batch by batch until it is done. |
 
 ### lib/keep-alive.ts
 

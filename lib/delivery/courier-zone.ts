@@ -1,7 +1,7 @@
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { reportError } from '@/lib/server-errors'
 import { courierApiKey, courierOptions, placeDetails, suggestAddresses, type Place, type Suggestion } from './google-places'
-import { streetsOf } from './np-streets'
+import { placeOfStreet } from './np-streets'
 import { hasRegion, inZone, sameCity, type Point } from './zone'
 
 /** City and street, `cityRef` when the city is from the Nova Poshta directory, or one line for Google. */
@@ -10,6 +10,8 @@ export type CourierPlace = { city?: string | null; cityRef?: string | null; stre
 export type ZoneAnswer = { status: 'inside' | 'outside' | 'unknown'; city?: string; street?: string; house?: string }
 
 const DAY = 86_400_000
+/** How far a street may lie from the middle of its town, km. */
+const TOWN_KM = 5
 const KEEP = 6 * 3_600_000
 /** Actions and pages are separate bundles; the picked line must find the id its suggestion came with. */
 const shared = globalThis as { __courierPlaces?: Map<string, { until: number; placeId: string; place?: Place }> }
@@ -82,10 +84,11 @@ export async function courierZone(courier: Method, at: CourierPlace, ip: string)
   if (!zone) return { status: 'unknown' }
   if (zone.type === 'cities') return inCities(courier, zone.cities, at, ip)
   let point: Point | null = null
+  let exact = true
   let parts: Partial<Place> = {}
   if (at.cityRef && at.street) {
-    const street = at.street.trim()
-    point = (await streetsOf(at.cityRef, street)).find((s) => s.name === street)?.point ?? null
+    const found = await placeOfStreet(at.cityRef, at.street)
+    if (found) ({ point, exact } = found)
   } else if (hasSearch && at.address?.trim()) {
     const place = await locate(courier, at.address.trim().slice(0, 400), ip)
     if (place) {
@@ -94,5 +97,12 @@ export async function courierZone(courier: Method, at: CourierPlace, ip: string)
     }
   }
   if (!point) return { status: 'unknown' }
-  return inZone(zone, point) ? { status: 'inside' } : { status: 'outside', ...parts }
+  if (!exact) {
+    // Only the town is known: near the edge people decide, nobody is refused or promised by a guess.
+    if (zone.type !== 'circle') return { status: 'unknown' }
+    if (zone.km > TOWN_KM && inZone({ ...zone, km: zone.km - TOWN_KM }, point)) return { status: 'inside' }
+    return { status: inZone({ ...zone, km: zone.km + TOWN_KM }, point) ? 'unknown' : 'outside' }
+  }
+  if (inZone(zone, point)) return { status: 'inside' }
+  return { status: 'outside', ...parts }
 }
