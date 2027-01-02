@@ -552,7 +552,7 @@ function FilterChip({
 
 function Stars({ value, t }: { value: number; t: AdminDictionary }) {
   return (
-    <div className="flex" aria-label={tpl(t.feedback.ratingAriaTemplate, { value })}>
+    <div className="flex" role="img" aria-label={tpl(t.feedback.ratingAriaTemplate, { value })}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}

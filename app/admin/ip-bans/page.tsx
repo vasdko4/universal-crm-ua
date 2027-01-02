@@ -11,8 +11,8 @@ export default async function AdminIpBansPage() {
   const initial = await getIpBansAdmin()
 
   return (
-    <main className="p-4 md:p-6">
+    <div className="p-4 md:p-6">
       <IpBansManager initial={initial} t={dict.ipBans} />
-    </main>
+    </div>
   )
 }

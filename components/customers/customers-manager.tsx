@@ -240,7 +240,7 @@ export function CustomersManager({
             applyFilters({ score: v, page: 1 })
           }}
         >
-          <SelectTrigger className="sm:w-56">
+          <SelectTrigger aria-label={t.reliabilityPlaceholder} className="sm:w-56">
             <SelectValue placeholder={t.reliabilityPlaceholder} />
           </SelectTrigger>
           <SelectContent>

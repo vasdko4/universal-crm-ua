@@ -40,4 +40,13 @@ describe('admin panel themes', () => {
       expect(css).toContain(`[data-admin-theme='${id}']`)
     }
   })
+
+  it('reach the windows and lists, which render outside the wrapper', () => {
+    const styles = readFileSync('app/globals.css', 'utf8')
+    for (const { id } of ADMIN_THEMES) {
+      expect(styles, id).toContain(`[data-admin-theme='${id}'],\nbody:has([data-admin-theme='${id}']) {`)
+    }
+    // The dark one turns on the dark half of the shared components.
+    expect(styles.match(/@custom-variant dark .*/)?.[0]).toContain("[data-admin-theme='midnight']")
+  })
 })

@@ -9,8 +9,8 @@ export default async function AbandonedCartsPage() {
   const { carts, stats } = await getAbandonedCarts()
 
   return (
-    <main className="flex flex-col gap-6 p-4 md:p-6">
+    <div className="flex flex-col gap-6 p-4 md:p-6">
       <AbandonedCartsManager initialCarts={carts} stats={stats} />
-    </main>
+    </div>
   )
 }

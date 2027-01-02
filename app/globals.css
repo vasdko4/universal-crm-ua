@@ -3,7 +3,7 @@
 
 /* Dark storefront templates count as dark too; body:has covers dialogs and the
    cart drawer, which render outside the shop wrapper. */
-@custom-variant dark (&:is(.dark *, body:has([data-scheme='dark']) *));
+@custom-variant dark (&:is(.dark *, body:has([data-scheme='dark']) *, body:has([data-admin-theme='midnight']) *));
 
 :root {
   --background: oklch(0.985 0.002 90);
@@ -27,7 +27,7 @@
   --ring: oklch(0.48 0.11 190);
   --success: oklch(0.48 0.13 150);
   --warning: oklch(0.75 0.15 75);
-  --info: oklch(0.6 0.12 250);
+  --info: oklch(0.5 0.13 250);
   --sidebar: oklch(0.235 0.015 260);
   --sidebar-foreground: oklch(0.9 0.005 90);
   --sidebar-muted: oklch(0.65 0.01 260);
@@ -1389,10 +1389,12 @@ body:has([data-template='fishing']) {
 /* ============================================================
    Admin panel themes — applied on the admin layout wrapper
    via [data-admin-theme="..."]. "teal" is the default.
+   The body:has half feeds windows and lists, which render outside the wrapper.
    ============================================================ */
 
 /* Teal — стандартна бірюзова (збігається з :root) */
-[data-admin-theme='teal'] {
+[data-admin-theme='teal'],
+body:has([data-admin-theme='teal']) {
   --primary: oklch(0.48 0.11 190);
   --primary-foreground: oklch(0.985 0 0);
   --ring: oklch(0.48 0.11 190);
@@ -1404,7 +1406,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Blue — спокійний синій акцент */
-[data-admin-theme='blue'] {
+[data-admin-theme='blue'],
+body:has([data-admin-theme='blue']) {
   --primary: oklch(0.55 0.16 250);
   --primary-foreground: oklch(0.98 0.01 250);
   --ring: oklch(0.55 0.16 250);
@@ -1416,7 +1419,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Violet — яскравий фіолетовий акцент */
-[data-admin-theme='violet'] {
+[data-admin-theme='violet'],
+body:has([data-admin-theme='violet']) {
   --primary: oklch(0.58 0.18 300);
   --primary-foreground: oklch(0.99 0.005 300);
   --ring: oklch(0.58 0.18 300);
@@ -1428,7 +1432,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Emerald — свіжий зелений акцент */
-[data-admin-theme='emerald'] {
+[data-admin-theme='emerald'],
+body:has([data-admin-theme='emerald']) {
   --primary: oklch(0.55 0.15 160);
   --primary-foreground: oklch(0.98 0.005 160);
   --ring: oklch(0.55 0.15 160);
@@ -1440,7 +1445,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Amber — теплий бурштиновий акцент */
-[data-admin-theme='amber'] {
+[data-admin-theme='amber'],
+body:has([data-admin-theme='amber']) {
   --primary: oklch(0.68 0.16 75);
   --primary-foreground: oklch(0.25 0.03 75);
   --ring: oklch(0.68 0.16 75);
@@ -1452,7 +1458,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Rose — мʼякий рожевий акцент */
-[data-admin-theme='rose'] {
+[data-admin-theme='rose'],
+body:has([data-admin-theme='rose']) {
   --primary: oklch(0.58 0.19 10);
   --primary-foreground: oklch(0.99 0.005 10);
   --ring: oklch(0.58 0.19 10);
@@ -1464,7 +1471,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Slate — стриманий графітовий акцент */
-[data-admin-theme='slate'] {
+[data-admin-theme='slate'],
+body:has([data-admin-theme='slate']) {
   --primary: oklch(0.35 0.02 260);
   --primary-foreground: oklch(0.98 0.005 260);
   --ring: oklch(0.35 0.02 260);
@@ -1476,7 +1484,8 @@ body:has([data-template='fishing']) {
 }
 
 /* Midnight — повністю темна адмін-панель */
-[data-admin-theme='midnight'] {
+[data-admin-theme='midnight'],
+body:has([data-admin-theme='midnight']) {
   color-scheme: dark;
   --background: oklch(0.18 0.015 260);
   --success: oklch(0.7 0.13 150);
@@ -1501,4 +1510,21 @@ body:has([data-template='fishing']) {
   --sidebar-muted: oklch(0.65 0.015 260);
   --sidebar-accent: oklch(0.26 0.025 260);
   --sidebar-primary: oklch(0.7 0.14 250);
+  --info: oklch(0.74 0.11 250);
+}
+
+/* Yellow and red as text of the admin: readable on their own pale plates too. */
+@layer utilities {
+  :where(body:has([data-admin-theme])) .text-warning:where(:not(svg)) {
+    color: oklch(0.49 0.11 65);
+  }
+  :where(body:has([data-admin-theme])) .text-destructive:where(:not(svg)) {
+    color: oklch(0.5 0.19 27);
+  }
+  :where(body:has([data-admin-theme='midnight'])) .text-warning:where(:not(svg)) {
+    color: oklch(0.8 0.14 75);
+  }
+  :where(body:has([data-admin-theme='midnight'])) .text-destructive:where(:not(svg)) {
+    color: oklch(0.74 0.15 25);
+  }
 }

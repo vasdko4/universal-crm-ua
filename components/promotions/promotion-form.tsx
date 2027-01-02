@@ -32,10 +32,10 @@ import { useAdminI18n } from '@/lib/i18n/admin/context'
 type Option = { id: number; name: string | null }
 
 const inputClass =
-  'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100'
-const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700'
-const cardClass = 'rounded-xl border border-slate-200 bg-white p-5 shadow-sm'
-const cardTitleClass = 'mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900'
+  'w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:border-violet-400 focus:ring-2 focus:ring-violet-100'
+const labelClass = 'mb-1.5 block text-sm font-medium text-foreground'
+const cardClass = 'rounded-xl border border-border bg-card p-5 shadow-sm'
+const cardTitleClass = 'mb-4 flex items-center gap-2 text-sm font-semibold text-foreground'
 
 function kyivDateStr(d: Date): string {
   // BUGFIX: toISOString() is UTC — between 00:00 and 03:00 Kyiv time "today"
@@ -213,20 +213,20 @@ export function PromotionForm({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-6 py-4">
+    <div className="min-h-screen bg-muted/30">
+      <header className="flex items-center gap-3 border-b border-border bg-card px-6 py-4">
         <Link
           href="/admin/promotions"
-          className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+          className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
           aria-label={t.promotions.backAria}
         >
           <ArrowLeft className="size-5" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-lg font-semibold text-slate-900">
+          <h1 className="text-lg font-semibold text-foreground">
             {isEdit ? t.promotions.formTitleEdit : t.promotions.formTitleNew}
           </h1>
-          <p className="text-sm text-slate-500">{t.promotions.formSubtitle}</p>
+          <p className="text-sm text-muted-foreground">{t.promotions.formSubtitle}</p>
         </div>
         <button
           form="promo-form"
@@ -248,7 +248,7 @@ export function PromotionForm({
           {/* Основная информация */}
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <Tag className="size-4 text-violet-600" />
+              <Tag className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionMainInfo}
             </h2>
 
@@ -285,12 +285,12 @@ export function PromotionForm({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>{t.promotions.discountTypeLabel}</label>
-                <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+                <div className="flex rounded-lg border border-border bg-muted p-1">
                   <button
                     type="button"
                     onClick={() => setDiscountType('percentage')}
                     className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${
-                      discountType === 'percentage' ? 'bg-violet-600 text-white' : 'text-slate-600'
+                      discountType === 'percentage' ? 'bg-violet-600 text-white' : 'text-muted-foreground'
                     }`}
                   >
                     {t.promotions.discountTypePercent}
@@ -299,7 +299,7 @@ export function PromotionForm({
                     type="button"
                     onClick={() => setDiscountType('fixed')}
                     className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${
-                      discountType === 'fixed' ? 'bg-violet-600 text-white' : 'text-slate-600'
+                      discountType === 'fixed' ? 'bg-violet-600 text-white' : 'text-muted-foreground'
                     }`}
                   >
                     {t.promotions.discountTypeFixed}
@@ -339,7 +339,7 @@ export function PromotionForm({
                   <button
                     type="button"
                     onClick={handleGenerate}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 px-3 text-sm font-medium text-violet-700 transition-colors hover:bg-violet-100"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 dark:bg-violet-500/15 px-3 text-sm font-medium text-violet-700 dark:text-violet-300 transition-colors hover:bg-violet-100 dark:hover:bg-violet-500/15"
                   >
                     <RefreshCw className="size-4" />
                     {t.promotions.generateButton}
@@ -352,7 +352,7 @@ export function PromotionForm({
           {/* Область действия */}
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <Globe className="size-4 text-violet-600" />
+              <Globe className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionScope}
             </h2>
             <div className="grid gap-2">
@@ -400,7 +400,7 @@ export function PromotionForm({
           {/* Ограничения */}
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <ListChecks className="size-4 text-violet-600" />
+              <ListChecks className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionLimits}
             </h2>
             <div className="grid gap-3">
@@ -454,7 +454,7 @@ export function PromotionForm({
           {/* Сроки действия */}
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <CalendarDays className="size-4 text-violet-600" />
+              <CalendarDays className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionDates}
             </h2>
             <div className="grid grid-cols-2 gap-3">
@@ -481,16 +481,16 @@ export function PromotionForm({
                   disabled={!hasEnd}
                   required={hasEnd}
                   onChange={(e) => setEndsAt(e.target.value)}
-                  className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100`}
+                  className={`${inputClass} disabled:cursor-not-allowed disabled:bg-muted`}
                 />
               </div>
             </div>
-            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={hasEnd}
                 onChange={(e) => setHasEnd(e.target.checked)}
-                className="size-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                className="size-4 rounded border-border text-violet-600 dark:text-violet-300 focus:ring-violet-500"
               />
               {t.promotions.setEndDateLabel}
             </label>
@@ -501,10 +501,10 @@ export function PromotionForm({
         <aside className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <Sparkles className="size-4 text-violet-600" />
+              <Sparkles className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.previewBuyerTitle}
             </h2>
-            <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-border shadow-sm">
               <div className="relative bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 px-4 py-5 text-center">
                 <div aria-hidden className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-white/10 blur-xl" />
                 <p className="relative text-3xl font-extrabold tracking-tight text-white">
@@ -518,24 +518,24 @@ export function PromotionForm({
                   {name.trim() || t.promotions.namePlaceholder}
                 </p>
               </div>
-              <div className="bg-white px-4 py-3 text-center">
+              <div className="bg-card px-4 py-3 text-center">
                 {type === 'promocode' ? (
-                  <span className="inline-block rounded-lg border-2 border-dashed border-violet-300 bg-violet-50 px-4 py-1.5 font-mono text-sm font-bold tracking-widest text-violet-700">
+                  <span className="inline-block rounded-lg border-2 border-dashed border-violet-300 bg-violet-50 dark:bg-violet-500/15 px-4 py-1.5 font-mono text-sm font-bold tracking-widest text-violet-700 dark:text-violet-300">
                     {promoCode.trim() || 'PROMO'}
                   </span>
                 ) : (
-                  <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="inline-block rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">
                     {t.promotions.summaryTypeDiscount}
                   </span>
                 )}
               </div>
             </div>
-            <p className="mt-2 text-center text-xs text-slate-400">{t.promotions.previewBuyerHint}</p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">{t.promotions.previewBuyerHint}</p>
           </section>
 
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <ListChecks className="size-4 text-violet-600" />
+              <ListChecks className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionSummary}
             </h2>
             <ul className="grid grid-cols-1 gap-2.5">
@@ -543,13 +543,13 @@ export function PromotionForm({
                 <li key={row.label} className="flex items-start gap-2 text-sm">
                   <span
                     className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full ${
-                      row.done ? 'bg-violet-600 text-white' : 'bg-slate-200 text-slate-400'
+                      row.done ? 'bg-violet-600 text-white' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     {row.done && <Check className="size-3" />}
                   </span>
-                  <span className="min-w-0 flex-1 text-slate-500">{row.label}</span>
-                  <span className="max-w-[55%] truncate text-right font-medium text-slate-900">
+                  <span className="min-w-0 flex-1 text-muted-foreground">{row.label}</span>
+                  <span className="max-w-[55%] truncate text-right font-medium text-foreground">
                     {row.value}
                   </span>
                 </li>
@@ -559,7 +559,7 @@ export function PromotionForm({
 
           <section className={cardClass}>
             <h2 className={cardTitleClass}>
-              <BarChart3 className="size-4 text-violet-600" />
+              <BarChart3 className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionUsageStats}
             </h2>
             <div className="grid grid-cols-1 gap-3">
@@ -576,7 +576,7 @@ export function PromotionForm({
                 value={`${Number(promotion?.totalDiscountAmount ?? 0).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uk-UA').replace(/\u00a0/g, ' ')} ₴`}
               />
             </div>
-            <p className="mt-3 text-xs text-slate-400">{t.promotions.statsHint}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{t.promotions.statsHint}</p>
           </section>
         </aside>
       </form>
@@ -602,13 +602,13 @@ function TypeCard({
       type="button"
       onClick={onClick}
       className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
-        active ? 'border-violet-600 bg-violet-50' : 'border-slate-200 bg-white hover:border-slate-300'
+        active ? 'border-violet-600 bg-violet-50 dark:bg-violet-500/15' : 'border-border bg-card hover:border-border'
       }`}
     >
-      <span className={active ? 'text-violet-600' : 'text-slate-400'}>{icon}</span>
+      <span className={active ? 'text-violet-600 dark:text-violet-300' : 'text-muted-foreground'}>{icon}</span>
       <span>
-        <span className="block text-sm font-semibold text-slate-900">{title}</span>
-        <span className="block text-xs text-slate-500">{desc}</span>
+        <span className="block text-sm font-semibold text-foreground">{title}</span>
+        <span className="block text-xs text-muted-foreground">{desc}</span>
       </span>
     </button>
   )
@@ -632,20 +632,20 @@ function RadioRow({
       type="button"
       onClick={onClick}
       className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
-        active ? 'border-violet-600 bg-violet-50' : 'border-slate-200 bg-white hover:border-slate-300'
+        active ? 'border-violet-600 bg-violet-50 dark:bg-violet-500/15' : 'border-border bg-card hover:border-border'
       }`}
     >
       <span
         className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${
-          active ? 'border-violet-600' : 'border-slate-300'
+          active ? 'border-violet-600' : 'border-border'
         }`}
       >
         {active && <span className="size-2.5 rounded-full bg-violet-600" />}
       </span>
-      <span className={active ? 'text-violet-600' : 'text-slate-400'}>{icon}</span>
+      <span className={active ? 'text-violet-600 dark:text-violet-300' : 'text-muted-foreground'}>{icon}</span>
       <span className="flex-1">
-        <span className="block text-sm font-medium text-slate-900">{title}</span>
-        <span className="block text-xs text-slate-500">{desc}</span>
+        <span className="block text-sm font-medium text-foreground">{title}</span>
+        <span className="block text-xs text-muted-foreground">{desc}</span>
       </span>
     </button>
   )
@@ -663,13 +663,13 @@ function CheckRow({
   children?: React.ReactNode
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 p-3">
-      <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-700">
+    <div className="rounded-lg border border-border p-3">
+      <label className="flex cursor-pointer items-center gap-3 text-sm text-foreground">
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="size-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+          className="size-4 rounded border-border text-violet-600 dark:text-violet-300 focus:ring-violet-500"
         />
         {title}
       </label>
@@ -724,7 +724,7 @@ function ProductPicker({
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t.common.search}
         aria-label={t.common.search}
-        className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-violet-400"
+        className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-violet-400"
       />
       <ChipSelect
         options={[...chosen, ...listed.filter((o) => !selected.includes(o.id))]}
@@ -748,10 +748,10 @@ function ChipSelect({
   empty: string
 }) {
   if (!options.length) {
-    return <p className="mt-3 text-sm text-slate-400">{empty}</p>
+    return <p className="mt-3 text-sm text-muted-foreground">{empty}</p>
   }
   return (
-    <div className="mt-3 flex max-h-52 flex-wrap gap-2 overflow-y-auto rounded-lg border border-slate-100 bg-slate-50 p-3">
+    <div className="mt-3 flex max-h-52 flex-wrap gap-2 overflow-y-auto rounded-lg border border-border bg-muted p-3">
       {options.map((o) => {
         const active = selected.includes(o.id)
         return (
@@ -762,7 +762,7 @@ function ChipSelect({
             className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               active
                 ? 'bg-violet-600 text-white'
-                : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-violet-300'
+                : 'bg-card text-muted-foreground ring-1 ring-border hover:ring-violet-300'
             }`}
           >
             {o.name || `#${o.id}`}
@@ -775,9 +775,9 @@ function ChipSelect({
 
 function StatBox({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-slate-50 p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold text-slate-900">{value}</p>
+    <div className="rounded-lg bg-muted p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-lg font-semibold text-foreground">{value}</p>
     </div>
   )
 }

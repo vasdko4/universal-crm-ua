@@ -222,7 +222,7 @@ export function ProductPurchasePanel({
               isPreorder
                 ? 'text-sm font-medium text-primary'
                 : product.isComingSoon
-                  ? 'text-sm font-medium text-warning'
+                  ? 'text-sm font-medium text-foreground'
                   : available
                     ? 'text-sm font-medium text-success'
                     : 'text-sm text-destructive'

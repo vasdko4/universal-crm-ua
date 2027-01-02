@@ -129,7 +129,7 @@ export function CategoryCascader({
               value={level.selected != null ? String(level.selected) : ''}
               onValueChange={(v) => handlePick(i, v)}
             >
-              <SelectTrigger className="w-full min-w-44 sm:w-auto">
+              <SelectTrigger aria-label={i === 0 ? t.rootPlaceholder : t.childPlaceholder} className="w-full min-w-44 sm:w-auto">
                 <SelectValue placeholder={i === 0 ? t.rootPlaceholder : t.childPlaceholder} />
               </SelectTrigger>
               <SelectContent>

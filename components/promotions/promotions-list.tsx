@@ -141,7 +141,7 @@ export function PromotionsList({
   // Пустое состояние: во всей системе нет ни одной акции
   if (totalCount === 0) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen bg-muted/30">
         <Hero totalCount={0} />
         <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
           <div className="relative mb-6">
@@ -156,8 +156,8 @@ export function PromotionsList({
               />
             </div>
           </div>
-          <h2 className="text-xl font-bold text-slate-900">{t.promotions.emptyTitle}</h2>
-          <p className="mt-2 max-w-sm text-sm text-slate-500">{t.promotions.emptyDesc}</p>
+          <h2 className="text-xl font-bold text-foreground">{t.promotions.emptyTitle}</h2>
+          <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t.promotions.emptyDesc}</p>
           {canEdit && (
             <Link
               href="/admin/promotions/new"
@@ -173,21 +173,21 @@ export function PromotionsList({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-muted/30">
       <Hero totalCount={totalCount} />
 
       <div className="px-4 py-6 sm:px-6">
         {/* Панель поиска и фильтров */}
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-1 rounded-xl bg-muted p-1">
             {statusTabs(t).map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => pushParams({ status: tab.key, page: 1 })}
                 className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
                   status === tab.key
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-card text-violet-700 dark:text-violet-300 shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {tab.label}
@@ -202,20 +202,20 @@ export function PromotionsList({
             }}
             className="relative flex-1 sm:max-w-xs"
           >
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.promotions.searchPlaceholder}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100"
+              className="w-full rounded-xl border border-border bg-muted py-2 pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-violet-400 focus:bg-card focus:ring-2 focus:ring-violet-100"
             />
           </form>
         </div>
 
         {/* Список */}
         {data.items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 py-16 text-center">
-            <p className="text-sm text-slate-500">{t.promotions.noResults}</p>
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 py-16 text-center">
+            <p className="text-sm text-muted-foreground">{t.promotions.noResults}</p>
           </div>
         ) : (
           <div className="grid gap-3">
@@ -240,7 +240,7 @@ export function PromotionsList({
                 className={`size-9 rounded-xl text-sm font-medium transition-all ${
                   n === data.page
                     ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25'
-                    : 'bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 hover:ring-violet-300'
+                    : 'bg-card text-muted-foreground shadow-sm ring-1 ring-border hover:ring-violet-300'
                 }`}
               >
                 {n}
@@ -355,8 +355,8 @@ function PromotionCard({
 
   return (
     <div
-      className={`group relative flex items-center gap-4 overflow-hidden rounded-2xl border bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-600/5 ${
-        p.isActive ? 'border-slate-200' : 'border-slate-200 opacity-75'
+      className={`group relative flex items-center gap-4 overflow-hidden rounded-2xl border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-violet-600/5 ${
+        p.isActive ? 'border-border' : 'border-border opacity-75'
       }`}
     >
       <span
@@ -383,12 +383,12 @@ function PromotionCard({
           {canEdit ? (
             <Link
               href={`/admin/promotions/${p.id}/edit`}
-              className="truncate font-bold text-slate-900 hover:text-violet-700"
+              className="truncate font-bold text-foreground hover:text-violet-700 dark:hover:text-violet-300"
             >
               {p.name}
             </Link>
           ) : (
-            <span className="truncate font-bold text-slate-900">{p.name}</span>
+            <span className="truncate font-bold text-foreground">{p.name}</span>
           )}
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white shadow-sm ${
@@ -405,7 +405,7 @@ function PromotionCard({
               type="button"
               onClick={() => void copyPromoCode(p.promoCode!)}
               title={t.promotions.copyCodeAction}
-              className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-violet-50 hover:text-violet-700 hover:ring-violet-200"
+              className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-violet-50 dark:hover:bg-violet-500/15 hover:text-violet-700 dark:hover:text-violet-300 hover:ring-violet-200"
             >
               <Copy className="size-3 opacity-60" />
               {p.promoCode}
@@ -413,17 +413,17 @@ function PromotionCard({
           )}
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              p.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+              p.isActive ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
             }`}
           >
             <span
-              className={`size-1.5 rounded-full ${p.isActive ? 'bg-emerald-500' : 'bg-slate-400'}`}
+              className={`size-1.5 rounded-full ${p.isActive ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
             />
             {p.isActive ? t.promotions.tabActive : t.promotions.tabInactive}
           </span>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>{targetLabel}</span>
           <span className="inline-flex items-center gap-1">
             <Calendar className="size-3" />
@@ -439,7 +439,7 @@ function PromotionCard({
 
         {usagePct != null && (
           <div className="mt-2 flex max-w-xs items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
               <div
                 className={`h-full rounded-full transition-all ${
                   usagePct >= 90
@@ -449,14 +449,14 @@ function PromotionCard({
                 style={{ width: `${usagePct}%` }}
               />
             </div>
-            <span className="text-[11px] font-medium text-slate-400">{usagePct}%</span>
+            <span className="text-[11px] font-medium text-muted-foreground">{usagePct}%</span>
           </div>
         )}
       </div>
 
       <div className="hidden shrink-0 text-right lg:block">
-        <p className="text-[11px] uppercase tracking-wide text-slate-400">{t.promotions.totalDiscountLabel}</p>
-        <p className="font-bold text-slate-900">{formatMoney(Number(p.totalDiscountAmount), locale)} ₴</p>
+        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.promotions.totalDiscountLabel}</p>
+        <p className="font-bold text-foreground">{formatMoney(Number(p.totalDiscountAmount), locale)} ₴</p>
       </div>
 
       {canEdit && (
@@ -471,7 +471,7 @@ function PromotionCard({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 aria-label={t.promotions.actionsAria}
               >
                 <MoreVertical className="size-4" />
@@ -492,7 +492,7 @@ function PromotionCard({
                   {t.promotions.copyCodeAction}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onClick={onDelete} className="text-red-600 focus:text-red-600">
+              <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
                 <Trash2 className="size-4" />
                 {t.common.delete}
               </DropdownMenuItem>

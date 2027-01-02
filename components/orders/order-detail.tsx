@@ -396,7 +396,7 @@ export function OrderDetail({
         {canEdit && (
           <div className="flex items-center gap-2">
             <Select value={order.status} onValueChange={pickStatus} disabled={isPending}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label={t.statusPlaceholder} className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -568,7 +568,7 @@ export function OrderDetail({
                 </p>
                 {canEditPayment && (
                   <Select value={order.paymentStatus} onValueChange={pickPayment} disabled={isPending}>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger aria-label={t.paymentFilter} className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

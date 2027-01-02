@@ -184,7 +184,7 @@ export function ArticlesManager({
         </Tabs>
         <div className="flex flex-wrap items-center gap-3">
           <Select value={category} onValueChange={(v) => pushParams({ category: v, page: undefined })}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label={t.categoryPlaceholder} className="w-44">
               <SelectValue placeholder={t.categoryPlaceholder} />
             </SelectTrigger>
             <SelectContent>

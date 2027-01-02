@@ -50,7 +50,8 @@ export function ProductStickyBuyBar({
 
   return (
     <div
-      aria-hidden={!pastPanel}
+      // Hidden, it must not take the focus of the keyboard either.
+      inert={!pastPanel}
       className={cn(
         'fixed inset-x-0 top-[var(--header-h,155px)] z-30 hidden border-b border-border bg-card/95 backdrop-blur transition-all duration-300 lg:flex lg:justify-center',
         pastPanel ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0',

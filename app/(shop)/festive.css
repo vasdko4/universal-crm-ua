@@ -18,7 +18,10 @@
 .tpl-fx-preview,
 .tpl-game {
   /* Bluish enough to be seen on white, light enough for a dark template. */
-  --fx-ice: color-mix(in oklab, #7db6e6 78%, var(--foreground));
+  --fx-ice: #7db6e6;
+  @supports (color: color-mix(in oklab, red, red)) {
+    --fx-ice: color-mix(in oklab, #7db6e6 78%, var(--foreground));
+  }
 }
 [data-scheme='dark'] .tpl-fx-sky {
   --fx-ice: #cfe6fb;
@@ -119,7 +122,10 @@
     position: absolute;
     inset: -0.25rem 0.1875rem auto;
     height: 0.3125rem;
-    background: color-mix(in oklab, var(--foreground) 55%, transparent);
+    background: var(--foreground);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--foreground) 55%, transparent);
+    }
   }
   & span:nth-child(4n + 1) {
     --bulb: #e5484d;
@@ -178,7 +184,10 @@
     border: 1px solid color-mix(in oklab, var(--foreground) 35%, transparent);
     border-top: 0;
     border-radius: 0 0 50% 50%;
-    background: radial-gradient(ellipse at 50% 0, transparent 38%, color-mix(in oklab, var(--foreground) 22%, transparent) 40% 44%, transparent 46%);
+    background: radial-gradient(ellipse at 50% 0, transparent 38%, transparent 40% 44%, transparent 46%);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: radial-gradient(ellipse at 50% 0, transparent 38%, color-mix(in oklab, var(--foreground) 22%, transparent) 40% 44%, transparent 46%);
+    }
   }
 }
 

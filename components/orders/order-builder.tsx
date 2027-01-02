@@ -302,7 +302,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
             <section className="rounded-xl border border-border bg-card p-5">
               <h2 className="mb-4 font-semibold text-foreground">{t.payment}</h2>
               <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t.payment}>
                   <SelectValue placeholder={t.notSelectedOption} />
                 </SelectTrigger>
                 <SelectContent>
@@ -319,7 +319,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
               <h2 className="mb-4 font-semibold text-foreground">{t.delivery}</h2>
               <div className="flex flex-col gap-3">
                 <Select value={deliveryMethod} onValueChange={setDeliveryMethod}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.delivery}>
                     <SelectValue placeholder={t.notSelectedOption} />
                   </SelectTrigger>
                   <SelectContent>

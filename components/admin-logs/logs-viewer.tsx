@@ -138,7 +138,7 @@ export function LogsViewer({ initial }: { initial: LogsResult }) {
               load(1, search, v, action)
             }}
           >
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger aria-label={t.logs.sectionPlaceholder} className="w-full md:w-44">
               <SelectValue placeholder={t.logs.sectionPlaceholder} />
             </SelectTrigger>
             <SelectContent>
@@ -157,7 +157,7 @@ export function LogsViewer({ initial }: { initial: LogsResult }) {
               load(1, search, entity, v)
             }}
           >
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger aria-label={t.logs.actionPlaceholder} className="w-full md:w-44">
               <SelectValue placeholder={t.logs.actionPlaceholder} />
             </SelectTrigger>
             <SelectContent>
