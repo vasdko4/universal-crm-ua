@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2935. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2936. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -4279,24 +4279,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| attachProductNames | 29 | function | 4 |  |
-| **getReviews** | 42 | function | 1 |  |
-| **getPublicApprovedReviews** | 62 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
-| **getReviewsStats** | 95 | function | 1 |  |
-| requireExistingProduct | 110 | function | 2 |  |
-| parseRating | 119 | function | 1 |  |
-| **createReview** | 124 | function | 1 |  |
-| **setReviewStatus** | 165 | function | 3 |  |
-| **replyToReview** | 175 | function | 3 |  |
-| deletePhotos | 188 | function | 2 | Photos of a customer are used by that one review only. |
-| **removeReviewPhoto** | 195 | function | 1 | Takes one unsuitable photo off a review without rejecting its text. |
-| **deleteReview** | 208 | function | 2 |  |
-| **getQuestions** | 226 | function | 1 |  |
-| **getPublicAnsweredQuestions** | 244 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
-| **getQuestionsStats** | 273 | function | 1 |  |
-| **createQuestion** | 287 | function | 1 |  |
-| **answerQuestion** | 316 | function | 3 |  |
-| **deleteQuestion** | 330 | function | 3 |  |
+| attachProductNames | 30 | function | 4 |  |
+| **getReviews** | 43 | function | 1 |  |
+| **getPublicApprovedReviews** | 63 | function | 1 | Public, unauthenticated surface for /api/reviews (storefront/external consumers): always approved-only and never includes the reviewer's em… |
+| **getReviewsStats** | 96 | function | 1 |  |
+| requireExistingProduct | 111 | function | 2 |  |
+| parseRating | 120 | function | 1 |  |
+| **createReview** | 125 | function | 1 |  |
+| **setReviewStatus** | 166 | function | 3 |  |
+| **replyToReview** | 176 | function | 3 |  |
+| deletePhotos | 189 | function | 2 | Photos of a customer are used by that one review only. |
+| **removeReviewPhoto** | 196 | function | 1 | Takes one unsuitable photo off a review without rejecting its text. |
+| **deleteReview** | 209 | function | 2 |  |
+| **getQuestions** | 227 | function | 1 |  |
+| **getPublicAnsweredQuestions** | 245 | function | 2 | Public, unauthenticated surface for /api/questions — always answered-only and never includes the asker's email. |
+| **getQuestionsStats** | 274 | function | 1 |  |
+| **createQuestion** | 288 | function | 1 |  |
+| **answerQuestion** | 317 | function | 3 |  |
+| **deleteQuestion** | 331 | function | 3 |  |
 
 ### app/admin/reviews/page.tsx
 
@@ -6587,8 +6587,9 @@
 | **phoneMatches** | 71 | function | 2 | Matches a phone however it is typed: "050 123-45-67" finds +380501234567. |
 | **normPageParams** | 85 | function | 11 | Normalize page/pageSize for list actions. |
 | **parseListParams** | 98 | function | 4 |  |
-| **readJson** | 134 | function | 20 | Parse a JSON body without using Request.json(). |
-| concatBytes | 176 | function | 1 |  |
+| parseJson | 127 | function | 1 | PostgreSQL text holds no zero characters: one sent on purpose turned every answer into a 500. |
+| **readJson** | 140 | function | 20 | Parse a JSON body without using Request.json(). |
+| concatBytes | 182 | function | 1 |  |
 
 ### lib/api/last-page.ts
 

@@ -123,6 +123,12 @@ export function parseListParams(url: string) {
 /** Default cap for anonymous JSON routes (track, reviews, webhooks). */
 export const MAX_JSON_BODY_BYTES = 64 * 1024
 
+/** PostgreSQL text holds no zero characters: one sent on purpose turned every answer into a 500. */
+const parseJson = (raw: string): unknown =>
+  raw.includes('\\u0000')
+    ? JSON.parse(raw, (_, value) => (typeof value === 'string' ? value.replaceAll('\0', '') : value))
+    : JSON.parse(raw)
+
 /**
  * Parse a JSON body without using Request.json().
  * Next.js App Router can surface SyntaxError from json() as an uncaught 500
@@ -144,7 +150,7 @@ export async function readJson<T>(
       const raw = await req.text()
       if (raw.length > maxBytes) return null
       if (!raw.trim()) return null
-      return JSON.parse(raw) as T
+      return parseJson(raw) as T
     }
 
     const chunks: Uint8Array[] = []
@@ -167,7 +173,7 @@ export async function readJson<T>(
     }
     const raw = new TextDecoder().decode(concatBytes(chunks, total))
     if (!raw.trim()) return null
-    return JSON.parse(raw) as T
+    return parseJson(raw) as T
   } catch {
     return null
   }

@@ -26,7 +26,7 @@
 | [design](#design) | 61 | 5807 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 32 | 7429 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
 | [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
-| [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
+| [reviews](#reviews) | 16 | 2248 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3412 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
 | [catalog](#catalog) | 70 | 12676 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
@@ -36,7 +36,7 @@
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 22 | 676 | 53 | — | i18n |
+| [shared](#shared) | 22 | 682 | 54 | — | i18n |
 
 ## i18n
 
@@ -554,7 +554,7 @@
 - Читает: abandoned_carts, product_variants, products
 - Пишет: abandoned_carts
 - Зависит от: storefront, i18n, ui, shared, delivery, db, design, auth, security, orders, media, analytics, settings, customers, payments, notifications, promotions, content, system, reviews, catalog
-- Используется в: customers, promotions, catalog, payments, storefront, orders, staff-bot
+- Используется в: customers, promotions, catalog, payments, storefront, orders, reviews, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -797,12 +797,12 @@
 
 - Читает: product_questions, product_reviews, products
 - Пишет: product_questions, product_reviews
-- Зависит от: shared, security, ui, i18n, storefront, media, db, auth, orders, system, staff-bot, notifications
+- Зависит от: shared, security, ui, i18n, storefront, media, db, auth, orders, system, staff-bot, cart, notifications
 - Используется в: cart, catalog, storefront, orders, setup, settings, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/feedback.ts](../../app/actions/feedback.ts) | 337 | 18 |  |
+| [actions/feedback.ts](../../app/actions/feedback.ts) | 338 | 18 |  |
 | [reviews/page.tsx](../../app/admin/reviews/page.tsx) | 51 | 1 |  |
 | [[id]/route.ts](../../app/api/questions/%5Bid%5D/route.ts) | 37 | 2 |  |
 | [questions/route.ts](../../app/api/questions/route.ts) | 41 | 2 |  |
@@ -1245,7 +1245,7 @@
 |---|--:|--:|---|
 | [lib/action-failure.ts](../../lib/action-failure.ts) | 13 | 1 | Why a call of a server function failed, as far as the browser can tell. |
 | [lib/admin-toast.ts](../../lib/admin-toast.ts) | 27 | 2 |  |
-| [api/helpers.ts](../../lib/api/helpers.ts) | 184 | 14 |  |
+| [api/helpers.ts](../../lib/api/helpers.ts) | 190 | 15 |  |
 | [api/last-page.ts](../../lib/api/last-page.ts) | 22 | 1 |  |
 | [api/localized.ts](../../lib/api/localized.ts) | 8 | 1 |  |
 | [lib/browser-storage.ts](../../lib/browser-storage.ts) | 21 | 2 | localStorage that never throws. |

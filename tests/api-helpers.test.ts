@@ -148,3 +148,10 @@ describe('normPageParams', () => {
     expect(normPageParams('2' as unknown as number, 8, 8)).toEqual({ page: 1, pageSize: 8 })
   })
 })
+
+describe('readJson and zero characters', () => {
+  it('drops them, the database would refuse the text', async () => {
+    const req = new Request('http://x', { method: 'POST', body: JSON.stringify({ text: 'a\0b', list: ['\0'], n: 1 }) })
+    expect(await readJson(req)).toEqual({ text: 'ab', list: [''], n: 1 })
+  })
+})

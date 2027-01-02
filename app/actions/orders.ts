@@ -35,7 +35,7 @@ import { cancelRefundedUnshipped, restoreStockOnce, claimStockRededuct, adjustSt
 
 export async function listOrders(params: OrderListParams = {}) {
   await assertPermission('orders')
-  const page = Math.max(1, Math.floor(params.page ?? 1) || 1)
+  const page = Math.min(1_000_000, Math.max(1, Math.floor(params.page ?? 1) || 1))
   const perPage = Math.min(100, Math.max(1, Math.floor(params.perPage ?? 20) || 20))
   const conditions = []
 
