@@ -173,7 +173,7 @@ export default async function MyOrderDetailPage({
         </div>
       </div>
 
-      {order.paymentMethod === 'requisites' && status !== 'cancelled' && requisitesBody(order.note) ? (
+      {order.paymentMethod === 'requisites' && payStatus === 'unpaid' && status !== 'cancelled' && requisitesBody(order.note) ? (
         <CopyRequisites
           className="w-full text-left"
           text={localizeRequisitesBody(requisitesBody(order.note), locale === 'ru' ? 'ru' : 'uk')}

@@ -16,6 +16,8 @@ export type AdminHotkey = 'focus-search' | 'new-item' | 'escape'
 /** Minimal event shape the resolver needs (compatible with KeyboardEvent). */
 export interface HotkeyEventLike {
   key: string
+  /** The physical key: with the Ukrainian layout `n` arrives as "т" and `/` as ".". */
+  code?: string
   ctrlKey: boolean
   metaKey: boolean
   altKey: boolean
@@ -41,15 +43,7 @@ export function resolveAdminHotkey(
   if (e.ctrlKey || e.metaKey || e.altKey) return null
   // Never interrupt typing.
   if (isEditableTarget(target)) return null
-  switch (e.key) {
-    case '/':
-      return 'focus-search'
-    case 'n':
-    case 'N':
-      return 'new-item'
-    case 'Escape':
-      return 'escape'
-    default:
-      return null
-  }
+  if (e.key === '/' || (e.code === 'Slash' && e.key === '.')) return 'focus-search'
+  if (e.key.toLowerCase() === 'n' || e.code === 'KeyN') return 'new-item'
+  return e.key === 'Escape' ? 'escape' : null
 }

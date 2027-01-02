@@ -1,3 +1,4 @@
+import { PICTURE_SECTIONS } from '@/lib/permissions'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getAdminUserWithWritePermission } from '@/lib/session'
 import { detectImageKind, extForImageKind, mimeForImageKind } from '@/lib/api/image-kind'
@@ -10,6 +11,13 @@ const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
 const MAX_DIMENSION = 1600
 const WEBP_QUALITY = 82
 
+async function mayUpload() {
+  for (const section of PICTURE_SECTIONS) {
+    const admin = await getAdminUserWithWritePermission(section)
+    if (admin) return admin
+  }
+  return null
+}
 
 async function loadSharp(): Promise<(typeof import('sharp'))['default'] | null> {
   try {
@@ -24,10 +32,7 @@ export async function POST(request: NextRequest) {
   // CSRF first (audit #5): cookie-authenticated admin handler.
   const csrf = csrfCheck(request)
   if (csrf) return csrf
-  const admin =
-    (await getAdminUserWithWritePermission('products')) ??
-    (await getAdminUserWithWritePermission('settings')) ??
-    (await getAdminUserWithWritePermission('design'))
+  const admin = await mayUpload()
   if (!admin) {
     return NextResponse.json({ error: 'Доступ запрещён' }, { status: 403 })
   }

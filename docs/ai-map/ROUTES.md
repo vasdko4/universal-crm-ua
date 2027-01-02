@@ -12,7 +12,7 @@
 | POST | /api/admin/design-font | `csrfCheck`, `getAdminUserWithWritePermission('design')`, `isRateLimited('design-font')` | design_fonts | [design-font/route.ts:11](../../app/api/admin/design-font/route.ts#L11) |
 | GET | /api/admin/np-label | `getAdminUserWithPermission('orders')`, `isRateLimited('admin-np-label')` | — | [np-label/route.ts:15](../../app/api/admin/np-label/route.ts#L15) |
 | GET | /api/admin/products/export | `getAdminUserWithPermission('products')`, `isRateLimited('admin-products-export')` | — | [export/route.ts:10](../../app/api/admin/products/export/route.ts#L10) |
-| POST | /api/admin/upload | `csrfCheck`, `getAdminUserWithWritePermission('design')`, `getAdminUserWithWritePermission('products')`, `getAdminUserWithWritePermission('settings')`, `isRateLimited('admin-upload')` | media_library | [upload/route.ts:23](../../app/api/admin/upload/route.ts#L23) |
+| POST | /api/admin/upload | `csrfCheck`, `getAdminUserWithWritePermission`, `isRateLimited('admin-upload')` | media_library | [upload/route.ts:31](../../app/api/admin/upload/route.ts#L31) |
 | GET | /api/app-icon | **нет** | — | [app-icon/route.ts:11](../../app/api/app-icon/route.ts#L11) |
 | GET | /api/articles | **нет** | — | [articles/route.ts:10](../../app/api/articles/route.ts#L10) |
 | POST | /api/articles | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [articles/route.ts:46](../../app/api/articles/route.ts#L46) |
@@ -106,7 +106,7 @@
 | /account/favorites | **нет** | — | [favorites/page.tsx:21](../../app/%28shop%29/account/%28protected%29/favorites/page.tsx#L21) |
 | /account/forgot-password | **нет** | — | [forgot-password/page.tsx:12](../../app/%28shop%29/account/forgot-password/page.tsx#L12) |
 | /account/login | `getShopUser` | store_settings | [login/page.tsx:17](../../app/%28shop%29/account/login/page.tsx#L17) |
-| /account/orders | **нет** | order_items, orders, products | [orders/page.tsx:20](../../app/%28shop%29/account/%28protected%29/orders/page.tsx#L20) |
+| /account/orders | **нет** | order_items, orders, products | [orders/page.tsx:21](../../app/%28shop%29/account/%28protected%29/orders/page.tsx#L21) |
 | /account/orders/[id] | **нет** | order_items, orders, products | [[id]/page.tsx:45](../../app/%28shop%29/account/%28protected%29/orders/%5Bid%5D/page.tsx#L45) |
 | /account/profile | `getShopUser` | account | [profile/page.tsx:14](../../app/%28shop%29/account/%28protected%29/profile/page.tsx#L14) |
 | /account/promocodes | **нет** | discount_wheel, festive_settings, orders, promotions, wheel_spins | [promocodes/page.tsx:12](../../app/%28shop%29/account/%28protected%29/promocodes/page.tsx#L12) |
@@ -156,14 +156,14 @@
 | /articles | **нет** | article_categories, articles, design_plans, design_versions, store_settings | [articles/page.tsx:26](../../app/%28shop%29/articles/page.tsx#L26) |
 | /articles/[slug] | **нет** | article_categories, articles, store_settings | [[slug]/page.tsx:48](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx#L48) |
 | /cart | **нет** | delivery_methods, design_plans, design_versions, store_settings | [cart/page.tsx:22](../../app/%28shop%29/cart/page.tsx#L22) |
-| /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:78](../../app/%28shop%29/catalog/page.tsx#L78) |
-| /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:70](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L70) |
+| /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:79](../../app/%28shop%29/catalog/page.tsx#L79) |
+| /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:71](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L71) |
 | /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, pages, payment_gateways, payment_methods и ещё 2 | [checkout/page.tsx:39](../../app/%28shop%29/checkout/page.tsx#L39) |
 | /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products, store_settings | [[orderNumber]/page.tsx:28](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L28) |
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
 | /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:75](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L75) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
-| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:148](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L148) |
+| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:150](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L150) |
 | /promotions | **нет** | design_plans, design_versions, order_items, orders, product_characteristics, product_group_items и ещё 4 | [promotions/page.tsx:60](../../app/%28shop%29/promotions/page.tsx#L60) |
 | /setup | **нет** | user | [setup/page.tsx:16](../../app/setup/page.tsx#L16) |
 | /sign-in | `getAdminUser`, `staffTwoFactorSatisfied` | store_settings, user | [sign-in/page.tsx:21](../../app/sign-in/page.tsx#L21) |
@@ -332,10 +332,10 @@
 | saveIpBanSettingsAction | **нет** | — | [actions/ip-bans.ts:74](../../app/actions/ip-bans.ts#L74) |
 | setLocale | `isRateLimited('set-locale')` | locale_by_ip | [actions/locale.ts:18](../../app/actions/locale.ts#L18) |
 | getLocaleForCurrentIp | **нет** | — | [actions/locale.ts:54](../../app/actions/locale.ts#L54) |
-| getMedia | `assertPermission('products')` | — | [actions/media.ts:11](../../app/actions/media.ts#L11) |
-| updateMediaAlt | `assertWritePermission('products')` | media_library | [actions/media.ts:17](../../app/actions/media.ts#L17) |
-| deleteMedia | `assertWritePermission('products')` | media_library | [actions/media.ts:32](../../app/actions/media.ts#L32) |
-| backfillMediaAction | `assertWritePermission('products')` | — | [actions/media.ts:51](../../app/actions/media.ts#L51) |
+| getMedia | `assertPermission('products')`, `getAdminUserWithPermission` | — | [actions/media.ts:20](../../app/actions/media.ts#L20) |
+| updateMediaAlt | `assertWritePermission('products')` | media_library | [actions/media.ts:26](../../app/actions/media.ts#L26) |
+| deleteMedia | `assertWritePermission('products')` | media_library | [actions/media.ts:41](../../app/actions/media.ts#L41) |
+| backfillMediaAction | `assertWritePermission('products')` | — | [actions/media.ts:60](../../app/actions/media.ts#L60) |
 | getModalAds | `assertPermission('modal_ads')` | — | [actions/modal-ads.ts:147](../../app/actions/modal-ads.ts#L147) |
 | createModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:177](../../app/actions/modal-ads.ts#L177) |
 | updateModalAd | `assertWritePermission('modal_ads')` | modal_ads | [actions/modal-ads.ts:191](../../app/actions/modal-ads.ts#L191) |

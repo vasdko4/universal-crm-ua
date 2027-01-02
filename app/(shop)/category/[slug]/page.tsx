@@ -1,6 +1,6 @@
 import { categoryPage } from '@/lib/design/pages'
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
-import { cache } from 'react'
+import { cache, Fragment } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -8,6 +8,7 @@ import { CatalogView } from '@/components/shop/catalog-view'
 import { getDesign } from '@/lib/design/current'
 import { JsonLd } from '@/components/shop/json-ld'
 import { getCatalogProducts, getCatalogFacets, getCategoryBySlugOrId, getPriceBounds, getShopCategories, type CatalogParams } from '@/lib/shop/queries'
+import { categoryTrail } from '@/lib/shop/category-trail'
 import { parseCharFilters } from '@/lib/shop/catalog-search'
 import { getServerDictionary, getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
@@ -86,15 +87,6 @@ export default async function CategoryPage({
   const siteUrl = await getCanonicalSiteUrl()
   const abs = (path: string) => toAbsolute(siteUrl, path)
   const lp = (path: string) => localizedPath(path, locale)
-  const breadcrumbLd = buildBreadcrumbLd(
-    [
-      { name: dict.common.home, path: lp('/') },
-      { name: dict.common.catalog, path: lp('/catalog') },
-      { name: category.name, path: lp(`/category/${category.slug}`) },
-    ],
-    siteUrl,
-  )
-
   const get = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]) as string | undefined
   const toPrice = (v: string | undefined) => {
     const n = Number(v)
@@ -120,6 +112,16 @@ export default async function CategoryPage({
     getShopCategories(locale),
   ])
   const childCategories = categories.filter((c) => c.parentId === categoryId)
+  const parents = categoryTrail(categories, category.parentId)
+  const breadcrumbLd = buildBreadcrumbLd(
+    [
+      { name: dict.common.home, path: lp('/') },
+      { name: dict.common.catalog, path: lp('/catalog') },
+      ...parents.map((c) => ({ name: c.name, path: lp(`/category/${c.slug}`) })),
+      { name: category.name, path: lp(`/category/${category.slug}`) },
+    ],
+    siteUrl,
+  )
 
   // Product listing structured data helps this category surface in search.
   const itemListLd = {
@@ -144,6 +146,12 @@ export default async function CategoryPage({
           <span className="mx-2">/</span>
           <Link href={lp('/catalog')} className="hover:text-primary">{dict.common.catalog}</Link>
           <span className="mx-2">/</span>
+          {parents.map((c) => (
+            <Fragment key={c.id}>
+              <Link href={lp(`/category/${c.slug}`)} className="hover:text-primary">{c.name}</Link>
+              <span className="mx-2">/</span>
+            </Fragment>
+          ))}
           <span className="text-foreground">{category.name}</span>
         </nav>
         <h1 className="mb-2 text-xl font-bold tracking-tight text-foreground lg:text-3xl">{category.name}</h1>

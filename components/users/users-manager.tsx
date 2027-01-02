@@ -45,7 +45,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { GRANTABLE_PERMISSIONS, readPermission, writePermission, type PermissionKey } from '@/lib/permissions'
+import { GRANTABLE_PERMISSIONS, permissionLabel, readPermission, writePermission, type PermissionKey } from '@/lib/permissions'
 import {
   createUser,
   updateUserRole,
@@ -58,6 +58,7 @@ import {
 import type { Role } from '@/lib/db/schema'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { stockName } from '@/lib/i18n/admin/stock-names'
+import { slugify } from '@/lib/slug'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { cn } from '@/lib/utils'
 
@@ -519,7 +520,7 @@ function RoleDialog({
   onClose: () => void
   t: AdminDictionary['users']
 }) {
-  const { isAdmin } = useAdminI18n()
+  const { dict, isAdmin } = useAdminI18n()
   const [pending, startTransition] = useAdminTransition()
   const isAdminRole = role?.code === 'admin'
   const [name, setName] = useState(role?.name ?? '')
@@ -548,7 +549,7 @@ function RoleDialog({
     startTransition(async () => {
       const res = await saveRole({
         id: role?.id,
-        code: code || name.toLowerCase().replace(/\s+/g, '_'),
+        code: code || slugify(name).replaceAll('-', '_'),
         name,
         description,
         permissions: isAdminRole ? ['*'] : permissions,
@@ -601,15 +602,16 @@ function RoleDialog({
               <Label>{t.sectionAccessLabel}</Label>
               {groups.map((group) => (
                 <div key={group} className="rounded-xl border border-border p-3">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{group}</p>
+                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{dict.navSections[group] ?? group}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {GRANTABLE_PERMISSIONS.filter((p) => p.group === group).map((perm) => (
                       <div
                         key={perm.key}
                         className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm"
                       >
-                        <span className="min-w-0 truncate text-foreground">{perm.label}</span>
+                        <span className="min-w-0 truncate text-foreground">{permissionLabel(perm, dict)}</span>
                         <select
+                          aria-label={permissionLabel(perm, dict)}
                           className="h-8 shrink-0 rounded-md border border-border bg-background px-2 text-xs"
                           value={allSelected ? 'write' : modeFor(perm.key)}
                           disabled={allSelected}

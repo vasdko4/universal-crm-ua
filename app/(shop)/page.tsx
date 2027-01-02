@@ -31,7 +31,7 @@ import {
   getDealOfTheDay,
   toListingCard,
 } from '@/lib/shop/queries'
-import { formatPrice } from '@/lib/shop/format'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale, getServerDictionary } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
@@ -219,7 +219,7 @@ export default async function HomePage() {
     '@type': 'Organization',
     name: storeName,
     url: siteUrl,
-    logo: toAbsolute(siteUrl, settings?.logoUrl || '/hero-electronics.png'),
+    logo: toAbsolute(siteUrl, settings?.logoUrl || '/icons/icon-512.png'),
   }
   if (phones.length > 0 || contactEmail) {
     organization.contactPoint = {
@@ -449,7 +449,7 @@ export default async function HomePage() {
                   </span>
                 )}
                 <span className="whitespace-nowrap text-2xl font-bold text-foreground lg:text-3xl">
-                  {formatPrice(deal.product.price, deal.product.currency, locale)}
+                  {formatProductPrice(deal.product, locale)}
                 </span>
               </div>
               {deal.promotion.endsAt && (
@@ -492,7 +492,7 @@ export default async function HomePage() {
             </h2>
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span className="whitespace-nowrap text-2xl font-bold lg:text-3xl">
-                {formatPrice(spotlight.price, spotlight.currency, locale)}
+                {formatProductPrice(spotlight, locale)}
               </span>
               {spotlight.oldPrice && spotlight.oldPrice > spotlight.price && (
                 <span className="whitespace-nowrap text-base line-through opacity-70">

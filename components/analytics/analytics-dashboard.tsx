@@ -74,7 +74,8 @@ export function AnalyticsDashboard(props: DashboardProps) {
 
 function PeriodDashboard({ report, funnel }: DashboardProps) {
   const router = useRouter()
-  const { dict, locale } = useAdminI18n()
+  const { dict, locale, canWrite } = useAdminI18n()
+  const canEdit = canWrite('statistics')
   const t = dict.analytics
   // Spend inputs keyed by the (source, medium, campaign) triple — the same
   // key saveCampaignSpend matches on.
@@ -190,6 +191,7 @@ function PeriodDashboard({ report, funnel }: DashboardProps) {
                             inputMode="decimal"
                             className="ml-auto w-28 text-right"
                             placeholder={t.spendPlaceholder}
+                            disabled={!canEdit}
                             value={spend[key] ?? ''}
                             onChange={(e) =>
                               setSpend((prev) => ({ ...prev, [key]: e.target.value }))
@@ -215,12 +217,14 @@ function PeriodDashboard({ report, funnel }: DashboardProps) {
                   </TableRow>
                 </TableBody>
               </Table>
-              <div className="mt-4 flex justify-end">
-                <Button onClick={saveSpend} disabled={saving}>
-                  <Save className="mr-2 size-4" />
-                  {t.saveSpendButton}
-                </Button>
-              </div>
+              {canEdit && (
+                <div className="mt-4 flex justify-end">
+                  <Button onClick={saveSpend} disabled={saving}>
+                    <Save className="mr-2 size-4" />
+                    {t.saveSpendButton}
+                  </Button>
+                </div>
+              )}
             </>
           )}
         </CardContent>

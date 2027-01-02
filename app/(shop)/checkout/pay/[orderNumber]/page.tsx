@@ -38,6 +38,8 @@ export default async function PayPage({
     redirect(localizedPath(`/order/${encodeURIComponent(data.order.orderNumber)}`, await getLocale()))
   }
 
+  // The invoice may still be open at the bank, but nobody will collect this order.
+  const closed = data.order.status === 'cancelled' && data.order.paymentStatus === 'unpaid'
   const gads = (await getStoreSettingsInternal().catch(() => null))?.googleAds
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-10 md:py-16">
@@ -46,8 +48,8 @@ export default async function PayPage({
         total={Number(data.order.total)}
         paid={data.order.paymentStatus === 'paid'}
         gatewayCode={data.payment?.gatewayCode ?? null}
-        gatewayPaymentUrl={data.payment?.paymentUrl ?? null}
-        paymentStatus={data.payment?.status ?? null}
+        gatewayPaymentUrl={closed ? null : (data.payment?.paymentUrl ?? null)}
+        paymentStatus={closed ? 'expired' : (data.payment?.status ?? null)}
       >
         {/* Buyers often close this page without opening the order. */}
         <OrderPurchase data={data} gads={gads} />

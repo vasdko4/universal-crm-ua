@@ -90,7 +90,7 @@ export function HomeHeroCarousel({
                 // Also takes the button of a hidden slide out of the tab order.
                 inert={i !== index}
               >
-                <Image
+                {slide.image && <Image
                   src={slide.image}
                   unoptimized={isProxiedMedia(slide.image)}
                   // Promo slides carry meaning (delivery / payment / warranty),
@@ -121,7 +121,7 @@ export function HomeHeroCarousel({
                   quality={70}
                   className="object-cover object-center"
                   draggable={false}
-                />
+                />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/50 lg:to-black/15" />
                 {/* The old text leaves before the new one comes: two texts over each other cannot be read. */}
                 <div
@@ -142,11 +142,11 @@ export function HomeHeroCarousel({
                   <p className="max-w-xl text-pretty text-xs leading-snug text-white/90 sm:text-base">
                     {slide.text}
                   </p>
-                  <Button asChild size="lg" className="mt-1 h-10 w-fit rounded-full sm:mt-3">
+                  {slide.cta && <Button asChild size="lg" className="mt-1 h-10 w-fit rounded-full sm:mt-3">
                     <Link href={slide.href} prefetch={i === index ? undefined : false}>
                       {slide.cta} <ArrowRight className="ml-1 size-4" />
                     </Link>
-                  </Button>
+                  </Button>}
                 </div>
               </div>
             )})}
@@ -180,7 +180,7 @@ export function HomeHeroCarousel({
                     // a full 24×24 px so the dots pass the tap-target audit
                     // on touch screens.
                     className="flex h-6 w-6 items-center justify-center"
-                    aria-label={s.badge}
+                    aria-label={s.title || s.badge || String(i + 1)}
                     aria-current={i === index}
                   >
                     <span

@@ -117,7 +117,8 @@ export function CartView({
                   <button
                     type="button"
                     onClick={() => setQuantity(item.key, item.quantity + 1)}
-                    className="flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
+                    disabled={item.quantity >= item.maxQuantity}
+                    className="flex size-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
                     aria-label={t.increase}
                   >
                     <Plus className="size-3.5" />

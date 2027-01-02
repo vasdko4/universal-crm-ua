@@ -174,7 +174,7 @@ export function MobileBottomNav({
         </Link>
 
         {!mounted || isLoggedIn || isPending ? (
-          <Link href={lp('/account')} className={itemClass(isActive('/account'))}>
+          <Link href={lp('/account')} className={itemClass(isActive('/account') && !isActive('/account/favorites'))}>
             <User className="size-5" />
             <span>{dict.common.account}</span>
           </Link>

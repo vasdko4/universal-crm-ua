@@ -1,3 +1,4 @@
+import { productTrail } from '@/lib/shop/category-trail'
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { cache, Fragment, type ReactNode } from 'react'
 import type { Metadata } from 'next'
@@ -30,6 +31,7 @@ import {
   getActivePaymentMethods,
   getActiveGateways,
   getProductPromotionDeadline,
+  getShopCategories,
 } from '@/lib/shop/queries'
 import { getServerDictionary, getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
@@ -165,7 +167,7 @@ export default async function ProductPage({
   const { product, characteristics, categories } = data
   const productId = product.id
   const brand = extractBrand(characteristics)
-  const [related, boughtTogether, reviews, questions, settings, deliveryRows, paymentRows, gateways, promo] =
+  const [related, boughtTogether, reviews, questions, settings, deliveryRows, paymentRows, gateways, promo, allCategories] =
     await Promise.all([
       getRelatedProducts(productId, categories.map((c) => c.id), 4, locale, brand),
       getFrequentlyBoughtTogether(productId, 4, locale),
@@ -176,6 +178,7 @@ export default async function ProductPage({
       getActivePaymentMethods(),
       getActiveGateways(),
       getProductPromotionDeadline(productId, categories.map((c) => c.id)),
+      getShopCategories(locale),
     ])
   // Single source of truth for the review count/average: derived from the same
   // approved-reviews array that renders the cards and the tab label (see
@@ -184,6 +187,7 @@ export default async function ProductPage({
   // header showing "4.0 (3)" while the review cards rendered empty.
   // With more reviews than the list shows, only the database knows the average.
   const summary = reviews.length < REVIEWS_SHOWN ? summarizeReviews(reviews) : await getReviewSummary(productId)
+  const trail = productTrail(allCategories, categories.map((c) => c.id))
   const gaId = settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined
 
   // SECURITY: never forward the raw `config` column to the client (Nova
@@ -202,7 +206,7 @@ export default async function ProductPage({
   // Locale-prefixes an internal page path (not an asset URL — see images below).
   const lp = (path: string) => localizedPath(path, locale)
   // Gallery images improve product rich results; fall back to the main image.
-  const images = (product.images.length ? product.images : [product.image || '/hero-electronics.png']).map((src) =>
+  const images = (product.images.length ? product.images : [product.image ?? '']).filter(Boolean).map((src) =>
     storefrontMediaUrl(siteUrl, src),
   )
 
@@ -241,7 +245,7 @@ export default async function ProductPage({
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    image: images,
+    ...(images.length > 0 ? { image: images } : {}),
     description: plainText(product.description, 500) || buildUniqueSeoDescription({
       name: product.name,
       brand,
@@ -296,7 +300,7 @@ export default async function ProductPage({
     [
       { name: dict.common.home, path: lp('/') },
       { name: dict.common.catalog, path: lp('/catalog') },
-      ...(categories[0] ? [{ name: categories[0].name, path: lp(`/category/${categories[0].slug}`) }] : []),
+      ...trail.map((c) => ({ name: c.name, path: lp(`/category/${c.slug}`) })),
       { name: product.name, path: lp(`/product/${product.slug || product.id}`) },
     ],
     siteUrl,
@@ -374,14 +378,14 @@ export default async function ProductPage({
           <Link href={lp('/')} className="hover:text-primary">{dict.common.home}</Link>
           <span className="mx-2">/</span>
           <Link href={lp('/catalog')} className="hover:text-primary">{dict.common.catalog}</Link>
-          {categories[0] && (
-            <>
+          {trail.map((c) => (
+            <Fragment key={c.id}>
               <span className="mx-2">/</span>
-              <Link href={lp(`/category/${categories[0].slug}`)} className="hover:text-primary">
-                {categories[0].name}
+              <Link href={lp(`/category/${c.slug}`)} className="hover:text-primary">
+                {c.name}
               </Link>
-            </>
-          )}
+            </Fragment>
+          ))}
         </nav>
 
         <ProductPurchasePanel

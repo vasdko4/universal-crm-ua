@@ -120,13 +120,15 @@ export function ContactWidgetButton({ widget, chat }: { widget: ContactWidget; c
     >
       {/* Channel list */}
       <div
+        // Closed, its links must not take the focus of the keyboard either.
+        inert={!open}
         className={cn(
           'flex flex-col items-end gap-2 transition-all duration-200',
           open ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
         )}
       >
         {chat && channels.length > 0 && (
-          <button type="button" onClick={showChat} tabIndex={open ? 0 : -1} className="flex items-center gap-2">
+          <button type="button" onClick={showChat} className="flex items-center gap-2">
             <span className="rounded-md bg-foreground/90 px-2 py-1 text-xs font-medium text-background shadow-sm">{dict.chat.title}</span>
             <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
               <MessagesSquare className="size-5" />

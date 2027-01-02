@@ -108,8 +108,9 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
     // stale responses.
     if (debounceTimer.current) clearTimeout(debounceTimer.current)
     const seq = ++searchSeq.current
+    // From the first letter: "nothing found" must not show before the answer.
+    setSearching(true)
     debounceTimer.current = setTimeout(async () => {
-      setSearching(true)
       try {
         const res = await searchProductsForOrder(q)
         if (searchSeq.current === seq) setResults(res as ProductResult[])

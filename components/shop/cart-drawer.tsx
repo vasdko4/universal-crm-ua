@@ -67,7 +67,8 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                     {item.variantLabel ? (
                       <span className="text-xs text-muted-foreground">{item.variantLabel}</span>
                     ) : null}
-                    {note(item) && <span className="text-xs font-medium text-primary">{note(item)}</span>}
+                    {item.unavailable && <span className="text-xs font-medium text-destructive">{t.unavailable}</span>}
+                    {!item.unavailable && note(item) && <span className="text-xs font-medium text-primary">{note(item)}</span>}
                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <div className="flex items-center gap-1">
                         <Button

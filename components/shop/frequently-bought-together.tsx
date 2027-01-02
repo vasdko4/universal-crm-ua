@@ -73,6 +73,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
           price: p.price,
           image: p.image,
           maxQuantity: purchaseLimit(p, p.quantity),
+          preorder: p.isPreorder ? { days: p.preorderDays, stock: 0 } : undefined,
         },
         1,
       )

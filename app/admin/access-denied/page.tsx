@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { requireAdmin } from '@/lib/session'
-import { ALL_PERMISSIONS } from '@/lib/permissions'
+import { ALL_PERMISSIONS, permissionLabel } from '@/lib/permissions'
 import { Button } from '@/components/ui/button'
 import { Lock } from 'lucide-react'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
@@ -19,7 +19,8 @@ export default async function AccessDeniedPage({
   searchParams: Promise<{ key?: string }>
 }) {
   const user = await requireAdmin()
-  const t = getAdminDictionary(user.locale).accessDenied
+  const dict = getAdminDictionary(user.locale)
+  const t = dict.accessDenied
   const { key } = await searchParams
   const section = ALL_PERMISSIONS.find((p) => p.key === key)
 
@@ -33,7 +34,7 @@ export default async function AccessDeniedPage({
       </p>
       <h1 className="text-balance text-2xl font-semibold text-foreground">{t.title}</h1>
       <p className="max-w-md text-pretty text-sm leading-relaxed text-muted-foreground">
-        {section ? t.reasonWithSection.replace('{section}', section.label) : t.reasonGeneric}{' '}
+        {section ? t.reasonWithSection.replace('{section}', permissionLabel(section, dict)) : t.reasonGeneric}{' '}
         {t.contactHint}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">

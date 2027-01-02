@@ -119,9 +119,8 @@ export function PromotionForm({
     setter(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
   }
 
-  async function handleGenerate() {
-    const code = await generatePromoCode()
-    setPromoCode(code)
+  function handleGenerate() {
+    startTransition(async () => setPromoCode(await generatePromoCode()))
   }
 
   const summary = useMemo(() => {

@@ -1,3 +1,4 @@
+import { preorderLabel } from '@/lib/shop/preorder'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Package } from 'lucide-react'
@@ -100,6 +101,12 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                         <p className="truncate text-sm font-medium text-card-foreground group-hover:text-primary">
                           {item.name}
                         </p>
+                        {item.variantLabel ? (
+                          <p className="truncate text-xs text-muted-foreground">{item.variantLabel}</p>
+                        ) : null}
+                        {item.preorderDays == null ? null : (
+                          <p className="text-xs text-muted-foreground">{preorderLabel(item.preorderDays, locale)}</p>
+                        )}
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {item.quantity} × {formatPrice(Number(item.price), 'UAH', locale)}
                         </p>
