@@ -7,7 +7,8 @@ import { getOrderByNumber } from '@/app/actions/shop'
 import { formatPrice } from '@/lib/shop/format'
 import { getOrderStatusLabel, getPaymentStatusLabel } from '@/lib/order-status'
 import { CopyRequisites } from '@/components/shop/copy-requisites'
-import { GoogleAdsPurchase } from '@/components/shop/google-ads'
+import { OrderPurchase } from '@/components/shop/order-purchase'
+import { preorderLabel } from '@/lib/shop/preorder'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
@@ -84,7 +85,6 @@ export default async function OrderConfirmationPage({
   ])
   if (!data) notFound()
   const { order, items, productSlugs } = data
-  const gads = settings?.googleAds
   const t = locale === 'ru' ? T.ru : T.uk
   const cancelled = order.status === 'cancelled'
   const awaitsPayment = order.status === 'pending_payment' && order.paymentMethod === 'online'
@@ -136,27 +136,7 @@ export default async function OrderConfirmationPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      {countsAsPurchase &&
-      ((gads?.enabled && gads.conversionId && gads.conversionLabel) || (gads?.gaEnabled && gads.gaMeasurementId)) ? (
-        <GoogleAdsPurchase
-          conversionId={gads?.enabled ? gads.conversionId : undefined}
-          conversionLabel={gads?.enabled ? gads.conversionLabel : undefined}
-          gaId={gads?.gaEnabled ? gads.gaMeasurementId : undefined}
-          orderNumber={order.orderNumber}
-          value={Number(order.total)}
-          currency="UAH"
-          items={items.map((it) => ({
-            id: it.productId ?? 0,
-            variantId: it.variantId,
-            name: it.name,
-            price: Number(it.price),
-            quantity: it.quantity,
-          }))}
-          enhancedConversions={gads?.enhancedConversionsEnabled ?? false}
-          customerEmail={order.customerEmail}
-          customerPhone={order.customerPhone}
-        />
-      ) : null}
+      {countsAsPurchase && <OrderPurchase data={data} gads={settings?.googleAds} />}
       <div className="flex flex-col items-center text-center">
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10">
           <HeadIcon className="size-9 text-primary" />
@@ -225,7 +205,7 @@ export default async function OrderConfirmationPage({
                     <img
                       src={it.image || '/placeholder.svg'}
                       alt={it.name}
-                      className="size-full object-cover"
+                      className="size-full object-contain"
                     />
                   ) : (
                     <Package className="size-6 text-muted-foreground" />
@@ -236,6 +216,9 @@ export default async function OrderConfirmationPage({
                   {it.variantLabel ? (
                     <p className="truncate text-xs text-muted-foreground">{it.variantLabel}</p>
                   ) : null}
+                  {it.preorderDays == null ? null : (
+                    <p className="text-xs font-medium text-primary">{preorderLabel(it.preorderDays, locale)}</p>
+                  )}
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatPrice(Number(it.price), 'UAH', locale)} × {it.quantity}
                     {it.sku ? ` · ${it.sku}` : ''}

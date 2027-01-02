@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Check, Loader2, ShieldCheck, ExternalLink, RefreshCw, Clock, ArrowLeft } from 'lucide-react'
@@ -20,6 +20,7 @@ export function PayForm({
   gatewayCode,
   gatewayPaymentUrl = null,
   paymentStatus = null,
+  children,
 }: {
   orderNumber: string
   total: number
@@ -27,6 +28,8 @@ export function PayForm({
   gatewayCode: string | null
   gatewayPaymentUrl?: string | null
   paymentStatus?: string | null
+  /** Printed once the order is paid. */
+  children?: ReactNode
 }) {
   const router = useRouter()
   const { dict, locale } = useI18n()
@@ -121,6 +124,7 @@ export function PayForm({
         >
           {t.orderDetails}
         </Button>
+        {children}
       </div>
     )
   }

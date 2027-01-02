@@ -21,9 +21,9 @@ declare global {
 // plus order handling, so +5 calendar days is a safe promise.
 const ESTIMATED_DELIVERY_DAYS = 5
 
-function estimatedDeliveryDate(from: Date): string {
+function estimatedDeliveryDate(from: Date, preorderDays: number): string {
   const d = new Date(from.getTime())
-  d.setDate(d.getDate() + ESTIMATED_DELIVERY_DAYS)
+  d.setDate(d.getDate() + preorderDays + ESTIMATED_DELIVERY_DAYS)
   return d.toISOString().slice(0, 10) // YYYY-MM-DD, as Google expects
 }
 
@@ -36,10 +36,13 @@ export function GoogleReviewsOptIn({
   merchantId,
   orderId,
   email,
+  preorderDays = 0,
 }: {
   merchantId?: string
   orderId: string
   email?: string | null
+  /** The longest term among goods made to order: a survey before they arrive is useless. */
+  preorderDays?: number
 }) {
   const rendered = useRef(false)
 
@@ -56,9 +59,9 @@ export function GoogleReviewsOptIn({
       order_id: orderId,
       email: trimmedEmail,
       delivery_country: 'UA',
-      estimated_delivery_date: estimatedDeliveryDate(new Date()),
+      estimated_delivery_date: estimatedDeliveryDate(new Date(), preorderDays),
     })
-  }, [accountId, orderId, trimmedEmail])
+  }, [accountId, orderId, preorderDays, trimmedEmail])
 
   useEffect(() => {
     // platform.js calls this global via the ?onload= query parameter.

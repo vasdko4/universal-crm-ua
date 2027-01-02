@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2979. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2980. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -948,8 +948,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 8 | function | 0 |  |
-| **PayPage** | 25 | component | 0 |  |
+| **generateMetadata** | 11 | function | 0 |  |
+| **PayPage** | 28 | component | 0 |  |
 
 ### app/(shop)/checkout/return/route.ts
 
@@ -2909,11 +2909,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 72 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 92 | component | 1 |  |
-| OwnerNote | 1731 | component | 1 |  |
-| SectionHeader | 1735 | component | 1 |  |
-| Field | 1759 | component | 1 |  |
-| OptionCard | 1784 | component | 1 |  |
-| OrderSuccess | 1825 | component | 1 |  |
+| OwnerNote | 1733 | component | 1 |  |
+| SectionHeader | 1737 | component | 1 |  |
+| Field | 1761 | component | 1 |  |
+| OptionCard | 1786 | component | 1 |  |
+| OrderSuccess | 1827 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3851,8 +3851,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 63 | function | 0 |  |
-| **OrderConfirmationPage** | 74 | component | 0 |  |
+| **generateMetadata** | 64 | function | 0 |  |
+| **OrderConfirmationPage** | 75 | component | 0 |  |
 
 ### app/actions/orders.ts
 
@@ -4040,6 +4040,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **RecentOrders** | 15 | component | 1 | Compact recent-orders preview for the account dashboard. |
+
+### components/shop/order-purchase.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **OrderPurchase** | 10 | component | 2 | The sale for Google Ads and GA4, from the stored order. |
 
 ### lib/api/order-lookup.ts
 
@@ -4439,7 +4445,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | estimatedDeliveryDate | 24 | function | 1 |  |
-| **GoogleReviewsOptIn** | 35 | component | 1 | Renders the Google Customer Reviews opt-in on the order confirmation screen. |
+| **GoogleReviewsOptIn** | 35 | component | 2 | Renders the Google Customer Reviews opt-in on the order confirmation screen. |
 
 ### components/shop/product-questions.tsx
 
@@ -5520,7 +5526,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 69 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 70 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -6102,7 +6108,7 @@
 |---|--:|---|--:|---|
 | **preorderTerm** | 9 | function | 7 | Whole days within the limit; anything else = the term is not set. |
 | **preorderTermText** | 15 | function | 2 | "до 14 днів"; empty without a term. |
-| **preorderLabel** | 24 | function | 5 | "Передзамовлення, до 14 днів"; without a term just the word. |
+| **preorderLabel** | 24 | function | 6 | "Передзамовлення, до 14 днів"; without a term just the word. |
 | **cartLineNote** | 34 | function | 3 | The part of the line above the stock is made to order. |
 | **orderLineDetails** | 43 | function | 4 | Name of an ordered line with its variant and preorder mark, for letters and the bot. |
 

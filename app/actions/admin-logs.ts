@@ -61,7 +61,7 @@ export async function getAdminLogs(filter: LogsFilter = {}): Promise<LogsResult>
     `SELECT id, user_id AS "userId", user_name AS "userName", user_email AS "userEmail",
             action, entity, entity_id AS "entityId", details, ip, created_at AS "createdAt"
      FROM admin_logs ${whereSql}
-     ORDER BY created_at DESC
+     ORDER BY created_at DESC, id DESC
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   )
