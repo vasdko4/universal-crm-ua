@@ -20,7 +20,7 @@
 | [promotions](#promotions) | 52 | 9959 | 239 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2418 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
-| [cart](#cart) | 15 | 4370 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
+| [cart](#cart) | 15 | 4379 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1791 | 107 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, i18n, settings и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
@@ -568,7 +568,7 @@
 | [cart/page.tsx](../../app/%28shop%29/cart/page.tsx) | 38 | 2 |  |
 | [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 145 | 3 |  |
 | [actions/abandoned-carts.ts](../../app/actions/abandoned-carts.ts) | 195 | 4 |  |
-| [actions/cart.ts](../../app/actions/cart.ts) | 76 | 1 |  |
+| [actions/cart.ts](../../app/actions/cart.ts) | 82 | 1 |  |
 | [abandoned-carts/page.tsx](../../app/admin/abandoned-carts/page.tsx) | 16 | 1 |  |
 | [one-click/route.ts](../../app/api/v1/orders/one-click/route.ts) | 83 | 2 |  |
 | [abandoned-carts/abandoned-carts-manager.tsx](../../components/abandoned-carts/abandoned-carts-manager.tsx) | 251 | 6 |  |
@@ -576,7 +576,7 @@
 | [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 196 | 1 |  |
 | [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1998 | 7 |  |
 | [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 384 | 4 |  |
-| [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 317 | 13 |  |
+| [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 320 | 13 |  |
 | [shop/checkout-stock.ts](../../lib/shop/checkout-stock.ts) | 34 | 2 | Pure stock math used by checkout / fulfillment. |
 | [shop/checkout-validation.ts](../../lib/shop/checkout-validation.ts) | 283 | 8 | Pure validation for the public storefront checkout (createStorefrontOrder). |
 | [shop/one-click.ts](../../lib/shop/one-click.ts) | 227 | 6 | Pure helpers for the one-click ("Купити в 1 клік") purchase flow. |

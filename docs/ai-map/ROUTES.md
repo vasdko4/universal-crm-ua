@@ -224,7 +224,7 @@
 | toggleArticleStatus | `assertWritePermission('articles')` | articles | [actions/articles.ts:270](../../app/actions/articles.ts#L270) |
 | toggleArticleFeatured | `assertWritePermission('articles')` | articles | [actions/articles.ts:287](../../app/actions/articles.ts#L287) |
 | deleteArticle | `assertWritePermission('articles')` | articles | [actions/articles.ts:296](../../app/actions/articles.ts#L296) |
-| getFreshCartLines | `isRateLimited('cart-refresh')` | — | [actions/cart.ts:21](../../app/actions/cart.ts#L21) |
+| getFreshCartLines | `isRateLimited('cart-refresh')` | — | [actions/cart.ts:22](../../app/actions/cart.ts#L22) |
 | loadMoreProducts | `isRateLimited('catalog-more')` | — | [actions/catalog.ts:14](../../app/actions/catalog.ts#L14) |
 | getCategories | `assertPermission('categories')`, `assertPermission('products')` | — | [actions/categories.ts:19](../../app/actions/categories.ts#L19) |
 | createCategory | `assertWritePermission('categories')` | categories | [actions/categories.ts:108](../../app/actions/categories.ts#L108) |
