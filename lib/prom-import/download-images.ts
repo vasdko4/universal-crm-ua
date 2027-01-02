@@ -4,6 +4,8 @@ import { buildAllowedImageUrl } from '@/lib/api/safe-image-url'
 import { findStoredImage, getStorageSettings, putImageNamed, readStoredImage, storagePublicBase } from '@/lib/storage'
 
 const MAX_BYTES = 8 * 1024 * 1024 // 8 MB
+/** As of a photo uploaded by hand (app/api/admin/upload). */
+const MAX_SIDE = 1600
 
 /**
  * File name (without extension) made from the source address: importing the same
@@ -34,7 +36,12 @@ export function sourceFileBase(safeUrl: string): string {
  * from the transparent square padding.
  */
 export async function processImportedImage(buffer: Buffer): Promise<Buffer> {
-  const rotated = await sharp(buffer).rotate().ensureAlpha().png().toBuffer()
+  const rotated = await sharp(buffer)
+    .rotate()
+    .resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true })
+    .ensureAlpha()
+    .png()
+    .toBuffer()
   const meta = await sharp(rotated).metadata()
   const origW = meta.width ?? 0
   const origH = meta.height ?? 0
@@ -141,18 +148,14 @@ export async function downloadImageLocally(
   if (stored) return stored
   
   try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 20000)
-    
     const res = await fetch(safeUrl, {
-      signal: controller.signal,
+      // Covers the body as well: a server that goes silent halfway must not hold the import.
+      signal: AbortSignal.timeout(30_000),
       // Never follow redirects: a 3xx to an internal host would bypass the
       // allow-list above. Redirects land in !res.ok below and are skipped.
       redirect: 'manual',
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; PowerFox/1.0)' },
     })
-    clearTimeout(timeout)
-    
     if (!res.ok) return null
     
     const contentType = res.headers.get('content-type') || ''

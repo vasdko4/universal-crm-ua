@@ -497,7 +497,9 @@ async function sendNewOrderTelegram(ctx: OrderNotificationContext): Promise<bool
   const n = settings.notifications
   if (!n.telegramEnabled || !n.telegramBotToken || !n.telegramChatId) return true
   const html = buildAdminOrderTelegramHtml(o, items, siteUrl, productSlugs)
-  const photo = items.find((i) => i.image)?.image
+  const stored = items.find((i) => i.image)?.image
+  // Telegram shows a clear background black: a photo of the shop goes on white.
+  const photo = (await import('@/lib/shop/photo-source').then((m) => m.sharePhoto(stored)).catch(() => null)) ?? stored
   const photoUrl = photo
     ? photo.startsWith('http')
       ? photo

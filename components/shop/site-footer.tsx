@@ -157,11 +157,11 @@ export async function SiteFooter({
       <div className="tpl-footer-trust border-b border-border">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
           {FOOTER_TRUST[locale].map((b) => (
-            <div key={b.title} className="flex items-start gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div key={b.title} className="flex items-start gap-3 max-[359px]:gap-2">
+              <span className="flex size-12 max-[359px]:size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <b.Icon className="size-6" aria-hidden="true" />
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 break-words">
                 <span className="block text-sm font-semibold text-foreground">{b.title}</span>
                 <span className="block text-sm text-muted-foreground">{b.text}</span>
               </span>

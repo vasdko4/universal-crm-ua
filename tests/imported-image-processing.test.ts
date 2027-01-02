@@ -24,6 +24,12 @@ async function opaqueShare(buf: Buffer): Promise<number> {
 }
 
 describe('processImportedImage', () => {
+  it('keeps a huge photo no larger than one uploaded by hand', async () => {
+    const huge = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#789' } }).jpeg().toBuffer()
+    const { width, height } = await sharp(await processImportedImage(huge)).metadata()
+    expect([width, height]).toEqual([1600, 1600])
+  })
+
   it('trims white margins and pads to a transparent square', async () => {
     const out = await processImportedImage(await narrowOnWhite())
     const meta = await sharp(out).metadata()
