@@ -62,6 +62,8 @@ describe('keys of Google', () => {
     const [a, b] = JSON.parse(keysForForm(m))
     expect(googleKeys(save(m, [{ ...a, daily: 9 }]))).toMatchObject([{ key: A, daily: 9 }])
     expect(googleKeys(save(m, [{ ...b, key: C }, a]))).toMatchObject([{ key: C }, { key: A }])
+    // Typed once more, it is the same row with what it has spent.
+    expect(googleKeys(save(m, [{ key: A, daily: 7 }]))[0].id).toBe(a.id)
     expect(save(m, []).config.googleKeys).toBe('')
   })
 

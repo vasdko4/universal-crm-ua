@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2959. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2958. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1367,17 +1367,16 @@
 |---|--:|---|--:|---|
 | isDaily | 23 | function | 2 |  |
 | isKey | 24 | function | 1 |  |
-| idOf | 26 | function | 2 | The same key is always the same row: taking it out and back does not start its limit anew. |
-| open | 28 | function | 2 |  |
+| open | 28 | function | 3 |  |
 | storedKeys | 36 | function | 5 |  |
 | **hasGoogleKeys** | 52 | function | 1 |  |
 | **googleKeys** | 55 | function | 2 | For the server only. A key that can no longer be read is left out. |
 | **keysForForm** | 62 | function | 1 | The list for the browser, without the keys. |
 | **mergeGoogleKeys** | 66 | function | 1 | The form's list over the stored one, ready for the database. |
-| **googleKeysUsed** | 91 | function | 1 | Requests of the last day by key; empty when the counters live outside the database. |
-| **restGoogleKey** | 106 | function | 1 | A refused key waits, so that every letter of a shopper does not ask it again. |
-| **wakeGoogleKey** | 109 | function | 1 | The owner has just seen it work. |
-| **usableGoogleKeys** | 112 | function | 1 | Keys with something left today, one after another; taking one spends a request of its limit. |
+| **googleKeysUsed** | 93 | function | 1 | Requests of the last day by key; empty when the counters live outside the database. |
+| **restGoogleKey** | 108 | function | 1 | A refused key waits, so that every letter of a shopper does not ask it again. |
+| **wakeGoogleKey** | 111 | function | 1 | The owner has just seen it work. |
+| **usableGoogleKeys** | 114 | function | 1 | Keys with something left today, one after another; taking one spends a request of its limit. |
 
 ### lib/delivery/google-places.ts
 

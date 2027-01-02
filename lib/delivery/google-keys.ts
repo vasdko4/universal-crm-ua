@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { pool } from '@/lib/db'
 import { decryptSecret, encryptSecret } from '@/lib/secrets'
@@ -22,8 +22,8 @@ const REST = 10 * 60_000
 type Method = { code?: string; config?: unknown } | undefined
 const isDaily = (n: unknown): n is number => Number.isInteger(n) && Number(n) >= 0 && Number(n) <= MAX_DAILY
 const isKey = (key: string) => /^[\w-]{20,100}$/.test(key)
-/** The same key is always the same row: taking it out and back does not start its limit anew. */
-const idOf = (key: string) => createHash('sha256').update(`google-key:${key}`).digest('hex').slice(0, 16)
+/** The row of the single key of older versions. */
+const OLD_ID = 'old'
 
 function open(secret: unknown): string {
   try {
@@ -46,7 +46,7 @@ function storedKeys(method: Method): Stored[] {
   if (!c.apiKey) return []
   const key = open(c.apiKey)
   const daily = Number(String(c.googleDaily ?? '').trim() || GOOGLE_DAILY_DEFAULT)
-  return [{ id: key ? idOf(key) : 'old', key: String(c.apiKey), end: key.slice(-4), daily: isDaily(daily) ? daily : GOOGLE_DAILY_DEFAULT }]
+  return [{ id: OLD_ID, key: String(c.apiKey), end: key.slice(-4), daily: isDaily(daily) ? daily : GOOGLE_DAILY_DEFAULT }]
 }
 
 export const hasGoogleKeys = (method: Method) => storedKeys(method).length > 0
@@ -71,20 +71,22 @@ export function mergeGoogleKeys(method: Method, sent: string): { ok: true; value
   } catch {
     return { ok: false, error: 'Некорректный список ключей Google' }
   }
-  const old = new Map(storedKeys(method).map((k) => [k.id, k]))
-  const next = new Map<string, Stored>()
+  const old = storedKeys(method).map((k) => ({ ...k, plain: open(k.key) }))
+  const next: (typeof old)[number][] = []
   for (const row of rows) {
     const daily = row?.daily
     if (!isDaily(daily)) return { ok: false, error: 'Укажите количество запросов целым числом' }
     const typed = String(row.key ?? '').trim()
     if (typed && !isKey(typed)) return { ok: false, error: 'Вставьте ключ Google целиком' }
-    const known = old.get(String(row.id ?? ''))
+    // A key typed once more stays the same row: its limit does not start anew.
+    const known = old.find((k) => (typed ? k.plain === typed : k.id === row.id))
     if (!typed && !known) return { ok: false, error: 'Вставьте ключ Google целиком' }
-    const key = typed ? { id: idOf(typed), key: encryptSecret(typed), end: typed.slice(-4) } : { ...known!, key: encryptSecret(known!.key) }
-    if (next.has(key.id)) return { ok: false, error: 'Этот ключ Google уже есть в списке' }
-    next.set(key.id, { ...key, daily })
+    const key = known ?? { id: randomUUID(), key: typed, end: typed.slice(-4), plain: typed }
+    if (next.some((k) => k.id === key.id || (k.plain && k.plain === key.plain))) return { ok: false, error: 'Этот ключ Google уже есть в списке' }
+    next.push({ ...key, daily })
   }
-  return { ok: true, value: next.size > 0 ? JSON.stringify([...next.values()]) : '' }
+  const value = next.map(({ id, key, end, daily }): Stored => ({ id, key: encryptSecret(key), end, daily }))
+  return { ok: true, value: value.length > 0 ? JSON.stringify(value) : '' }
 }
 
 /** Requests of the last day by key; empty when the counters live outside the database. */
