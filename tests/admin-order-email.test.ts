@@ -83,7 +83,9 @@ describe('admin alert totals and links', () => {
 
   it('shows what the delivery adds to the total', () => {
     for (const f of build) {
-      expect(f({ ...(order as object), deliveryCost: '60.00' } as never, items, '')).toMatch(/Вартість доставки[^0-9]*(?:<[^>]*>[^0-9]*)*60 ₴/)
+      const after = f({ ...(order as object), deliveryCost: '60.00' } as never, items, '').split('Вартість доставки')[1]
+      // Nothing but the price stands between the name of the line and the total.
+      expect(after.split('Разом')[0]).toMatch(/[ >]60 ₴/)
       expect(f({ ...(order as object), deliveryCost: '0.00' } as never, items, '')).not.toContain('Вартість доставки')
     }
   })
