@@ -423,8 +423,8 @@
 | readGoogleCreds | 70 | function | 1 |  |
 | emailOf | 101 | function | 1 |  |
 | buildAuth | 104 | function | 2 |  |
-| **getAuth** | 427 | function | 10 |  |
-| **invalidateAuthCache** | 442 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **getAuth** | 430 | function | 10 |  |
+| **invalidateAuthCache** | 445 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -4568,10 +4568,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| demoRu | 33 | function | 1 |  |
-| **getPublishedLegalPages** | 41 | function | 1 |  |
-| **getMenuPages** | 56 | function | 1 | Pages with "Show in menu" on. |
-| **getPageBySlug** | 69 | function | 4 |  |
+| demoRu | 36 | function | 1 |  |
+| **getPublishedLegalPages** | 44 | function | 1 |  |
+| **getMenuPages** | 59 | function | 1 | Pages with "Show in menu" on. |
+| **getPageBySlug** | 77 | function | 4 |  |
 
 ### scripts/seed-articles.mjs
 

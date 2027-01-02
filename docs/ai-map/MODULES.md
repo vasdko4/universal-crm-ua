@@ -8,7 +8,7 @@
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 15 | 11720 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4917 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
+| [auth](#auth) | 36 | 4920 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2975 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
@@ -27,7 +27,7 @@
 | [orders](#orders) | 32 | 7428 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
 | [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
-| [content](#content) | 21 | 3376 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
+| [content](#content) | 21 | 3385 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
 | [catalog](#catalog) | 70 | 12673 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4641 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
@@ -126,7 +126,7 @@
 | [users/users-manager.tsx](../../components/users/users-manager.tsx) | 641 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
-| [lib/auth.ts](../../lib/auth.ts) | 444 | 6 |  |
+| [lib/auth.ts](../../lib/auth.ts) | 447 | 6 |  |
 | [lib/permissions.ts](../../lib/permissions.ts) | 232 | 8 |  |
 | [lib/session.ts](../../lib/session.ts) | 458 | 24 |  |
 | [shop/auth-emails.ts](../../lib/shop/auth-emails.ts) | 111 | 3 | Branded transactional emails that carry a one-time code: password-recovery OTP and email-verification code. |
@@ -849,7 +849,7 @@
 | [pages/pages-manager.tsx](../../components/pages/pages-manager.tsx) | 334 | 1 |  |
 | [shop/article-card.tsx](../../components/shop/article-card.tsx) | 111 | 1 |  |
 | [shop/articles.ts](../../lib/shop/articles.ts) | 168 | 4 |  |
-| [shop/pages.ts](../../lib/shop/pages.ts) | 83 | 4 |  |
+| [shop/pages.ts](../../lib/shop/pages.ts) | 92 | 4 |  |
 | [scripts/seed-articles.mjs](../../scripts/seed-articles.mjs) | 297 | 1 | One-off seed: fills article_categories and articles with store-related content. |
 
 ## media
