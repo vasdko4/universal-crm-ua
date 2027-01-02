@@ -273,7 +273,8 @@ function normalizePhone(phone: string) {
 
 // Fires the Google Ads purchase conversion and, if configured, the GA4
 // `purchase` event on the order confirmation page. Deduplicated per order
-// via sessionStorage so refreshes/back-navigation never double-count.
+// via localStorage: the buyer may open the order again from the letter, in
+// another tab or a month later, and it is still the same sale.
 //
 // When `enhancedConversions` is on and we have the customer's email/phone,
 // sends them via `gtag('set', 'user_data', ...)` right before the conversion
@@ -310,9 +311,9 @@ export function GoogleAdsPurchase({
 
     const key = `gads-conv-${orderNumber}`
     try {
-      if (sessionStorage.getItem(key)) return
+      if (localStorage.getItem(key)) return
     } catch {
-      // sessionStorage unavailable (private mode) — fire anyway.
+      // localStorage unavailable (private mode) — fire anyway.
     }
 
     // gtag may not be ready yet if the layout script is still loading.
@@ -353,7 +354,7 @@ export function GoogleAdsPurchase({
       // Mark only after gtag accepted the calls. If the script never loads,
       // a later refresh must be able to retry instead of silently losing it.
       try {
-        sessionStorage.setItem(key, '1')
+        localStorage.setItem(key, '1')
       } catch {
         // Storage may be unavailable; transaction_id remains on the event.
       }
