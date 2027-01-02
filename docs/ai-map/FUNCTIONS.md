@@ -2280,12 +2280,12 @@
 | toDateInput | 55 | function | 1 |  |
 | asIdList | 62 | function | 1 |  |
 | **PromotionForm** | 67 | component | 2 |  |
-| TypeCard | 586 | component | 1 |  |
-| RadioRow | 616 | component | 1 |  |
-| CheckRow | 653 | component | 1 |  |
-| ProductPicker | 681 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
-| ChipSelect | 738 | component | 2 |  |
-| StatBox | 775 | component | 1 |  |
+| TypeCard | 588 | component | 1 |  |
+| RadioRow | 618 | component | 1 |  |
+| CheckRow | 655 | component | 1 |  |
+| ProductPicker | 683 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
+| ChipSelect | 740 | component | 2 |  |
+| StatBox | 777 | component | 1 |  |
 
 ### components/promotions/promotions-list.tsx
 
@@ -2296,8 +2296,8 @@
 | formatMoney | 72 | function | 1 |  |
 | formatDate | 76 | function | 1 |  |
 | **PromotionsList** | 86 | component | 1 |  |
-| Hero | 275 | component | 1 |  |
-| PromotionCard | 318 | component | 1 |  |
+| Hero | 276 | component | 1 |  |
+| PromotionCard | 319 | component | 1 |  |
 
 ### components/shop/account/promo-list.tsx
 
@@ -4443,12 +4443,12 @@
 | tpl | 63 | function | 3 |  |
 | **FeedbackManager** | 70 | component | 1 |  |
 | StoreReply | 436 | component | 1 | The shop's public answer: written once, then shown with a button to correct it. |
-| StatCard | 500 | component | 1 |  |
-| FilterChip | 530 | component | 1 |  |
-| Stars | 553 | component | 1 |  |
-| StatusBadge | 566 | component | 1 |  |
-| EmptyState | 573 | component | 1 |  |
-| Pagination | 582 | component | 1 |  |
+| StatCard | 501 | component | 1 |  |
+| FilterChip | 531 | component | 1 |  |
+| Stars | 554 | component | 1 |  |
+| StatusBadge | 567 | component | 1 |  |
+| EmptyState | 574 | component | 1 |  |
+| Pagination | 583 | component | 1 |  |
 
 ### components/shop/google-reviews-optin.tsx
 

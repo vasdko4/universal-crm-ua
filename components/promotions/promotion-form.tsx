@@ -416,6 +416,7 @@ export function PromotionForm({
                     value={usageLimit}
                     onChange={(e) => setUsageLimit(e.target.value)}
                     placeholder={t.promotions.limitUsagePlaceholder}
+                    aria-label={t.promotions.limitUsageTitle}
                     className={`${inputClass} mt-2`}
                   />
                 )}
@@ -433,6 +434,7 @@ export function PromotionForm({
                     value={minOrderAmount}
                     onChange={(e) => setMinOrderAmount(e.target.value)}
                     placeholder={t.promotions.limitMinOrderPlaceholder}
+                    aria-label={t.promotions.limitMinOrderTitle}
                     className={`${inputClass} mt-2`}
                   />
                 )}

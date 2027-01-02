@@ -79,16 +79,16 @@ export function AdsSection({ data, setData, t }: SectionProps) {
         <Switch aria-label={t.convTitle} checked={g.enabled} disabled={!canEdit} onCheckedChange={(v) => set({ enabled: v })} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>{t.conversionIdLabel}</Label>
-        <Input
+        <Label htmlFor="ads-tab-conversionIdLabel">{t.conversionIdLabel}</Label>
+        <Input id="ads-tab-conversionIdLabel"
           value={g.conversionId}
           placeholder="AW-XXXXXXXXX"
           onChange={(e) => set({ conversionId: e.target.value })}
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label>{t.conversionLabelLabel}</Label>
-        <Input
+        <Label htmlFor="ads-tab-conversionLabelLabel">{t.conversionLabelLabel}</Label>
+        <Input id="ads-tab-conversionLabelLabel"
           value={g.conversionLabel}
           onChange={(e) => set({ conversionLabel: e.target.value })}
         />
@@ -116,8 +116,8 @@ export function AdsSection({ data, setData, t }: SectionProps) {
           <Switch aria-label={t.gaTitle} checked={g.gaEnabled} disabled={!canEdit} onCheckedChange={(v) => set({ gaEnabled: v })} />
         </div>
         <div className="mt-3 flex flex-col gap-2">
-          <Label>{t.gaMeasurementLabel}</Label>
-          <Input
+          <Label htmlFor="ads-tab-gaMeasurementLabel">{t.gaMeasurementLabel}</Label>
+          <Input id="ads-tab-gaMeasurementLabel"
             value={g.gaMeasurementId}
             placeholder="G-XXXXXXXXXX"
             onChange={(e) => set({ gaMeasurementId: e.target.value })}
@@ -160,8 +160,8 @@ function MerchantFeedFields({ data, setData, t }: SectionProps) {
   return (
     <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4">
       <div className="flex flex-col gap-2">
-        <Label>{t.merchantCategoryLabel}</Label>
-        <Input
+        <Label htmlFor="ads-tab-merchantCategoryLabel">{t.merchantCategoryLabel}</Label>
+        <Input id="ads-tab-merchantCategoryLabel"
           value={m.googleProductCategory}
           placeholder={t.merchantCategoryPlaceholder}
           onChange={(e) => set({ googleProductCategory: e.target.value })}
@@ -170,16 +170,16 @@ function MerchantFeedFields({ data, setData, t }: SectionProps) {
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label>{t.merchantShippingPriceLabel}</Label>
-          <Input
+          <Label htmlFor="ads-tab-merchantShippingPriceLabel">{t.merchantShippingPriceLabel}</Label>
+          <Input id="ads-tab-merchantShippingPriceLabel"
             value={m.shippingPrice}
             placeholder={t.merchantShippingPricePlaceholder}
             onChange={(e) => set({ shippingPrice: e.target.value })}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>{t.merchantShippingCountryLabel}</Label>
-          <Input
+          <Label htmlFor="ads-tab-merchantShippingCountryLabel">{t.merchantShippingCountryLabel}</Label>
+          <Input id="ads-tab-merchantShippingCountryLabel"
             value={m.shippingCountry}
             placeholder="UA"
             onChange={(e) => set({ shippingCountry: e.target.value.toUpperCase().slice(0, 2) })}
@@ -204,9 +204,9 @@ function MerchantFeedUrl({ siteUrl, t }: { siteUrl: string; t: AdminDictionary['
       {feeds.map((feed) => {
         const url = base ? `${stripTrailingSlashes(base)}${feed.path}` : ''
         return (
-          <div key={feed.path} className="flex items-center gap-2">
-            <span className="w-36 shrink-0 text-xs text-muted-foreground">{feed.label}</span>
-            <Input readOnly value={url} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+          <div key={feed.path} className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <span className="w-full shrink-0 sm:w-36 text-xs text-muted-foreground">{feed.label}</span>
+            <Input readOnly aria-label={`${feed.label}: URL`} value={url} className="min-w-0 flex-1 font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button
               type="button"
               variant="outline"

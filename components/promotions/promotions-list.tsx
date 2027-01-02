@@ -208,6 +208,7 @@ export function PromotionsList({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.promotions.searchPlaceholder}
+              aria-label={t.promotions.searchPlaceholder}
               className="w-full rounded-xl border border-border bg-muted py-2 pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-violet-400 focus:bg-card focus:ring-2 focus:ring-violet-100"
             />
           </form>

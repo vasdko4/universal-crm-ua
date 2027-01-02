@@ -147,7 +147,7 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
           <Input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder={t.import.promUrlPlaceholder}
+            aria-label={t.import.promUrlPlaceholder} placeholder={t.import.promUrlPlaceholder}
             disabled={running || !canEdit}
             className="max-w-md"
           />
@@ -278,7 +278,7 @@ function RozetkaImportCard({ resumableTasks }: { resumableTasks: { id: number; f
           <Input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder={t.import.rozetkaUrlPlaceholder}
+            aria-label={t.import.rozetkaUrlPlaceholder} placeholder={t.import.rozetkaUrlPlaceholder}
             disabled={running || !canEdit}
             className="max-w-md"
           />

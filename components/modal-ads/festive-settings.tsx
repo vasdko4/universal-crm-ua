@@ -362,7 +362,7 @@ function GamesForm({ data, template, today, readOnly }: { data: FestiveAdminData
           <PrizeList form={form} set={set} readOnly={readOnly} promos={data.promos} spins={data.plays[id] ?? {}} stars />
           {form.segments.length > 0 && (
             <div>
-              <Button variant="ghost" size="sm" disabled={readOnly || saving} onClick={copyPrizes}>
+              <Button variant="ghost" size="sm" className="h-auto min-h-9 whitespace-normal text-left" disabled={readOnly || saving} onClick={copyPrizes}>
                 <Copy className="size-4" />
                 {t.copyPrizes}
               </Button>

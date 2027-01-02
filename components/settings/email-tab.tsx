@@ -126,13 +126,13 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label>{t.fromNameLabel}</Label>
-          <Input value={e.fromName} onChange={(ev) => set({ fromName: ev.target.value })} />
+          <Label htmlFor="email-tab-fromNameLabel">{t.fromNameLabel}</Label>
+          <Input id="email-tab-fromNameLabel" value={e.fromName} onChange={(ev) => set({ fromName: ev.target.value })} />
         </div>
       </div>
       <div className="flex flex-col gap-2">
-        <Label>{t.fromEmailLabel}</Label>
-        <Input
+        <Label htmlFor="email-tab-fromEmailLabel">{t.fromEmailLabel}</Label>
+        <Input id="email-tab-fromEmailLabel"
           type="email"
           value={e.fromEmail}
           onChange={(ev) => set({ fromEmail: ev.target.value })}
@@ -140,16 +140,16 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label>{t.smtpHostLabel}</Label>
-          <Input value={e.smtpHost} onChange={(ev) => set({ smtpHost: ev.target.value })} />
+          <Label htmlFor="email-tab-smtpHostLabel">{t.smtpHostLabel}</Label>
+          <Input id="email-tab-smtpHostLabel" value={e.smtpHost} onChange={(ev) => set({ smtpHost: ev.target.value })} />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>{t.smtpPortLabel}</Label>
-          <Input value={e.smtpPort} onChange={(ev) => set({ smtpPort: ev.target.value })} />
+          <Label htmlFor="email-tab-smtpPortLabel">{t.smtpPortLabel}</Label>
+          <Input id="email-tab-smtpPortLabel" value={e.smtpPort} onChange={(ev) => set({ smtpPort: ev.target.value })} />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>{t.smtpUserLabel}</Label>
-          <Input
+          <Label htmlFor="email-tab-smtpUserLabel">{t.smtpUserLabel}</Label>
+          <Input id="email-tab-smtpUserLabel"
             name="smtp-username"
             autoComplete="off"
             data-1p-ignore
@@ -162,8 +162,8 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           <SecretClear value={e.smtpUser} onChange={(smtpUser) => set({ smtpUser })} />
         </div>
         <div className="flex flex-col gap-2">
-          <Label>{t.smtpPasswordLabel}</Label>
-          <Input
+          <Label htmlFor="email-tab-smtpPasswordLabel">{t.smtpPasswordLabel}</Label>
+          <Input id="email-tab-smtpPasswordLabel"
             type="password"
             name="smtp-password"
             autoComplete="new-password"
@@ -186,16 +186,16 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label>{t.dkimSelectorLabel}</Label>
-            <Input
+            <Label htmlFor="email-tab-dkimSelectorLabel">{t.dkimSelectorLabel}</Label>
+            <Input id="email-tab-dkimSelectorLabel"
               placeholder="mail"
               value={e.dkimSelector}
               onChange={(ev) => set({ dkimSelector: ev.target.value })}
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label>{t.dkimKeyLabel}</Label>
-            <Input
+            <Label htmlFor="email-tab-dkimKeyLabel">{t.dkimKeyLabel}</Label>
+            <Input id="email-tab-dkimKeyLabel"
               type="password"
               name="dkim-private-key"
               autoComplete="new-password"
@@ -239,6 +239,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
           <Input
             type="email"
             placeholder="email@example.com"
+            aria-label="Email"
             value={testEmail}
             onChange={(ev) => setTestEmail(ev.target.value)}
             className="flex-1"

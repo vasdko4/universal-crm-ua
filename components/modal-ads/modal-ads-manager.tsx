@@ -392,7 +392,7 @@ export function ModalAdsManager({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder}
             className="pl-9"
           />
         </form>

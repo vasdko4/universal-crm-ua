@@ -4061,7 +4061,7 @@ const uk: AdminDictionary = {
   },
   payments: {
     pageTitle: 'Платежі',
-    pageSubtitle: 'Приймання оплат і повернення коштів через WayForPay і Monobank',
+    pageSubtitle: 'Приймання оплат і повернення коштів через WayForPay, Monobank і LiqPay',
     tabProcessing: 'Обробка',
     tabMethods: 'Способи оплати',
     tabGateways: 'Шлюзи',
@@ -6837,7 +6837,7 @@ const ru: AdminDictionary = {
   },
   payments: {
     pageTitle: 'Платежи',
-    pageSubtitle: 'Приём оплат и возврат средств через WayForPay и Monobank',
+    pageSubtitle: 'Приём оплат и возврат средств через WayForPay, Monobank и LiqPay',
     tabProcessing: 'Обработка',
     tabMethods: 'Способы оплаты',
     tabGateways: 'Шлюзы',

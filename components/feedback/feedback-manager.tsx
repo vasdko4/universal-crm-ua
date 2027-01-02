@@ -482,6 +482,7 @@ function StoreReply({
         value={draft ?? ''}
         onChange={(e) => onDraft(e.target.value)}
         placeholder={placeholder}
+        aria-label={placeholder}
         rows={1}
         className="min-h-9 min-w-48 flex-1"
       />

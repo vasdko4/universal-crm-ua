@@ -190,7 +190,7 @@ function PeriodDashboard({ report, funnel }: DashboardProps) {
                             step="0.01"
                             inputMode="decimal"
                             className="ml-auto w-28 text-right"
-                            placeholder={t.spendPlaceholder}
+                            aria-label={t.spendPlaceholder} placeholder={t.spendPlaceholder}
                             disabled={!canEdit}
                             value={spend[key] ?? ''}
                             onChange={(e) =>

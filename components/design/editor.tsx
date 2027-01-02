@@ -290,7 +290,7 @@ export function DesignEditor({ data }: { data: DesignAdminData }) {
             <Switch checked={!live.off} disabled={disabled || busy} onCheckedChange={(on) => switchOff(!on)} /> {live.off ? t.isOff : t.isOn}
           </label>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           {live.draft && !disabled && <Button type="button" variant="outline" size="sm" disabled={busy} onClick={discard}>{t.discard}</Button>}
           <Button type="button" size="sm" disabled={disabled || busy || (!live.draft && state !== 'failed')} onClick={publish}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Rocket className="size-4" />} {t.publish}

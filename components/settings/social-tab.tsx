@@ -84,7 +84,8 @@ export function SocialSection({ data, setData }: SectionProps) {
           </div>
           <Input
             value={data.social[key].url}
-            placeholder={`https://...`}
+            placeholder="https://..."
+            aria-label={`${label}: URL`}
             onChange={(e) =>
               setData((d) => ({
                 ...d,

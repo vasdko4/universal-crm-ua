@@ -79,8 +79,8 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>{t.checkboxLicenseLabel}</Label>
-        <Input
+        <Label htmlFor="checkbox-tab-checkboxLicenseLabel">{t.checkboxLicenseLabel}</Label>
+        <Input id="checkbox-tab-checkboxLicenseLabel"
           type="password"
           value={c.licenseKey}
           onChange={(e) => set({ licenseKey: e.target.value })}
@@ -92,8 +92,8 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>{t.checkboxPinLabel}</Label>
-        <Input
+        <Label htmlFor="checkbox-tab-checkboxPinLabel">{t.checkboxPinLabel}</Label>
+        <Input id="checkbox-tab-checkboxPinLabel"
           type="password"
           value={c.pinCode}
           onChange={(e) => set({ pinCode: e.target.value })}
@@ -118,8 +118,8 @@ export function CheckboxSection({ data, setData, t }: SectionProps) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label>{t.checkboxPaymentLabelLabel}</Label>
-        <Input
+        <Label htmlFor="checkbox-tab-checkboxPaymentLabelLabel">{t.checkboxPaymentLabelLabel}</Label>
+        <Input id="checkbox-tab-checkboxPaymentLabelLabel"
           value={c.paymentLabel}
           onChange={(e) => set({ paymentLabel: e.target.value })}
           disabled={!canEdit}
