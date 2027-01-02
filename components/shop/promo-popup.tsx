@@ -86,7 +86,7 @@ export function PromoPopupHost({ promo, themed }: { promo: ActivePromotion; them
       <DialogContent
         data-testid="promo-popup"
         className={cn(
-          'tpl-pop tpl-pop-ad max-w-[calc(100vw-2rem)] overflow-hidden p-0 sm:max-w-md',
+          'tpl-pop tpl-pop-ad max-w-[calc(100vw-2rem)] overflow-x-hidden p-0 sm:max-w-md',
           themed && '[&>button]:text-primary-foreground',
         )}
       >
