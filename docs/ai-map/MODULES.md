@@ -14,28 +14,28 @@
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 24 | 3438 | 102 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3925 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
-| [rozetka](#rozetka) | 2 | 1198 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
+| [rozetka](#rozetka) | 2 | 1206 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
-| [feeds](#feeds) | 10 | 916 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
+| [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9921 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2408 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, design и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
-| [cart](#cart) | 15 | 4358 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 14 |
+| [cart](#cart) | 15 | 4362 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1369 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5804 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 32 | 7428 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
 | [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
-| [content](#content) | 21 | 3385 | 60 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
+| [content](#content) | 21 | 3412 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
-| [catalog](#catalog) | 70 | 12673 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
+| [catalog](#catalog) | 70 | 12674 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4641 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 70 | 15154 | 289 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 70 | 15239 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16957 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 16951 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 21 | 669 | 52 | — | i18n |
 
 ## i18n
@@ -366,7 +366,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 498 | 6 |  |
+| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 506 | 6 |  |
 | [rozetka-import/scraper.ts](../../lib/rozetka-import/scraper.ts) | 700 | 34 | Imports a Rozetka seller's products |
 
 ## analytics
@@ -420,7 +420,7 @@
 | [google-merchant.xml/route.ts](../../app/feed/google-merchant.xml/route.ts) | 17 | 1 |  |
 | [meta.xml/route.ts](../../app/feed/meta.xml/route.ts) | 10 | 1 |  |
 | [tiktok.xml/route.ts](../../app/feed/tiktok.xml/route.ts) | 9 | 1 |  |
-| [app/robots.ts](../../app/robots.ts) | 40 | 1 |  |
+| [app/robots.ts](../../app/robots.ts) | 42 | 1 |  |
 | [app/sitemap.ts](../../app/sitemap.ts) | 94 | 1 |  |
 | [lib/seo.ts](../../lib/seo.ts) | 217 | 13 |  |
 | [shop/backfill-feed-titles.ts](../../lib/shop/backfill-feed-titles.ts) | 61 | 2 |  |
@@ -553,13 +553,13 @@
 
 - Читает: abandoned_carts, product_variants, products
 - Пишет: abandoned_carts
-- Зависит от: storefront, i18n, ui, shared, delivery, db, design, auth, security, orders, media, analytics, settings, customers, payments, notifications, promotions, system, reviews, catalog
+- Зависит от: storefront, i18n, ui, shared, delivery, db, design, auth, security, orders, media, analytics, settings, customers, payments, notifications, promotions, content, system, reviews, catalog
 - Используется в: customers, promotions, catalog, payments, storefront, orders, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [cart/page.tsx](../../app/%28shop%29/cart/page.tsx) | 38 | 2 |  |
-| [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 140 | 3 |  |
+| [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 144 | 3 |  |
 | [actions/abandoned-carts.ts](../../app/actions/abandoned-carts.ts) | 193 | 4 |  |
 | [actions/cart.ts](../../app/actions/cart.ts) | 76 | 1 |  |
 | [abandoned-carts/page.tsx](../../app/admin/abandoned-carts/page.tsx) | 16 | 1 |  |
@@ -826,12 +826,12 @@
 - Читает: article_categories, articles, pages
 - Пишет: article_categories, articles, pages
 - Зависит от: ui, i18n, shared, db, security, auth, catalog, storefront, design, feeds, media, system, settings
-- Используется в: storefront, design
+- Используется в: cart, storefront, design
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[...rest]/page.tsx](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx) | 6 | 1 |  |
-| [[slug]/page.tsx](../../app/%28shop%29/%5Bslug%5D/page.tsx) | 85 | 2 |  |
+| [[slug]/page.tsx](../../app/%28shop%29/%5Bslug%5D/page.tsx) | 82 | 3 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx) | 191 | 2 |  |
 | [articles/page.tsx](../../app/%28shop%29/articles/page.tsx) | 124 | 2 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/p/%5Bslug%5D/page.tsx) | 57 | 2 |  |
@@ -849,7 +849,7 @@
 | [pages/pages-manager.tsx](../../components/pages/pages-manager.tsx) | 334 | 1 |  |
 | [shop/article-card.tsx](../../components/shop/article-card.tsx) | 111 | 1 |  |
 | [shop/articles.ts](../../lib/shop/articles.ts) | 168 | 4 |  |
-| [shop/pages.ts](../../lib/shop/pages.ts) | 92 | 4 |  |
+| [shop/pages.ts](../../lib/shop/pages.ts) | 122 | 7 |  |
 | [scripts/seed-articles.mjs](../../scripts/seed-articles.mjs) | 297 | 1 | One-off seed: fills article_categories and articles with store-related content. |
 
 ## media
@@ -896,7 +896,7 @@
 | [catalog/loading.tsx](../../app/%28shop%29/catalog/loading.tsx) | 26 | 2 |  |
 | [catalog/page.tsx](../../app/%28shop%29/catalog/page.tsx) | 187 | 3 |  |
 | [[slug]/page.tsx](../../app/%28shop%29/category/%5Bslug%5D/page.tsx) | 181 | 3 |  |
-| [[slug]/page.tsx](../../app/%28shop%29/product/%5Bslug%5D/page.tsx) | 412 | 6 |  |
+| [[slug]/page.tsx](../../app/%28shop%29/product/%5Bslug%5D/page.tsx) | 413 | 6 |  |
 | [actions/admin-search.ts](../../app/actions/admin-search.ts) | 62 | 2 |  |
 | [actions/catalog.ts](../../app/actions/catalog.ts) | 18 | 1 |  |
 | [actions/categories.ts](../../app/actions/categories.ts) | 306 | 12 |  |
@@ -1091,13 +1091,13 @@
 | [shop/pending-order.ts](../../lib/shop/pending-order.ts) | 27 | 2 | The order this browser went to pay online and what it was made from. |
 | [shop/phone-owner.ts](../../lib/shop/phone-owner.ts) | 17 | 1 |  |
 | [shop/phone.ts](../../lib/shop/phone.ts) | 52 | 5 | The 9 digits after +380. They never start with 0: that is the 0 of the local form (067…) typed after the prefix, or a number that is not complete yet. |
-| [shop/photo-cutout.ts](../../lib/shop/photo-cutout.ts) | 182 | 9 |  |
+| [shop/photo-cutout.ts](../../lib/shop/photo-cutout.ts) | 254 | 11 |  |
 | [shop/photo-frame.ts](../../lib/shop/photo-frame.ts) | 25 | 3 | Shapes a photo may be asked for; few of them, so the cache stays small. |
-| [shop/photo-source.ts](../../lib/shop/photo-source.ts) | 30 | 3 |  |
+| [shop/photo-source.ts](../../lib/shop/photo-source.ts) | 38 | 4 |  |
 | [shop/preorder-lines.ts](../../lib/shop/preorder-lines.ts) | 30 | 2 |  |
 | [shop/preorder.ts](../../lib/shop/preorder.ts) | 48 | 5 |  |
 | [shop/purchase-limit.ts](../../lib/shop/purchase-limit.ts) | 6 | 1 |  |
-| [shop/queries.ts](../../lib/shop/queries.ts) | 2010 | 85 |  |
+| [shop/queries.ts](../../lib/shop/queries.ts) | 2015 | 85 |  |
 | [shop/reserved-slugs.ts](../../lib/shop/reserved-slugs.ts) | 20 | 1 | First path segments that already belong to the shop, the admin center or a file route. |
 | [shop/row-id.ts](../../lib/shop/row-id.ts) | 10 | 1 | The row id in an old `/product/123` or `/category/123` address, or null. |
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |
@@ -1210,7 +1210,7 @@
 | [install.sh](../../install.sh) | 788 | 18 | ───────────────────────────────────────────────────────────────────── Magazine 3.0 — установка готового образа с GHCR в одну команду. |
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
-| [next.config.mjs](../../next.config.mjs) | 97 | 0 | The native part of sharp, which file tracing does not see. |
+| [next.config.mjs](../../next.config.mjs) | 91 | 0 | The native part of sharp, which file tracing does not see. |
 | [package.json](../../package.json) | 94 | 0 |  |
 | [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |

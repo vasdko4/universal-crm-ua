@@ -1,4 +1,5 @@
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
+import { twinPage } from '@/lib/shop/pages'
 import { getDesign } from '@/lib/design/current'
 import { reader } from '@/lib/design/fields'
 import type { Metadata } from 'next'
@@ -44,13 +45,16 @@ export default async function CheckoutPage({
   const buyNow = sp.buynow === '1'
   const locale = await getLocale()
   const dict = getDictionary(locale)
-  const [delivery, payment, gateways, savedAddresses, settings, shopUser] = await Promise.all([
+  const [delivery, payment, gateways, savedAddresses, settings, shopUser, returnsPage, deliveryPage, contactsPage] = await Promise.all([
     getActiveDeliveryMethods(),
     getActivePaymentMethods(),
     getActiveGateways(),
     getUserAddresses(),
     getPublicStoreSettings().catch(() => null),
     getShopUser().catch(() => null),
+    twinPage('returns').catch(() => null),
+    twinPage('delivery').catch(() => null),
+    twinPage('contacts').catch(() => null),
   ])
   const gaId = settings?.googleAds.gaEnabled ? settings.googleAds.gaMeasurementId : undefined
   // Google Ads purchase conversion: passed to the checkout success screen so
@@ -68,10 +72,10 @@ export default async function CheckoutPage({
   const sellerAddress = settings?.contact?.address?.trim()
   const sellerLine = [settings?.storeName, sellerAddress, sellerPhone].filter(Boolean).join(' · ')
   const trustLinks = [
-    { href: localizedPath('/povernennya', locale), label: locale === 'ru' ? 'Возврат товара — 14 дней' : 'Повернення товару — 14 днів' },
-    { href: localizedPath('/dostavka-i-oplata', locale), label: locale === 'ru' ? 'Доставка и оплата' : 'Доставка і оплата' },
-    { href: localizedPath('/kontakty', locale), label: locale === 'ru' ? 'Контакты' : 'Контакти' },
-  ]
+    { slug: returnsPage, label: locale === 'ru' ? 'Возврат товара — 14 дней' : 'Повернення товару — 14 днів' },
+    { slug: deliveryPage, label: locale === 'ru' ? 'Доставка и оплата' : 'Доставка і оплата' },
+    { slug: contactsPage, label: locale === 'ru' ? 'Контакты' : 'Контакти' },
+  ].flatMap(({ slug, label }) => (slug ? [{ href: localizedPath(`/${slug}`, locale), label }] : []))
 
   const hasGateway = gateways.length > 0
 

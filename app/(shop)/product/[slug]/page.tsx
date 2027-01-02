@@ -9,7 +9,7 @@ import { productDimensions } from '@/lib/shop/dimensions'
 import { ProductTabs } from '@/components/shop/product-tabs'
 import { ProductCard } from '@/components/shop/product-card'
 import { FrequentlyBoughtTogether } from '@/components/shop/frequently-bought-together'
-import { photoFrame } from '@/lib/shop/photo-source'
+import { photoFrame, sharePhoto } from '@/lib/shop/photo-source'
 import { ProductPurchasePanel } from '@/components/shop/product-purchase-panel'
 import { RecentlyViewed } from '@/components/shop/recently-viewed'
 import { JsonLd } from '@/components/shop/json-ld'
@@ -99,7 +99,8 @@ async function resolveLegacyNumericSlug(slug: string, locale: 'uk' | 'ru'): Prom
   const id = toRowId(slug)
   if (!id) return
   const resolved = await getProductSlugById(id)
-  if (!resolved) notFound()
+  // The same address again would be an endless redirect.
+  if (!resolved || resolved === slug) notFound()
   permanentRedirect(localizedPath(`/product/${resolved}`, locale))
 }
 
@@ -121,11 +122,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       price: formatPrice(product.price, product.currency, locale),
       locale,
     })
-  const path = `/product/${product.slug}`
+  const path = `/product/${product.slug || product.id}`
   const canonical = localizedPath(path, locale)
   const siteUrl = await getCanonicalSiteUrl()
   const settings = await getStoreSettingsInternal().catch(() => null)
-  const ogImage = resolveOgImageUrl(siteUrl, product.image, settings?.seo?.ogImageUrl, settings?.logoUrl)
+  const ogImage = resolveOgImageUrl(siteUrl, (await sharePhoto(product.image)) ?? product.image, settings?.seo?.ogImageUrl, settings?.logoUrl)
   return {
     title,
     description,
@@ -262,7 +263,7 @@ export default async function ProductPage({
         : product.inStock
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
-      url: abs(lp(`/product/${product.slug}`)),
+      url: abs(lp(`/product/${product.slug || product.id}`)),
       hasMerchantReturnPolicy: merchantReturnPolicy(),
       shippingDetails: shippingLd,
     },
@@ -296,7 +297,7 @@ export default async function ProductPage({
       { name: dict.common.home, path: lp('/') },
       { name: dict.common.catalog, path: lp('/catalog') },
       ...(categories[0] ? [{ name: categories[0].name, path: lp(`/category/${categories[0].slug}`) }] : []),
-      { name: product.name, path: lp(`/product/${product.slug}`) },
+      { name: product.name, path: lp(`/product/${product.slug || product.id}`) },
     ],
     siteUrl,
   )

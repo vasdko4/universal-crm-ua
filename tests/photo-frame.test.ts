@@ -27,12 +27,12 @@ describe('photo frames', () => {
   })
 
   it('cuts the clear stripes of a room and fills the frame', async () => {
-    const photo = await put(await box(400, 400, '#00000000'), [[await box(400, 200, '#8a6a4a'), 0, 100]])
+    const photo = await put(await box(400, 400, '#00000000'), [[await box(400, 240, '#8a6a4a'), 0, 80]])
     const ready = (await preparePhoto(photo))!
-    expect([ready.width, ready.height, ready.cutout, frameOf(ready)]).toEqual([400, 200, false, '2x1'])
+    expect([ready.width, ready.height, ready.cutout, frameOf(ready)]).toEqual([400, 234, false, '16x9'])
     const out = await fitToFrame(ready, '3x2')
     const { width, height } = await sharp(out).metadata()
-    expect([width, height]).toEqual([300, 200])
+    expect([width, height]).toEqual([351, 234])
     expect(await alphaAt(out, 0.01, 0.01)).toBe(255)
   })
 
@@ -50,11 +50,32 @@ describe('photo frames', () => {
   it('gives a whole photo without empty margins, goods stay on white', async () => {
     const room = (await preparePhoto(await put(await box(400, 400, '#00000000'), [[await box(400, 200, '#8a6a4a'), 0, 100]])))!
     const whole = await sharp(await fitToFrame(room, 'whole')).metadata()
-    expect([whole.width, whole.height]).toEqual([400, 200])
+    expect([whole.width, whole.height]).toEqual([400, 194])
     const goods = (await preparePhoto(await put(await box(300, 300, '#ffffff'), [[await box(100, 100, '#205040'), 50, 50]])))!
     const { data, info } = await sharp(await fitToFrame(goods, 'whole')).raw().toBuffer({ resolveWithObject: true })
     expect([info.width, info.height, info.channels]).toEqual([112, 112, 3])
     expect(Math.min(data[0], data[1], data[2])).toBeGreaterThan(245)
+  })
+
+  it('shows a tall photo whole when the frame would cut the goods', async () => {
+    const chair = await put(await box(400, 500, '#c8c4be'), [[await box(300, 480, '#7a3030'), 50, 10]])
+    const { data, info } = await sharp(await fitToFrame((await preparePhoto(chair))!, '3x2')).raw().toBuffer({ resolveWithObject: true })
+    expect([info.width, info.height]).toEqual([750, 500])
+    const red = (x: number, y: number) => data[(y * info.width + x) * info.channels] - data[(y * info.width + x) * info.channels + 1]
+    // Top and bottom of the chair are there, the wall goes on to both sides.
+    expect([red(375, 14) > 50, red(375, 484) > 50]).toEqual([true, true])
+    expect(Math.abs(data[0] - 0xc8)).toBeLessThan(8)
+  })
+
+  it('gives messengers a JPEG of 1200x630 on white', async () => {
+    for (const [w, h] of [[400, 200], [200, 900], [1600, 300]]) {
+      const photo = (await preparePhoto(await put(await box(1600, 1600, '#00000000'), [[await box(w, h, '#8a6a4a'), 0, 100]])))!
+      const out = await fitToFrame(photo, 'share')
+      const { width, height, format } = await sharp(out).metadata()
+      expect([width, height, format]).toEqual([1200, 630, 'jpeg'])
+      const { data } = await sharp(out).raw().toBuffer({ resolveWithObject: true })
+      expect(Math.min(data[0], data[1], data[2])).toBeGreaterThan(245)
+    }
   })
 
   it('leaves a cream room and a blank sheet alone', async () => {

@@ -1768,6 +1768,7 @@
    "lib/shop/pages.ts#getPublishedLegalPages",
    "lib/shop/pages.ts#getMenuPages",
    "lib/shop/pages.ts#getPageBySlug",
+   "lib/shop/pages.ts#firstPublished",
    "lib/shop/queries.ts#getSitemapPages"
   ],
   "writtenBy": [
