@@ -97,7 +97,7 @@
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
 | / | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [(shop)/page.tsx:112](../../app/%28shop%29/page.tsx#L112) |
-| /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:54](../../app/%28shop%29/%5Bslug%5D/page.tsx#L54) |
+| /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:57](../../app/%28shop%29/%5Bslug%5D/page.tsx#L57) |
 | /[slug]/[...rest] | **нет** | — | [[...rest]/page.tsx:4](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx#L4) |
 | /account | `getShopUser` | order_items, orders, products, promotions | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
 | /account/addresses | **нет** | user_addresses | [addresses/page.tsx:14](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L14) |
@@ -156,12 +156,12 @@
 | /cart | **нет** | delivery_methods, design_plans, design_versions, store_settings | [cart/page.tsx:21](../../app/%28shop%29/cart/page.tsx#L21) |
 | /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:78](../../app/%28shop%29/catalog/page.tsx#L78) |
 | /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:70](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L70) |
-| /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, payment_gateways, payment_methods, store_settings и ещё 1 | [checkout/page.tsx:38](../../app/%28shop%29/checkout/page.tsx#L38) |
+| /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, pages, payment_gateways, payment_methods и ещё 2 | [checkout/page.tsx:39](../../app/%28shop%29/checkout/page.tsx#L39) |
 | /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products | [[orderNumber]/page.tsx:25](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L25) |
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
 | /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:74](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L74) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
-| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:147](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L147) |
+| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:148](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L148) |
 | /promotions | **нет** | design_plans, design_versions, order_items, orders, product_characteristics, product_group_items и ещё 4 | [promotions/page.tsx:60](../../app/%28shop%29/promotions/page.tsx#L60) |
 | /setup | **нет** | user | [setup/page.tsx:16](../../app/setup/page.tsx#L16) |
 | /sign-in | `getAdminUser`, `staffTwoFactorSatisfied` | store_settings, user | [sign-in/page.tsx:21](../../app/sign-in/page.tsx#L21) |
@@ -418,9 +418,9 @@
 | getRecentlyViewedProducts | **нет** | — | [actions/recently-viewed.ts:11](../../app/actions/recently-viewed.ts#L11) |
 | requestStockAlert | `isRateLimited('stock-alert')` | stock_alerts | [actions/reminders.ts:16](../../app/actions/reminders.ts#L16) |
 | unsubscribe | **нет** | — | [actions/reminders.ts:51](../../app/actions/reminders.ts#L51) |
-| startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:69](../../app/actions/rozetka-import.ts#L69) |
-| continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:213](../../app/actions/rozetka-import.ts#L213) |
-| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:490](../../app/actions/rozetka-import.ts#L490) |
+| startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:71](../../app/actions/rozetka-import.ts#L71) |
+| continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:215](../../app/actions/rozetka-import.ts#L215) |
+| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:498](../../app/actions/rozetka-import.ts#L498) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
 | updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:292](../../app/actions/settings-store.ts#L292) |

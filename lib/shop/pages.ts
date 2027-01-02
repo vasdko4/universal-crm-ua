@@ -1,5 +1,5 @@
 import 'server-only'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { pages } from '@/lib/db/schema'
 import { ownMeta, pickLocalized, type Locale } from '@/lib/i18n/config'
@@ -89,4 +89,34 @@ export async function getPageBySlug(slug: string, locale: Locale) {
     metaDescription: ownMeta(locale, row.metaDescription, titleRu) || pickLocalized(locale, row.excerpt, row.excerptRu) || null,
     updatedAt: row.updatedAt,
   }
+}
+
+/**
+ * One page under different addresses: shops differ in which of them they have, while links of the
+ * checkout and of ready-made blocks know only the first one.
+ */
+export const PAGE_TWINS = {
+  contacts: ['kontakty', 'contacts'],
+  returns: ['povernennya', 'returns'],
+  delivery: ['dostavka-i-oplata', 'delivery-payment', 'delivery'],
+} as const
+
+async function firstPublished(slugs: readonly string[]): Promise<string | null> {
+  const rows = await db
+    .select({ slug: pages.slug })
+    .from(pages)
+    .where(and(eq(pages.status, 'published'), inArray(pages.slug, [...slugs])))
+  return slugs.find((slug) => rows.some((r) => r.slug === slug)) ?? null
+}
+
+/** Address of the contacts, returns or delivery page of this shop, null when it has none. */
+export async function twinPage(kind: keyof typeof PAGE_TWINS): Promise<string | null> {
+  return firstPublished(PAGE_TWINS[kind])
+}
+
+/** For an address without a page: the same page under the address this shop has it at. */
+export async function pageTwinOf(slug: string): Promise<{ slug: string; main: boolean } | null> {
+  const twins = Object.values(PAGE_TWINS).find((group) => (group as readonly string[]).includes(slug))
+  const found = twins ? await firstPublished(twins) : null
+  return twins && found && found !== slug ? { slug: found, main: found === twins[0] } : null
 }

@@ -59,7 +59,9 @@ const existingColumns = {
   feedTitleUk: products.feedTitleUk,
   feedTitleRu: products.feedTitleRu,
   nameRu: products.nameRu,
+  descriptionUk: products.descriptionUk,
   descriptionRu: products.descriptionRu,
+  metaDescriptionUk: products.metaDescriptionUk,
   image: products.image,
   images: products.images,
   quantity: products.quantity,
@@ -339,6 +341,9 @@ async function runImportBatch(taskId: number) {
       const ru = (fresh: string, stored: string | null | undefined) =>
         (p.hasRu ? fresh : stored || fresh) || null
 
+      // So are the characteristics, which the sizes and filters are read from.
+      const keepCharacteristics = Boolean(current) && p.attributesUk.length === 0
+
       const inStock = p.availability === 'in_stock'
       const preorder = p.availability === 'preorder'
       const values = {
@@ -348,10 +353,11 @@ async function runImportBatch(taskId: number) {
         feedTitleUk: current?.feedTitleUk || trimFeedTitle(p.nameUk),
         feedTitleRu: current?.feedTitleRu || trimFeedTitle(p.nameRu),
         slug,
-        descriptionUk: p.descriptionUk || null,
+        // The description is its own request: when it fails, the stored text stays.
+        descriptionUk: p.descriptionUk || current?.descriptionUk || null,
         descriptionRu: ru(p.descriptionRu, current?.descriptionRu),
         metaTitleUk: p.metaTitleUk ? p.metaTitleUk.slice(0, 255) : null,
-        metaDescriptionUk: p.metaDescriptionUk || null,
+        metaDescriptionUk: p.metaDescriptionUk || current?.metaDescriptionUk || null,
         sku,
         price: String(p.price),
         oldPrice: p.oldPrice != null ? String(p.oldPrice) : null,
@@ -381,7 +387,9 @@ async function runImportBatch(taskId: number) {
             })
           })
         }
-        await db.delete(productCharacteristics).where(eq(productCharacteristics.productId, productId))
+        if (!keepCharacteristics) {
+          await db.delete(productCharacteristics).where(eq(productCharacteristics.productId, productId))
+        }
       } else {
         const { result } = await withSlugRetry(slug, async (candidate) =>
           withDbClient(async (c) => {
@@ -407,7 +415,7 @@ async function runImportBatch(taskId: number) {
       }
 
       const attrs = [...p.attributesUk]
-      if (p.brand && !attrs.some((a) => /бренд|brand|виробник/i.test(a.name))) {
+      if (!keepCharacteristics && p.brand && !attrs.some((a) => /бренд|brand|виробник/i.test(a.name))) {
         attrs.unshift({ name: 'Бренд', value: p.brand })
       }
       let order = 0

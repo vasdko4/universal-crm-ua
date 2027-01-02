@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2927. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2934. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1628,12 +1628,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **startRozetkaImport** | 69 | function | 1 | Starts a Rozetka seller import: discovers product links, returns a task id to poll. |
-| ensureCategoryLevel | 155 | function | 1 | Finds or creates one category level, serialized like the Prom importer. |
-| ensureCategoryPath | 200 | function | 1 |  |
-| **continueRozetkaImport** | 213 | function | 1 | Processes the next small batch. |
-| runImportBatch | 237 | function | 1 |  |
-| **getUnfinishedRozetkaImports** | 490 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
+| **startRozetkaImport** | 71 | function | 1 | Starts a Rozetka seller import: discovers product links, returns a task id to poll. |
+| ensureCategoryLevel | 157 | function | 1 | Finds or creates one category level, serialized like the Prom importer. |
+| ensureCategoryPath | 202 | function | 1 |  |
+| **continueRozetkaImport** | 215 | function | 1 | Processes the next small batch. |
+| runImportBatch | 239 | function | 1 |  |
+| **getUnfinishedRozetkaImports** | 498 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
 
 ### lib/rozetka-import/scraper.ts
 
@@ -2783,9 +2783,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 22 | function | 0 |  |
-| publicCourier | 33 | function | 1 | Picked one by one: the rest of the config holds the key of Google. |
-| **CheckoutPage** | 38 | component | 0 |  |
+| **generateMetadata** | 23 | function | 0 |  |
+| publicCourier | 34 | function | 1 | Picked one by one: the rest of the config holds the key of Google. |
+| **CheckoutPage** | 39 | component | 0 |  |
 
 ### app/actions/abandoned-carts.ts
 
@@ -4424,8 +4424,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 15 | function | 0 |  |
-| **InfoPage** | 54 | component | 0 |  |
+| goElsewhere | 16 | function | 2 | An address without a page: its twin, a product under its old address, or a real 404. |
+| **generateMetadata** | 28 | function | 0 |  |
+| **InfoPage** | 57 | component | 0 |  |
 
 ### app/(shop)/articles/[slug]/page.tsx
 
@@ -4572,6 +4573,9 @@
 | **getPublishedLegalPages** | 44 | function | 1 |  |
 | **getMenuPages** | 59 | function | 1 | Pages with "Show in menu" on. |
 | **getPageBySlug** | 77 | function | 4 |  |
+| firstPublished | 104 | function | 2 |  |
+| **twinPage** | 113 | function | 1 | Address of the contacts, returns or delivery page of this shop, null when it has none. |
+| **pageTwinOf** | 118 | function | 1 | For an address without a page: the same page under the address this shop has it at. |
 
 ### scripts/seed-articles.mjs
 
@@ -4652,7 +4656,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isOwnBlobUrl** | 10 | function | 2 | True only for URLs that actually live in this project's Vercel Blob store. |
+| **isOwnBlobUrl** | 10 | function | 3 | True only for URLs that actually live in this project's Vercel Blob store. |
 
 ### lib/api/image-kind.ts
 
@@ -4701,9 +4705,9 @@
 | **isS3Configured** | 29 | function | 7 |  |
 | **storagePublicBase** | 33 | function | 4 |  |
 | **s3ObjectUrl** | 38 | function | 3 | Public URL for an object key in the configured bucket. |
-| **s3KeyFromUrl** | 43 | function | 2 | Object key for a URL previously produced by this driver, or null. |
+| **s3KeyFromUrl** | 43 | function | 3 | Object key for a URL previously produced by this driver, or null. |
 | s3Client | 51 | function | 8 |  |
-| **getStorageSettings** | 66 | function | 7 |  |
+| **getStorageSettings** | 66 | function | 8 |  |
 | **putImage** | 76 | function | 2 | Store an already-validated image body and return its public URL. |
 | **putImageNamed** | 81 | function | 2 | putImage with a caller-chosen file name (Prom import thumbnail pairs). |
 | **findStoredImage** | 120 | function | 1 | URL of a photo with this file name when the current storage already has it. |
@@ -4757,8 +4761,8 @@
 | plainText | 50 | function | 2 |  |
 | buildUniqueSeoDescription | 61 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
 | resolveLegacyNumericSlug | 98 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 106 | function | 0 |  |
-| **ProductPage** | 147 | component | 0 |  |
+| **generateMetadata** | 107 | function | 0 |  |
+| **ProductPage** | 148 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -5975,15 +5979,17 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readRaw | 14 | function | 1 |  |
-| trimClear | 26 | function | 1 | Cuts off rows and columns where nothing is visible. |
-| darkest | 48 | function | 2 |  |
-| isBackground | 53 | function | 1 | White, light grey or already clear. |
-| edgePixels | 59 | function | 1 |  |
-| clearWhite | 71 | function | 1 | Goods on a white sheet: most of the edge is white. |
-| **preparePhoto** | 141 | function | 2 | Photo without empty margins; `cutout` says that its background is clear. |
-| **frameOf** | 150 | function | 1 | The frame the big photo of a product page should have. |
-| **fitToFrame** | 155 | function | 1 | A room fills the frame to its edges; goods cut out of white lie whole in the middle. |
+| readRaw | 16 | function | 1 |  |
+| trimClear | 28 | function | 1 | Cuts off rows and columns where nothing is visible, and `rim` more where something was cut: the last pixels are half clear. |
+| darkest | 56 | function | 2 |  |
+| isBackground | 61 | function | 1 | White, light grey or already clear. |
+| edgePixels | 67 | function | 1 |  |
+| clearWhite | 79 | function | 1 | Goods on a white sheet: most of the edge is white. |
+| **preparePhoto** | 163 | function | 2 | Photo without empty margins; `cutout` says that its background is clear. |
+| **frameOf** | 172 | function | 1 | The frame the big photo of a product page should have. |
+| plainSides | 177 | function | 1 | Studio wall or floor: along both sides that will be continued the colour changes slowly. |
+| wholeInFrame | 191 | function | 1 | The whole photo in a frame of another shape: a plain background goes on, a room lies on a blurred copy of itself. |
+| **fitToFrame** | 207 | function | 1 | A room fills the frame to its edges; goods cut out of white lie whole in the middle. |
 
 ### lib/shop/photo-frame.ts
 
@@ -5991,7 +5997,7 @@
 |---|--:|---|--:|---|
 | **isPhotoFit** | 7 | function | 1 |  |
 | **nearestFrame** | 12 | function | 1 | The frame that cuts the least of a photo with these proportions. |
-| **framedPhotoUrl** | 21 | function | 1 | Address of the photo fitted to a frame, or null for a file the shop does not keep itself. |
+| **framedPhotoUrl** | 21 | function | 2 | Address of the photo fitted to a frame, or null for a file the shop does not keep itself. |
 
 ### lib/shop/photo-source.ts
 
@@ -6000,6 +6006,7 @@
 | **readShopPhoto** | 10 | function | 2 | Bytes of a photo kept by the shop: on its disk, in its bucket or in Vercel Blob. |
 | measure | 17 | function | 1 | A failure throws, so it is not remembered. |
 | **photoFrame** | 28 | function | 1 | Shape of the big photo on the product page, so that it is neither cut much nor framed by empty stripes. |
+| **sharePhoto** | 33 | function | 1 | Picture of a product link in a messenger; null for a photo that lies on somebody else's site. |
 
 ### lib/shop/preorder-lines.ts
 
@@ -6072,47 +6079,47 @@
 | **getDiscountedProducts** | 1062 | function | 1 |  |
 | _getDiscountedProducts | 1070 | function | 1 |  |
 | **getProductById** | 1093 | function | 0 |  |
-| **getProductBySlug** | 1103 | function | 8 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
-| **getProductSlugById** | 1114 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
-| **getProductSlugMap** | 1130 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
-| _getProductByWhere | 1144 | function | 2 |  |
-| **getRelatedProducts** | 1182 | function | 1 |  |
-| **getFrequentlyBoughtTogether** | 1204 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
-| _getFrequentlyBoughtTogether | 1212 | function | 1 |  |
-| _getRelatedProducts | 1249 | function | 1 |  |
-| **getApprovedReviews** | 1316 | function | 2 |  |
-| **getReviewSummary** | 1333 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
-| **getAnsweredQuestions** | 1343 | function | 1 |  |
-| **getShopCategories** | 1357 | function | 8 |  |
-| _getShopCategories | 1361 | function | 1 |  |
-| **getCategoryAndDescendantIds** | 1484 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
-| _getCategoryAndDescendantIds | 1492 | function | 1 |  |
-| **getCategoryById** | 1519 | function | 1 |  |
-| **getCategoryBySlug** | 1540 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
-| **getCategoryBySlugOrId** | 1564 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
-| **getSitemapProducts** | 1572 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
-| **getSitemapCategories** | 1583 | function | 1 | Minimal visible category rows for the sitemap. |
-| **getSitemapArticles** | 1592 | function | 1 | Published article slugs for the sitemap. |
-| **getSitemapPages** | 1601 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1609 | function | 8 |  |
-| **getActivePaymentMethods** | 1622 | function | 7 |  |
-| **getActiveGateways** | 1635 | function | 5 |  |
-| **getProductPromotionDeadline** | 1658 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
-| toActivePromotion | 1752 | function | 2 |  |
-| activeAutoDiscountWhere | 1774 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
-| _getActiveAutoDiscounts | 1786 | function | 6 |  |
-| **isPromotionLiveNow** | 1799 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
-| **filterLivePromotions** | 1806 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
-| **getActivePromotions** | 1811 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
-| **getSoonestEndingPromotion** | 1819 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
-| resolvePromoTargetProductIds | 1834 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
-| **attachPromoBadges** | 1858 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
-| wholesaleRule | 1909 | function | 2 |  |
-| **getPromotionToAnnounce** | 1914 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
-| **getPromotionProducts** | 1926 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
-| **getDealOfTheDay** | 1959 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
-| _getDealOfTheDay | 1963 | function | 1 |  |
-| findDealProduct | 1981 | function | 1 |  |
+| **getProductBySlug** | 1103 | function | 7 | The product detail page (`/product/[slug]`) resolves by the human-readable slug now — see db/migrate.sql for how existing products got one. |
+| **getProductSlugById** | 1119 | function | 1 | Resolves a legacy numeric `/product/&lt;id>` link to its current slug, purely so the page can 301-redirect old bookmarks/backlinks/indexed URL… |
+| **getProductSlugMap** | 1135 | function | 6 | Batch slug lookup for building `/product/&lt;slug>` links out of contexts that only carry productId (order confirmation pages, order emails/Te… |
+| _getProductByWhere | 1149 | function | 2 |  |
+| **getRelatedProducts** | 1187 | function | 1 |  |
+| **getFrequentlyBoughtTogether** | 1209 | function | 1 | "Frequently bought together" — real co-purchase data, not category similarity: counts how often each other product appeared in the same ord… |
+| _getFrequentlyBoughtTogether | 1217 | function | 1 |  |
+| _getRelatedProducts | 1254 | function | 1 |  |
+| **getApprovedReviews** | 1321 | function | 2 |  |
+| **getReviewSummary** | 1338 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
+| **getAnsweredQuestions** | 1348 | function | 1 |  |
+| **getShopCategories** | 1362 | function | 8 |  |
+| _getShopCategories | 1366 | function | 1 |  |
+| **getCategoryAndDescendantIds** | 1489 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
+| _getCategoryAndDescendantIds | 1497 | function | 1 |  |
+| **getCategoryById** | 1524 | function | 1 |  |
+| **getCategoryBySlug** | 1545 | function | 1 | Lookup a visible category by its URL slug (preferred public identifier). |
+| **getCategoryBySlugOrId** | 1569 | function | 2 | Resolve a category route param: try slug first, fall back to numeric id so old /category/123 links keep working. |
+| **getSitemapProducts** | 1577 | function | 1 | Minimal product rows for building the sitemap (id + last modified). |
+| **getSitemapCategories** | 1588 | function | 1 | Minimal visible category rows for the sitemap. |
+| **getSitemapArticles** | 1597 | function | 1 | Published article slugs for the sitemap. |
+| **getSitemapPages** | 1606 | function | 1 | Published static page slugs for the sitemap. |
+| **getActiveDeliveryMethods** | 1614 | function | 8 |  |
+| **getActivePaymentMethods** | 1627 | function | 7 |  |
+| **getActiveGateways** | 1640 | function | 5 |  |
+| **getProductPromotionDeadline** | 1663 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
+| toActivePromotion | 1757 | function | 2 |  |
+| activeAutoDiscountWhere | 1779 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
+| _getActiveAutoDiscounts | 1791 | function | 6 |  |
+| **isPromotionLiveNow** | 1804 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
+| **filterLivePromotions** | 1811 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
+| **getActivePromotions** | 1816 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
+| **getSoonestEndingPromotion** | 1824 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
+| resolvePromoTargetProductIds | 1839 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
+| **attachPromoBadges** | 1863 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
+| wholesaleRule | 1914 | function | 2 |  |
+| **getPromotionToAnnounce** | 1919 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
+| **getPromotionProducts** | 1931 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
+| **getDealOfTheDay** | 1964 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
+| _getDealOfTheDay | 1968 | function | 1 |  |
+| findDealProduct | 1986 | function | 1 |  |
 
 ### lib/shop/reserved-slugs.ts
 
@@ -6124,7 +6131,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **toRowId** | 6 | function | 2 | The row id in an old `/product/123` or `/category/123` address, or null. |
+| **toRowId** | 6 | function | 3 | The row id in an old `/product/123` or `/category/123` address, or null. |
 
 ### lib/shop/storefront-ttl.ts
 

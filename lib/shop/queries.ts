@@ -1104,7 +1104,12 @@ export function getProductBySlug(slug: string, locale: Locale = 'uk') {
   return cachedQuery(
     ['product-slug', slug, locale],
     [CACHE_TAGS.catalog],
-    () => _getProductByWhere(eq(products.slug, slug), locale),
+    // A product without an address of its own is linked by its number.
+    () => {
+      const id = toRowId(slug)
+      const bySlug = eq(products.slug, slug)
+      return _getProductByWhere(id ? or(bySlug, and(eq(products.id, id), isNull(products.slug)))! : bySlug, locale)
+    },
   )
 }
 

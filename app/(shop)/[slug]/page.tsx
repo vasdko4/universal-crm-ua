@@ -1,16 +1,29 @@
 import type { Metadata } from 'next'
 import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { infoPage } from '@/lib/design/pages'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import sanitizeHtml from 'sanitize-html'
 import { RICH_TEXT_SANITIZE_OPTIONS } from '@/lib/shop/sanitize'
-import { getPageBySlug } from '@/lib/shop/pages'
+import { getPageBySlug, pageTwinOf } from '@/lib/shop/pages'
 import { getProductBySlug } from '@/lib/shop/queries'
 import { getServerDictionary } from '@/lib/i18n/server'
-import { localizedPath } from '@/lib/i18n/config'
+import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { canonicalUrl, getCanonicalSiteUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
+
+/** An address without a page: its twin, a product under its old address, or a real 404. */
+async function goElsewhere(slug: string, locale: Locale): Promise<never> {
+  const twin = await pageTwinOf(slug)
+  // Browsers remember a 308 for good: it is only for the address the page is going to keep.
+  if (twin) (twin.main ? permanentRedirect : redirect)(localizedPath(`/${twin.slug}`, locale))
+  // Legacy /p/<product-slug> links land here through the proxy's /p/ → /<slug>
+  // canonicalization, and a product slug has no info page. 308 and not redirect() (307):
+  // with a temporary one Google kept the old URL indexed as "Page with redirect".
+  const data = await getProductBySlug(slug, locale)
+  if (data) permanentRedirect(localizedPath(`/product/${data.product.slug || slug}`, locale), 'replace')
+  notFound()
+}
 
 export async function generateMetadata({
   params,
@@ -21,17 +34,7 @@ export async function generateMetadata({
   const { locale } = await getServerDictionary()
   const page = await getPageBySlug(slug, locale)
   if (!page) {
-    // Legacy /p/<product-slug> links land here through the proxy's /p/ → /<slug>
-    // canonicalization, and a product slug has no info page — so send it on to
-    // the canonical product URL with a 308 permanent redirect, so Google
-    // updates the indexed URL, instead of a dead 404. (This used to be
-    // redirect(), which sends a 307 temporary redirect: Google kept the
-    // old URL indexed under "Page with redirect" and never consolidated
-    // it onto the canonical product URL.) Slugs matching neither a page
-    // nor a product still 404 for real.
-    const data = await getProductBySlug(slug, locale)
-    if (data) permanentRedirect(localizedPath(`/product/${data.product.slug || slug}`, locale), 'replace')
-    notFound()
+    return goElsewhere(slug, locale)
   }
   const path = `/${slug}`
   const siteUrl = await getCanonicalSiteUrl()
@@ -60,13 +63,7 @@ export default async function InfoPage({
   const { dict, locale } = await getServerDictionary()
   const page = await getPageBySlug(slug, locale)
   if (!page) {
-    // Same fallback as in generateMetadata: a product slug has no info page,
-    // so a legacy /p/<product-slug> link (via the proxy's /p/ → /<slug> hop)
-    // goes on to the canonical product URL with a 308 permanent redirect
-    // instead of a dead 404 (see above: redirect() was a 307 here).
-    const data = await getProductBySlug(slug, locale)
-    if (data) permanentRedirect(localizedPath(`/product/${data.product.slug || slug}`, locale), 'replace')
-    notFound()
+    return goElsewhere(slug, locale)
   }
 
   const html = sanitizeHtml(page.content || '', RICH_TEXT_SANITIZE_OPTIONS)

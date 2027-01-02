@@ -120,7 +120,7 @@ A template = palette + fonts + texts on top of one of 7 art directions
 - Layout per template: `lib/shop/template-layouts.ts` picks a first screen
   (`home-hero.tsx`, 15), header (`styled-header.tsx`, 6) and product card (CSS,
   6). Templates of one style never share a first screen (tested).
-- Product photos sit whole in their tiles; never crop them. Category photos fill their tiles. Outside `classic`
+- Product photos sit whole in their tiles; never crop them (`photo-cutout.ts` may take a few percent of a room, `mayLose`). Category photos fill their tiles. Outside `classic`
   `ShopPhoto` takes a photo without its empty margins (`/api/photo?f=whole`) and lays it on a blurred copy of itself,
   so a wide photo leaves no white stripes. `HeaderLogo` gives a dark logo a light plate on a dark header.
   The card layout `room` (furniture) fills its 3:2 tiles instead: `/api/photo` cuts

@@ -29,7 +29,9 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       indexable
         ? {
             userAgent: '*',
-            allow: '/',
+            // Photos of the Merchant feed, JSON-LD and link previews: a feed whose
+            // pictures robots may not read is refused by Google.
+            allow: ['/', '/api/media', '/api/photo'],
             disallow,
           }
         : { userAgent: '*', disallow: '/' },

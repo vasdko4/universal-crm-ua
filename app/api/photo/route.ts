@@ -50,6 +50,6 @@ export async function GET(req: NextRequest) {
     return new NextResponse('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } })
   }
   return new NextResponse(new Uint8Array(image), {
-    headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' },
+    headers: { 'Content-Type': frame === 'share' ? 'image/jpeg' : 'image/webp', 'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable' },
   })
 }
