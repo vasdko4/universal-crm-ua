@@ -350,8 +350,8 @@ async function runImportBatch(taskId: number) {
       const preorder = p.availability === 'preorder'
       const values = {
         deletedAt: null,
-        nameUk: p.nameUk || null,
-        nameRu: ru(p.nameRu, current?.nameRu),
+        nameUk: p.nameUk.slice(0, 255) || null,
+        nameRu: ru(p.nameRu.slice(0, 255), current?.nameRu),
         feedTitleUk: current?.feedTitleUk || trimFeedTitle(p.nameUk),
         feedTitleRu:
           current?.feedTitleRu && current.feedTitleRu !== current.feedTitleUk ? current.feedTitleRu : trimFeedTitle(p.nameRu),

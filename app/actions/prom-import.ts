@@ -896,8 +896,8 @@ async function runImportBatch(taskId: number) {
 
       const values = {
         deletedAt: null,
-        nameUk: p.nameUk || null,
-        nameRu: ru(p.nameRu, current?.nameRu),
+        nameUk: p.nameUk.slice(0, 255) || null,
+        nameRu: ru(p.nameRu.slice(0, 255), current?.nameRu),
         // The Merchant feed title is filled from the name only when the
         // product has none yet — a title edited by hand in admin must
         // survive re-imports.
