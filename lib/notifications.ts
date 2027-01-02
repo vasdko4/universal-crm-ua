@@ -12,7 +12,7 @@ import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getPublicSiteUrl } from '@/lib/seo'
 import { getProductSlugMap } from '@/lib/shop/queries'
 import { noteLooksLikeRequisites, splitOrderNote } from '@/lib/payments/public-requisites'
-import { looksLikeEmail } from '@/lib/text'
+import { cutText, looksLikeEmail } from '@/lib/text'
 
 function money(v: string | number, currency = 'UAH', locale: string = 'uk') {
   const n = typeof v === 'string' ? Number.parseFloat(v) : v
@@ -310,7 +310,7 @@ export function buildAdminOrderTelegramHtml(
   parts.push(`💳 ${escHtml(payLabel)} — ${paidBadge}`)
   if (delivery) parts.push(`🚚 ${escHtml(delivery)}`)
   const comment = splitOrderNote(order.note).comment
-  if (comment) parts.push(`💬 ${escHtml(comment.length > 500 ? `${comment.slice(0, 500)}…` : comment)}`)
+  if (comment) parts.push(`💬 ${escHtml(cutText(comment, 500))}`)
   if (siteUrl) parts.push('', `🔗 <a href="${escHtml(`${siteUrl}/admin/orders/${order.id}`)}">Відкрити замовлення в адмінці</a>`)
   return parts.join('\n')
 }

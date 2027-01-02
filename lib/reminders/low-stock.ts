@@ -1,6 +1,7 @@
 import { pool } from '@/lib/db'
 import { sendTelegramMessage } from '@/lib/notifications'
 import { getPublicSiteUrl } from '@/lib/seo'
+import { cutText } from '@/lib/text'
 
 const SHOWN = 20
 
@@ -18,7 +19,7 @@ export async function reportLowStock(threshold: number, botToken: string, chatId
   if (rows.length === 0) return 0
   const site = await getPublicSiteUrl()
   const lines = rows.slice(0, SHOWN).map((p) => {
-    const name = esc(p.name_uk.slice(0, 90)) + (p.sku ? ` (${esc(p.sku.slice(0, 40))})` : '')
+    const name = esc(cutText(p.name_uk, 90)) + (p.sku ? ` (${esc(p.sku.slice(0, 40))})` : '')
     const label = site ? `<a href="${site}/admin/products/${p.id}/edit">${name}</a>` : name
     return `${p.quantity > 0 ? '🟡' : '🔴'} ${label} — ${p.quantity > 0 ? `${p.quantity} шт.` : 'закінчився'}`
   })

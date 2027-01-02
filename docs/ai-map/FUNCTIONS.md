@@ -2690,8 +2690,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| esc | 7 | function | 1 |  |
-| **reportLowStock** | 10 | function | 1 | One message for all products that ran low since the last check; each is named once until it is restocked. |
+| esc | 8 | function | 1 |  |
+| **reportLowStock** | 11 | function | 1 | One message for all products that ran low since the last check; each is named once until it is restocked. |
 
 ### lib/reminders/optout.ts
 
@@ -3118,7 +3118,6 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cut** | 17 | function | 22 |  |
 | **btn** | 19 | function | 36 |  |
 | **link** | 22 | function | 4 |  |
 | **chunk** | 24 | function | 9 |  |
@@ -6746,6 +6745,7 @@
 | **stripTags** | 66 | function | 2 |  |
 | **stripScriptAndStyle** | 78 | function | 1 | Drop `&lt;script>` / `&lt;style>` blocks (tags + body) without a backtracking regex. |
 | **escapeHtml** | 106 | function | 3 | For Telegram messages and letters built as HTML. |
+| **cutText** | 111 | function | 3 | At most `max` characters with «…» at the end. |
 
 ### lib/tracking-codes.ts
 

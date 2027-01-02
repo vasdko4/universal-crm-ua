@@ -106,3 +106,9 @@ export function stripScriptAndStyle(html: string): string {
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
+
+/** At most `max` characters with «…» at the end. Half an emoji is never left: Telegram refuses such a text. */
+export function cutText(s: string, max: number): string {
+  if (s.length <= max) return s
+  return `${s.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, '').trimEnd()}…`
+}

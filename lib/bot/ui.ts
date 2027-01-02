@@ -1,4 +1,4 @@
-import { escapeHtml } from '@/lib/text'
+import { cutText, escapeHtml } from '@/lib/text'
 
 export type Button = { text: string; data: string } | { text: string; url: string }
 /** What the bot shows: pressing a button replaces the message it stands under. */
@@ -14,7 +14,7 @@ const DATA_MAX = 64
 const TEXT_MAX = 4000
 
 export const esc = escapeHtml
-export const cut = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s)
+export const cut = cutText
 
 export function btn(text: string, ...data: (string | number)[]): Button {
   return { text: cut(text, 60), data: data.join(':').slice(0, DATA_MAX) }
