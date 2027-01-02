@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { btn, lines, pager } from '@/lib/bot/ui'
+import { btn, cut, lines, pager } from '@/lib/bot/ui'
 import { DEFAULTS } from '@/lib/store-settings-normalize'
 import { liveDatabase } from './helpers/live-db'
 
@@ -12,6 +12,14 @@ vi.mock('@/lib/server-errors', () => ({ reportError: async (tag: string, e: Erro
 const errors = vi.hoisted(() => [] as string[])
 
 const live = await liveDatabase('bot_test')
+
+describe('short texts of the bot', () => {
+  it('never leaves half an emoji: Telegram refuses the whole message', () => {
+    expect(cut('Дякую😀!!', 7)).toBe('Дякую…')
+    expect(cut('Дякую😀!!', 8)).toBe('Дякую😀…')
+    expect(cut('Дякую😀', 7)).toBe('Дякую😀')
+  })
+})
 
 describe.skipIf(!live.available)('staff bot', () => {
   let pool: typeof import('@/lib/db').pool

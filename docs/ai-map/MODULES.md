@@ -18,10 +18,10 @@
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9934 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
-| [notifications](#notifications) | 21 | 2410 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, storefront, shared и ещё 13 |
+| [notifications](#notifications) | 21 | 2411 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4363 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
-| [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
+| [staff-bot](#staff-bot) | 18 | 1790 | 107 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5807 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 32 | 7429 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
@@ -36,7 +36,7 @@
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 24 | 732 | 57 | product_characteristics | i18n, db |
+| [shared](#shared) | 24 | 738 | 58 | product_characteristics | i18n, db |
 
 ## i18n
 
@@ -500,7 +500,7 @@
 
 - Читает: abandoned_carts, mail_optouts, notification_outbox, order_items, orders, product_reviews, product_variants, products, stock_alerts
 - Пишет: abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products, stock_alerts
-- Зависит от: db, settings, i18n, security, storefront, shared, design, ui, cron, system, feeds, orders, staff-bot, auth, media, delivery, payments, chat, analytics
+- Зависит от: db, settings, i18n, security, shared, storefront, design, ui, cron, system, feeds, orders, staff-bot, auth, media, delivery, payments, chat, analytics
 - Используется в: auth, cart, catalog, orders, analytics, chat, delivery, design, reviews, security, settings, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -521,7 +521,7 @@
 | [reminders/carts.ts](../../lib/reminders/carts.ts) | 110 | 3 |  |
 | [reminders/enabled.ts](../../lib/reminders/enabled.ts) | 7 | 1 |  |
 | [reminders/letter.ts](../../lib/reminders/letter.ts) | 161 | 5 |  |
-| [reminders/low-stock.ts](../../lib/reminders/low-stock.ts) | 30 | 2 |  |
+| [reminders/low-stock.ts](../../lib/reminders/low-stock.ts) | 31 | 2 |  |
 | [reminders/optout.ts](../../lib/reminders/optout.ts) | 34 | 6 |  |
 | [reminders/reviews.ts](../../lib/reminders/reviews.ts) | 85 | 3 |  |
 | [reminders/run.ts](../../lib/reminders/run.ts) | 37 | 1 |  |
@@ -603,7 +603,7 @@
 | [bot/settings.ts](../../lib/bot/settings.ts) | 136 | 7 |  |
 | [bot/stats.ts](../../lib/bot/stats.ts) | 111 | 7 |  |
 | [bot/system.ts](../../lib/bot/system.ts) | 83 | 3 |  |
-| [bot/ui.ts](../../lib/bot/ui.ts) | 66 | 12 |  |
+| [bot/ui.ts](../../lib/bot/ui.ts) | 66 | 11 |  |
 | [lib/staff-context.ts](../../lib/staff-context.ts) | 13 | 2 |  |
 
 ## chat
@@ -1266,7 +1266,7 @@
 | [lib/pem.ts](../../lib/pem.ts) | 13 | 1 | Rebuilds the line breaks of a PEM key. |
 | [lib/secure-cookies.ts](../../lib/secure-cookies.ts) | 7 | 1 | Whether cookies may carry "secure". |
 | [lib/stale-version.ts](../../lib/stale-version.ts) | 34 | 4 | A page of the previous version is open: getting a current copy of it. |
-| [lib/text.ts](../../lib/text.ts) | 108 | 10 | Linear string helpers — no backtracking regex (Sonar S8786). |
+| [lib/text.ts](../../lib/text.ts) | 114 | 11 | Linear string helpers — no backtracking regex (Sonar S8786). |
 | [lib/tracking-codes.ts](../../lib/tracking-codes.ts) | 5 | 1 | What the owner pastes for Search Console: the code itself or the whole meta tag. |
 | [lib/utils.ts](../../lib/utils.ts) | 6 | 1 |  |
 | [lib/uuid.ts](../../lib/uuid.ts) | 12 | 1 | A random UUID v4 in the browser. |
