@@ -42,9 +42,9 @@ export function normLimit(limit: unknown, fallback = 10): number {
   return Math.min(100, Math.max(1, n))
 }
 
-/** Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. */
+/** Strip NUL / other C0 controls so Postgres LIKE/ilike cannot 500. Only spaces = no search at all. */
 export function sanitizeSearch(raw: string): string {
-  return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').slice(0, 200)
+  return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 200)
 }
 
 /**
