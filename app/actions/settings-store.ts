@@ -398,7 +398,7 @@ export async function sendTestEmail(to: string): Promise<{ success: boolean; mes
   const { sendMail } = await import('@/lib/mailer')
   const { getStoreSettingsInternal } = await import('@/lib/store-settings')
   const settings = await getStoreSettingsInternal()
-  const fromName = settings.storeName || 'PowerFox'
+  const fromName = settings.storeName || 'UniversalCRM'
 
   try {
     const result = await sendMail({

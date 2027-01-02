@@ -150,6 +150,12 @@ const color = (theme: Values, key: string) => (typeof theme[key] === 'string' &&
 
 export type Palette = Record<string, string>
 
+/** Colours for what lies outside the page (browser bar, installed app): plain #rrggbb. */
+export function themeColors(template: TemplatePreset, theme: Values): { background: string; primary: string } {
+  const own = themePalette(template, theme)
+  return { background: toHex(own.background ?? template.swatches.bg), primary: toHex(own.primary ?? template.swatches.primary) }
+}
+
 /**
  * CSS variables for the chosen colours. The owner picks up to six; the rest is
  * derived, and a colour that could not be read on its surface is moved until it

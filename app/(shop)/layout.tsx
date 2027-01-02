@@ -1,4 +1,5 @@
 import { preorderTerm } from '@/lib/shop/preorder'
+import type { Viewport } from 'next'
 import type React from 'react'
 import { redirect } from 'next/navigation'
 import { PhotoFillProvider } from '@/components/shop/photo-fill'
@@ -38,6 +39,7 @@ import { getDesign } from '@/lib/design/current'
 import { AnnouncementBar } from '@/components/shop/blocks/announcement-bar'
 import { PreviewBridge } from '@/components/shop/blocks/preview-bridge'
 import { reader } from '@/lib/design/fields'
+import { themeColors } from '@/lib/design/theme'
 import { themeWheel } from '@/lib/design/theme-extra'
 import { WHEEL_LOOKS } from '@/lib/shop/wheel-looks'
 import { headers } from 'next/headers'
@@ -53,6 +55,12 @@ import './blocks.css'
 import './page-parts.css'
 
 export const dynamic = 'force-dynamic'
+
+/** The bar of the browser in the colour of the template. */
+export async function generateViewport(): Promise<Viewport> {
+  const { template, theme } = await getDesign()
+  return { themeColor: themeColors(template, theme).primary }
+}
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   // Fresh install (no users yet): guide the visitor through the setup wizard.
