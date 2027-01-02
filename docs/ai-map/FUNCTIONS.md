@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2969. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2970. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -45,6 +45,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **getAdminDictionary** | 8215 | function | 62 |  |
+
+### lib/i18n/admin/stock-names.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **stockName** | 17 | function | 5 | A built-in name in the language of the admin; a name the owner typed stays as it is. |
 
 ### lib/i18n/client.tsx
 
@@ -409,11 +415,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **UsersManager** | 65 | component | 1 |  |
-| UsersTab | 124 | component | 1 |  |
-| UserRow | 288 | component | 1 |  |
-| RolesTab | 413 | component | 1 |  |
-| RoleDialog | 512 | component | 1 |  |
+| **UsersManager** | 66 | component | 1 |  |
+| UsersTab | 125 | component | 1 |  |
+| UserRow | 289 | component | 1 |  |
+| RolesTab | 414 | component | 1 |  |
+| RoleDialog | 513 | component | 1 |  |
 
 ### lib/auth.ts
 
@@ -1036,10 +1042,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| StatusBadge | 19 | component | 2 |  |
-| ToggleMethodCard | 30 | component | 1 |  |
-| RequisitesCard | 103 | component | 1 |  |
-| **PaymentMethodsTab** | 264 | component | 1 |  |
+| StatusBadge | 20 | component | 2 |  |
+| ToggleMethodCard | 31 | component | 1 |  |
+| RequisitesCard | 104 | component | 1 |  |
+| **PaymentMethodsTab** | 265 | component | 1 |  |
 
 ### components/payments/payments-manager.tsx
 

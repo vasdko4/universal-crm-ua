@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Banknote, CreditCard, Landmark, Loader2, Save } from 'lucide-react'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { stockName } from '@/lib/i18n/admin/stock-names'
 
 function StatusBadge({ active }: { active: boolean }) {
   const { dict: t } = useAdminI18n()
@@ -38,7 +39,7 @@ function ToggleMethodCard({
   hint: string
   extra?: React.ReactNode
 }) {
-  const { dict: t, canWrite } = useAdminI18n()
+  const { dict: t, canWrite, locale } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
   const [isPending, startTransition] = useAdminTransition()
@@ -50,7 +51,7 @@ function ToggleMethodCard({
       const result = await updatePaymentMethod(method.code, { isActive: next, config: {} })
       if (result.ok) {
         toast.success(
-          `${method.name}: ${next ? t.payments.toastMethodEnabledSuffix : t.payments.toastMethodDisabledSuffix}`,
+          `${stockName(method.name, locale)}: ${next ? t.payments.toastMethodEnabledSuffix : t.payments.toastMethodDisabledSuffix}`,
         )
         router.refresh()
       } else {
@@ -68,7 +69,7 @@ function ToggleMethodCard({
             <Icon className="size-5" />
           </div>
           <div>
-            <CardTitle className="text-base">{method.name}</CardTitle>
+            <CardTitle className="text-base">{stockName(method.name, locale)}</CardTitle>
             <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
           </div>
         </div>
@@ -101,7 +102,7 @@ function ToggleMethodCard({
 /* ------------------------------ Оплата по реквизитам ------------------------------ */
 
 function RequisitesCard({ method }: { method: PaymentMethod }) {
-  const { dict: t, canWrite } = useAdminI18n()
+  const { dict: t, canWrite, locale } = useAdminI18n()
   const canEdit = canWrite('payments')
   const router = useRouter()
   const [isPending, startTransition] = useAdminTransition()
@@ -156,7 +157,7 @@ function RequisitesCard({ method }: { method: PaymentMethod }) {
             <Landmark className="size-5" />
           </div>
           <div>
-            <CardTitle className="text-base">{method.name}</CardTitle>
+            <CardTitle className="text-base">{stockName(method.name, locale)}</CardTitle>
             <p className="mt-0.5 text-xs text-muted-foreground">{t.payments.requisitesDesc}</p>
           </div>
         </div>
