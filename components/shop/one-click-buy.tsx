@@ -163,7 +163,7 @@ function OneClickModal({
   const thumb = galleryMediaPath(selectedVariant?.image ?? product.image)
 
   // Google Ads purchase conversion: fired on the in-modal confirmation with
-  // the same sessionStorage dedup (per order number) the order-confirmation
+  // the same dedup (per order number) the order-confirmation
   // page uses, so a refresh never double-counts the purchase.
   useEffect(() => {
     if (!success) return

@@ -1844,7 +1844,7 @@
 | **trackAddPaymentInfo** | 236 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the visitor explicitly picks a payment method. |
 | normalizeEmail | 263 | function | 1 | Normalizes email/phone the way Google Ads Enhanced Conversions requires before hashing: lowercase + trim for email, digits-only E.164-ish f… |
 | normalizePhone | 266 | function | 1 |  |
-| **GoogleAdsPurchase** | 283 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
+| **GoogleAdsPurchase** | 284 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
 
 ### components/statistics/bestsellers-list.tsx
 

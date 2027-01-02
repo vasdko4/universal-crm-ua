@@ -231,7 +231,7 @@ paid, cancelled or deleted asks first. News: `notify.ts`; daily summary: cron `b
 `components/shop/google-ads.tsx` — `GoogleAdsTag` (base gtag, rendered once in
 the shop layout when Настройки → Google Ads has a conversion ID) and
 `GoogleAdsPurchase` (fires the purchase conversion on the order-confirmation
-page only, deduped per order via sessionStorage). Don't add gtag to admin
+page and after an online payment, deduped per order via localStorage). Don't add gtag to admin
 pages.
 
 ## Attack Protection
