@@ -110,11 +110,13 @@ function Distance({ value, onChange, disabled }: Part) {
   const t = useAdminI18n().dict.delivery
   const [city, setCity] = useState({ name: '', ref: '' })
   const [street, setStreet] = useState('')
+  const [rough, setRough] = useState(false)
 
   async function settle(name: string) {
-    const center = await findCourierStart(city.ref, name).catch(() => null)
-    if (!center) return void toast.error(t.zoneNoPlace)
-    onChange({ ...value, start: { center, from: `${city.name}, ${name.trim()}`.slice(0, 300) } })
+    const found = await findCourierStart(city.ref, name).catch(() => null)
+    if (!found) return void toast.error(t.zoneNoPlace)
+    setRough(!found.exact)
+    onChange({ ...value, start: { center: found.point, from: `${city.name}, ${name.trim()}`.slice(0, 300) } })
   }
 
   return (
@@ -154,6 +156,7 @@ function Distance({ value, onChange, disabled }: Part) {
           {value.start.from ? t.zoneFrom.replace('{address}', value.start.from) : t.zoneFromOld}
         </p>
       )}
+      {value.start && rough && <p className="text-xs text-muted-foreground">{t.zoneRough}</p>}
       <div className="flex items-center gap-2">
         <Label htmlFor="courier-km">{t.zoneKm}</Label>
         <Input id="courier-km" inputMode="decimal" className="w-24" value={value.km} disabled={disabled} onChange={(e) => onChange({ ...value, km: e.target.value })} />

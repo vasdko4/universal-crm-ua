@@ -130,7 +130,7 @@ describe('the zone of the courier', () => {
   it('finds where the courier starts by a street and keeps its address', async () => {
     google.mockResolvedValue(Response.json({ data: [{ Addresses: [{ Present: 'вул. Хрещатик', Location: { lat: KYIV.lat, lon: KYIV.lng } }] }] }))
     const ref = 'e718a680-4b33-11e4-ab6d-005056801329'
-    expect(await findCourierStart(ref, 'вул. Хрещатик')).toEqual(KYIV)
+    expect(await findCourierStart(ref, 'вул. Хрещатик')).toEqual({ point: KYIV, exact: true })
     expect(await findCourierStart('', 'вул. Хрещатик')).toBeNull()
     const from = 'м. Київ, вул. Хрещатик'
     expect(parseZone(zoneText({ type: 'circle', center: KYIV, km: 5, from }))).toEqual({ type: 'circle', center: KYIV, km: 5, from })

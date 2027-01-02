@@ -58,3 +58,10 @@ export function safeTextField(v: unknown, max: number): string | null {
   const t = v.trim()
   return t ? t.slice(0, max) : null
 }
+
+/** The beginning of a text for search engines, cut at a word: for a page without a description of its own. */
+export function textStart(html: string | null, max = 160): string | undefined {
+  const text = stripToPlainText((html ?? '').replace(/<\/(?:p|h\d|li|div|td)>|<br\s*\/?>/gi, ' ')).replace(/\s+/g, ' ').trim()
+  if (text.length <= max) return text || undefined
+  return `${text.slice(0, max - 1).replace(/[\s,.;:–—-]*\s\S*$/, '')}…`
+}

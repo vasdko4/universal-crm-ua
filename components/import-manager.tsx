@@ -21,6 +21,7 @@ import { runImport, deleteImportTask, type ImportRow } from "@/app/actions/impor
 import { decodeFeedFile, feedItemRow, isImportActive, parseCSV } from "@/lib/import-csv"
 import { startPromImport, continuePromImport } from "@/app/actions/prom-import"
 import { startRozetkaImport, continueRozetkaImport } from "@/app/actions/rozetka-import"
+import { runImportLoop } from "@/lib/import-loop"
 import { useAdminI18n } from "@/lib/i18n/admin/context"
 import { serverMessage } from "@/lib/i18n/server-messages"
 import type { AdminDictionary } from "@/lib/i18n/admin/dictionaries"
@@ -100,28 +101,15 @@ function PromImportCard({ resumableTasks }: { resumableTasks: { id: number; file
   async function runLoop(id: number) {
     setRunning(true)
     setFinished(false)
-    try {
-      let done = false
-      while (!done && !cancelledRef.current) {
-        const res = await continuePromImport(id)
-        if (!res.success) {
-          toast.error(res.error || t.import.errorGeneric)
-          break
-        }
-        done = res.done
-        setProgress({ processed: res.processed, total: res.total })
-      }
-      if (done && !cancelledRef.current) {
-        setFinished(true)
-        toast.success(t.import.promCompleteToast)
-      }
-    } catch {
-      toast.error(t.import.errorGeneric)
-    } finally {
-      setRunning(false)
-      // Also after a failure: the job must appear among the unfinished ones.
-      if (!cancelledRef.current) router.refresh()
-    }
+    const run = await runImportLoop(() => continuePromImport(id), { onProgress: setProgress, stopped: () => cancelledRef.current })
+    setRunning(false)
+    if (run.result === 'stopped') return
+    if (run.result === 'done') {
+      setFinished(true)
+      toast.success(t.import.promCompleteToast)
+    } else toast.error(run.error || t.import.errorGeneric)
+    // Also after a failure: the job must appear among the unfinished ones.
+    router.refresh()
   }
 
   async function handleStart() {
@@ -244,27 +232,15 @@ function RozetkaImportCard({ resumableTasks }: { resumableTasks: { id: number; f
   async function runLoop(id: number) {
     setRunning(true)
     setFinished(false)
-    try {
-      let done = false
-      while (!done && !cancelledRef.current) {
-        const res = await continueRozetkaImport(id)
-        if (!res.success) {
-          toast.error(res.error || t.import.errorGeneric)
-          break
-        }
-        done = res.done
-        setProgress({ processed: res.processed, total: res.total })
-      }
-      if (done && !cancelledRef.current) {
-        setFinished(true)
-        toast.success(t.import.rozetkaCompleteToast)
-      }
-    } catch {
-      toast.error(t.import.errorGeneric)
-    } finally {
-      setRunning(false)
-      if (!cancelledRef.current) router.refresh()
-    }
+    const run = await runImportLoop(() => continueRozetkaImport(id), { onProgress: setProgress, stopped: () => cancelledRef.current })
+    setRunning(false)
+    if (run.result === 'stopped') return
+    if (run.result === 'done') {
+      setFinished(true)
+      toast.success(t.import.rozetkaCompleteToast)
+    } else toast.error(run.error || t.import.errorGeneric)
+    // Also after a failure: the job must appear among the unfinished ones.
+    router.refresh()
   }
 
   async function handleStart() {

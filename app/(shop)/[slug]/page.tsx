@@ -3,7 +3,7 @@ import { PageBlocks } from '@/components/shop/blocks/page-blocks'
 import { infoPage } from '@/lib/design/pages'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import sanitizeHtml from 'sanitize-html'
-import { RICH_TEXT_SANITIZE_OPTIONS } from '@/lib/shop/sanitize'
+import { RICH_TEXT_SANITIZE_OPTIONS, textStart } from '@/lib/shop/sanitize'
 import { getPageBySlug, pageTwinOf } from '@/lib/shop/pages'
 import { getProductBySlug } from '@/lib/shop/queries'
 import { getServerDictionary } from '@/lib/i18n/server'
@@ -38,16 +38,17 @@ export async function generateMetadata({
   }
   const path = `/${slug}`
   const siteUrl = await getCanonicalSiteUrl()
+  const description = page.metaDescription || textStart(page.content)
   return {
     title: page.metaTitle || page.title,
-    description: page.metaDescription || undefined,
+    description,
     alternates: {
       canonical: await canonicalUrl(localizedPath(path, locale)),
       languages: { uk: path, ru: localizedPath(path, 'ru'), 'x-default': path },
     },
     openGraph: {
       title: page.metaTitle || page.title,
-      description: page.metaDescription || undefined,
+      description,
       type: 'website',
       url: `${siteUrl}${localizedPath(path, locale)}`,
     },
