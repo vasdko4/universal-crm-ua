@@ -73,7 +73,8 @@ export function HomeHeroCarousel({
         >
           <div
             className={cn(
-              'relative aspect-[2/1] w-full sm:aspect-[16/8]',
+              // A phone is too narrow for 2:1: the words need about 240 px or the button is squashed.
+              'relative aspect-[2/1] min-h-60 w-full sm:aspect-[16/8] sm:min-h-0',
               embedded ? 'lg:aspect-auto lg:h-full' : 'lg:aspect-[21/7]',
             )}
           >
@@ -139,10 +140,10 @@ export function HomeHeroCarousel({
                   <h2 className="max-w-2xl text-balance text-[1.2rem] font-bold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
                     {slide.title}
                   </h2>
-                  <p className="max-w-xl text-pretty text-xs leading-snug text-white/90 sm:text-base">
+                  <p className="max-w-xl line-clamp-3 text-pretty text-xs leading-snug text-white/90 sm:line-clamp-none sm:text-base">
                     {slide.text}
                   </p>
-                  {slide.cta && <Button asChild size="lg" className="mt-1 h-10 w-fit rounded-full sm:mt-3">
+                  {slide.cta && <Button asChild size="lg" className="mt-1 h-10 w-fit shrink-0 rounded-full sm:mt-3">
                     <Link href={slide.href} prefetch={i === index ? undefined : false}>
                       {slide.cta} <ArrowRight className="ml-1 size-4" />
                     </Link>

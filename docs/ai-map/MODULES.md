@@ -32,7 +32,7 @@
 | [catalog](#catalog) | 71 | 12721 | 192 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4678 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1704 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 73 | 15495 | 307 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
+| [storefront](#storefront) | 73 | 15496 | 307 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1797 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17047 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -1068,7 +1068,7 @@
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
 | [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 189 | 3 |  |
 | [shop/header-logo.tsx](../../components/shop/header-logo.tsx) | 37 | 2 |  |
-| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 198 | 1 |  |
+| [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 199 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 661 | 28 |  |
 | [shop/json-ld.tsx](../../components/shop/json-ld.tsx) | 20 | 1 | Renders a JSON-LD structured-data script for search engines. |
 | [shop/loading-image.tsx](../../components/shop/loading-image.tsx) | 61 | 1 |  |
