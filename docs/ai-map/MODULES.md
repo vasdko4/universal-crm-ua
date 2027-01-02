@@ -25,7 +25,7 @@
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 34 | 7494 | 118 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, shared, ui, storefront, db, security и ещё 14 |
-| [customers](#customers) | 30 | 3048 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
+| [customers](#customers) | 30 | 3064 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2251 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
@@ -779,7 +779,7 @@
 | [account/layout.tsx](../../app/%28shop%29/account/layout.tsx) | 10 | 1 |  |
 | [favorites/page.tsx](../../app/%28shop%29/favorites/page.tsx) | 25 | 2 |  |
 | [wishlist/page.tsx](../../app/%28shop%29/wishlist/page.tsx) | 8 | 1 |  |
-| [actions/addresses.ts](../../app/actions/addresses.ts) | 241 | 5 |  |
+| [actions/addresses.ts](../../app/actions/addresses.ts) | 257 | 5 |  |
 | [actions/customers.ts](../../app/actions/customers.ts) | 354 | 10 |  |
 | [actions/favorites.ts](../../app/actions/favorites.ts) | 96 | 7 |  |
 | [actions/recently-viewed.ts](../../app/actions/recently-viewed.ts) | 18 | 1 |  |

@@ -4212,8 +4212,8 @@
 | mapRow | 40 | function | 1 |  |
 | **getUserAddresses** | 58 | function | 2 | List the current user's saved addresses (default first, then newest). |
 | **saveUserAddress** | 69 | function | 2 | Create or update an address. |
-| **deleteUserAddress** | 203 | function | 2 |  |
-| **setDefaultAddress** | 212 | function | 1 |  |
+| **deleteUserAddress** | 219 | function | 2 |  |
+| **setDefaultAddress** | 228 | function | 1 |  |
 
 ### app/actions/customers.ts
 

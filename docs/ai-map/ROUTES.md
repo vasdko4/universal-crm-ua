@@ -182,8 +182,8 @@
 | dismissAbandonedCarts | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:179](../../app/actions/abandoned-carts.ts#L179) |
 | getUserAddresses | `getShopUser` | — | [actions/addresses.ts:58](../../app/actions/addresses.ts#L58) |
 | saveUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:69](../../app/actions/addresses.ts#L69) |
-| deleteUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:203](../../app/actions/addresses.ts#L203) |
-| setDefaultAddress | `getShopUser` | user_addresses | [actions/addresses.ts:212](../../app/actions/addresses.ts#L212) |
+| deleteUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:219](../../app/actions/addresses.ts#L219) |
+| setDefaultAddress | `getShopUser` | user_addresses | [actions/addresses.ts:228](../../app/actions/addresses.ts#L228) |
 | setAdminLocale | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/admin-locale.ts:14](../../app/actions/admin-locale.ts#L14) |
 | getAdminLogs | **нет** | — | [actions/admin-logs.ts:26](../../app/actions/admin-logs.ts#L26) |
 | clearAdminLogs | **нет** | admin_logs | [actions/admin-logs.ts:83](../../app/actions/admin-logs.ts#L83) |
