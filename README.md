@@ -42,6 +42,52 @@ curl -fsSL https://raw.githubusercontent.com/vasdko4/universal-crm-ua/main/insta
   <img src="docs/screenshots/product.png" alt="Карточка товара" width="32%" />
 </p>
 
+
+**Живой пример:** [Крафт-Дім](https://universal-crm-ua-nine.vercel.app) — мебельный магазин на этом движке: шаблон «Меблі», каталог, карточки товаров и чекаут можно посмотреть живьём.
+
+## Шаблоны витрины
+
+41 готовый шаблон: от минимализма до мебельного магазина. Превью ниже — клик открывает в полном размере.
+
+<p>
+  <a href="docs/preview/p-01.webp"><img src="docs/preview/p-01.webp" alt="Шаблон 1" width="32%" /></a>
+  <a href="docs/preview/p-02.webp"><img src="docs/preview/p-02.webp" alt="Шаблон 2" width="32%" /></a>
+  <a href="docs/preview/p-03.webp"><img src="docs/preview/p-03.webp" alt="Шаблон 3" width="32%" /></a>
+  <a href="docs/preview/p-04.webp"><img src="docs/preview/p-04.webp" alt="Шаблон 4" width="32%" /></a>
+  <a href="docs/preview/p-05.webp"><img src="docs/preview/p-05.webp" alt="Шаблон 5" width="32%" /></a>
+  <a href="docs/preview/p-06.webp"><img src="docs/preview/p-06.webp" alt="Шаблон 6" width="32%" /></a>
+  <a href="docs/preview/p-07.webp"><img src="docs/preview/p-07.webp" alt="Шаблон 7" width="32%" /></a>
+  <a href="docs/preview/p-08.webp"><img src="docs/preview/p-08.webp" alt="Шаблон 8" width="32%" /></a>
+  <a href="docs/preview/p-09.webp"><img src="docs/preview/p-09.webp" alt="Шаблон 9" width="32%" /></a>
+  <a href="docs/preview/p-10.webp"><img src="docs/preview/p-10.webp" alt="Шаблон 10" width="32%" /></a>
+  <a href="docs/preview/p-11.webp"><img src="docs/preview/p-11.webp" alt="Шаблон 11" width="32%" /></a>
+  <a href="docs/preview/p-12.webp"><img src="docs/preview/p-12.webp" alt="Шаблон 12" width="32%" /></a>
+  <a href="docs/preview/p-13.webp"><img src="docs/preview/p-13.webp" alt="Шаблон 13" width="32%" /></a>
+  <a href="docs/preview/p-14.webp"><img src="docs/preview/p-14.webp" alt="Шаблон 14" width="32%" /></a>
+  <a href="docs/preview/p-15.webp"><img src="docs/preview/p-15.webp" alt="Шаблон 15" width="32%" /></a>
+  <a href="docs/preview/p-16.webp"><img src="docs/preview/p-16.webp" alt="Шаблон 16" width="32%" /></a>
+  <a href="docs/preview/p-17.webp"><img src="docs/preview/p-17.webp" alt="Шаблон 17" width="32%" /></a>
+  <a href="docs/preview/p-18.webp"><img src="docs/preview/p-18.webp" alt="Шаблон 18" width="32%" /></a>
+  <a href="docs/preview/p-19.webp"><img src="docs/preview/p-19.webp" alt="Шаблон 19" width="32%" /></a>
+  <a href="docs/preview/p-20.webp"><img src="docs/preview/p-20.webp" alt="Шаблон 20" width="32%" /></a>
+  <a href="docs/preview/p-21.webp"><img src="docs/preview/p-21.webp" alt="Шаблон 21" width="32%" /></a>
+  <a href="docs/preview/p-22.webp"><img src="docs/preview/p-22.webp" alt="Шаблон 22" width="32%" /></a>
+  <a href="docs/preview/p-23.webp"><img src="docs/preview/p-23.webp" alt="Шаблон 23" width="32%" /></a>
+  <a href="docs/preview/p-24.webp"><img src="docs/preview/p-24.webp" alt="Шаблон 24" width="32%" /></a>
+  <a href="docs/preview/p-25.webp"><img src="docs/preview/p-25.webp" alt="Шаблон 25" width="32%" /></a>
+  <a href="docs/preview/p-26.webp"><img src="docs/preview/p-26.webp" alt="Шаблон 26" width="32%" /></a>
+  <a href="docs/preview/p-27.webp"><img src="docs/preview/p-27.webp" alt="Шаблон 27" width="32%" /></a>
+  <a href="docs/preview/p-28.webp"><img src="docs/preview/p-28.webp" alt="Шаблон 28" width="32%" /></a>
+  <a href="docs/preview/p-29.webp"><img src="docs/preview/p-29.webp" alt="Шаблон 29" width="32%" /></a>
+  <a href="docs/preview/p-30.webp"><img src="docs/preview/p-30.webp" alt="Шаблон 30" width="32%" /></a>
+  <a href="docs/preview/p-31.webp"><img src="docs/preview/p-31.webp" alt="Шаблон 31" width="32%" /></a>
+  <a href="docs/preview/p-32.webp"><img src="docs/preview/p-32.webp" alt="Шаблон 32" width="32%" /></a>
+  <a href="docs/preview/p-33.webp"><img src="docs/preview/p-33.webp" alt="Шаблон 33" width="32%" /></a>
+  <a href="docs/preview/p-34.webp"><img src="docs/preview/p-34.webp" alt="Шаблон 34" width="32%" /></a>
+  <a href="docs/preview/p-35.webp"><img src="docs/preview/p-35.webp" alt="Шаблон 35" width="32%" /></a>
+  <a href="docs/preview/p-36.webp"><img src="docs/preview/p-36.webp" alt="Шаблон 36" width="32%" /></a>
+</p>
+
 **Кому подходит:** свой интернет-магазин с нуля без конструкторов и комиссий —
 альтернатива SaaS-витринам и маркетплейсам для малого и среднего бизнеса Украины.
 Бесплатная CRM-система для учёта заказов, клиентов и склада: вся аналитика продаж
