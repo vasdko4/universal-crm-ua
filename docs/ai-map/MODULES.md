@@ -35,7 +35,7 @@
 | [storefront](#storefront) | 70 | 15239 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 16951 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 17004 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 22 | 676 | 53 | — | i18n |
 
 ## i18n
@@ -1211,10 +1211,10 @@
 | [LICENSE](../../LICENSE) | 21 | 0 |  |
 | [Makefile](../../Makefile) | 62 | 0 | ───────────────────────────────────────────────────────────────────── Universal Magazine — управление через Docker Использование: make start — запустить магазин (первый раз + последующие) make stop —… |
 | [next.config.mjs](../../next.config.mjs) | 91 | 0 | The native part of sharp, which file tracing does not see. |
-| [package.json](../../package.json) | 94 | 0 |  |
-| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9237 | 0 |  |
+| [package.json](../../package.json) | 95 | 0 |  |
+| [pnpm-lock.yaml](../../pnpm-lock.yaml) | 9286 | 0 |  |
 | [pnpm-workspace.yaml](../../pnpm-workspace.yaml) | 26 | 0 |  |
-| [postcss.config.mjs](../../postcss.config.mjs) | 8 | 0 | @type {import('postcss-load-config').Config} |
+| [postcss.config.mjs](../../postcss.config.mjs) | 11 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 265 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
 | [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
 | [README.md](../../README.md) | 344 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
