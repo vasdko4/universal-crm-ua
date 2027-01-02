@@ -11,7 +11,7 @@ import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { HomeHeroCarousel } from '@/components/shop/home-hero-carousel'
 import type { HeroSlide } from '@/lib/shop/home-hero-slides'
 import type { ShopProduct } from '@/lib/shop/queries'
-import { formatPrice } from '@/lib/shop/format'
+import { formatProductPrice } from '@/lib/shop/format'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { cn } from '@/lib/utils'
 
@@ -214,7 +214,7 @@ function Shot({
       {caption && (
         <span className="tpl-shot-caption" data-size={caption}>
           {caption === 'full' && <span className="line-clamp-1">{product.name}</span>}
-          <strong>{formatPrice(product.price, product.currency, locale)}</strong>
+          <strong>{formatProductPrice(product, locale)}</strong>
         </span>
       )}
     </Link>
@@ -462,7 +462,7 @@ function Figure({ tile, locale, sizes, priority }: { tile: Tile; locale: Locale;
       {product && !tile.imageUrl && (
         <Link href={localizedPath(`/product/${product.slug}`, locale)} tabIndex={-1} className="mt-3 block text-sm leading-snug">
           <span className="line-clamp-1">{product.name}</span>
-          <strong className="mt-0.5 block text-base">{formatPrice(product.price, product.currency, locale)}</strong>
+          <strong className="mt-0.5 block text-base">{formatProductPrice(product, locale)}</strong>
         </Link>
       )}
     </div>
@@ -527,7 +527,7 @@ function RoomHero({ content, locale, imageUrl, products }: HeroProps) {
             <Link href={localizedPath(`/product/${star.slug}`, locale)} className="tpl-room-tag">
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-1 text-sm">{star.name}</span>
-                <strong className="text-base lg:text-lg">{formatPrice(star.price, star.currency, locale)}</strong>
+                <strong className="text-base lg:text-lg">{formatProductPrice(star, locale)}</strong>
               </span>
               <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
             </Link>
@@ -558,7 +558,7 @@ function ShowcaseHero({ content, locale, imageUrl, products }: HeroProps) {
         {star && (
           <Link href={localizedPath(`/product/${star.slug}`, locale)} className="tpl-ticket">
             <span className="line-clamp-2 min-w-0 flex-1 text-sm lg:text-base">{star.name}</span>
-            <strong className="shrink-0 text-lg lg:text-xl">{formatPrice(star.price, star.currency, locale)}</strong>
+            <strong className="shrink-0 text-lg lg:text-xl">{formatProductPrice(star, locale)}</strong>
             <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
           </Link>
         )}
@@ -633,7 +633,7 @@ function FinderHero({ content: c, locale, products, categories }: HeroProps) {
               <CategoryThumb category={{ id: p.id, name: p.name, image: p.image }} className="size-16 rounded-md" />
               <span className="min-w-0 text-sm">
                 <span className="line-clamp-2 leading-snug">{p.name}</span>
-                <strong className="mt-1 block">{formatPrice(p.price, p.currency, locale)}</strong>
+                <strong className="mt-1 block">{formatProductPrice(p, locale)}</strong>
               </span>
             </Link>
           ))}

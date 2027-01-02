@@ -191,6 +191,17 @@ describe.skipIf(!available)('admin actions on a live database', () => {
       const move = await one(`SELECT delta, quantity_after, reason FROM stock_movements WHERE product_id = $1`, [id])
       expect(move).toEqual({ delta: 13, quantity_after: 20, reason: 'adjust' })
     })
+    it('does not call goods made to order "running low"', async () => {
+      const { getLowStockProducts, getProducts } = await import('@/app/actions/products')
+      const low = await product({ quantity: 1 })
+      const made = await product({ quantity: 0, availability_mode: 'preorder' })
+      for (const found of [await getLowStockProducts(3, 100), (await getProducts({ status: 'low_stock', perPage: 100 })).items]) {
+        const ids = found.map((p) => p.id)
+        expect(ids).toContain(low)
+        expect(ids).not.toContain(made)
+      }
+    })
+
     it('does the same per variant', async () => {
       const { updateProduct } = await import('@/app/actions/products')
       const id = await product({ quantity: 7, variants_enabled: true })

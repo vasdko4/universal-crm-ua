@@ -260,6 +260,8 @@ export type ShopProduct = {
   /** Short title for the Google Merchant feed (null = use the product name). */
   feedTitle: string | null
   price: number
+  /** The price is the lowest one: sizes cost differently, or the admin has switched "from" on. */
+  priceFrom?: boolean
   oldPrice: number | null
   currency: string
   quantity: number
@@ -389,11 +391,13 @@ function applySizeFallbacks(
   // charges the product price, so the storefront must not show theirs.
   const active = product.variantsEnabled ? purchasableVariants(product, variants) : []
   // products.price is the cheapest variant of all; promise one that can be bought.
-  const cheapest = active
-    .filter((v) => v.inStock && v.price > 0)
+  const buyable = active.filter((v) => v.inStock && v.price > 0)
+  const cheapest = buyable
     .reduce<ProductVariant | null>((best, v) => (best && best.price <= v.price ? best : v), null)
   return {
     ...product,
+    // With sizes their own prices decide, not the switch of the product form.
+    ...(active.length > 0 ? { priceFrom: buyable.some((v) => v.price !== buyable[0].price) } : {}),
     ...(cheapest && cheapest.price !== product.price ? { price: cheapest.price, oldPrice: cheapest.oldPrice } : {}),
     sizes: uniqueSizes(product.sizes, sizesFromCharacteristics(chars), sizesFromVariantRows(active)),
     variants: product.variants.length > 0 ? product.variants : active,
@@ -490,6 +494,7 @@ function toShopProduct(r: Record<string, unknown>): ShopProduct {
     description: (r.description as string) ?? null,
     feedTitle: ((r.feed_title as string) || '').trim() || null,
     price,
+    priceFrom: Boolean(r.price_from),
     oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
     currency: (r.currency as string) ?? 'UAH',
     quantity,
@@ -581,6 +586,7 @@ function buildProductSelect(locale: Locale = 'uk') {
     name,
     description,
     price: products.price,
+    price_from: products.priceFrom,
     old_price: products.oldPrice,
     currency: products.currency,
     quantity: products.quantity,

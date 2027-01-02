@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
-import { formatPrice } from '@/lib/shop/cart-context'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import { galleryMediaPath } from '@/lib/shop/own-image-url'
 import { formatUaPhoneInput, normalizeUaPhone } from '@/lib/shop/phone'
 import { createOneClickGuard } from '@/lib/shop/one-click'
@@ -303,7 +303,7 @@ function OneClickModal({
                 ) : null}
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
                   <span className="whitespace-nowrap text-base font-bold text-foreground">
-                    {formatPrice(price, product.currency, locale)}
+                    {formatProductPrice({ price, currency: product.currency, priceFrom: product.priceFrom && !selectedVariant }, locale)}
                   </span>
                   {oldPrice && oldPrice > price ? (
                     <span className="whitespace-nowrap text-xs text-muted-foreground line-through">

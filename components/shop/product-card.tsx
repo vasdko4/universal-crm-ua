@@ -8,7 +8,8 @@ import { Check, ShoppingCart } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { purchaseLimit } from '@/lib/shop/purchase-limit'
-import { useCart, formatPrice } from '@/lib/shop/cart-context'
+import { useCart } from '@/lib/shop/cart-context'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import type { ShopProduct } from '@/lib/shop/queries'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
@@ -253,7 +254,7 @@ export function ProductCard({ product, priority = false }: { product: ShopProduc
               </span>
             ) : null}
             <span className="tpl-card-price block truncate text-lg font-extrabold leading-tight tracking-tight text-foreground">
-              {formatPrice(product.price, product.currency, locale)}
+              {formatProductPrice(product, locale)}
             </span>
           </div>
           {/* Stock line — only for regular listings; preorder shows its term,

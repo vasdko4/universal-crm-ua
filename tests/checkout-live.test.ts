@@ -271,6 +271,23 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     expect(await ids('420', true)).toEqual([b])
   })
 
+  it('says "from" when sizes cost differently or the admin asked for it', async () => {
+    const { getProductById } = await import('@/lib/shop/queries')
+    const { formatProductPrice } = await import('@/lib/shop/format')
+    const shown = async (id: number, lang: 'uk' | 'ru' = 'uk') => formatProductPrice((await getProductById(id, lang))!.product, lang)
+    expect(await shown(await product({ price: 150 }))).toBe('150 ₴')
+    expect(await shown(await product({ price: 150, price_from: true }), 'ru')).toBe('от 150 ₴')
+    const sizes = async (...prices: number[]) => {
+      const id = await product({ price: prices[0], price_from: true, variants_enabled: true, options: JSON.stringify([{ name: 'Розмір', type: 'text', values: ['M', 'L'] }]) })
+      for (const [i, price] of prices.entries()) {
+        await pool.query(`INSERT INTO product_variants (product_id, options, price, quantity, is_in_stock) VALUES ($1, $2, $3, 2, true)`, [id, JSON.stringify({ Розмір: 'ML'[i] }), price])
+      }
+      return id
+    }
+    expect(await shown(await sizes(100, 130))).toBe('від 100 ₴')
+    expect(await shown(await sizes(100, 100))).toBe('100 ₴')
+  })
+
   it('refreshes the price and stock of a saved cart', async () => {
     const { getFreshCartLines } = await import('@/app/actions/cart')
     const { withFreshPrices } = await import('@/lib/shop/cart-context')
