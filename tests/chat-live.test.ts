@@ -125,10 +125,11 @@ describe.skipIf(!live.available)('live chat', () => {
 
   it('shows nobody else’s conversation', async () => {
     await post({ text: 'моє' })
+    // No conversation is not an empty one: the window then asks for the contact again.
     jar.set('chat_token', 'guess')
-    expect(await read()).toEqual([])
+    expect(await read()).toBeNull()
     jar.clear()
-    expect(await read()).toEqual([])
+    expect(await read()).toBeNull()
     expect((await site.GET(new Request('https://shop.test/api/chat'))).headers.get('cache-control')).toBe('private, no-store')
   })
 

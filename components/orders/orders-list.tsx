@@ -39,6 +39,7 @@ import { StatusBadge, PaymentBadge } from '@/components/orders/status-badge'
 import { bulkUpdateOrderStatus, updateOrderStatus, type OrderListRow } from '@/app/actions/orders'
 import { getOrderStatusOptions, getPaymentStatusOptions, getDeliveryMethodLabel } from '@/lib/order-status'
 import { NP_LABELS_PER_PDF } from '@/lib/delivery/ttn'
+import { cn } from '@/lib/utils'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import { FilterPresetBar } from '@/components/admin/filter-preset-bar'
 import { BulkActionDrawer } from '@/components/admin/bulk-action-drawer'
@@ -394,7 +395,7 @@ export function OrdersList({
         ) : (
           <div className="divide-y divide-border">
             {initialData.items.map((o) => (
-              <div key={o.id} className="grid grid-cols-1 gap-4 p-4 md:grid-cols-[auto_1.5fr_1fr_1.5fr_auto] md:items-center">
+              <div key={o.id} className={cn('grid grid-cols-1 gap-4 p-4 md:items-center', canEdit ? 'md:grid-cols-[auto_1.5fr_1fr_1.5fr_auto]' : 'md:grid-cols-[1.5fr_1fr_1.5fr_auto]')}>
                 {canEdit && (
                   <input
                     type="checkbox"

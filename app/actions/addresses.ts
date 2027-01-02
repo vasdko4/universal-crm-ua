@@ -133,8 +133,10 @@ export async function saveUserAddress(
       }
       await client.query(
         `UPDATE "user_addresses"
-         SET label = $1, first_name = $2, last_name = $3, phone = $4, delivery_method = $5,
-             city = $6, city_ref = $7, branch = $8, branch_type = $9, post_index = $10,
+         SET label = $1, first_name = $2, last_name = $3, phone = $4, delivery_method = $5::varchar,
+             city = $6::varchar,
+             -- The form of the account knows no reference: keep it while the city is the same.
+             city_ref = COALESCE($7::varchar, CASE WHEN city = $6::varchar AND delivery_method = $5::varchar THEN city_ref END), branch = $8, branch_type = $9, post_index = $10,
              is_default = $11, updated_at = now()
          WHERE id = $12 AND user_id = $13`,
         [
@@ -221,6 +223,13 @@ export async function deleteUserAddress(id: number): Promise<{ ok: boolean }> {
   if (!user) return { ok: false }
   if (!Number.isInteger(id) || id < 1) return { ok: false }
   await pool.query(`DELETE FROM "user_addresses" WHERE id = $1 AND user_id = $2`, [id, user.id])
+  // The default one is gone: the newest of the rest takes its place.
+  await pool.query(
+    `UPDATE "user_addresses" SET is_default = true
+      WHERE id = (SELECT id FROM "user_addresses" WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1)
+        AND NOT EXISTS (SELECT 1 FROM "user_addresses" WHERE user_id = $1 AND is_default)`,
+    [user.id],
+  )
   revalidatePath('/account/addresses')
   return { ok: true }
 }

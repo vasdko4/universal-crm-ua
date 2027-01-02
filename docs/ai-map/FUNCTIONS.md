@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2993. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2992. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -68,7 +68,7 @@
 | **normalizeLocale** | 11 | function | 8 |  |
 | **localizedPath** | 23 | function | 91 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 10 | Strips a leading /ru locale prefix from a path, if present. |
-| **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
+| **pickLocalized** | 47 | function | 14 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
 | **ownMeta** | 76 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
 
@@ -2911,11 +2911,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 73 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 93 | component | 1 |  |
-| OwnerNote | 1737 | component | 1 |  |
-| SectionHeader | 1741 | component | 1 |  |
-| Field | 1765 | component | 1 |  |
-| OptionCard | 1790 | component | 1 |  |
-| OrderSuccess | 1831 | component | 1 |  |
+| OwnerNote | 1739 | component | 1 |  |
+| SectionHeader | 1743 | component | 1 |  |
+| Field | 1767 | component | 1 |  |
+| OptionCard | 1795 | component | 1 |  |
+| OrderSuccess | 1836 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3216,7 +3216,7 @@
 | field | 23 | function | 1 |  |
 | fresh | 26 | function | 1 | One person's letters: a CDN told to "cache everything" must not keep them. |
 | **GET** | 33 | route-handler | 0 | New messages of this visitor's conversation; the window asks every few seconds. |
-| **POST** | 42 | route-handler | 0 |  |
+| **POST** | 43 | route-handler | 0 |  |
 
 ### app/api/telegram/chat/route.ts
 
@@ -4017,9 +4017,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| money | 56 | function | 1 |  |
-| formatDate | 62 | function | 1 |  |
-| **OrdersList** | 74 | component | 1 |  |
+| money | 57 | function | 1 |  |
+| formatDate | 63 | function | 1 |  |
+| **OrdersList** | 75 | component | 1 |  |
 
 ### components/orders/status-badge.tsx
 
@@ -4143,8 +4143,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 8 | function | 0 |  |
-| **AddressesPage** | 14 | component | 0 |  |
+| **generateMetadata** | 9 | function | 0 |  |
+| **AddressesPage** | 15 | component | 0 |  |
 
 ### app/(shop)/account/(protected)/favorites/page.tsx
 
@@ -4214,8 +4214,8 @@
 | mapRow | 40 | function | 1 |  |
 | **getUserAddresses** | 58 | function | 2 | List the current user's saved addresses (default first, then newest). |
 | **saveUserAddress** | 69 | function | 2 | Create or update an address. |
-| **deleteUserAddress** | 219 | function | 2 |  |
-| **setDefaultAddress** | 228 | function | 1 |  |
+| **deleteUserAddress** | 221 | function | 2 |  |
+| **setDefaultAddress** | 237 | function | 1 |  |
 
 ### app/actions/customers.ts
 
@@ -5069,7 +5069,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ProductForm** | 123 | component | 2 |  |
+| **ProductForm** | 124 | component | 2 |  |
 
 ### components/products/product-variants-editor.tsx
 
@@ -5512,22 +5512,22 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| asRecord | 430 | function | 7 |  |
-| asString | 437 | function | 5 |  |
-| asStringOrNull | 441 | function | 1 |  |
-| asBool | 447 | function | 3 |  |
-| col | 452 | function | 1 |  |
-| mergeObject | 458 | function | 1 |  |
-| emptySlide | 478 | function | 1 |  |
-| **mergeHomeHero** | 487 | function | 1 |  |
-| **mergeHomeBenefits** | 512 | function | 1 |  |
-| **mergeContact** | 528 | function | 1 |  |
-| **normalizeAdsSpend** | 567 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
-| mergeSocial | 593 | function | 1 |  |
-| **stripSecrets** | 609 | function | 3 |  |
-| **projectPublicStoreSettings** | 640 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
-| **clampReminders** | 744 | function | 2 | A number field left empty in the form must not turn into "remind at once". |
-| **normalizeStoreSettingsRow** | 759 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
+| asRecord | 431 | function | 7 |  |
+| asString | 438 | function | 5 |  |
+| asStringOrNull | 442 | function | 1 |  |
+| asBool | 448 | function | 3 |  |
+| col | 453 | function | 1 |  |
+| mergeObject | 459 | function | 1 |  |
+| emptySlide | 479 | function | 1 |  |
+| **mergeHomeHero** | 488 | function | 1 |  |
+| **mergeHomeBenefits** | 521 | function | 1 |  |
+| **mergeContact** | 538 | function | 1 |  |
+| **normalizeAdsSpend** | 577 | function | 2 | Normalizes the manual ad-spend setting ({ entries: [...] }) written by saveCampaignSpend. |
+| mergeSocial | 603 | function | 1 |  |
+| **stripSecrets** | 619 | function | 3 |  |
+| **projectPublicStoreSettings** | 650 | function | 1 | Public allowlist projection of store settings — the ONLY shape that may leave the server unauthenticated (public pages, GET /api/v1/store,… |
+| **clampReminders** | 754 | function | 2 | A number field left empty in the form must not turn into "remind at once". |
+| **normalizeStoreSettingsRow** | 769 | function | 3 | Map a live DB row (snake_case from `SELECT *` or camelCase from drizzle) onto DEFAULTS. |
 
 ### lib/store-settings.ts
 
@@ -5707,7 +5707,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AddressesManager** | 47 | component | 1 |  |
+| **AddressesManager** | 48 | component | 1 | `methods`: codes of the delivery methods the shop has switched on. |
 
 ### components/shop/after-locale.tsx
 
@@ -6130,9 +6130,8 @@
 | **hasNovaPoshta** | 12 | function | 4 |  |
 | **deliveryPromise** | 25 | function | 1 |  |
 | **paymentPromise** | 33 | function | 1 |  |
-| ownWords | 63 | function | 1 |  |
-| **shopBenefits** | 68 | function | 2 |  |
-| **honestSlides** | 82 | function | 1 | Built-in slides about Nova Poshta or about paying on delivery leave when the shop does not offer it. |
+| **shopBenefits** | 56 | function | 2 |  |
+| **honestSlides** | 70 | function | 1 | Built-in slides about Nova Poshta or about paying on delivery leave when the shop does not offer it. |
 
 ### lib/shop/purchase-limit.ts
 
@@ -6210,7 +6209,7 @@
 | **getSitemapCategories** | 1599 | function | 1 | Minimal visible category rows for the sitemap. |
 | **getSitemapArticles** | 1608 | function | 1 | Published article slugs for the sitemap. |
 | **getSitemapPages** | 1617 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1625 | function | 9 |  |
+| **getActiveDeliveryMethods** | 1625 | function | 10 |  |
 | **getActivePaymentMethods** | 1638 | function | 7 |  |
 | **getActiveGateways** | 1651 | function | 5 |  |
 | **getOfferedMethods** | 1668 | function | 2 | What a buyer can really choose: paying online needs a gateway too. |
@@ -6851,7 +6850,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 154 |  |
+| **cn** | 4 | function | 155 |  |
 
 ### lib/uuid.ts
 

@@ -358,17 +358,18 @@ export const DEFAULTS: StoreSettingsData = {
     ru: { badge: '', title: '', text: '', buttonText: '' },
     slides: [],
   },
+  // No text about delivery and payment: the shop names the methods that are switched on (lib/shop/promises.ts).
   homeBenefits: {
     uk: [
-      { title: 'Швидка доставка', text: 'Нова Пошта та Укрпошта по всій Україні', iconUrl: '' },
+      { title: 'Швидка доставка', text: '', iconUrl: '' },
       { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів', iconUrl: '' },
-      { title: 'Зручна оплата', text: 'Накладений платіж або онлайн', iconUrl: '' },
+      { title: 'Зручна оплата', text: '', iconUrl: '' },
       { title: 'Підтримка', text: "Допоможемо з вибором і замовленням", iconUrl: '' },
     ],
     ru: [
-      { title: 'Быстрая доставка', text: 'Нова Пошта и Укрпошта по всей Украине', iconUrl: '' },
+      { title: 'Быстрая доставка', text: '', iconUrl: '' },
       { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней', iconUrl: '' },
-      { title: 'Удобная оплата', text: 'Наложенный платёж или онлайн', iconUrl: '' },
+      { title: 'Удобная оплата', text: '', iconUrl: '' },
       { title: 'Поддержка', text: 'Поможем с выбором и заказом', iconUrl: '' },
     ],
   },
@@ -509,6 +510,14 @@ export function mergeHomeHero(stored: unknown): HomeHeroSettings {
   }
 }
 
+/** Texts older versions put into the settings themselves. They are not the words of the owner and may promise what the shop does not do. */
+const STOCK_BENEFIT_TEXTS = new Set([
+  'Нова Пошта по всій Україні', 'Нова Пошта та Укрпошта по всій Україні', 'Накладений платіж або за реквізитами', 'Накладений платіж або онлайн',
+  'Нова Пошта по всей Украине', 'Нова Пошта и Укрпошта по всей Украине', 'Наложенный платёж или по реквизитам', 'Наложенный платёж или онлайн',
+  'Офіційна гарантія на всі товари', 'Підтримка 24/7', "Завжди на зв'язку та готові допомогти",
+  'Официальная гарантия на все товары', 'Поддержка 24/7', 'Всегда на связи и готовы помочь',
+])
+
 export function mergeHomeBenefits(stored: unknown): HomeBenefitsSettings {
   const src = asRecord(stored)
   if (!src) return DEFAULTS.homeBenefits
@@ -516,7 +525,8 @@ export function mergeHomeBenefits(stored: unknown): HomeBenefitsSettings {
     const list = Array.isArray(items) ? items : []
     return defaults.map((d, i) => {
       const item = asRecord(list[i])
-      return item ? { ...d, ...item } : d
+      const own = Object.entries(item ?? {}).filter(([, v]) => !(typeof v === 'string' && STOCK_BENEFIT_TEXTS.has(v.trim())))
+      return { ...d, ...Object.fromEntries(own) }
     })
   }
   return {

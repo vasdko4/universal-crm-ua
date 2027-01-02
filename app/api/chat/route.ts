@@ -33,7 +33,8 @@ function fresh(data: unknown) {
 export async function GET(req: Request) {
   if (await isRateLimitedHot('chat-read', clientIp(req), 240)) return fail('rate_limited', 429)
   const thread = await currentThread()
-  if (!thread) return fresh([])
+  // Not an empty list: the window must ask for the name and the contact again.
+  if (!thread) return fresh(null)
   const after = Number(new URL(req.url).searchParams.get('after'))
   await markVisitorSeen(thread.id)
   return fresh(await messagesOf(thread.id, Number.isInteger(after) && after > 0 && after <= 2147483647 ? after : 0))

@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ArrowLeft, Plus, Trash2, Loader2 } from 'lucide-react'
+import { pickLocalized } from '@/lib/i18n/config'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 
 type Characteristic = { name: string; value: string }
@@ -134,7 +135,7 @@ export function ProductForm({
   marketplaceCategories: MarketplaceCategory[]
 }) {
   const router = useRouter()
-  const { dict } = useAdminI18n()
+  const { dict, locale } = useAdminI18n()
   const t = dict.productForm
   const [isPending, startTransition] = useAdminTransition()
   const [form, setForm] = useState<ProductFormData>(initial)
@@ -674,7 +675,7 @@ export function ProductForm({
                         checked={form.groupIds.includes(g.id)}
                         onCheckedChange={() => toggleGroup(g.id)}
                       />
-                      {g.nameRu}
+                      {pickLocalized(locale, g.nameUk, g.nameRu)}
                     </label>
                   ))}
                 </div>
@@ -700,7 +701,7 @@ export function ProductForm({
                     <SelectItem value="none">{t.notSelected}</SelectItem>
                     {siteGroups.map((g) => (
                       <SelectItem key={g.id} value={String(g.id)}>
-                        {g.nameRu}
+                        {pickLocalized(locale, g.nameUk, g.nameRu)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -720,7 +721,7 @@ export function ProductForm({
                     {marketplaceCategories.map((c) => (
                       <SelectItem key={c.id} value={String(c.id)}>
                         {c.parentId ? '— ' : ''}
-                        {c.nameRu}
+                        {pickLocalized(locale, c.nameUk, c.nameRu)}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
 import { deliveryPromise, honestSlides, paymentPromise, shopBenefits } from '@/lib/shop/promises'
-import { DEFAULTS } from '@/lib/store-settings-normalize'
+import { DEFAULTS, mergeHomeBenefits } from '@/lib/store-settings-normalize'
 
 const m = (...codes: string[]) => codes.map((code) => ({ code }))
 
@@ -20,8 +20,8 @@ describe('what the shop promises', () => {
     const stock = DEFAULTS.homeBenefits.uk
     const shown = shopBenefits('uk', stock, m('ukrposhta'), m('online'))
     expect(shown.map((b) => b.text)).toEqual(['Укрпошта по всій Україні', stock[1].text, 'Онлайн', stock[3].text])
-    const old = [{}, { text: 'Офіційна гарантія на всі товари' }, {}, { title: 'Підтримка 24/7', text: "Завжди на зв'язку та готові допомогти" }].map((b) => ({ title: '', text: '', iconUrl: '', ...b }))
-    expect(shopBenefits('uk', old, [], []).slice(1)).toEqual(shopBenefits('uk', stock, [], []).slice(1))
+    const old = [{ text: 'Нова Пошта та Укрпошта по всій Україні' }, { text: 'Офіційна гарантія на всі товари' }, { text: 'Мій текст' }, { title: 'Підтримка 24/7' }]
+    expect(mergeHomeBenefits({ uk: old }).uk).toEqual(stock.map((b, i) => (i === 2 ? { ...b, text: 'Мій текст' } : b)))
     const own = stock.map((b) => ({ ...b, text: `Моє: ${b.title}`, iconUrl: '/i.png' }))
     expect(shopBenefits('uk', own, [], [])).toEqual(own)
   })

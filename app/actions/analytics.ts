@@ -1117,7 +1117,7 @@ export async function getProductViewCounts(
   const res = await pool.query(
     `SELECT product_id, COUNT(*)::int AS views
      FROM analytics_events
-     WHERE type = 'product_view'
+     WHERE type = 'product_view' AND NOT is_bot
        AND product_id = ANY($1::int[])
        AND created_at >= NOW() - ($2 || ' days')::interval
      GROUP BY product_id`,

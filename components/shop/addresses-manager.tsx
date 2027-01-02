@@ -44,7 +44,8 @@ const emptyForm: FormState = {
   isDefault: false,
 }
 
-export function AddressesManager({ initialAddresses }: { initialAddresses: UserAddress[] }) {
+/** `methods`: codes of the delivery methods the shop has switched on. */
+export function AddressesManager({ initialAddresses, methods }: { initialAddresses: UserAddress[]; methods: string[] }) {
   const { dict } = useI18n()
   const t = dict.account
   const router = useRouter()
@@ -55,11 +56,13 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
 
   const isUkr = editing?.deliveryMethod === 'ukrposhta'
   const isCourier = editing?.deliveryMethod === 'courier' || editing?.deliveryMethod === 'np_courier'
-  const courierName = (code: string) => (code === 'np_courier' ? dict.checkout.mNpCourier : dict.checkout.mCourier)
+  const methodName = (code: string) =>
+    code === 'ukrposhta' ? t.ukrposhta : code === 'courier' ? dict.checkout.mCourier : code === 'np_courier' ? dict.checkout.mNpCourier : t.novaPoshta
+  const offered = ['nova_poshta', 'ukrposhta', 'np_courier', 'courier'].filter((code) => methods.includes(code))
 
   function startAdd() {
     setFormError(null)
-    setEditing({ ...emptyForm })
+    setEditing({ ...emptyForm, deliveryMethod: offered[0] ?? emptyForm.deliveryMethod })
   }
 
   function startEdit(a: UserAddress) {
@@ -157,30 +160,34 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <Label>{t.addressLabel}</Label>
+              <Label htmlFor="address-label">{t.addressLabel}</Label>
               <Input
+                id="address-label"
                 value={editing.label}
                 onChange={(e) => setEditing({ ...editing, label: e.target.value })}
                 placeholder={t.addressLabelPlaceholder}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label>{t.firstName}</Label>
+              <Label htmlFor="address-first-name">{t.firstName}</Label>
               <Input
+                id="address-first-name"
                 value={editing.firstName}
                 onChange={(e) => setEditing({ ...editing, firstName: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1">
-              <Label>{t.lastName}</Label>
+              <Label htmlFor="address-last-name">{t.lastName}</Label>
               <Input
+                id="address-last-name"
                 value={editing.lastName}
                 onChange={(e) => setEditing({ ...editing, lastName: e.target.value })}
               />
             </div>
             <div className="flex flex-col gap-1 sm:col-span-2">
-              <Label>{t.phone}</Label>
+              <Label htmlFor="address-phone">{t.phone}</Label>
               <Input
+                id="address-phone"
                 value={editing.phone}
                 inputMode="tel"
                 onChange={(e) => setEditing({ ...editing, phone: formatUaPhoneInput(e.target.value) })}
@@ -190,41 +197,37 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
             <div className="flex flex-col gap-1 sm:col-span-2">
               <Label>{t.deliveryMethod}</Label>
               <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    { value: 'nova_poshta', label: t.novaPoshta },
-                    { value: 'ukrposhta', label: t.ukrposhta },
-                    // Only to edit an address saved at checkout: the courier may be off in this shop.
-                    ...(isCourier ? [{ value: editing.deliveryMethod, label: courierName(editing.deliveryMethod) }] : []),
-                  ]
-                ).map((opt) => (
+                {/* The method of a saved address stays in the list, even when the shop has switched it off. */}
+                {[...new Set([...offered, editing.deliveryMethod])].map((code) => (
                   <button
-                    key={opt.value}
+                    key={code}
                     type="button"
-                    onClick={() => setEditing({ ...editing, deliveryMethod: opt.value })}
+                    onClick={() => setEditing({ ...editing, deliveryMethod: code })}
                     className={cn(
                       'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                      editing.deliveryMethod === opt.value
+                      editing.deliveryMethod === code
                         ? 'border-primary bg-primary/10 text-foreground'
                         : 'border-border text-muted-foreground hover:bg-muted',
                     )}
                   >
-                    {opt.label}
+                    {methodName(code)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <Label>{t.city}</Label>
+              <Label htmlFor="address-city">{t.city}</Label>
               <Input
+                id="address-city"
                 value={editing.city}
                 onChange={(e) => setEditing({ ...editing, city: e.target.value })}
               />
             </div>
             {isUkr ? (
               <div className="flex flex-col gap-1">
-                <Label>{t.postIndex}</Label>
+                <Label htmlFor="address-index">{t.postIndex}</Label>
                 <Input
+                  id="address-index"
                   value={editing.postIndex}
                   inputMode="numeric"
                   onChange={(e) => setEditing({ ...editing, postIndex: e.target.value })}
@@ -232,8 +235,9 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <Label>{isCourier ? dict.checkout.courierAddress : t.branch}</Label>
+                <Label htmlFor="address-branch">{isCourier ? dict.checkout.courierAddress : t.branch}</Label>
                 <Input
+                  id="address-branch"
                   value={editing.branch}
                   onChange={(e) => setEditing({ ...editing, branch: e.target.value })}
                 />
@@ -304,7 +308,7 @@ export function AddressesManager({ initialAddresses }: { initialAddresses: UserA
                 </p>
                 <p>{a.phone}</p>
                 <p>
-                  {a.deliveryMethod === 'ukrposhta' ? t.ukrposhta : a.deliveryMethod === 'courier' || a.deliveryMethod === 'np_courier' ? courierName(a.deliveryMethod) : t.novaPoshta}
+                  {methodName(a.deliveryMethod)}
                   {a.city ? `, ${a.city}` : ''}
                   {a.branch ? `, ${a.branch}` : ''}
                   {a.postIndex ? `, ${a.postIndex}` : ''}

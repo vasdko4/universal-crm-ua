@@ -129,7 +129,7 @@ flowchart LR
 | [store_settings](#store_settings) | storeSettings | 30 | 10 | 8 |
 | [ttn_attempts](#ttn_attempts) | — (сырой SQL) | 7 | 1 | 1 |
 | [user](#user) | — (сырой SQL) | 16 | 31 | 19 |
-| [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
+| [user_addresses](#user_addresses) | userAddresses | 15 | 3 | 4 |
 | [user_favorites](#user_favorites) | userFavorites | 4 | 1 | 4 |
 | [verification](#verification) | — (сырой SQL) | 6 | 1 | 7 |
 | [wheel_spins](#wheel_spins) | wheelSpins | 7 | 4 | 1 |
@@ -729,7 +729,7 @@ flowchart LR
 - Внешние ключи: user_id → user.id (CASCADE)
 - Индексы: `user_addresses_user_idx` ("user_id"); `idx_user_addresses_one_default_per_user` UNIQUE (user_id) WHERE is_default
 - Пишут: `app/actions/addresses.ts#saveUserAddress`, `app/actions/addresses.ts#deleteUserAddress`, `app/actions/addresses.ts#setDefaultAddress`, `app/actions/users.ts#deleteUser`
-- Читают: `app/actions/addresses.ts#getUserAddresses`, `app/actions/addresses.ts#saveUserAddress`
+- Читают: `app/actions/addresses.ts#getUserAddresses`, `app/actions/addresses.ts#saveUserAddress`, `app/actions/addresses.ts#deleteUserAddress`
 
 ### user_favorites
 
