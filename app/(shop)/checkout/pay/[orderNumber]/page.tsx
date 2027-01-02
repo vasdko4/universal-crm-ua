@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { getOrderByNumber } from '@/app/actions/shop'
 import { PayForm } from '@/components/shop/pay-form'
+import { OrderPurchase } from '@/components/shop/order-purchase'
+import { GoogleReviewsOptIn } from '@/components/shop/google-reviews-optin'
+import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
 
@@ -35,6 +38,7 @@ export default async function PayPage({
     redirect(localizedPath(`/order/${encodeURIComponent(data.order.orderNumber)}`, await getLocale()))
   }
 
+  const gads = (await getStoreSettingsInternal().catch(() => null))?.googleAds
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-10 md:py-16">
       <PayForm
@@ -44,7 +48,16 @@ export default async function PayPage({
         gatewayCode={data.payment?.gatewayCode ?? null}
         gatewayPaymentUrl={data.payment?.paymentUrl ?? null}
         paymentStatus={data.payment?.status ?? null}
-      />
+      >
+        {/* Buyers often close this page without opening the order. */}
+        <OrderPurchase data={data} gads={gads} />
+        <GoogleReviewsOptIn
+          merchantId={gads?.reviewsMerchantId}
+          orderId={data.order.orderNumber}
+          email={data.order.customerEmail}
+          preorderDays={Math.max(0, ...data.items.map((i) => i.preorderDays ?? 0))}
+        />
+      </PayForm>
     </div>
   )
 }

@@ -451,6 +451,7 @@ export function CheckoutFlow({
     items: { id: number; variantId?: number | null; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
     deliveryLabel: string
     deliveryPlace?: string
+    preorderDays?: number
   } | null>(null)
 
   const isNova = delivery === 'nova_poshta'
@@ -954,6 +955,7 @@ export function CheckoutFlow({
         })),
         deliveryLabel,
         deliveryPlace: deliveryPlace || undefined,
+        preorderDays: Math.max(0, ...items.map((i) => (cartLineNote(i, preorderDays, locale) && (i.preorder?.days ?? preorderDays)) || 0)),
       })
       if (buyNow) clearBuyNow()
       else clear()
@@ -1838,6 +1840,7 @@ function OrderSuccess({
     items: { id: number; variantId?: number | null; name: string; price: number; quantity: number; image?: string | null; variantLabel?: string | null }[]
     deliveryLabel: string
     deliveryPlace?: string
+    preorderDays?: number
   } | null
   email?: string | null
   phone?: string | null
@@ -1989,7 +1992,7 @@ function OrderSuccess({
       </div>
       {/* Google Customer Reviews opt-in: offers the buyer a review survey.
           Renders nothing visible; skipped when the order has no email. */}
-      <GoogleReviewsOptIn merchantId={reviewsMerchantId} orderId={result.orderNumber} email={email} />
+      <GoogleReviewsOptIn merchantId={reviewsMerchantId} orderId={result.orderNumber} email={email} preorderDays={snapshot?.preorderDays} />
     </div>
   )
 }

@@ -159,9 +159,9 @@
 | /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:78](../../app/%28shop%29/catalog/page.tsx#L78) |
 | /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:70](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L70) |
 | /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, pages, payment_gateways, payment_methods и ещё 2 | [checkout/page.tsx:39](../../app/%28shop%29/checkout/page.tsx#L39) |
-| /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products | [[orderNumber]/page.tsx:25](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L25) |
+| /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products, store_settings | [[orderNumber]/page.tsx:28](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L28) |
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
-| /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:74](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L74) |
+| /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:75](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L75) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
 | /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:148](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L148) |
 | /promotions | **нет** | design_plans, design_versions, order_items, orders, product_characteristics, product_group_items и ещё 4 | [promotions/page.tsx:60](../../app/%28shop%29/promotions/page.tsx#L60) |

@@ -135,7 +135,7 @@
 {"url":"/catalog","type":"page","method":"GET","file":"app/(shop)/catalog/page.tsx","line":78,"reads":["categories","design_plans","design_versions","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
 {"url":"/category/[slug]","type":"page","method":"GET","file":"app/(shop)/category/[slug]/page.tsx","line":70,"reads":["categories","design_plans","design_versions","order_items","orders","product_category","product_characteristics","product_group_items","product_variants","products","promotions"]}
 {"url":"/checkout","type":"page","method":"GET","file":"app/(shop)/checkout/page.tsx","line":39,"guards":["getShopUser"],"reads":["delivery_methods","design_plans","design_versions","pages","payment_gateways","payment_methods","store_settings","user_addresses"]}
-{"url":"/checkout/pay/[orderNumber]","type":"page","method":"GET","file":"app/(shop)/checkout/pay/[orderNumber]/page.tsx","line":25,"reads":["order_items","orders","payments","products"]}
+{"url":"/checkout/pay/[orderNumber]","type":"page","method":"GET","file":"app/(shop)/checkout/pay/[orderNumber]/page.tsx","line":28,"reads":["order_items","orders","payments","products","store_settings"]}
 {"url":"/checkout/return","type":"route","method":"GET","file":"app/(shop)/checkout/return/route.ts","line":77,"reads":["orders"]}
 {"url":"/checkout/return","type":"route","method":"POST","file":"app/(shop)/checkout/return/route.ts","line":72,"reads":["orders"]}
 {"url":"/favorites","type":"page","method":"GET","file":"app/(shop)/favorites/page.tsx","line":16}
@@ -143,7 +143,7 @@
 {"url":"/feed/meta.xml","type":"route","method":"GET","file":"app/feed/meta.xml/route.ts","line":8,"reads":["design_plans","design_versions","order_items","orders","product_characteristics","product_variants","products","store_settings"]}
 {"url":"/feed/tiktok.xml","type":"route","method":"GET","file":"app/feed/tiktok.xml/route.ts","line":7,"reads":["design_plans","design_versions","order_items","orders","product_characteristics","product_variants","products","store_settings"]}
 {"url":"/manifest.webmanifest","type":"route","method":"GET","file":"app/manifest.webmanifest/route.ts","line":11,"reads":["design_plans","design_versions","store_settings"]}
-{"url":"/order/[orderNumber]","type":"page","method":"GET","file":"app/(shop)/order/[orderNumber]/page.tsx","line":74,"reads":["order_items","orders","payment_methods","payments","products","store_settings"]}
+{"url":"/order/[orderNumber]","type":"page","method":"GET","file":"app/(shop)/order/[orderNumber]/page.tsx","line":75,"reads":["order_items","orders","payment_methods","payments","products","store_settings"]}
 {"url":"/p/[slug]","type":"page","method":"GET","file":"app/(shop)/p/[slug]/page.tsx","line":31,"reads":["pages"]}
 {"url":"/product/[slug]","type":"page","method":"GET","file":"app/(shop)/product/[slug]/page.tsx","line":148,"reads":["categories","delivery_methods","design_plans","design_versions","order_items","orders","payment_gateways","payment_methods","product_category","product_characteristics","product_group_items","product_questions","product_reviews","product_variants","products","promotions","store_settings"]}
 {"url":"/promotions","type":"page","method":"GET","file":"app/(shop)/promotions/page.tsx","line":60,"reads":["design_plans","design_versions","order_items","orders","product_characteristics","product_group_items","product_variants","products","promotions","store_settings"]}
