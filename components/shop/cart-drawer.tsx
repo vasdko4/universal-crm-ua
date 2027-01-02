@@ -53,7 +53,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                 <div key={item.key} className="flex gap-3">
                   <div className="relative size-18 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {item.image ? (
-                      <Image src={item.image || '/placeholder.svg'} alt={item.name} fill sizes="72px" unoptimized={isProxiedMedia(item.image)} className="object-cover" />
+                      <Image src={item.image || '/placeholder.svg'} alt={item.name} fill sizes="72px" unoptimized={isProxiedMedia(item.image)} className="object-contain" />
                     ) : null}
                   </div>
                   <div className="flex flex-1 flex-col gap-1">

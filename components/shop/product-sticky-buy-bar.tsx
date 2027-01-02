@@ -68,7 +68,7 @@ export function ProductStickyBuyBar({
               quality={75}
               unoptimized={isProxiedMedia(image)}
               showSpinner={false}
-              className="object-cover"
+              className="object-contain"
             />
           </span>
         ) : (

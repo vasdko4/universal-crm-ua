@@ -98,7 +98,7 @@
 
 | URL | Проверки | Читает | Код |
 |---|---|---|---|
-| / | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [(shop)/page.tsx:112](../../app/%28shop%29/page.tsx#L112) |
+| / | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 9 | [(shop)/page.tsx:102](../../app/%28shop%29/page.tsx#L102) |
 | /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:58](../../app/%28shop%29/%5Bslug%5D/page.tsx#L58) |
 | /[slug]/[...rest] | **нет** | — | [[...rest]/page.tsx:4](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx#L4) |
 | /account | `getShopUser` | discount_wheel, festive_settings, order_items, orders, products, promotions и ещё 1 | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
@@ -155,7 +155,7 @@
 | /admin/users | `requireOwner('users')` | roles, store_settings, user | [users/page.tsx:7](../../app/admin/users/page.tsx#L7) |
 | /articles | **нет** | article_categories, articles, design_plans, design_versions, store_settings | [articles/page.tsx:26](../../app/%28shop%29/articles/page.tsx#L26) |
 | /articles/[slug] | **нет** | article_categories, articles, store_settings | [[slug]/page.tsx:48](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx#L48) |
-| /cart | **нет** | delivery_methods, design_plans, design_versions, store_settings | [cart/page.tsx:21](../../app/%28shop%29/cart/page.tsx#L21) |
+| /cart | **нет** | delivery_methods, design_plans, design_versions, store_settings | [cart/page.tsx:22](../../app/%28shop%29/cart/page.tsx#L22) |
 | /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:78](../../app/%28shop%29/catalog/page.tsx#L78) |
 | /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:70](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L70) |
 | /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, pages, payment_gateways, payment_methods и ещё 2 | [checkout/page.tsx:39](../../app/%28shop%29/checkout/page.tsx#L39) |

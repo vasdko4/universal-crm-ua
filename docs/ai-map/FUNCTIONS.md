@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2986. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2993. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -2843,8 +2843,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 11 | function | 0 |  |
-| **CartPage** | 21 | component | 0 |  |
+| **generateMetadata** | 12 | function | 0 |  |
+| **CartPage** | 22 | component | 0 |  |
 
 ### app/(shop)/checkout/page.tsx
 
@@ -2909,13 +2909,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 72 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 92 | component | 1 |  |
-| OwnerNote | 1733 | component | 1 |  |
-| SectionHeader | 1737 | component | 1 |  |
-| Field | 1761 | component | 1 |  |
-| OptionCard | 1786 | component | 1 |  |
-| OrderSuccess | 1827 | component | 1 |  |
+| isRetryableCheckoutResult | 73 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 93 | component | 1 |  |
+| OwnerNote | 1737 | component | 1 |  |
+| SectionHeader | 1741 | component | 1 |  |
+| Field | 1765 | component | 1 |  |
+| OptionCard | 1790 | component | 1 |  |
+| OrderSuccess | 1831 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -5666,8 +5666,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 101 | function | 0 |  |
-| **HomePage** | 112 | component | 0 |  |
+| **generateMetadata** | 91 | function | 0 |  |
+| **HomePage** | 102 | component | 0 |  |
 
 ### app/api/photo/route.ts
 
@@ -5855,12 +5855,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| InstagramIcon | 17 | component | 1 | Brand glyphs (lucide has no brand icons in this version). |
-| TelegramIcon | 26 | component | 1 |  |
-| ViberIcon | 33 | component | 1 |  |
-| TikTokIcon | 40 | component | 1 |  |
-| **formatWorkingHours** | 55 | function | 3 | Groups consecutive days with identical hours into ranges, e.g. |
-| **SiteFooter** | 100 | component | 1 |  |
+| InstagramIcon | 19 | component | 1 | Brand glyphs (lucide has no brand icons in this version). |
+| TelegramIcon | 28 | component | 1 |  |
+| ViberIcon | 35 | component | 1 |  |
+| TikTokIcon | 42 | component | 1 |  |
+| **formatWorkingHours** | 57 | function | 3 | Groups consecutive days with identical hours into ranges, e.g. |
+| **SiteFooter** | 87 | component | 1 |  |
 
 ### components/shop/site-header.tsx
 
@@ -6123,6 +6123,17 @@
 | **cartLineNote** | 34 | function | 3 | The part of the line above the stock is made to order. |
 | **orderLineDetails** | 43 | function | 4 | Name of an ordered line with its variant and preorder mark, for letters and the bot. |
 
+### lib/shop/promises.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **hasNovaPoshta** | 12 | function | 4 |  |
+| **deliveryPromise** | 25 | function | 1 |  |
+| **paymentPromise** | 33 | function | 1 |  |
+| ownWords | 63 | function | 1 |  |
+| **shopBenefits** | 68 | function | 2 |  |
+| **honestSlides** | 82 | function | 1 | Built-in slides about Nova Poshta or about paying on delivery leave when the shop does not offer it. |
+
 ### lib/shop/purchase-limit.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -6199,25 +6210,26 @@
 | **getSitemapCategories** | 1599 | function | 1 | Minimal visible category rows for the sitemap. |
 | **getSitemapArticles** | 1608 | function | 1 | Published article slugs for the sitemap. |
 | **getSitemapPages** | 1617 | function | 1 | Published static page slugs for the sitemap. |
-| **getActiveDeliveryMethods** | 1625 | function | 8 |  |
+| **getActiveDeliveryMethods** | 1625 | function | 9 |  |
 | **getActivePaymentMethods** | 1638 | function | 7 |  |
 | **getActiveGateways** | 1651 | function | 5 |  |
-| **getProductPromotionDeadline** | 1674 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
-| toActivePromotion | 1768 | function | 2 |  |
-| activeAutoDiscountWhere | 1790 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
-| _getActiveAutoDiscounts | 1802 | function | 6 |  |
-| **isPromotionLiveNow** | 1815 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
-| **filterLivePromotions** | 1822 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
-| **getActivePromotions** | 1827 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
-| **getSoonestEndingPromotion** | 1835 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
-| resolvePromoTargetProductIds | 1850 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
-| **attachPromoBadges** | 1874 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
-| wholesaleRule | 1925 | function | 2 |  |
-| **getPromotionToAnnounce** | 1930 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
-| **getPromotionProducts** | 1942 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
-| **getDealOfTheDay** | 1975 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
-| _getDealOfTheDay | 1979 | function | 1 |  |
-| findDealProduct | 1997 | function | 1 |  |
+| **getOfferedMethods** | 1668 | function | 2 | What a buyer can really choose: paying online needs a gateway too. |
+| **getProductPromotionDeadline** | 1680 | function | 1 | The currently-active automatic "Акція" (type: 'discount') promotion targeting this product (all products / this specific product / a group… |
+| toActivePromotion | 1774 | function | 2 |  |
+| activeAutoDiscountWhere | 1796 | function | 3 | An automatic promotion that is live right now: active, started, not ended (an endsAt of null means open-ended). |
+| _getActiveAutoDiscounts | 1808 | function | 6 |  |
+| **isPromotionLiveNow** | 1821 | function | 3 | Whether a promotion is live at `now`: started and not yet ended (an endsAt of null means open-ended). |
+| **filterLivePromotions** | 1828 | function | 1 | Drop promotions that are no longer live at `now` (stale cached entries). |
+| **getActivePromotions** | 1833 | function | 2 | All currently-active automatic discounts, soonest-ending first. |
+| **getSoonestEndingPromotion** | 1841 | function | 1 | The active automatic discount with the soonest future deadline, if any. |
+| resolvePromoTargetProductIds | 1856 | function | 3 | Product IDs a set of active auto-discounts can apply to. |
+| **attachPromoBadges** | 1880 | function | 8 | Attaches honest promo badges to listing products (see the honesty rule above). |
+| wholesaleRule | 1931 | function | 2 |  |
+| **getPromotionToAnnounce** | 1936 | function | 1 | The campaign to announce: the soonest-ending one that has something to buy. |
+| **getPromotionProducts** | 1948 | function | 3 | Up to `limit` visible products under one promotion (for the /promotions page). |
+| **getDealOfTheDay** | 1981 | function | 1 | "Товар дня": one product under the biggest active discount that has a real deadline. |
+| _getDealOfTheDay | 1985 | function | 1 |  |
+| findDealProduct | 2003 | function | 1 |  |
 
 ### lib/shop/reserved-slugs.ts
 

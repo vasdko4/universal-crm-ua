@@ -8,6 +8,7 @@ import { PromoTimer } from '@/components/shop/promo-timer'
 import { ShopPhoto } from '@/components/shop/photo-fill'
 import { HomeHero } from '@/components/shop/home-hero'
 import { resolveHeroSlides } from '@/lib/shop/home-hero-slides'
+import { honestSlides, shopBenefits } from '@/lib/shop/promises'
 import { socialHrefs } from '@/lib/shop/contact-links'
 import { BlockFrame } from '@/components/shop/blocks/frame'
 import { DesignBlock } from '@/components/shop/blocks'
@@ -20,6 +21,7 @@ import { CATEGORY_COLUMNS, balancedColumns, endCategories, homeRowSize, unseenFi
 import { InfiniteProducts } from '@/components/shop/infinite-products'
 import { JsonLd } from '@/components/shop/json-ld'
 import {
+  getOfferedMethods,
   getPopularProducts,
   getProductsByIds,
   getDiscountedProducts,
@@ -61,12 +63,6 @@ const HOME_CONTENT = {
     viewAllDiscounts: 'Дивитися всі товари зі знижками',
     viewAllCategories: 'Дивитися всі категорії',
     noPhoto: 'Немає фото',
-    benefits: [
-      { title: 'Швидка доставка', text: 'Нова Пошта по всій Україні' },
-      { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів' },
-      { title: 'Зручна оплата', text: 'Накладений платіж або за реквізитами' },
-      { title: 'Підтримка', text: "Допоможемо з вибором і замовленням" },
-    ],
   },
   ru: {
     spotlight: 'В центре внимания',
@@ -89,12 +85,6 @@ const HOME_CONTENT = {
     viewAllDiscounts: 'Смотреть все товары со скидками',
     viewAllCategories: 'Смотреть все категории',
     noPhoto: 'Нет фото',
-    benefits: [
-      { title: 'Быстрая доставка', text: 'Нова Пошта по всей Украине' },
-      { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней' },
-      { title: 'Удобная оплата', text: 'Наложенный платёж или по реквизитам' },
-      { title: 'Поддержка', text: 'Поможем с выбором и заказом' },
-    ],
   },
 } as const
 
@@ -137,7 +127,8 @@ export default async function HomePage() {
   }
   const chosen = own('hero').ids('products')
   const discountRow = own('discounts').num('count') || HOME_ROW_SIZE
-  const [popular, discountPool, categories, allProducts, campaign, deal, heroChosen] = await Promise.all([
+  const [offered, popular, discountPool, categories, allProducts, campaign, deal, heroChosen] = await Promise.all([
+    getOfferedMethods(),
     getPopularProducts(own('popular').num('count') || HOME_ROW_SIZE, locale),
     getDiscountedProducts(isClassic ? discountRow : discountRow * 2, locale),
     getShopCategories(locale),
@@ -170,18 +161,10 @@ export default async function HomePage() {
   const heroImageUrl = ownImage ||
     (rawHeroImage && !/hero-electronics/i.test(rawHeroImage) ? rawHeroImage : undefined)
 
-  // Admin-configured benefit cards (Настройки → Главная страница) override
-  // the built-in defaults per field; empty title/text fall back to
-  // HOME_CONTENT so a fresh install (or partially filled admin form) still
-  // shows complete cards.
+  // Admin-configured benefit cards (Настройки → Главная страница) win field by
+  // field over the built-in ones.
   const benefitIcons = [Truck, ShieldCheck, CreditCard, Headphones]
-  const benefitOverrides = settings?.homeBenefits?.[locale]
-  const benefits = c.benefits.map((b, i) => ({
-    title: benefitOverrides?.[i]?.title?.trim() || b.title,
-    text: benefitOverrides?.[i]?.text?.trim() || b.text,
-    icon: benefitIcons[i],
-    iconUrl: benefitOverrides?.[i]?.iconUrl?.trim() || '',
-  }))
+  const benefits = shopBenefits(locale, settings?.homeBenefits?.[locale], offered.delivery, offered.payment).map((b, i) => ({ ...b, icon: benefitIcons[i] }))
 
   // Listing grids only need card fields — drop descriptions, galleries,
   // option axes and variant rows from the homepage payload.
@@ -212,7 +195,7 @@ export default async function HomePage() {
         badge: hero.badge, title: hero.heroTitle, text: hero.heroText, cta: hero.toCatalog, href: hero.href || '/catalog',
         tone: 'catalog' as const, image: ownImage || '/images/hero-sales.jpg',
       }]
-    : resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides)
+    : honestSlides(resolveHeroSlides(locale, hero.toCatalog, settings?.homeHero?.slides), offered.delivery, offered.payment)
 
   const storeName = settings?.storeName || 'Інтернет-магазин'
   const lp = (path: string) => localizedPath(path, locale)

@@ -289,7 +289,7 @@ function OneClickModal({
                   width={64}
                   height={64}
                   loading="lazy"
-                  className="size-16 shrink-0 rounded-lg border border-border object-cover"
+                  className="size-16 shrink-0 rounded-lg border border-border object-contain"
                 />
               ) : null}
               <div className="min-w-0 flex-1">
