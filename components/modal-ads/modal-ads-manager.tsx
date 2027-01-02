@@ -67,6 +67,7 @@ import {
   MoveVertical,
   LogOut,
 } from 'lucide-react'
+import { promoState } from '@/lib/shop/promo-dates'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import {
   MODAL_AD_THEMES,
@@ -432,6 +433,7 @@ export function ModalAdsManager({
             const pages = (ad.targetPages as string[])
               .map((p) => PAGE_OPTIONS.find((o) => o.key === p)?.label ?? p)
               .join(', ')
+            const state = promoState({ ...ad, usageLimit: null, usedCount: 0 })
             return (
               <li key={ad.id} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -453,8 +455,8 @@ export function ModalAdsManager({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium text-foreground">{ad.name}</p>
-                        <Badge variant={ad.isActive ? 'default' : 'secondary'}>
-                          {ad.isActive ? t.active : t.inactive}
+                        <Badge variant={state === 'on' ? 'default' : 'secondary'}>
+                          {state === 'on' ? t.active : state === 'ended' ? dict.promotions.stateEnded : state === 'planned' ? dict.promotions.statePlanned : t.inactive}
                         </Badge>
                         <Badge variant="outline" className="font-normal">
                           {t.themeNames[normalizeModalAdTheme(ad.theme)]}

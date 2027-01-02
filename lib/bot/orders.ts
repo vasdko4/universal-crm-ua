@@ -66,6 +66,7 @@ export async function orderScreen(user: BotUser, rawId: string): Promise<Screen>
     items.length > 25 && `… та ще ${items.length - 25}`,
     '',
     Number(o.discountTotal) > 0 && `🏷 Знижка${o.promoCode ? ` (${esc(o.promoCode)})` : ''}: −${uah(o.discountTotal)}`,
+    Number(o.deliveryCost) > 0 && `📮 Вартість доставки: ${uah(o.deliveryCost)}`,
     `💰 <b>Разом: ${uah(o.total)}</b> · ${esc(getPaymentMethodLabel(o.paymentMethod, 'uk') ?? '—')}`,
     place && `🚚 ${esc(cut(place, 300))}`,
     o.trackingNumber && `📮 ТТН: ${tracking ? `<a href="${esc(tracking)}">${esc(o.trackingNumber)}</a>` : esc(o.trackingNumber)}${o.deliveryStatus ? ` · ${esc(o.deliveryStatus)}` : ''}`,

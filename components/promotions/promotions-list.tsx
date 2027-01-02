@@ -45,6 +45,7 @@ import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
 import { toast } from '@/lib/admin-toast'
 import { PageNumbers } from '@/components/admin/page-numbers'
+import { promoState } from '@/lib/shop/promo-dates'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
@@ -348,6 +349,14 @@ function PromotionCard({
         : t.promotions.targetProducts
   const start = formatDate(p.startsAt, locale)
   const end = formatDate(p.endsAt, locale)
+  const state = promoState(p)
+  const stateLabel = {
+    on: t.promotions.tabActive,
+    off: t.promotions.tabInactive,
+    ended: t.promotions.stateEnded,
+    used: t.promotions.stateUsed,
+    planned: t.promotions.statePlanned,
+  }[state]
   const usagePct =
     p.usageLimit && p.usageLimit > 0
       ? Math.min(100, Math.round(((p.usedCount ?? 0) / p.usageLimit) * 100))
@@ -413,13 +422,13 @@ function PromotionCard({
           )}
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-              p.isActive ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
+              state === 'on' ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
             }`}
           >
             <span
-              className={`size-1.5 rounded-full ${p.isActive ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+              className={`size-1.5 rounded-full ${state === 'on' ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
             />
-            {p.isActive ? t.promotions.tabActive : t.promotions.tabInactive}
+            {stateLabel}
           </span>
         </div>
 

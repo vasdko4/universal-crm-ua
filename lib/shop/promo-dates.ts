@@ -30,3 +30,16 @@ export function kyivDayBoundary(dateStr: string, endOfDay: boolean): Date {
   const asUTC = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second'))
   return new Date(guess - (asUTC - guess))
 }
+
+export type PromoState = 'on' | 'off' | 'planned' | 'ended' | 'used'
+
+/** What a promotion really does now: a switched-on one may be over, not started yet or used up. */
+export function promoState(
+  p: { isActive: boolean; startsAt: Date | string | null; endsAt: Date | string | null; usageLimit: number | null; usedCount: number | null },
+  now = Date.now(),
+): PromoState {
+  if (!p.isActive) return 'off'
+  if (p.endsAt && new Date(p.endsAt).getTime() < now) return 'ended'
+  if (p.usageLimit != null && (p.usedCount ?? 0) >= p.usageLimit) return 'used'
+  return p.startsAt && new Date(p.startsAt).getTime() > now ? 'planned' : 'on'
+}

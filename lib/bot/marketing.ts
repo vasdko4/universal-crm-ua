@@ -4,6 +4,7 @@ import { can, type BotUser } from '@/lib/bot/access'
 import { refusal, type Handler, type Section } from '@/lib/bot/sections'
 import { btn, chunk, cut, esc, home, idOf, kyivDay, lines, link, uah, when, type Answer, type Button, type Screen } from '@/lib/bot/ui'
 import { digitsPhone } from '@/lib/delivery/ttn'
+import { promoState, type PromoState } from '@/lib/shop/promo-dates'
 
 const SHOWN = 10
 
@@ -48,6 +49,14 @@ const PERCENTS = [5, 10, 15, 20, 25, 30]
 const DAYS = [1, 3, 7, 14, 30]
 const inDays = (days: number) => kyivDay(new Date(Date.now() + days * 86_400_000))
 
+const STATE: Record<PromoState, { icon: string; note: string }> = {
+  on: { icon: '🟢', note: '' },
+  off: { icon: '⚪️', note: '' },
+  planned: { icon: '🕒', note: ' · ще не почалась' },
+  ended: { icon: '⌛️', note: ' · завершилась' },
+  used: { icon: '⌛️', note: ' · ліміт вичерпано' },
+}
+
 async function promos(user: BotUser): Promise<Screen> {
   const { items, total } = await getPromotions({ pageSize: SHOWN })
   const write = can(user, 'promotions', true)
@@ -55,7 +64,7 @@ async function promos(user: BotUser): Promise<Screen> {
     text: lines(
       `🏷 <b>Акції та промокоди</b>: ${total}`,
       '',
-      ...items.map((p) => `${p.isActive ? '🟢' : '⚪️'} ${p.promoCode ? `<code>${esc(p.promoCode)}</code> ` : ''}${esc(cut(p.name, 60))} · −${Number(p.discountValue)}${p.discountType === 'percentage' ? '%' : ' ₴'}${p.endsAt ? ` · до ${when(p.endsAt).slice(0, 5)}` : ''}`),
+      ...items.map((p) => `${STATE[promoState(p)].icon} ${p.promoCode ? `<code>${esc(p.promoCode)}</code> ` : ''}${esc(cut(p.name, 60))} · −${Number(p.discountValue)}${p.discountType === 'percentage' ? '%' : ' ₴'}${p.endsAt ? ` · до ${when(p.endsAt).slice(0, 5)}` : ''}${STATE[promoState(p)].note}`),
       write && items.length > 0 && '\nКнопка вмикає або вимикає акцію.',
     ),
     rows: [

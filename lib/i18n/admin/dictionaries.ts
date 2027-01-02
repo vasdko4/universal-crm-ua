@@ -1450,6 +1450,9 @@ export type AdminDictionary = {
     usedLabel: string
     totalDiscountLabel: string
     statusSr: string
+    stateEnded: string
+    stateUsed: string
+    statePlanned: string
     actionsAria: string
     copyCodeAction: string
     formSubtitle: string
@@ -4197,6 +4200,9 @@ const uk: AdminDictionary = {
     usedLabel: 'Використано',
     totalDiscountLabel: 'Сума знижок',
     statusSr: 'Статус акції',
+    stateEnded: 'Завершилась',
+    stateUsed: 'Ліміт вичерпано',
+    statePlanned: 'Ще не почалась',
     actionsAria: 'Дії',
     copyCodeAction: 'Копіювати код',
     formSubtitle: 'Налаштуйте знижку, таргетинг та обмеження',
@@ -6965,6 +6971,9 @@ const ru: AdminDictionary = {
     usedLabel: 'Использовано',
     totalDiscountLabel: 'Сумма скидок',
     statusSr: 'Статус акции',
+    stateEnded: 'Завершилась',
+    stateUsed: 'Лимит исчерпан',
+    statePlanned: 'Ещё не началась',
     actionsAria: 'Действия',
     copyCodeAction: 'Копировать код',
     formSubtitle: 'Настройте скидку, таргетинг и ограничения',

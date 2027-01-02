@@ -25,6 +25,7 @@ export async function GET(request: Request) {
       name: p.name,
       price: p.price,
       priceFrom: p.priceFrom,
+      unit: p.unit,
       oldPrice: p.oldPrice,
       currency: p.currency,
       image: p.image,

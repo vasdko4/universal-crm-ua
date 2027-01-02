@@ -20,12 +20,22 @@ export function formatPrice(value: number, currency = 'UAH', locale: string = 'u
   return `${withSpaces} ${symbol}`
 }
 
-/** The price of a product as the shopper sees it before choosing: "від 1 200 ₴" when it is only the lowest one. */
+/** The unit of a product when it is not sold by the piece: "м²", "пара". */
+export function saleUnit(unit: string | null | undefined): string | null {
+  const text = unit?.trim() ?? ''
+  return !text || /^(?:шт|штук[аи]?|од|ед|pcs?)\.?$/i.test(text) ? null : text
+}
+
+/**
+ * The price of a product as the shopper sees it before choosing: "від 1 200 ₴" when it is only
+ * the lowest one, "350 ₴ / м²" when it is not for a piece.
+ */
 export function formatProductPrice(
-  product: { price: number; currency: string; priceFrom?: boolean },
+  product: { price: number; currency: string; priceFrom?: boolean; unit?: string | null },
   locale: string = 'uk',
   quantity = 1,
 ): string {
-  const price = formatPrice(product.price * quantity, product.currency, locale)
+  const unit = quantity === 1 && saleUnit(product.unit)
+  const price = formatPrice(product.price * quantity, product.currency, locale) + (unit ? ` / ${unit}` : '')
   return product.priceFrom ? `${locale === 'ru' ? 'от' : 'від'} ${price}` : price
 }
