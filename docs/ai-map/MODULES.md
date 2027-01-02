@@ -15,7 +15,7 @@
 | [delivery](#delivery) | 26 | 3668 | 121 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, shared, db, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3920 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, shared, ui, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1197 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
-| [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
+| [analytics](#analytics) | 25 | 5390 | 145 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 14 | 1025 | 41 | products | settings, storefront, i18n, media, shared, design и ещё 2 |
 | [promotions](#promotions) | 52 | 9934 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2411 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
@@ -32,7 +32,7 @@
 | [catalog](#catalog) | 70 | 12652 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4651 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 69 | 15329 | 293 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
+| [storefront](#storefront) | 70 | 15371 | 295 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -395,7 +395,7 @@
 | [shop/cookie-consent-modal.tsx](../../components/shop/cookie-consent-modal.tsx) | 76 | 2 |  |
 | [shop/google-ads.tsx](../../components/shop/google-ads.tsx) | 384 | 17 |  |
 | [statistics/bestsellers-list.tsx](../../components/statistics/bestsellers-list.tsx) | 143 | 1 |  |
-| [statistics/stats-dashboard.tsx](../../components/statistics/stats-dashboard.tsx) | 1226 | 12 |  |
+| [statistics/stats-dashboard.tsx](../../components/statistics/stats-dashboard.tsx) | 1231 | 13 |  |
 | [ads/offline-conversions.ts](../../lib/ads/offline-conversions.ts) | 266 | 10 | Server-side Google Ads offline conversion uploads. |
 | [analytics/anomaly.ts](../../lib/analytics/anomaly.ts) | 223 | 9 | Anomaly detection for the admin Telegram alerts (see app/api/cron/anomaly-alert/route.ts). |
 | [analytics/financial.ts](../../lib/analytics/financial.ts) | 72 | 6 | Shared "real sale" predicate + net-amount expressions for every financial report in app/actions/analytics.ts (audit P1, 3.4.96: refunded money stayed in revenue, profit and sales). |
@@ -1050,7 +1050,7 @@
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2598 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2608 | 0 |  |
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
@@ -1071,7 +1071,7 @@
 | [shop/locale-modal.tsx](../../components/shop/locale-modal.tsx) | 124 | 2 |  |
 | [shop/mobile-bottom-nav.tsx](../../components/shop/mobile-bottom-nav.tsx) | 192 | 1 |  |
 | [shop/not-found-message.tsx](../../components/shop/not-found-message.tsx) | 34 | 1 |  |
-| [shop/photo-fill.tsx](../../components/shop/photo-fill.tsx) | 78 | 3 |  |
+| [shop/photo-fill.tsx](../../components/shop/photo-fill.tsx) | 96 | 4 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
 | [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 325 | 6 |  |
@@ -1112,6 +1112,7 @@
 | [shop/template-layouts.ts](../../lib/shop/template-layouts.ts) | 103 | 1 |  |
 | [shop/templates.ts](../../lib/shop/templates.ts) | 848 | 4 |  |
 | [shop/tone.ts](../../lib/shop/tone.ts) | 18 | 1 |  |
+| [shop/white-sheet.ts](../../lib/shop/white-sheet.ts) | 14 | 1 | Goods on a white sheet: most of the edge of these RGBA pixels is white. |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
 | [public/dom-patch.js](../../public/dom-patch.js) | 19 | 0 |  |
 

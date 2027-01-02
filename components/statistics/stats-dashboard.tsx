@@ -130,6 +130,11 @@ function money(n: number, locale: string) {
   return `${Math.round(n).toLocaleString(numberLocale(locale))} ₴`
 }
 
+/** For the axis of a chart: "800 тис." fits where 800000 was cut. */
+function shortCount(n: number, locale: string) {
+  return n.toLocaleString(numberLocale(locale), { notation: 'compact', maximumFractionDigits: 1 })
+}
+
 function formatCount(n: number, locale: string) {
   return n.toLocaleString(numberLocale(locale))
 }
@@ -471,15 +476,15 @@ export function StatsDashboard({
 
       <div className="grid grid-cols-1 gap-6 p-4 md:p-6">
         {/* Traffic counters */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {cards.map((c) => (
             <div key={c.label} className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">{c.label}</p>
-                <c.icon className={`size-5 ${c.tone}`} />
+                <c.icon className={`size-5 shrink-0 ${c.tone}`} />
               </div>
-              <div className="mt-2 flex items-center gap-2">
-                <p className="text-2xl font-semibold text-foreground">{c.value}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-foreground">{c.value}</p>
                 <TrendBadge value={c.trend} />
               </div>
             </div>
@@ -487,11 +492,11 @@ export function StatsDashboard({
         </div>
 
         {/* Money counters */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-sm text-muted-foreground">{t.statistics.cardRevenuePeriod}</p>
-            <div className="mt-2 flex items-center gap-2">
-              <p className="text-2xl font-semibold text-foreground">{money(summary.revenue, locale)}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-foreground">{money(summary.revenue, locale)}</p>
               <TrendBadge value={summary.trends.revenue} />
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -500,15 +505,15 @@ export function StatsDashboard({
           </div>
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-sm text-muted-foreground">{t.statistics.cardCost}</p>
-            <p className="mt-2 text-2xl font-semibold text-foreground">{money(summary.costTotal, locale)}</p>
+            <p className="mt-2 whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-foreground">{money(summary.costTotal, locale)}</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{t.statistics.cardNetProfit}</p>
-              <Wallet className="size-5 text-success" />
+              <Wallet className="size-5 shrink-0 text-success" />
             </div>
-            <div className="mt-2 flex items-center gap-2">
-              <p className="text-2xl font-semibold text-success">{money(summary.profit, locale)}</p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-success">{money(summary.profit, locale)}</p>
               <TrendBadge value={summary.trends.profit} />
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -523,9 +528,9 @@ export function StatsDashboard({
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{t.statistics.cardAvgCheck}</p>
-              <Receipt className="size-5 text-primary" />
+              <Receipt className="size-5 shrink-0 text-primary" />
             </div>
-            <p className="mt-2 text-2xl font-semibold text-foreground">
+            <p className="mt-2 whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-foreground">
               {money(customers.avgOrderValue, locale)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -535,9 +540,9 @@ export function StatsDashboard({
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{t.statistics.cardAbandonedCarts}</p>
-              <ShoppingBag className="size-5 text-warning" />
+              <ShoppingBag className="size-5 shrink-0 text-warning" />
             </div>
-            <p className="mt-2 text-2xl font-semibold text-foreground">
+            <p className="mt-2 whitespace-nowrap text-2xl font-semibold xl:text-xl 2xl:text-2xl text-foreground">
               {formatCount(abandoned.count, locale)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -551,7 +556,7 @@ export function StatsDashboard({
           <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.chartRevenueProfitTitle}</h2>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={revenueSeries} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+              <AreaChart data={revenueSeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3} />
@@ -564,7 +569,7 @@ export function StatsDashboard({
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                 <XAxis dataKey="date" tickFormatter={(d) => formatDate(String(d), locale)} stroke="var(--color-muted-foreground)" fontSize={12} />
-                <YAxis stroke="var(--color-muted-foreground)" fontSize={12} />
+                <YAxis stroke="var(--color-muted-foreground)" fontSize={12} width={68} tickFormatter={(n) => shortCount(Number(n), locale)} />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   labelFormatter={(l) => formatDate(String(l), locale)}
@@ -637,7 +642,7 @@ export function StatsDashboard({
 
           <div className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.orderStatusesTitle}</h2>
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
+            <div className="flex flex-col items-center gap-4 sm:flex-row lg:flex-col xl:flex-row">
               <div className="h-48 w-48 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -672,7 +677,7 @@ export function StatsDashboard({
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="flex w-full flex-col gap-2">
+              <div className="flex w-full min-w-0 flex-col gap-2">
                 {orderStatuses.map((s) => (
                   <div key={s.status} className="flex items-center justify-between gap-2 text-sm">
                     <span className="flex items-center gap-2 text-foreground">
@@ -682,7 +687,7 @@ export function StatsDashboard({
                       />
                       {STATUS_LABELS[s.status] ?? getOrderStatusLabel(s.status, locale)}
                     </span>
-                    <span className="text-muted-foreground">
+                    <span className="shrink-0 text-muted-foreground">
                       {s.count} · {money(s.total, locale)}
                     </span>
                   </div>
@@ -895,7 +900,7 @@ export function StatsDashboard({
           <h2 className="mb-4 text-lg font-semibold text-foreground">{t.statistics.trafficDynamicsTitle}</h2>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={timeseries} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+              <AreaChart data={timeseries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="views" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.3} />
@@ -913,7 +918,7 @@ export function StatsDashboard({
                   stroke="var(--color-muted-foreground)"
                   fontSize={12}
                 />
-                <YAxis stroke="var(--color-muted-foreground)" fontSize={12} />
+                <YAxis stroke="var(--color-muted-foreground)" fontSize={12} width={68} tickFormatter={(n) => shortCount(Number(n), locale)} />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => formatDate(String(l), locale)} />
                 <Area
                   type="monotone"
@@ -1128,7 +1133,7 @@ export function StatsDashboard({
             <h2 className="text-lg font-semibold text-foreground">{t.statistics.geoTitle}</h2>
             <p className="text-xs text-muted-foreground">{t.statistics.geoHumansHint}</p>
           </div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div>
               <h3 className="mb-3 text-sm font-medium text-muted-foreground">
                 {t.statistics.geoCountries}
@@ -1136,7 +1141,7 @@ export function StatsDashboard({
               <div className="flex flex-col gap-2.5">
                 {geo.countries.map((g) => (
                   <div key={g.label} className="flex items-center gap-3">
-                    <span className="w-32 shrink-0 truncate text-sm text-foreground">
+                    <span className="w-24 shrink-0 truncate xl:w-32 text-sm text-foreground">
                       {countryFlag(g.label)} {g.label}
                     </span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
@@ -1162,7 +1167,7 @@ export function StatsDashboard({
               <div className="flex flex-col gap-2.5">
                 {geo.regions.map((g) => (
                   <div key={g.label} className="flex items-center gap-3">
-                    <span className="w-32 shrink-0 truncate text-sm text-foreground" title={g.label}>
+                    <span className="w-24 shrink-0 truncate xl:w-32 text-sm text-foreground" title={g.label}>
                       {g.label}
                     </span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
@@ -1188,7 +1193,7 @@ export function StatsDashboard({
               <div className="flex flex-col gap-2.5">
                 {geo.cities.map((g) => (
                   <div key={g.label} className="flex items-center gap-3">
-                    <span className="w-32 shrink-0 truncate text-sm text-foreground" title={g.label}>
+                    <span className="w-24 shrink-0 truncate xl:w-32 text-sm text-foreground" title={g.label}>
                       {g.label}
                     </span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
