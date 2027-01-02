@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { redirectToReturnPage } from '@/lib/api/shop-redirect'
 import { db } from '@/lib/db'
 import { paymentGateways, payments } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
@@ -15,11 +16,8 @@ export const maxDuration = 60
 // Browsers may land here with GET if the webhook URL is mistakenly used as a
 // redirect URL. Forward the shopper to the proper return page instead of 404.
 export async function GET(req: Request) {
-  const url = new URL(req.url)
-  const orderRef = url.searchParams.get('orderReference') || url.searchParams.get('order')
-  const target = new URL('/checkout/return', url.origin)
-  if (orderRef) target.searchParams.set('orderReference', orderRef)
-  return NextResponse.redirect(target, 302)
+  const { searchParams } = new URL(req.url)
+  return redirectToReturnPage(searchParams.get('orderReference') || searchParams.get('order'))
 }
 
 // Monobank Acquiring webhook. Rather than validating the ECDSA X-Sign header,

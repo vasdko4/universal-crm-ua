@@ -838,6 +838,9 @@ describe.skipIf(!available)('admin actions on a live database', () => {
         expect((await get([ukr.id, nova.id])).status).toBe(200)
         expect(String(upstream.mock.calls[0][0])).toContain('20450000000001')
         expect(String(upstream.mock.calls[0][0])).not.toContain('0500000000001')
+        upstream.mockResolvedValue(new Response('<html>Document not found</html>'))
+        const refused = await get([nova.id])
+        expect([refused.status, refused.headers.get('content-type')]).toEqual([502, 'text/plain; charset=utf-8'])
         expect((await printTtnForOrder(Number(ukr.id))).ok).toBe(false)
         expect((await printTtnForOrder(Number(nova.id))).ok).toBe(true)
       } finally {

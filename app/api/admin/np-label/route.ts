@@ -53,14 +53,21 @@ export async function GET(req: NextRequest) {
     redirect: 'follow',
     signal: AbortSignal.timeout(20_000),
   })
-  if (!upstream.ok) return new NextResponse('Upstream error', { status: 502 })
+  const pdf = upstream.ok ? Buffer.from(await upstream.arrayBuffer()) : null
+  // Nova Poshta answers 200 with a page of text for a deleted waybill or a wrong key.
+  if (!pdf?.subarray(0, 1024).includes('%PDF')) {
+    return new NextResponse('Нова Пошта не повернула етикетку. Перевірте, чи накладна ще існує та чи діє ключ API.', {
+      status: 502,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    })
+  }
 
   // BUGFIX: never reflect the upstream Content-Type. This response is served
   // from the shop's own origin with `inline` disposition — if Nova Poshta
   // ever answered 200 with text/html (error page / compromised upstream),
   // that HTML would render in the admin's session (stored-XSS vector).
   // A shipping label is always a PDF; force it and add nosniff.
-  return new NextResponse(upstream.body, {
+  return new NextResponse(new Uint8Array(pdf), {
     headers: {
       'Content-Type': 'application/pdf',
       'X-Content-Type-Options': 'nosniff',

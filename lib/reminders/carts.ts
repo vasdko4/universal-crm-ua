@@ -56,16 +56,23 @@ export const BUYABLE = `p.deleted_at IS NULL AND p.is_visible AND ((p.quantity >
  * never go out in a letter nobody from the shop has looked at.
  */
 async function currentLines(items: unknown, locale: LetterLocale): Promise<CartLine[]> {
-  const { rows } = await pool.query<{ name: string; image: string | null; price: string; quantity: number }>(
-    `SELECT COALESCE(NULLIF(CASE WHEN $2 = 'ru' THEN p.name_ru END, ''), p.name_uk) AS name, p.image, p.price,
+  const { rows } = await pool.query<{ name: string; options: Record<string, string> | null; image: string | null; price: string; quantity: number }>(
+    `SELECT COALESCE(NULLIF(CASE WHEN $2 = 'ru' THEN p.name_ru END, ''), p.name_uk) AS name, v.options,
+            COALESCE(NULLIF(v.image, ''), p.image) AS image, COALESCE(v.price, p.price) AS price,
             LEAST(99, GREATEST(1, SUM((i->>'quantity')::numeric)))::int AS quantity
        FROM jsonb_array_elements($1::jsonb) i
        JOIN products p ON p.id = (i->>'productId')::numeric
-      WHERE ${BUYABLE} AND p.price > 0
-      GROUP BY p.id ORDER BY p.id LIMIT 20`,
+       LEFT JOIN product_variants v ON v.id = (i->>'variantId')::numeric AND v.product_id = p.id AND p.variants_enabled
+      WHERE ${BUYABLE} AND COALESCE(v.price, p.price) > 0
+        AND (i->>'variantId' IS NULL OR NOT p.variants_enabled OR (v.id IS NOT NULL
+             AND (p.availability_mode = 'preorder' OR (v.quantity > 0 AND v.is_in_stock IS NOT FALSE))))
+      GROUP BY p.id, v.id ORDER BY p.id, v.id LIMIT 20`,
     [JSON.stringify(items), locale],
   )
-  return rows.map((r) => ({ ...r, price: Number(r.price) }))
+  return rows.map(({ options, ...r }) => {
+    const choice = Object.values(options ?? {}).join(' / ')
+    return { ...r, name: choice ? `${r.name} (${choice})` : r.name, price: Number(r.price) }
+  })
 }
 
 const SAME_CART_OWNER = `(lower(x.customer_email) = lower(c.customer_email) OR NULLIF(x.customer_phone, '') = c.customer_phone)`

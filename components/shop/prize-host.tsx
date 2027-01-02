@@ -36,7 +36,7 @@ export function PrizeHost({ game, adId, showing, style, icon, labels, testId, ch
 
   const page = classifyStorefrontPath(pathname)
   const { targetPages, autoOpen, delaySeconds, repeatDays } = showing
-  const here = page !== 'quiet' && (targetPages.includes('all') || targetPages.includes(page))
+  const here = page !== 'quiet' && (targetPages.includes('all') || targetPages.some((target) => target === page))
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

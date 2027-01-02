@@ -15,7 +15,7 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), 
 vi.mock('@/lib/api/rate-limit', () => ({ clientIpFromHeaders: () => '1.2.3.4', isRateLimited: async () => limited.on }))
 vi.mock('@/lib/audit-log', () => ({ auditLog: vi.fn() }))
 const user = { id: 'u', name: 'A', email: 'a@example.com', locale: 'uk' }
-vi.mock('@/lib/session', () => ({ assertPermission: async () => user, assertWritePermission: async () => user }))
+vi.mock('@/lib/session', () => ({ assertPermission: async () => user, assertWritePermission: async () => user, getShopUser: async () => user }))
 
 const live = await liveDatabase('wheel')
 
@@ -96,6 +96,21 @@ describe.skipIf(!live.available)('discount wheel on a live database', () => {
     await actions.saveWheel({ ...wheel, segments: [{ ...wheel.segments[0], promotionId: 3 }, wheel.segments[2]] })
     await pool.query('UPDATE promotions SET is_active = false WHERE id = 1')
     expect(await actions.spinWheel('uk')).toMatchObject({ repeated: true, prize: { promo: true, code: null } })
+  })
+
+  it('keeps prize codes out of the account until they are won', async () => {
+    const { getMyPromocodes } = await import('@/app/actions/customer-promos')
+    const codes = async () => (await getMyPromocodes()).map((p) => p.code)
+    await pool.query(`INSERT INTO promotions (id, type, name, discount_value, promo_code, is_active) VALUES (4, 'promocode', 'All', 5, 'FORALL', true) ON CONFLICT DO NOTHING`)
+    await actions.saveWheel({ ...wheel, segments: [wheel.segments[0], { ...wheel.segments[0], id: 'ten2' }] })
+    expect(await codes()).toContain('FORALL')
+    expect(await codes()).not.toContain('TEN')
+    await actions.spinWheel('uk')
+    expect(await codes()).toContain('TEN')
+    jar.clear()
+    expect(await codes()).not.toContain('TEN')
+    await actions.saveWheel({ ...wheel, isActive: false })
+    expect(await codes()).toContain('TEN')
   })
 
   it('runs holiday games beside the wheel: own prize, own dates, own switch', async () => {

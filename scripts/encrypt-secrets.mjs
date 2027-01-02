@@ -93,7 +93,9 @@ const isPlainSecret = (v) =>
   typeof v === 'string' && v.length > 0 && !v.startsWith(TARGET_PREFIX)
 
 async function main() {
-  const client = new Client({ connectionString: process.env.DATABASE_URL })
+  const url = process.env.DATABASE_URL ?? ''
+  // Same meaning of sslmode=require as in the app: encrypt, do not check the certificate.
+  const client = new Client({ connectionString: /[?&]sslmode=require(&|$)/.test(url) ? `${url}&uselibpqcompat=true` : url })
   await client.connect()
   let changed = 0
 

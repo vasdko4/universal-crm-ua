@@ -33,4 +33,23 @@ describe('serverMessage', () => {
     }
     expect(missing).toEqual([])
   })
+
+  it('translates what the shop writes into the history of an order', () => {
+    const files = [
+      'lib/payments/settle.ts',
+      'lib/payments/expire-pending.ts',
+      'lib/shop/order-fulfillment.ts',
+      'lib/shop/promo-usage.ts',
+      'lib/delivery/sync-tracking.ts',
+      'lib/checkbox.ts',
+    ]
+    const source = files.map((file) => readFileSync(file, 'utf8')).join('\n')
+    const wanted = /^(⚠|Оплата (получена|отклонена)|Средства|Частичный|Статус |Неоплаченный|Заказ отменён|Платёжный|Промокод .*не засч|Автознижка|Фіскальний|Чек повернення|Післяплату)/
+    const texts = [...source.matchAll(/'((?:[^'\\\n]|\\.)*)'|`([^`]*)`/g)]
+      .map((m) => (m[1] ?? m[2]).replace(/\$\{.*?\}(?![^{]*\})/g, '7'))
+      .filter((text) => wanted.test(text) && !/оплата7|\$\{/.test(text)) // pieces this pattern cuts apart
+    expect(texts.length).toBeGreaterThan(12)
+    expect(texts.filter((text) => serverMessage(text, 'uk') === serverMessage(text, 'ru'))).toEqual([])
+    expect(serverMessage('⚠ Получена оплата (50.00) по отменённому заказу. Проверьте платёж в кабинете шлюза: верните деньги или оформите заказ заново.', 'uk')).toContain('Отримано оплату (50.00)')
+  })
 })

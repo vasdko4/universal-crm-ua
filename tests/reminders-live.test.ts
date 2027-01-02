@@ -96,6 +96,22 @@ describe.skipIf(!live.available)('what the shop sends on its own', () => {
     expect(mail.sent[0].html).toContain('Shop &amp; Co')
   })
 
+  it('names the chosen variant with its own price, and leaves out a sold-out one', async () => {
+    const id = await product(3, 'Стіл')
+    await pool.query('UPDATE products SET variants_enabled = true WHERE id = $1', [id])
+    const variant = async (size: string, price: number, quantity: number) =>
+      (await pool.query(
+        `INSERT INTO product_variants (product_id, options, price, quantity, is_in_stock) VALUES ($1, $2, $3, $4, $4 > 0) RETURNING id`,
+        [id, JSON.stringify({ Розмір: size }), price, quantity],
+      )).rows[0].id
+    const line = (variantId: number) => ({ productId: id, variantId, name: '', price: 1, quantity: 1, image: null })
+    const items = [line(await variant('160 см', 250, 3)), line(await variant('200 см', 300, 0))]
+    await pool.query('UPDATE abandoned_carts SET items = $2 WHERE id = $1', [await cart(id), JSON.stringify(items)])
+    expect(await carts.remindCarts(3)).toBe(1)
+    expect(mail.sent[0].text).toContain('Стіл (160 см) — 1 шт. × 250 ₴ — 250 ₴')
+    expect(mail.sent[0].text).not.toContain('200 см')
+  })
+
   it('leaves alone a fresh cart, a buyer, a sold-out cart and who unsubscribed', async () => {
     const id = await product(3)
     await cart(id, 'fresh@example.com', 1)

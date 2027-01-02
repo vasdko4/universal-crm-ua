@@ -390,7 +390,11 @@ if (appVersion && manifest.appVersion && manifest.appVersion !== appVersion) {
   )
 }
 
-const pool = new Pool({ connectionString })
+// `sslmode=require` means "encrypt" here, as in the app itself: without the flag `pg` also
+// demands a certificate it knows, and a managed database refuses to take its own backup.
+const pool = new Pool({
+  connectionString: /[?&]sslmode=require(&|$)/.test(connectionString) ? `${connectionString}&uselibpqcompat=true` : connectionString,
+})
 const client = await pool.connect()
 try {
   // Audit A18: compare the dump's schema sha against the target DB.
