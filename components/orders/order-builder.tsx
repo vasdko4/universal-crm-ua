@@ -243,7 +243,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
                     <div className="size-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                       {item.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.image || '/placeholder.svg'} alt={item.name} className="size-full object-cover" />
+                        <img src={item.image || '/placeholder.svg'} alt={item.name} className="size-full object-contain" />
                       ) : null}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -442,7 +442,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
                   <div className="size-10 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                     {p.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.image || '/placeholder.svg'} alt={p.name} className="size-full object-cover" />
+                      <img src={p.image || '/placeholder.svg'} alt={p.name} className="size-full object-contain" />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">

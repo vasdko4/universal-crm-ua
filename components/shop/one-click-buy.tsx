@@ -301,12 +301,12 @@ function OneClickModal({
                     {variantLabel(selectedVariant)}
                   </p>
                 ) : null}
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-base font-bold text-foreground">
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                  <span className="whitespace-nowrap text-base font-bold text-foreground">
                     {formatPrice(price, product.currency, locale)}
                   </span>
                   {oldPrice && oldPrice > price ? (
-                    <span className="text-xs text-muted-foreground line-through">
+                    <span className="whitespace-nowrap text-xs text-muted-foreground line-through">
                       {formatPrice(oldPrice, product.currency, locale)}
                     </span>
                   ) : null}
@@ -323,7 +323,7 @@ function OneClickModal({
               />
             ) : null}
 
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="one-click-name">{t.nameLabel}</Label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -338,7 +338,7 @@ function OneClickModal({
                 />
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="one-click-phone">{t.phoneLabel}</Label>
               <div className="relative">
                 <Phone className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

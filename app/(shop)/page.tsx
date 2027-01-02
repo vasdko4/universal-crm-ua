@@ -459,13 +459,13 @@ export default async function HomePage() {
               >
                 {deal.product.name}
               </Link>
-              <div className="flex items-end gap-3">
+              <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
                 {deal.product.oldPrice && (
-                  <span className="text-base text-muted-foreground line-through">
+                  <span className="whitespace-nowrap text-base text-muted-foreground line-through">
                     {formatPrice(deal.product.oldPrice, deal.product.currency, locale)}
                   </span>
                 )}
-                <span className="text-2xl font-bold text-foreground lg:text-3xl">
+                <span className="whitespace-nowrap text-2xl font-bold text-foreground lg:text-3xl">
                   {formatPrice(deal.product.price, deal.product.currency, locale)}
                 </span>
               </div>
@@ -508,11 +508,11 @@ export default async function HomePage() {
               <Link href={lp(`/product/${spotlight.slug}`)}>{spotlight.name}</Link>
             </h2>
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="text-2xl font-bold lg:text-3xl">
+              <span className="whitespace-nowrap text-2xl font-bold lg:text-3xl">
                 {formatPrice(spotlight.price, spotlight.currency, locale)}
               </span>
               {spotlight.oldPrice && spotlight.oldPrice > spotlight.price && (
-                <span className="text-base line-through opacity-70">
+                <span className="whitespace-nowrap text-base line-through opacity-70">
                   {formatPrice(spotlight.oldPrice, spotlight.currency, locale)}
                 </span>
               )}

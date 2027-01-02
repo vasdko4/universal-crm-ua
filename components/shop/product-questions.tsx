@@ -53,11 +53,11 @@ export function ProductQuestions({ productId, questions }: { productId: number; 
 
       {open && (
         <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-5">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="q-name">{tp.yourName}</Label>
             <Input id="q-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={tp.yourNamePlaceholder} />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="q-body">{tp.questionLabel} *</Label>
             <Textarea id="q-body" value={question} onChange={(e) => setQuestion(e.target.value)} required rows={3} />
           </div>
