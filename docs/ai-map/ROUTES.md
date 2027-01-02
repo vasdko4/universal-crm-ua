@@ -399,7 +399,7 @@
 | getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1237](../../app/actions/products.ts#L1237) |
 | startPromImport | `assertWritePermission('import')`, `isRateLimited('prom-import-start')` | import_tasks | [actions/prom-import.ts:93](../../app/actions/prom-import.ts#L93) |
 | continuePromImport | `assertWritePermission('import')` | — | [actions/prom-import.ts:602](../../app/actions/prom-import.ts#L602) |
-| getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:1125](../../app/actions/prom-import.ts#L1125) |
+| getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:1128](../../app/actions/prom-import.ts#L1128) |
 | triggerPromSync | `assertWritePermission('products')`, `isRateLimited('prom-sync-manual')` | — | [actions/prom.ts:13](../../app/actions/prom.ts#L13) |
 | generatePromoCode | `assertWritePermission('promotions')` | — | [actions/promotions.ts:191](../../app/actions/promotions.ts#L191) |
 | getPromotions | `assertPermission('promotions')` | — | [actions/promotions.ts:199](../../app/actions/promotions.ts#L199) |
@@ -420,7 +420,7 @@
 | unsubscribe | **нет** | — | [actions/reminders.ts:51](../../app/actions/reminders.ts#L51) |
 | startRozetkaImport | `assertWritePermission('import')`, `isRateLimited('rozetka-import-start')` | import_tasks | [actions/rozetka-import.ts:71](../../app/actions/rozetka-import.ts#L71) |
 | continueRozetkaImport | `assertWritePermission('import')` | — | [actions/rozetka-import.ts:215](../../app/actions/rozetka-import.ts#L215) |
-| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:498](../../app/actions/rozetka-import.ts#L498) |
+| getUnfinishedRozetkaImports | `assertPermission('import')` | — | [actions/rozetka-import.ts:501](../../app/actions/rozetka-import.ts#L501) |
 | getStoreSettings | `assertPermission('settings')` | — | [actions/settings-store.ts:62](../../app/actions/settings-store.ts#L62) |
 | getPublicStoreSettings | **нет** | — | [actions/settings-store.ts:74](../../app/actions/settings-store.ts#L74) |
 | updateStoreSettings | `assertWritePermission('settings')` | — | [actions/settings-store.ts:292](../../app/actions/settings-store.ts#L292) |

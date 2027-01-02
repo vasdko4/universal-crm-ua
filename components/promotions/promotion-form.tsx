@@ -214,7 +214,7 @@ export function PromotionForm({
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <header className="flex items-center gap-3 border-b border-border bg-card px-6 py-4">
+      <header className="flex items-center gap-3 border-b border-border bg-card px-4 sm:px-6 py-4">
         <Link
           href="/admin/promotions"
           className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
@@ -226,7 +226,7 @@ export function PromotionForm({
           <h1 className="text-lg font-semibold text-foreground">
             {isEdit ? t.promotions.formTitleEdit : t.promotions.formTitleNew}
           </h1>
-          <p className="text-sm text-muted-foreground">{t.promotions.formSubtitle}</p>
+          <p className="hidden text-sm text-muted-foreground sm:block">{t.promotions.formSubtitle}</p>
         </div>
         <button
           form="promo-form"
@@ -252,7 +252,7 @@ export function PromotionForm({
               {t.promotions.sectionMainInfo}
             </h2>
 
-            <div className="mb-4 grid grid-cols-2 gap-3">
+            <div className="mb-4 grid gap-3 min-[420px]:grid-cols-2">
               <TypeCard
                 active={type === 'promocode'}
                 icon={<Ticket className="size-5" />}
@@ -282,7 +282,7 @@ export function PromotionForm({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 min-[420px]:grid-cols-2">
               <div>
                 <label className={labelClass}>{t.promotions.discountTypeLabel}</label>
                 <div className="flex rounded-lg border border-border bg-muted p-1">
@@ -457,7 +457,7 @@ export function PromotionForm({
               <CalendarDays className="size-4 text-violet-600 dark:text-violet-300" />
               {t.promotions.sectionDates}
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 min-[420px]:grid-cols-2">
               <div>
                 <label className={labelClass} htmlFor="promo-start">
                   {t.promotions.startDateLabel}

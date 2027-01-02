@@ -710,9 +710,10 @@ async function runImportBatch(taskId: number) {
   for (const item of batch) {
     try {
       // Speedup: check if product already exists BEFORE fetching from Prom.ua.
-      // Existing products skip the RU page (fallback only) — halves requests.
+      // Existing products skip the RU page — halves requests — once their
+      // Russian name came: the first time Prom.ua may not have answered.
       const [alreadyExists] = await db
-        .select({ id: products.id })
+        .select({ nameUk: products.nameUk, nameRu: products.nameRu })
         .from(products)
         .where(and(eq(products.promId, item.id), isNull(products.deletedAt)))
         .limit(1)
@@ -724,7 +725,8 @@ async function runImportBatch(taskId: number) {
       }
       // Same politeness delay as the discovery loop / original scrape script.
       await new Promise((r) => setTimeout(r, 400))
-      const detailed = await fetchProductDetailed(state.origin, item, !!alreadyExists)
+      const hasRussian = Boolean(alreadyExists?.nameRu) && alreadyExists.nameRu !== alreadyExists.nameUk
+      const detailed = await fetchProductDetailed(state.origin, item, hasRussian)
       if (!detailed.ok) {
         throw new Error(`не вдалося завантажити сторінку товару (${detailed.reason}: ${detailed.url})`)
       }
@@ -900,7 +902,8 @@ async function runImportBatch(taskId: number) {
         // product has none yet — a title edited by hand in admin must
         // survive re-imports.
         feedTitleUk: existing[0]?.feedTitleUk || trimFeedTitle(p.nameUk),
-        feedTitleRu: existing[0]?.feedTitleRu || trimFeedTitle(p.nameRu),
+        feedTitleRu:
+          current?.feedTitleRu && current.feedTitleRu !== current.feedTitleUk ? current.feedTitleRu : trimFeedTitle(p.nameRu),
         slug,
         descriptionUk: p.descriptionUk || null,
         descriptionRu: ru(p.descriptionRu, current?.descriptionRu),

@@ -299,7 +299,7 @@ async function runImportBatch(taskId: number) {
     try {
       const sku = rozetkaSku(item.id)
       const [already] = await db
-        .select({ id: products.id })
+        .select({ nameUk: products.nameUk, nameRu: products.nameRu })
         .from(products)
         .where(and(eq(products.sku, sku), isNull(products.deletedAt)))
         .limit(1)
@@ -308,7 +308,9 @@ async function runImportBatch(taskId: number) {
         continue
       }
       await new Promise((r) => setTimeout(r, 400))
-      const detailed = await fetchRozetkaProductDetailed(item, !!already)
+      // Russian texts are asked for again until they come: the first time Rozetka may not have answered.
+      const hasRussian = Boolean(already?.nameRu) && already.nameRu !== already.nameUk
+      const detailed = await fetchRozetkaProductDetailed(item, hasRussian)
       if (!detailed.ok) {
         throw new Error(`не вдалося завантажити сторінку товару (${detailed.reason}: ${detailed.url})`)
       }
@@ -351,7 +353,8 @@ async function runImportBatch(taskId: number) {
         nameUk: p.nameUk || null,
         nameRu: ru(p.nameRu, current?.nameRu),
         feedTitleUk: current?.feedTitleUk || trimFeedTitle(p.nameUk),
-        feedTitleRu: current?.feedTitleRu || trimFeedTitle(p.nameRu),
+        feedTitleRu:
+          current?.feedTitleRu && current.feedTitleRu !== current.feedTitleUk ? current.feedTitleRu : trimFeedTitle(p.nameRu),
         slug,
         // The description is its own request: when it fails, the stored text stays.
         descriptionUk: p.descriptionUk || current?.descriptionUk || null,

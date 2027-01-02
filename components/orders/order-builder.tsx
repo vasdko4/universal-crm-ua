@@ -411,7 +411,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
 
       {/* Product search dialog */}
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-lg">
           <DialogHeader>
             <DialogTitle>{t.addItem}</DialogTitle>
           </DialogHeader>

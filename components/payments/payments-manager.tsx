@@ -487,7 +487,7 @@ export function PaymentsManager({
 
       {/* Create payment dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{t.payments.newPaymentTitle}</DialogTitle>
             <DialogDescription>{t.payments.newPaymentDesc}</DialogDescription>
@@ -599,7 +599,7 @@ export function PaymentsManager({
 
       {/* Refund dialog */}
       <Dialog open={refunding !== null} onOpenChange={(open) => !open && setRefunding(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t.payments.refundDialogTitle}</DialogTitle>
             <DialogDescription>

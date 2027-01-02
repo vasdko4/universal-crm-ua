@@ -1513,6 +1513,13 @@ body:has([data-admin-theme='midnight']) {
   --info: oklch(0.74 0.11 250);
 }
 
+/* An iPhone zooms the page in when a field with smaller letters is pressed. */
+@media (max-width: 767px) {
+  body:has([data-admin-theme]) :is(input, select, textarea) {
+    font-size: 1rem;
+  }
+}
+
 /* Yellow and red as text of the admin: readable on their own pale plates too. */
 @layer utilities {
   :where(body:has([data-admin-theme])) .text-warning:where(:not(svg)) {

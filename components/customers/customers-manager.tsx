@@ -420,7 +420,7 @@ export function CustomersManager({
 
       {/* Диалог добавления тега */}
       <Dialog open={!!tagTarget} onOpenChange={(o) => !o && setTagTarget(null)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{t.addTagTitle}</DialogTitle>
           </DialogHeader>
