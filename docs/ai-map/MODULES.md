@@ -6,12 +6,12 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11735 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 16 | 11754 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4922 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
+| [auth](#auth) | 36 | 4923 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2989 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
-| [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
+| [payments](#payments) | 28 | 5789 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 26 | 3668 | 121 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, shared, db, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3920 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, shared, ui, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1197 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
@@ -55,6 +55,7 @@
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
 | [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 8217 | 1 |  |
+| [admin/stock-names.ts](../../lib/i18n/admin/stock-names.ts) | 19 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2137 | 2 |  |
@@ -123,7 +124,7 @@
 | [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 131 | 1 |  |
 | [auth/verify-email-form.tsx](../../components/shop/auth/verify-email-form.tsx) | 92 | 1 |  |
 | [components/staff-2fa-card.tsx](../../components/staff-2fa-card.tsx) | 239 | 1 |  |
-| [users/users-manager.tsx](../../components/users/users-manager.tsx) | 641 | 5 |  |
+| [users/users-manager.tsx](../../components/users/users-manager.tsx) | 642 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
 | [lib/auth.ts](../../lib/auth.ts) | 448 | 6 |  |
@@ -270,7 +271,7 @@
 | [callback/route.ts](../../app/api/payments/monobank/callback/route.ts) | 84 | 2 |  |
 | [callback/route.ts](../../app/api/payments/wayforpay/callback/route.ts) | 144 | 4 |  |
 | [payments/gateways-tab.tsx](../../components/payments/gateways-tab.tsx) | 283 | 6 |  |
-| [payments/payment-methods-tab.tsx](../../components/payments/payment-methods-tab.tsx) | 310 | 4 |  |
+| [payments/payment-methods-tab.tsx](../../components/payments/payment-methods-tab.tsx) | 311 | 4 |  |
 | [payments/payments-manager.tsx](../../components/payments/payments-manager.tsx) | 681 | 5 |  |
 | [payments/pending-refund.ts](../../components/payments/pending-refund.ts) | 16 | 1 |  |
 | [settings/checkbox-tab.tsx](../../components/settings/checkbox-tab.tsx) | 154 | 1 |  |

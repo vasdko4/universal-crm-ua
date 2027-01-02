@@ -57,6 +57,7 @@ import {
 } from '@/app/actions/users'
 import type { Role } from '@/lib/db/schema'
 import { useAdminI18n } from '@/lib/i18n/admin/context'
+import { stockName } from '@/lib/i18n/admin/stock-names'
 import type { AdminDictionary } from '@/lib/i18n/admin/dictionaries'
 import { cn } from '@/lib/utils'
 
@@ -132,13 +133,13 @@ function UsersTab({
   currentUserId: string
   t: AdminDictionary['users']
 }) {
-  const { isAdmin } = useAdminI18n()
+  const { isAdmin, locale } = useAdminI18n()
   const [pending, startTransition] = useAdminTransition()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'manager' })
 
-  const roleName = (code: string) => roles.find((r) => r.code === code)?.name ?? code
+  const roleName = (code: string) => stockName(roles.find((r) => r.code === code)?.name ?? code, locale)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -228,7 +229,7 @@ function UsersTab({
                 <SelectContent>
                   {roles.map((r) => (
                     <SelectItem key={r.id} value={r.code}>
-                      {r.name}
+                      {stockName(r.name, locale)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -298,7 +299,7 @@ function UserRow({
   isSelf: boolean
   t: AdminDictionary['users']
 }) {
-  const { isAdmin } = useAdminI18n()
+  const { isAdmin, locale } = useAdminI18n()
   const [pending, startTransition] = useAdminTransition()
 
   return (
@@ -332,7 +333,7 @@ function UserRow({
                 <SelectContent>
                   {roles.map((r) => (
                     <SelectItem key={r.id} value={r.code}>
-                      {r.name}
+                      {stockName(r.name, locale)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -359,7 +360,7 @@ function UserRow({
           <SelectContent>
             {roles.map((r) => (
               <SelectItem key={r.id} value={r.code}>
-                {r.name}
+                {stockName(r.name, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -411,7 +412,7 @@ function UserRow({
 }
 
 function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) {
-  const { isAdmin } = useAdminI18n()
+  const { isAdmin, locale } = useAdminI18n()
   const [pending, startTransition] = useAdminTransition()
   const [editing, setEditing] = useState<Role | null>(null)
   const [creating, setCreating] = useState(false)
@@ -448,7 +449,7 @@ function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) 
                       {role.code === 'admin' ? <KeyRound className="size-4" /> : <Shield className="size-4" />}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{role.name}</p>
+                      <p className="truncate font-medium text-foreground">{stockName(role.name, locale)}</p>
                       <p className="font-mono text-[11px] text-muted-foreground">{role.code}</p>
                     </div>
                   </div>
@@ -457,7 +458,7 @@ function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) 
                   </Badge>
                 </div>
                 {role.description && (
-                  <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{role.description}</p>
+                  <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{stockName(role.description, locale)}</p>
                 )}
                 <p className="mt-auto pt-4 text-xs text-muted-foreground">
                   {t.accessCountLabel}{' '}
@@ -477,7 +478,7 @@ function RolesTab({ roles, t }: { roles: Role[]; t: AdminDictionary['users'] }) 
                       className="text-muted-foreground hover:text-destructive"
                       disabled={pending}
                       onClick={() => {
-                        if (!confirm(t.deleteRoleConfirm.replace('{name}', role.name))) return
+                        if (!confirm(t.deleteRoleConfirm.replace('{name}', stockName(role.name, locale)))) return
                         startTransition(async () => {
                           const res = await deleteRole(role.id)
                           if (res.success) toast.success(t.toastRoleDeleted)
