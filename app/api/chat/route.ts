@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { secureCookies } from '@/lib/secure-cookies'
 import { csrfCheck } from '@/lib/api/csrf'
 import { fail, ok, readJson } from '@/lib/api/helpers'
 import { clientIp, isRateLimited, isRateLimitedHot } from '@/lib/api/rate-limit'
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
     ;(await cookies()).set(COOKIE, created.token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
+      secure: secureCookies(),
       path: '/api/chat',
       maxAge: 60 * 60 * 24 * 90,
     })

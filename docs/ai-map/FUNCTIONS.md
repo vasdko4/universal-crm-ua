@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2934. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2935. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -275,18 +275,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| cookieSecret | 31 | function | 1 |  |
-| consumeCode | 47 | function | 3 | Checks a code against the user's active secret and burns it, so the same code is never accepted twice. |
-| **getStaffTwoFactorState** | 83 | function | 2 |  |
-| setTwoFactorCookie | 114 | function | 2 |  |
-| **beginStaffTwoFactor** | 129 | function | 1 |  |
-| **confirmStaffTwoFactor** | 173 | function | 1 |  |
-| **disableStaffTwoFactor** | 206 | function | 1 |  |
-| **verifyStaffTwoFactorLogin** | 236 | function | 1 |  |
-| **clearStaffTwoFactorCookie** | 258 | function | 1 |  |
-| **currentUserRequiresTwoFactor** | 263 | function | 1 |  |
-| **regenerateRecoveryCodes** | 278 | function | 1 | Replaces all recovery codes. |
-| **setStaffTwoFactorRequired** | 303 | function | 1 | Owner switch: staff without 2FA only get the page where they can enable it. |
+| cookieSecret | 32 | function | 1 |  |
+| consumeCode | 48 | function | 3 | Checks a code against the user's active secret and burns it, so the same code is never accepted twice. |
+| **getStaffTwoFactorState** | 84 | function | 2 |  |
+| setTwoFactorCookie | 115 | function | 2 |  |
+| **beginStaffTwoFactor** | 130 | function | 1 |  |
+| **confirmStaffTwoFactor** | 174 | function | 1 |  |
+| **disableStaffTwoFactor** | 207 | function | 1 |  |
+| **verifyStaffTwoFactorLogin** | 237 | function | 1 |  |
+| **clearStaffTwoFactorCookie** | 259 | function | 1 |  |
+| **currentUserRequiresTwoFactor** | 264 | function | 1 |  |
+| **regenerateRecoveryCodes** | 279 | function | 1 | Replaces all recovery codes. |
+| **setStaffTwoFactorRequired** | 304 | function | 1 | Owner switch: staff without 2FA only get the page where they can enable it. |
 
 ### app/actions/users.ts
 
@@ -419,12 +419,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **trustedAuthProxies** | 42 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
-| readGoogleCreds | 70 | function | 1 |  |
-| emailOf | 101 | function | 1 |  |
-| buildAuth | 104 | function | 2 |  |
-| **getAuth** | 430 | function | 10 |  |
-| **invalidateAuthCache** | 445 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
+| **trustedAuthProxies** | 43 | function | 1 | Proxies Better Auth may trust when resolving the client IP from forwarded headers. |
+| readGoogleCreds | 71 | function | 1 |  |
+| emailOf | 102 | function | 1 |  |
+| buildAuth | 105 | function | 2 |  |
+| **getAuth** | 431 | function | 10 |  |
+| **invalidateAuthCache** | 446 | function | 1 | Called after settings are saved in the admin center so new Google keys apply without waiting for the TTL or a server restart. |
 
 ### lib/permissions.ts
 
@@ -2444,12 +2444,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **toPromo** | 44 | function | 3 |  |
-| **promosOf** | 51 | function | 5 |  |
-| **promoOptions** | 61 | function | 2 | Promo codes an admin can put up as a prize. |
-| visitorToken | 78 | function | 1 |  |
-| **drawLimited** | 95 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
-| **drawPrize** | 105 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
+| **toPromo** | 45 | function | 3 |  |
+| **promosOf** | 52 | function | 5 |  |
+| **promoOptions** | 62 | function | 2 | Promo codes an admin can put up as a prize. |
+| visitorToken | 79 | function | 1 |  |
+| **drawLimited** | 96 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
+| **drawPrize** | 106 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
 
 ### lib/shop/promo-dates.ts
 
@@ -3146,11 +3146,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| currentThread | 17 | function | 2 |  |
-| field | 22 | function | 1 |  |
-| fresh | 25 | function | 1 | One person's letters: a CDN told to "cache everything" must not keep them. |
-| **GET** | 32 | route-handler | 0 | New messages of this visitor's conversation; the window asks every few seconds. |
-| **POST** | 41 | route-handler | 0 |  |
+| currentThread | 18 | function | 2 |  |
+| field | 23 | function | 1 |  |
+| fresh | 26 | function | 1 | One person's letters: a CDN told to "cache everything" must not keep them. |
+| **GET** | 33 | route-handler | 0 | New messages of this visitor's conversation; the window asks every few seconds. |
+| **POST** | 42 | route-handler | 0 |  |
 
 ### app/api/telegram/chat/route.ts
 
@@ -3811,34 +3811,34 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| needsVariantChoice | 66 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
-| localizedProductName | 70 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
-| cancelUnpaidCheckout | 79 | function | 1 | Online order whose gateway invoice could not be created. |
-| setGuestAccessCookie | 96 | function | 1 |  |
-| guestTokenFromCookie | 112 | function | 1 |  |
-| issueGuestAccessToken | 125 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| isSameShopper | 136 | function | 2 | An idempotency key only repeats the shopper's own submit. |
-| canAccessGuestOrder | 141 | function | 2 |  |
-| actionClientIp | 153 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 160 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 185 | function | 1 |  |
-| getBaseUrl | 195 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 209 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 300 | function | 1 |  |
-| buildIdempotentCheckoutResult | 341 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 395 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1031 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1349 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1359 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1377 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1474 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1478 | function | 4 |  |
-| **getMyOrderSummary** | 1531 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1548 | function | 2 |  |
-| resolveFeedbackProductId | 1576 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1593 | function | 2 |  |
-| **submitQuestion** | 1637 | function | 2 |  |
-| isFeedbackRateLimited | 1668 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 67 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 71 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 80 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 97 | function | 1 |  |
+| guestTokenFromCookie | 113 | function | 1 |  |
+| issueGuestAccessToken | 126 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| isSameShopper | 137 | function | 2 | An idempotency key only repeats the shopper's own submit. |
+| canAccessGuestOrder | 142 | function | 2 |  |
+| actionClientIp | 154 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 161 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 186 | function | 1 |  |
+| getBaseUrl | 196 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 210 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 301 | function | 1 |  |
+| buildIdempotentCheckoutResult | 342 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 396 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1032 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1350 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1360 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1378 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1475 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1479 | function | 4 |  |
+| **getMyOrderSummary** | 1532 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1549 | function | 2 |  |
+| resolveFeedbackProductId | 1577 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1594 | function | 2 |  |
+| **submitQuestion** | 1638 | function | 2 |  |
+| isFeedbackRateLimited | 1669 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/attention/page.tsx
 
@@ -6672,6 +6672,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **normalizePem** | 5 | function | 1 | Rebuilds the line breaks of a PEM key. |
+
+### lib/secure-cookies.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **secureCookies** | 5 | function | 5 | Whether cookies may carry "secure". |
 
 ### lib/stale-version.ts
 

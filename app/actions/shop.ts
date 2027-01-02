@@ -1,5 +1,6 @@
 'use server'
 
+import { secureCookies } from '@/lib/secure-cookies'
 import { markPreorderLines, shopPreorderDays } from '@/lib/shop/preorder-lines'
 import { cookies, headers } from 'next/headers'
 import { and, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
@@ -96,7 +97,7 @@ const LAST_ORDER_COOKIE = 'pf_last_order'
 async function setGuestAccessCookie(token: string) {
   try {
     const jar = await cookies()
-    const secure = process.env.NODE_ENV === 'production'
+    const secure = secureCookies()
     jar.set(LAST_ORDER_COOKIE, token, {
       path: '/',
       maxAge: 60 * 60 * 2, // 2 hours

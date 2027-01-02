@@ -8,8 +8,8 @@
 |---|--:|--:|--:|---|---|
 | [i18n](#i18n) | 15 | 11720 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4920 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
-| [security](#security) | 25 | 2975 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
+| [auth](#auth) | 36 | 4922 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
+| [security](#security) | 25 | 2982 | 129 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 24 | 3438 | 102 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
@@ -17,14 +17,14 @@
 | [rozetka](#rozetka) | 2 | 1206 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
-| [promotions](#promotions) | 52 | 9921 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
+| [promotions](#promotions) | 52 | 9922 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2408 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, design и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4362 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
-| [chat](#chat) | 16 | 1369 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
+| [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5804 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
-| [orders](#orders) | 32 | 7428 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
+| [orders](#orders) | 32 | 7429 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
 | [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2247 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 6 |
 | [content](#content) | 21 | 3412 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
@@ -36,7 +36,7 @@
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 16951 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 21 | 669 | 52 | — | i18n |
+| [shared](#shared) | 22 | 676 | 53 | — | i18n |
 
 ## i18n
 
@@ -105,7 +105,7 @@
 | [login/page.tsx](../../app/%28shop%29/account/login/page.tsx) | 41 | 2 |  |
 | [register/page.tsx](../../app/%28shop%29/account/register/page.tsx) | 38 | 2 |  |
 | [actions/shop-auth.ts](../../app/actions/shop-auth.ts) | 598 | 18 |  |
-| [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 326 | 12 |  |
+| [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts) | 327 | 12 |  |
 | [actions/users.ts](../../app/actions/users.ts) | 316 | 10 |  |
 | [access-denied/page.tsx](../../app/admin/access-denied/page.tsx) | 49 | 2 |  |
 | [security/page.tsx](../../app/admin/security/page.tsx) | 29 | 1 |  |
@@ -126,7 +126,7 @@
 | [users/users-manager.tsx](../../components/users/users-manager.tsx) | 641 | 5 |  |
 | [lib/auth-client.ts](../../lib/auth-client.ts) | 10 | 0 |  |
 | [lib/auth-rate-limit-storage.ts](../../lib/auth-rate-limit-storage.ts) | 30 | 0 |  |
-| [lib/auth.ts](../../lib/auth.ts) | 447 | 6 |  |
+| [lib/auth.ts](../../lib/auth.ts) | 448 | 6 |  |
 | [lib/permissions.ts](../../lib/permissions.ts) | 232 | 8 |  |
 | [lib/session.ts](../../lib/session.ts) | 458 | 24 |  |
 | [shop/auth-emails.ts](../../lib/shop/auth-emails.ts) | 111 | 3 | Branded transactional emails that carry a one-time code: password-recovery OTP and email-verification code. |
@@ -170,7 +170,7 @@
 | [security/page-limit.ts](../../lib/security/page-limit.ts) | 45 | 2 |  |
 | [security/search-bot.ts](../../lib/security/search-bot.ts) | 50 | 3 |  |
 | [shop/sanitize.ts](../../lib/shop/sanitize.ts) | 60 | 4 |  |
-| [proxy.ts](../../proxy.ts) | 233 | 6 |  |
+| [proxy.ts](../../proxy.ts) | 240 | 6 |  |
 | [scripts/encrypt-secrets.mjs](../../scripts/encrypt-secrets.mjs) | 201 | 7 | One-time migration: encrypt plaintext integration secrets already stored in the database (AES-256-GCM, see lib/secrets.ts). |
 | [scripts/refresh-cloudflare-ips.mjs](../../scripts/refresh-cloudflare-ips.mjs) | 86 | 3 | Refresh lib/net/cloudflare-ips.ts from Cloudflare's published lists. |
 
@@ -485,7 +485,7 @@
 | [shop/modal-ad-rules.ts](../../lib/shop/modal-ad-rules.ts) | 114 | 7 |  |
 | [shop/modal-ad-storage.ts](../../lib/shop/modal-ad-storage.ts) | 76 | 4 |  |
 | [shop/modal-ad-themes.ts](../../lib/shop/modal-ad-themes.ts) | 22 | 1 | Visual themes for the storefront modal-ad popup. |
-| [shop/prize-draw.ts](../../lib/shop/prize-draw.ts) | 157 | 6 |  |
+| [shop/prize-draw.ts](../../lib/shop/prize-draw.ts) | 158 | 6 |  |
 | [shop/promo-dates.ts](../../lib/shop/promo-dates.ts) | 32 | 1 | Kyiv day boundaries for promo date ranges. |
 | [shop/promo-usage.ts](../../lib/shop/promo-usage.ts) | 706 | 20 |  |
 | [shop/wheel-looks.ts](../../lib/shop/wheel-looks.ts) | 180 | 2 |  |
@@ -618,7 +618,7 @@
 | [actions/chat.ts](../../app/actions/chat.ts) | 136 | 14 |  |
 | [chat/page.tsx](../../app/admin/chat/page.tsx) | 14 | 1 |  |
 | [chat/route.ts](../../app/api/admin/chat/route.ts) | 24 | 2 |  |
-| [chat/route.ts](../../app/api/chat/route.ts) | 79 | 5 |  |
+| [chat/route.ts](../../app/api/chat/route.ts) | 80 | 5 |  |
 | [chat/route.ts](../../app/api/telegram/chat/route.ts) | 26 | 1 |  |
 | [chat/chat-alert.tsx](../../components/chat/chat-alert.tsx) | 45 | 1 |  |
 | [chat/chat-manager.tsx](../../components/chat/chat-manager.tsx) | 229 | 1 |  |
@@ -718,7 +718,7 @@
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 298 | 2 |  |
 | [actions/orders.ts](../../app/actions/orders.ts) | 997 | 13 |  |
-| [actions/shop.ts](../../app/actions/shop.ts) | 1670 | 28 |  |
+| [actions/shop.ts](../../app/actions/shop.ts) | 1671 | 28 |  |
 | [attention/page.tsx](../../app/admin/attention/page.tsx) | 70 | 1 |  |
 | [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 29 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 11 | 1 |  |
@@ -1259,6 +1259,7 @@
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |
 | [lib/keep-alive.ts](../../lib/keep-alive.ts) | 16 | 1 |  |
 | [lib/pem.ts](../../lib/pem.ts) | 13 | 1 | Rebuilds the line breaks of a PEM key. |
+| [lib/secure-cookies.ts](../../lib/secure-cookies.ts) | 7 | 1 | Whether cookies may carry "secure". |
 | [lib/stale-version.ts](../../lib/stale-version.ts) | 34 | 4 | A page of the previous version is open: getting a current copy of it. |
 | [lib/text.ts](../../lib/text.ts) | 108 | 10 | Linear string helpers — no backtracking regex (Sonar S8786). |
 | [lib/tracking-codes.ts](../../lib/tracking-codes.ts) | 5 | 1 | What the owner pastes for Search Console: the code itself or the whole meta tag. |

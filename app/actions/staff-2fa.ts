@@ -1,5 +1,6 @@
 'use server'
 
+import { secureCookies } from '@/lib/secure-cookies'
 import { cookies, headers } from 'next/headers'
 import { pool } from '@/lib/db'
 import {
@@ -120,7 +121,7 @@ async function setTwoFactorCookie(userId: string) {
     sameSite: 'lax',
     // Same rule as the session cookie (lib/auth.ts): over plain http the browser
     // drops a secure cookie, and the code would be asked for again and again.
-    secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
+    secure: secureCookies(),
     path: '/',
     maxAge: MAX_AGE,
   })
