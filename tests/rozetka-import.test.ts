@@ -123,6 +123,11 @@ describe('parseListingHtml', () => {
 })
 
 describe('parseProductHtml', () => {
+  it('keeps the description after an apostrophe', () => {
+    const page = (tag: string) => parseProductHtml(`<head>${tag}</head><h1>М'яч</h1>`, 1)?.metaDescriptionUk
+    expect(page(`<meta name="description" content="М'яч футбольний, п'ять розмірів">`)).toBe("М'яч футбольний, п'ять розмірів")
+    expect(page(`<meta name='description' content='Стіл "Лофт"'>`)).toBe('Стіл "Лофт"')
+  })
   it('parses JSON-LD, old price, gallery, breadcrumbs, characteristics', () => {
     const p = parseProductHtml(PRODUCT_HTML, 649133879)
     expect(p).not.toBeNull()

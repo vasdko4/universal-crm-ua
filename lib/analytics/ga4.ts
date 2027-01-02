@@ -14,6 +14,7 @@
 
 import { pool } from '@/lib/db'
 import { fetchWithTimeout } from '@/lib/http'
+import { adsItemId } from '@/lib/shop/ads-item-id'
 import { reportError } from '@/lib/server-errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 
@@ -92,7 +93,8 @@ export async function reportGa4Purchase(orderReference: string): Promise<void> {
     const order = orderRes.rows[0]
     if (!order) return
     const itemsRes = await pool.query(
-      `SELECT COALESCE(sku, 'id-' || product_id::text) AS sku,
+      `SELECT product_id,
+              variant_id,
               name,
               quantity,
               price
@@ -109,7 +111,7 @@ export async function reportGa4Purchase(orderReference: string): Promise<void> {
       value,
       currency: String(order.currency ?? 'UAH'),
       items: itemsRes.rows.map((r) => ({
-        itemId: String(r.sku ?? ''),
+        itemId: adsItemId(r.product_id ?? 0, r.variant_id),
         itemName: String(r.name ?? '').slice(0, 200),
         quantity: Number(r.quantity) || 1,
         price: Number(r.price) || 0,

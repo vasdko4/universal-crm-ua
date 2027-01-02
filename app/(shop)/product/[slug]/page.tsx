@@ -367,7 +367,7 @@ export default async function ProductPage({
           gaId={gaId}
           name={product.name}
           price={product.price}
-          sku={product.sku}
+          variantId={(product.variants.find((v) => v.inStock) ?? product.variants[0])?.id}
           currency={product.currency}
         />
         <nav className="mb-3 hidden flex-wrap items-center gap-y-1 text-xs text-muted-foreground lg:mb-6 lg:flex lg:text-sm">

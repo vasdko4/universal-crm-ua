@@ -1,4 +1,4 @@
-import { localizedPath, type Locale } from '@/lib/i18n/config'
+import { localizedPath, stripLocalePrefix, type Locale } from '@/lib/i18n/config'
 import type { HomeHeroSlide } from '@/lib/store-settings'
 
 export type HeroSlide = {
@@ -105,6 +105,13 @@ export function defaultHeroSlides(locale: Locale, catalogCta: string): HeroSlide
   ]
 }
 
+/** A page of the shop in the visitor's language or a full address; anything else is a typing mistake. */
+function slideLink(typed: string | undefined, locale: Locale): string | null {
+  const href = typed?.trim() ?? ''
+  if (/^\/(?![/\\])/.test(href)) return localizedPath(stripLocalePrefix(href), locale)
+  return /^https?:\/\/[^\s]+$/i.test(href) ? href : null
+}
+
 /** Overlay admin-edited slide copy/images on the built-in carousel. */
 export function resolveHeroSlides(
   locale: Locale,
@@ -128,7 +135,7 @@ export function resolveHeroSlides(
       text: pick(loc?.text, d.text),
       cta: pick(loc?.cta, d.cta),
       image: pick(s.image, d.image),
-      href: pick(s.href, d.href),
+      href: slideLink(s.href, locale) ?? d.href,
     }
   })
 }

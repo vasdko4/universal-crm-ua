@@ -418,13 +418,18 @@ export function stripPromMarketplaceCopy(text: string): string {
   return stripTrailingChars(s, '|:·•, \t').trim()
 }
 
+/** The text ends at the quote it began with: an apostrophe inside ("м'яч") belongs to it. */
+export function metaDescription(html: string): string {
+  const match = html.match(/<meta[^>]+name=["']description["'][^>]*content=(?:"([^"]*)"|'([^']*)')/i)
+  return decodeHtmlEntities(match?.[1] ?? match?.[2] ?? '').trim()
+}
+
 /** Pulls the rendered `<title>` and `<meta name="description">` out of a fetched product page. */
 function extractHeadMeta(html: string): { title: string; description: string } {
   const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/)
-  const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)["']/)
   return {
     title: stripPromMarketplaceCopy(titleMatch ? decodeHtmlEntities(titleMatch[1]).trim() : ''),
-    description: stripPromMarketplaceCopy(descMatch ? decodeHtmlEntities(descMatch[1]).trim() : ''),
+    description: stripPromMarketplaceCopy(metaDescription(html)),
   }
 }
 

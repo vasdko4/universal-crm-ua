@@ -889,6 +889,8 @@ export type AdminDictionary = {
     heroTextLabel: string
     heroButtonLabel: string
     heroButtonHint: string
+    heroLinkLabel: string
+    heroLinkHint: string
     heroImageLabel: string
     heroImageHint: string
     benefitsTitle: string
@@ -3612,6 +3614,8 @@ const uk: AdminDictionary = {
     heroTextLabel: 'Опис',
     heroButtonLabel: 'Текст кнопки',
     heroButtonHint: 'Кнопка завжди веде до каталогу.',
+    heroLinkLabel: 'Куди веде кнопка',
+    heroLinkHint: 'Сторінка магазину, наприклад /category/krisla, або повна адреса з https://. Порожньо — каталог.',
     heroImageLabel: 'Картинка hero-блоку',
     heroImageHint:
       'Завантажте зображення з пристрою або вставте посилання. Порожньо — стандартна картинка. Спільна для обох мов, рекомендоване співвідношення 4:3.',
@@ -6378,6 +6382,8 @@ const ru: AdminDictionary = {
     heroTextLabel: 'Описание',
     heroButtonLabel: 'Текст кнопки',
     heroButtonHint: 'Кнопка всегда ведёт в каталог.',
+    heroLinkLabel: 'Куда ведёт кнопка',
+    heroLinkHint: 'Страница магазина, например /category/kresla, или полный адрес с https://. Пусто — каталог.',
     heroImageLabel: 'Картинка hero-блока',
     heroImageHint:
       'Загрузите изображение с устройства или вставьте ссылку. Пусто — стандартная картинка. Общая для обоих языков, рекомендуемое соотношение 4:3.',

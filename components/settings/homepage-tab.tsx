@@ -164,6 +164,16 @@ export function HomepageSection({ data, setData, t }: SectionProps) {
               onChange={(e) => patchSlideLocale(i, { cta: e.target.value })}
             />
           </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={`slide-link-${i}`}>{t.heroLinkLabel}</Label>
+            <Input
+              id={`slide-link-${i}`}
+              value={slide.href}
+              placeholder="/catalog"
+              onChange={(e) => patchSlide(i, { href: e.target.value })}
+            />
+            <p className="text-xs text-muted-foreground">{t.heroLinkHint}</p>
+          </div>
         </div>
       ))}
 

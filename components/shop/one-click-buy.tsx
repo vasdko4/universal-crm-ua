@@ -257,7 +257,7 @@ function OneClickModal({
                     name: product.name,
                     price,
                     quantity: 1,
-                    sku: selectedVariant?.sku ?? product.sku,
+                    variantId: selectedVariant?.id,
                   },
                 ]}
                 enhancedConversions={gads.enhancedConversionsEnabled ?? false}

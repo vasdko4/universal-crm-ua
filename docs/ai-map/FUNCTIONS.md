@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2973. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2977. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8215 | function | 62 |  |
+| **getAdminDictionary** | 8221 | function | 62 |  |
 
 ### lib/i18n/admin/stock-names.ts
 
@@ -66,8 +66,8 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 8 |  |
-| **localizedPath** | 23 | function | 89 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
-| **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
+| **localizedPath** | 23 | function | 90 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **stripLocalePrefix** | 30 | function | 8 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
 | **ownMeta** | 76 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
@@ -1566,11 +1566,12 @@
 | cutPromCta | 373 | function | 1 | Drop Prom.ua marketplace leftovers from &lt;title> / meta description. |
 | splitTitleParts | 382 | function | 1 |  |
 | **stripPromMarketplaceCopy** | 400 | function | 2 |  |
-| extractHeadMeta | 422 | function | 1 | Pulls the rendered `&lt;title>` and `&lt;meta name="description">` out of a fetched product page. |
-| **productPath** | 432 | function | 1 | Product path as used on listing pages, e.g. |
-| **fetchProduct** | 444 | function | 0 |  |
-| **fetchProductDetailed** | 452 | function | 2 | Same as fetchProduct but returns the failure reason for logging. |
-| **slugify** | 513 | function | 2 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
+| **metaDescription** | 422 | function | 2 | The text ends at the quote it began with: an apostrophe inside ("м'яч") belongs to it. |
+| extractHeadMeta | 428 | function | 1 | Pulls the rendered `&lt;title>` and `&lt;meta name="description">` out of a fetched product page. |
+| **productPath** | 437 | function | 1 | Product path as used on listing pages, e.g. |
+| **fetchProduct** | 449 | function | 0 |  |
+| **fetchProductDetailed** | 457 | function | 2 | Same as fetchProduct but returns the failure reason for logging. |
+| **slugify** | 518 | function | 2 | Ukrainian-aware slugify, matching scripts/prom-import-v2.mjs so re-imports stay consistent. |
 
 ### lib/prom-import/size-families.ts
 
@@ -1694,20 +1695,20 @@
 | **parseCharacteristics** | 287 | function | 2 | Characteristics from dt/dd pairs or name/value list items. |
 | htmlPrice | 305 | function | 1 |  |
 | **parseProductHtml** | 317 | function | 1 | Parse one product page (either language) into the shared shape. |
-| apiUrl | 397 | function | 3 |  |
-| fetchJson | 402 | function | 3 |  |
-| dataRecord | 427 | function | 3 |  |
-| **parseSearchApiResponse** | 433 | function | 1 | Goods ids + pagination from one search API response. |
-| **availabilityFromApi** | 448 | function | 1 |  |
-| **parseProductApiMain** | 469 | function | 1 | product-api get-main payload (one language). |
-| **parseProductApiDescription** | 499 | function | 1 | product-api get-goods-description payload -> description HTML. |
-| **parseProductApiCharacteristics** | 505 | function | 1 | product-api get-characteristic payload -> name/value pairs. |
-| fetchProductApiMain | 526 | function | 2 |  |
-| **resolveRozetkaSellerId** | 534 | function | 1 | Numeric seller_id for one known product id (slug alone does not resolve). |
-| **sellerIdFromUrl** | 539 | function | 1 | Explicit ?seller_id=&lt;id> on the seller URL, when the admin added it. |
-| **fetchSellerProductIdsViaApi** | 560 | function | 1 | All product ids of a seller via the search API (ids only; details come from product-api). |
-| fetchRozetkaProductViaApi | 591 | function | 1 | One product via product-api in both locales; null when API fails. |
-| **fetchRozetkaProductDetailed** | 649 | function | 1 | Fetches one product (uk + ru): JSON API first, storefront HTML as fallback. |
+| apiUrl | 394 | function | 3 |  |
+| fetchJson | 399 | function | 3 |  |
+| dataRecord | 424 | function | 3 |  |
+| **parseSearchApiResponse** | 430 | function | 1 | Goods ids + pagination from one search API response. |
+| **availabilityFromApi** | 445 | function | 1 |  |
+| **parseProductApiMain** | 466 | function | 1 | product-api get-main payload (one language). |
+| **parseProductApiDescription** | 496 | function | 1 | product-api get-goods-description payload -> description HTML. |
+| **parseProductApiCharacteristics** | 502 | function | 1 | product-api get-characteristic payload -> name/value pairs. |
+| fetchProductApiMain | 523 | function | 2 |  |
+| **resolveRozetkaSellerId** | 531 | function | 1 | Numeric seller_id for one known product id (slug alone does not resolve). |
+| **sellerIdFromUrl** | 536 | function | 1 | Explicit ?seller_id=&lt;id> on the seller URL, when the admin added it. |
+| **fetchSellerProductIdsViaApi** | 557 | function | 1 | All product ids of a seller via the search API (ids only; details come from product-api). |
+| fetchRozetkaProductViaApi | 588 | function | 1 | One product via product-api in both locales; null when API fails. |
+| **fetchRozetkaProductDetailed** | 646 | function | 1 | Fetches one product (uk + ru): JSON API first, storefront HTML as fallback. |
 
 ## analytics — Аналитика и реклама
 
@@ -1826,23 +1827,24 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isValidAdsId | 15 | function | 2 |  |
-| isValidGaId | 16 | function | 8 |  |
-| **GoogleTag** | 37 | component | 1 | Loads the gtag.js snippet once and configures Google Ads conversion tracking and/or GA4 (Google Analytics), whichever are enabled in Настро… |
-| pageTypeFor | 85 | function | 1 | Best-effort mapping from a storefront path to the dynamic-remarketing page type Google Ads expects. |
-| **pageViewParams** | 95 | function | 1 | One page_view carries both the path and the remarketing type: two events counted every page twice. |
-| **GoogleAnalyticsPageview** | 103 | component | 1 | GA4's own `config` call only reports a page_view for the very first load; client-side route changes (this is a SPA) need a manual page_view… |
-| fireGtagEvent | 123 | function | 5 |  |
-| ecommParams | 132 | function | 7 | Dynamic remarketing parameters, sent as extra fields alongside the normal GA4/Ads event params. |
-| **trackViewItem** | 141 | function | 1 | GA4 recommended e-commerce event: fired once per product page view. |
-| **trackAddToCart** | 154 | function | 1 | GA4 recommended e-commerce event: fired whenever an item is added to cart. |
-| **trackBeginCheckout** | 175 | function | 1 | GA4 recommended e-commerce event: fired once when the checkout page is first opened with a non-empty cart/buy-now item. |
-| ga4Items | 191 | function | 3 | Shared GA4 item mapping used by the e-commerce events below. |
-| **trackAddShippingInfo** | 205 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the shipping step is complete (delivery method chosen + branch/ci… |
-| **trackAddPaymentInfo** | 233 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the visitor explicitly picks a payment method. |
-| normalizeEmail | 260 | function | 1 | Normalizes email/phone the way Google Ads Enhanced Conversions requires before hashing: lowercase + trim for email, digits-only E.164-ish f… |
-| normalizePhone | 263 | function | 1 |  |
-| **GoogleAdsPurchase** | 280 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
+| isValidAdsId | 16 | function | 2 |  |
+| isValidGaId | 17 | function | 8 |  |
+| itemId | 21 | function | 7 |  |
+| **GoogleTag** | 40 | component | 1 | Loads the gtag.js snippet once and configures Google Ads conversion tracking and/or GA4 (Google Analytics), whichever are enabled in Настро… |
+| pageTypeFor | 88 | function | 1 | Best-effort mapping from a storefront path to the dynamic-remarketing page type Google Ads expects. |
+| **pageViewParams** | 98 | function | 1 | One page_view carries both the path and the remarketing type: two events counted every page twice. |
+| **GoogleAnalyticsPageview** | 106 | component | 1 | GA4's own `config` call only reports a page_view for the very first load; client-side route changes (this is a SPA) need a manual page_view… |
+| fireGtagEvent | 126 | function | 5 |  |
+| ecommParams | 135 | function | 7 | Dynamic remarketing parameters, sent as extra fields alongside the normal GA4/Ads event params. |
+| **trackViewItem** | 144 | function | 1 | GA4 recommended e-commerce event: fired once per product page view. |
+| **trackAddToCart** | 157 | function | 1 | GA4 recommended e-commerce event: fired whenever an item is added to cart. |
+| **trackBeginCheckout** | 178 | function | 1 | GA4 recommended e-commerce event: fired once when the checkout page is first opened with a non-empty cart/buy-now item. |
+| ga4Items | 194 | function | 3 | Shared GA4 item mapping used by the e-commerce events below. |
+| **trackAddShippingInfo** | 208 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the shipping step is complete (delivery method chosen + branch/ci… |
+| **trackAddPaymentInfo** | 236 | function | 1 | GA4 recommended e-commerce event: fired once per checkout-page visit when the visitor explicitly picks a payment method. |
+| normalizeEmail | 263 | function | 1 | Normalizes email/phone the way Google Ads Enhanced Conversions requires before hashing: lowercase + trim for email, digits-only E.164-ish f… |
+| normalizePhone | 266 | function | 1 |  |
+| **GoogleAdsPurchase** | 283 | component | 3 | Fires the Google Ads purchase conversion and, if configured, the GA4 `purchase` event on the order confirmation page. |
 
 ### components/statistics/bestsellers-list.tsx
 
@@ -1921,10 +1923,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **buildGa4PurchasePayload** | 37 | function | 1 |  |
-| **readGa4Creds** | 61 | function | 1 |  |
-| **browserCounts** | 69 | function | 1 | True when the storefront tag reports purchases to this property itself. |
-| **reportGa4Purchase** | 80 | function | 2 | Sends a server-side GA4 `purchase` for a paid order (matched by orderNumber). |
+| **buildGa4PurchasePayload** | 38 | function | 1 |  |
+| **readGa4Creds** | 62 | function | 1 |  |
+| **browserCounts** | 70 | function | 1 | True when the storefront tag reports purchases to this property itself. |
+| **reportGa4Purchase** | 81 | function | 2 | Sends a server-side GA4 `purchase` for a paid order (matched by orderNumber). |
 
 ### lib/analytics/roas.ts
 
@@ -2081,18 +2083,18 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| toAbsolute | 7 | function | 1 |  |
-| **escapeXml** | 53 | function | 3 |  |
-| **htmlToPlainText** | 72 | function | 3 | Feed descriptions must be plain text — admin copy is rich HTML. |
-| **priceTag** | 80 | function | 3 |  |
-| **formatShippingPrice** | 89 | function | 2 | Google requires `g:shipping > g:price` as `80.00 UAH`. |
-| **formatShippingWeightKg** | 101 | function | 1 |  |
-| **normalizeGtin** | 107 | function | 3 | GTIN/EAN/UPC: 8, 12, 13 or 14 digits after stripping punctuation. |
-| **variantColorSize** | 117 | function | 1 |  |
-| variantLive | 150 | function | 1 |  |
-| **expandFeedOffers** | 155 | function | 1 | One Merchant row per purchasable offer (parent, or each in-stock variant). |
-| **buildItemXml** | 218 | function | 1 |  |
-| **buildMerchantRss** | 293 | function | 1 |  |
+| toAbsolute | 8 | function | 1 |  |
+| **escapeXml** | 54 | function | 3 |  |
+| **htmlToPlainText** | 73 | function | 3 | Feed descriptions must be plain text — admin copy is rich HTML. |
+| **priceTag** | 81 | function | 3 |  |
+| **formatShippingPrice** | 90 | function | 2 | Google requires `g:shipping > g:price` as `80.00 UAH`. |
+| **formatShippingWeightKg** | 102 | function | 1 |  |
+| **normalizeGtin** | 108 | function | 3 | GTIN/EAN/UPC: 8, 12, 13 or 14 digits after stripping punctuation. |
+| **variantColorSize** | 118 | function | 1 |  |
+| variantLive | 151 | function | 1 |  |
+| **expandFeedOffers** | 156 | function | 1 | One Merchant row per purchasable offer (parent, or each in-stock variant). |
+| **buildItemXml** | 219 | function | 1 |  |
+| **buildMerchantRss** | 294 | function | 1 |  |
 
 ## promotions — Акции и промокоды
 
@@ -2907,11 +2909,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 72 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 92 | component | 1 |  |
-| OwnerNote | 1730 | component | 1 |  |
-| SectionHeader | 1734 | component | 1 |  |
-| Field | 1758 | component | 1 |  |
-| OptionCard | 1783 | component | 1 |  |
-| OrderSuccess | 1824 | component | 1 |  |
+| OwnerNote | 1731 | component | 1 |  |
+| SectionHeader | 1735 | component | 1 |  |
+| Field | 1759 | component | 1 |  |
+| OptionCard | 1784 | component | 1 |  |
+| OrderSuccess | 1825 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -5867,6 +5869,12 @@
 | **actionFailed** | 5 | function | 6 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | **authCallFailed** | 8 | function | 4 | The same for the Better Auth client, which answers with `{ error }`. |
 
+### lib/shop/ads-item-id.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **adsItemId** | 5 | function | 3 | One id of a product for Google: the feed of Merchant Center and every event of the shop must name it alike, or remarketing cannot find the… |
+
 ### lib/shop/arcade/bright-games.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -5989,7 +5997,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **defaultHeroSlides** | 20 | function | 1 |  |
-| **resolveHeroSlides** | 109 | function | 2 | Overlay admin-edited slide copy/images on the built-in carousel. |
+| slideLink | 109 | function | 1 | A page of the shop in the visitor's language or a full address; anything else is a typing mistake. |
+| **resolveHeroSlides** | 116 | function | 2 | Overlay admin-edited slide copy/images on the built-in carousel. |
 
 ### lib/shop/home-layout.ts
 
@@ -6737,7 +6746,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **decodeHtmlEntities** | 6 | function | 6 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
+| **decodeHtmlEntities** | 6 | function | 7 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
 | fromCode | 19 | function | 1 |  |
 
 ### lib/import-characteristics.ts
