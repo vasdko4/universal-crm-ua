@@ -1493,13 +1493,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sourceFileBase** | 13 | function | 1 | File name (without extension) made from the source address: importing the same photo again gives the same file, not a copy. |
-| **processImportedImage** | 36 | function | 1 | Marketplace photos often carry wide white margins (a narrow sofa centred on a tall white canvas), so in a square card/gallery the product l… |
-| fingerprint | 81 | function | 1 |  |
-| samePicture | 92 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
-| currentPhotos | 103 | function | 1 | Photos the product already has. |
-| **downloadImageLocally** | 129 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
-| **downloadImagesLocally** | 225 | function | 2 | Download multiple images, preserving order. |
+| **sourceFileBase** | 15 | function | 1 | File name (without extension) made from the source address: importing the same photo again gives the same file, not a copy. |
+| **processImportedImage** | 38 | function | 1 | Marketplace photos often carry wide white margins (a narrow sofa centred on a tall white canvas), so in a square card/gallery the product l… |
+| fingerprint | 88 | function | 1 |  |
+| samePicture | 99 | function | 1 | Same picture up to re-compression (stored photos are WebP of the original). |
+| currentPhotos | 110 | function | 1 | Photos the product already has. |
+| **downloadImageLocally** | 136 | function | 1 | Download a remote image, convert to WebP, and store it in the configured photo storage (local disk / Vercel Blob / S3 bucket — lib/storage.… |
+| **downloadImagesLocally** | 228 | function | 2 | Download multiple images, preserving order. |
 
 ### lib/prom-import/hygiene.ts
 
@@ -2609,17 +2609,17 @@
 | sendNewOrderCustomerEmail | 435 | function | 2 | One channel of the new-order notification. |
 | sendNewOrderAdminEmail | 470 | function | 2 |  |
 | sendNewOrderTelegram | 495 | function | 2 |  |
-| sendShippedOrderEmail | 517 | function | 2 |  |
-| sendDeliveryStatusEmail | 551 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
-| **notifyNewOrder** | 586 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
-| sendNewOrderNotifications | 590 | function | 1 |  |
-| normalizeOrder | 621 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
-| normalizeItem | 645 | function | 1 |  |
-| **notifyShippedOrder** | 650 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
-| sendShippedNotification | 654 | function | 1 |  |
-| sendOutboxRow | 670 | function | 1 |  |
-| reapStaleOutboxClaims | 710 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
-| **processNotificationOutbox** | 748 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
+| sendShippedOrderEmail | 519 | function | 2 |  |
+| sendDeliveryStatusEmail | 553 | function | 1 | Delivery-status email for a Nova Poshta status change (kind 'delivery-status', sent by the outbox worker — see lib/delivery/sync-tracking.t… |
+| **notifyNewOrder** | 588 | function | 4 | Fire-and-forget notifications for a newly placed order: confirmation email to the customer, alert email + Telegram message to the admin. |
+| sendNewOrderNotifications | 592 | function | 1 |  |
+| normalizeOrder | 623 | function | 1 | pg snake_case rows -> camelCase shape expected by the message builders. |
+| normalizeItem | 647 | function | 1 |  |
+| **notifyShippedOrder** | 652 | function | 1 | Email the customer when a TTN appears (admin entered it or NP sync). |
+| sendShippedNotification | 656 | function | 1 |  |
+| sendOutboxRow | 672 | function | 1 |  |
+| reapStaleOutboxClaims | 712 | function | 1 | Reaper for claims stuck in 'sending': a worker that dies between the atomic claim and the final status UPDATE (deploy restart, OOM, the not… |
+| **processNotificationOutbox** | 750 | function | 1 | Retry worker for notification_outbox (cron job 'notification-retry'). |
 
 ### lib/order-messages.ts
 
@@ -6006,7 +6006,7 @@
 | **readShopPhoto** | 10 | function | 2 | Bytes of a photo kept by the shop: on its disk, in its bucket or in Vercel Blob. |
 | measure | 17 | function | 1 | A failure throws, so it is not remembered. |
 | **photoFrame** | 28 | function | 1 | Shape of the big photo on the product page, so that it is neither cut much nor framed by empty stripes. |
-| **sharePhoto** | 33 | function | 1 | Picture of a product link in a messenger; null for a photo that lies on somebody else's site. |
+| **sharePhoto** | 33 | function | 2 | Picture of a product link in a messenger; null for a photo that lies on somebody else's site. |
 
 ### lib/shop/preorder-lines.ts
 

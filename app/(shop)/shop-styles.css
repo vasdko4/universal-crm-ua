@@ -225,6 +225,12 @@ body:has([data-style='minimal']) {
   & .tpl-head-link {
     flex-shrink: 0;
   }
+  /* A long heading in wide letters and its link do not fit one line of the narrowest phones. */
+  @media (max-width: 359px) {
+    & .tpl-head {
+      flex-wrap: wrap;
+    }
+  }
 
   /* --- product grids: whole rows on every width --- */
   & .product-grid,
