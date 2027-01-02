@@ -56,8 +56,8 @@ const BOT_PATTERNS: Array<{ re: RegExp; name: string }> = [
   // Scripted HTTP clients — not browsers, and none of them matches the
   // generic fallback below.
   { re: /curl|python-requests|python-urllib|go-http-client|axios|postmanruntime|okhttp/i, name: 'Scripted HTTP client' },
-  // Generic crawler tokens — keep last, they are broad.
-  { re: /bot|crawl|spider|scrape|scanner|monitor|checker|fetcher|preview/i, name: 'Other bot' },
+  // Generic crawler tokens — keep last, they are broad. Cubot makes phones.
+  { re: /(?<!\bcu)bot|crawl|spider|scrape|scanner|monitor|checker|fetcher|preview/i, name: 'Other bot' },
 ]
 
 export function detectBot(userAgent: string | null | undefined): { isBot: boolean; name: string | null } {
