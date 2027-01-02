@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2958. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2959. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1493,7 +1493,7 @@
 | findSizeFamily | 576 | function | 1 | The product that already holds the sizes of this listing. |
 | **continuePromImport** | 602 | function | 1 | Processes the next small batch of a Prom.ua import job. |
 | runImportBatch | 629 | function | 1 |  |
-| **getUnfinishedPromImports** | 1128 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
+| **getUnfinishedPromImports** | 1117 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
 
 ### app/actions/prom.ts
 
@@ -1663,7 +1663,7 @@
 | ensureCategoryPath | 202 | function | 1 |  |
 | **continueRozetkaImport** | 215 | function | 1 | Processes the next small batch. |
 | runImportBatch | 239 | function | 1 |  |
-| **getUnfinishedRozetkaImports** | 501 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
+| **getUnfinishedRozetkaImports** | 489 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
 
 ### lib/rozetka-import/scraper.ts
 
@@ -6691,6 +6691,12 @@
 |---|--:|---|--:|---|
 | **decodeHtmlEntities** | 6 | function | 6 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity li… |
 | fromCode | 19 | function | 1 |  |
+
+### lib/import-characteristics.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **replaceCharacteristics** | 11 | function | 2 | Puts the characteristics an import brought in place of the old ones. |
 
 ### lib/import-loop.ts
 

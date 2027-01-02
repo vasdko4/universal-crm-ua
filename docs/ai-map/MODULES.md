@@ -13,14 +13,14 @@
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 26 | 3668 | 121 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, shared, db, i18n, settings и ещё 6 |
-| [prom](#prom) | 18 | 3931 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
-| [rozetka](#rozetka) | 2 | 1209 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
+| [prom](#prom) | 18 | 3920 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, shared, ui, catalog, settings и ещё 9 |
+| [rozetka](#rozetka) | 2 | 1197 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9934 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2410 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, storefront, shared и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
-| [cart](#cart) | 15 | 4362 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
+| [cart](#cart) | 15 | 4363 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1790 | 108 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5807 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
@@ -32,11 +32,11 @@
 | [catalog](#catalog) | 70 | 12652 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4651 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 70 | 15320 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 70 | 15321 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
-| [shared](#shared) | 23 | 713 | 56 | — | i18n |
+| [shared](#shared) | 24 | 732 | 57 | product_characteristics | i18n, db |
 
 ## i18n
 
@@ -181,7 +181,7 @@
 - Читает: schema_migrations
 - Пишет: schema_migrations
 - Зависит от: system, cron, auth, security, media, shared, devops
-- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, delivery, cron, setup, design, reviews, security, media, prom, rozetka, settings, admin, feeds, staff-bot
+- Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, delivery, cron, setup, design, reviews, security, media, prom, rozetka, settings, admin, feeds, staff-bot, shared
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -333,12 +333,12 @@
 
 - Читает: categories, import_tasks, product_category, product_characteristics, product_variants, products, store_settings
 - Пишет: categories, import_tasks, product_category, product_characteristics, product_variants, products, store_settings
-- Зависит от: security, db, ui, shared, catalog, settings, auth, storefront, cron, feeds, system, payments, i18n, media, orders
+- Зависит от: security, db, shared, ui, catalog, settings, auth, storefront, cron, feeds, system, payments, i18n, media, orders
 - Используется в: catalog, cron, media, rozetka, settings
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/prom-import.ts](../../app/actions/prom-import.ts) | 1136 | 17 |  |
+| [actions/prom-import.ts](../../app/actions/prom-import.ts) | 1125 | 17 |  |
 | [actions/prom.ts](../../app/actions/prom.ts) | 29 | 1 |  |
 | [prom-sync/route.ts](../../app/api/cron/prom-sync/route.ts) | 62 | 1 |  |
 | [settings/prom-tab.tsx](../../components/settings/prom-tab.tsx) | 212 | 1 |  |
@@ -362,13 +362,13 @@
 **Rozetka: импорт товаров продавца.** Скрапер публичной страницы товаров продавца Rozetka: листинг с пагинацией, JSON-LD товара, фото, характеристики.
 
 - Читает: categories, import_tasks, product_category, products
-- Пишет: categories, import_tasks, product_category, product_characteristics, products
-- Зависит от: db, catalog, prom, security, auth, feeds, shared
+- Пишет: categories, import_tasks, product_category, products
+- Зависит от: db, catalog, prom, security, shared, auth, feeds
 - Используется в: catalog
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 509 | 6 |  |
+| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 497 | 6 |  |
 | [rozetka-import/scraper.ts](../../lib/rozetka-import/scraper.ts) | 700 | 34 | Imports a Rozetka seller's products |
 
 ## analytics
@@ -561,7 +561,7 @@
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [cart/page.tsx](../../app/%28shop%29/cart/page.tsx) | 38 | 2 |  |
-| [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 144 | 3 |  |
+| [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 145 | 3 |  |
 | [actions/abandoned-carts.ts](../../app/actions/abandoned-carts.ts) | 193 | 4 |  |
 | [actions/cart.ts](../../app/actions/cart.ts) | 76 | 1 |  |
 | [abandoned-carts/page.tsx](../../app/admin/abandoned-carts/page.tsx) | 16 | 1 |  |
@@ -1046,7 +1046,7 @@
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
-| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2597 | 0 |  |
+| [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2598 | 0 |  |
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
@@ -1240,7 +1240,8 @@
 
 **Общие утилиты.** Мелкие помощники без привязки к домену.
 
-- Зависит от: i18n
+- Пишет: product_characteristics
+- Зависит от: i18n, db
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, delivery, cron, setup, db, design, reviews, security, media, prom, rozetka, settings, admin, feeds, staff-bot, ui
 
 | Файл | Строк | Функций | Описание |
@@ -1259,6 +1260,7 @@
 | [hooks/use-client-only.ts](../../lib/hooks/use-client-only.ts) | 33 | 3 |  |
 | [hooks/use-hide-on-scroll.ts](../../lib/hooks/use-hide-on-scroll.ts) | 49 | 1 |  |
 | [lib/html-entities.ts](../../lib/html-entities.ts) | 26 | 2 | Decode the HTML entities that show up in Prom.ua titles / product names (`&#x27;`, `&#39;`, `&amp;`, …) without pulling in a full entity library. |
+| [lib/import-characteristics.ts](../../lib/import-characteristics.ts) | 19 | 1 |  |
 | [lib/import-loop.ts](../../lib/import-loop.ts) | 31 | 2 |  |
 | [lib/keep-alive.ts](../../lib/keep-alive.ts) | 16 | 1 |  |
 | [lib/pem.ts](../../lib/pem.ts) | 13 | 1 | Rebuilds the line breaks of a PEM key. |
