@@ -154,6 +154,22 @@ export async function saveUserAddress(
         ],
       )
     } else {
+      // "Save the address" ticked again at the checkout must not add a copy.
+      const same = await client.query(
+        `SELECT id FROM "user_addresses"
+          WHERE user_id = $1 AND first_name = $2 AND COALESCE(last_name, '') = COALESCE($3, '') AND phone = $4
+            AND delivery_method = $5 AND COALESCE(city, '') = COALESCE($6, '') AND COALESCE(branch, '') = COALESCE($7, '')
+            AND COALESCE(post_index, '') = COALESCE($8, '') AND ($9::text IS NULL OR label = $9)
+          ORDER BY id LIMIT 1`,
+        [user.id, input.firstName.trim(), input.lastName ?? null, phone, method, input.city ?? null, input.branch ?? null, input.postIndex ?? null, input.label ?? null],
+      )
+      if (same.rows[0]) {
+        const sameId = Number(same.rows[0].id)
+        if (makeDefault) await client.query(`UPDATE "user_addresses" SET is_default = true WHERE id = $1`, [sameId])
+        await client.query('COMMIT')
+        revalidatePath('/account/addresses')
+        return { ok: true, id: sameId }
+      }
       // First address for a user becomes the default automatically.
       const countRes = await client.query(
         `SELECT COUNT(*)::int AS c FROM "user_addresses" WHERE user_id = $1`,
