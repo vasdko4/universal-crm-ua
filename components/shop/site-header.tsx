@@ -210,9 +210,7 @@ export function SiteHeader({
           )}
         </Link>
         <SearchBox
-          leadingIcon={faviconUrl ?? logoUrl}
-          leadingIconHref={lp('/')}
-          leadingIconAlt={storeName}
+          brand={faviconUrl || logoUrl ? { name: storeName, faviconUrl: faviconUrl ?? null, logoUrl } : undefined}
         />
       </div>
       </div>

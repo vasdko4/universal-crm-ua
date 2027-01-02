@@ -110,7 +110,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         openCartAfterAdd={settings?.openCartAfterAdd ?? true}
         preorderDays={preorderTerm(design.shop.pdPreorderDays)}
       >
-        <PhotoFillProvider on={layout?.card === 'room'}>
+        <PhotoFillProvider mode={template.style === 'classic' ? 'plain' : layout?.card === 'room' ? 'room' : 'blur'}>
         <FavoritesProvider>
           <AuthDialogProvider googleEnabled={googleAuthEnabled}>
           {design.css && <style dangerouslySetInnerHTML={{ __html: design.css }} />}

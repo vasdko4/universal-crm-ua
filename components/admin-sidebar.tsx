@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
-import { Store, LogOut, ChevronDown, ShieldCheck, X } from 'lucide-react'
+import { LogOut, ChevronDown, ShieldCheck, X } from 'lucide-react'
+import { StoreMark } from '@/components/store-mark'
 import { clearStaffTwoFactorCookie } from '@/app/actions/staff-2fa'
 import { NAV_SECTIONS, hasPermission, isOwner } from '@/lib/permissions'
 import { authClient } from '@/lib/auth-client'
@@ -49,12 +50,14 @@ export function AdminSidebar({
   user,
   storeName,
   logoUrl,
+  faviconUrl,
   mobileOpen = false,
   onMobileClose,
 }: {
   user: SidebarUser
   storeName: string
   logoUrl: string | null
+  faviconUrl: string | null
   /** Mobile drawer state, owned by AdminShell (header menu button). */
   mobileOpen?: boolean
   onMobileClose?: () => void
@@ -137,14 +140,7 @@ export function AdminSidebar({
   // alone are unreadable there).
   const logoBlock = (showLabels: boolean) => (
     <>
-      <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-sidebar-primary text-sidebar">
-        {logoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- admin logo may be off-allowlist
-          <img src={logoUrl} alt={storeName} width={32} height={32} className="size-full object-cover" />
-        ) : (
-          <Store className="size-5" />
-        )}
-      </div>
+      <StoreMark name={storeName} faviconUrl={faviconUrl} logoUrl={logoUrl} />
       <div className={showLabels ? 'min-w-0' : 'hidden md:block'}>
         <p className="line-clamp-1 text-sm font-semibold leading-tight">{storeName}</p>
         <p className="text-xs text-sidebar-muted">{dict.sidebar.adminCenter}</p>

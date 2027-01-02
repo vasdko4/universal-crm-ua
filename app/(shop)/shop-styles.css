@@ -671,6 +671,11 @@ body:has([data-style='minimal']) {
       justify-content: space-between;
       gap: 1.75rem 1.25rem;
     }
+    /* A few circles are larger and stand together instead of being lost in a wide row. */
+    & .tpl-cats:not(:has(> :nth-child(6))) {
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 12rem));
+      justify-content: space-evenly;
+    }
     & .tpl-benefits {
       gap: 1.25rem;
     }
@@ -1059,6 +1064,24 @@ body:has([data-style='minimal']) {
   & .tpl-cat-label svg {
     display: none;
   }
+  /* A few categories fill the width instead of leaving an empty column. */
+  @media (max-width: 1023.98px) {
+    & .tpl-cats:not(:has(> :nth-child(7))) {
+      grid-auto-columns: calc((100% - 1rem) / 3);
+    }
+    & .tpl-cats:not(:has(> :nth-child(5))) {
+      grid-auto-columns: calc((100% - 0.5rem) / 2);
+    }
+    & .tpl-cats:not(:has(> :nth-child(5))) .tpl-cat-media {
+      aspect-ratio: 3 / 2;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    & .tpl-cats:not(:has(> :nth-child(5))) {
+      grid-template-rows: auto;
+      grid-auto-columns: calc((100% - 1.5rem) / 4);
+    }
+  }
 
   & .product-grid,
   & .grid:has(> .tpl-card) {
@@ -1267,7 +1290,7 @@ body:has([data-style='minimal']) {
     display: grid;
     margin: 0;
     padding: 0;
-    gap: 0;
+    gap: 0 1rem;
     overflow: visible;
   }
   & .tpl-cat {
@@ -2000,6 +2023,36 @@ body:has([data-style='minimal']) {
   }
 }
 
+/* A whole photo lies on a blurred copy of itself (ShopPhoto), so its tile has no white stripes. */
+img.tpl-fill.tpl-fill.tpl-fill {
+  object-fit: fill;
+  filter: blur(10px);
+  transform: scale(1.15);
+
+  &[data-shape='near'] {
+    display: none;
+  }
+  &[data-shape='wide'] ~ img {
+    padding: 0;
+  }
+}
+
+/* The logo in dark paint gets a light plate on a dark header and the other way round; the colour of
+   the header text tells which one it is. */
+span.tpl-logo-plate[data-tone] {
+  --plate: oklch(from currentColor 0.99 0 0 / clamp(0, (l - 0.6) * 1000, 1));
+  border-radius: 0.25rem;
+  background: var(--plate);
+  box-shadow: 0 0 0 0.125rem var(--plate);
+
+  @media (min-width: 1024px) {
+    box-shadow: 0 0 0 0.3rem var(--plate);
+  }
+}
+span.tpl-logo-plate[data-tone='light'] {
+  --plate: oklch(from currentColor 0.22 0 0 / clamp(0, (0.6 - l) * 1000, 1));
+}
+
 /* Photos of rooms: /api/photo cuts them to the tile and clears a white background (ShopPhoto). */
 [data-card='room'] {
   --photo-radius: 1rem;
@@ -2008,17 +2061,11 @@ body:has([data-style='minimal']) {
     object-fit: cover;
     padding: 0;
   }
-  /* A photo the server could not prepare lies whole on a blurred copy of itself. */
-  & .tpl-fill.tpl-fill {
-    object-fit: fill;
-    filter: blur(8px);
-    transform: scale(1.06);
-  }
-  & .tpl-fill.tpl-fill[data-shape='tall'] {
-    opacity: 0.3;
-  }
-  & .tpl-fill.tpl-fill[data-shape='near'] ~ img {
+  & .tpl-fill[data-shape='near'] ~ img {
     object-fit: cover;
+  }
+  & .tpl-fill[data-shape='tall'] {
+    opacity: 0.3;
   }
   /* Seen only behind goods cut out of their white background. */
   & .tpl-card-media,

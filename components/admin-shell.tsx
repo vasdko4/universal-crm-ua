@@ -17,12 +17,14 @@ export function AdminShell({
   user,
   storeName,
   logoUrl,
+  faviconUrl,
   adminTheme,
   children,
 }: {
   user: SidebarUser
   storeName: string
   logoUrl: string | null
+  faviconUrl: string | null
   adminTheme: string
   children: ReactNode
 }) {
@@ -34,6 +36,7 @@ export function AdminShell({
         user={user}
         storeName={storeName}
         logoUrl={logoUrl}
+        faviconUrl={faviconUrl}
         mobileOpen={mobileNavOpen}
         onMobileClose={() => setMobileNavOpen(false)}
       />

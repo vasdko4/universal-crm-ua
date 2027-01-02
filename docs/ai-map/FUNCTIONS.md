@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2920. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2923. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -4684,7 +4684,7 @@
 |---|--:|---|--:|---|
 | isPromCdn | 4 | function | 2 |  |
 | proxyPromPath | 9 | function | 4 |  |
-| **isProxiedMedia** | 26 | function | 37 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
+| **isProxiedMedia** | 26 | function | 36 | True when `&lt;Image>` must skip the optimizer: a query string on `/api/media`, or a host it does not know. |
 | **cardThumbUrl** | 42 | function | 1 | The 400px copy stored next to an imported photo, on the local disk or in the S3 bucket (which has no optimizer, so a card would load the or… |
 | **storefrontMediaUrl** | 52 | function | 5 | Serve Prom.ua photos from our origin so JSON-LD / Merchant Center / OG don't advertise a marketplace CDN. |
 | **promMediaPath** | 68 | function | 3 | Listing/gallery `&lt;Image>` src. |
@@ -5095,8 +5095,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| fetcher | 28 | function | 1 |  |
-| **SearchBox** | 34 | component | 3 |  |
+| fetcher | 29 | function | 1 |  |
+| **SearchBox** | 35 | component | 3 |  |
 
 ### components/shop/use-catalog-view.ts
 
@@ -5663,6 +5663,13 @@
 | needsChoice | 24 | function | 1 |  |
 | **FrequentlyBoughtTogether** | 36 | component | 1 | "Frequently bought together" bundle builder (Amazon-style): the current product plus real co-purchase add-ons, each toggleable. |
 
+### components/shop/header-logo.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| readTone | 10 | function | 1 |  |
+| **HeaderLogo** | 25 | component | 1 | The shop's logo. Dark paint on a dark header (or light on a light one) gets a plate, see `data-tone` in shop-styles.css. |
+
 ### components/shop/home-hero-carousel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -5737,10 +5744,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhotoFillProvider** | 13 | component | 1 | Card layout "room": photos of interiors, so a white rest of the tile would look like a broken frame. |
-| **photoShape** | 18 | function | 1 | How the photo sits in its tile; both are width to height. |
-| PhotoFill | 27 | component | 1 | The same photo, tiny and blurred, behind the whole one: the tile is full and nothing of the goods is cut. |
-| **ShopPhoto** | 57 | component | 5 | Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its edges, goods on white have a clear backgro… |
+| **PhotoFillProvider** | 13 | component | 1 |  |
+| **photoShape** | 18 | function | 2 | How the photo sits in its tile; both are width to height. |
+| **ShopPhoto** | 46 | component | 5 | Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its edges, goods on white have a clear backgro… |
 
 ### components/shop/profile-form.tsx
 
@@ -5783,7 +5789,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StyledHeader** | 20 | component | 1 | Storefront header of every template except classic (see SiteHeader); the arrangements are described in lib/shop/template-layouts.ts. |
+| **StyledHeader** | 19 | component | 1 | Storefront header of every template except classic (see SiteHeader); the arrangements are described in lib/shop/template-layouts.ts. |
 
 ### lib/shop/action-failed.ts
 
@@ -5983,9 +5989,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **isPhotoFrame** | 5 | function | 1 |  |
-| **nearestFrame** | 10 | function | 1 | The frame that cuts the least of a photo with these proportions. |
-| **framedPhotoUrl** | 19 | function | 1 | Address of the photo fitted to a frame, or null for a file the shop does not keep itself. |
+| **isPhotoFit** | 7 | function | 1 |  |
+| **nearestFrame** | 12 | function | 1 | The frame that cuts the least of a photo with these proportions. |
+| **framedPhotoUrl** | 21 | function | 1 | Address of the photo fitted to a frame, or null for a file the shop does not keep itself. |
 
 ### lib/shop/photo-source.ts
 
@@ -6157,6 +6163,12 @@
 | **getTemplate** | 840 | function | 14 | Resolve a template preset by id, falling back to "classic". |
 | **isDarkTemplate** | 845 | function | 1 | Dark palettes switch Tailwind's `dark:` colours on (see globals.css). |
 
+### lib/shop/tone.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **toneOf** | 4 | function | 1 | Tone of RGBA pixels. Null for a picture with its own background and for paint that is seen on any colour. |
+
 ## admin — Админка: каркас
 
 ### app/admin/[...slug]/page.tsx
@@ -6204,8 +6216,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadCollapsed | 31 | function | 1 |  |
-| **AdminSidebar** | 48 | component | 1 |  |
+| loadCollapsed | 32 | function | 1 |  |
+| **AdminSidebar** | 49 | component | 1 |  |
 
 ### components/admin/bulk-action-drawer.tsx
 
@@ -6244,6 +6256,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **useAdminHotkeys** | 12 | hook | 2 | Global keyboard shortcuts for admin list pages: `/` focuses search, `n` opens the "new item" page, `Escape` triggers the page's escape hand… |
+
+### components/store-mark.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **StoreMark** | 19 | component | 2 | The square sign of the shop (admin menu, search field of a phone): its favicon, a square logo, or the first letter of the name. |
 
 ### lib/admin/admin-themes.ts
 
@@ -6663,7 +6681,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cn** | 4 | function | 153 |  |
+| **cn** | 4 | function | 154 |  |
 
 ### lib/uuid.ts
 

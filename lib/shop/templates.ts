@@ -127,7 +127,7 @@ export const TEMPLATES: TemplatePreset[] = [
     swatches: {
       bg: 'oklch(0.985 0.014 80)',
       card: 'oklch(1 0.003 80)',
-      primary: 'oklch(0.56 0.16 40)',
+      primary: 'oklch(0.525 0.155 40)',
       accent: 'oklch(0.84 0.12 80)',
     },
     radius: '1.25rem',

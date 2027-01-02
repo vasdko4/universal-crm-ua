@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { nearestFrame, PHOTO_FRAMES, type PhotoFrame } from '@/lib/shop/photo-frame'
+import { nearestFrame, PHOTO_FRAMES, type PhotoFit, type PhotoFrame } from '@/lib/shop/photo-frame'
 
 const MAX_SIDE = 1600
 /** From here a grey pixel joined to the edge is background. */
@@ -152,10 +152,19 @@ export function frameOf(photo: PreparedPhoto): PhotoFrame {
 }
 
 /** A room fills the frame to its edges; goods cut out of white lie whole in the middle. */
-export async function fitToFrame(photo: PreparedPhoto, frame: PhotoFrame): Promise<Buffer> {
-  const ratio = PHOTO_FRAMES[frame]
+export async function fitToFrame(photo: PreparedPhoto, frame: PhotoFit): Promise<Buffer> {
   const { width, height } = photo
   const image = sharp(photo.data, { raw: { width, height, channels: 4 } })
+  if (frame === 'whole') {
+    // Goods keep their white sheet: on a dark page dark goods would be lost.
+    const margin = photo.cutout ? Math.round(Math.max(width, height) * MARGIN) : 0
+    return image
+      .flatten({ background: '#fff' })
+      .extend({ left: margin, right: margin, top: margin, bottom: margin, background: '#fff' })
+      .webp({ quality: 88 })
+      .toBuffer()
+  }
+  const ratio = PHOTO_FRAMES[frame]
   if (photo.cutout) {
     const w = Math.round(Math.max(width, height * ratio) * (1 + MARGIN * 2)), h = Math.round(w / ratio)
     const left = Math.round((w - width) / 2), top = Math.round((h - height) / 2)

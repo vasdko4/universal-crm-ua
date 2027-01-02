@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import sharp from 'sharp'
 import { fitToFrame, frameOf, preparePhoto } from '@/lib/shop/photo-cutout'
-import { framedPhotoUrl, isPhotoFrame, nearestFrame } from '@/lib/shop/photo-frame'
+import { framedPhotoUrl, isPhotoFit, nearestFrame } from '@/lib/shop/photo-frame'
 
 const box = (width: number, height: number, background: string) =>
   sharp({ create: { width, height, channels: 4, background } }).png().toBuffer()
@@ -15,7 +15,7 @@ const alphaAt = async (image: Buffer, fx: number, fy: number) => {
 describe('photo frames', () => {
   it('picks the nearest frame', () => {
     expect([0.79, 1.33, 1.45, 1.75, 1.97].map(nearestFrame)).toEqual(['1x1', '4x3', '3x2', '16x9', '2x1'])
-    expect([isPhotoFrame('3x2'), isPhotoFrame('toString'), isPhotoFrame(null)]).toEqual([true, false, false])
+    expect([isPhotoFit('3x2'), isPhotoFit('whole'), isPhotoFit('toString'), isPhotoFit(null)]).toEqual([true, true, false, false])
   })
 
   it('addresses only photos kept by the shop', () => {
@@ -45,6 +45,16 @@ describe('photo frames', () => {
     expect([ready.width, ready.height, ready.cutout, frameOf(ready)]).toEqual([160, 160, true, '4x3'])
     const out = await fitToFrame(ready, '3x2')
     expect([await alphaAt(out, 0.02, 0.5), await alphaAt(out, 0.5, 0.5)]).toEqual([0, 255])
+  })
+
+  it('gives a whole photo without empty margins, goods stay on white', async () => {
+    const room = (await preparePhoto(await put(await box(400, 400, '#00000000'), [[await box(400, 200, '#8a6a4a'), 0, 100]])))!
+    const whole = await sharp(await fitToFrame(room, 'whole')).metadata()
+    expect([whole.width, whole.height]).toEqual([400, 200])
+    const goods = (await preparePhoto(await put(await box(300, 300, '#ffffff'), [[await box(100, 100, '#205040'), 50, 50]])))!
+    const { data, info } = await sharp(await fitToFrame(goods, 'whole')).raw().toBuffer({ resolveWithObject: true })
+    expect([info.width, info.height, info.channels]).toEqual([112, 112, 3])
+    expect(Math.min(data[0], data[1], data[2])).toBeGreaterThan(245)
   })
 
   it('leaves a cream room and a blank sheet alone', async () => {
