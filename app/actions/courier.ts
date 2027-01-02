@@ -6,7 +6,8 @@ import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { db } from '@/lib/db'
 import { deliveryMethods } from '@/lib/db/schema'
 import { courierZone, googleSuggestions, type CourierPlace, type ZoneAnswer } from '@/lib/delivery/courier-zone'
-import { ADDRESS_MIN_LENGTH, courierApiKey, suggestAddresses } from '@/lib/delivery/google-places'
+import { googleKeys, wakeGoogleKey } from '@/lib/delivery/google-keys'
+import { ADDRESS_MIN_LENGTH, suggestAddresses } from '@/lib/delivery/google-places'
 import { placeOfStreet, streetsOf } from '@/lib/delivery/np-streets'
 import type { Point } from '@/lib/delivery/zone'
 import { assertWritePermission } from '@/lib/session'
@@ -44,13 +45,14 @@ export async function findCourierStart(settlementRef: string, street: string): P
   return name ? placeOfStreet(line(settlementRef, 40), name) : null
 }
 
-/** The button "Check" in the admin: the typed key, or the stored one. Shows the answer of Google as it is. */
-export async function checkCourierKey(typed: string): Promise<{ ok: true; example: string } | { ok: false; error: string }> {
+/** The button "Check" in the admin: the typed key, or a stored one. Shows the answer of Google as it is. */
+export async function checkCourierKey(typed: string, id?: string): Promise<{ ok: true; example: string } | { ok: false; error: string }> {
   await assertWritePermission('delivery')
   const [courier] = await db.select().from(deliveryMethods).where(eq(deliveryMethods.code, 'courier'))
-  const key = String(typed ?? '').trim() || courierApiKey(courier)
+  const key = String(typed ?? '').trim() || (googleKeys(courier).find((k) => k.id === id)?.key ?? '')
   if (!/^[\w-]{20,100}$/.test(key)) return { ok: false, error: 'Вставте ключ Google цілком' }
   const found = await suggestAddresses(key, 'Хрещатик 1 Київ', 'uk')
   if (!found.ok) return { ok: false, error: `Google: ${found.error}` }
+  if (id) wakeGoogleKey(id)
   return { ok: true, example: found.items[0]?.text ?? '—' }
 }

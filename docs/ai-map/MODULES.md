@@ -6,13 +6,13 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 15 | 11723 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 15 | 11735 | 35 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2043 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4922 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
 | [security](#security) | 25 | 2989 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
-| [delivery](#delivery) | 24 | 3466 | 106 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
+| [delivery](#delivery) | 26 | 3666 | 122 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, shared, db, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3931 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1209 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
@@ -30,7 +30,7 @@
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
 | [catalog](#catalog) | 70 | 12652 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
-| [settings](#settings) | 24 | 4641 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
+| [settings](#settings) | 24 | 4651 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
 | [storefront](#storefront) | 70 | 15320 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
@@ -54,13 +54,13 @@
 | [shop/locale-switcher.tsx](../../components/shop/locale-switcher.tsx) | 99 | 1 |  |
 | [i18n/account-errors.ts](../../lib/i18n/account-errors.ts) | 48 | 2 |  |
 | [admin/context.tsx](../../lib/i18n/admin/context.tsx) | 68 | 2 |  |
-| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 8208 | 1 |  |
+| [admin/dictionaries.ts](../../lib/i18n/admin/dictionaries.ts) | 8217 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
 | [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2137 | 2 |  |
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
-| [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 321 | 4 |  |
+| [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 324 | 4 |  |
 | [i18n/server.ts](../../lib/i18n/server.ts) | 31 | 2 |  |
 | [i18n/setup-locale.ts](../../lib/i18n/setup-locale.ts) | 44 | 4 |  |
 | [i18n/setup.ts](../../lib/i18n/setup.ts) | 506 | 1 |  |
@@ -293,14 +293,14 @@
 
 **Доставка (Нова Пошта).** Справочники городов и отделений, ТТН, этикетки, синхронизация статусов.
 
-- Читает: delivery_methods, order_history, order_items, orders, products, ttn_attempts
+- Читает: delivery_methods, order_history, order_items, orders, products, rate_limits, ttn_attempts
 - Пишет: delivery_methods, notification_outbox, order_history, orders, ttn_attempts
-- Зависит от: ui, security, db, shared, i18n, settings, auth, system, orders, cron, storefront, notifications
+- Зависит от: ui, security, shared, db, i18n, settings, auth, system, orders, cron, storefront, notifications
 - Используется в: customers, cart, orders, notifications, settings, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/courier.ts](../../app/actions/courier.ts) | 56 | 8 |  |
+| [actions/courier.ts](../../app/actions/courier.ts) | 58 | 8 |  |
 | [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts) | 134 | 6 |  |
 | [actions/ttn.ts](../../app/actions/ttn.ts) | 552 | 6 |  |
 | [delivery/page.tsx](../../app/admin/delivery/page.tsx) | 15 | 1 |  |
@@ -309,15 +309,17 @@
 | [cities/route.ts](../../app/api/v1/delivery/nova-poshta/cities/route.ts) | 28 | 1 |  |
 | [warehouses/route.ts](../../app/api/v1/delivery/nova-poshta/warehouses/route.ts) | 30 | 1 |  |
 | [delivery/city-input.tsx](../../components/delivery/city-input.tsx) | 37 | 1 |  |
-| [delivery/courier-card.tsx](../../components/delivery/courier-card.tsx) | 153 | 1 |  |
+| [delivery/courier-card.tsx](../../components/delivery/courier-card.tsx) | 126 | 1 |  |
 | [delivery/courier-zone-field.tsx](../../components/delivery/courier-zone-field.tsx) | 201 | 5 |  |
 | [delivery/delivery-manager.tsx](../../components/delivery/delivery-manager.tsx) | 353 | 4 |  |
 | [delivery/delivery-price-fields.tsx](../../components/delivery/delivery-price-fields.tsx) | 46 | 1 |  |
+| [delivery/google-keys-field.tsx](../../components/delivery/google-keys-field.tsx) | 109 | 4 |  |
 | [delivery/nova-poshta-search.tsx](../../components/delivery/nova-poshta-search.tsx) | 192 | 1 |  |
 | [shop/address-input.tsx](../../components/shop/address-input.tsx) | 127 | 1 |  |
-| [delivery/courier-zone.ts](../../lib/delivery/courier-zone.ts) | 108 | 6 |  |
+| [delivery/courier-zone.ts](../../lib/delivery/courier-zone.ts) | 109 | 6 |  |
 | [delivery/door-address.ts](../../lib/delivery/door-address.ts) | 16 | 2 | An address to the door as one line of an order: "вул. |
-| [delivery/google-places.ts](../../lib/delivery/google-places.ts) | 104 | 7 |  |
+| [delivery/google-keys.ts](../../lib/delivery/google-keys.ts) | 118 | 13 |  |
+| [delivery/google-places.ts](../../lib/delivery/google-places.ts) | 101 | 6 |  |
 | [delivery/nova-poshta.ts](../../lib/delivery/nova-poshta.ts) | 438 | 11 |  |
 | [delivery/np-sender.ts](../../lib/delivery/np-sender.ts) | 105 | 8 |  |
 | [delivery/np-streets.ts](../../lib/delivery/np-streets.ts) | 49 | 6 |  |
@@ -970,13 +972,13 @@
 
 - Читает: delivery_methods, payment_gateways, payment_methods, store_settings
 - Пишет: delivery_methods, payment_methods, store_settings
-- Зависит от: ui, shared, i18n, storefront, db, security, auth, system, notifications, delivery, payments, reviews, admin, staff-bot, chat, prom, media
+- Зависит от: ui, shared, i18n, storefront, db, security, auth, delivery, system, notifications, payments, reviews, admin, staff-bot, chat, prom, media
 - Используется в: content, promotions, auth, cart, catalog, payments, storefront, orders, notifications, system, analytics, chat, delivery, cron, design, security, media, prom, admin, feeds, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [actions/settings-store.ts](../../app/actions/settings-store.ts) | 420 | 9 |  |
-| [actions/settings.ts](../../app/actions/settings.ts) | 249 | 9 |  |
+| [actions/settings.ts](../../app/actions/settings.ts) | 259 | 9 |  |
 | [settings/page.tsx](../../app/admin/settings/page.tsx) | 16 | 1 |  |
 | [store/route.ts](../../app/api/v1/store/route.ts) | 70 | 1 |  |
 | [settings/ads-tab.tsx](../../components/settings/ads-tab.tsx) | 229 | 3 |  |

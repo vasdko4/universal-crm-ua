@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2943. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2959. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -38,13 +38,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **AdminLocaleProvider** | 31 | component | 1 | Admin-center locale provider. |
-| **useAdminI18n** | 59 | hook | 124 |  |
+| **useAdminI18n** | 59 | hook | 125 |  |
 
 ### lib/i18n/admin/dictionaries.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8206 | function | 62 |  |
+| **getAdminDictionary** | 8215 | function | 62 |  |
 
 ### lib/i18n/client.tsx
 
@@ -89,10 +89,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 292 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 296 | function | 1 |  |
-| PAIRS | 299 | function | 1 |  |
-| **serverMessage** | 307 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 295 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 299 | function | 1 |  |
+| PAIRS | 302 | function | 1 |  |
+| **serverMessage** | 310 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -576,7 +576,7 @@
 | **clientIpFromHeaders** | 59 | function | 23 |  |
 | **unknownIpCeiling** | 97 | function | 1 | Higher ceiling when the IP cannot be resolved, so shoppers sharing the sentinel key do not 429 each other (FIX-33). |
 | **clientIp** | 101 | function | 33 |  |
-| **isRateLimited** | 105 | function | 84 |  |
+| **isRateLimited** | 105 | function | 85 |  |
 | **isRateLimitedMemory** | 128 | function | 0 | Hot read paths (image proxy): in-process burst first, then Upstash as a shared ceiling across instances. |
 | **isRateLimitedHot** | 137 | function | 3 |  |
 | **isPublicReadLimited** | 151 | function | 6 | One shared budget per address for the public GETs under /api (articles, pages, reviews, questions). |
@@ -656,7 +656,7 @@
 | encryptionKeyV2 | 51 | function | 1 | Dedicated encryption key (audit item 39). |
 | dataKeyV2 | 56 | function | 2 |  |
 | **isEncryptedSecret** | 63 | function | 4 |  |
-| **encryptSecret** | 71 | function | 4 | Encrypt a plaintext secret. |
+| **encryptSecret** | 71 | function | 5 | Encrypt a plaintext secret. |
 | **decryptSecret** | 101 | function | 16 | Decrypt a stored secret. Plaintext values (not yet migrated) pass through unchanged. |
 | decryptWithKey | 116 | function | 1 |  |
 | **encryptConfigSecrets** | 128 | function | 4 | Shallow-copy `config`, encrypting the listed keys. |
@@ -1224,14 +1224,14 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| line | 15 | function | 4 |  |
-| visitor | 16 | function | 3 |  |
-| activeCourier | 17 | function | 2 |  |
-| **searchCourierAddress** | 20 | function | 1 | Public: what the shopper types at checkout → addresses. |
-| **searchStreets** | 27 | function | 3 | Public: streets of the chosen city from the Nova Poshta directory. |
-| **checkCourierZone** | 33 | function | 1 | Public: does our own courier go there? |
-| **findCourierStart** | 41 | function | 1 | Where the courier starts, for the distance: the street, or the middle of its town. |
-| **checkCourierKey** | 48 | function | 1 | The button "Check" in the admin: the typed key, or the stored one. |
+| line | 16 | function | 4 |  |
+| visitor | 17 | function | 3 |  |
+| activeCourier | 18 | function | 2 |  |
+| **searchCourierAddress** | 21 | function | 1 | Public: what the shopper types at checkout → addresses. |
+| **searchStreets** | 28 | function | 3 | Public: streets of the chosen city from the Nova Poshta directory. |
+| **checkCourierZone** | 34 | function | 1 | Public: does our own courier go there? |
+| **findCourierStart** | 42 | function | 1 | Where the courier starts, for the distance: the street, or the middle of its town. |
+| **checkCourierKey** | 49 | function | 1 | The button "Check" in the admin: the typed key, or a stored one. |
 
 ### app/actions/nova-poshta.ts
 
@@ -1295,7 +1295,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **CourierCard** | 24 | component | 1 |  |
+| **CourierCard** | 23 | component | 1 |  |
 
 ### components/delivery/courier-zone-field.tsx
 
@@ -1322,6 +1322,15 @@
 |---|--:|---|--:|---|
 | **DeliveryPriceFields** | 11 | component | 3 | What the buyer pays for this delivery method; both empty = by the carrier's tariff. |
 
+### components/delivery/google-keys-field.tsx
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| empty | 16 | function | 2 |  |
+| **keyDrafts** | 18 | function | 1 |  |
+| **keysOfDrafts** | 24 | function | 1 | What to save; null when a limit is not a number. |
+| **GoogleKeysField** | 31 | component | 1 | Keys of Google in the order they are used, each with its own limit. |
+
 ### components/delivery/nova-poshta-search.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1338,12 +1347,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| remember | 20 | function | 2 |  |
-| spend | 26 | function | 2 | Google bills each request to the shop: one visitor may not spend the day's share of everybody. |
-| **googleSuggestions** | 35 | function | 2 |  |
-| locate | 47 | function | 2 |  |
-| inCities | 63 | function | 1 |  |
-| **courierZone** | 81 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
+| remember | 21 | function | 2 |  |
+| withKey | 30 | function | 2 | Asks Google with the first key that has something left today and is not refused. |
+| **googleSuggestions** | 45 | function | 2 |  |
+| locate | 52 | function | 2 |  |
+| inCities | 64 | function | 1 |  |
+| **courierZone** | 82 | function | 2 | The same answer for the form and for the order itself: the form can be skipped, the order cannot. |
 
 ### lib/delivery/door-address.ts
 
@@ -1352,17 +1361,34 @@
 | **formatDoorAddress** | 4 | function | 1 |  |
 | **parseDoorAddress** | 8 | function | 2 |  |
 
+### lib/delivery/google-keys.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| isDaily | 23 | function | 2 |  |
+| isKey | 24 | function | 1 |  |
+| idOf | 26 | function | 2 | The same key is always the same row: taking it out and back does not start its limit anew. |
+| open | 28 | function | 2 |  |
+| storedKeys | 36 | function | 5 |  |
+| **hasGoogleKeys** | 52 | function | 1 |  |
+| **googleKeys** | 55 | function | 2 | For the server only. A key that can no longer be read is left out. |
+| **keysForForm** | 62 | function | 1 | The list for the browser, without the keys. |
+| **mergeGoogleKeys** | 66 | function | 1 | The form's list over the stored one, ready for the database. |
+| **googleKeysUsed** | 91 | function | 1 | Requests of the last day by key; empty when the counters live outside the database. |
+| **restGoogleKey** | 106 | function | 1 | A refused key waits, so that every letter of a shopper does not ask it again. |
+| **wakeGoogleKey** | 109 | function | 1 | The owner has just seen it work. |
+| **usableGoogleKeys** | 112 | function | 1 | Keys with something left today, one after another; taking one spends a request of its limit. |
+
 ### lib/delivery/google-places.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | toGoogle | 15 | function | 1 |  |
-| **courierOptions** | 21 | function | 7 | What the courier's row in delivery_methods says; the key never leaves the server. |
-| **courierApiKey** | 36 | function | 3 |  |
-| withoutCountry | 41 | function | 1 | Every address is in Ukraine, so the country only takes room on a parcel. |
-| ask | 45 | function | 2 |  |
-| **suggestAddresses** | 64 | function | 2 |  |
-| **placeDetails** | 94 | function | 1 |  |
+| **courierOptions** | 20 | function | 7 | What the courier's row in delivery_methods says; the key never leaves the server. |
+| withoutCountry | 34 | function | 1 | Every address is in Ukraine, so the country only takes room on a parcel. |
+| ask | 39 | function | 2 |  |
+| **suggestAddresses** | 61 | function | 2 |  |
+| **placeDetails** | 91 | function | 1 |  |
 
 ### lib/delivery/nova-poshta.ts
 
@@ -5295,15 +5321,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| validateMethodConfig | 24 | function | 2 | Delivery/payment method config comes from an admin form, but these actions are reachable directly — validate the shape before it hits the J… |
-| **getDeliveryMethods** | 50 | function | 1 | SECURITY: was missing any permission check even though it returns the full `config` column, including the live Nova Poshta apiKey. |
-| **updateDeliveryMethod** | 69 | function | 3 |  |
-| getNovaPoshtaKey | 132 | function | 2 |  |
-| **npSearchCities** | 141 | function | 1 |  |
-| **npSearchWarehouses** | 161 | function | 1 |  |
-| **getPaymentMethods** | 195 | function | 1 | SECURITY: same gap as getDeliveryMethods() above — was missing a permission check despite returning `config` (bank IBAN/EDRPOU for the "pay… |
-| getActivePaymentMethodCodes | 201 | function | 1 | Methods a shopper can really pick: online payment needs a live gateway. |
-| **updatePaymentMethod** | 210 | function | 2 |  |
+| validateMethodConfig | 25 | function | 2 | Delivery/payment method config comes from an admin form, but these actions are reachable directly — validate the shape before it hits the J… |
+| **getDeliveryMethods** | 51 | function | 1 | SECURITY: was missing any permission check even though it returns the full `config` column, including the live Nova Poshta apiKey. |
+| **updateDeliveryMethod** | 73 | function | 3 |  |
+| getNovaPoshtaKey | 142 | function | 2 |  |
+| **npSearchCities** | 151 | function | 1 |  |
+| **npSearchWarehouses** | 171 | function | 1 |  |
+| **getPaymentMethods** | 205 | function | 1 | SECURITY: same gap as getDeliveryMethods() above — was missing a permission check despite returning `config` (bank IBAN/EDRPOU for the "pay… |
+| getActivePaymentMethodCodes | 211 | function | 1 | Methods a shopper can really pick: online payment needs a live gateway. |
+| **updatePaymentMethod** | 220 | function | 2 |  |
 
 ### app/admin/settings/page.tsx
 
@@ -5384,7 +5410,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **SecretClear** | 9 | component | 9 | Under a secret field: erases the stored value on the next save. |
+| **SecretClear** | 9 | component | 8 | Under a secret field: erases the stored value on the next save. |
 
 ### components/settings/seo-tab.tsx
 
@@ -5561,7 +5587,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 55 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 54 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts
@@ -6339,7 +6365,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Button** | 42 | component | 128 |  |
+| **Button** | 42 | component | 129 |  |
 
 ### components/ui/card.tsx
 
@@ -6381,13 +6407,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Input** | 5 | component | 86 |  |
+| **Input** | 5 | component | 87 |  |
 
 ### components/ui/label.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **Label** | 13 | component | 66 |  |
+| **Label** | 13 | component | 67 |  |
 
 ### components/ui/popover.tsx
 
@@ -6644,7 +6670,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **useAdminTransition** | 14 | hook | 56 | useTransition for admin actions. |
+| **useAdminTransition** | 14 | hook | 57 | useTransition for admin actions. |
 
 ### lib/hooks/use-client-only.ts
 

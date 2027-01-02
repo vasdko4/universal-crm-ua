@@ -1277,6 +1277,9 @@ export type AdminDictionary = {
     courierDailyInvalid: string
     courierCheck: string
     courierKeyWorks: string
+    courierKeyAdd: string
+    courierKeyRemove: string
+    courierKeyUsed: string
     ukrDesc: string
     ukrToggleLabel: string
     ukrToggleDesc: string
@@ -4015,10 +4018,13 @@ const uk: AdminDictionary = {
     courierGoogleHint: 'Покупець починає вводити вулицю й вибирає адресу зі списку. Потрібен ключ з увімкненим Places API (New) і платіжним акаунтом. Обмежте ключ цим API та IP-адресою сервера. Без ключа адресу вводять вручну.',
     courierKey: 'Ключ Google',
     courierDaily: 'Запитів на добу, не більше',
-    courierDailyHint: 'Google дає 10 000 безкоштовних на місяць, 300 на добу їх не перевищать.',
+    courierDailyHint: 'Ключі працюють по черзі: коли в одного скінчився ліміт або Google його не приймає, береться наступний. 0 вимикає ключ. Google дає 10 000 безкоштовних запитів на місяць на один платіжний акаунт, а не на ключ: для ключів одного акаунта тримайте разом до 300 на добу.',
     courierDailyInvalid: 'Вкажіть кількість запитів цілим числом',
     courierCheck: 'Перевірити ключ',
     courierKeyWorks: 'Ключ працює: {address}',
+    courierKeyAdd: 'Додати ключ',
+    courierKeyRemove: 'Прибрати',
+    courierKeyUsed: 'За добу використано: {used}',
     ukrDesc: 'Доставка поштовими відділеннями Укрпошти',
     ukrToggleLabel: 'Доставка Укрпоштою',
     ukrToggleDesc: 'Клієнти зможуть обрати доставку Укрпоштою під час оформлення',
@@ -6778,10 +6784,13 @@ const ru: AdminDictionary = {
     courierGoogleHint: 'Покупатель начинает вводить улицу и выбирает адрес из списка. Нужен ключ с включённым Places API (New) и платёжным аккаунтом. Ограничьте ключ этим API и IP-адресом сервера. Без ключа адрес вводят вручную.',
     courierKey: 'Ключ Google',
     courierDaily: 'Запросов в сутки, не больше',
-    courierDailyHint: 'Google даёт 10 000 бесплатных в месяц, 300 в сутки их не превысят.',
+    courierDailyHint: 'Ключи работают по очереди: когда у одного закончился лимит или Google его не принимает, берётся следующий. 0 выключает ключ. Google даёт 10 000 бесплатных запросов в месяц на один платёжный аккаунт, а не на ключ: для ключей одного аккаунта держите вместе до 300 в сутки.',
     courierDailyInvalid: 'Укажите количество запросов целым числом',
     courierCheck: 'Проверить ключ',
     courierKeyWorks: 'Ключ работает: {address}',
+    courierKeyAdd: 'Добавить ключ',
+    courierKeyRemove: 'Убрать',
+    courierKeyUsed: 'За сутки использовано: {used}',
     ukrDesc: 'Доставка почтовыми отделениями Укрпошты',
     ukrToggleLabel: 'Доставка Укрпоштой',
     ukrToggleDesc: 'Клиенты смогут выбрать доставку Укрпоштой при оформлении',

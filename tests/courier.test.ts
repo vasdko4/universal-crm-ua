@@ -19,6 +19,9 @@ import { courierOptions } from '@/lib/delivery/google-places'
 const answer = (...texts: string[]) => Response.json({ suggestions: texts.map((text) => ({ placePrediction: { placeId: `id ${text}`, text: { text } } })) })
 const google = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 
+/** A key refused in one test rests; it must not rest in the next. */
+beforeEach(() => (globalThis as { __googleKeysResting?: Map<string, number> }).__googleKeysResting?.clear())
+
 describe('addresses for the courier', () => {
   beforeEach(() => {
     limited.clear()
@@ -40,7 +43,7 @@ describe('addresses for the courier', () => {
 
   it('spends no paid request when it must not', async () => {
     expect(await searchCourierAddress('Хре', 'uk')).toEqual([])
-    for (const scope of ['courier-address', 'courier-address-day', 'courier-address-shop']) {
+    for (const scope of ['courier-address', 'courier-address-day', 'courier-google']) {
       limited.clear()
       limited.add(scope)
       expect(await searchCourierAddress('Хрещатик', 'uk')).toEqual([])
@@ -66,8 +69,8 @@ describe('addresses for the courier', () => {
 
   it('reads the settings of the courier only', () => {
     expect(courierOptions({ code: 'nova_poshta', config: { cash: '1', apiKey: 'np' } })).toMatchObject({ cash: false, hasSearch: false })
-    expect(courierOptions(undefined)).toMatchObject({ cash: false, daily: 300 })
-    expect(courierOptions({ code: 'courier', config: { cash: '1', noteUk: 'Київ', googleDaily: 'x' } })).toMatchObject({ cash: true, noteRu: 'Київ', daily: 300 })
+    expect(courierOptions(undefined)).toMatchObject({ cash: false, hasSearch: false })
+    expect(courierOptions({ code: 'courier', config: { cash: '1', noteUk: 'Київ', googleDaily: 'x' } })).toMatchObject({ cash: true, noteRu: 'Київ', hasSearch: false })
   })
 })
 
@@ -170,7 +173,7 @@ describe('the zone of the courier', () => {
     expect(await checkCourierZone({ address: text })).toEqual(outside)
     expect(await checkCourierZone({ address: text })).toEqual(outside)
     expect(google).toHaveBeenCalledTimes(2)
-    limited.add('courier-address-shop')
+    limited.add('courier-google')
     expect(await checkCourierZone({ address: 'зовсім інша адреса 5' })).toEqual({ status: 'unknown' })
   })
 

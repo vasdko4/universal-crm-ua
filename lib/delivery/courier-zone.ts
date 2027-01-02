@@ -1,6 +1,7 @@
 import { isRateLimited } from '@/lib/api/rate-limit'
 import { reportError } from '@/lib/server-errors'
-import { courierApiKey, courierOptions, placeDetails, suggestAddresses, type Place, type Suggestion } from './google-places'
+import { restGoogleKey, usableGoogleKeys } from './google-keys'
+import { courierOptions, placeDetails, suggestAddresses, type Place, type Suggestion } from './google-places'
 import { placeOfStreet } from './np-streets'
 import { hasRegion, inZone, sameCity, type Point } from './zone'
 
@@ -22,26 +23,30 @@ function remember(text: string, placeId: string, place?: Place) {
   places.set(text, { until: Date.now() + KEEP, placeId, place })
 }
 
-/** Google bills each request to the shop: one visitor may not spend the day's share of everybody. */
-async function spend(ip: string, daily: number): Promise<boolean> {
-  if (daily === 0) return false
-  if (await isRateLimited('courier-address', ip, 30)) return false
-  if (await isRateLimited('courier-address-day', ip, 100, DAY)) return false
-  return !(await isRateLimited('courier-address-shop', 'all', daily, DAY))
+type Method = Parameters<typeof courierOptions>[0]
+type Answer<T> = ({ ok: true } & T) | { ok: false; error: string; key?: boolean }
+
+/** Asks Google with the first key that has something left today and is not refused. */
+async function withKey<T>(courier: Method, ip: string, ask: (key: string) => Promise<Answer<T>>): Promise<({ ok: true } & T) | null> {
+  if (!courierOptions(courier).hasSearch) return null
+  // Google bills each request to the shop: one visitor may not spend the day's share of everybody.
+  if (await isRateLimited('courier-address', ip, 30)) return null
+  if (await isRateLimited('courier-address-day', ip, 100, DAY)) return null
+  for await (const { id, key } of usableGoogleKeys(courier)) {
+    const res = await ask(key)
+    if (res.ok) return res
+    void reportError('courier.address', new Error(res.error))
+    if (!res.key) return null
+    restGoogleKey(id)
+  }
+  return null
 }
 
-type Method = Parameters<typeof courierOptions>[0]
-
 export async function googleSuggestions(courier: Method, text: string, locale: 'uk' | 'ru', ip: string): Promise<Suggestion[]> {
-  const { hasSearch, daily, zone } = courierOptions(courier)
-  if (!hasSearch || !(await spend(ip, daily))) return []
-  const found = await suggestAddresses(courierApiKey(courier), text, locale, zone)
-  if (!found.ok) {
-    void reportError('courier.address', new Error(found.error))
-    return []
-  }
-  for (const s of found.items) remember(s.text, s.placeId)
-  return found.items
+  const { zone } = courierOptions(courier)
+  const items = (await withKey(courier, ip, (key) => suggestAddresses(key, text, locale, zone)))?.items ?? []
+  for (const s of items) remember(s.text, s.placeId)
+  return items
 }
 
 async function locate(courier: Method, text: string, ip: string): Promise<Place | null> {
@@ -50,14 +55,10 @@ async function locate(courier: Method, text: string, ip: string): Promise<Place 
   if (known?.place) return known.place
   // Typed to the end without choosing: the first suggestion is what Google takes it for.
   const placeId = known?.placeId || (await googleSuggestions(courier, text, 'uk', ip))[0]?.placeId
-  if (!placeId || !(await spend(ip, courierOptions(courier).daily))) return null
-  const found = await placeDetails(courierApiKey(courier), placeId)
-  if (!found.ok) {
-    void reportError('courier.address', new Error(found.error))
-    return null
-  }
-  remember(text, placeId, found.place)
-  return found.place
+  if (!placeId) return null
+  const place = (await withKey(courier, ip, (key) => placeDetails(key, placeId)))?.place ?? null
+  if (place) remember(text, placeId, place)
+  return place
 }
 
 async function inCities(courier: Method, cities: string[], at: CourierPlace, ip: string): Promise<ZoneAnswer> {

@@ -202,7 +202,7 @@ an area drawn in an older version still works.
 `courierZone()` answers `inside`, `outside` or `unknown` for the form and again for the order; `unknown`
 takes the order and writes it to its history. Without a key of Google the address is city + street of the
 Nova Poshta directory, whose streets have coordinates for free. Google requests are paid: every one goes
-through `spend()`, and "Google Maps" must stay under the suggestions.
+through `withKey()`, which takes the keys of `lib/delivery/google-keys.ts` in turn, each with its own daily limit, and "Google Maps" must stay under the suggestions.
 
 ## Live Chat
 

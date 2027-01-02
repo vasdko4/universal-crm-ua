@@ -1,5 +1,6 @@
 'use server'
 
+import { googleKeysUsed, keysForForm, mergeGoogleKeys } from '@/lib/delivery/google-keys'
 import { parseZone } from '@/lib/delivery/zone'
 import { parseMoneyField } from '@/lib/shop/delivery-price'
 import { db } from '@/lib/db'
@@ -32,7 +33,7 @@ function validateMethodConfig(
   if (entries.length > 50) return 'Слишком много параметров конфигурации'
   for (const [k, v] of entries) {
     if (typeof k !== 'string' || k.length === 0 || k.length > 64) return 'Некорректное имя параметра'
-    if (typeof v !== 'string' || v.length > 2000) return 'Слишком длинное значение параметра'
+    if (typeof v !== 'string' || v.length > (k === 'googleKeys' ? 20_000 : 2000)) return 'Слишком длинное значение параметра'
   }
   return null
 }
@@ -54,9 +55,12 @@ export async function getDeliveryMethods() {
   // delivery form only needs to know a key IS stored (hasStoredApiKey),
   // and an empty field on save keeps the stored value (see
   // updateDeliveryMethod below). Same pattern as getGateways' hasSecret.
+  const courier = rows.find((m) => m.code === 'courier')
+  const used = await googleKeysUsed(courier)
   return rows.map((m) => {
     const raw = (m.config ?? {}) as Record<string, string>
     const config: Record<string, string> = { ...raw }
+    if (m === courier) Object.assign(config, { googleKeys: keysForForm(m), googleUsed: JSON.stringify(used) })
     const hasSecret: Record<string, boolean> = {}
     for (const key of DELIVERY_CONFIG_SECRET_KEYS) {
       hasSecret[key] = Boolean(raw[key])
@@ -103,6 +107,12 @@ export async function updateDeliveryMethod(
     for (const key of DELIVERY_CONFIG_SECRET_KEYS) {
       if (String(incoming[key] ?? '').trim() === '__CLEAR__') incoming[key] = ''
       else if (!String(incoming[key] ?? '').trim()) incoming[key] = stored[key] ?? ''
+    }
+    if (code === 'courier' && 'googleKeys' in incoming) {
+      const keys = mergeGoogleKeys(method, incoming.googleKeys)
+      if (!keys.ok) return { ok: false, message: keys.error }
+      // The single key of older versions is a row of the list now.
+      Object.assign(incoming, { googleKeys: keys.value, apiKey: '', googleDaily: '' })
     }
     const merged = { ...stored, ...incoming }
     await db
