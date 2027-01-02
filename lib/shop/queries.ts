@@ -34,6 +34,7 @@ import {
 import type { ProductOption, VariantOptions } from '@/lib/db/schema'
 import { galleryMediaPath, galleryMediaPathList, promMediaPath, promMediaPathList } from '@/lib/shop/own-image-url'
 import { realPurchaseCountSql } from '@/lib/shop/purchase-count'
+import { saleUnit } from '@/lib/shop/format'
 import { decodeHtmlEntities } from '@/lib/html-entities'
 import { getStorefrontQueryTtl } from '@/lib/shop/storefront-ttl'
 
@@ -262,6 +263,8 @@ export type ShopProduct = {
   price: number
   /** The price is the lowest one: sizes cost differently, or the admin has switched "from" on. */
   priceFrom?: boolean
+  /** What the price is for, when it is not a piece. */
+  unit?: string | null
   oldPrice: number | null
   currency: string
   quantity: number
@@ -495,6 +498,7 @@ function toShopProduct(r: Record<string, unknown>): ShopProduct {
     feedTitle: ((r.feed_title as string) || '').trim() || null,
     price,
     priceFrom: Boolean(r.price_from),
+    unit: saleUnit(r.unit as string | null),
     oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
     currency: (r.currency as string) ?? 'UAH',
     quantity,
@@ -587,6 +591,7 @@ function buildProductSelect(locale: Locale = 'uk') {
     description,
     price: products.price,
     price_from: products.priceFrom,
+    unit: products.unit,
     old_price: products.oldPrice,
     currency: products.currency,
     quantity: products.quantity,

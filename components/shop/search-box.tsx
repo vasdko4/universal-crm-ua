@@ -19,6 +19,7 @@ type SearchItem = {
   name: string
   price: number
   priceFrom?: boolean
+  unit?: string | null
   oldPrice: number | null
   currency: string
   image: string | null

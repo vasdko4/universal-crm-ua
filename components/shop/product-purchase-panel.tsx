@@ -120,7 +120,7 @@ export function ProductPurchasePanel({
 
   // Displayed price follows the chosen quantity (unit price × qty), so the
   // shopper always sees the actual amount for the selection.
-  const shownPrice = formatProductPrice({ price, currency: product.currency, priceFrom: product.priceFrom && !selectedVariant }, locale, qty)
+  const shownPrice = formatProductPrice({ price, currency: product.currency, unit: product.unit, priceFrom: product.priceFrom && !selectedVariant }, locale, qty)
   const displayOldPrice = oldPrice ? oldPrice * qty : null
 
   // Галерея тянет 1000px-деривативы с CDN Prom (в БД лежат w700) —
@@ -265,7 +265,7 @@ export function ProductPurchasePanel({
           </div>
           {qty > 1 && (
             <span className="text-sm text-muted-foreground">
-              {formatPrice(price, product.currency, locale)} × {qty} {tp.unitsShort}
+              {formatPrice(price, product.currency, locale)} × {qty} {product.unit ?? tp.unitsShort}
             </span>
           )}
         </div>

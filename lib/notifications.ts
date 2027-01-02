@@ -132,6 +132,11 @@ function lineNote(i: OrderItem): string {
   return details && ` (${details})`
 }
 
+/** What the buyer pays for the delivery on top of the goods; without it the lines do not add up to the total. */
+function orderDelivery(order: Order): string | null {
+  return Number(order.deliveryCost) > 0 ? money(order.deliveryCost, order.currency, 'uk') : null
+}
+
 /** Plain-text version for the admin alert email. */
 function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string): string {
   const lines = items
@@ -156,7 +161,7 @@ function buildAdminOrderText(order: Order, items: OrderItem[], siteUrl: string):
 
 Товари:
 ${lines}
-${discount ? `\n${discount.label}: ${discount.value}` : ''}
+${discount ? `\n${discount.label}: ${discount.value}` : ''}${orderDelivery(order) ? `\nВартість доставки: ${orderDelivery(order)}` : ''}
 Разом: ${money(order.total, order.currency, 'uk')}
 Оплата: ${PAYMENT_LABELS[order.paymentMethod ?? ''] ?? order.paymentMethod ?? '—'} (${paid})${delivery ? `\nДоставка: ${delivery}` : ''}${comment ? `\nКоментар: ${comment}` : ''}${link}`
 }
@@ -253,6 +258,7 @@ export function buildAdminOrderHtml(
   <tr><td style="padding:12px 28px 24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">
       ${discount ? `<tr><td style="padding:0 0 10px;color:#6b6b68">${escHtml(discount.label)}</td><td style="padding:0 0 10px;text-align:right">${discount.value}</td></tr>` : ''}
+      ${orderDelivery(order) ? `<tr><td style="padding:0 0 10px;color:#6b6b68">Вартість доставки</td><td style="padding:0 0 10px;text-align:right">${orderDelivery(order)}</td></tr>` : ''}
       <tr><td style="padding:10px 0 0;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">Разом</td><td style="padding:10px 0 0;text-align:right;font-size:17px;font-weight:700;color:#1a1a1a;border-top:1px solid #ececea">${money(order.total, order.currency, 'uk')}</td></tr>
     </table>
     ${adminUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="border-radius:8px;background:#1a1a1a"><a href="${escHtml(adminUrl)}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">Відкрити замовлення в адмінці</a></td></tr></table>` : ''}
@@ -306,6 +312,7 @@ export function buildAdminOrderTelegramHtml(
   parts.push('', `📦 <b>Товари (${items.length}):</b>`, lines, ...(hidden ? [`… та ще ${hidden}`] : []), '')
   const discount = orderDiscount(order)
   if (discount) parts.push(`🏷 ${escHtml(discount.label)}: ${discount.value}`)
+  if (orderDelivery(order)) parts.push(`📮 Вартість доставки: ${orderDelivery(order)}`)
   parts.push(`💰 <b>Разом: ${money(order.total, order.currency, 'uk')}</b>`)
   parts.push(`💳 ${escHtml(payLabel)} — ${paidBadge}`)
   if (delivery) parts.push(`🚚 ${escHtml(delivery)}`)

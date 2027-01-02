@@ -277,6 +277,8 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     const shown = async (id: number, lang: 'uk' | 'ru' = 'uk') => formatProductPrice((await getProductById(id, lang))!.product, lang)
     expect(await shown(await product({ price: 150 }))).toBe('150 ₴')
     expect(await shown(await product({ price: 150, price_from: true }), 'ru')).toBe('от 150 ₴')
+    expect(await shown(await product({ price: 150, unit: 'м²' }))).toBe('150 ₴ / м²')
+    expect(await shown(await product({ price: 150, unit: 'Шт.' }))).toBe('150 ₴')
     const sizes = async (...prices: number[]) => {
       const id = await product({ price: prices[0], price_from: true, variants_enabled: true, options: JSON.stringify([{ name: 'Розмір', type: 'text', values: ['M', 'L'] }]) })
       for (const [i, price] of prices.entries()) {
