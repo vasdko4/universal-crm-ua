@@ -58,7 +58,7 @@
 |---|--:|---|--:|---|
 | **persistLocaleClientSide** | 23 | function | 4 | Writes the locale cookie directly on the client and notifies all mounted LocaleProviders. |
 | **LocaleProvider** | 29 | component | 1 |  |
-| **useI18n** | 51 | hook | 54 |  |
+| **useI18n** | 51 | hook | 55 |  |
 
 ### lib/i18n/config.ts
 
@@ -2865,7 +2865,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getFreshCartLines** | 21 | function | 1 | Current price and stock for cart lines: the cart lives in the browser and can be weeks old, while checkout always charges the price from th… |
+| **getFreshCartLines** | 22 | function | 1 | Current name, price and stock for cart lines: the cart lives in the browser and can be weeks old, while checkout always charges the price f… |
 
 ### app/admin/abandoned-carts/page.tsx
 
@@ -2928,19 +2928,19 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **cartKey** | 35 | function | 3 |  |
-| clampQty | 64 | function | 3 |  |
-| **withFreshPrices** | 71 | function | 1 | Applies current prices and stock; the same array back when nothing changed. |
-| emitCart | 91 | function | 1 |  |
-| subscribeCart | 95 | function | 1 |  |
-| parseCart | 107 | function | 1 |  |
-| getCartSnapshot | 121 | function | 2 |  |
-| getServerCartSnapshot | 138 | function | 1 |  |
-| persistCart | 142 | function | 2 |  |
-| **addCartLine** | 158 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
-| readBuyNow | 178 | function | 1 |  |
-| **CartProvider** | 187 | component | 1 |  |
-| **useCart** | 311 | hook | 9 |  |
+| **cartKey** | 36 | function | 3 |  |
+| clampQty | 65 | function | 3 |  |
+| **withFreshPrices** | 72 | function | 1 | Applies current names, prices and stock; the same array back when nothing changed. |
+| emitCart | 93 | function | 1 |  |
+| subscribeCart | 97 | function | 1 |  |
+| parseCart | 109 | function | 1 |  |
+| getCartSnapshot | 123 | function | 2 |  |
+| getServerCartSnapshot | 140 | function | 1 |  |
+| persistCart | 144 | function | 2 |  |
+| **addCartLine** | 160 | function | 1 | Adds to the stored cart, not to the rendered one: several adds in one click (the bundle button) must not overwrite each other. |
+| readBuyNow | 180 | function | 1 |  |
+| **CartProvider** | 189 | component | 1 |  |
+| **useCart** | 314 | hook | 9 |  |
 
 ### lib/shop/checkout-stock.ts
 

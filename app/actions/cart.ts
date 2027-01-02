@@ -1,6 +1,7 @@
 'use server'
 
 import { type CartPreorder, preorderTerm } from '@/lib/shop/preorder'
+import type { Locale } from '@/lib/i18n/config'
 import { headers } from 'next/headers'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -11,15 +12,16 @@ import { CHECKOUT_LIMITS, toIntInRange } from '@/lib/shop/checkout-validation'
 /** Above the checkout limit: a line missing from the answer is shown as no longer for sale. */
 const MAX_LINES = 200
 
-export type FreshCartLine = { id: number; variantId: number | null; price: number; maxQuantity: number; preorder?: CartPreorder }
+export type FreshCartLine = { id: number; variantId: number | null; name?: string; price: number; maxQuantity: number; preorder?: CartPreorder }
 
 /**
- * Current price and stock for cart lines: the cart lives in the browser and can
+ * Current name, price and stock for cart lines: the cart lives in the browser and can
  * be weeks old, while checkout always charges the price from the database.
  * Lines that are no longer for sale are left out. Null: too many requests, nothing is known.
  */
 export async function getFreshCartLines(
   lines: { id: number; variantId?: number | null }[],
+  locale: Locale = 'uk',
 ): Promise<FreshCartLine[] | null> {
   if (!Array.isArray(lines)) return []
   if (await isRateLimited('cart-refresh', clientIpFromHeaders(await headers()), 60)) return null
@@ -33,6 +35,8 @@ export async function getFreshCartLines(
     db
       .select({
         id: products.id,
+        nameUk: products.nameUk,
+        nameRu: products.nameRu,
         price: products.price,
         quantity: products.quantity,
         isInStock: products.isInStock,
@@ -68,7 +72,9 @@ export async function getFreshCartLines(
     if (!p || !v) return []
     // Preorder sells beyond the stock, as checkout does.
     const stock = v.isInStock ? v.quantity : 0
-    const line = { id, variantId, price: Number(v.price) }
+    // The cart remembers the name in the language it was added in.
+    const name = (locale === 'ru' ? p.nameRu || p.nameUk : p.nameUk || p.nameRu) ?? undefined
+    const line = { id, variantId, name, price: Number(v.price) }
     return p.availabilityMode === 'preorder'
       ? [{ ...line, maxQuantity: CHECKOUT_LIMITS.maxQuantityPerLine, preorder: { days: preorderTerm(p.preorderDays), stock } }]
       : [{ ...line, maxQuantity: stock }]

@@ -44,6 +44,7 @@ describe('cart lines after the stock changed', () => {
     const [gone] = withFreshPrices([line], [])
     expect(gone.unavailable).toBe(true)
     expect(withFreshPrices([line], [{ id: 1, variantId: null, price: 10, maxQuantity: 0 }])[0].unavailable).toBe(true)
+    expect(withFreshPrices([line], [{ id: 1, variantId: null, name: 'Стол', price: 10, maxQuantity: 5 }])[0].name).toBe('Стол')
     expect(withFreshPrices([gone], [{ id: 1, variantId: null, price: 10, maxQuantity: 5 }])[0].unavailable).toBeUndefined()
   })
 })

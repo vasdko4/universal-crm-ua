@@ -7,6 +7,7 @@ import { trackAddToCart } from '@/components/shop/google-ads'
 import { saveLastSubmit } from '@/lib/shop/last-submit'
 import { BROWSER_KEYS } from '@/lib/shop/browser-keys'
 import { cents } from '@/lib/shop/combine-discounts'
+import { useI18n } from '@/lib/i18n/client'
 import { useIsClient } from '@/lib/hooks/use-client-only'
 import type { CartPreorder } from '@/lib/shop/preorder'
 import { getFreshCartLines, type FreshCartLine } from '@/app/actions/cart'
@@ -67,7 +68,7 @@ function clampQty(quantity: number, max: number): number {
   return Math.max(1, Math.min(safeMax, Math.floor(quantity)))
 }
 
-/** Applies current prices and stock; the same array back when nothing changed. */
+/** Applies current names, prices and stock; the same array back when nothing changed. */
 export function withFreshPrices(items: CartItem[], fresh: FreshCartLine[]): CartItem[] {
   let changed = false
   const next = items.map((i) => {
@@ -78,10 +79,11 @@ export function withFreshPrices(items: CartItem[], fresh: FreshCartLine[]): Cart
       return { ...i, unavailable: true }
     }
     const sameTerm = i.preorder?.days === f.preorder?.days && i.preorder?.stock === f.preorder?.stock
-    if (!i.unavailable && f.price === i.price && f.maxQuantity === i.maxQuantity && sameTerm) return i
+    const name = f.name || i.name
+    if (!i.unavailable && name === i.name && f.price === i.price && f.maxQuantity === i.maxQuantity && sameTerm) return i
     changed = true
     const quantity = clampQty(i.quantity, f.maxQuantity)
-    return { ...i, price: f.price, maxQuantity: f.maxQuantity, preorder: f.preorder, quantity, unavailable: undefined }
+    return { ...i, name, price: f.price, maxQuantity: f.maxQuantity, preorder: f.preorder, quantity, unavailable: undefined }
   })
   return changed ? next : items
 }
@@ -198,6 +200,7 @@ export function CartProvider({
 }) {
   const items = useSyncExternalStore(subscribeCart, getCartSnapshot, getServerCartSnapshot)
   const isReady = useIsClient()
+  const { locale } = useI18n()
   const [buyNowItem, setBuyNowItem] = useState<CartItem | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [buyNowHydrated, setBuyNowHydrated] = useState(false)
@@ -218,7 +221,7 @@ export function CartProvider({
     const lines = [...(buyNow ? [buyNow] : []), ...getCartSnapshot()]
     if (lines.length === 0) return
     let stale = false
-    getFreshCartLines(lines.map((i) => ({ id: i.id, variantId: i.variantId ?? null })))
+    getFreshCartLines(lines.map((i) => ({ id: i.id, variantId: i.variantId ?? null })), locale)
       .then((fresh) => {
         if (stale || !fresh) return
         // Read again: the cart may have changed while the request was running.
@@ -233,7 +236,7 @@ export function CartProvider({
     return () => {
       stale = true
     }
-  }, [isReady, onCartPage, drawerOpen])
+  }, [isReady, onCartPage, drawerOpen, locale])
 
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((s, i) => s + i.quantity, 0)

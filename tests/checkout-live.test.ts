@@ -264,7 +264,8 @@ describe.skipIf(!live.available)('checkout on a live database', () => {
     const id = await product({ price: 150, quantity: 2 })
     const hidden = await product({ is_visible: false })
     const fresh = await getFreshCartLines([{ id }, { id: hidden }])
-    expect(fresh).toEqual([{ id, variantId: null, price: 150, maxQuantity: 2 }])
+    expect(fresh).toEqual([{ id, variantId: null, name: 'Куртка', price: 150, maxQuantity: 2 }])
+    expect((await getFreshCartLines([{ id }], 'ru'))?.[0].name).toBe('Куртка зимняя')
     const line = { key: `${id}::`, id, name: 'x', price: 100, image: null, quantity: 5, maxQuantity: 9 }
     expect(withFreshPrices([line], fresh)[0]).toMatchObject({ price: 150, quantity: 2 })
   })
