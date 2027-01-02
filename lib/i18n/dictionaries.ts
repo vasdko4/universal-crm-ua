@@ -127,7 +127,6 @@ export type Dictionary = {
     frequentlyBoughtTogether: string
     thisItem: string
     addSelectedToCart: string
-    priceFrom: string
     writeReview: string
     askQuestion: string
     noReviews: string
@@ -836,7 +835,6 @@ const uk: Dictionary = {
     frequentlyBoughtTogether: 'Часто купують разом',
     thisItem: 'Цей товар',
     addSelectedToCart: 'Додати вибране до кошика',
-    priceFrom: 'від',
     writeReview: 'Написати відгук',
     askQuestion: 'Поставити питання',
     noReviews: 'Відгуків ще немає',
@@ -1543,7 +1541,6 @@ const ru: Dictionary = {
     frequentlyBoughtTogether: 'Часто покупают вместе',
     thisItem: 'Этот товар',
     addSelectedToCart: 'Добавить выбранное в корзину',
-    priceFrom: 'от',
     writeReview: 'Написать отзыв',
     askQuestion: 'Задать вопрос',
     noReviews: 'Отзывов пока нет',

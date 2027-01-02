@@ -19,3 +19,13 @@ export function formatPrice(value: number, currency = 'UAH', locale: string = 'u
   const symbol = CURRENCY_SYMBOLS[currency] ?? currency ?? '₴'
   return `${withSpaces} ${symbol}`
 }
+
+/** The price of a product as the shopper sees it before choosing: "від 1 200 ₴" when it is only the lowest one. */
+export function formatProductPrice(
+  product: { price: number; currency: string; priceFrom?: boolean },
+  locale: string = 'uk',
+  quantity = 1,
+): string {
+  const price = formatPrice(product.price * quantity, product.currency, locale)
+  return product.priceFrom ? `${locale === 'ru' ? 'от' : 'від'} ${price}` : price
+}

@@ -15,7 +15,8 @@ import { PaymentDeliveryBadges, type SafeMethod } from '@/components/shop/paymen
 import { StockAlertForm } from '@/components/shop/stock-alert-form'
 import { PromoTimer } from '@/components/shop/promo-timer'
 import { purchaseLimit } from '@/lib/shop/purchase-limit'
-import { useCart, formatPrice } from '@/lib/shop/cart-context'
+import { useCart } from '@/lib/shop/cart-context'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import { galleryMediaPath, galleryMediaPathList } from '@/lib/shop/own-image-url'
 import { useI18n } from '@/lib/i18n/client'
 import { fillTemplate } from '@/lib/i18n/dictionaries'
@@ -119,7 +120,7 @@ export function ProductPurchasePanel({
 
   // Displayed price follows the chosen quantity (unit price × qty), so the
   // shopper always sees the actual amount for the selection.
-  const displayPrice = price * qty
+  const shownPrice = formatProductPrice({ price, currency: product.currency, priceFrom: product.priceFrom && !selectedVariant }, locale, qty)
   const displayOldPrice = oldPrice ? oldPrice * qty : null
 
   // Галерея тянет 1000px-деривативы с CDN Prom (в БД лежат w700) —
@@ -254,8 +255,7 @@ export function ProductPurchasePanel({
               </span>
             )}
             <span className="whitespace-nowrap text-[28px] font-bold leading-none text-foreground lg:text-3xl">
-              {hasVariants && !selectedVariant && product.variants.length > 1 ? `${tp.priceFrom} ` : ''}
-              {formatPrice(displayPrice, product.currency, locale)}
+              {shownPrice}
             </span>
             {discount > 0 && (
               <span className="mb-1 rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-destructive-foreground">
@@ -391,7 +391,7 @@ export function ProductPurchasePanel({
       targetRef={panelRef}
       name={product.name}
       image={galleryMediaPath(selectedVariant?.image ?? product.image)}
-      price={formatPrice(displayPrice, product.currency, locale)}
+      price={shownPrice}
       oldPrice={displayOldPrice ? formatPrice(displayOldPrice, product.currency, locale) : null}
       buyLabel={isPreorder ? tp.preorderCta : tp.addToCart}
       canBuy={available}

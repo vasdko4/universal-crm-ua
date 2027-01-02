@@ -6,7 +6,7 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 16 | 11797 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 16 | 11794 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2045 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
 | [auth](#auth) | 36 | 4932 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, shared, security и ещё 7 |
 | [security](#security) | 25 | 2991 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
@@ -29,10 +29,10 @@
 | [reviews](#reviews) | 16 | 2251 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
-| [catalog](#catalog) | 70 | 12674 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
+| [catalog](#catalog) | 70 | 12679 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4661 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 72 | 15399 | 299 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
+| [storefront](#storefront) | 72 | 15416 | 300 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17052 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -58,7 +58,7 @@
 | [admin/stock-names.ts](../../lib/i18n/admin/stock-names.ts) | 19 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
-| [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2140 | 2 |  |
+| [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2137 | 2 |  |
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
 | [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 358 | 4 |  |
@@ -911,7 +911,7 @@
 | [actions/categories.ts](../../app/actions/categories.ts) | 306 | 12 |  |
 | [actions/groups.ts](../../app/actions/groups.ts) | 221 | 10 |  |
 | [actions/import.ts](../../app/actions/import.ts) | 391 | 5 |  |
-| [actions/products.ts](../../app/actions/products.ts) | 1261 | 31 |  |
+| [actions/products.ts](../../app/actions/products.ts) | 1263 | 31 |  |
 | [categories/page.tsx](../../app/admin/categories/page.tsx) | 11 | 1 |  |
 | [groups/page.tsx](../../app/admin/groups/page.tsx) | 11 | 1 |  |
 | [import/page.tsx](../../app/admin/import/page.tsx) | 23 | 1 |  |
@@ -920,7 +920,7 @@
 | [products/page.tsx](../../app/admin/products/page.tsx) | 46 | 1 |  |
 | [trash/page.tsx](../../app/admin/trash/page.tsx) | 11 | 1 |  |
 | [export/route.ts](../../app/api/admin/products/export/route.ts) | 155 | 1 |  |
-| [search/route.ts](../../app/api/search/route.ts) | 35 | 1 |  |
+| [search/route.ts](../../app/api/search/route.ts) | 36 | 1 |  |
 | [categories/route.ts](../../app/api/v1/categories/route.ts) | 21 | 1 |  |
 | [[slug]/route.ts](../../app/api/v1/products/%5Bslug%5D/route.ts) | 60 | 1 |  |
 | [products/route.ts](../../app/api/v1/products/route.ts) | 102 | 1 |  |
@@ -941,7 +941,7 @@
 | [shop/catalog-view.tsx](../../components/shop/catalog-view.tsx) | 67 | 1 |  |
 | [shop/category-mega-menu.tsx](../../components/shop/category-mega-menu.tsx) | 215 | 1 |  |
 | [shop/infinite-products.tsx](../../components/shop/infinite-products.tsx) | 124 | 1 |  |
-| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 306 | 1 |  |
+| [shop/product-card.tsx](../../components/shop/product-card.tsx) | 307 | 1 |  |
 | [shop/product-description.tsx](../../components/shop/product-description.tsx) | 12 | 1 |  |
 | [shop/product-dimensions.tsx](../../components/shop/product-dimensions.tsx) | 95 | 2 |  |
 | [shop/product-gallery.tsx](../../components/shop/product-gallery.tsx) | 484 | 2 |  |
@@ -949,7 +949,7 @@
 | [shop/product-sticky-buy-bar.tsx](../../components/shop/product-sticky-buy-bar.tsx) | 90 | 1 |  |
 | [shop/product-tabs.tsx](../../components/shop/product-tabs.tsx) | 106 | 1 |  |
 | [shop/product-variant-selector.tsx](../../components/shop/product-variant-selector.tsx) | 119 | 2 |  |
-| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 199 | 2 |  |
+| [shop/search-box.tsx](../../components/shop/search-box.tsx) | 200 | 2 |  |
 | [shop/use-catalog-view.ts](../../components/shop/use-catalog-view.ts) | 17 | 2 |  |
 | [components/trash-manager.tsx](../../components/trash-manager.tsx) | 278 | 1 |  |
 | [lib/csv.ts](../../lib/csv.ts) | 15 | 1 | Escape a value for CSV: wrap in quotes and double any inner quotes. |
@@ -1065,7 +1065,7 @@
 | [shop/contact-widget.tsx](../../components/shop/contact-widget.tsx) | 186 | 5 |  |
 | [shop/copy-requisites.tsx](../../components/shop/copy-requisites.tsx) | 107 | 2 |  |
 | [shop/footer-section.tsx](../../components/shop/footer-section.tsx) | 50 | 1 |  |
-| [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 187 | 3 |  |
+| [shop/frequently-bought-together.tsx](../../components/shop/frequently-bought-together.tsx) | 188 | 3 |  |
 | [shop/header-logo.tsx](../../components/shop/header-logo.tsx) | 37 | 2 |  |
 | [shop/home-hero-carousel.tsx](../../components/shop/home-hero-carousel.tsx) | 198 | 1 |  |
 | [shop/home-hero.tsx](../../components/shop/home-hero.tsx) | 661 | 28 |  |
@@ -1092,7 +1092,7 @@
 | [shop/contact-links.ts](../../lib/shop/contact-links.ts) | 61 | 7 |  |
 | [shop/delivery-price.ts](../../lib/shop/delivery-price.ts) | 28 | 3 | The shop's own delivery price, set per method in admin → Доставка and kept in delivery_methods.config as `price` / `freeFrom`. |
 | [shop/dimensions.ts](../../lib/shop/dimensions.ts) | 84 | 9 | Sizes of furniture, read from the characteristics of a product. |
-| [shop/format.ts](../../lib/shop/format.ts) | 21 | 2 | Pure formatting helpers usable from both server and client components. |
+| [shop/format.ts](../../lib/shop/format.ts) | 31 | 3 | Pure formatting helpers usable from both server and client components. |
 | [shop/hero-inherited.ts](../../lib/shop/hero-inherited.ts) | 44 | 2 |  |
 | [shop/hero-text.ts](../../lib/shop/hero-text.ts) | 17 | 1 | Hero texts older versions saved into the settings by themselves; the shop owner never wrote them. |
 | [shop/home-hero-slides.ts](../../lib/shop/home-hero-slides.ts) | 141 | 3 |  |
@@ -1108,7 +1108,7 @@
 | [shop/preorder-lines.ts](../../lib/shop/preorder-lines.ts) | 30 | 2 |  |
 | [shop/preorder.ts](../../lib/shop/preorder.ts) | 48 | 5 |  |
 | [shop/purchase-limit.ts](../../lib/shop/purchase-limit.ts) | 6 | 1 |  |
-| [shop/queries.ts](../../lib/shop/queries.ts) | 2015 | 85 |  |
+| [shop/queries.ts](../../lib/shop/queries.ts) | 2021 | 85 |  |
 | [shop/reserved-slugs.ts](../../lib/shop/reserved-slugs.ts) | 20 | 1 | First path segments that already belong to the shop, the admin center or a file route. |
 | [shop/row-id.ts](../../lib/shop/row-id.ts) | 10 | 1 | The row id in an old `/product/123` or `/category/123` address, or null. |
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |

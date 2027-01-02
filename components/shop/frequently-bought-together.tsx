@@ -6,7 +6,8 @@ import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import Link from 'next/link'
 import { Check, Plus } from 'lucide-react'
 import { purchaseLimit } from '@/lib/shop/purchase-limit'
-import { useCart, formatPrice } from '@/lib/shop/cart-context'
+import { useCart } from '@/lib/shop/cart-context'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
 import type { ShopProduct } from '@/lib/shop/queries'
@@ -136,7 +137,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
               </span>
               <span className="font-medium text-muted-foreground">{t.thisItem}:</span>
               <span className="min-w-0 flex-1 truncate font-medium">{main.name}</span>
-              <span className="font-semibold">{formatPrice(main.price, main.currency, locale)}</span>
+              <span className="font-semibold">{formatProductPrice(main, locale)}</span>
             </li>
           )}
           {addable.map((p) => {
@@ -155,7 +156,7 @@ export function FrequentlyBoughtTogether({ main, items }: Props) {
                     {p.name}
                   </Link>
                   <span className={`font-semibold ${checked ? '' : 'text-muted-foreground line-through'}`}>
-                    {formatPrice(p.price, p.currency, locale)}
+                    {formatProductPrice(p, locale)}
                   </span>
                 </label>
               </li>

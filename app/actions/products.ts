@@ -77,7 +77,7 @@ export async function getProducts(filters: ProductFilters = {}) {
   if (status === 'in_stock') conditions.push(sql`${products.quantity} > 0`)
   if (status === 'out_of_stock') conditions.push(eq(products.quantity, 0))
   // The same goods as in the dashboard card.
-  if (status === 'low_stock') conditions.push(eq(products.isVisible, true), sql`${products.quantity} <= 3`)
+  if (status === 'low_stock') conditions.push(eq(products.isVisible, true), eq(products.availabilityMode, 'default'), sql`${products.quantity} <= 3`)
   if (status === 'popular') conditions.push(eq(products.isPopular, true))
   if (status === 'duplicate_sku') conditions.push(sql`${products.id} IN (${sql.raw(DUPLICATE_SKU_PRODUCT_IDS)})`)
 
@@ -354,8 +354,8 @@ function toProductRow(input: ProductInput) {
     sku: input.sku?.trim() || null,
     barcode: input.barcode?.trim() || null,
     price: aggPrice,
-    // "От" pricing makes sense automatically when a product has variants.
-    priceFrom: hasVariants ? true : (input.priceFrom ?? false),
+    // With variants the storefront compares their prices itself.
+    priceFrom: input.priceFrom ?? false,
     currency: input.currency || 'UAH',
     oldPrice: num(input.oldPrice),
     costPrice: num(input.costPrice),
@@ -937,6 +937,8 @@ export async function getLowStockProducts(threshold = 3, limit = 6) {
       and(
         isNull(products.deletedAt),
         eq(products.isVisible, true),
+        // Goods made to order or not on sale yet have no stock on purpose.
+        eq(products.availabilityMode, 'default'),
         sql`${products.quantity} <= ${threshold}`,
       ),
     )

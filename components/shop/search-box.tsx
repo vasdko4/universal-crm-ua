@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { Search, ImageIcon } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { formatPrice } from '@/lib/shop/format'
+import { formatPrice, formatProductPrice } from '@/lib/shop/format'
 import { isProxiedMedia } from '@/lib/shop/own-image-url'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
@@ -18,6 +18,7 @@ type SearchItem = {
   slug: string
   name: string
   price: number
+  priceFrom?: boolean
   oldPrice: number | null
   currency: string
   image: string | null
@@ -169,7 +170,7 @@ export function SearchBox({
                       <p className="truncate text-sm font-medium text-popover-foreground">{p.name}</p>
                       <div className="flex items-baseline gap-2">
                         <span className="text-sm font-semibold text-primary">
-                          {formatPrice(p.price, p.currency, locale)}
+                          {formatProductPrice(p, locale)}
                         </span>
                         {p.oldPrice ? (
                           <span className="text-xs text-muted-foreground line-through">

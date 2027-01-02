@@ -391,14 +391,14 @@
 | restoreProducts | `assertWritePermission('trash')` | products | [actions/products.ts:876](../../app/actions/products.ts#L876) |
 | permanentlyDeleteProducts | `assertWritePermission('trash')` | — | [actions/products.ts:906](../../app/actions/products.ts#L906) |
 | getLowStockProducts | `assertPermission('dashboard')` | — | [actions/products.ts:922](../../app/actions/products.ts#L922) |
-| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:947](../../app/actions/products.ts#L947) |
-| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:984](../../app/actions/products.ts#L984) |
-| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1009](../../app/actions/products.ts#L1009) |
-| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:1071](../../app/actions/products.ts#L1071) |
-| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:1105](../../app/actions/products.ts#L1105) |
-| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1149](../../app/actions/products.ts#L1149) |
-| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1216](../../app/actions/products.ts#L1216) |
-| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1237](../../app/actions/products.ts#L1237) |
+| emptyTrash | `assertWritePermission('trash')` | — | [actions/products.ts:949](../../app/actions/products.ts#L949) |
+| updateProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:986](../../app/actions/products.ts#L986) |
+| updateProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1011](../../app/actions/products.ts#L1011) |
+| bulkSetProductPrice | `assertWritePermission('products')` | products | [actions/products.ts:1073](../../app/actions/products.ts#L1073) |
+| bulkSetProductDiscount | `assertWritePermission('products')` | products | [actions/products.ts:1107](../../app/actions/products.ts#L1107) |
+| bulkAdjustProductStock | `assertWritePermission('products')` | products | [actions/products.ts:1151](../../app/actions/products.ts#L1151) |
+| bulkSetProductCategory | `assertWritePermission('products')` | product_category | [actions/products.ts:1218](../../app/actions/products.ts#L1218) |
+| getStockMovements | `assertPermission('products')` | — | [actions/products.ts:1239](../../app/actions/products.ts#L1239) |
 | startPromImport | `assertWritePermission('import')`, `isRateLimited('prom-import-start')` | import_tasks | [actions/prom-import.ts:93](../../app/actions/prom-import.ts#L93) |
 | continuePromImport | `assertWritePermission('import')` | — | [actions/prom-import.ts:602](../../app/actions/prom-import.ts#L602) |
 | getUnfinishedPromImports | `assertPermission('import')` | — | [actions/prom-import.ts:1117](../../app/actions/prom-import.ts#L1117) |
