@@ -1124,7 +1124,7 @@
 {"path":"tests/review-summary.test.ts","module":"tests","lines":29,"packages":["vitest"],"imports":["lib/shop/review-summary.ts"]}
 {"path":"tests/robots.test.ts","module":"tests","lines":13,"packages":["vitest"],"imports":["app/robots.ts"]}
 {"path":"tests/row-id.test.ts","module":"tests","lines":13,"packages":["vitest"],"imports":["lib/shop/row-id.ts"]}
-{"path":"tests/rozetka-import-live.test.ts","module":"tests","lines":69,"packages":["vitest"],"imports":["app/actions/rozetka-import.ts","tests/helpers/live-db.ts"]}
+{"path":"tests/rozetka-import-live.test.ts","module":"tests","lines":74,"packages":["vitest"],"imports":["app/actions/rozetka-import.ts","tests/helpers/live-db.ts"]}
 {"path":"tests/rozetka-import.test.ts","module":"tests","lines":320,"packages":["vitest"],"imports":["lib/api/safe-image-url.ts","lib/rozetka-import/scraper.ts"]}
 {"path":"tests/safe-image-url.test.ts","module":"tests","lines":43,"packages":["vitest"],"imports":["lib/api/safe-image-url.ts"]}
 {"path":"tests/safe-url.test.ts","module":"tests","lines":38,"packages":["vitest"],"imports":["lib/safe-url.ts"]}

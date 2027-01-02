@@ -63,6 +63,11 @@ describe.skipIf(!live.available)('Rozetka import on a live database', () => {
     expect(fetchRozetkaProductDetailed).toHaveBeenLastCalledWith(expect.anything(), true)
   })
 
+  it('cuts a name longer than the column instead of losing the product', async () => {
+    const { goods } = await run({ ...sofa, nameUk: 'Д'.repeat(300), nameRu: 'М'.repeat(300) })
+    expect([goods.name_uk.length, goods.name_ru.length]).toEqual([255, 255])
+  })
+
   it('replaces characteristics when new ones came', async () => {
     expect((await run({ ...sofa, attributesUk: [{ name: 'Глибина', value: '90 см' }] })).names).toEqual(['Бренд', 'Глибина'])
   })
