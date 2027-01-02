@@ -822,11 +822,11 @@
 {"path":"migrations/043_preorder_days.sql","module":"db","lines":4,"doc":"Передзамовлення: термін виготовлення товару в днях і позначка в позиції замовлення."}
 {"path":"migrations/044_courier_method.sql","module":"db","lines":10,"doc":"Кур'єр магазину й кур'єр Нової Пошти: способи доставки, вимкнені, доки власник не увімкне їх в «Доставка»."}
 {"path":"next.config.mjs","module":"devops","lines":91,"doc":"The native part of sharp, which file tracing does not see.","env":["CI","VERCEL"]}
-{"path":"package.json","module":"devops","lines":94}
+{"path":"package.json","module":"devops","lines":95}
 {"path":"playwright.config.ts","module":"tests","lines":43,"env":["CI","E2E_PORT","PLAYWRIGHT_BASE_URL"],"packages":["@playwright/test"]}
-{"path":"pnpm-lock.yaml","module":"devops","lines":9237}
+{"path":"pnpm-lock.yaml","module":"devops","lines":9286}
 {"path":"pnpm-workspace.yaml","module":"devops","lines":26}
-{"path":"postcss.config.mjs","module":"devops","lines":8,"doc":"@type {import('postcss-load-config').Config}"}
+{"path":"postcss.config.mjs","module":"devops","lines":11,"doc":"@type {import('postcss-load-config').Config}","tests":["tests/css-nesting.test.ts"]}
 {"path":"proxy.ts","module":"security","lines":240,"functions":["isProtectedAccountPath","hasSessionCookie","isLocaleExempt","contentSecurityPolicy","withSecurityHeaders","proxy"],"consts":["config:229"],"env":["BETTER_AUTH_URL","NODE_ENV"],"packages":["better-auth","next"],"imports":["lib/build-file-path.ts","lib/deleted-files.ts","lib/design/preview.ts","lib/i18n/request-locale.ts","lib/net/storage-origin.ts","lib/safe-url.ts","lib/security/guard.ts","lib/shop/auth-shortcuts.ts"],"tests":["tests/csp-plain-http.test.ts","tests/ip-bans-live.test.ts","tests/proxy-api-locale.test.ts","tests/refund-validation-fixes.test.ts","tests/storage-origin.test.ts"]}
 {"path":"public/brand/kraftdim-icon.webp","module":"storefront","asset":true}
 {"path":"public/brand/kraftdim-logo.webp","module":"storefront","asset":true}
@@ -999,6 +999,7 @@
 {"path":"tests/cron-route-lock.test.ts","module":"tests","lines":139,"packages":["node:fs","node:path","vitest"],"imports":["app/api/cron/prom-sync/route.ts","lib/cron/scheduler.ts","lib/cron/with-cron-lock.ts","lib/db/advisory-lock.ts"]}
 {"path":"tests/cron-scheduler-live.test.ts","module":"tests","lines":106,"packages":["vitest"],"imports":["lib/analytics/anomaly.ts","lib/cron/scheduler.ts","lib/cron/store.ts","tests/helpers/live-db.ts"]}
 {"path":"tests/csp-plain-http.test.ts","module":"tests","lines":28,"packages":["next","vitest"],"imports":["proxy.ts"]}
+{"path":"tests/css-nesting.test.ts","module":"tests","lines":19,"packages":["node:fs","postcss","postcss-nesting","vitest"],"imports":["postcss.config.mjs"]}
 {"path":"tests/csv.test.ts","module":"tests","lines":26,"packages":["vitest"],"imports":["lib/csv.ts"]}
 {"path":"tests/db-backup-encryption.test.ts","module":"tests","lines":594,"env":["BACKUP_DIR","BACKUP_ENCRYPTION_KEY","BACKUP_ENCRYPTION_KEY_ID"],"packages":["node:child_process","node:crypto","node:fs","node:os","node:path","node:stream","node:zlib","pg","vitest"],"imports":["lib/shop/backup-crypto.ts","lib/shop/db-backup.ts","tests/helpers/live-db.ts"]}
 {"path":"tests/db-backup-key-warning.test.ts","module":"tests","lines":41,"packages":["node:crypto","vitest"],"imports":["lib/shop/backup-crypto.ts"]}
