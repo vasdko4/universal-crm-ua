@@ -16,14 +16,14 @@
 | [prom](#prom) | 18 | 3920 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, shared, ui, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1197 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
-| [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
+| [feeds](#feeds) | 14 | 1025 | 41 | products | settings, storefront, i18n, media, shared, design и ещё 2 |
 | [promotions](#promotions) | 52 | 9934 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2411 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4363 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1790 | 107 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, settings, i18n и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
-| [design](#design) | 61 | 5807 | 242 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
+| [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 32 | 7429 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
 | [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2248 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
@@ -32,7 +32,7 @@
 | [catalog](#catalog) | 70 | 12652 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4651 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 70 | 15321 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 69 | 15329 | 293 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -414,17 +414,21 @@
 
 - Читает: products
 - Пишет: products
-- Зависит от: storefront, settings, i18n, media, shared, db, security
+- Зависит от: settings, storefront, i18n, media, shared, design, db, security
 - Используется в: content, promotions, auth, catalog, payments, storefront, notifications, chat, setup, prom, rozetka, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
+| [app-icon/route.ts](../../app/api/app-icon/route.ts) | 30 | 1 |  |
 | [google-merchant.xml/route.ts](../../app/feed/google-merchant.xml/route.ts) | 17 | 1 |  |
 | [meta.xml/route.ts](../../app/feed/meta.xml/route.ts) | 10 | 1 |  |
 | [tiktok.xml/route.ts](../../app/feed/tiktok.xml/route.ts) | 9 | 1 |  |
+| [manifest.webmanifest/route.ts](../../app/manifest.webmanifest/route.ts) | 34 | 1 |  |
 | [app/robots.ts](../../app/robots.ts) | 42 | 1 |  |
 | [app/sitemap.ts](../../app/sitemap.ts) | 94 | 1 |  |
 | [lib/seo.ts](../../lib/seo.ts) | 217 | 13 |  |
+| [shop/app-icon-url.ts](../../lib/shop/app-icon-url.ts) | 6 | 1 | Kept apart from app-icon.ts: every page needs the address, only one route draws the picture. |
+| [shop/app-icon.ts](../../lib/shop/app-icon.ts) | 37 | 2 |  |
 | [shop/backfill-feed-titles.ts](../../lib/shop/backfill-feed-titles.ts) | 61 | 2 |  |
 | [shop/catalog-feed.ts](../../lib/shop/catalog-feed.ts) | 132 | 3 |  |
 | [shop/feed-title.ts](../../lib/shop/feed-title.ts) | 27 | 1 | Short title for the Google Merchant feed (&lt;title>). |
@@ -641,7 +645,7 @@
 - Читает: design_clicks, design_fonts, design_plans, design_templates, design_versions, pages, product_reviews, products, store_settings
 - Пишет: design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings
 - Зависит от: i18n, storefront, ui, shared, db, promotions, security, auth, settings, media, customers, catalog, content, system, notifications, analytics
-- Используется в: content, customers, promotions, auth, cart, catalog, storefront, notifications, cron, security
+- Используется в: content, customers, promotions, auth, cart, catalog, storefront, notifications, cron, security, feeds
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
@@ -704,7 +708,7 @@
 | [design/shop-fields.ts](../../lib/design/shop-fields.ts) | 122 | 7 |  |
 | [design/store.ts](../../lib/design/store.ts) | 193 | 17 |  |
 | [design/theme-extra.ts](../../lib/design/theme-extra.ts) | 200 | 5 |  |
-| [design/theme.ts](../../lib/design/theme.ts) | 330 | 14 |  |
+| [design/theme.ts](../../lib/design/theme.ts) | 336 | 15 |  |
 | [design/video.ts](../../lib/design/video.ts) | 17 | 1 | Video id from any form of a YouTube address; null for everything else. |
 
 ## orders
@@ -1036,13 +1040,13 @@
 
 - Читает: articles, categories, delivery_methods, order_items, orders, pages, payment_gateways, payment_methods, product_category, product_characteristics, product_group_items, product_questions, product_reviews, product_variants, products, promotions, user
 - Пишет: order_items
-- Зависит от: i18n, shared, ui, catalog, design, promotions, media, settings, auth, cart, customers, feeds, analytics, chat, db, setup, content, security, payments, reviews
+- Зависит от: i18n, shared, ui, design, catalog, promotions, media, settings, auth, cart, feeds, customers, analytics, chat, db, setup, content, security, payments, reviews
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, delivery, setup, design, reviews, media, prom, settings, admin, feeds, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
-| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 206 | 1 |  |
+| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 214 | 2 |  |
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
 | [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
@@ -1110,7 +1114,6 @@
 | [shop/tone.ts](../../lib/shop/tone.ts) | 18 | 1 |  |
 | [public/dev-perf-patch.js](../../public/dev-perf-patch.js) | 16 | 0 |  |
 | [public/dom-patch.js](../../public/dom-patch.js) | 19 | 0 |  |
-| [public/manifest.webmanifest](../../public/manifest.webmanifest) | 0 | 0 |  |
 
 ## admin
 

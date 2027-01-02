@@ -5,6 +5,7 @@ import { StaleVersionNotice } from '@/components/stale-version-notice'
 import { Toaster } from '@/components/ui/sonner'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
 import { getCanonicalSiteUrl } from '@/lib/seo'
+import { appIconUrl } from '@/lib/shop/app-icon-url'
 import { headers } from 'next/headers'
 import { getLocale } from '@/lib/i18n/server'
 import { getDictionary } from '@/lib/i18n/dictionaries'
@@ -79,9 +80,8 @@ export async function generateMetadata(): Promise<Metadata> {
       icon: s?.faviconUrl?.trim() || '/icon.png',
       shortcut: s?.faviconUrl?.trim() || '/icon.png',
       apple: [
-        { url: s?.faviconUrl?.trim() || '/icon.png' },
-        // Touch icon for "Add to Home Screen" (PWA icon set).
-        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        // Touch icon for "Add to Home Screen".
+        { url: appIconUrl(192, `${s?.faviconUrl ?? ''}|${s?.logoUrl ?? ''}`), sizes: '192x192', type: 'image/png' },
       ],
     },
     verification: seo?.googleVerification?.trim()

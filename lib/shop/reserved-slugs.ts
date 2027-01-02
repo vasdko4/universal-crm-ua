@@ -10,7 +10,7 @@ const RESERVED = new Set([
   // Short links and language prefixes (proxy.ts)
   'login', 'register', 'signup', 'ru', 'uk',
   // The rest of the app
-  'admin', 'api', 'feed', 'setup', 'sign-in', 'uploads',
+  'admin', 'api', 'feed', 'manifest.webmanifest', 'setup', 'sign-in', 'uploads',
   // Folders of public/
   'brand', 'icons', 'images', 'products',
 ])

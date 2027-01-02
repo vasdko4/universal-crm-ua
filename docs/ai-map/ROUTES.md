@@ -13,6 +13,7 @@
 | GET | /api/admin/np-label | `getAdminUserWithPermission('orders')`, `isRateLimited('admin-np-label')` | — | [np-label/route.ts:15](../../app/api/admin/np-label/route.ts#L15) |
 | GET | /api/admin/products/export | `getAdminUserWithPermission('products')`, `isRateLimited('admin-products-export')` | — | [export/route.ts:10](../../app/api/admin/products/export/route.ts#L10) |
 | POST | /api/admin/upload | `csrfCheck`, `getAdminUserWithWritePermission('design')`, `getAdminUserWithWritePermission('products')`, `getAdminUserWithWritePermission('settings')`, `isRateLimited('admin-upload')` | media_library | [upload/route.ts:23](../../app/api/admin/upload/route.ts#L23) |
+| GET | /api/app-icon | **нет** | — | [app-icon/route.ts:11](../../app/api/app-icon/route.ts#L11) |
 | GET | /api/articles | **нет** | — | [articles/route.ts:10](../../app/api/articles/route.ts#L10) |
 | POST | /api/articles | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [articles/route.ts:46](../../app/api/articles/route.ts#L46) |
 | DELETE | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | admin_logs, articles | [[id]/route.ts:37](../../app/api/articles/%5Bid%5D/route.ts#L37) |
@@ -88,6 +89,7 @@
 | GET | /feed/google-merchant.xml | **нет** | — | [google-merchant.xml/route.ts:15](../../app/feed/google-merchant.xml/route.ts#L15) |
 | GET | /feed/meta.xml | **нет** | — | [meta.xml/route.ts:8](../../app/feed/meta.xml/route.ts#L8) |
 | GET | /feed/tiktok.xml | **нет** | — | [tiktok.xml/route.ts:7](../../app/feed/tiktok.xml/route.ts#L7) |
+| GET | /manifest.webmanifest | **нет** | — | [manifest.webmanifest/route.ts:11](../../app/manifest.webmanifest/route.ts#L11) |
 | GET | /robots.txt | **нет** | — | [app/robots.ts:11](../../app/robots.ts#L11) |
 | GET | /sitemap.xml | **нет** | — | [app/sitemap.ts:18](../../app/sitemap.ts#L18) |
 | GET | /uploads/[...path] | **нет** | — | [[...path]/route.ts:12](../../app/uploads/%5B...path%5D/route.ts#L12) |

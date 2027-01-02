@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2959. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2966. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -70,7 +70,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 2125 | function | 42 |  |
+| **getDictionary** | 2125 | function | 43 |  |
 | **fillTemplate** | 2135 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
@@ -1977,6 +1977,12 @@
 
 ## feeds — Фиды и SEO
 
+### app/api/app-icon/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 11 | route-handler | 0 | Icon of the installed shop, made from its own favicon or logo. |
+
 ### app/feed/google-merchant.xml/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
@@ -1994,6 +2000,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **GET** | 7 | route-handler | 0 | TikTok catalog feed (XML). |
+
+### app/manifest.webmanifest/route.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **GET** | 11 | route-handler | 0 | "Install as an app": name, colours and icon of this shop. |
 
 ### app/robots.ts
 
@@ -2024,6 +2036,19 @@
 | **merchantReturnPolicy** | 180 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 198 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
 | **getPublicSiteUrl** | 214 | function | 14 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+
+### lib/shop/app-icon-url.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **appIconUrl** | 5 | function | 2 | Address of the picture the phone puts on its home screen. |
+
+### lib/shop/app-icon.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **squareIcon** | 10 | function | 1 |  |
+| **appIcon** | 23 | function | 1 | The favicon of the shop, else its square logo. |
 
 ### lib/shop/backfill-feed-titles.ts
 
@@ -3600,7 +3625,7 @@
 | toLinear | 6 | function | 1 |  |
 | toGamma | 7 | function | 1 |  |
 | parse | 10 | function | 3 | #rrggbb or oklch(l c h) as sRGB channels 0–1. |
-| **toHex** | 27 | function | 2 |  |
+| **toHex** | 27 | function | 3 |  |
 | **luminance** | 31 | function | 3 |  |
 | **contrast** | 36 | function | 3 |  |
 | **mix** | 42 | function | 3 | `share` of the second colour over the first. |
@@ -3625,7 +3650,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDesign** | 46 | function | 9 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=&lt;value>)… |
+| **getDesign** | 46 | function | 11 | Design of this request. The draft is shown only to staff allowed to edit it: the header alone (set by proxy.ts for ?design-preview=&lt;value>)… |
 
 ### lib/design/fields.ts
 
@@ -3793,15 +3818,16 @@
 | **themeFieldsFor** | 140 | function | 1 |  |
 | **normalizeTheme** | 144 | function | 2 | Only what the owner changed: everything else keeps following the template. |
 | color | 149 | function | 2 |  |
-| **themePalette** | 158 | function | 7 | CSS variables for the chosen colours. |
-| **adjustedColors** | 208 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
-| **themeScheme** | 221 | function | 2 |  |
-| **themeLayout** | 228 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
-| **themeMobileScale** | 239 | function | 1 | Headline size on top of the one the font needs. |
-| **themeTabletScale** | 240 | function | 1 |  |
-| **themeTitleScale** | 241 | function | 1 |  |
-| **themeTemplate** | 244 | function | 1 | The template with the owner's fonts, for templateFontCss. |
-| **themeCss** | 276 | function | 2 | CSS of the changed settings; empty when nothing was changed. |
+| **themeColors** | 154 | function | 2 | Colours for what lies outside the page (browser bar, installed app): plain #rrggbb. |
+| **themePalette** | 164 | function | 8 | CSS variables for the chosen colours. |
+| **adjustedColors** | 214 | function | 1 | Chosen colours that had to be moved to stay readable: key → colour in use. |
+| **themeScheme** | 227 | function | 2 |  |
+| **themeLayout** | 234 | function | 2 | Header, first screen and card: the owner's choice over the template's own. |
+| **themeMobileScale** | 245 | function | 1 | Headline size on top of the one the font needs. |
+| **themeTabletScale** | 246 | function | 1 |  |
+| **themeTitleScale** | 247 | function | 1 |  |
+| **themeTemplate** | 250 | function | 1 | The template with the owner's fonts, for templateFontCss. |
+| **themeCss** | 282 | function | 2 | CSS of the changed settings; empty when nothing was changed. |
 
 ### lib/design/video.ts
 
@@ -5484,7 +5510,7 @@
 |---|--:|---|--:|---|
 | ensureStorefrontCacheColumn | 85 | function | 1 |  |
 | **readSettingsRow** | 98 | function | 2 |  |
-| **getStoreSettingsInternal** | 111 | function | 67 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
+| **getStoreSettingsInternal** | 111 | function | 69 | Full settings including real secrets (SMTP password, DKIM key, Telegram bot token, Google OAuth client secret). |
 | **getStoreSettingsOrNull** | 140 | function | 4 | Settings read that distinguishes "no row yet" (fresh store → DEFAULTS, indexable) from "row unreadable" (DB error → null). |
 
 ## system — Система: логи, обновления
@@ -5602,7 +5628,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ShopLayout** | 57 | component | 0 |  |
+| **generateViewport** | 60 | function | 0 | The bar of the browser in the colour of the template. |
+| **ShopLayout** | 65 | component | 0 |  |
 
 ### app/(shop)/not-found.tsx
 
@@ -5641,7 +5668,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 27 | function | 0 |  |
+| **generateMetadata** | 28 | function | 0 |  |
 | **RootLayout** | 113 | component | 0 |  |
 
 ### app/not-found.tsx
@@ -6032,7 +6059,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **readShopPhoto** | 10 | function | 2 | Bytes of a photo kept by the shop: on its disk, in its bucket or in Vercel Blob. |
+| **readShopPhoto** | 10 | function | 3 | Bytes of a photo kept by the shop: on its disk, in its bucket or in Vercel Blob. |
 | measure | 17 | function | 1 | A failure throws, so it is not remembered. |
 | **photoFrame** | 28 | function | 1 | Shape of the big photo on the product page, so that it is neither cut much nor framed by empty stripes. |
 | **sharePhoto** | 33 | function | 2 | Picture of a product link in a messenger; null for a photo that lies on somebody else's site. |
