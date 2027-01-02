@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { useRouter } from 'next/navigation'
@@ -56,7 +57,7 @@ function CopyUrlRow({ label, url }: { label: string; url: string }) {
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(url)
+      await copyText(url)
       setCopied(true)
       toast.success(t.payments.copiedToast)
       setTimeout(() => setCopied(false), 2000)

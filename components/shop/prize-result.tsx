@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Copy } from 'lucide-react'
@@ -51,7 +52,7 @@ export function PrizeResult({ prize, locale, repeated, onLeave }: {
   const isPrize = prize.promo
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(prize.code ?? '')
+      await copyText(prize.code ?? '')
       setCopied(true)
     } catch {
       // The code is on screen and can be selected by hand.

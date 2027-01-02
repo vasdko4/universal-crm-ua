@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
@@ -184,7 +185,7 @@ export function MediaManager({ initial, initialHasMore }: { initial: MediaItem[]
                     onClick={() => {
                       // Without HTTPS there is no clipboard at all, hence the async start.
                       void Promise.resolve()
-                        .then(() => navigator.clipboard.writeText(item.url))
+                        .then(() => copyText(item.url))
                         .then(() => toast.success(t.urlCopied))
                         .catch(() => toast.error(dict.payments.copyFailedToast))
                     }}

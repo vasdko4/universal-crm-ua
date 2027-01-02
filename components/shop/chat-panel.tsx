@@ -1,5 +1,6 @@
 'use client'
 
+import { readStored, writeStored } from '@/lib/browser-storage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Send, X } from 'lucide-react'
@@ -14,9 +15,9 @@ const BACKGROUND_POLL = 20_000
 /** Set once this browser has a conversation: others never ask the server. */
 const STARTED_KEY = 'chat:read'
 
-const readId = () => Number(window.localStorage.getItem(STARTED_KEY) ?? 0)
-const hasChat = () => window.localStorage.getItem(STARTED_KEY) != null
-const saveRead = (id: number) => window.localStorage.setItem(STARTED_KEY, String(id))
+const readId = () => Number(readStored(STARTED_KEY) ?? 0)
+const hasChat = () => readStored(STARTED_KEY) != null
+const saveRead = (id: number) => writeStored(STARTED_KEY, String(id))
 
 /**
  * The conversation of this visitor. Asks for new messages while the page is

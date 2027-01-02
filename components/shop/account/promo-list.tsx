@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useState } from 'react'
 import { Check, Copy, TicketPercent } from 'lucide-react'
 import type { CustomerPromo } from '@/app/actions/customer-promos'
@@ -26,7 +27,7 @@ export function PromoList({ promos }: { promos: CustomerPromo[] }) {
 
   async function copy(promo: CustomerPromo) {
     try {
-      await navigator.clipboard.writeText(promo.code)
+      await copyText(promo.code)
       setCopiedId(promo.id)
       setTimeout(() => setCopiedId((v) => (v === promo.id ? null : v)), 2000)
     } catch {

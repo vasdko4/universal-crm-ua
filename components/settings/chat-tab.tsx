@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Copy, Loader2, Plug, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import {
@@ -154,7 +155,7 @@ export function ChatSection({ data, setData, t }: SectionProps) {
                   variant="outline"
                   size="icon"
                   aria-label={t.chatCopy}
-                  onClick={() => navigator.clipboard.writeText(link(o.code!)).then(() => toast.success(t.chatCopied), () => toast.error(dict.common.actionFailed))}
+                  onClick={() => copyText(link(o.code!)).then(() => toast.success(t.chatCopied), () => toast.error(dict.common.actionFailed))}
                 >
                   <Copy className="size-4" />
                 </Button>

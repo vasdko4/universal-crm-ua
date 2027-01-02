@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import { toast } from '@/lib/admin-toast'
@@ -77,7 +78,7 @@ export function StaffTwoFactorCard({
 
   async function copyCodes() {
     try {
-      await navigator.clipboard.writeText((codes ?? []).join('\n'))
+      await copyText((codes ?? []).join('\n'))
       toast.success(t.recoveryCopied)
     } catch {
       // Clipboard blocked: the codes are on screen anyway.
