@@ -573,7 +573,7 @@ function CategoryThumb({ category, className }: { category: HeroCategory; classN
   if (!category.image) return null
   return (
     <span className={cn('relative shrink-0 overflow-hidden bg-white', className)}>
-      <Image src={category.image} alt="" fill sizes="64px" unoptimized={isProxiedMedia(category.image)} className="object-contain" />
+      <Image src={category.image} alt="" fill sizes="64px" unoptimized={isProxiedMedia(category.image)} className="object-cover" />
     </span>
   )
 }
