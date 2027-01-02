@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2966. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2969. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1853,14 +1853,15 @@
 | statusLabels | 67 | function | 1 |  |
 | methodLabels | 88 | function | 1 |  |
 | weekdayLabels | 104 | function | 1 |  |
-| numberLocale | 116 | function | 3 |  |
+| numberLocale | 116 | function | 4 |  |
 | formatDate | 120 | function | 1 |  |
 | money | 129 | function | 1 |  |
-| formatCount | 133 | function | 1 |  |
-| botShareLabel | 137 | function | 1 |  |
-| countryFlag | 141 | function | 1 |  |
-| TrendBadge | 146 | component | 1 |  |
-| **StatsDashboard** | 168 | component | 1 |  |
+| shortCount | 134 | function | 1 | For the axis of a chart: "800 тис." fits where 800000 was cut. |
+| formatCount | 138 | function | 1 |  |
+| botShareLabel | 142 | function | 1 |  |
+| countryFlag | 146 | function | 1 |  |
+| TrendBadge | 151 | component | 1 |  |
+| **StatsDashboard** | 173 | component | 1 |  |
 
 ### lib/ads/offline-conversions.ts
 
@@ -5804,9 +5805,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PhotoFillProvider** | 13 | component | 1 |  |
-| **photoShape** | 18 | function | 2 | How the photo sits in its tile; both are width to height. |
-| **ShopPhoto** | 46 | component | 5 | Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its edges, goods on white have a clear backgro… |
+| **PhotoFillProvider** | 14 | component | 1 |  |
+| **photoShape** | 19 | function | 2 | How the photo sits in its tile; both are width to height. |
+| hasWhiteSheet | 26 | function | 1 |  |
+| **ShopPhoto** | 64 | component | 5 | Photo of goods. In the card layout "room" it comes from /api/photo: a room fills the tile to its edges, goods on white have a clear backgro… |
 
 ### components/shop/profile-form.tsx
 
@@ -6231,6 +6233,12 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **toneOf** | 4 | function | 1 | Tone of RGBA pixels. Null for a picture with its own background and for paint that is seen on any colour. |
+
+### lib/shop/white-sheet.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **onWhiteSheet** | 2 | function | 1 | Goods on a white sheet: most of the edge of these RGBA pixels is white. |
 
 ## admin — Админка: каркас
 

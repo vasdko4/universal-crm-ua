@@ -2071,6 +2071,12 @@ img.tpl-fill.tpl-fill.tpl-fill {
   }
 }
 
+/* Goods on a white sheet: the sheet goes on to the edges of the tile. */
+img.tpl-sheet.tpl-sheet.tpl-sheet {
+  object-fit: contain;
+  background: #fff;
+}
+
 /* The logo in dark paint gets a light plate on a dark header and the other way round; the colour of
    the header text tells which one it is. */
 span.tpl-logo-plate[data-tone] {
@@ -2094,6 +2100,10 @@ span.tpl-logo-plate[data-tone='light'] {
   & .tpl-framed.tpl-framed {
     object-fit: cover;
     padding: 0;
+  }
+  /* A photo from another site cannot be fitted by the server: whole, or a wardrobe loses its legs. */
+  & :is(.tpl-cat-media, .blk-cat-photo, .tpl-spotlight-media) img:not(.tpl-framed, .tpl-fill) {
+    object-fit: contain;
   }
   & .tpl-fill[data-shape='near'] ~ img {
     object-fit: cover;

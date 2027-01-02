@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES, TEMPLATE_IDS, isTemplateId, getTemplate, isDarkTemplate } from '@/lib/shop/templates'
 import { templateHeroCopy } from '@/lib/shop/template-copy'
+import { onWhiteSheet } from '@/lib/shop/white-sheet'
 import { photoShape } from '@/components/shop/photo-fill'
 import { CATEGORY_COLUMNS, HOME_SECTION_ORDER, balancedColumns, homeRowSize, homeSectionOrder, endCategories, unseenFirst } from '@/lib/shop/home-layout'
 import { templateLayout } from '@/lib/shop/template-layouts'
@@ -244,6 +245,16 @@ describe('layout of an interior shop', () => {
   })
   it('crops only what nobody can notice', () => {
     expect([photoShape(1.37, 4 / 3), photoShape(0.8, 4 / 3), photoShape(1.97, 4 / 3)]).toEqual(['near', 'tall', 'wide'])
+  })
+  it('knows goods on a white sheet from a room', () => {
+    const photo = (edge: number, middle: number) =>
+      Uint8Array.from({ length: 8 * 8 * 4 }, (_, i) => {
+        const x = (i >> 2) % 8, y = i >> 5
+        return i % 4 === 3 ? 255 : x === 0 || y === 0 || x === 7 || y === 7 ? edge : middle
+      })
+    expect([photo(252, 60), photo(200, 255)].map((rgba) => onWhiteSheet(rgba, 8, 8))).toEqual([true, false])
+    // A cut out picture has no sheet of its own.
+    expect(onWhiteSheet(new Uint8Array(8 * 8 * 4), 8, 8)).toBe(false)
   })
 })
 
