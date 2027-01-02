@@ -87,7 +87,8 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
   const [now] = useState(() => Date.now())
 
   const saveSettings = (patch: Partial<IpBanSettings>) => {
-    const next = { ...settings, ...patch }
+    const before = settings
+    const next = { ...before, ...patch }
     setSettings(next)
     start(async () => {
       let saved = false
@@ -95,7 +96,7 @@ export function IpBansManager({ initial, t }: { initial: IpBansAdminData; t: Dic
         saved = (await saveIpBanSettingsAction(next)).ok
       } finally {
         // A switch must not look on while the protection is off.
-        if (!saved) setSettings(settings)
+        if (!saved) setSettings(before)
       }
       if (saved) toast.success(t.saved)
       else toast.error(t.failed)

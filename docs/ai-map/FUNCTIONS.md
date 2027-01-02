@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2995. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2997. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -4172,8 +4172,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **generateMetadata** | 14 | function | 0 |  |
-| **MyOrdersPage** | 20 | component | 0 |  |
+| **generateMetadata** | 15 | function | 0 |  |
+| **MyOrdersPage** | 21 | component | 0 |  |
 
 ### app/(shop)/account/(protected)/page.tsx
 
@@ -4832,20 +4832,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadCategory | 19 | function | 2 |  |
-| **generateMetadata** | 21 | function | 0 |  |
-| **CategoryPage** | 70 | component | 0 |  |
+| loadCategory | 20 | function | 2 |  |
+| **generateMetadata** | 22 | function | 0 |  |
+| **CategoryPage** | 71 | component | 0 |  |
 
 ### app/(shop)/product/[slug]/page.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadProduct | 48 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
-| plainText | 50 | function | 2 |  |
-| buildUniqueSeoDescription | 61 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
-| resolveLegacyNumericSlug | 98 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
-| **generateMetadata** | 107 | function | 0 |  |
-| **ProductPage** | 148 | component | 0 |  |
+| loadProduct | 50 | function | 2 | Deduped per request: generateMetadata and the page share a single DB read. |
+| plainText | 52 | function | 2 |  |
+| buildUniqueSeoDescription | 63 | function | 2 | Builds a unique SEO description from structured product data when the admin-written description is empty. |
+| resolveLegacyNumericSlug | 100 | function | 1 | Old links were `/product/&lt;numeric id>` — keep them working by resolving to the current slug instead of 404ing bookmarks/backlinks/indexed s… |
+| **generateMetadata** | 109 | function | 0 |  |
+| **ProductPage** | 150 | component | 0 |  |
 
 ### app/actions/admin-search.ts
 
@@ -5297,6 +5297,13 @@
 | **categoryNameCandidates** | 22 | function | 2 |  |
 | **categoryNamesMatch** | 29 | function | 2 |  |
 | **findAliasedCategory** | 36 | function | 2 | First sibling whose Ukrainian (or Russian) name aliases `nameUk`. |
+
+### lib/shop/category-trail.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **categoryTrail** | 4 | function | 2 | The way to a category from the top, itself included; empty for one the shop does not show. |
+| **productTrail** | 14 | function | 1 | A product often lies in a category and in its parent: the longest way says the most. |
 
 ### lib/shop/hero-products.ts
 
@@ -6122,7 +6129,7 @@
 |---|--:|---|--:|---|
 | **preorderTerm** | 9 | function | 7 | Whole days within the limit; anything else = the term is not set. |
 | **preorderTermText** | 15 | function | 2 | "до 14 днів"; empty without a term. |
-| **preorderLabel** | 24 | function | 6 | "Передзамовлення, до 14 днів"; without a term just the word. |
+| **preorderLabel** | 24 | function | 7 | "Передзамовлення, до 14 днів"; without a term just the word. |
 | **cartLineNote** | 34 | function | 3 | The part of the line above the stock is made to order. |
 | **orderLineDetails** | 43 | function | 4 | Name of an ordered line with its variant and preorder mark, for letters and the bot. |
 
@@ -6201,7 +6208,7 @@
 | **getApprovedReviews** | 1332 | function | 2 |  |
 | **getReviewSummary** | 1349 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
 | **getAnsweredQuestions** | 1359 | function | 1 |  |
-| **getShopCategories** | 1373 | function | 9 |  |
+| **getShopCategories** | 1373 | function | 10 |  |
 | _getShopCategories | 1377 | function | 1 |  |
 | **getCategoryAndDescendantIds** | 1500 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
 | _getCategoryAndDescendantIds | 1508 | function | 1 |  |

@@ -95,7 +95,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     publisher: {
       '@type': 'Organization',
       name: storeName,
-      logo: { '@type': 'ImageObject', url: await canonicalUrl(settings?.logoUrl || '/hero-electronics.png') },
+      logo: { '@type': 'ImageObject', url: await canonicalUrl(settings?.logoUrl || '/icons/icon-512.png') },
     },
     datePublished: publishedIso,
     dateModified: publishedIso,

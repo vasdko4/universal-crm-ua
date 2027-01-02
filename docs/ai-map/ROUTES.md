@@ -106,7 +106,7 @@
 | /account/favorites | **нет** | — | [favorites/page.tsx:21](../../app/%28shop%29/account/%28protected%29/favorites/page.tsx#L21) |
 | /account/forgot-password | **нет** | — | [forgot-password/page.tsx:12](../../app/%28shop%29/account/forgot-password/page.tsx#L12) |
 | /account/login | `getShopUser` | store_settings | [login/page.tsx:17](../../app/%28shop%29/account/login/page.tsx#L17) |
-| /account/orders | **нет** | order_items, orders, products | [orders/page.tsx:20](../../app/%28shop%29/account/%28protected%29/orders/page.tsx#L20) |
+| /account/orders | **нет** | order_items, orders, products | [orders/page.tsx:21](../../app/%28shop%29/account/%28protected%29/orders/page.tsx#L21) |
 | /account/orders/[id] | **нет** | order_items, orders, products | [[id]/page.tsx:45](../../app/%28shop%29/account/%28protected%29/orders/%5Bid%5D/page.tsx#L45) |
 | /account/profile | `getShopUser` | account | [profile/page.tsx:14](../../app/%28shop%29/account/%28protected%29/profile/page.tsx#L14) |
 | /account/promocodes | **нет** | discount_wheel, festive_settings, orders, promotions, wheel_spins | [promocodes/page.tsx:12](../../app/%28shop%29/account/%28protected%29/promocodes/page.tsx#L12) |
@@ -157,13 +157,13 @@
 | /articles/[slug] | **нет** | article_categories, articles, store_settings | [[slug]/page.tsx:48](../../app/%28shop%29/articles/%5Bslug%5D/page.tsx#L48) |
 | /cart | **нет** | delivery_methods, design_plans, design_versions, store_settings | [cart/page.tsx:22](../../app/%28shop%29/cart/page.tsx#L22) |
 | /catalog | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 6 | [catalog/page.tsx:79](../../app/%28shop%29/catalog/page.tsx#L79) |
-| /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:70](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L70) |
+| /category/[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, product_category и ещё 5 | [[slug]/page.tsx:71](../../app/%28shop%29/category/%5Bslug%5D/page.tsx#L71) |
 | /checkout | `getShopUser` | delivery_methods, design_plans, design_versions, pages, payment_gateways, payment_methods и ещё 2 | [checkout/page.tsx:39](../../app/%28shop%29/checkout/page.tsx#L39) |
 | /checkout/pay/[orderNumber] | **нет** | order_items, orders, payments, products, store_settings | [[orderNumber]/page.tsx:28](../../app/%28shop%29/checkout/pay/%5BorderNumber%5D/page.tsx#L28) |
 | /favorites | **нет** | — | [favorites/page.tsx:16](../../app/%28shop%29/favorites/page.tsx#L16) |
 | /order/[orderNumber] | **нет** | order_items, orders, payment_methods, payments, products, store_settings | [[orderNumber]/page.tsx:75](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx#L75) |
 | /p/[slug] | **нет** | pages | [[slug]/page.tsx:31](../../app/%28shop%29/p/%5Bslug%5D/page.tsx#L31) |
-| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:148](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L148) |
+| /product/[slug] | **нет** | categories, delivery_methods, design_plans, design_versions, order_items, orders и ещё 11 | [[slug]/page.tsx:150](../../app/%28shop%29/product/%5Bslug%5D/page.tsx#L150) |
 | /promotions | **нет** | design_plans, design_versions, order_items, orders, product_characteristics, product_group_items и ещё 4 | [promotions/page.tsx:60](../../app/%28shop%29/promotions/page.tsx#L60) |
 | /setup | **нет** | user | [setup/page.tsx:16](../../app/setup/page.tsx#L16) |
 | /sign-in | `getAdminUser`, `staffTwoFactorSatisfied` | store_settings, user | [sign-in/page.tsx:21](../../app/sign-in/page.tsx#L21) |

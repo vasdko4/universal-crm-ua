@@ -274,7 +274,8 @@ function ProductsInput({ id, value, disabled, onChange }: { id: string; value: n
   const { dict } = useAdminI18n()
   const [known, setKnown] = useState<ProductChoice[]>([])
   const [search, setSearch] = useState('')
-  const [found, setFound] = useState<ProductChoice[]>([])
+  // null = the answer has not come yet
+  const [found, setFound] = useState<ProductChoice[] | null>(null)
   const missing = value.filter((v) => !known.some((k) => k.id === v)).join(',')
 
   useEffect(() => {
@@ -292,10 +293,10 @@ function ProductsInput({ id, value, disabled, onChange }: { id: string; value: n
     const query = search.trim()
     let gone = false
     const timer = setTimeout(() => {
-      if (!query) return setFound([])
+      if (!query) return setFound(null)
       findDesignProducts(query)
         .then((list) => !gone && setFound(list))
-        .catch(() => {})
+        .catch(() => !gone && setFound([]))
     }, 300)
     return () => {
       gone = true
@@ -315,7 +316,7 @@ function ProductsInput({ id, value, disabled, onChange }: { id: string; value: n
         <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden="true" />
         <Input id={id} disabled={disabled} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={dict.design.findProduct} className="pl-8" />
       </div>
-      {search.trim() && (
+      {search.trim() && found && (
         <div className="flex max-h-56 flex-col overflow-y-auto rounded-md border border-border">
           {found.filter((p) => !value.includes(p.id)).map((p) => (
             <button

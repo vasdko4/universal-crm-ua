@@ -219,7 +219,7 @@ export default async function HomePage() {
     '@type': 'Organization',
     name: storeName,
     url: siteUrl,
-    logo: toAbsolute(siteUrl, settings?.logoUrl || '/hero-electronics.png'),
+    logo: toAbsolute(siteUrl, settings?.logoUrl || '/icons/icon-512.png'),
   }
   if (phones.length > 0 || contactEmail) {
     organization.contactPoint = {

@@ -128,7 +128,10 @@ export function ForgotPasswordForm() {
       </Button>
       <button
         type="button"
-        onClick={() => setStep('email')}
+        onClick={() => {
+          setError(null)
+          setStep('email')
+        }}
         className="text-sm text-muted-foreground hover:text-primary hover:underline"
       >
         {t.auth.resendCodeButton}
