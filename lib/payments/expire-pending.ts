@@ -3,6 +3,7 @@ import { decryptConfigSecrets, GATEWAY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { paymentGateways, payments } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { liqpayCheckStatus, monobankCheckStatus, wayforpayCheckStatus } from '@/lib/payments/clients'
+import { reopenCartOfUnpaidOrder } from '@/lib/orders/left-cart'
 import { settlePayment } from '@/lib/payments/settle'
 import { releasePromotionUsageForOrder } from '@/lib/shop/promo-usage'
 import { reportError } from '@/lib/server-errors'
@@ -135,6 +136,7 @@ export async function expirePendingPayments(opts?: {
             .where(eq(payments.orderReference, row.order_number))
             .catch(() => {})
         }
+        await reopenCartOfUnpaidOrder(row.order_number)
       }
     } catch (e) {
       // One stuck order (e.g. a finalize failure on a paid invoice, A1)

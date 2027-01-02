@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2980. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2982. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -1162,8 +1162,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **expirePendingPayments** | 26 | function | 2 | Re-probes gateways for stale `pending_payment` orders, then cancels anything still unpaid (FIX-07). |
-| postpone | 153 | function | 1 |  |
+| **expirePendingPayments** | 27 | function | 2 | Re-probes gateways for stale `pending_payment` orders, then cancels anything still unpaid (FIX-07). |
+| postpone | 155 | function | 1 |  |
 
 ### lib/payments/iban-qr.ts
 
@@ -1213,9 +1213,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **settlePayment** | 17 | function | 7 | Applies a verified gateway status update to the payment record and the linked storefront order (matched by orderReference === orders.orderN… |
-| recordGatewayRefund | 437 | function | 1 | Ledger side of a refund the gateway reported; also covers invoices without an order. |
-| flagPaidAfterCancel | 471 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
+| **settlePayment** | 18 | function | 7 | Applies a verified gateway status update to the payment record and the linked storefront order (matched by orderReference === orders.orderN… |
+| recordGatewayRefund | 439 | function | 1 | Ledger side of a refund the gateway reported; also covers invoices without an order. |
+| flagPaidAfterCancel | 473 | function | 1 | Records a payment that landed on a cancelled order and alerts the admin. |
 
 ### lib/receipts/build-receipt.ts
 
@@ -2701,9 +2701,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **sendCartLetter** | 26 | function | 2 |  |
-| currentLines | 58 | function | 1 | What of a stored cart can still be bought, with the shop's own names and prices. |
-| **remindCarts** | 81 | function | 1 | One letter per address a week, and none to somebody who has bought since. |
+| **sendCartLetter** | 27 | function | 2 |  |
+| currentLines | 59 | function | 1 | What of a stored cart can still be bought, with the shop's own names and prices. |
+| **remindCarts** | 83 | function | 1 | One letter per address a week, and none to somebody who has bought since. |
 
 ### lib/reminders/enabled.ts
 
@@ -3876,34 +3876,34 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| needsVariantChoice | 68 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
-| localizedProductName | 72 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
-| cancelUnpaidCheckout | 81 | function | 1 | Online order whose gateway invoice could not be created. |
-| setGuestAccessCookie | 98 | function | 1 |  |
-| guestTokenFromCookie | 114 | function | 1 |  |
-| issueGuestAccessToken | 127 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| isSameShopper | 138 | function | 2 | An idempotency key only repeats the shopper's own submit. |
-| canAccessGuestOrder | 143 | function | 2 |  |
-| actionClientIp | 155 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 162 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 187 | function | 1 |  |
-| getBaseUrl | 197 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 212 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 303 | function | 1 |  |
-| buildIdempotentCheckoutResult | 344 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 398 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1034 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1352 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1362 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1380 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1477 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1481 | function | 4 |  |
-| **getMyOrderSummary** | 1534 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1551 | function | 2 |  |
-| resolveFeedbackProductId | 1579 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1596 | function | 2 |  |
-| **submitQuestion** | 1640 | function | 2 |  |
-| isFeedbackRateLimited | 1671 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 69 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 73 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 82 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 99 | function | 1 |  |
+| guestTokenFromCookie | 115 | function | 1 |  |
+| issueGuestAccessToken | 128 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| isSameShopper | 139 | function | 2 | An idempotency key only repeats the shopper's own submit. |
+| canAccessGuestOrder | 144 | function | 2 |  |
+| actionClientIp | 156 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 163 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 188 | function | 1 |  |
+| getBaseUrl | 198 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 213 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 304 | function | 1 |  |
+| buildIdempotentCheckoutResult | 345 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 399 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1023 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1341 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1351 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1369 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1466 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1470 | function | 4 |  |
+| **getMyOrderSummary** | 1523 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1540 | function | 2 |  |
+| resolveFeedbackProductId | 1568 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1585 | function | 2 |  |
+| **submitQuestion** | 1629 | function | 2 |  |
+| isFeedbackRateLimited | 1660 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/attention/page.tsx
 
@@ -4081,6 +4081,13 @@
 | **hashGuestAccessToken** | 34 | function | 3 |  |
 | **isGuestAccessTokenFormat** | 38 | function | 1 |  |
 | **verifyGuestAccessToken** | 48 | function | 1 | Constant-time check of a presented token against a stored SHA-256 hex hash. |
+
+### lib/orders/left-cart.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **closeLeftCart** | 16 | function | 1 | A cart is saved while the form is being filled in, so an ordinary order has one too. |
+| **reopenCartOfUnpaidOrder** | 35 | function | 2 | Placing an order closes the cart. |
 
 ### lib/orders/order-number.ts
 
@@ -5627,7 +5634,7 @@
 | safeContext | 90 | function | 1 |  |
 | describeError | 117 | function | 1 | Class name plus machine code ("error 23505", "TypeError", "Error ECONNREFUSED"). |
 | escapeHtml | 129 | function | 1 |  |
-| **reportError** | 139 | function | 54 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
+| **reportError** | 139 | function | 55 | Reports operational failures without logging exception messages or stacks, which may contain credentials, customer data, or request payload… |
 | writeReport | 143 | function | 1 |  |
 
 ### lib/version.ts

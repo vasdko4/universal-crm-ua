@@ -31,6 +31,7 @@ import { getProductSlugMap, getActiveDeliveryMethods, getActivePaymentMethods, i
 import { evaluatePromoCode, findBestAutomaticDiscount } from '@/app/actions/promotions'
 import { applyOrderFulfillment, finalizePaidOrder, InsufficientStockError } from '@/lib/shop/order-fulfillment'
 import { notifyNewOrder } from '@/lib/notifications'
+import { closeLeftCart } from '@/lib/orders/left-cart'
 import { reportError } from '@/lib/server-errors'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
 import {
@@ -448,7 +449,9 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
       // A3: the order may have been cancelled while we waited for its
       // invoice (null) — fall through to a fresh order; the key is
       // released from the cancelled row inside the creation transaction.
+      // Back from the payment page the form has saved the cart again.
       const r = await buildIdempotentCheckoutResult(existing, locale)
+      if (r?.success) await closeLeftCart(input.cartToken, r.orderNumber)
       if (r) return r
     }
   }
@@ -968,21 +971,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   // for online orders the gateway invoice is created above, and every
   // failure path before this point cancels the order and returns early —
   // marking it earlier would flag a cancelled order as recovered.
-  if (input.cartToken) {
-    await pool
-      .query(
-        // A cart is saved while the form is being filled in, so an ordinary
-        // order has one too. Only a cart that had really been left behind is
-        // "recovered"; the others just leave the list.
-        `UPDATE abandoned_carts
-            SET status = CASE WHEN status = 'reminded' OR created_at < NOW() - INTERVAL '30 minutes'
-                              THEN 'recovered' ELSE 'dismissed' END,
-                recovered_order_number = $1, updated_at = NOW()
-         WHERE token = $2 AND status IN ('open', 'reminded')`,
-        [orderNumber, input.cartToken],
-      )
-      .catch(() => {})
-  }
+  await closeLeftCart(input.cartToken, orderNumber)
 
   // Guest confirmation/pay pages are gated on the guest access token
   // (3.4.107, fix 5): bind this browser to the order with a fresh token so

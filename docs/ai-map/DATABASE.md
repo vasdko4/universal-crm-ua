@@ -64,7 +64,7 @@ flowchart LR
 
 | Таблица | Drizzle | Колонок | Читают | Пишут |
 |---|---|--:|--:|--:|
-| [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 4 | 6 |
+| [abandoned_carts](#abandoned_carts) | abandonedCarts | 13 | 4 | 7 |
 | [account](#account) | — (сырой SQL) | 13 | 7 | 3 |
 | [admin_logs](#admin_logs) | adminLogs | 10 | 2 | 3 |
 | [analytics_events](#analytics_events) | analyticsEvents | 14 | 14 | 5 |
@@ -101,7 +101,7 @@ flowchart LR
 | [notification_outbox](#notification_outbox) | — (сырой SQL) | 10 | 3 | 5 |
 | [order_history](#order_history) | orderHistory | 6 | 3 | 16 |
 | [order_items](#order_items) | orderItems | 14 | 26 | 6 |
-| [orders](#orders) | orders | 49 | 71 | 25 |
+| [orders](#orders) | orders | 49 | 72 | 25 |
 | [pages](#pages) | pages | 20 | 11 | 4 |
 | [payment_events](#payment_events) | paymentEvents | 8 | 1 | 2 |
 | [payment_gateways](#payment_gateways) | paymentGateways | 9 | 12 | 2 |
@@ -140,7 +140,7 @@ flowchart LR
 
 - Колонки: `id` serial, `token` varchar(64), `customer_name` varchar(255)?, `customer_phone` varchar(50)?, `customer_email` varchar(255)?, `items` jsonb, `items_total` numeric(12,2), `items_count` integer, `status` varchar(20), `reminded_at` timestamptz?, `recovered_order_number` varchar(100)?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Индексы: `token (inline)` UNIQUE (token); `abandoned_carts_status_idx` (status, updated_at DESC)
-- Пишут: `app/actions/abandoned-carts.ts#saveAbandonedCart`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/abandoned-carts.ts#dismissAbandonedCarts`, `app/actions/shop.ts#createStorefrontOrder`, `lib/reminders/carts.ts#remindCarts`, `scripts/seed-demo-content.mjs#main`
+- Пишут: `app/actions/abandoned-carts.ts#saveAbandonedCart`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/abandoned-carts.ts#dismissAbandonedCarts`, `lib/orders/left-cart.ts#closeLeftCart`, `lib/orders/left-cart.ts#reopenCartOfUnpaidOrder`, `lib/reminders/carts.ts#remindCarts`, `scripts/seed-demo-content.mjs#main`
 - Читают: `app/actions/abandoned-carts.ts#getAbandonedCarts`, `app/actions/abandoned-carts.ts#sendCartReminder`, `app/actions/analytics.ts#getAbandonedCartStats`, `lib/reminders/carts.ts#remindCarts`
 
 ### account
@@ -469,7 +469,7 @@ flowchart LR
 - Логические связи: customer_id → customers.id, user_id → user.id, auto_discount_id → promotions.id
 - Индексы: `orders_order_number_key` UNIQUE (order_number); `idx_orders_created` (created_at); `idx_orders_status` (status); `idx_orders_payment_status` (payment_status); `idx_orders_user_id` (user_id); `idx_orders_customer_id` (customer_id); `idx_orders_idempotency_key` UNIQUE (idempotency_key) WHERE idempotency_key IS NOT NULL; `idx_orders_tracking_number` UNIQUE (tracking_number)
 - Пишут: `app/actions/orders.ts#createOrder`, `app/actions/orders.ts#updateOrderStatus`, `app/actions/orders.ts#updateOrderPayment`, `app/actions/orders.ts#updateOrderDelivery`, `app/actions/orders.ts#updateOrderNote`, `app/actions/payments.ts#completeRefundOrderSideEffects`, `app/actions/shop.ts#cancelUnpaidCheckout`, `app/actions/shop.ts#issueGuestAccessToken`, `app/actions/shop.ts#createStorefrontOrder`, `app/actions/shop.ts#createOneClickOrder`, `app/actions/ttn.ts#createTtnForOrder`, `lib/checkbox-queue.ts#runFiscalReceipt` и ещё 13
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 63
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/admin-search.ts#activeOrdersState`, `app/actions/analytics.ts#getBestsellers`, `app/actions/analytics.ts#getStatsSummary`, `app/actions/analytics.ts#getTimeseries`, `app/actions/analytics.ts#getRevenueTimeseries`, `app/actions/analytics.ts#getOrderStatusBreakdown`, `app/actions/analytics.ts#getDeliveryBreakdown` и ещё 64
 
 ### pages
 

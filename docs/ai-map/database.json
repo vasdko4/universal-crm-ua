@@ -1507,6 +1507,7 @@
    "lib/notifications.ts#loadOrderNotificationContext",
    "lib/orders/attention.ts#getAttentionGroups",
    "lib/orders/attention.ts#countAttention",
+   "lib/orders/left-cart.ts#reopenCartOfUnpaidOrder",
    "lib/orders/order-number.ts#generateUniqueOrderNumber",
    "lib/payments/expire-pending.ts#expirePendingPayments",
    "lib/payments/settle.ts#settlePayment",
@@ -5076,7 +5077,8 @@
    "app/actions/abandoned-carts.ts#saveAbandonedCart",
    "app/actions/abandoned-carts.ts#sendCartReminder",
    "app/actions/abandoned-carts.ts#dismissAbandonedCarts",
-   "app/actions/shop.ts#createStorefrontOrder",
+   "lib/orders/left-cart.ts#closeLeftCart",
+   "lib/orders/left-cart.ts#reopenCartOfUnpaidOrder",
    "lib/reminders/carts.ts#remindCarts",
    "scripts/seed-demo-content.mjs#main"
   ]

@@ -11,20 +11,20 @@
 | [auth](#auth) | 36 | 4932 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, shared, security и ещё 7 |
 | [security](#security) | 25 | 2991 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6827 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
-| [payments](#payments) | 28 | 5794 | 139 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 10 |
+| [payments](#payments) | 28 | 5798 | 139 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 10 |
 | [delivery](#delivery) | 26 | 3675 | 121 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, shared, db, i18n, settings и ещё 6 |
 | [prom](#prom) | 18 | 3927 | 100 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, shared, ui, catalog, settings и ещё 9 |
 | [rozetka](#rozetka) | 2 | 1194 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
 | [analytics](#analytics) | 25 | 5397 | 146 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 14 | 1026 | 41 | products | storefront, settings, i18n, media, shared, design и ещё 2 |
 | [promotions](#promotions) | 52 | 9959 | 239 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
-| [notifications](#notifications) | 21 | 2418 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
+| [notifications](#notifications) | 21 | 2420 | 70 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4379 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1791 | 107 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, i18n, settings и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
-| [orders](#orders) | 33 | 7457 | 116 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, shared, ui, storefront, db, security и ещё 14 |
+| [orders](#orders) | 34 | 7494 | 118 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | i18n, shared, ui, storefront, db, security и ещё 14 |
 | [customers](#customers) | 30 | 3048 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2251 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
@@ -281,13 +281,13 @@
 | [lib/checkbox-queue.ts](../../lib/checkbox-queue.ts) | 203 | 6 | Background issuing and automatic retry of Checkbox receipts. |
 | [lib/checkbox.ts](../../lib/checkbox.ts) | 539 | 22 | Checkbox ПРРО (програмний РРО) fiscalization. |
 | [payments/clients.ts](../../lib/payments/clients.ts) | 770 | 28 |  |
-| [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 155 | 2 |  |
+| [payments/expire-pending.ts](../../lib/payments/expire-pending.ts) | 157 | 2 |  |
 | [payments/iban-qr.ts](../../lib/payments/iban-qr.ts) | 56 | 3 |  |
 | [payments/pagination.ts](../../lib/payments/pagination.ts) | 22 | 2 |  |
 | [payments/public-requisites.ts](../../lib/payments/public-requisites.ts) | 185 | 9 |  |
 | [payments/receipt.ts](../../lib/payments/receipt.ts) | 55 | 3 |  |
 | [payments/refund.ts](../../lib/payments/refund.ts) | 42 | 2 | Pure remaining-refund math so the admin card and gateway path stay in lockstep. |
-| [payments/settle.ts](../../lib/payments/settle.ts) | 493 | 3 |  |
+| [payments/settle.ts](../../lib/payments/settle.ts) | 495 | 3 |  |
 | [receipts/build-receipt.ts](../../lib/receipts/build-receipt.ts) | 47 | 1 | Shared, plain (non 'use server') helper for building the printable order |
 
 ## delivery
@@ -505,7 +505,7 @@
 
 - Читает: abandoned_carts, mail_optouts, notification_outbox, order_items, orders, product_reviews, product_variants, products, stock_alerts
 - Пишет: abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products, stock_alerts
-- Зависит от: db, settings, i18n, security, shared, storefront, design, ui, cron, system, feeds, orders, staff-bot, auth, media, delivery, payments, chat, analytics
+- Зависит от: db, settings, i18n, security, shared, storefront, design, ui, cron, system, orders, feeds, staff-bot, auth, media, delivery, payments, chat, analytics
 - Используется в: auth, cart, catalog, orders, analytics, chat, delivery, design, reviews, security, settings, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -523,7 +523,7 @@
 | [lib/mailer.ts](../../lib/mailer.ts) | 129 | 1 |  |
 | [lib/notifications.ts](../../lib/notifications.ts) | 819 | 27 |  |
 | [lib/order-messages.ts](../../lib/order-messages.ts) | 350 | 6 |  |
-| [reminders/carts.ts](../../lib/reminders/carts.ts) | 117 | 3 |  |
+| [reminders/carts.ts](../../lib/reminders/carts.ts) | 119 | 3 |  |
 | [reminders/enabled.ts](../../lib/reminders/enabled.ts) | 7 | 1 |  |
 | [reminders/letter.ts](../../lib/reminders/letter.ts) | 161 | 5 |  |
 | [reminders/low-stock.ts](../../lib/reminders/low-stock.ts) | 31 | 2 |  |
@@ -718,14 +718,14 @@
 
 - Читает: analytics_events, customers, fiscal_refunds, notification_outbox, order_history, order_items, orders, payment_events, payment_gateways, payment_methods, payments, product_reviews, product_variants, products, promotion_usages, stock_movements
 - Пишет: abandoned_carts, analytics_events, customers, order_history, order_items, orders, payments, product_questions, product_reviews, product_variants, products, stock_movements
-- Зависит от: i18n, shared, ui, storefront, db, security, delivery, payments, auth, customers, notifications, promotions, settings, analytics, system, cart, admin, catalog, feeds, reviews
+- Зависит от: i18n, shared, ui, storefront, db, security, delivery, payments, auth, customers, system, notifications, promotions, settings, analytics, cart, admin, catalog, feeds, reviews
 - Используется в: customers, cart, catalog, payments, notifications, i18n, analytics, delivery, reviews, prom, admin, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [[orderNumber]/page.tsx](../../app/%28shop%29/order/%5BorderNumber%5D/page.tsx) | 281 | 2 |  |
 | [actions/orders.ts](../../app/actions/orders.ts) | 1006 | 13 |  |
-| [actions/shop.ts](../../app/actions/shop.ts) | 1673 | 28 |  |
+| [actions/shop.ts](../../app/actions/shop.ts) | 1662 | 28 |  |
 | [attention/page.tsx](../../app/admin/attention/page.tsx) | 70 | 1 |  |
 | [[id]/page.tsx](../../app/admin/orders/%5Bid%5D/page.tsx) | 29 | 1 |  |
 | [new/page.tsx](../../app/admin/orders/new/page.tsx) | 11 | 1 |  |
@@ -751,6 +751,7 @@
 | [lib/order-status.ts](../../lib/order-status.ts) | 170 | 8 |  |
 | [orders/attention.ts](../../lib/orders/attention.ts) | 85 | 2 |  |
 | [orders/guest-token.ts](../../lib/orders/guest-token.ts) | 59 | 4 |  |
+| [orders/left-cart.ts](../../lib/orders/left-cart.ts) | 48 | 2 |  |
 | [orders/order-number.ts](../../lib/orders/order-number.ts) | 35 | 2 |  |
 | [shop/order-fulfillment.ts](../../lib/shop/order-fulfillment.ts) | 682 | 14 |  |
 | [shop/order-totals.ts](../../lib/shop/order-totals.ts) | 26 | 1 | Single formula for order money so the admin builder and the storefront checkout cannot drift (H7). |
