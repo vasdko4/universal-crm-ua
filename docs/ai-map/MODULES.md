@@ -6,9 +6,9 @@
 
 | Модуль | Файлов | Строк | Функций | Пишет в таблицы | Зависит от |
 |---|--:|--:|--:|---|---|
-| [i18n](#i18n) | 16 | 11794 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
+| [i18n](#i18n) | 16 | 11797 | 36 | locale_by_ip, user | db, auth, shared, analytics, security, chat и ещё 1 |
 | [setup](#setup) | 12 | 2045 | 41 | categories, delivery_methods, order_items, pages, payment_gateways, payment_methods и ещё 5 | i18n, ui, db, storefront, system, auth и ещё 5 |
-| [auth](#auth) | 36 | 4923 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, security, shared и ещё 7 |
+| [auth](#auth) | 36 | 4932 | 134 | account, admin_logs, roles, session, store_settings, user и ещё 3 | i18n, ui, storefront, db, shared, security и ещё 7 |
 | [security](#security) | 25 | 2991 | 130 | delivery_methods, ip_ban_settings, ip_bans, payment_gateways, rate_limits, store_settings | ui, shared, auth, i18n, db, notifications и ещё 3 |
 | [db](#db) | 63 | 6827 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5777 | 139 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
@@ -32,7 +32,7 @@
 | [catalog](#catalog) | 70 | 12652 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4661 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 71 | 15385 | 297 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
+| [storefront](#storefront) | 72 | 15399 | 299 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
 | [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
@@ -58,7 +58,7 @@
 | [admin/stock-names.ts](../../lib/i18n/admin/stock-names.ts) | 19 | 1 |  |
 | [i18n/client.tsx](../../lib/i18n/client.tsx) | 60 | 3 |  |
 | [i18n/config.ts](../../lib/i18n/config.ts) | 78 | 7 |  |
-| [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2137 | 2 |  |
+| [i18n/dictionaries.ts](../../lib/i18n/dictionaries.ts) | 2140 | 2 |  |
 | [i18n/plural.ts](../../lib/i18n/plural.ts) | 11 | 1 | Slavic plural-form picker (ru/uk share the same 3-form pluralization rules: one / few / many, e.g. |
 | [i18n/request-locale.ts](../../lib/i18n/request-locale.ts) | 29 | 1 |  |
 | [i18n/server-messages.ts](../../lib/i18n/server-messages.ts) | 358 | 4 |  |
@@ -96,7 +96,7 @@
 
 - Читает: account, roles, store_settings, user, verification
 - Пишет: account, admin_logs, roles, session, store_settings, user, user_addresses, user_favorites, verification
-- Зависит от: i18n, ui, storefront, db, security, shared, settings, system, design, notifications, feeds, staff-bot, setup
+- Зависит от: i18n, ui, storefront, db, shared, security, settings, system, design, notifications, feeds, staff-bot, setup
 - Используется в: content, customers, promotions, cart, catalog, payments, storefront, orders, notifications, i18n, system, analytics, chat, delivery, cron, setup, db, design, reviews, security, media, prom, rozetka, settings, admin, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -117,8 +117,8 @@
 | [auth/auth-dialog.tsx](../../components/shop/auth/auth-dialog.tsx) | 102 | 3 |  |
 | [auth/email-verify-banner.tsx](../../components/shop/auth/email-verify-banner.tsx) | 55 | 1 |  |
 | [auth/forgot-password-form.tsx](../../components/shop/auth/forgot-password-form.tsx) | 138 | 1 |  |
-| [auth/google-sign-in-button.tsx](../../components/shop/auth/google-sign-in-button.tsx) | 92 | 2 |  |
-| [auth/login-form.tsx](../../components/shop/auth/login-form.tsx) | 92 | 1 |  |
+| [auth/google-sign-in-button.tsx](../../components/shop/auth/google-sign-in-button.tsx) | 102 | 2 |  |
+| [auth/login-form.tsx](../../components/shop/auth/login-form.tsx) | 91 | 1 |  |
 | [auth/phone-guard.tsx](../../components/shop/auth/phone-guard.tsx) | 15 | 1 |  |
 | [auth/phone-required-dialog.tsx](../../components/shop/auth/phone-required-dialog.tsx) | 90 | 1 |  |
 | [auth/register-form.tsx](../../components/shop/auth/register-form.tsx) | 131 | 1 |  |
@@ -1041,7 +1041,7 @@
 
 - Читает: articles, categories, delivery_methods, order_items, orders, pages, payment_gateways, payment_methods, product_category, product_characteristics, product_group_items, product_questions, product_reviews, product_variants, products, promotions, user
 - Пишет: order_items
-- Зависит от: i18n, shared, ui, design, catalog, promotions, media, settings, auth, cart, feeds, customers, analytics, chat, db, setup, content, security, payments, reviews
+- Зависит от: i18n, shared, ui, design, catalog, promotions, media, settings, auth, cart, feeds, customers, analytics, chat, db, setup, security, content, payments, reviews
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, delivery, setup, design, reviews, media, prom, settings, admin, feeds, staff-bot
 
 | Файл | Строк | Функций | Описание |
@@ -1080,6 +1080,7 @@
 | [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 198 | 1 |  |
 | [shop/action-failed.ts](../../lib/shop/action-failed.ts) | 8 | 2 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
 | [shop/ads-item-id.ts](../../lib/shop/ads-item-id.ts) | 7 | 1 | One id of a product for Google: the feed of Merchant Center and every event of the shop must name it alike, or remarketing cannot find the product it has seen. |
+| [shop/after-login.ts](../../lib/shop/after-login.ts) | 14 | 2 |  |
 | [arcade/bright-games.ts](../../lib/shop/arcade/bright-games.ts) | 397 | 7 |  |
 | [arcade/core.ts](../../lib/shop/arcade/core.ts) | 83 | 9 |  |
 | [arcade/winter-games.ts](../../lib/shop/arcade/winter-games.ts) | 653 | 13 |  |

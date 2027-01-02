@@ -2,25 +2,26 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { useAuthDialog } from '@/components/shop/auth/auth-dialog'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
 import { authCallFailed } from '@/lib/shop/action-failed'
-import { safeInternalPath } from '@/lib/safe-url'
+import { afterLoginPath, googleLoginFailed } from '@/lib/shop/after-login'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
 export function LoginForm() {
   const { dict: t, locale } = useI18n()
-  const searchParams = useSearchParams()
+  const pathname = usePathname()
+  const search = useSearchParams().toString()
   const authDialog = useAuthDialog()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(googleLoginFailed(pathname, search) ? t.auth.googleFailed : null)
   const [loading, setLoading] = useState(false)
 
   async function onSubmit(e: React.FormEvent) {
@@ -37,12 +38,10 @@ export function LoginForm() {
       else setError(error.status === 429 ? t.auth.tooManyAttempts : t.auth.invalidCredentials)
       return
     }
-    // Honor ?redirect= but only allow same-site paths to prevent open redirects.
-    const safeTarget = safeInternalPath(searchParams.get('redirect'), localizedPath('/account', locale))
     // Use a hard navigation instead of the client router: it guarantees the
     // fresh session cookie is sent with the request and avoids stale router
     // cache showing the logged-out UI after sign-in.
-    window.location.assign(safeTarget)
+    window.location.assign(afterLoginPath(window.location.pathname, window.location.search, locale))
   }
 
   return (
