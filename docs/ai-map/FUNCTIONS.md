@@ -1586,14 +1586,14 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | asNumber | 47 | function | 2 |  |
-| asString | 56 | function | 1 |  |
-| pick | 65 | function | 2 |  |
-| **normalizePromProduct** | 74 | function | 2 | Normalize one raw product object from the Prom API into PromProduct. |
-| **promInStock** | 115 | function | 1 | Decide in-stock from Prom's quantity/presence markers. |
-| apiGet | 125 | function | 2 |  |
-| extractList | 148 | function | 1 |  |
-| **fetchAllPromProducts** | 161 | function | 1 | Fetch every product from the Prom catalog (paginated). |
-| **fetchPromProductDetails** | 216 | function | 1 | Fetch a single product with full details (used to pull characteristics when the list endpoint doesn't include them). |
+| asString | 58 | function | 1 |  |
+| pick | 67 | function | 2 |  |
+| **normalizePromProduct** | 76 | function | 2 | Normalize one raw product object from the Prom API into PromProduct. |
+| **promInStock** | 117 | function | 1 | Decide in-stock from Prom's quantity/presence markers. |
+| apiGet | 127 | function | 2 |  |
+| extractList | 150 | function | 1 |  |
+| **fetchAllPromProducts** | 163 | function | 1 | Fetch every product from the Prom catalog (paginated). |
+| **fetchPromProductDetails** | 218 | function | 1 | Fetch a single product with full details (used to pull characteristics when the list endpoint doesn't include them). |
 
 ### lib/prom/scheduler.ts
 
@@ -5192,9 +5192,9 @@
 |---|--:|---|--:|---|
 | **decodeFeedFile** | 32 | function | 1 | Text of an uploaded price list. |
 | **feedItemRow** | 47 | function | 1 | One product of an XML price list; understands our tags and the YML ones Prom exports. |
-| **parseCSV** | 95 | function | 1 |  |
-| **parseFeedNumber** | 179 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
-| **isImportActive** | 191 | function | 2 | An import that still works, or stopped so recently that it may be continued by an open page. |
+| **parseCSV** | 113 | function | 1 |  |
+| **parseFeedNumber** | 200 | function | 1 | Number from a price list: "1 299,50", "1299.5", "1.299,50" and "1,299.50". |
+| **isImportActive** | 212 | function | 2 | An import that still works, or stopped so recently that it may be continued by an open page. |
 
 ### lib/product-slug.ts
 

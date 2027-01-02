@@ -47,6 +47,8 @@ export type PromProduct = {
 function asNumber(v: unknown): number | null {
   if (typeof v === 'number' && Number.isFinite(v)) return v
   if (typeof v === 'string') {
+    // Number('') is 0: words without a digit must not become a price or a stock of zero.
+    if (!/\d/.test(v)) return null
     const n = Number(v.replace(',', '.').replace(/[^\d.\-]/g, ''))
     return Number.isFinite(n) ? n : null
   }

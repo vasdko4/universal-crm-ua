@@ -382,7 +382,8 @@ export function ImportManager({
   async function handleFile(file: File) {
     try {
       const text = decodeFeedFile(await file.arrayBuffer())
-      const isXml = file.name.toLowerCase().endsWith(".xml")
+      // By the contents: shops also give the same feed out as a .yml file.
+      const isXml = text.trimStart().startsWith("<")
       const rows = isXml ? parseXML(text) : parseCSV(text)
       if (rows.length === 0) {
         toast.error(t.import.errorParsingFile)
@@ -456,7 +457,7 @@ export function ImportManager({
             <input
               ref={fileRef}
               type="file"
-              accept=".csv,.xml"
+              accept=".csv,.xml,.yml"
               className="sr-only"
               id="import-file"
               aria-label={t.import.uploadCardTitle}

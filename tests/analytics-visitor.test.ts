@@ -6,6 +6,13 @@ import { detectBot, botName, hashIp } from '@/lib/analytics/visitor'
 const root = resolve(import.meta.dirname, '..')
 
 describe('detectBot', () => {
+  it('counts the owner of a Cubot phone as a person', () => {
+    const ua = (model: string) => `Mozilla/5.0 (Linux; Android 13; ${model}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36`
+    expect(detectBot(ua('CUBOT X30')).isBot).toBe(false)
+    expect(detectBot(ua('CUBOT_NOTE_20')).isBot).toBe(false)
+    expect(detectBot('SomeShopBot/1.0').isBot).toBe(true)
+  })
+
   it('detects major search crawlers', () => {
     expect(detectBot('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)').isBot).toBe(true)
     expect(detectBot('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)').isBot).toBe(true)

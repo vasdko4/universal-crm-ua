@@ -3,6 +3,14 @@ import { normalizePromProduct, promInStock } from '@/lib/prom/client'
 import { isPromSyncDue } from '@/lib/prom/scheduler'
 
 describe('normalizePromProduct', () => {
+  it('does not read words as a price or a stock of zero', () => {
+    const p = normalizePromProduct({ id: 9, name: 'X', price: 'за домовленістю', quantity_in_stock: 'є', presence: 'available' })!
+    expect(p.price).toBeNull()
+    expect(p.quantity).toBeNull()
+    expect(promInStock(p)).toBe(true)
+    expect(normalizePromProduct({ id: 9, price: '1 250,50 грн', quantity_in_stock: '0' })).toMatchObject({ price: 1250.5, quantity: 0 })
+  })
+
   it('normalizes a full product payload', () => {
     const p = normalizePromProduct({
       id: 12345678,

@@ -90,6 +90,24 @@ const CSV_HEADER_ALIASES: Record<string, keyof ImportRow> = {
   meta_description_ru: "meta_description_ru",
   "мета-описание (рус)": "meta_description_ru",
   unit: "unit",
+  // Price lists of Ukrainian suppliers and the export of the Prom cabinet,
+  // where the column without a language holds the Russian text.
+  "назва": "name_uk",
+  "назва (укр)": "name_uk",
+  "назва (рус)": "name_ru",
+  "назва товару": "name_uk",
+  "назва позиції": "name_ru",
+  "назва позиції укр": "name_uk",
+  "код товару": "sku",
+  "ціна": "price",
+  "ціна, грн": "price",
+  "стара ціна": "old_price",
+  "кількість": "quantity",
+  "залишок": "quantity",
+  "опис (укр)": "description_uk",
+  "опис укр": "description_uk",
+  "опис (рус)": "description_ru",
+  "одиниця виміру": "unit",
 }
 
 export function parseCSV(text: string): ImportRow[] {
@@ -159,7 +177,10 @@ export function parseCSV(text: string): ImportRow[] {
   if (records.length < 2) return []
 
   const rawHeaders = records[0].map((h) => h.trim().toLowerCase())
-  const headers: string[] = rawHeaders.map((h) => CSV_HEADER_ALIASES[h] ?? h)
+  const headers: string[] = rawHeaders.map((h) => CSV_HEADER_ALIASES[h] ?? CSV_HEADER_ALIASES[h.replaceAll("_", " ")] ?? h)
+  // "Опис" is Russian next to a column of its own for Ukrainian (Prom), otherwise Ukrainian.
+  const plain = headers.indexOf("опис")
+  if (plain >= 0) headers[plain] = headers.includes("description_uk") ? "description_ru" : "description_uk"
   // In a supplier's file "ID" is the supplier's own number, so only our export counts.
   if (headers[0] === "id" && rawHeaders.includes("статус наличия")) headers[0] = "shop_id"
   return records.slice(1).map((values) => {

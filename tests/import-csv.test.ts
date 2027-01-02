@@ -55,6 +55,15 @@ describe('parseCSV', () => {
     expect(rows[0].name_uk).toBe('Товар')
   })
 
+  it('understands Ukrainian headers of a supplier and of the Prom cabinet', () => {
+    expect(parseCSV('Артикул;Назва;Ціна;Кількість;Опис\nA-1;Стіл;2500;4;Дубовий')[0]).toMatchObject({
+      sku: 'A-1', name_uk: 'Стіл', price: '2500', quantity: '4', description_uk: 'Дубовий',
+    })
+    expect(parseCSV('Код_товару,Назва_позиції,Назва_позиції_укр,Опис,Опис_укр,Ціна\nA-1,Стол,Стіл,Дубовый,Дубовий,2500')[0]).toMatchObject({
+      sku: 'A-1', name_ru: 'Стол', name_uk: 'Стіл', description_ru: 'Дубовый', description_uk: 'Дубовий', price: '2500',
+    })
+  })
+
   it('returns [] for header-only or empty input', () => {
     expect(parseCSV('"a";"b"')).toEqual([])
     expect(parseCSV('')).toEqual([])
