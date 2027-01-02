@@ -265,7 +265,7 @@ export function GroupsManager({ groups }: { groups: GroupWithCount[] }) {
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{editing ? t.editTitle : t.newTitle}</DialogTitle>
             <DialogDescription>{t.dialogHint}</DialogDescription>

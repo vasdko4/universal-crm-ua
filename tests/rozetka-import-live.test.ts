@@ -53,6 +53,16 @@ describe.skipIf(!live.available)('Rozetka import on a live database', () => {
     expect(again.names).toEqual(['Бренд', 'Ширина', 'Колір'])
   })
 
+  it('asks for the Russian text until it comes', async () => {
+    await pool.query(`DELETE FROM products WHERE sku = 'RZ-777'`)
+    await run({ ...sofa, nameRu: 'Диван', descriptionRu: '<p>Опис дивана</p>', hasRu: false })
+    const { goods } = await run(sofa)
+    expect(fetchRozetkaProductDetailed).toHaveBeenLastCalledWith(expect.anything(), false)
+    expect(goods).toMatchObject({ name_ru: 'Диван прямой', feed_title_ru: 'Диван прямой', description_ru: '<p>О диване</p>' })
+    await run(sofa)
+    expect(fetchRozetkaProductDetailed).toHaveBeenLastCalledWith(expect.anything(), true)
+  })
+
   it('replaces characteristics when new ones came', async () => {
     expect((await run({ ...sofa, attributesUk: [{ name: 'Глибина', value: '90 см' }] })).names).toEqual(['Бренд', 'Глибина'])
   })

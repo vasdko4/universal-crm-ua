@@ -201,6 +201,8 @@ After=network.target postgresql.service
 Type=simple
 WorkingDirectory=${APP_DIR}
 EnvironmentFile=${APP_DIR}/.env.production
+# Photos are cut in many threads; without this each keeps its own memory, a third more in all.
+Environment=MALLOC_ARENA_MAX=2
 ExecStart=$(command -v pnpm) start
 Restart=always
 RestartSec=5

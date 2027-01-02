@@ -13,8 +13,8 @@
 | [db](#db) | 63 | 6823 | 77 | schema_migrations | system, cron, auth, security, media, shared и ещё 1 |
 | [payments](#payments) | 28 | 5788 | 140 | fiscal_refunds, order_history, orders, payment_events, payment_gateways, payments | ui, db, shared, i18n, settings, security и ещё 9 |
 | [delivery](#delivery) | 24 | 3438 | 102 | delivery_methods, notification_outbox, order_history, orders, ttn_attempts | ui, security, db, shared, i18n, settings и ещё 6 |
-| [prom](#prom) | 18 | 3925 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
-| [rozetka](#rozetka) | 2 | 1206 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
+| [prom](#prom) | 18 | 3928 | 99 | categories, import_tasks, product_category, product_characteristics, product_variants, products и ещё 1 | security, db, ui, shared, catalog, settings и ещё 9 |
+| [rozetka](#rozetka) | 2 | 1209 | 40 | categories, import_tasks, product_category, product_characteristics, products | db, catalog, prom, security, auth, feeds и ещё 1 |
 | [analytics](#analytics) | 25 | 5385 | 144 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 10 | 918 | 36 | products | storefront, settings, i18n, media, shared, db и ещё 1 |
 | [promotions](#promotions) | 52 | 9934 | 237 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
@@ -32,10 +32,10 @@
 | [catalog](#catalog) | 70 | 12676 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4641 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 70 | 15307 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
+| [storefront](#storefront) | 70 | 15314 | 292 | order_items | i18n, shared, ui, catalog, design, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 17004 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 17006 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 22 | 676 | 53 | — | i18n |
 
 ## i18n
@@ -336,7 +336,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/prom-import.ts](../../app/actions/prom-import.ts) | 1133 | 17 |  |
+| [actions/prom-import.ts](../../app/actions/prom-import.ts) | 1136 | 17 |  |
 | [actions/prom.ts](../../app/actions/prom.ts) | 29 | 1 |  |
 | [prom-sync/route.ts](../../app/api/cron/prom-sync/route.ts) | 62 | 1 |  |
 | [settings/prom-tab.tsx](../../components/settings/prom-tab.tsx) | 212 | 1 |  |
@@ -366,7 +366,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 506 | 6 |  |
+| [actions/rozetka-import.ts](../../app/actions/rozetka-import.ts) | 509 | 6 |  |
 | [rozetka-import/scraper.ts](../../lib/rozetka-import/scraper.ts) | 700 | 34 | Imports a Rozetka seller's products |
 
 ## analytics
@@ -1048,7 +1048,7 @@
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
 | [app/error.tsx](../../app/error.tsx) | 62 | 2 |  |
 | [app/global-error.tsx](../../app/global-error.tsx) | 30 | 1 |  |
-| [app/globals.css](../../app/globals.css) | 1530 | 0 |  |
+| [app/globals.css](../../app/globals.css) | 1537 | 0 |  |
 | [app/layout.tsx](../../app/layout.tsx) | 142 | 2 |  |
 | [app/not-found.tsx](../../app/not-found.tsx) | 18 | 2 |  |
 | [shop/addresses-manager.tsx](../../components/shop/addresses-manager.tsx) | 354 | 1 |  |
@@ -1227,7 +1227,7 @@
 | [scripts/seed-demo-content.mjs](../../scripts/seed-demo-content.mjs) | 391 | 6 | Fills the store with realistic demo content: articles, reviews, Q&A, |
 | [scripts/seed-galleries.mjs](../../scripts/seed-galleries.mjs) | 65 | 2 | Fills products.images with multi-photo galleries so the lightbox/zoom can be |
 | [scripts/setup.sh](../../scripts/setup.sh) | 160 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — one-command local setup. |
-| [scripts/vps-install.sh](../../scripts/vps-install.sh) | 324 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — production install on a clean Ubuntu/Debian VPS. |
+| [scripts/vps-install.sh](../../scripts/vps-install.sh) | 326 | 4 | ───────────────────────────────────────────────────────────────────── Universal Magazine — production install on a clean Ubuntu/Debian VPS. |
 | [server.js](../../server.js) | 62 | 0 | Файл запуска для хостингов с Phusion Passenger (и любых хостингов, |
 | [sonar-project.properties](../../sonar-project.properties) | 12 | 0 |  |
 | [start.sh](../../start.sh) | 424 | 14 | ───────────────────────────────────────────────────────────────────── Universal Magazine 3.0 — запуск в одну команду через Docker Использование: chmod +x start.sh ./start.sh ENABLE_FTP=1 ./start.sh —… |

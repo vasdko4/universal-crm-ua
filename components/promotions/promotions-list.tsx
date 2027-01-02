@@ -184,7 +184,7 @@ export function PromotionsList({
               <button
                 key={tab.key}
                 onClick={() => pushParams({ status: tab.key, page: 1 })}
-                className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
+                className={`rounded-lg px-2.5 sm:px-4 py-1.5 text-sm font-medium transition-all ${
                   status === tab.key
                     ? 'bg-card text-violet-700 dark:text-violet-300 shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -369,7 +369,7 @@ function PromotionCard({
       />
 
       <div
-        className={`flex size-13 shrink-0 items-center justify-center rounded-2xl text-white shadow-md ${
+        className={`hidden size-13 shrink-0 sm:flex items-center justify-center rounded-2xl text-white shadow-md ${
           isPromo
             ? 'bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-violet-500/25'
             : 'bg-gradient-to-br from-amber-400 to-orange-500 shadow-orange-500/25'

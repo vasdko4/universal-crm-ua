@@ -1463,7 +1463,7 @@
 | findSizeFamily | 576 | function | 1 | The product that already holds the sizes of this listing. |
 | **continuePromImport** | 602 | function | 1 | Processes the next small batch of a Prom.ua import job. |
 | runImportBatch | 629 | function | 1 |  |
-| **getUnfinishedPromImports** | 1125 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
+| **getUnfinishedPromImports** | 1128 | function | 1 | Prom.ua import jobs left mid-way (e.g. |
 
 ### app/actions/prom.ts
 
@@ -1633,7 +1633,7 @@
 | ensureCategoryPath | 202 | function | 1 |  |
 | **continueRozetkaImport** | 215 | function | 1 | Processes the next small batch. |
 | runImportBatch | 239 | function | 1 |  |
-| **getUnfinishedRozetkaImports** | 498 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
+| **getUnfinishedRozetkaImports** | 501 | function | 1 | Rozetka import jobs left mid-way so the UI can offer a "Продолжить" button. |
 
 ### lib/rozetka-import/scraper.ts
 

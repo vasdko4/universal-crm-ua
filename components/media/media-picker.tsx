@@ -52,7 +52,7 @@ export function MediaPickerButton({ onPick }: { onPick: (url: string) => void })
         {t.pickFromLibrary}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t.pickTitle}</DialogTitle>
           </DialogHeader>

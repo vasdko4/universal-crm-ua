@@ -18,7 +18,7 @@ export function LetterSample({ config }: { config: DesignConfig }) {
     <>
       <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => run(async () => setHtml(await previewDesignLetter(config)))}><Mail className="size-4" /> {t.letterShow}</Button>
       <Dialog open={html !== ''} onOpenChange={(open) => !open && setHtml('')}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t.lettersTitle}</DialogTitle>
             <DialogDescription>{t.lettersHint}</DialogDescription>
