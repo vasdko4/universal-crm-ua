@@ -96,6 +96,13 @@ function withSecurityHeaders(response: NextResponse, csp?: string) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // A broken address ("%E0%A4%A") fails deep inside Next with a 500. No page has one.
+  try {
+    decodeURIComponent(pathname)
+  } catch {
+    return withSecurityHeaders(new NextResponse('Not found', { status: 404 }))
+  }
+
   // IP blacklist + attack detector, see lib/security/guard.ts.
   const refusal = await guardRequest(request)
   if (refusal) return withSecurityHeaders(refusal)

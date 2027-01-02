@@ -20,8 +20,8 @@
 | PUT | /api/articles/[id] | `csrfCheck`, `getAdminUserWithWritePermission('articles')` | articles | [[id]/route.ts:20](../../app/api/articles/%5Bid%5D/route.ts#L20) |
 | GET | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
 | POST | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
-| GET | /api/chat | `isRateLimitedHot('chat-read')` | chat_threads | [chat/route.ts:32](../../app/api/chat/route.ts#L32) |
-| POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:41](../../app/api/chat/route.ts#L41) |
+| GET | /api/chat | `isRateLimitedHot('chat-read')` | chat_threads | [chat/route.ts:33](../../app/api/chat/route.ts#L33) |
+| POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:42](../../app/api/chat/route.ts#L42) |
 | GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:60](../../app/api/cron/analytics-retention/route.ts#L60) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/bot-report | `authorizeCronRequest` | chat_operators, cron_jobs, error_logs | [bot-report/route.ts:12](../../app/api/cron/bot-report/route.ts#L12) |
@@ -448,25 +448,25 @@
 | getProfileSecurity | `getShopUser` | — | [actions/shop-auth.ts:471](../../app/actions/shop-auth.ts#L471) |
 | requestPasswordChange | `getShopUser`, `isRateLimited('password-change-req')` | verification | [actions/shop-auth.ts:485](../../app/actions/shop-auth.ts#L485) |
 | confirmPasswordChange | `getShopUser`, `isRateLimited('password-change-confirm')` | account, verification | [actions/shop-auth.ts:546](../../app/actions/shop-auth.ts#L546) |
-| createStorefrontOrder | `getShopUser`, `isRateLimited('checkout')`, `isRateLimited('checkout-hourly')` | abandoned_carts, order_history, order_items, orders, payments | [actions/shop.ts:395](../../app/actions/shop.ts#L395) |
-| createOneClickOrder | `getShopUser`, `isRateLimited('one-click')`, `isRateLimited('one-click-hourly')` | order_history, order_items, orders | [actions/shop.ts:1031](../../app/actions/shop.ts#L1031) |
-| getOrderNumberByGuestToken | **нет** | — | [actions/shop.ts:1349](../../app/actions/shop.ts#L1349) |
-| getOrderByNumber | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('order-lookup')` | — | [actions/shop.ts:1359](../../app/actions/shop.ts#L1359) |
-| checkOrderPaymentStatus | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('payment-status')` | — | [actions/shop.ts:1377](../../app/actions/shop.ts#L1377) |
-| getMyOrders | `getShopUser` | — | [actions/shop.ts:1478](../../app/actions/shop.ts#L1478) |
-| getMyOrderSummary | `getShopUser` | — | [actions/shop.ts:1531](../../app/actions/shop.ts#L1531) |
-| getMyOrderDetail | `getShopUser` | — | [actions/shop.ts:1548](../../app/actions/shop.ts#L1548) |
-| submitReview | `getShopUser`, `isRateLimited` | product_reviews | [actions/shop.ts:1593](../../app/actions/shop.ts#L1593) |
-| submitQuestion | `getShopUser`, `isRateLimited` | product_questions | [actions/shop.ts:1637](../../app/actions/shop.ts#L1637) |
-| getStaffTwoFactorState | `getAdminUser` | — | [actions/staff-2fa.ts:83](../../app/actions/staff-2fa.ts#L83) |
-| beginStaffTwoFactor | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:129](../../app/actions/staff-2fa.ts#L129) |
-| confirmStaffTwoFactor | `getAdminUser`, `isRateLimited('staff-2fa')` | user | [actions/staff-2fa.ts:173](../../app/actions/staff-2fa.ts#L173) |
-| disableStaffTwoFactor | `getAdminUser`, `isRateLimited('staff-2fa')` | user | [actions/staff-2fa.ts:206](../../app/actions/staff-2fa.ts#L206) |
-| verifyStaffTwoFactorLogin | `getAdminUser`, `isRateLimited('staff-2fa')` | — | [actions/staff-2fa.ts:236](../../app/actions/staff-2fa.ts#L236) |
-| clearStaffTwoFactorCookie | **нет** | — | [actions/staff-2fa.ts:258](../../app/actions/staff-2fa.ts#L258) |
-| currentUserRequiresTwoFactor | `getAdminUser` | — | [actions/staff-2fa.ts:263](../../app/actions/staff-2fa.ts#L263) |
-| regenerateRecoveryCodes | `getAdminUser`, `isRateLimited('staff-2fa')`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:278](../../app/actions/staff-2fa.ts#L278) |
-| setStaffTwoFactorRequired | **нет** | store_settings | [actions/staff-2fa.ts:303](../../app/actions/staff-2fa.ts#L303) |
+| createStorefrontOrder | `getShopUser`, `isRateLimited('checkout')`, `isRateLimited('checkout-hourly')` | abandoned_carts, order_history, order_items, orders, payments | [actions/shop.ts:396](../../app/actions/shop.ts#L396) |
+| createOneClickOrder | `getShopUser`, `isRateLimited('one-click')`, `isRateLimited('one-click-hourly')` | order_history, order_items, orders | [actions/shop.ts:1032](../../app/actions/shop.ts#L1032) |
+| getOrderNumberByGuestToken | **нет** | — | [actions/shop.ts:1350](../../app/actions/shop.ts#L1350) |
+| getOrderByNumber | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('order-lookup')` | — | [actions/shop.ts:1360](../../app/actions/shop.ts#L1360) |
+| checkOrderPaymentStatus | `canAccessGuestOrder`, `getShopUser`, `isRateLimited('payment-status')` | — | [actions/shop.ts:1378](../../app/actions/shop.ts#L1378) |
+| getMyOrders | `getShopUser` | — | [actions/shop.ts:1479](../../app/actions/shop.ts#L1479) |
+| getMyOrderSummary | `getShopUser` | — | [actions/shop.ts:1532](../../app/actions/shop.ts#L1532) |
+| getMyOrderDetail | `getShopUser` | — | [actions/shop.ts:1549](../../app/actions/shop.ts#L1549) |
+| submitReview | `getShopUser`, `isRateLimited` | product_reviews | [actions/shop.ts:1594](../../app/actions/shop.ts#L1594) |
+| submitQuestion | `getShopUser`, `isRateLimited` | product_questions | [actions/shop.ts:1638](../../app/actions/shop.ts#L1638) |
+| getStaffTwoFactorState | `getAdminUser` | — | [actions/staff-2fa.ts:84](../../app/actions/staff-2fa.ts#L84) |
+| beginStaffTwoFactor | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:130](../../app/actions/staff-2fa.ts#L130) |
+| confirmStaffTwoFactor | `getAdminUser`, `isRateLimited('staff-2fa')` | user | [actions/staff-2fa.ts:174](../../app/actions/staff-2fa.ts#L174) |
+| disableStaffTwoFactor | `getAdminUser`, `isRateLimited('staff-2fa')` | user | [actions/staff-2fa.ts:207](../../app/actions/staff-2fa.ts#L207) |
+| verifyStaffTwoFactorLogin | `getAdminUser`, `isRateLimited('staff-2fa')` | — | [actions/staff-2fa.ts:237](../../app/actions/staff-2fa.ts#L237) |
+| clearStaffTwoFactorCookie | **нет** | — | [actions/staff-2fa.ts:259](../../app/actions/staff-2fa.ts#L259) |
+| currentUserRequiresTwoFactor | `getAdminUser` | — | [actions/staff-2fa.ts:264](../../app/actions/staff-2fa.ts#L264) |
+| regenerateRecoveryCodes | `getAdminUser`, `isRateLimited('staff-2fa')`, `staffTwoFactorSatisfied` | user | [actions/staff-2fa.ts:279](../../app/actions/staff-2fa.ts#L279) |
+| setStaffTwoFactorRequired | **нет** | store_settings | [actions/staff-2fa.ts:304](../../app/actions/staff-2fa.ts#L304) |
 | testStorageConnection | `assertWritePermission('settings')` | — | [actions/storage.ts:24](../../app/actions/storage.ts#L24) |
 | getLocalPhotosInfo | `assertWritePermission('settings')` | — | [actions/storage.ts:36](../../app/actions/storage.ts#L36) |
 | migrateLocalPhotosToS3 | `assertWritePermission('settings')` | — | [actions/storage.ts:59](../../app/actions/storage.ts#L59) |
@@ -500,7 +500,7 @@
 | `BACKUP_ENCRYPTION_KEY_ID` | да | [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `BACKUP_S3_BUCKET` | да | [lib/storage.ts](../../lib/storage.ts) |
 | `BETTER_AUTH_SECRET` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [lib/auth.ts](../../lib/auth.ts), [reminders/optout.ts](../../lib/reminders/optout.ts), [lib/secrets.ts](../../lib/secrets.ts) и ещё 4 |
-| `BETTER_AUTH_URL` | да | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [chat/route.ts](../../app/api/chat/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) и ещё 4 |
+| `BETTER_AUTH_URL` | да | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts), [lib/secure-cookies.ts](../../lib/secure-cookies.ts) и ещё 2 |
 | `BLOB_READ_WRITE_TOKEN` | да | [upload/route.ts](../../app/api/admin/upload/route.ts), [lib/storage.ts](../../lib/storage.ts), [scripts/db-restore-backup.mjs](../../scripts/db-restore-backup.mjs) |
 | `CI` | **нет** | [next.config.mjs](../../next.config.mjs), [playwright.config.ts](../../playwright.config.ts) |
 | `CRON_SECRET` | да | [actions/cron.ts](../../app/actions/cron.ts), [analytics-retention/route.ts](../../app/api/cron/analytics-retention/route.ts), [anomaly-alert/route.ts](../../app/api/cron/anomaly-alert/route.ts), [bot-report/route.ts](../../app/api/cron/bot-report/route.ts) и ещё 10 |
@@ -521,7 +521,7 @@
 | `LIVE_SHOP_URL` | **нет** | [scripts/live-engine-check.mjs](../../scripts/live-engine-check.mjs) |
 | `NEXT_PUBLIC_SITE_URL` | да | [actions/shop.ts](../../app/actions/shop.ts), [lib/notifications.ts](../../lib/notifications.ts), [lib/seo.ts](../../lib/seo.ts) |
 | `NEXT_RUNTIME` | **нет** | [instrumentation.ts](../../instrumentation.ts) |
-| `NODE_ENV` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [app/layout.tsx](../../app/layout.tsx), [setup/page.tsx](../../app/setup/page.tsx) и ещё 5 |
+| `NODE_ENV` | **нет** | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [app/layout.tsx](../../app/layout.tsx), [setup/page.tsx](../../app/setup/page.tsx), [lib/auth.ts](../../lib/auth.ts) и ещё 4 |
 | `NOVA_POSHTA_API_KEY` | да | [actions/nova-poshta.ts](../../app/actions/nova-poshta.ts), [actions/settings.ts](../../app/actions/settings.ts), [actions/ttn.ts](../../app/actions/ttn.ts), [admin/page.tsx](../../app/admin/page.tsx) и ещё 2 |
 | `PGSSLROOTCERT` | **нет** | [db/config.ts](../../lib/db/config.ts) |
 | `PLAYWRIGHT_BASE_URL` | **нет** | [playwright.config.ts](../../playwright.config.ts) |
@@ -536,7 +536,7 @@
 | `UPSTASH_REDIS_REST_TOKEN` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `UPSTASH_REDIS_REST_URL` | да | [api/rate-limit.ts](../../lib/api/rate-limit.ts) |
 | `V0_RUNTIME_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
-| `VERCEL` | **нет** | [actions/staff-2fa.ts](../../app/actions/staff-2fa.ts), [chat/route.ts](../../app/api/chat/route.ts), [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts) и ещё 10 |
+| `VERCEL` | **нет** | [db-backup/route.ts](../../app/api/cron/db-backup/route.ts), [[...path]/route.ts](../../app/uploads/%5B...path%5D/route.ts), [api/csrf.ts](../../lib/api/csrf.ts), [api/rate-limit.ts](../../lib/api/rate-limit.ts) и ещё 8 |
 | `VERCEL_BRANCH_URL` | **нет** | [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts) |
 | `VERCEL_PROJECT_PRODUCTION_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/notifications.ts](../../lib/notifications.ts) |
 | `VERCEL_URL` | **нет** | [actions/shop.ts](../../app/actions/shop.ts), [api/csrf.ts](../../lib/api/csrf.ts), [lib/auth.ts](../../lib/auth.ts), [lib/seo.ts](../../lib/seo.ts) |

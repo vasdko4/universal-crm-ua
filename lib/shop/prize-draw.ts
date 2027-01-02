@@ -1,4 +1,5 @@
 import 'server-only'
+import { secureCookies } from '@/lib/secure-cookies'
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { cookies, headers } from 'next/headers'
@@ -86,7 +87,7 @@ async function visitorToken(): Promise<string> {
     httpOnly: true,
     sameSite: 'lax',
     // Over plain http the browser drops a secure cookie, and everybody could draw again and again.
-    secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
+    secure: secureCookies(),
   })
   return token
 }

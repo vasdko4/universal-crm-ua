@@ -1,4 +1,5 @@
 import { currentLetterLook } from '@/lib/design/current-letter'
+import { secureCookies } from '@/lib/secure-cookies'
 import { betterAuth } from 'better-auth'
 import { emailOTP } from 'better-auth/plugins'
 import { createAuthMiddleware, APIError } from 'better-auth/api'
@@ -249,7 +250,7 @@ function buildAuth(google: GoogleCreds) {
           ctx.setCookie(DEVICE_COOKIE, deviceToken(user.id), {
             httpOnly: true,
             sameSite: 'lax',
-            secure: (process.env.BETTER_AUTH_URL ?? '').startsWith('https://') || Boolean(process.env.VERCEL),
+            secure: secureCookies(),
             path: '/api/auth',
             maxAge: DEVICE_COOKIE_DAYS * 86_400,
           })
