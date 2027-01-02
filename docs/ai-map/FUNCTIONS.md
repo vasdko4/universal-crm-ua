@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2923. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2927. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -403,7 +403,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **StaffTwoFactorCard** | 18 | component | 2 |  |
+| **StaffTwoFactorCard** | 19 | component | 2 |  |
 
 ### components/users/users-manager.tsx
 
@@ -754,12 +754,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isProtectedAccountPath | 14 | function | 1 |  |
-| hasSessionCookie | 25 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
-| isLocaleExempt | 41 | function | 1 |  |
-| contentSecurityPolicy | 47 | function | 1 |  |
-| withSecurityHeaders | 86 | function | 1 |  |
-| **proxy** | 95 | function | 0 |  |
+| isProtectedAccountPath | 15 | function | 1 |  |
+| hasSessionCookie | 26 | function | 1 | On HTTPS deployments Better Auth prefixes its cookies with "__Secure-", while getSessionCookie() only checks the unprefixed name by default. |
+| isLocaleExempt | 42 | function | 1 |  |
+| contentSecurityPolicy | 48 | function | 1 |  |
+| withSecurityHeaders | 87 | function | 1 |  |
+| **proxy** | 96 | function | 0 |  |
 
 ### scripts/encrypt-secrets.mjs
 
@@ -1024,12 +1024,12 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| gatewayFields | 23 | function | 1 |  |
-| usePublicOrigin | 49 | hook | 1 | Base URL for gateway callbacks — the domain the admin panel is opened on. |
-| CopyUrlRow | 53 | component | 1 |  |
-| GatewayUrls | 90 | component | 1 |  |
-| GatewayCard | 135 | component | 1 |  |
-| **GatewaysTab** | 274 | component | 1 |  |
+| gatewayFields | 24 | function | 1 |  |
+| usePublicOrigin | 50 | hook | 1 | Base URL for gateway callbacks — the domain the admin panel is opened on. |
+| CopyUrlRow | 54 | component | 1 |  |
+| GatewayUrls | 91 | component | 1 |  |
+| GatewayCard | 136 | component | 1 |  |
+| **GatewaysTab** | 275 | component | 1 |  |
 
 ### components/payments/payment-methods-tab.tsx
 
@@ -2227,20 +2227,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| statusTabs | 58 | function | 1 |  |
-| numberTag | 66 | function | 2 |  |
-| formatMoney | 70 | function | 1 |  |
-| formatDate | 74 | function | 1 |  |
-| **PromotionsList** | 84 | component | 1 |  |
-| Hero | 273 | component | 1 |  |
-| PromotionCard | 316 | component | 1 |  |
+| statusTabs | 59 | function | 1 |  |
+| numberTag | 67 | function | 2 |  |
+| formatMoney | 71 | function | 1 |  |
+| formatDate | 75 | function | 1 |  |
+| **PromotionsList** | 85 | component | 1 |  |
+| Hero | 274 | component | 1 |  |
+| PromotionCard | 317 | component | 1 |  |
 
 ### components/shop/account/promo-list.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| formatDate | 13 | function | 1 |  |
-| **PromoList** | 22 | component | 1 |  |
+| formatDate | 14 | function | 1 |  |
+| **PromoList** | 23 | component | 1 |  |
 
 ### components/shop/festive-art.tsx
 
@@ -2340,7 +2340,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **PrizeResult** | 46 | component | 2 | Result of the wheel or a game: the code with its conditions, or a kind word. |
+| **PrizeResult** | 47 | component | 2 | Result of the wheel or a game: the code with its conditions, or a kind word. |
 
 ### components/shop/promo-popup.tsx
 
@@ -2842,13 +2842,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isRetryableCheckoutResult | 71 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
-| **CheckoutFlow** | 91 | component | 1 |  |
-| OwnerNote | 1728 | component | 1 |  |
-| SectionHeader | 1732 | component | 1 |  |
-| Field | 1756 | component | 1 |  |
-| OptionCard | 1781 | component | 1 |  |
-| OrderSuccess | 1822 | component | 1 |  |
+| isRetryableCheckoutResult | 72 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
+| **CheckoutFlow** | 92 | component | 1 |  |
+| OwnerNote | 1729 | component | 1 |  |
+| SectionHeader | 1733 | component | 1 |  |
+| Field | 1757 | component | 1 |  |
+| OptionCard | 1782 | component | 1 |  |
+| OrderSuccess | 1823 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3174,16 +3174,16 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ChatSection** | 26 | component | 1 | Live chat on the storefront, the operators and their Telegram. |
+| **ChatSection** | 27 | component | 1 | Live chat on the storefront, the operators and their Telegram. |
 
 ### components/shop/chat-panel.tsx
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| readId | 17 | function | 1 |  |
-| hasChat | 18 | function | 1 |  |
-| saveRead | 19 | function | 1 |  |
-| **ChatPanel** | 25 | component | 1 | The conversation of this visitor. |
+| readId | 18 | function | 1 |  |
+| hasChat | 19 | function | 1 |  |
+| saveRead | 20 | function | 1 |  |
+| **ChatPanel** | 26 | component | 1 | The conversation of this visitor. |
 
 ### lib/beep.ts
 
@@ -4640,7 +4640,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **MediaManager** | 16 | component | 1 |  |
+| **MediaManager** | 17 | component | 1 |  |
 
 ### components/media/media-picker.tsx
 
@@ -5312,9 +5312,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AdsSection** | 64 | component | 1 |  |
-| MerchantFeedFields | 154 | component | 1 |  |
-| MerchantFeedUrl | 192 | component | 1 |  |
+| **AdsSection** | 65 | component | 1 |  |
+| MerchantFeedFields | 155 | component | 1 |  |
+| MerchantFeedUrl | 193 | component | 1 |  |
 
 ### components/settings/branding-tab.tsx
 
@@ -5646,8 +5646,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| parseLines | 9 | function | 1 |  |
-| **CopyRequisites** | 21 | component | 4 |  |
+| parseLines | 10 | function | 1 |  |
+| **CopyRequisites** | 22 | component | 4 |  |
 
 ### components/shop/footer-section.tsx
 
@@ -6595,11 +6595,30 @@
 |---|--:|---|--:|---|
 | **failFor** | 6 | function | 14 | fail() with the message in the language the app asked for (?locale= or x-locale). |
 
+### lib/browser-storage.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **readStored** | 7 | function | 3 |  |
+| **writeStored** | 15 | function | 2 |  |
+
+### lib/build-file-path.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **buildFilePath** | 2 | function | 1 | Address of a build file as Next spells it: `app/(shop)/product/%5Bslug%5D/page-1.js`. |
+
 ### lib/cache/single-flight.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **singleFlight** | 10 | function | 1 |  |
+
+### lib/copy-text.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **copyText** | 5 | function | 9 | Puts text on the clipboard, throws when the browser refuses. |
 
 ### lib/deleted-files.ts
 

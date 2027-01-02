@@ -1,3 +1,4 @@
+import { buildFilePath } from '@/lib/build-file-path'
 import { isFileDeleted } from '@/lib/deleted-files'
 import { isPreviewValue, PREVIEW_HEADER, PREVIEW_PARAM } from '@/lib/design/preview'
 import { NextResponse, type NextRequest } from 'next/server'
@@ -99,6 +100,13 @@ export async function proxy(request: NextRequest) {
   const refusal = await guardRequest(request)
   if (refusal) return withSecurityHeaders(refusal)
   if (isFileDeleted(pathname)) return withSecurityHeaders(new NextResponse(null, { status: 404 }))
+  // Some proxies and antivirus programs re-encode an address, and Next knows its files only by one spelling.
+  const buildFile = buildFilePath(pathname)
+  if (buildFile !== pathname) {
+    const url = request.nextUrl.clone()
+    url.pathname = buildFile
+    return NextResponse.rewrite(url)
+  }
   // Only guarded: these need neither a language nor a CSP nonce.
   if (pathname.startsWith('/api/auth/') || pathname.startsWith('/_next/')) return NextResponse.next()
 
@@ -219,5 +227,7 @@ export const config = {
     // Build files are served without the proxy, except addresses with "#", "$",
     // "{" or "<" in them: no build file has those, template injections do.
     '/_next/static/(.*(?:%23|%24|%7[bB]|%3[cC]|\\$).*)',
+    // Addresses spelled in another way, see buildFilePath().
+    '/_next/static/(.*(?:%28|%29|%5b|%5d|\\[|\\]).*)',
   ],
 }

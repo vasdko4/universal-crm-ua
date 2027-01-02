@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
@@ -328,7 +329,7 @@ function PromotionCard({
   const canEdit = canWrite('promotions')
   async function copyPromoCode(code: string) {
     try {
-      await navigator.clipboard.writeText(code)
+      await copyText(code)
       toast.success(t.promotions.toastCodeCopied)
     } catch {
       toast.error(t.promotions.toastCodeCopyFailed)

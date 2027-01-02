@@ -1,5 +1,6 @@
 'use client'
 
+import { copyText } from '@/lib/copy-text'
 import { useRef, useState } from 'react'
 import { useAdminTransition } from '@/lib/hooks/use-admin-transition'
 import Image from 'next/image'
@@ -213,7 +214,7 @@ function MerchantFeedUrl({ siteUrl, t }: { siteUrl: string; t: AdminDictionary['
               onClick={() => {
                 // Without HTTPS there is no clipboard; the URL stays visible for manual copy.
                 Promise.resolve()
-                  .then(() => navigator.clipboard.writeText(url))
+                  .then(() => copyText(url))
                   .then(() => toast.success(t.toastCopied))
                   .catch(() => toast.error(t.toastCopyFailed))
               }}

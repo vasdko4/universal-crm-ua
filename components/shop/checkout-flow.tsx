@@ -1,5 +1,6 @@
 'use client'
 
+import { readStored, writeStored } from '@/lib/browser-storage'
 import { cartLineNote } from '@/lib/shop/preorder'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -673,11 +674,11 @@ export function CheckoutFlow({
   // has typed contact info, so this one-render delay is harmless.
   useEffect(() => {
     if (cartTokenRef.current) return
-    const stored = window.localStorage.getItem('v0.cartToken')
+    const stored = readStored('v0.cartToken')
     if (stored) cartTokenRef.current = stored
     else {
       const token = newUuid()
-      window.localStorage.setItem('v0.cartToken', token)
+      writeStored('v0.cartToken', token)
       cartTokenRef.current = token
     }
   }, [])
