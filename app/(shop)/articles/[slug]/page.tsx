@@ -117,7 +117,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
         {categoryLabel ? (
           <Link
             href={lp(`/articles?category=${article.categorySlug}`)}
-            className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
+            className="inline-block rounded-full bg-primary/5 px-3 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
           >
             {categoryLabel}
           </Link>

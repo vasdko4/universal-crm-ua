@@ -219,7 +219,7 @@ export function searchRelevanceOrder(search: string): SQL {
     return sql`(to_tsvector('simple', coalesce(${products.nameUk}, '') || ' ' || coalesce(${products.nameRu}, '')) @@ to_tsquery('simple', ${prefix})) DESC,
       ts_rank(${products.searchVector}, to_tsquery('simple', ${prefix})) DESC`
   }
-  const first = tokens[0] ? likePattern(tokens[0]) : '%\u0000%'
+  const first = tokens[0] ? likePattern(tokens[0]) : ''
   return sql`CASE
     WHEN ${products.nameUk} ILIKE ${first} OR ${products.nameRu} ILIKE ${first} THEN 0
     WHEN ${products.sku} ILIKE ${first} THEN 1

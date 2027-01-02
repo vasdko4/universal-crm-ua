@@ -44,7 +44,7 @@ import { cents, combineDiscounts } from '@/lib/shop/combine-discounts'
 import { MY_ORDERS_PAGE_SIZE } from '@/lib/shop/account-orders'
 import { clientIpFromHeaders, isRateLimited } from '@/lib/api/rate-limit'
 import { findOrCreateCustomerByPhone } from '@/lib/customers/link'
-import { mergeCheckoutItems, stockVariantId, validateCheckoutInput } from '@/lib/shop/checkout-validation'
+import { INT32_MAX, mergeCheckoutItems, stockVariantId, validateCheckoutInput } from '@/lib/shop/checkout-validation'
 import { resolveOneClickLine, validateOneClickInput } from '@/lib/shop/one-click'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { getStoreSettingsInternal } from '@/lib/store-settings'
@@ -1579,7 +1579,7 @@ async function resolveFeedbackProductId(
   notFoundError: string,
 ): Promise<{ productId: number } | { error: string }> {
   const productId = Math.floor(Number(rawId))
-  if (!Number.isSafeInteger(productId) || productId < 1) {
+  if (!Number.isSafeInteger(productId) || productId < 1 || productId > INT32_MAX) {
     return { error: notFoundError }
   }
   const [product] = await db

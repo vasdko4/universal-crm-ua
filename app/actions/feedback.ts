@@ -15,6 +15,7 @@ import { keepAlive } from '@/lib/keep-alive'
 import { normPageParams } from '@/lib/api/helpers'
 import { normalizeLocale, type Locale } from '@/lib/i18n/config'
 import { stripToPlainText } from '@/lib/shop/sanitize'
+import { INT32_MAX } from '@/lib/shop/checkout-validation'
 
 type Status = 'pending' | 'approved' | 'rejected'
 
@@ -108,7 +109,7 @@ export async function getReviewsStats() {
 }
 
 async function requireExistingProduct(productId: unknown): Promise<{ ok: true; id: number } | { ok: false; error: string }> {
-  if (typeof productId !== 'number' || !Number.isInteger(productId) || productId < 1) {
+  if (typeof productId !== 'number' || !Number.isInteger(productId) || productId < 1 || productId > INT32_MAX) {
     return { ok: false, error: 'Некорректный productId' }
   }
   const [row] = await db.select({ id: products.id }).from(products).where(eq(products.id, productId)).limit(1)

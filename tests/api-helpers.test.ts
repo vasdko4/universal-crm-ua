@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parsePositiveInt, parseListParams, readJson, normDays, normLimit, escapeLikeWildcards, ilikeEscaped, normPageParams } from '@/lib/api/helpers'
+import { sanitizeSearch, parsePositiveInt, parseListParams, readJson, normDays, normLimit, escapeLikeWildcards, ilikeEscaped, normPageParams } from '@/lib/api/helpers'
 import { products } from '@/lib/db/schema'
 
 describe('parsePositiveInt', () => {
@@ -146,5 +146,19 @@ describe('normPageParams', () => {
     expect(normPageParams(0, 0)).toEqual({ page: 1, pageSize: 1 })
     expect(normPageParams(NaN, NaN)).toEqual({ page: 1, pageSize: 10 })
     expect(normPageParams('2' as unknown as number, 8, 8)).toEqual({ page: 1, pageSize: 8 })
+  })
+})
+
+describe('readJson and zero characters', () => {
+  it('drops them, the database would refuse the text', async () => {
+    const req = new Request('http://x', { method: 'POST', body: JSON.stringify({ text: 'a\0b', list: ['\0'], n: 1 }) })
+    expect(await readJson(req)).toEqual({ text: 'ab', list: [''], n: 1 })
+  })
+})
+
+describe('sanitizeSearch', () => {
+  it('takes a search of spaces alone for no search', () => {
+    expect([' ', '\t', '\u00a0', '\ufeff', ' \0 '].map(sanitizeSearch)).toEqual(['', '', '', '', ''])
+    expect(sanitizeSearch('  диван кутовий ')).toBe('диван кутовий')
   })
 })
