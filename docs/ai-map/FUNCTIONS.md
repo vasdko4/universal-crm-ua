@@ -4258,7 +4258,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **AccountNav** | 33 | component | 1 | Account navigation. A plain vertical list on all sizes — one full-width row per section, icon left, label on one line, chevron right (mobil… |
+| **AccountNav** | 36 | component | 1 | Account navigation. A plain vertical list on all sizes — one full-width row per section, icon left, label on one line, chevron right (mobil… |
 
 ### components/shop/account/account-ui.tsx
 

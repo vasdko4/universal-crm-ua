@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
+  ChevronLeft,
   ChevronRight,
   Heart,
   LayoutDashboard,
@@ -29,6 +30,8 @@ import { cn } from '@/lib/utils'
  * would eat too much screen). Desktop (lg+): same list, pinned under the
  * header (--header-h + 16px gap; the classic 155px header was measured live
  * on powerfox.shop: 43px utility bar + 69px main row + 43px nav row).
+ * On a phone the list is the account's front page only: on the others it took
+ * the whole screen above the page itself, so one row leads back to it.
  */
 export function AccountNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname()
@@ -46,6 +49,7 @@ export function AccountNav({ isAdmin = false }: { isAdmin?: boolean }) {
   ]
 
   const current = stripLocalePrefix(pathname)
+  const onFront = current === '/account'
   const isActive = (href: string, exact: boolean) =>
     exact ? current === href : current === href || current.startsWith(href + '/')
 
@@ -70,9 +74,21 @@ export function AccountNav({ isAdmin = false }: { isAdmin?: boolean }) {
 
   return (
     <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,155px)+16px)] lg:w-[220px] lg:self-start">
+      {!onFront && (
+        <Link
+          href={lp('/account')}
+          className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-3 text-[15px] font-medium text-foreground shadow-sm lg:hidden"
+        >
+          <ChevronLeft className="size-4 shrink-0 text-primary" />
+          {dict.account.title}
+        </Link>
+      )}
       <nav
         aria-label={dict.account.title}
-        className="flex flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm lg:p-2 lg:shadow-none"
+        className={cn(
+          'flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5 shadow-sm lg:flex lg:p-2 lg:shadow-none',
+          onFront ? 'flex' : 'hidden',
+        )}
       >
         {LINKS.map((l) => {
           const Icon = l.icon

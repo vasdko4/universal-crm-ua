@@ -26,11 +26,11 @@ function InfoRow({
   value: React.ReactNode
 }) {
   return (
-    <div className="flex items-start gap-3 py-2.5">
+    <div className="flex min-w-0 items-start gap-3 py-2.5">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="break-words text-sm font-medium text-card-foreground">{value}</p>
+        <p className="wrap-anywhere text-sm font-medium text-card-foreground">{value}</p>
       </div>
     </div>
   )
@@ -211,7 +211,7 @@ export default async function MyOrderDetailPage({
                     {it.quantity} × {formatPrice(Number(it.price), 'UAH', locale)}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-card-foreground">
+                <span className="shrink-0 whitespace-nowrap text-sm font-semibold text-card-foreground">
                   {formatPrice(Number(it.total), 'UAH', locale)}
                 </span>
               </>

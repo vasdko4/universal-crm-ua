@@ -25,7 +25,7 @@
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 32 | 7429 | 115 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 13 |
-| [customers](#customers) | 30 | 3032 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
+| [customers](#customers) | 30 | 3048 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
 | [reviews](#reviews) | 16 | 2248 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1682 | 63 | media_library, order_items, products | ui, shared, auth, settings, security, db и ещё 4 |
@@ -784,7 +784,7 @@
 | [customers/page.tsx](../../app/admin/customers/page.tsx) | 22 | 1 |  |
 | [customers/customer-dialog.tsx](../../components/customers/customer-dialog.tsx) | 284 | 2 |  |
 | [customers/customers-manager.tsx](../../components/customers/customers-manager.tsx) | 485 | 4 |  |
-| [shop/account-nav.tsx](../../components/shop/account-nav.tsx) | 108 | 1 |  |
+| [shop/account-nav.tsx](../../components/shop/account-nav.tsx) | 124 | 1 |  |
 | [account/account-ui.tsx](../../components/shop/account/account-ui.tsx) | 57 | 2 |  |
 | [account/quick-links.tsx](../../components/shop/account/quick-links.tsx) | 74 | 1 |  |
 | [account/stat-cards.tsx](../../components/shop/account/stat-cards.tsx) | 82 | 2 |  |
