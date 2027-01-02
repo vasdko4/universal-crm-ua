@@ -68,7 +68,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                       <span className="text-xs text-muted-foreground">{item.variantLabel}</span>
                     ) : null}
                     {note(item) && <span className="text-xs font-medium text-primary">{note(item)}</span>}
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <div className="flex items-center gap-1">
                         <Button
                           variant="outline"
@@ -91,7 +91,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
                           <Plus className="size-3" />
                         </Button>
                       </div>
-                      <span className="text-sm font-bold">{formatPrice(item.price * item.quantity, 'UAH', locale)}</span>
+                      <span className="whitespace-nowrap text-sm font-bold">{formatPrice(item.price * item.quantity, 'UAH', locale)}</span>
                     </div>
                   </div>
                   <Button

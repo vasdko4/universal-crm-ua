@@ -130,7 +130,7 @@ export function ProductReviews({
 
       {open && (
         <form onSubmit={submit} className="space-y-4 rounded-xl border border-border bg-card p-5">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label>{tp.rating}</Label>
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -140,21 +140,21 @@ export function ProductReviews({
               ))}
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="rev-name">{tp.yourName}</Label>
             <Input id="rev-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={tp.yourNamePlaceholder} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="rev-pros">{tp.pros}</Label>
               <Input id="rev-pros" value={pros} onChange={(e) => setPros(e.target.value)} />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="rev-cons">{tp.cons}</Label>
               <Input id="rev-cons" value={cons} onChange={(e) => setCons(e.target.value)} />
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="rev-body">{tp.comment} *</Label>
             <Textarea id="rev-body" value={body} onChange={(e) => setBody(e.target.value)} required rows={4} />
           </div>

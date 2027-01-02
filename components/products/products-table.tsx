@@ -533,7 +533,7 @@ export function ProductsTable({
                               fill
                               sizes="44px"
                               unoptimized={isProxiedMedia(product.image)}
-                              className="object-cover"
+                              className="object-contain"
                             />
                           ) : (
                             <div className="flex size-full items-center justify-center text-muted-foreground">

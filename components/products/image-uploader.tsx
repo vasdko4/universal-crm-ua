@@ -77,7 +77,7 @@ export function ImageUploader({
       />
       {value ? (
         <div className={cn('group relative overflow-hidden rounded-lg border border-border bg-muted', box)}>
-          <Image src={value || '/placeholder.svg'} alt={t.photoAlt} fill sizes="112px" unoptimized={isProxiedMedia(value)} className="object-cover" />
+          <Image src={value || '/placeholder.svg'} alt={t.photoAlt} fill sizes="112px" unoptimized={isProxiedMedia(value)} className="object-contain" />
           <button
             type="button"
             onClick={() => onChange(null)}
@@ -232,7 +232,7 @@ export function ImageGalleryUploader({
               dropIndex === i && 'ring-2 ring-primary ring-offset-2',
             )}
           >
-            <Image src={url || '/placeholder.svg'} alt={`${t.photoAlt} ${i + 1}`} fill sizes="96px" unoptimized={isProxiedMedia(url)} className="object-cover" />
+            <Image src={url || '/placeholder.svg'} alt={`${t.photoAlt} ${i + 1}`} fill sizes="96px" unoptimized={isProxiedMedia(url)} className="object-contain" />
             {i === 0 && (
               <span className="absolute left-1 top-1 inline-flex items-center gap-0.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
                 <Star className="size-2.5 fill-current" />

@@ -1042,7 +1042,7 @@ export function CheckoutFlow({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1fr_360px]">
       {/* Progress stepper — visual overview of checkout steps */}
       <div className="col-span-full">
         <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 md:px-6">
@@ -1577,7 +1577,7 @@ export function CheckoutFlow({
                           <Plus className="size-3.5" />
                         </button>
                       </div>
-                      <span className="text-sm font-semibold text-foreground">
+                      <span className="whitespace-nowrap text-sm font-semibold text-foreground">
                         {formatPrice(i.price * i.quantity, 'UAH', locale)}
                       </span>
                     </div>
@@ -1688,7 +1688,7 @@ export function CheckoutFlow({
               very bottom of the checkout. */}
           <Button
             size="lg"
-            className="tpl-cta mt-5 h-12 w-full gap-2 rounded-full text-base font-bold"
+            className="tpl-cta mt-5 h-auto min-h-12 w-full gap-2 whitespace-normal px-4 sm:px-8 rounded-full text-base font-bold"
             onClick={handleSubmit}
             disabled={submitting || belowMinOrder}
           >

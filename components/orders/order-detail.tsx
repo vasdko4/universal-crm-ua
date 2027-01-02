@@ -394,7 +394,7 @@ export function OrderDetail({
           {!canEdit && <Badge variant="secondary">{dict.common.readOnly}</Badge>}
         </div>
         {canEdit && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Select value={order.status} onValueChange={pickStatus} disabled={isPending}>
               <SelectTrigger aria-label={t.statusPlaceholder} className="w-40">
                 <SelectValue />
@@ -420,8 +420,8 @@ export function OrderDetail({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 p-4 md:p-8 lg:grid-cols-[1fr_300px]">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 break-words p-4 md:p-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-6">
           {/* Items */}
           <section className="rounded-xl border border-border bg-card p-5">
             <h2 className="mb-4 font-semibold text-foreground">{t.itemsInOrder} ({items.length})</h2>
@@ -431,7 +431,7 @@ export function OrderDetail({
                   <div className="size-14 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.image || '/placeholder.svg'} alt={item.name} className="size-full object-cover" />
+                      <img src={item.image || '/placeholder.svg'} alt={item.name} className="size-full object-contain" />
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -462,7 +462,7 @@ export function OrderDetail({
                       {money(item.price, locale)} × {item.quantity} {t.units}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-foreground">{money(item.total, locale)}</p>
+                  <p className="shrink-0 whitespace-nowrap text-sm font-semibold text-foreground">{money(item.total, locale)}</p>
                 </div>
               ))}
             </div>
@@ -513,7 +513,7 @@ export function OrderDetail({
 
           {/* Customer & Payment */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <section className="rounded-xl border border-border bg-card p-5">
+            <section className="min-w-0 rounded-xl border border-border bg-card p-5">
               <h2 className="mb-3 font-semibold text-foreground">{t.customer}</h2>
               <div className="flex flex-col gap-1 text-sm">
                 <p className="font-medium text-foreground">{order.customerName ?? '—'}</p>
@@ -525,8 +525,8 @@ export function OrderDetail({
                 )}
                 {order.customerEmail && (
                   <p className="flex items-center gap-1.5 text-muted-foreground">
-                    <Mail className="size-3.5" />
-                    {order.customerEmail}
+                    <Mail className="size-3.5 shrink-0" />
+                    <span className="min-w-0 wrap-anywhere">{order.customerEmail}</span>
                   </p>
                 )}
                 {order.utmSource && (

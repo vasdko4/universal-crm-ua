@@ -247,13 +247,13 @@ export function ProductPurchasePanel({
         </div>
 
         <div className="flex flex-col gap-1">
-          <div className="flex items-end gap-3">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             {displayOldPrice && (
-              <span className="text-base text-muted-foreground line-through">
+              <span className="whitespace-nowrap text-base text-muted-foreground line-through">
                 {formatPrice(displayOldPrice, product.currency, locale)}
               </span>
             )}
-            <span className="text-[28px] font-bold leading-none text-foreground lg:text-3xl">
+            <span className="whitespace-nowrap text-[28px] font-bold leading-none text-foreground lg:text-3xl">
               {hasVariants && !selectedVariant && product.variants.length > 1 ? `${tp.priceFrom} ` : ''}
               {formatPrice(displayPrice, product.currency, locale)}
             </span>
