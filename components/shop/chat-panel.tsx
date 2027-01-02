@@ -58,9 +58,10 @@ export function ChatPanel({
       if (document.hidden || !hasChat()) return
       try {
         const res = await fetch(`/api/chat?after=${last.current}`, { cache: 'no-store' })
-        const body = (await res.json()) as { data?: ChatMessage[] }
-        if (stopped || !res.ok || !body.data) return
-        setStarted(true)
+        const body = (await res.json()) as { data?: ChatMessage[] | null }
+        if (stopped || !res.ok) return
+        setStarted(Boolean(body.data))
+        if (!body.data) return
         add(body.data)
       } catch {
         /* offline: the next round tries again */
@@ -107,6 +108,7 @@ export function ChatPanel({
         add([answer.data])
         setText('')
       } else {
+        if (answer.error === 'no_contact') setStarted(false)
         setError(res.status === 429 ? t.tooFast : answer.error === 'no_contact' ? t.needContact : t.failed)
       }
     } catch {

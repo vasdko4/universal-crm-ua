@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getUserAddresses } from '@/app/actions/addresses'
 import { AddressesManager } from '@/components/shop/addresses-manager'
+import { getActiveDeliveryMethods } from '@/lib/shop/queries'
 import { getLocale, getDictionary } from '@/lib/i18n/server'
 
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AddressesPage() {
-  const addresses = await getUserAddresses()
-  return <AddressesManager initialAddresses={addresses} />
+  const [addresses, methods] = await Promise.all([getUserAddresses(), getActiveDeliveryMethods()])
+  return <AddressesManager initialAddresses={addresses} methods={methods.map((m) => m.code)} />
 }

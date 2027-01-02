@@ -30,4 +30,22 @@ describe.skipIf(!live.available)('saved addresses on a live database', () => {
     expect((await actions.saveUserAddress({ ...second, id: undefined, isDefault: true })).id).toBe(second.id)
     expect((await actions.getUserAddresses()).filter((a) => a.isDefault).map((a) => a.id)).toEqual([second.id])
   })
+
+  it('keeps the city reference of the checkout when only the label changes', async () => {
+    const { id } = await actions.saveUserAddress({ firstName: 'Олена', phone: '+380671112233', city: 'Львів', cityRef: 'ref-lviv', branch: '5' })
+    const stored = async () => (await actions.getUserAddresses()).find((a) => a.id === id)!
+    await actions.saveUserAddress({ ...(await stored()), label: 'Робота', cityRef: undefined })
+    expect(await stored()).toMatchObject({ label: 'Робота', cityRef: 'ref-lviv' })
+    await actions.saveUserAddress({ ...(await stored()), city: 'Одеса', cityRef: undefined })
+    expect((await stored()).cityRef).toBeNull()
+  })
+
+  it('passes "default" on when the default address is deleted', async () => {
+    for (let left = (await actions.getUserAddresses()).length - 1; left >= 0; left--) {
+      await actions.deleteUserAddress((await actions.getUserAddresses()).find((a) => a.isDefault)!.id)
+      const rest = await actions.getUserAddresses()
+      expect(rest).toHaveLength(left)
+      expect(rest.filter((a) => a.isDefault)).toHaveLength(Math.min(1, left))
+    }
+  })
 })

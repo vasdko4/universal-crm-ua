@@ -4973,7 +4973,8 @@
   "logicalRefs": [],
   "readBy": [
    "app/actions/addresses.ts#getUserAddresses",
-   "app/actions/addresses.ts#saveUserAddress"
+   "app/actions/addresses.ts#saveUserAddress",
+   "app/actions/addresses.ts#deleteUserAddress"
   ],
   "writtenBy": [
    "app/actions/addresses.ts#saveUserAddress",

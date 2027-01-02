@@ -53,18 +53,6 @@ const BENEFITS: Record<Locale, { title: string; text: string }[]> = {
   ],
 }
 
-/** Texts the program itself put into the settings, also in old versions: not the words of the owner. */
-const STOCK_TEXTS = new Set([
-  'Нова Пошта по всій Україні', 'Нова Пошта та Укрпошта по всій Україні', 'Накладений платіж або за реквізитами', 'Накладений платіж або онлайн',
-  'Нова Пошта по всей Украине', 'Нова Пошта и Укрпошта по всей Украине', 'Наложенный платёж или по реквизитам', 'Наложенный платёж или онлайн',
-  'Офіційна гарантія на всі товари', 'Підтримка 24/7', "Завжди на зв'язку та готові допомогти",
-  'Официальная гарантия на все товары', 'Поддержка 24/7', 'Всегда на связи и готовы помочь',
-])
-const ownWords = (typed: string | undefined) => {
-  const text = typed?.trim() ?? ''
-  return STOCK_TEXTS.has(text) ? '' : text
-}
-
 export function shopBenefits(
   locale: Locale,
   own: HomeBenefitItem[] | undefined,
@@ -72,8 +60,8 @@ export function shopBenefits(
   payment: Codes,
 ): { title: string; text: string; iconUrl: string }[] {
   return BENEFITS[locale].map((b, i) => ({
-    title: ownWords(own?.[i]?.title) || b.title,
-    text: ownWords(own?.[i]?.text) || b.text || (i === 0 ? deliveryPromise(locale, delivery) : paymentPromise(locale, payment)),
+    title: own?.[i]?.title?.trim() || b.title,
+    text: own?.[i]?.text?.trim() || b.text || (i === 0 ? deliveryPromise(locale, delivery) : paymentPromise(locale, payment)),
     iconUrl: own?.[i]?.iconUrl?.trim() || '',
   }))
 }

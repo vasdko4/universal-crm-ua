@@ -796,7 +796,7 @@ export function CheckoutFlow({
   }
 
   const flatField = (
-    <Field label={t.courierFlat}>
+    <Field id="courier-flat" label={t.courierFlat}>
       <Input id="courier-flat" value={courierFlat} onChange={(e) => setCourierFlat(e.target.value)} placeholder={t.courierFlatPlaceholder} maxLength={90} />
     </Field>
   )
@@ -1141,7 +1141,7 @@ export function CheckoutFlow({
           )}
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field label={t.firstName} required error={fieldErrors.firstName}>
+            <Field id="firstName" label={t.firstName} required error={fieldErrors.firstName}>
               <Input
                 id="firstName"
                 value={firstName}
@@ -1150,7 +1150,7 @@ export function CheckoutFlow({
                 className={fieldErrors.firstName ? 'border-destructive' : ''}
               />
             </Field>
-            <Field label={t.lastName} required error={fieldErrors.lastName}>
+            <Field id="lastName" label={t.lastName} required error={fieldErrors.lastName}>
               <Input
                 id="lastName"
                 value={lastName}
@@ -1159,7 +1159,7 @@ export function CheckoutFlow({
                 className={fieldErrors.lastName ? 'border-destructive' : ''}
               />
             </Field>
-            <Field label={t.phone} required error={fieldErrors.phone}>
+            <Field id="phone" label={t.phone} required error={fieldErrors.phone}>
               <Input
                 id="phone"
                 value={phone}
@@ -1170,8 +1170,9 @@ export function CheckoutFlow({
               />
             </Field>
             {!isLoggedIn && (
-              <Field label={t.emailOptional}>
+              <Field id="email" label={t.emailOptional}>
                 <Input
+                  id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.emailPlaceholder}
@@ -1211,7 +1212,7 @@ export function CheckoutFlow({
 
             {needsNpCity && (
               <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4">
-                <Field label={t.city} required error={fieldErrors.city}>
+                <Field id="np-city" label={t.city} required error={fieldErrors.city}>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -1271,7 +1272,7 @@ export function CheckoutFlow({
                 {isDoorForm && (
                   <>
                     <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
-                      <Field label={t.street} required error={fieldErrors.street}>
+                      <Field id="door-street" label={t.street} required error={fieldErrors.street}>
                         <AddressInput
                           key={city?.ref ?? ''}
                           id="door-street"
@@ -1285,7 +1286,7 @@ export function CheckoutFlow({
                           invalid={!!fieldErrors.street}
                         />
                       </Field>
-                      <Field label={t.house} required error={fieldErrors.house}>
+                      <Field id="door-house" label={t.house} required error={fieldErrors.house}>
                         <Input id="door-house" value={house} onChange={(e) => { setHouse(e.target.value); clearFieldError('house') }} placeholder="12А" maxLength={20} />
                       </Field>
                     </div>
@@ -1327,7 +1328,7 @@ export function CheckoutFlow({
                       </div>
                     </Field>
 
-                    <Field
+                    <Field id="np-branch"
                       label={branchType === 'postomat' ? t.postomat : t.branch}
                       required
                       error={fieldErrors.branch}
@@ -1380,7 +1381,7 @@ export function CheckoutFlow({
 
             {isUkr && (
               <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4 sm:grid-cols-2">
-                <Field label={t.city} required error={fieldErrors.ukrCity}>
+                <Field id="ukr-city" label={t.city} required error={fieldErrors.ukrCity}>
                   <Input
                     id="ukr-city"
                     value={upCity}
@@ -1388,7 +1389,7 @@ export function CheckoutFlow({
                     placeholder={t.ukrCityPlaceholder}
                   />
                 </Field>
-                <Field label={t.ukrIndex} required error={fieldErrors.ukrIndex}>
+                <Field id="ukr-index" label={t.ukrIndex} required error={fieldErrors.ukrIndex}>
                   <Input
                     id="ukr-index"
                     value={upIndex}
@@ -1402,7 +1403,7 @@ export function CheckoutFlow({
 
             {isCourier && !isDoorForm && (
               <div className="mt-1 grid gap-3 rounded-xl bg-muted/40 p-4">
-                <Field label={t.courierAddress} required error={fieldErrors.courierAddress}>
+                <Field id="courier-address" label={t.courierAddress} required error={fieldErrors.courierAddress}>
                   <AddressInput
                     id="courier-address"
                     value={courierAddress}
@@ -1500,8 +1501,9 @@ export function CheckoutFlow({
           )}
 
           <div className="mt-4">
-            <Field label={t.comment}>
+            <Field id="order-note" label={t.comment}>
               <Textarea
+                id="order-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={t.commentPlaceholder}
@@ -1763,11 +1765,14 @@ function SectionHeader({
 }
 
 function Field({
+  id,
   label,
   required,
   error,
   children,
 }: {
+  /** Of the input inside: a press on the label then opens it, and a screen reader reads its name. */
+  id?: string
   label: string
   required?: boolean
   error?: string | null
@@ -1775,7 +1780,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-sm text-foreground">
+      <Label htmlFor={id} className="text-sm text-foreground">
         {label}
         {required && <span className="text-destructive"> *</span>}
       </Label>

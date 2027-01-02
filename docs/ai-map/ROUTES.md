@@ -22,7 +22,7 @@
 | GET | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:5](../../app/api/auth/%5B...all%5D/route.ts#L5) |
 | POST | /api/auth/[...all] | **нет** | admin_logs, error_logs, rate_limits | [[...all]/route.ts:10](../../app/api/auth/%5B...all%5D/route.ts#L10) |
 | GET | /api/chat | `isRateLimitedHot('chat-read')` | chat_threads | [chat/route.ts:33](../../app/api/chat/route.ts#L33) |
-| POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:42](../../app/api/chat/route.ts#L42) |
+| POST | /api/chat | `csrfCheck`, `getShopUser`, `isRateLimited('chat-new')`, `isRateLimited('chat-send')` | chat_messages, chat_telegram_messages, chat_threads, error_logs | [chat/route.ts:43](../../app/api/chat/route.ts#L43) |
 | GET | /api/cron/analytics-retention | `authorizeCronRequest` | analytics_events, cron_jobs, error_logs, geo_cache, notification_outbox, rate_limits | [analytics-retention/route.ts:60](../../app/api/cron/analytics-retention/route.ts#L60) |
 | GET | /api/cron/anomaly-alert | `authorizeCronRequest` | cron_jobs, error_logs | [anomaly-alert/route.ts:25](../../app/api/cron/anomaly-alert/route.ts#L25) |
 | GET | /api/cron/bot-report | `authorizeCronRequest` | chat_operators, cron_jobs, error_logs | [bot-report/route.ts:12](../../app/api/cron/bot-report/route.ts#L12) |
@@ -102,7 +102,7 @@
 | /[slug] | **нет** | categories, design_plans, design_versions, order_items, orders, pages и ещё 5 | [[slug]/page.tsx:58](../../app/%28shop%29/%5Bslug%5D/page.tsx#L58) |
 | /[slug]/[...rest] | **нет** | — | [[...rest]/page.tsx:4](../../app/%28shop%29/%5Bslug%5D/%5B...rest%5D/page.tsx#L4) |
 | /account | `getShopUser` | discount_wheel, festive_settings, order_items, orders, products, promotions и ещё 1 | [(protected)/page.tsx:20](../../app/%28shop%29/account/%28protected%29/page.tsx#L20) |
-| /account/addresses | **нет** | user_addresses | [addresses/page.tsx:14](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L14) |
+| /account/addresses | **нет** | delivery_methods, user_addresses | [addresses/page.tsx:15](../../app/%28shop%29/account/%28protected%29/addresses/page.tsx#L15) |
 | /account/favorites | **нет** | — | [favorites/page.tsx:21](../../app/%28shop%29/account/%28protected%29/favorites/page.tsx#L21) |
 | /account/forgot-password | **нет** | — | [forgot-password/page.tsx:12](../../app/%28shop%29/account/forgot-password/page.tsx#L12) |
 | /account/login | `getShopUser` | store_settings | [login/page.tsx:17](../../app/%28shop%29/account/login/page.tsx#L17) |
@@ -182,8 +182,8 @@
 | dismissAbandonedCarts | `assertWritePermission('abandoned_carts')` | abandoned_carts | [actions/abandoned-carts.ts:179](../../app/actions/abandoned-carts.ts#L179) |
 | getUserAddresses | `getShopUser` | — | [actions/addresses.ts:58](../../app/actions/addresses.ts#L58) |
 | saveUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:69](../../app/actions/addresses.ts#L69) |
-| deleteUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:219](../../app/actions/addresses.ts#L219) |
-| setDefaultAddress | `getShopUser` | user_addresses | [actions/addresses.ts:228](../../app/actions/addresses.ts#L228) |
+| deleteUserAddress | `getShopUser` | user_addresses | [actions/addresses.ts:221](../../app/actions/addresses.ts#L221) |
+| setDefaultAddress | `getShopUser` | user_addresses | [actions/addresses.ts:237](../../app/actions/addresses.ts#L237) |
 | setAdminLocale | `getAdminUser`, `staffTwoFactorSatisfied` | user | [actions/admin-locale.ts:14](../../app/actions/admin-locale.ts#L14) |
 | getAdminLogs | **нет** | — | [actions/admin-logs.ts:26](../../app/actions/admin-logs.ts#L26) |
 | clearAdminLogs | **нет** | admin_logs | [actions/admin-logs.ts:83](../../app/actions/admin-logs.ts#L83) |
