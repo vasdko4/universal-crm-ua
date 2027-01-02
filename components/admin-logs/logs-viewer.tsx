@@ -69,6 +69,11 @@ function entityLabels(t: AdminDictionary): Record<string, string> {
     review: t.logs.entityReview,
     media: t.logs.entityMedia,
     system: t.logs.entitySystem,
+    abandoned_cart: t.logs.entityCart,
+    analytics: t.logs.entityReport,
+    design: t.logs.entityDesign,
+    ip_ban: t.logs.entityIpBan,
+    ip_ban_settings: t.logs.entityIpBanSettings,
   }
 }
 

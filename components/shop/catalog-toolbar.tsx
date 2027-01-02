@@ -85,8 +85,9 @@ export function CatalogToolbar({
 
   function applyPrice() {
     const next = new URLSearchParams(params.toString())
-    const min = draftMin.trim()
-    const max = draftMax.trim()
+    let [min, max] = [draftMin.trim(), draftMax.trim()]
+    // "From 900 to 100" means the same range, not an empty catalog.
+    if (min && max && Number(min) > Number(max)) [min, max] = [max, min]
     if (min && Number(min) >= 0) next.set('minPrice', min)
     else next.delete('minPrice')
     if (max && Number(max) >= 0) next.set('maxPrice', max)

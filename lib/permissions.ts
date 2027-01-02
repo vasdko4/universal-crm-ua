@@ -57,6 +57,9 @@ export type PermissionKey =
   | 'system_updates'
   | 'ip_bans'
 
+/** Sections with a picture field of their own: each may upload photos and choose from the library. */
+export const PICTURE_SECTIONS = ['products', 'categories', 'modal_ads', 'settings', 'design'] as const satisfies readonly PermissionKey[]
+
 export type NavItem = {
   href: string
   label: string
@@ -173,9 +176,22 @@ export const ALL_PERMISSIONS: { key: PermissionKey; label: string; group: string
     })),
   )
 
-/** What the role editor offers: owner-only screens refuse staff whatever the role says. */
+/** A section in the language of the admin; `label` above is the fallback. */
+export function permissionLabel(
+  { key, label }: { key: PermissionKey; label: string },
+  dict: { navItems: Record<string, string> },
+): string {
+  return dict.navItems[key] ?? label
+}
+
+/**
+ * What the role editor offers: owner-only screens refuse staff whatever the role says.
+ * Two screens of one permission (orders and "needs attention") are one line.
+ */
 export const GRANTABLE_PERMISSIONS = ALL_PERMISSIONS.filter(
-  (p) => !NAV_SECTIONS.some((s) => s.items.some((i) => i.permission === p.key && i.ownerOnly)),
+  (p, n, all) =>
+    all.findIndex((other) => other.key === p.key) === n &&
+    !NAV_SECTIONS.some((s) => s.items.some((i) => i.permission === p.key && i.ownerOnly)),
 )
 
 export function isOwner(permissions: string[] | undefined | null): boolean {

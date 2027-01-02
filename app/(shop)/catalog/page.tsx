@@ -39,13 +39,14 @@ export async function generateMetadata({
         get('chars') ||
         (get('sort') && get('sort') !== 'popular'),
     ) || Number(get('page') ?? 1) > 1
+  // The shop's own categories: it may sell anything.
+  const goods = (await getShopCategories(locale).catch(() => [])).filter((c) => !c.parentId).slice(0, 6).map((c) => c.name)
   const title = search ? `${dict.catalog.resultsFor}: «${search}»` : dict.catalog.title
   return {
     title,
     description:
-      locale === 'ru'
-        ? 'Каталог товаров с доставкой по Украине: техника, инструменты, спорт и товары для дома.'
-        : 'Каталог товарів з доставкою по Україні: техніка, інструменти, спорт і товари для дому.',
+      (locale === 'ru' ? 'Каталог товаров с доставкой по Украине' : 'Каталог товарів з доставкою по Україні') +
+      (goods.length > 0 ? `: ${goods.join(', ')}.` : '.'),
     alternates: {
       canonical: localizedPath('/catalog', locale),
       languages: { uk: '/catalog', ru: localizedPath('/catalog', 'ru'), 'x-default': '/catalog' },

@@ -279,7 +279,14 @@ function OneClickModal({
             </Button>
           </div>
         ) : (
-          <div className="space-y-4 px-5 py-5">
+          <form
+            noValidate
+            className="space-y-4 px-5 py-5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void handleSubmit()
+            }}
+          >
             <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               {thumb ? (
                 <Image
@@ -355,7 +362,7 @@ function OneClickModal({
             </div>
 
             {fieldError ? (
-              <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+              <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
                 {fieldError}
               </p>
             ) : null}
@@ -366,17 +373,16 @@ function OneClickModal({
             </div>
 
             <Button
-              type="button"
+              type="submit"
               className="h-12 w-full text-base font-semibold"
               size="lg"
               disabled={submitting}
-              onClick={handleSubmit}
               data-testid="one-click-submit"
             >
               <Phone className="mr-1 size-5" />
               {submitting ? t.submitting : t.submit}
             </Button>
-          </div>
+          </form>
         )}
       </DialogContent>
     </Dialog>

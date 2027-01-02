@@ -176,7 +176,8 @@ export default async function OrderConfirmationPage({
         </div>
       ) : null}
 
-      {order.paymentMethod === 'requisites' && !cancelled && requisitesBody(order.note) ? (
+      {/* Paid already: the requisites would only ask for the money twice. */}
+      {order.paymentMethod === 'requisites' && order.paymentStatus === 'unpaid' && !cancelled && requisitesBody(order.note) ? (
         <CopyRequisites
           className="mt-4"
           text={localizeRequisitesBody(requisitesBody(order.note), locale === 'ru' ? 'ru' : 'uk')}

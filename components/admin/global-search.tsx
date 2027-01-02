@@ -26,7 +26,7 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
 
   useEffect(() => {
     function handler(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'k' || e.code === 'KeyK')) {
         e.preventDefault()
         setOpen((v) => !v)
       }
@@ -68,7 +68,7 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
 
   const sections = NAV_SECTIONS.flatMap((section) => section.items)
     .filter((item) => hasPermission(permissions, item.permission) && (!item.ownerOnly || isOwner(permissions)))
-    .map((item) => ({ href: item.href, label: (item.labelKey && nav[item.labelKey]) || item.label }))
+    .map((item) => ({ href: item.href, label: nav[item.labelKey ?? item.permission] ?? item.label }))
     .filter((item) => !query.trim() || item.label.toLowerCase().includes(query.trim().toLowerCase()))
 
   const nothing =

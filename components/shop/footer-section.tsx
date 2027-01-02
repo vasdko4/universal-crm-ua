@@ -38,7 +38,7 @@ export function FooterSection({
       </button>
       <div
         className={`grid overflow-hidden transition-all duration-300 ease-out lg:grid-rows-[1fr] ${
-          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 lg:opacity-100'
+          open ? 'grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0 lg:visible lg:opacity-100'
         }`}
       >
         <div className="min-h-0 overflow-hidden lg:overflow-visible">

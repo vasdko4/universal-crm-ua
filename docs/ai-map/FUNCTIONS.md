@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2992. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2995. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -44,7 +44,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getAdminDictionary** | 8230 | function | 62 |  |
+| **getAdminDictionary** | 8245 | function | 62 |  |
 
 ### lib/i18n/admin/stock-names.ts
 
@@ -415,11 +415,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **UsersManager** | 66 | component | 1 |  |
-| UsersTab | 125 | component | 1 |  |
-| UserRow | 289 | component | 1 |  |
-| RolesTab | 414 | component | 1 |  |
-| RoleDialog | 513 | component | 1 |  |
+| **UsersManager** | 67 | component | 1 |  |
+| UsersTab | 126 | component | 1 |  |
+| UserRow | 290 | component | 1 |  |
+| RolesTab | 415 | component | 1 |  |
+| RoleDialog | 514 | component | 1 |  |
 
 ### lib/auth.ts
 
@@ -436,14 +436,15 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **ALL_PERMISSIONS** | 167 | function | 2 |  |
-| **GRANTABLE_PERMISSIONS** | 177 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
-| **isOwner** | 181 | function | 3 |  |
-| **writePermission** | 185 | function | 4 |  |
-| **readPermission** | 189 | function | 4 |  |
-| **hasPermission** | 193 | function | 13 |  |
-| **canWrite** | 210 | function | 7 | Mutating a section: `*` or `{key}:write`. |
-| **permissionForPath** | 221 | function | 1 | Map a path to the permission that guards it. |
+| **ALL_PERMISSIONS** | 170 | function | 2 |  |
+| **permissionLabel** | 180 | function | 2 | A section in the language of the admin; `label` above is the fallback. |
+| **GRANTABLE_PERMISSIONS** | 191 | function | 2 | What the role editor offers: owner-only screens refuse staff whatever the role says. |
+| **isOwner** | 197 | function | 3 |  |
+| **writePermission** | 201 | function | 4 |  |
+| **readPermission** | 205 | function | 4 |  |
+| **hasPermission** | 209 | function | 13 |  |
+| **canWrite** | 226 | function | 7 | Mutating a section: `*` or `{key}:write`. |
+| **permissionForPath** | 237 | function | 1 | Map a path to the permission that guards it. |
 
 ### lib/session.ts
 
@@ -469,7 +470,7 @@
 | **requireOwner** | 403 | function | 6 | Guard a technical page (logs, cron, updates) to the owner role ('*') only — staff roles never see these screens, even if granted the key. |
 | **requireWritePermission** | 411 | function | 5 | Guard a page by write permission. |
 | **assertPermission** | 419 | function | 79 | Guard a server action or API route by permission. |
-| **getAdminUserWithPermission** | 429 | function | 6 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
+| **getAdminUserWithPermission** | 429 | function | 7 | Guard for admin-only API routes: returns the user or null (caller returns 401/403). |
 | **getAdminUserWithWritePermission** | 438 | function | 16 |  |
 | **assertOwner** | 445 | function | 17 | Server-action counterpart of requireOwner(): technical actions are for the owner role ('*') only. |
 | **assertWritePermission** | 454 | function | 124 |  |
@@ -2279,12 +2280,12 @@
 | toDateInput | 55 | function | 1 |  |
 | asIdList | 62 | function | 1 |  |
 | **PromotionForm** | 67 | component | 2 |  |
-| TypeCard | 587 | component | 1 |  |
-| RadioRow | 617 | component | 1 |  |
-| CheckRow | 654 | component | 1 |  |
-| ProductPicker | 682 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
-| ChipSelect | 739 | component | 2 |  |
-| StatBox | 776 | component | 1 |  |
+| TypeCard | 586 | component | 1 |  |
+| RadioRow | 616 | component | 1 |  |
+| CheckRow | 653 | component | 1 |  |
+| ProductPicker | 681 | component | 1 | Chips with a server search: the catalog may be far larger than the first options. |
+| ChipSelect | 738 | component | 2 |  |
+| StatBox | 775 | component | 1 |  |
 
 ### components/promotions/promotions-list.tsx
 
@@ -4669,10 +4670,11 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getMedia** | 11 | function | 3 |  |
-| **updateMediaAlt** | 17 | function | 1 |  |
-| **deleteMedia** | 32 | function | 1 |  |
-| **backfillMediaAction** | 51 | function | 1 |  |
+| assertPicturePermission | 13 | function | 1 | The library also opens from the picture field of a category and of a modal window. |
+| **getMedia** | 20 | function | 3 |  |
+| **updateMediaAlt** | 26 | function | 1 |  |
+| **deleteMedia** | 41 | function | 1 |  |
+| **backfillMediaAction** | 60 | function | 1 |  |
 
 ### app/actions/storage.ts
 
@@ -4698,8 +4700,9 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| loadSharp | 14 | function | 1 |  |
-| **POST** | 23 | route-handler | 0 |  |
+| mayUpload | 14 | function | 1 |  |
+| loadSharp | 22 | function | 1 |  |
+| **POST** | 31 | route-handler | 0 |  |
 
 ### app/api/media/route.ts
 
@@ -4822,8 +4825,8 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **generateMetadata** | 16 | function | 0 |  |
-| parseParams | 57 | function | 1 |  |
-| **CatalogPage** | 78 | component | 0 |  |
+| parseParams | 58 | function | 1 |  |
+| **CatalogPage** | 79 | component | 0 |  |
 
 ### app/(shop)/category/[slug]/page.tsx
 
@@ -5319,7 +5322,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **slugify** | 3 | function | 4 |  |
+| **slugify** | 3 | function | 5 |  |
 
 ### lib/unique-slug.ts
 
@@ -5594,8 +5597,8 @@
 | tpl | 32 | function | 1 |  |
 | actionLabels | 39 | function | 1 |  |
 | entityLabels | 51 | function | 1 |  |
-| formatDate | 75 | function | 1 |  |
-| **LogsViewer** | 88 | component | 1 |  |
+| formatDate | 80 | function | 1 |  |
+| **LogsViewer** | 93 | component | 1 |  |
 
 ### components/error-logs/error-logs-viewer.tsx
 
@@ -6001,7 +6004,7 @@
 | numberLocale | 8 | function | 1 |  |
 | **formatPrice** | 12 | function | 29 |  |
 | **saleUnit** | 24 | function | 2 | The unit of a product when it is not sold by the piece: "м²", "пара". |
-| **formatProductPrice** | 33 | function | 10 | The price of a product as the shopper sees it before choosing: "від 1 200 ₴" when it is only the lowest one, "350 ₴ / м²" when it is not fo… |
+| **formatProductPrice** | 33 | function | 11 | The price of a product as the shopper sees it before choosing: "від 1 200 ₴" when it is only the lowest one, "350 ₴ / м²" when it is not fo… |
 
 ### lib/shop/hero-inherited.ts
 
@@ -6198,7 +6201,7 @@
 | **getApprovedReviews** | 1332 | function | 2 |  |
 | **getReviewSummary** | 1349 | function | 2 | Rating over every approved review; the list above holds only the newest ones. |
 | **getAnsweredQuestions** | 1359 | function | 1 |  |
-| **getShopCategories** | 1373 | function | 8 |  |
+| **getShopCategories** | 1373 | function | 9 |  |
 | _getShopCategories | 1377 | function | 1 |  |
 | **getCategoryAndDescendantIds** | 1500 | function | 1 | Returns [categoryId, ...all descendant category ids] — the category tree is flat (just parentId) so this walks it in app code (BFS) rather… |
 | _getCategoryAndDescendantIds | 1508 | function | 1 |  |
@@ -6415,8 +6418,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| isEditableTarget | 24 | function | 1 |  |
-| **resolveAdminHotkey** | 36 | function | 1 | Map a keydown to an admin hotkey, or null when the keystroke must be left alone (modifier combos, typing inside a form field). |
+| isEditableTarget | 26 | function | 1 |  |
+| **resolveAdminHotkey** | 38 | function | 1 | Map a keydown to an admin hotkey, or null when the keystroke must be left alone (modifier combos, typing inside a form field). |
 
 ### lib/admin/local-storage-store.ts
 

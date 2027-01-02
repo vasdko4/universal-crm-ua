@@ -1831,6 +1831,11 @@ export type AdminDictionary = {
     entityReview: string
     entityMedia: string
     entitySystem: string
+    entityCart: string
+    entityReport: string
+    entityDesign: string
+    entityIpBan: string
+    entityIpBanSettings: string
   }
   cron: {
     pageTitle: string
@@ -4584,6 +4589,11 @@ const uk: AdminDictionary = {
     entityReview: 'Відгуки',
     entityMedia: 'Медіа',
     entitySystem: 'Система',
+    entityCart: 'Покинуті кошики',
+    entityReport: 'Звіт',
+    entityDesign: 'Конструктор',
+    entityIpBan: 'Чорний список IP',
+    entityIpBanSettings: 'Захист від атак',
   },
   cron: {
     pageTitle: 'Cron-завдання',
@@ -7355,6 +7365,11 @@ const ru: AdminDictionary = {
     entityReview: 'Отзывы',
     entityMedia: 'Медиа',
     entitySystem: 'Система',
+    entityCart: 'Брошенные корзины',
+    entityReport: 'Отчёт',
+    entityDesign: 'Конструктор',
+    entityIpBan: 'Чёрный список IP',
+    entityIpBanSettings: 'Защита от атак',
   },
   cron: {
     pageTitle: 'Cron-задачи',

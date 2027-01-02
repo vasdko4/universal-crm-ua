@@ -119,6 +119,12 @@ describe('admin hotkeys', () => {
     expect(resolveAdminHotkey(key('N'), el('DIV'))).toBe('new-item')
   })
 
+  it('works on the Ukrainian keyboard layout', () => {
+    expect(resolveAdminHotkey({ ...key('т'), code: 'KeyN' }, el('BODY'))).toBe('new-item')
+    expect(resolveAdminHotkey({ ...key('.'), code: 'Slash' }, el('BODY'))).toBe('focus-search')
+    expect(resolveAdminHotkey({ ...key('.'), code: 'Period' }, el('BODY'))).toBeNull()
+  })
+
   it('maps Escape to escape', () => {
     expect(resolveAdminHotkey(key('Escape'), el('DIV'))).toBe('escape')
   })

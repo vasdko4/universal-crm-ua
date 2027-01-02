@@ -2,14 +2,23 @@
 
 import { revalidatePath } from 'next/cache'
 import { pool } from '@/lib/db'
-import { assertPermission, assertWritePermission } from '@/lib/session'
+import { PICTURE_SECTIONS } from '@/lib/permissions'
+import { assertPermission, assertWritePermission, getAdminUserWithPermission } from '@/lib/session'
 import { auditBy } from '@/lib/audit-log'
 import { backfillMedia, isMediaInUse, listMedia, MEDIA_PAGE_SIZE, type MediaItem } from '@/lib/media'
 import { deleteImage } from '@/lib/storage'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
-export async function getMedia(search = '', offset = 0): Promise<{ items: MediaItem[]; hasMore: boolean }> {
+/** The library also opens from the picture field of a category and of a modal window. */
+async function assertPicturePermission() {
+  for (const section of PICTURE_SECTIONS) {
+    if (await getAdminUserWithPermission(section)) return
+  }
   await assertPermission('products')
+}
+
+export async function getMedia(search = '', offset = 0): Promise<{ items: MediaItem[]; hasMore: boolean }> {
+  await assertPicturePermission()
   const items = await listMedia(search, Number.isInteger(offset) && offset > 0 ? offset : 0)
   return { items, hasMore: items.length === MEDIA_PAGE_SIZE }
 }

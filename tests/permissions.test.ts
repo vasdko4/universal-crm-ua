@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import {
   canWrite,
+  GRANTABLE_PERMISSIONS,
   hasPermission,
+  PICTURE_SECTIONS,
   permissionForPath,
+  permissionLabel,
   readPermission,
   writePermission,
 } from '@/lib/permissions'
+import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
 
 describe('hasPermission', () => {
   it('grants everything with wildcard', () => {
@@ -66,5 +70,30 @@ describe('permissionForPath', () => {
 
   it('returns null for non-admin routes', () => {
     expect(permissionForPath('/catalog')).toBeNull()
+  })
+})
+
+describe('role editor', () => {
+  it('offers every permission once, named in the language of the admin', () => {
+    const keys = GRANTABLE_PERMISSIONS.map((p) => p.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    for (const locale of ['uk', 'ru'] as const) {
+      const dict = getAdminDictionary(locale)
+      for (const p of GRANTABLE_PERMISSIONS) {
+        expect(dict.navItems[p.key], `${locale} ${p.key}`).toBeTruthy()
+        expect(dict.navSections[p.group], `${locale} ${p.group}`).toBeTruthy()
+        expect(permissionLabel(p, dict)).toBe(dict.navItems[p.key])
+      }
+    }
+  })
+})
+
+describe('sections with a picture field', () => {
+  it('covers every form that draws the photo uploader', () => {
+    // A category editor got "access denied" for a photo of the category itself.
+    for (const key of ['products', 'categories', 'modal_ads', 'settings', 'design'] as const) {
+      expect(PICTURE_SECTIONS).toContain(key)
+    }
+    expect(PICTURE_SECTIONS as readonly string[]).not.toContain('orders')
   })
 })
