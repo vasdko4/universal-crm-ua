@@ -113,6 +113,7 @@ export function WidgetSection({ data, setData, t }: SectionProps) {
               <Input
                 value={ch.value}
                 placeholder={placeholder}
+                aria-label={label}
                 onChange={(e) => setChannel(key, { value: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">{hint}</p>

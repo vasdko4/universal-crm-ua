@@ -168,7 +168,7 @@ export function PagesManager({ initialData }: { initialData: ListData }) {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder}
             className="pl-9"
           />
         </form>

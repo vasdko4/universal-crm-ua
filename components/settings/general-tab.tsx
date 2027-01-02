@@ -136,8 +136,8 @@ export function GeneralSection({ data, setData, t }: SectionProps) {
         </div>
         {data.minOrder.enabled && (
           <div className="mt-3 flex flex-col gap-2">
-            <Label>{t.minOrderAmountLabel}</Label>
-            <Input
+            <Label htmlFor="general-tab-minOrderAmountLabel">{t.minOrderAmountLabel}</Label>
+            <Input id="general-tab-minOrderAmountLabel"
               type="number"
               min={0}
               step={1}

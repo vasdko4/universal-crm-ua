@@ -17,7 +17,7 @@
 | [rozetka](#rozetka) | 2 | 1194 | 40 | categories, import_tasks, product_category, products | db, catalog, prom, security, shared, auth и ещё 1 |
 | [analytics](#analytics) | 25 | 5401 | 146 | abandoned_carts, admin_logs, analytics_events, chat_threads, design_clicks, geo_cache и ещё 10 | i18n, shared, security, system, ui, db и ещё 9 |
 | [feeds](#feeds) | 14 | 1026 | 41 | products | storefront, settings, i18n, media, shared, design и ещё 2 |
-| [promotions](#promotions) | 52 | 9982 | 240 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
+| [promotions](#promotions) | 52 | 9985 | 240 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2427 | 71 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
 | [cart](#cart) | 15 | 4398 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
@@ -26,11 +26,11 @@
 | [design](#design) | 61 | 5814 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
 | [orders](#orders) | 34 | 7497 | 118 | abandoned_carts, analytics_events, customers, order_history, order_items, orders и ещё 6 | shared, i18n, ui, storefront, db, security и ещё 14 |
 | [customers](#customers) | 30 | 3081 | 69 | customer_contacts, customers, user_addresses, user_favorites | i18n, storefront, ui, shared, auth, db и ещё 9 |
-| [reviews](#reviews) | 16 | 2251 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
+| [reviews](#reviews) | 16 | 2252 | 57 | product_questions, product_reviews | shared, security, ui, i18n, storefront, media и ещё 7 |
 | [content](#content) | 21 | 3413 | 64 | article_categories, articles, pages | ui, i18n, shared, db, security, auth и ещё 7 |
 | [media](#media) | 18 | 1696 | 65 | media_library, order_items, products | auth, ui, shared, settings, security, db и ещё 4 |
 | [catalog](#catalog) | 71 | 12721 | 192 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
-| [settings](#settings) | 24 | 4671 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
+| [settings](#settings) | 24 | 4678 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1704 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
 | [storefront](#storefront) | 73 | 15495 | 307 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1797 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
@@ -466,8 +466,8 @@
 | [modal-ads/modal-ads-manager.tsx](../../components/modal-ads/modal-ads-manager.tsx) | 984 | 9 |  |
 | [modal-ads/prize-settings.tsx](../../components/modal-ads/prize-settings.tsx) | 294 | 6 |  |
 | [modal-ads/wheel-settings.tsx](../../components/modal-ads/wheel-settings.tsx) | 126 | 2 |  |
-| [promotions/promotion-form.tsx](../../components/promotions/promotion-form.tsx) | 782 | 11 |  |
-| [promotions/promotions-list.tsx](../../components/promotions/promotions-list.tsx) | 514 | 7 |  |
+| [promotions/promotion-form.tsx](../../components/promotions/promotion-form.tsx) | 784 | 11 |  |
+| [promotions/promotions-list.tsx](../../components/promotions/promotions-list.tsx) | 515 | 7 |  |
 | [account/promo-list.tsx](../../components/shop/account/promo-list.tsx) | 92 | 2 |  |
 | [shop/festive-art.tsx](../../components/shop/festive-art.tsx) | 292 | 3 |  |
 | [shop/festive-layer.tsx](../../components/shop/festive-layer.tsx) | 114 | 9 |  |
@@ -820,7 +820,7 @@
 | [reviews/route.ts](../../app/api/reviews/route.ts) | 41 | 2 |  |
 | [questions/route.ts](../../app/api/v1/products/%5Bslug%5D/questions/route.ts) | 138 | 3 |  |
 | [reviews/route.ts](../../app/api/v1/products/%5Bslug%5D/reviews/route.ts) | 147 | 4 |  |
-| [feedback/feedback-manager.tsx](../../components/feedback/feedback-manager.tsx) | 614 | 9 |  |
+| [feedback/feedback-manager.tsx](../../components/feedback/feedback-manager.tsx) | 615 | 9 |  |
 | [shop/google-reviews-optin.tsx](../../components/shop/google-reviews-optin.tsx) | 83 | 2 |  |
 | [shop/product-questions.tsx](../../components/shop/product-questions.tsx) | 95 | 1 |  |
 | [shop/product-reviews.tsx](../../components/shop/product-reviews.tsx) | 263 | 3 |  |
@@ -991,9 +991,9 @@
 | [store/route.ts](../../app/api/v1/store/route.ts) | 70 | 1 |  |
 | [settings/ads-tab.tsx](../../components/settings/ads-tab.tsx) | 229 | 3 |  |
 | [settings/branding-tab.tsx](../../components/settings/branding-tab.tsx) | 84 | 1 |  |
-| [settings/contacts-tab.tsx](../../components/settings/contacts-tab.tsx) | 187 | 1 |  |
+| [settings/contacts-tab.tsx](../../components/settings/contacts-tab.tsx) | 190 | 1 |  |
 | [settings/design-tab.tsx](../../components/settings/design-tab.tsx) | 266 | 2 |  |
-| [settings/email-tab.tsx](../../components/settings/email-tab.tsx) | 254 | 1 |  |
+| [settings/email-tab.tsx](../../components/settings/email-tab.tsx) | 255 | 1 |  |
 | [settings/general-tab.tsx](../../components/settings/general-tab.tsx) | 161 | 1 |  |
 | [settings/google-auth-tab.tsx](../../components/settings/google-auth-tab.tsx) | 167 | 1 |  |
 | [settings/homepage-tab.tsx](../../components/settings/homepage-tab.tsx) | 228 | 1 |  |
@@ -1003,10 +1003,10 @@
 | [settings/seo-tab.tsx](../../components/settings/seo-tab.tsx) | 148 | 1 |  |
 | [settings/settings-manager.tsx](../../components/settings/settings-manager.tsx) | 277 | 4 |  |
 | [settings/settings-types.ts](../../components/settings/settings-types.ts) | 41 | 2 |  |
-| [settings/social-tab.tsx](../../components/settings/social-tab.tsx) | 99 | 1 |  |
-| [settings/storage-tab.tsx](../../components/settings/storage-tab.tsx) | 304 | 2 |  |
+| [settings/social-tab.tsx](../../components/settings/social-tab.tsx) | 100 | 1 |  |
+| [settings/storage-tab.tsx](../../components/settings/storage-tab.tsx) | 305 | 2 |  |
 | [settings/system-tab.tsx](../../components/settings/system-tab.tsx) | 97 | 1 |  |
-| [settings/widget-tab.tsx](../../components/settings/widget-tab.tsx) | 126 | 1 |  |
+| [settings/widget-tab.tsx](../../components/settings/widget-tab.tsx) | 127 | 1 |  |
 | [lib/store-settings-normalize.ts](../../lib/store-settings-normalize.ts) | 861 | 16 | Pure helpers for store_settings rows. |
 | [lib/store-settings.ts](../../lib/store-settings.ts) | 148 | 4 | Plain (non-"use server") module for reading store settings. |
 

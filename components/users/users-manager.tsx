@@ -105,11 +105,11 @@ export function UsersManager({
         <TabsList className="w-full justify-start sm:w-auto">
           <TabsTrigger value="users">
             {t.tabUsers}
-            <span className="ml-1.5 rounded-full bg-background/80 px-1.5 text-xs tabular-nums">{users.length}</span>
+            <span className="rounded-full bg-background/80 px-1.5 text-xs tabular-nums">{users.length}</span>
           </TabsTrigger>
           <TabsTrigger value="roles">
             {t.tabRoles}
-            <span className="ml-1.5 rounded-full bg-background/80 px-1.5 text-xs tabular-nums">{roles.length}</span>
+            <span className="rounded-full bg-background/80 px-1.5 text-xs tabular-nums">{roles.length}</span>
           </TabsTrigger>
         </TabsList>
         <TabsContent value="users" className="mt-0">
@@ -171,7 +171,7 @@ function UsersTab({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder}
             className="pl-9"
           />
         </div>

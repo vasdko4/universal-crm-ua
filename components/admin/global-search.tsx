@@ -86,7 +86,7 @@ export function GlobalSearch({ permissions }: { permissions: string[] }) {
             autoFocus
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            placeholder={t.globalSearchPlaceholder}
+            aria-label={t.globalSearchPlaceholder} placeholder={t.globalSearchPlaceholder}
             className="pl-9"
           />
           {loading && (

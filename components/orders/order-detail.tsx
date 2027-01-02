@@ -854,7 +854,7 @@ export function OrderDetail({
               onChange={(e) => setNote(e.target.value)}
               // The note also holds the bank details of the order: the server limit.
               maxLength={5000}
-              placeholder={t.notePlaceholder}
+              aria-label={t.notePlaceholder} placeholder={t.notePlaceholder}
               className="mt-3 min-h-24"
               disabled={!canEdit}
             />

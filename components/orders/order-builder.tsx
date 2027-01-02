@@ -206,7 +206,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
 
   return (
     <div className="flex flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-3 md:px-8">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-3 md:px-8">
         <div className="flex items-center gap-3">
           <Button asChild variant="ghost" size="icon">
             <Link href="/admin/orders" aria-label={t.backToOrdersAria}>
@@ -225,7 +225,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
         <div className="flex flex-col gap-6">
           {/* Items */}
           <section className="rounded-xl border border-border bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-foreground">{t.itemsInOrder} ({items.length})</h2>
               <Button variant="outline" size="sm" onClick={() => setSearchOpen(true)}>
                 <Plus className="size-4" />
@@ -240,14 +240,14 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
             ) : (
               <div className="flex flex-col divide-y divide-border">
                 {items.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3 py-3">
+                  <div key={idx} className="flex flex-wrap items-center gap-3 py-3 sm:flex-nowrap">
                     <div className="size-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                       {item.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={item.image || '/placeholder.svg'} alt={item.name} className="size-full object-contain" />
                       ) : null}
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-[calc(100%-3.75rem)] sm:basis-0">
                       <p className="truncate text-sm font-medium text-foreground">
                         {item.name}
                         {item.variantLabel ? ` (${item.variantLabel})` : ''}
@@ -388,7 +388,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
                     addTag()
                   }
                 }}
-                placeholder={t.newTagPlaceholder}
+                aria-label={t.newTagPlaceholder} placeholder={t.newTagPlaceholder}
                 className="h-8"
               />
               <Button variant="outline" size="sm" onClick={addTag} aria-label={dict.customers.addTag}>
@@ -402,7 +402,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
             <Textarea
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 300))}
-              placeholder={t.notePlaceholder}
+              aria-label={t.notePlaceholder} placeholder={t.notePlaceholder}
               className="mt-3 min-h-24"
             />
             <p className="mt-1 text-right text-xs text-muted-foreground">{note.length}/300</p>
@@ -422,7 +422,7 @@ export function OrderBuilder({ deliveryCodes }: { deliveryCodes: string[] }) {
               autoFocus
               value={query}
               onChange={(e) => runSearch(e.target.value)}
-              placeholder={t.searchDialogPlaceholder}
+              aria-label={t.searchDialogPlaceholder} placeholder={t.searchDialogPlaceholder}
               className="pl-9"
             />
           </div>

@@ -229,7 +229,7 @@ export function CustomersManager({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={t.searchPlaceholder}
+            aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder}
             className="pl-9"
           />
         </form>
@@ -435,7 +435,7 @@ export function CustomersManager({
               autoFocus
               value={tagValue}
               onChange={(e) => setTagValue(e.target.value)}
-              placeholder={t.tagPlaceholder}
+              aria-label={t.tagPlaceholder} placeholder={t.tagPlaceholder}
             />
             <div className="flex flex-wrap gap-1.5">
               {['VIP', 'Опт', 'Роздріб', 'Постійний', 'Проблемний'].map((preset) => (

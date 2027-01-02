@@ -144,28 +144,28 @@ function NovaPoshtaCard({ method }: { method: DeliveryMethod }) {
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npCitySenderRef}</Label>
-            <Input aria-label={t.delivery.npCitySenderRef} value={senderCityRef} onChange={(e) => setSenderCityRef(e.target.value)} disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npCitySenderRef">{t.delivery.npCitySenderRef}</Label>
+            <Input id="delivery-manager-npCitySenderRef" value={senderCityRef} onChange={(e) => setSenderCityRef(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npSenderRef}</Label>
-            <Input aria-label={t.delivery.npSenderRef} value={senderRef} onChange={(e) => setSenderRef(e.target.value)} disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npSenderRef">{t.delivery.npSenderRef}</Label>
+            <Input id="delivery-manager-npSenderRef" value={senderRef} onChange={(e) => setSenderRef(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npSenderAddressRef}</Label>
-            <Input aria-label={t.delivery.npSenderAddressRef} value={senderAddressRef} onChange={(e) => setSenderAddressRef(e.target.value)} disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npSenderAddressRef">{t.delivery.npSenderAddressRef}</Label>
+            <Input id="delivery-manager-npSenderAddressRef" value={senderAddressRef} onChange={(e) => setSenderAddressRef(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npContactSenderRef}</Label>
-            <Input aria-label={t.delivery.npContactSenderRef} value={contactSenderRef} onChange={(e) => setContactSenderRef(e.target.value)} disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npContactSenderRef">{t.delivery.npContactSenderRef}</Label>
+            <Input id="delivery-manager-npContactSenderRef" value={contactSenderRef} onChange={(e) => setContactSenderRef(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npSenderPhoneLabel}</Label>
-            <Input aria-label={t.delivery.npSenderPhoneLabel} value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+380..." disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npSenderPhoneLabel">{t.delivery.npSenderPhoneLabel}</Label>
+            <Input id="delivery-manager-npSenderPhoneLabel" value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+380..." disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>{t.delivery.npDefaultWeightLabel}</Label>
-            <Input aria-label={t.delivery.npDefaultWeightLabel} inputMode="decimal" value={defaultWeight} onChange={(e) => setDefaultWeight(e.target.value)} disabled={!canEdit} />
+            <Label htmlFor="delivery-manager-npDefaultWeightLabel">{t.delivery.npDefaultWeightLabel}</Label>
+            <Input id="delivery-manager-npDefaultWeightLabel" inputMode="decimal" value={defaultWeight} onChange={(e) => setDefaultWeight(e.target.value)} disabled={!canEdit} />
           </div>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <Label htmlFor="np-cod-mode">{t.delivery.npCodLabel}</Label>

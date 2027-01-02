@@ -249,7 +249,7 @@ export function PaymentsManager({
       </header>
 
       <Tabs defaultValue="processing" className="flex flex-col gap-4">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="processing">
             <Wallet className="size-4" />
             {t.payments.tabProcessing}

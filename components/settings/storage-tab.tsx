@@ -170,8 +170,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
       {s.driver === 's3' && (
         <>
           <div className="flex flex-col gap-2">
-            <Label>{t.storageEndpointLabel}</Label>
-            <Input
+            <Label htmlFor="storage-tab-storageEndpointLabel">{t.storageEndpointLabel}</Label>
+            <Input id="storage-tab-storageEndpointLabel"
               value={s.endpoint}
               onChange={(e) => set({ endpoint: e.target.value })}
               placeholder="https://<account-id>.r2.cloudflarestorage.com"
@@ -183,8 +183,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label>{t.storageBucketLabel}</Label>
-              <Input
+              <Label htmlFor="storage-tab-storageBucketLabel">{t.storageBucketLabel}</Label>
+              <Input id="storage-tab-storageBucketLabel"
                 value={s.bucket}
                 onChange={(e) => set({ bucket: e.target.value })}
                 placeholder="powerfox-photos"
@@ -193,8 +193,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label>{t.storageRegionLabel}</Label>
-              <Input
+              <Label htmlFor="storage-tab-storageRegionLabel">{t.storageRegionLabel}</Label>
+              <Input id="storage-tab-storageRegionLabel"
                 value={s.region}
                 onChange={(e) => set({ region: e.target.value })}
                 placeholder="auto"
@@ -205,8 +205,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>{t.storageAccessKeyLabel}</Label>
-            <Input
+            <Label htmlFor="storage-tab-storageAccessKeyLabel">{t.storageAccessKeyLabel}</Label>
+            <Input id="storage-tab-storageAccessKeyLabel"
               value={s.accessKeyId}
               onChange={(e) => set({ accessKeyId: e.target.value })}
               disabled={!canEdit}
@@ -215,9 +215,10 @@ export function StorageSection({ data, setData, t }: SectionProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>{t.storageSecretKeyLabel}</Label>
+            <Label htmlFor="storage-secret">{t.storageSecretKeyLabel}</Label>
             <div className="relative">
               <Input
+                id="storage-secret"
                 type={showSecret ? 'text' : 'password'}
                 value={s.secretAccessKey}
                 onChange={(e) => set({ secretAccessKey: e.target.value })}
@@ -239,8 +240,8 @@ export function StorageSection({ data, setData, t }: SectionProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>{t.storagePublicUrlLabel}</Label>
-            <Input
+            <Label htmlFor="storage-tab-storagePublicUrlLabel">{t.storagePublicUrlLabel}</Label>
+            <Input id="storage-tab-storagePublicUrlLabel"
               value={s.publicUrl}
               onChange={(e) => set({ publicUrl: e.target.value })}
               placeholder="https://img.example.com"

@@ -87,7 +87,7 @@ export function NovaPoshtaSearch() {
             <Input
               className="pl-8"
               value={cityQuery}
-              placeholder={t.delivery.searchCityPlaceholder}
+              aria-label={t.delivery.searchCityPlaceholder} placeholder={t.delivery.searchCityPlaceholder}
               onChange={(e) => setCityQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -140,7 +140,7 @@ export function NovaPoshtaSearch() {
             <Input
               className="pl-8"
               value={whQuery}
-              placeholder={t.delivery.searchWhFilterPlaceholder}
+              aria-label={t.delivery.searchWhFilterPlaceholder} placeholder={t.delivery.searchWhFilterPlaceholder}
               onChange={(e) => setWhQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) {

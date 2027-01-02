@@ -100,6 +100,7 @@ export function ContactsSection({ data, setData, t }: SectionProps) {
               type="tel"
               value={phone}
               placeholder="+380 00 000 00 00"
+              aria-label={`${t.phonesTitle} ${i + 1}`}
               onChange={(e) => updatePhone(i, e.target.value)}
             />
             {phones.length > 1 && (
@@ -157,18 +158,20 @@ export function ContactsSection({ data, setData, t }: SectionProps) {
                 {day.closed ? (
                   <span className="flex-1 text-sm text-muted-foreground">{t.dayOff}</span>
                 ) : (
-                  <div className="flex flex-1 items-center gap-2">
+                  <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-1">
                     <Input
                       type="time"
                       value={day.open}
-                      className="w-32"
+                      aria-label={`${label}: 1`}
+                      className="min-w-0 flex-1 sm:w-32 sm:flex-none"
                       onChange={(e) => updateDay(key, { open: e.target.value })}
                     />
                     <span className="text-muted-foreground">—</span>
                     <Input
                       type="time"
                       value={day.close}
-                      className="w-32"
+                      aria-label={`${label}: 2`}
+                      className="min-w-0 flex-1 sm:w-32 sm:flex-none"
                       onChange={(e) => updateDay(key, { close: e.target.value })}
                     />
                   </div>

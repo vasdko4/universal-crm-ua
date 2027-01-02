@@ -45,8 +45,8 @@ export function NotificationsSection({ data, setData, t }: SectionProps) {
         </div>
         {n.adminEmailEnabled && (
           <div className="flex flex-col gap-2">
-            <Label>{t.adminEmailLabel}</Label>
-            <Input
+            <Label htmlFor="notifications-tab-adminEmailLabel">{t.adminEmailLabel}</Label>
+            <Input id="notifications-tab-adminEmailLabel"
               type="email"
               value={n.adminEmail}
               placeholder={t.adminEmailPlaceholder}

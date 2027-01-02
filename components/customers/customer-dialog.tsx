@@ -239,7 +239,7 @@ export function CustomerDialog({
                     <Input
                       value={row.value}
                       onChange={(e) => updateRow(row.key, { value: e.target.value })}
-                      placeholder={t.channelValuePlaceholder}
+                      aria-label={t.channelValuePlaceholder} placeholder={t.channelValuePlaceholder}
                       className="flex-1"
                     />
                     <Button

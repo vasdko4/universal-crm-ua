@@ -120,7 +120,7 @@ export function ImageField({
           </div>
           <Input
             value={value ?? ''}
-            placeholder={t.imageUrlPlaceholder}
+            aria-label={t.imageUrlPlaceholder} placeholder={t.imageUrlPlaceholder}
             disabled={!canEdit}
             onChange={(e) => onChange(e.target.value)}
           />
