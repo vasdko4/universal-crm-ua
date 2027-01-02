@@ -2292,8 +2292,7 @@
    "app/actions/products.ts#syncRelations",
    "app/actions/products.ts#bulkSetProductCharacteristics",
    "app/actions/products.ts#deleteTrashed",
-   "app/actions/prom-import.ts#runImportBatch",
-   "app/actions/rozetka-import.ts#runImportBatch",
+   "lib/import-characteristics.ts#replaceCharacteristics",
    "lib/prom/sync.ts#applyCharacteristics",
    "scripts/seed-100-products.mjs#main"
   ]

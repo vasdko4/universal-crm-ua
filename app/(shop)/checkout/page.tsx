@@ -68,7 +68,8 @@ export default async function CheckoutPage({
   // Trust block data: seller identity + policy links on the transactional page.
   // Merchant Center "misrepresentation" reviews check that the checkout shows
   // who the seller is and where the return policy lives.
-  const sellerPhone = (settings?.contact?.phones || []).find((p: string) => p?.trim())?.trim()
+  // No-break spaces: a number is not torn between two lines.
+  const sellerPhone = (settings?.contact?.phones || []).find((p: string) => p?.trim())?.trim().replace(/\s+/g, '\u00a0').replaceAll('-', '\u2011')
   const sellerAddress = settings?.contact?.address?.trim()
   const sellerLine = [settings?.storeName, sellerAddress, sellerPhone].filter(Boolean).join(' · ')
   const trustLinks = [

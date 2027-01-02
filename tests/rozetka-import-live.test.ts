@@ -71,4 +71,17 @@ describe.skipIf(!live.available)('Rozetka import on a live database', () => {
   it('replaces characteristics when new ones came', async () => {
     expect((await run({ ...sofa, attributesUk: [{ name: 'Глибина', value: '90 см' }] })).names).toEqual(['Бренд', 'Глибина'])
   })
+
+  it('keeps the product and its characteristics when a name is longer than the column', async () => {
+    const { names } = await run({ ...sofa, attributesUk: [{ name: 'Х'.repeat(300), value: '1' }, { name: 'Колір', value: 'Синій' }] })
+    expect(names).toEqual(['Бренд', 'Х'.repeat(255), 'Колір'])
+  })
+
+  it('leaves the old characteristics when the new ones were not written', async () => {
+    const { goods } = await run(sofa)
+    const { replaceCharacteristics } = await import('@/lib/import-characteristics')
+    await expect(replaceCharacteristics(goods.id, [{ name: 'Вага', value: 'x\0' }])).rejects.toThrow()
+    const { rows } = await pool.query(`SELECT name FROM product_characteristics WHERE product_id = $1 ORDER BY sort_order`, [goods.id])
+    expect(rows.map((r) => r.name)).toEqual(['Бренд', 'Ширина', 'Колір'])
+  })
 })

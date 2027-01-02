@@ -54,7 +54,8 @@ body:has([data-style='bold']) {
   --btn-radius: calc(var(--radius) * 0.75);
 }
 
-body:has([data-style='minimal']) {
+/* The attribute twice: no weaker than the rule above, or its dark room under the light footer stays. */
+body:has([data-style='minimal'][data-style]) {
   background: var(--background);
 }
 

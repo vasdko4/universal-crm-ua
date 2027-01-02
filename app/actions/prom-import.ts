@@ -1,13 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { replaceCharacteristics } from '@/lib/import-characteristics'
 import { and, desc, eq, inArray, isNotNull, isNull, ne } from 'drizzle-orm'
 import { db, dbForClient, pool, withDbClient } from '@/lib/db'
 import {
   categories,
   importTasks,
   productCategory,
-  productCharacteristics,
   productVariants,
   products,
 } from '@/lib/db/schema'
@@ -956,9 +956,6 @@ async function runImportBatch(taskId: number) {
             })
           })
         }
-        // Re-imports refresh characteristics/variants from the source
-        // rather than appending duplicates.
-        await db.delete(productCharacteristics).where(eq(productCharacteristics.productId, productId))
       } else {
         try {
           // The pool-checked slug can still collide with a concurrent
@@ -1015,16 +1012,8 @@ async function runImportBatch(taskId: number) {
         }
       }
 
-      let order = 0
-      for (const attr of p.attributesUk) {
-        if (!attr.name || !attr.value) continue
-        await db.insert(productCharacteristics).values({
-          productId,
-          name: attr.name,
-          value: attr.value,
-          sortOrder: order++,
-        })
-      }
+      // Re-imports refresh the characteristics rather than appending duplicates.
+      await replaceCharacteristics(productId, p.attributesUk)
 
       success++
     } catch (e) {

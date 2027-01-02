@@ -1,13 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { replaceCharacteristics } from '@/lib/import-characteristics'
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { db, dbForClient, pool, withDbClient } from '@/lib/db'
 import {
   categories,
   importTasks,
   productCategory,
-  productCharacteristics,
   products,
 } from '@/lib/db/schema'
 import { assertPermission, assertWritePermission } from '@/lib/session'
@@ -390,9 +390,6 @@ async function runImportBatch(taskId: number) {
             })
           })
         }
-        if (!keepCharacteristics) {
-          await db.delete(productCharacteristics).where(eq(productCharacteristics.productId, productId))
-        }
       } else {
         const { result } = await withSlugRetry(slug, async (candidate) =>
           withDbClient(async (c) => {
@@ -418,19 +415,10 @@ async function runImportBatch(taskId: number) {
       }
 
       const attrs = [...p.attributesUk]
-      if (!keepCharacteristics && p.brand && !attrs.some((a) => /бренд|brand|виробник/i.test(a.name))) {
+      if (p.brand && !attrs.some((a) => /бренд|brand|виробник/i.test(a.name))) {
         attrs.unshift({ name: 'Бренд', value: p.brand })
       }
-      let order = 0
-      for (const attr of attrs) {
-        if (!attr.name || !attr.value) continue
-        await db.insert(productCharacteristics).values({
-          productId,
-          name: attr.name,
-          value: attr.value,
-          sortOrder: order++,
-        })
-      }
+      if (!keepCharacteristics) await replaceCharacteristics(productId, attrs)
 
       success++
     } catch (e) {

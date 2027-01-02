@@ -108,7 +108,7 @@ flowchart LR
 | [payment_methods](#payment_methods) | paymentMethods | 8 | 8 | 1 |
 | [payments](#payments) | payments | 19 | 19 | 10 |
 | [product_category](#product_category) | productCategory | 4 | 13 | 9 |
-| [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 13 | 7 |
+| [product_characteristics](#product_characteristics) | productCharacteristics | 7 | 13 | 6 |
 | [product_group_items](#product_group_items) | productGroupItems | 5 | 7 | 3 |
 | [product_groups](#product_groups) | productGroups | 10 | 6 | 4 |
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
@@ -534,7 +534,7 @@ flowchart LR
 - Колонки: `id` serial, `product_id` integer, `name` varchar(255), `value` text, `sort_order` integer?, `created_at` timestamptz?, `updated_at` timestamptz?
 - Логические связи: product_id → products.id
 - Индексы: `idx_product_characteristics_product_id` (product_id)
-- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#runImportBatch`, `app/actions/rozetka-import.ts#runImportBatch`, `lib/prom/sync.ts#applyCharacteristics`, `scripts/seed-100-products.mjs#main`
+- Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/actions/products.ts#deleteTrashed`, `lib/import-characteristics.ts#replaceCharacteristics`, `lib/prom/sync.ts#applyCharacteristics`, `scripts/seed-100-products.mjs#main`
 - Читают: `app/actions/products.ts#getProduct`, `app/actions/products.ts#bulkSetProductCharacteristics`, `app/api/admin/products/export/route.ts#GET`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/queries.ts#legacyProductSearchCondition`, `lib/shop/queries.ts#productSearchCondition`, `lib/shop/queries.ts#characteristicFilterCondition`, `lib/shop/queries.ts#withListingSizes` и ещё 5
 
 ### product_group_items
