@@ -161,7 +161,7 @@ export function ProductGallery({ images, alt, discount = 0, noPhotoLabel, select
                 sizes="68px"
                 quality={75}
                 unoptimized={isProxiedMedia(src)}
-                className="object-cover"
+                className="object-contain"
               />
             </button>
           ))}
@@ -474,7 +474,7 @@ function Lightbox({
                 i === index ? 'border-primary' : 'border-transparent opacity-55 hover:opacity-100',
               )}
             >
-              <LoadingImage src={src || '/placeholder.svg'} alt="" fill sizes="64px" unoptimized={isProxiedMedia(src)} showSpinner={false} className="object-cover" />
+              <LoadingImage src={src || '/placeholder.svg'} alt="" fill sizes="64px" unoptimized={isProxiedMedia(src)} showSpinner={false} className="object-contain" />
             </button>
           ))}
         </div>

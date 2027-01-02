@@ -1664,6 +1664,12 @@ export function getActiveGateways() {
   )()
 }
 
+/** What a buyer can really choose: paying online needs a gateway too. */
+export async function getOfferedMethods() {
+  const [delivery, payment, gateways] = await Promise.all([getActiveDeliveryMethods(), getActivePaymentMethods(), getActiveGateways()])
+  return { delivery, payment: payment.filter((m) => m.code !== 'online' || gateways.length > 0) }
+}
+
 // The currently-active automatic "Акція" (type: 'discount') promotion
 // targeting this product (all products / this specific product / a group the
 // product belongs to), soonest-ending first. Used on the product page: a

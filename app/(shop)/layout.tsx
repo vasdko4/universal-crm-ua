@@ -176,6 +176,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               locale={locale}
               festive={Boolean(festive.effect)}
               about={own.text('ftText')}
+              benefits={settings?.homeBenefits?.[locale]}
               hideCategories={own.on('ftNoCats')}
               // Asked for by the owner: the furniture footer ends with the name of the shop.
               hidePayments={template.id === 'furniture'}

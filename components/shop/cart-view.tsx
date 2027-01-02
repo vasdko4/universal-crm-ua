@@ -14,7 +14,8 @@ import { localizedPath } from '@/lib/i18n/config'
 export function CartView({
   minOrder,
   ownDeliveryPrice = false,
-}: { minOrder?: { enabled: boolean; amount: number }; ownDeliveryPrice?: boolean } = {}) {
+  novaPoshta = false,
+}: { minOrder?: { enabled: boolean; amount: number }; ownDeliveryPrice?: boolean; novaPoshta?: boolean } = {}) {
   const { items, setQuantity, remove, total, count, isReady, preorderDays } = useCart()
   const { locale, dict } = useI18n()
   const note = (item: CartItem) => cartLineNote(item, preorderDays, locale)
@@ -24,6 +25,11 @@ export function CartView({
   const minOrderShortfall =
     minOrder?.enabled && minOrder.amount > 0 ? Math.max(0, minOrder.amount - total) : 0
   const belowMinOrder = minOrderShortfall > 0
+  const trust = [
+    ...(novaPoshta ? [{ Icon: Package, text: tc.trustFreeShipping }] : []),
+    { Icon: RotateCcw, text: tc.trustReturn },
+    { Icon: ShieldCheck, text: tc.trustSecurePayment },
+  ]
   const hasUnavailable = items.some((i) => i.unavailable)
 
   // The cart is read from the browser: until then it is unknown, not empty.
@@ -70,7 +76,7 @@ export function CartView({
                   fill
                   sizes="96px"
                   unoptimized={isProxiedMedia(item.image)}
-                  className="object-cover"
+                  className="object-contain"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -176,19 +182,13 @@ export function CartView({
             <Link href={lp('/catalog')}>{t.continueShopping}</Link>
           </Button>
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-4">
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <Package className="size-5 text-primary" />
-            <span className="text-[11px] leading-tight text-muted-foreground">{tc.trustFreeShipping}</span>
-          </div>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <RotateCcw className="size-5 text-primary" />
-            <span className="text-[11px] leading-tight text-muted-foreground">{tc.trustReturn}</span>
-          </div>
-          <div className="flex flex-col items-center gap-1.5 text-center">
-            <ShieldCheck className="size-5 text-primary" />
-            <span className="text-[11px] leading-tight text-muted-foreground">{tc.trustSecurePayment}</span>
-          </div>
+        <div className="mt-4 flex gap-2 rounded-2xl border border-border bg-card p-4">
+          {trust.map(({ Icon, text }) => (
+            <div key={text} className="flex flex-1 flex-col items-center gap-1.5 text-center">
+              <Icon className="size-5 text-primary" />
+              <span className="text-[11px] leading-tight text-muted-foreground">{text}</span>
+            </div>
+          ))}
         </div>
       </aside>
     </div>

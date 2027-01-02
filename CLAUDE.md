@@ -128,6 +128,8 @@ A template = palette + fonts + texts on top of one of 7 art directions
   `VERSION` in `photo-frame.ts` after changing it). Stored files are never touched. Only photos the shop keeps
   itself; others lie whole on a blurred copy. The product page takes the frame from its first photo (`photoFrame`).
   `lib/shop/hero-products.ts` keeps the first screen free of repeated photos.
+- Words about delivery and payment (four advantages, footer, built-in slides, cart) come from the methods
+  that are switched on: `lib/shop/promises.ts`. Never write "Нова Пошта" or "накладений платіж" into a page by hand.
 - `site-header.tsx` is classic only; section order: `lib/shop/home-layout.ts`;
   fonts: `lib/shop/template-fonts.ts`; default texts: `lib/shop/template-copy.ts`
   (admin settings win).

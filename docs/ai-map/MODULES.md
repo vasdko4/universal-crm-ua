@@ -20,7 +20,7 @@
 | [promotions](#promotions) | 52 | 9983 | 240 | discount_wheel, festive_settings, modal_ads, order_history, promotion_reservations, promotion_usages и ещё 2 | i18n, ui, storefront, shared, db, auth и ещё 10 |
 | [notifications](#notifications) | 21 | 2427 | 71 | abandoned_carts, mail_optouts, notification_outbox, order_history, orders, products и ещё 1 | db, settings, i18n, security, shared, storefront и ещё 13 |
 | [cron](#cron) | 10 | 932 | 24 | cron_jobs | db, ui, system, i18n, security, auth и ещё 7 |
-| [cart](#cart) | 15 | 4379 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
+| [cart](#cart) | 15 | 4385 | 61 | abandoned_carts | storefront, i18n, ui, shared, delivery, db и ещё 15 |
 | [staff-bot](#staff-bot) | 18 | 1801 | 107 | chat_operators, chat_telegram_messages, order_history | db, chat, auth, ui, i18n, settings и ещё 14 |
 | [chat](#chat) | 16 | 1370 | 56 | chat_messages, chat_operators, chat_telegram_messages, chat_threads, store_settings | shared, ui, staff-bot, settings, i18n, db и ещё 5 |
 | [design](#design) | 61 | 5813 | 243 | design_clicks, design_fonts, design_plans, design_templates, design_versions, store_settings | i18n, storefront, ui, shared, db, promotions и ещё 10 |
@@ -32,10 +32,10 @@
 | [catalog](#catalog) | 70 | 12681 | 190 | categories, import_tasks, product_category, product_characteristics, product_group_items, product_groups и ещё 2 | ui, i18n, storefront, shared, db, auth и ещё 18 |
 | [settings](#settings) | 24 | 4661 | 66 | delivery_methods, payment_methods, store_settings | ui, shared, i18n, storefront, db, security и ещё 11 |
 | [system](#system) | 16 | 1699 | 37 | admin_logs, error_logs | ui, shared, i18n, db, auth, security и ещё 2 |
-| [storefront](#storefront) | 72 | 15431 | 301 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
+| [storefront](#storefront) | 73 | 15500 | 308 | order_items | i18n, shared, ui, design, catalog, promotions и ещё 14 |
 | [admin](#admin) | 19 | 1803 | 36 | — | i18n, auth, ui, shared, catalog, orders и ещё 8 |
 | [ui](#ui) | 17 | 1328 | 63 | — | shared |
-| [devops](#devops) | 56 | 17052 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
+| [devops](#devops) | 56 | 17047 | 55 | abandoned_carts, account, analytics_events, articles, customers, order_history и ещё 8 | — |
 | [shared](#shared) | 25 | 750 | 60 | product_characteristics | i18n, db |
 
 ## i18n
@@ -565,7 +565,7 @@
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
-| [cart/page.tsx](../../app/%28shop%29/cart/page.tsx) | 38 | 2 |  |
+| [cart/page.tsx](../../app/%28shop%29/cart/page.tsx) | 40 | 2 |  |
 | [checkout/page.tsx](../../app/%28shop%29/checkout/page.tsx) | 145 | 3 |  |
 | [actions/abandoned-carts.ts](../../app/actions/abandoned-carts.ts) | 195 | 4 |  |
 | [actions/cart.ts](../../app/actions/cart.ts) | 82 | 1 |  |
@@ -574,7 +574,7 @@
 | [abandoned-carts/abandoned-carts-manager.tsx](../../components/abandoned-carts/abandoned-carts-manager.tsx) | 251 | 6 |  |
 | [shop/cart-drawer.tsx](../../components/shop/cart-drawer.tsx) | 127 | 1 |  |
 | [shop/cart-view.tsx](../../components/shop/cart-view.tsx) | 196 | 1 |  |
-| [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 1998 | 7 |  |
+| [shop/checkout-flow.tsx](../../components/shop/checkout-flow.tsx) | 2002 | 7 |  |
 | [shop/one-click-buy.tsx](../../components/shop/one-click-buy.tsx) | 384 | 4 |  |
 | [shop/cart-context.tsx](../../lib/shop/cart-context.tsx) | 320 | 13 |  |
 | [shop/checkout-stock.ts](../../lib/shop/checkout-stock.ts) | 34 | 2 | Pure stock math used by checkout / fulfillment. |
@@ -1043,15 +1043,15 @@
 
 - Читает: articles, categories, delivery_methods, order_items, orders, pages, payment_gateways, payment_methods, product_category, product_characteristics, product_group_items, product_questions, product_reviews, product_variants, products, promotions, user
 - Пишет: order_items
-- Зависит от: i18n, shared, ui, design, catalog, promotions, media, settings, auth, cart, feeds, customers, analytics, chat, db, setup, security, content, payments, reviews
+- Зависит от: i18n, shared, ui, design, catalog, promotions, settings, media, auth, cart, feeds, customers, analytics, chat, db, setup, security, content, payments, reviews
 - Используется в: content, customers, promotions, auth, cart, catalog, payments, orders, notifications, analytics, delivery, setup, design, reviews, media, prom, settings, admin, feeds, staff-bot
 
 | Файл | Строк | Функций | Описание |
 |---|--:|--:|---|
 | [(shop)/games.css](../../app/%28shop%29/games.css) | 253 | 0 |  |
-| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 214 | 2 |  |
+| [(shop)/layout.tsx](../../app/%28shop%29/layout.tsx) | 215 | 2 |  |
 | [(shop)/not-found.tsx](../../app/%28shop%29/not-found.tsx) | 6 | 1 |  |
-| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 617 | 2 |  |
+| [(shop)/page.tsx](../../app/%28shop%29/page.tsx) | 600 | 2 |  |
 | [(shop)/popup-motion.css](../../app/%28shop%29/popup-motion.css) | 227 | 0 |  |
 | [(shop)/shop-styles.css](../../app/%28shop%29/shop-styles.css) | 2608 | 0 |  |
 | [photo/route.ts](../../app/api/photo/route.ts) | 55 | 2 |  |
@@ -1077,7 +1077,7 @@
 | [shop/photo-fill.tsx](../../components/shop/photo-fill.tsx) | 96 | 4 |  |
 | [shop/profile-form.tsx](../../components/shop/profile-form.tsx) | 553 | 6 |  |
 | [shop/session-expired-redirect.tsx](../../components/shop/session-expired-redirect.tsx) | 19 | 1 |  |
-| [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 325 | 6 |  |
+| [shop/site-footer.tsx](../../components/shop/site-footer.tsx) | 315 | 6 |  |
 | [shop/site-header.tsx](../../components/shop/site-header.tsx) | 235 | 4 |  |
 | [shop/styled-header.tsx](../../components/shop/styled-header.tsx) | 198 | 1 |  |
 | [shop/action-failed.ts](../../lib/shop/action-failed.ts) | 8 | 2 | For `.catch()` on a server action or a sign-in call: a dropped connection rejects the promise, and the form would keep its spinner for good. |
@@ -1107,8 +1107,9 @@
 | [shop/photo-source.ts](../../lib/shop/photo-source.ts) | 38 | 4 |  |
 | [shop/preorder-lines.ts](../../lib/shop/preorder-lines.ts) | 30 | 2 |  |
 | [shop/preorder.ts](../../lib/shop/preorder.ts) | 48 | 5 |  |
+| [shop/promises.ts](../../lib/shop/promises.ts) | 89 | 6 |  |
 | [shop/purchase-limit.ts](../../lib/shop/purchase-limit.ts) | 6 | 1 |  |
-| [shop/queries.ts](../../lib/shop/queries.ts) | 2026 | 85 |  |
+| [shop/queries.ts](../../lib/shop/queries.ts) | 2032 | 86 |  |
 | [shop/reserved-slugs.ts](../../lib/shop/reserved-slugs.ts) | 20 | 1 | First path segments that already belong to the shop, the admin center or a file route. |
 | [shop/row-id.ts](../../lib/shop/row-id.ts) | 10 | 1 | The row id in an old `/product/123` or `/category/123` address, or null. |
 | [shop/storefront-ttl.ts](../../lib/shop/storefront-ttl.ts) | 16 | 1 |  |
@@ -1203,7 +1204,7 @@
 | [.gitlab-ci.yml](../../.gitlab-ci.yml) | 25 | 0 |  |
 | [.npmrc](../../.npmrc) | 1 | 0 |  |
 | [.sonarcloud.properties](../../.sonarcloud.properties) | 15 | 0 | SonarCloud Automatic Analysis configuration. |
-| [CLAUDE.md](../../CLAUDE.md) | 288 | 0 | CLAUDE.md |
+| [CLAUDE.md](../../CLAUDE.md) | 290 | 0 | CLAUDE.md |
 | [components.json](../../components.json) | 21 | 0 |  |
 | [docker-compose.yml](../../docker-compose.yml) | 223 | 0 |  |
 | [Dockerfile](../../Dockerfile) | 76 | 0 | syntax=docker/dockerfile:1 ── Universal Magazine — production Docker image ───────────────────── Multi-stage build: install deps -> build (Next.js standalone output) -> minimal runtime image. |
@@ -1228,7 +1229,7 @@
 | [postcss.config.mjs](../../postcss.config.mjs) | 11 | 0 | @type {import('postcss-load-config').Config} |
 | [README.docker.md](../../README.docker.md) | 265 | 0 | Установка в одну команду (готовый образ из GitHub Container Registry) |
 | [README.local.md](../../README.local.md) | 111 | 0 | Universal Magazine — локальный запуск (демо-версия) |
-| [README.md](../../README.md) | 390 | 0 | Universal CRM UA — self-hosted CRM и движок интернет-магазина для Украины |
+| [README.md](../../README.md) | 383 | 0 | Universal CRM UA — self-hosted CRM і рушій інтернет-магазину для України |
 | [scripts/ai-map-find.mjs](../../scripts/ai-map-find.mjs) | 107 | 8 | Lookup over docs/ai-map/ (build it with `pnpm map`). |
 | [scripts/ai-map-modules.mjs](../../scripts/ai-map-modules.mjs) | 46 | 1 | Module registry for the AI project map (scripts/ai-map.mjs). |
 | [scripts/ai-map.mjs](../../scripts/ai-map.mjs) | 582 | 32 | AI project map: a searchable index of files, functions, tables, routes and how they are connected. |

@@ -160,7 +160,7 @@ export function SearchBox({
                   >
                     <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                       {p.image ? (
-                        <Image src={p.image || '/placeholder.svg'} alt="" fill sizes="48px" unoptimized={isProxiedMedia(p.image)} className="object-cover" />
+                        <Image src={p.image || '/placeholder.svg'} alt="" fill sizes="48px" unoptimized={isProxiedMedia(p.image)} className="object-contain" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center">
                           <ImageIcon className="size-4 text-muted-foreground/50" />

@@ -52,6 +52,7 @@ import { checkCourierZone, searchCourierAddress, searchStreets } from '@/app/act
 import type { ZoneAnswer } from '@/lib/delivery/courier-zone'
 import { formatDoorAddress, parseDoorAddress } from '@/lib/delivery/door-address'
 import { AddressInput } from '@/components/shop/address-input'
+import { hasNovaPoshta } from '@/lib/shop/promises'
 import { quoteDelivery, type DeliveryPrice } from '@/lib/shop/delivery-price'
 import { savePendingOrder } from '@/lib/shop/pending-order'
 import { readLastSubmit, saveLastSubmit } from '@/lib/shop/last-submit'
@@ -135,6 +136,10 @@ export function CheckoutFlow({
   const courierSearch = !!courier?.search
   // With a price of the shop the buyer does not pay Nova Poshta.
   const npCourierText = deliveryMethods.some((m) => m.code === 'np_courier' && m.deliveryPrice?.price == null && m.deliveryPrice?.freeFrom == null) ? t.npCourierSubtitle : t.npCourierFixed
+  const usualTrust = [t.trustFreeShipping, t.trustReturn, t.trustSecurePayment].map((text, i) => ({ text, Icon: TRUST_ICONS[i] }))
+  const trust = texts.trust?.length
+    ? texts.trust.map((text, i) => ({ text, Icon: TRUST_ICONS[i] }))
+    : texts.trust === null ? [] : usualTrust.slice(hasNovaPoshta(deliveryMethods) ? 0 : 1)
   const npFallback = ['np_courier', 'nova_poshta'].find((code) => deliveryMethods.some((m) => m.code === code)) ?? delivery
   const methodLabel = (code: string, fallback: string) => {
     const map: Record<string, string> = {
@@ -1518,7 +1523,7 @@ export function CheckoutFlow({
                 <li key={i.key} className="flex gap-3">
                   <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {i.image ? (
-                      <Image src={i.image || '/placeholder.svg'} alt={i.name} fill sizes="56px" unoptimized={isProxiedMedia(i.image)} className="object-cover" />
+                      <Image src={i.image || '/placeholder.svg'} alt={i.name} fill sizes="56px" unoptimized={isProxiedMedia(i.image)} className="object-contain" />
                     ) : (
                       <div className="flex h-full items-center justify-center">
                         <ShoppingBag className="size-5 text-muted-foreground" />
@@ -1709,10 +1714,9 @@ export function CheckoutFlow({
           <p className="mt-3 text-center text-xs text-muted-foreground">{t.terms}</p>
 
           {/* Trust badges */}
-          {texts.trust && (
+          {trust.length > 0 && (
             <div className="mt-5 flex gap-2 border-t border-border pt-5">
-              {(texts.trust.length > 0 ? texts.trust : [t.trustFreeShipping, t.trustReturn, t.trustSecurePayment]).map((text, i) => {
-                const Icon = TRUST_ICONS[i]
+              {trust.map(({ text, Icon }, i) => {
                 return (
                   <div key={i} className="flex flex-1 flex-col items-center gap-1.5 text-center">
                     <Icon className="size-5 text-primary" />
@@ -1895,7 +1899,7 @@ function OrderSuccess({
                 <li key={`${i.id}::${i.variantLabel ?? ''}`} className="flex items-center gap-3">
                   <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                     {i.image ? (
-                      <Image src={i.image || '/placeholder.svg'} alt={i.name} fill sizes="48px" unoptimized={isProxiedMedia(i.image)} className="object-cover" />
+                      <Image src={i.image || '/placeholder.svg'} alt={i.name} fill sizes="48px" unoptimized={isProxiedMedia(i.image)} className="object-contain" />
                     ) : (
                       <div className="flex h-full items-center justify-center">
                         <ShoppingBag className="size-4 text-muted-foreground" />

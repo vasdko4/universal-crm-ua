@@ -5,7 +5,9 @@ import { FooterSection } from '@/components/shop/footer-section'
 import type { HeaderCategory } from '@/components/shop/site-header'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { ContactData } from '@/app/actions/settings-store'
-import { getActiveGateways, getActivePaymentMethods } from '@/lib/shop/queries'
+import type { HomeBenefitItem } from '@/lib/store-settings-normalize'
+import { getOfferedMethods } from '@/lib/shop/queries'
+import { shopBenefits } from '@/lib/shop/promises'
 import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { looksLikeEmail } from '@/lib/text'
 
@@ -80,22 +82,7 @@ export function formatWorkingHours(
   return rows
 }
 
-// Same 4 benefits as the home page (HOME_CONTENT in app/(shop)/page.tsx),
-// kept in sync by hand — the footer cannot import the home page.
-const FOOTER_TRUST: Record<Locale, { title: string; text: string; Icon: LucideIcon }[]> = {
-  uk: [
-    { title: 'Швидка доставка', text: 'Нова Пошта по всій Україні', Icon: Truck },
-    { title: 'Гарантія якості', text: 'Обмін і повернення протягом 14 днів', Icon: ShieldCheck },
-    { title: 'Зручна оплата', text: 'Накладений платіж або за реквізитами', Icon: CreditCard },
-    { title: 'Підтримка', text: "Допоможемо з вибором і замовленням", Icon: Headphones },
-  ],
-  ru: [
-    { title: 'Быстрая доставка', text: 'Нова Пошта по всей Украине', Icon: Truck },
-    { title: 'Гарантия качества', text: 'Обмен и возврат в течение 14 дней', Icon: ShieldCheck },
-    { title: 'Удобная оплата', text: 'Наложенный платёж или по реквизитам', Icon: CreditCard },
-    { title: 'Поддержка', text: 'Поможем с выбором и заказом', Icon: Headphones },
-  ],
-}
+const TRUST_ICONS: LucideIcon[] = [Truck, ShieldCheck, CreditCard, Headphones]
 
 export async function SiteFooter({
   storeName,
@@ -112,6 +99,7 @@ export async function SiteFooter({
   about,
   hideCategories = false,
   hidePayments = false,
+  benefits,
 }: {
   storeName: string
   phones?: string[]
@@ -129,6 +117,8 @@ export async function SiteFooter({
   about?: string
   hideCategories?: boolean
   hidePayments?: boolean
+  /** Texts of the owner for the four advantages. */
+  benefits?: HomeBenefitItem[]
 }) {
   const lp = (p: string) => localizedPath(p, locale)
   const activePhones = phones.filter((p) => p && p.trim())
@@ -141,10 +131,10 @@ export async function SiteFooter({
     { key: 'tiktok', label: 'TikTok', url: social.tiktok, Icon: TikTokIcon },
   ].filter((s) => s.url)
   // Real payment methods from the same DB source as checkout
-  // (getActivePaymentMethods), labelled exactly as checkout shows them.
-  const [methods, gateways] = hidePayments ? [[], []] : await Promise.all([getActivePaymentMethods(), getActiveGateways()])
-  const paymentRows = methods.filter((m) => m.code !== 'online' || gateways.length > 0)
-  const paymentLabels = paymentRows.map((m) => {
+  // (getOfferedMethods), labelled exactly as checkout shows them.
+  const offered = await getOfferedMethods()
+  const trust = shopBenefits(locale, benefits, offered.delivery, offered.payment).map((b, i) => ({ ...b, Icon: TRUST_ICONS[i] }))
+  const paymentLabels = (hidePayments ? [] : offered.payment).map((m) => {
     if (m.code === 'cod') return dict.checkout.mCod
     if (m.code === 'online') return dict.checkout.mOnline
     if (m.code === 'requisites') return dict.checkout.mRequisites
@@ -156,7 +146,7 @@ export async function SiteFooter({
       {/* Trust row — the same 4 benefits as the home page. */}
       <div className="tpl-footer-trust border-b border-border">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 lg:grid-cols-4 lg:gap-8 lg:px-8">
-          {FOOTER_TRUST[locale].map((b) => (
+          {trust.map((b) => (
             <div key={b.title} className="flex items-start gap-3 max-[359px]:gap-2">
               <span className="flex size-12 max-[359px]:size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <b.Icon className="size-6" aria-hidden="true" />
