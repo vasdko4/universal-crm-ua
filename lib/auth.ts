@@ -266,6 +266,9 @@ function buildAuth(google: GoogleCreds) {
       max: 60,
       customStorage: authRateLimitStorage,
       customRules: {
+        // Every page asks who is signed in. Counted per address, it ran out for
+        // people behind one address of a mobile network, and they looked signed out.
+        '/get-session': false,
         '/sign-in/email': { window: 120, max: 5 },
         '/sign-up/email': { window: 60, max: 5 },
         '/email-otp/send-verification-otp': { window: 300, max: 3 },
