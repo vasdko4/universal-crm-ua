@@ -9,6 +9,7 @@ import {
   getConnectionString,
   saveDatabaseUrl,
   sslForConnectionString,
+  stripSslParams,
 } from '@/lib/db/config'
 import { getLocale } from '@/lib/i18n/server'
 import { getSetupDictionary } from '@/lib/i18n/setup'
@@ -127,7 +128,8 @@ export async function saveDatabaseConfig(input: SaveDatabaseInput): Promise<Save
   let client: Client
   try {
     client = new Client({
-      connectionString: url,
+      // With sslmode left in the address `pg` ignores `ssl` and demands a known certificate.
+      connectionString: stripSslParams(url),
       ssl: sslForConnectionString(url),
       connectionTimeoutMillis: 10_000,
     })

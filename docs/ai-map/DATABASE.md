@@ -84,10 +84,10 @@ flowchart LR
 | [design_plans](#design_plans) | designPlans | 7 | 5 | 2 |
 | [design_templates](#design_templates) | designTemplates | 5 | 3 | 2 |
 | [design_versions](#design_versions) | designVersions | 5 | 7 | 4 |
-| [discount_wheel](#discount_wheel) | discountWheel | 12 | 1 | 1 |
+| [discount_wheel](#discount_wheel) | discountWheel | 12 | 2 | 1 |
 | [discounts](#discounts) | — (сырой SQL) | 10 | 0 | 0 |
 | [error_logs](#error_logs) | — (сырой SQL) | 9 | 5 | 3 |
-| [festive_settings](#festive_settings) | festiveSettings | 3 | 1 | 1 |
+| [festive_settings](#festive_settings) | festiveSettings | 3 | 2 | 1 |
 | [fiscal_refunds](#fiscal_refunds) | — (сырой SQL) | 10 | 4 | 4 |
 | [geo_cache](#geo_cache) | geoCache | 5 | 1 | 3 |
 | [import_tasks](#import_tasks) | importTasks | 15 | 9 | 6 |
@@ -114,7 +114,7 @@ flowchart LR
 | [product_images](#product_images) | — (сырой SQL) | 6 | 0 | 0 |
 | [product_questions](#product_questions) | productQuestions | 10 | 6 | 5 |
 | [product_reviews](#product_reviews) | productReviews | 16 | 11 | 8 |
-| [product_variants](#product_variants) | productVariants | 11 | 25 | 8 |
+| [product_variants](#product_variants) | productVariants | 11 | 26 | 8 |
 | [products](#products) | products | 50 | 89 | 33 |
 | [promotion_reservations](#promotion_reservations) | promotionReservations | 9 | 4 | 4 |
 | [promotion_usages](#promotion_usages) | promotionUsages | 6 | 2 | 2 |
@@ -132,7 +132,7 @@ flowchart LR
 | [user_addresses](#user_addresses) | userAddresses | 15 | 2 | 4 |
 | [user_favorites](#user_favorites) | userFavorites | 4 | 1 | 4 |
 | [verification](#verification) | — (сырой SQL) | 6 | 1 | 7 |
-| [wheel_spins](#wheel_spins) | wheelSpins | 7 | 3 | 1 |
+| [wheel_spins](#wheel_spins) | wheelSpins | 7 | 4 | 1 |
 
 ### abandoned_carts
 
@@ -322,7 +322,7 @@ flowchart LR
 
 - Колонки: `id` integer, `is_active` boolean, `title_uk` varchar(120), `title_ru` varchar(120), `text_uk` varchar(300), `text_ru` varchar(300), `segments` jsonb, `target_pages` jsonb, `auto_open` boolean, `delay_seconds` integer, `repeat_days` integer, `updated_at` timestamptz
 - Пишут: `app/actions/wheel.ts#saveWheel`
-- Читают: `app/actions/wheel.ts#readWheel`
+- Читают: `app/actions/customer-promos.ts#getMyPromocodes`, `app/actions/wheel.ts#readWheel`
 
 ### discounts
 
@@ -345,7 +345,7 @@ flowchart LR
 
 - Колонки: `id` varchar(32), `config` jsonb, `updated_at` timestamptz
 - Пишут: `app/actions/festive.ts#store`
-- Читают: `app/actions/festive.ts#readFestive`
+- Читают: `app/actions/customer-promos.ts#getMyPromocodes`, `app/actions/festive.ts#readFestive`
 
 ### fiscal_refunds
 
@@ -591,7 +591,7 @@ flowchart LR
 - Внешние ключи: product_id → products.id (CASCADE)
 - Индексы: `product_variants_product_id_idx` (product_id)
 - Пишут: `app/actions/products.ts#syncRelations`, `app/actions/products.ts#deleteTrashed`, `app/actions/prom-import.ts#saveVariants`, `app/actions/prom-import.ts#mergeSizeIntoProduct`, `lib/prom/sync.ts#runSyncPromProducts`, `lib/shop/order-fulfillment.ts#bumpProductStock`, `lib/shop/order-fulfillment.ts#applyOrderFulfillment`, `scripts/seed-100-products.mjs#main`
-- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 17
+- Читают: `app/actions/admin-search.ts#adminSearch`, `app/actions/cart.ts#getFreshCartLines`, `app/actions/import.ts#updateImportedProduct`, `app/actions/orders.ts#searchProductsForOrder`, `app/actions/orders.ts#createOrder`, `app/actions/products.ts#getProduct`, `app/actions/products.ts#resolveStock`, `app/actions/products.ts#syncRelations` и ещё 18
 
 ### products
 
@@ -757,4 +757,4 @@ flowchart LR
 - Логические связи: promotion_id → promotions.id
 - Индексы: `wheel_spins_visitor_idx` (visitor_hash, created_at DESC)
 - Пишут: `lib/shop/prize-draw.ts#drawPrize`
-- Читают: `app/actions/festive.ts#getFestiveAdmin`, `app/actions/wheel.ts#getWheelAdmin`, `lib/shop/prize-draw.ts#drawPrize`
+- Читают: `app/actions/customer-promos.ts#getMyPromocodes`, `app/actions/festive.ts#getFestiveAdmin`, `app/actions/wheel.ts#getWheelAdmin`, `lib/shop/prize-draw.ts#drawPrize`

@@ -25,6 +25,8 @@ import { financialOrdersWhere, financialPaymentsJoin, moneyReceivedWhere, netOrd
 import type { OrderItemInput, OrderListParams } from '@/lib/order-status'
 import { fillAuditTemplate } from '@/lib/audit-log'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
+import { normalizeLocale } from '@/lib/i18n/config'
+import { serverMessage } from '@/lib/i18n/server-messages'
 import { isUniqueViolation } from '@/lib/db/errors'
 import { cleanTtn } from '@/lib/delivery/ttn'
 import { generateUniqueOrderNumber } from '@/lib/orders/order-number'
@@ -139,13 +141,20 @@ export async function getOrderStats() {
 }
 
 export async function getOrder(id: number) {
-  await assertPermission('orders')
+  const me = await assertPermission('orders')
   const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1)
   if (!order) return null
-  const [items, history] = await Promise.all([
+  const [items, entries] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, id)),
     db.select().from(orderHistory).where(eq(orderHistory.orderId, id)).orderBy(desc(orderHistory.createdAt), desc(orderHistory.id)),
   ])
+  // What the shop wrote by itself is kept in one language: shown in the one of the reader.
+  const language = normalizeLocale(me.locale)
+  const history = entries.map((h) => ({
+    ...h,
+    message: serverMessage(h.message, language),
+    actor: h.actor && serverMessage(h.actor, language),
+  }))
   const [{ buildOrderReceipt }, productSlugs] = await Promise.all([
     import('@/lib/receipts/build-receipt'),
     getProductSlugMap(items.map((i) => i.productId)),

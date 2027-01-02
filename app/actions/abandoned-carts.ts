@@ -14,6 +14,7 @@ import { headers } from 'next/headers'
 
 export type AbandonedCartItem = {
   productId: number
+  variantId?: number | null
   name: string
   price: number
   quantity: number
@@ -55,6 +56,7 @@ export async function saveAbandonedCart(input: {
       const priceNum = Number(i.price)
       return {
         productId: Number(i.productId),
+        variantId: Number.isInteger(i.variantId) && Number(i.variantId) > 0 ? i.variantId : null,
         name: String(i.name).slice(0, 255),
         price: Number.isFinite(priceNum) && priceNum >= 0 ? priceNum : 0,
         quantity: Math.min(999, Math.max(1, Math.floor(Number(i.quantity) || 1))),

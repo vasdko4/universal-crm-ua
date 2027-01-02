@@ -53,6 +53,7 @@ import { localizedPath, type Locale } from '@/lib/i18n/config'
 import { decryptConfigSecrets, GATEWAY_CONFIG_SECRET_KEYS } from '@/lib/secrets'
 import { getDictionary, fillTemplate } from '@/lib/i18n/dictionaries'
 import { formatPrice } from '@/lib/shop/format'
+import { getPublicSiteUrl } from '@/lib/seo'
 import { courierZone } from '@/lib/delivery/courier-zone'
 import { parseDoorAddress } from '@/lib/delivery/door-address'
 import { courierOptions } from '@/lib/delivery/google-places'
@@ -193,14 +194,15 @@ function variantLabel(options: VariantOptions): string {
 // Prefer the production domain: preview deployments (VERCEL_URL) are behind
 // Vercel Deployment Protection, so bank webhooks sent there get an auth page
 // instead of our callback endpoint and payments never settle automatically.
-function getBaseUrl(): string {
+async function getBaseUrl(): Promise<string> {
   const origin =
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.V0_RUNTIME_URL ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL ||
     process.env.VERCEL_URL ||
     ''
-  if (!origin) return ''
+  // The domain of Настройки → SEO: a server whose env names none still takes payments.
+  if (!origin) return getPublicSiteUrl()
   return origin.startsWith('http') ? origin : `https://${origin}`
 }
 
@@ -867,7 +869,7 @@ export async function createStorefrontOrder(input: CheckoutInput): Promise<Check
   let paymentUrl: string | undefined
   if (isOnline) {
     const gateway = await pickLiveGateway()
-    const baseUrl = getBaseUrl()
+    const baseUrl = await getBaseUrl()
 
     if (gateway && baseUrl) {
       // Real gateway flow: create an invoice and send the shopper to the gateway.

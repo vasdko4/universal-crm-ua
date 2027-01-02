@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { getLocale } from '@/lib/i18n/server'
 import { localizedPath } from '@/lib/i18n/config'
+import { redirectInShop } from '@/lib/api/shop-redirect'
 import { getOrderNumberByGuestToken } from '@/app/actions/shop'
 
 export const dynamic = 'force-dynamic'
@@ -58,8 +58,7 @@ async function resolveOrderRef(req: Request): Promise<string | undefined> {
   return undefined
 }
 
-async function redirectTo(req: Request, orderRef: string | undefined) {
-  const base = new URL(req.url).origin
+async function redirectTo(orderRef: string | undefined) {
   const locale = await getLocale()
   // Fall back to the home page: /account/orders requires auth and would
   // bounce guest shoppers to the sign-in screen. Keep /ru when the shopper
@@ -67,15 +66,15 @@ async function redirectTo(req: Request, orderRef: string | undefined) {
   const target = orderRef
     ? localizedPath(`/checkout/pay/${encodeURIComponent(orderRef)}`, locale)
     : localizedPath('/', locale)
-  return NextResponse.redirect(new URL(target, base), 303)
+  return redirectInShop(target)
 }
 
 export async function POST(req: Request) {
   const orderRef = await resolveOrderRef(req)
-  return redirectTo(req, orderRef)
+  return redirectTo(orderRef)
 }
 
 export async function GET(req: Request) {
   const orderRef = await resolveOrderRef(req)
-  return redirectTo(req, orderRef)
+  return redirectTo(orderRef)
 }

@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2970. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2973. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -65,7 +65,7 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
-| **normalizeLocale** | 11 | function | 7 |  |
+| **normalizeLocale** | 11 | function | 8 |  |
 | **localizedPath** | 23 | function | 89 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
 | **stripLocalePrefix** | 30 | function | 7 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
@@ -95,10 +95,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| plain | 295 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
-| toPattern | 299 | function | 1 |  |
-| PAIRS | 302 | function | 1 |  |
-| **serverMessage** | 310 | function | 6 | The message in the admin's language; an unknown text is returned as is. |
+| plain | 329 | function | 2 | "від'ємна", "від’ємна" and "відʼємна" are one message. |
+| toPattern | 333 | function | 1 |  |
+| PAIRS | 336 | function | 1 |  |
+| **serverMessage** | 344 | function | 8 | The message in the admin's language; an unknown text is returned as is. |
 
 ### lib/i18n/server.ts
 
@@ -128,8 +128,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDatabaseStatus** | 34 | function | 3 | Reports the health of the connection the running app actually uses (the shared pool). |
-| **saveDatabaseConfig** | 61 | function | 1 | Validate the provided credentials with a throwaway connection, apply the schema if the database is empty, then persist DATABASE_URL to .env… |
+| **getDatabaseStatus** | 35 | function | 3 | Reports the health of the connection the running app actually uses (the shared pool). |
+| **saveDatabaseConfig** | 62 | function | 1 | Validate the provided credentials with a throwaway connection, apply the schema if the database is empty, then persist DATABASE_URL to .env… |
 
 ### app/actions/demo-catalog.ts
 
@@ -818,7 +818,7 @@
 | **saveDatabaseUrl** | 46 | function | 1 | Persist DATABASE_URL to .env.local (preserving other keys) and update the live process so scripts started later in this process see it too. |
 | **resolveSslCa** | 76 | function | 1 | Resolve the CA certificate for verified TLS (sslmode=verify-ca / verify-full). |
 | **sslForConnectionString** | 97 | function | 2 | Decide the SSL setting for a connection string. |
-| **stripSslParams** | 127 | function | 1 | Remove libpq-style SSL query params (`sslmode`, `channel_binding`) from a connection string. |
+| **stripSslParams** | 127 | function | 2 | Remove libpq-style SSL query params (`sslmode`, `channel_binding`) from a connection string. |
 | **buildConnectionString** | 138 | function | 1 | Build a Postgres connection string from individual fields (setup wizard). |
 
 ### lib/db/errors.ts
@@ -957,8 +957,8 @@
 |---|--:|---|--:|---|
 | resolveOrderRef | 14 | function | 2 | WayForPay "returnUrl" (approvedUrl / declinedUrl). |
 | redirectTo | 61 | function | 2 |  |
-| **POST** | 73 | route-handler | 0 |  |
-| **GET** | 78 | route-handler | 0 |  |
+| **POST** | 72 | route-handler | 0 |  |
+| **GET** | 77 | route-handler | 0 |  |
 
 ### app/actions/checkbox.ts
 
@@ -1008,24 +1008,23 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 16 | route-handler | 0 | Browsers may land here with GET if the callback URL is mistakenly used as a redirect URL. |
-| **POST** | 27 | route-handler | 0 | LiqPay server_url callback: form fields data + signature. |
+| **GET** | 17 | route-handler | 0 | Browsers may land here with GET if the callback URL is mistakenly used as a redirect URL. |
+| **POST** | 25 | route-handler | 0 | LiqPay server_url callback: form fields data + signature. |
 
 ### app/api/payments/monobank/callback/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 17 | route-handler | 0 | Browsers may land here with GET if the webhook URL is mistakenly used as a redirect URL. |
-| **POST** | 28 | route-handler | 0 | Monobank Acquiring webhook. |
+| **GET** | 18 | route-handler | 0 | Browsers may land here with GET if the webhook URL is mistakenly used as a redirect URL. |
+| **POST** | 26 | route-handler | 0 | Monobank Acquiring webhook. |
 
 ### app/api/payments/wayforpay/callback/route.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **GET** | 18 | route-handler | 0 | Browsers may land here with GET if the merchant cabinet mistakenly uses the Service URL as approvedUrl/declinedUrl. |
-| redirectToReturn | 25 | function | 2 | 303 turns the browser's POST navigation into a GET on the return page. |
-| isBrowserNavigation | 34 | function | 1 | WayForPay redirects the shopper's browser to returnUrl with a POST. |
-| **POST** | 43 | route-handler | 0 | WayForPay "Service URL": server-to-server payment notifications. |
+| **GET** | 19 | route-handler | 0 | Browsers may land here with GET if the merchant cabinet mistakenly uses the Service URL as approvedUrl/declinedUrl. |
+| isBrowserNavigation | 27 | function | 1 | WayForPay redirects the shopper's browser to returnUrl with a POST. |
+| **POST** | 36 | route-handler | 0 | WayForPay "Service URL": server-to-server payment notifications. |
 
 ### components/payments/gateways-tab.tsx
 
@@ -2042,7 +2041,7 @@
 | **extractBrand** | 165 | function | 4 | Extracts a brand/manufacturer name from a product's characteristic list. |
 | **merchantReturnPolicy** | 180 | function | 1 | A merchant return policy that reflects Ukrainian consumer law (14-day return window). |
 | **shippingDetails** | 198 | function | 1 | Basic shipping details (Nova Poshta / Ukrposhta, delivery across Ukraine). |
-| **getPublicSiteUrl** | 214 | function | 14 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
+| **getPublicSiteUrl** | 214 | function | 15 | Canonical origin for links that leave the shop (emails, payment gateways), or '' when no real domain is configured — a localhost link is us… |
 
 ### lib/shop/app-icon-url.ts
 
@@ -2115,7 +2114,7 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getMyPromocodes** | 24 | function | 2 | Active promo codes currently available to the signed-in customer, plus a flag for codes they already used (matched via their own orders — b… |
+| **getMyPromocodes** | 25 | function | 2 | Active promo codes currently available to the signed-in customer, plus a flag for codes they already used (matched via their own orders — b… |
 
 ### app/actions/festive.ts
 
@@ -2479,13 +2478,13 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **emptyCapState** | 27 | function | 2 |  |
-| **classifyStorefrontPath** | 37 | function | 3 |  |
-| matchesPage | 62 | function | 1 |  |
-| daysMs | 68 | function | 1 |  |
-| **pickEligibleAd** | 73 | function | 2 | First eligible campaign, or null when a popup would feel like spam. |
-| **markShown** | 98 | function | 2 |  |
-| **markDismissed** | 109 | function | 1 |  |
+| **emptyCapState** | 28 | function | 2 |  |
+| **classifyStorefrontPath** | 38 | function | 3 |  |
+| matchesPage | 64 | function | 1 |  |
+| daysMs | 70 | function | 1 |  |
+| **pickEligibleAd** | 75 | function | 2 | First eligible campaign, or null when a popup would feel like spam. |
+| **markShown** | 100 | function | 2 |  |
+| **markDismissed** | 111 | function | 1 |  |
 
 ### lib/shop/modal-ad-storage.ts
 
@@ -2510,8 +2509,10 @@
 | **promosOf** | 52 | function | 5 |  |
 | **promoOptions** | 62 | function | 2 | Promo codes an admin can put up as a prize. |
 | visitorToken | 79 | function | 1 |  |
-| **drawLimited** | 96 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
-| **drawPrize** | 106 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
+| visitorHashOf | 95 | function | 2 |  |
+| **knownVisitorHash** | 98 | function | 1 | Hash of a visitor who has already drawn, or null. |
+| **drawLimited** | 104 | function | 2 | True when this address has drawn too often today, over the wheel and all games. |
+| **drawPrize** | 114 | function | 2 | One prize per visitor (cookie) and game in `repeatDays`; a second try answers with the first prize. |
 
 ### lib/shop/promo-dates.ts
 
@@ -2700,7 +2701,7 @@
 |---|--:|---|--:|---|
 | **sendCartLetter** | 26 | function | 2 |  |
 | currentLines | 58 | function | 1 | What of a stored cart can still be bought, with the shop's own names and prices. |
-| **remindCarts** | 74 | function | 1 | One letter per address a week, and none to somebody who has bought since. |
+| **remindCarts** | 81 | function | 1 | One letter per address a week, and none to somebody who has bought since. |
 
 ### lib/reminders/enabled.ts
 
@@ -2853,10 +2854,10 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **saveAbandonedCart** | 30 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
-| **getAbandonedCarts** | 106 | function | 3 |  |
-| **sendCartReminder** | 143 | function | 2 | Sends a reminder email to the visitor who abandoned the cart. |
-| **dismissAbandonedCarts** | 177 | function | 2 | Removes carts from the list (e.g. |
+| **saveAbandonedCart** | 31 | function | 1 | Public (storefront) action: upserts an abandoned-cart snapshot keyed by a client-generated token. |
+| **getAbandonedCarts** | 108 | function | 3 |  |
+| **sendCartReminder** | 145 | function | 2 | Sends a reminder email to the visitor who abandoned the cart. |
+| **dismissAbandonedCarts** | 179 | function | 2 | Removes carts from the list (e.g. |
 
 ### app/actions/cart.ts
 
@@ -2906,11 +2907,11 @@
 |---|--:|---|--:|---|
 | isRetryableCheckoutResult | 72 | function | 1 | A3: the order exists, but its gateway invoice is still being created. |
 | **CheckoutFlow** | 92 | component | 1 |  |
-| OwnerNote | 1729 | component | 1 |  |
-| SectionHeader | 1733 | component | 1 |  |
-| Field | 1757 | component | 1 |  |
-| OptionCard | 1782 | component | 1 |  |
-| OrderSuccess | 1823 | component | 1 |  |
+| OwnerNote | 1730 | component | 1 |  |
+| SectionHeader | 1734 | component | 1 |  |
+| Field | 1758 | component | 1 |  |
+| OptionCard | 1783 | component | 1 |  |
+| OrderSuccess | 1824 | component | 1 |  |
 
 ### components/shop/one-click-buy.tsx
 
@@ -3051,20 +3052,20 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| label | 19 | function | 3 |  |
-| row | 20 | function | 3 |  |
-| **orderRows** | 23 | function | 2 |  |
-| list | 26 | function | 1 |  |
-| customerHistory | 35 | function | 1 |  |
-| **orderScreen** | 47 | function | 3 |  |
-| ofCustomer | 98 | function | 1 |  |
-| confirm | 102 | function | 2 |  |
-| setStatus | 104 | function | 1 |  |
-| makeTtn | 110 | function | 1 |  |
-| isKind | 118 | function | 1 |  |
-| attention | 120 | function | 1 |  |
-| view | 135 | function | 1 |  |
-| change | 136 | function | 1 |  |
+| label | 20 | function | 3 |  |
+| row | 21 | function | 3 |  |
+| **orderRows** | 24 | function | 2 |  |
+| list | 27 | function | 1 |  |
+| customerHistory | 36 | function | 1 |  |
+| **orderScreen** | 48 | function | 3 |  |
+| ofCustomer | 99 | function | 1 |  |
+| confirm | 103 | function | 2 |  |
+| setStatus | 105 | function | 1 |  |
+| makeTtn | 111 | function | 1 |  |
+| isKind | 119 | function | 1 |  |
+| attention | 121 | function | 1 |  |
+| view | 136 | function | 1 |  |
+| change | 137 | function | 1 |  |
 
 ### lib/bot/products.ts
 
@@ -3855,52 +3856,52 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **listOrders** | 36 | function | 6 |  |
-| **getOrderStats** | 128 | function | 2 |  |
-| **getOrder** | 141 | function | 3 |  |
-| **searchProductsForOrder** | 171 | function | 1 | Product search for the order builder. |
-| addHistory | 234 | function | 3 |  |
-| **getOpsQueue** | 244 | function | 1 |  |
-| **bulkUpdateOrderStatus** | 300 | function | 1 |  |
-| **refundOrder** | 329 | function | 1 |  |
-| **createOrder** | 360 | function | 2 |  |
-| **updateOrderStatus** | 602 | function | 4 |  |
-| **updateOrderPayment** | 754 | function | 2 |  |
-| **updateOrderDelivery** | 896 | function | 3 |  |
-| **updateOrderNote** | 986 | function | 1 |  |
+| **listOrders** | 38 | function | 6 |  |
+| **getOrderStats** | 130 | function | 2 |  |
+| **getOrder** | 143 | function | 3 |  |
+| **searchProductsForOrder** | 180 | function | 1 | Product search for the order builder. |
+| addHistory | 243 | function | 3 |  |
+| **getOpsQueue** | 253 | function | 1 |  |
+| **bulkUpdateOrderStatus** | 309 | function | 1 |  |
+| **refundOrder** | 338 | function | 1 |  |
+| **createOrder** | 369 | function | 2 |  |
+| **updateOrderStatus** | 611 | function | 4 |  |
+| **updateOrderPayment** | 763 | function | 2 |  |
+| **updateOrderDelivery** | 905 | function | 3 |  |
+| **updateOrderNote** | 995 | function | 1 |  |
 
 ### app/actions/shop.ts
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| needsVariantChoice | 67 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
-| localizedProductName | 71 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
-| cancelUnpaidCheckout | 80 | function | 1 | Online order whose gateway invoice could not be created. |
-| setGuestAccessCookie | 97 | function | 1 |  |
-| guestTokenFromCookie | 113 | function | 1 |  |
-| issueGuestAccessToken | 126 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
-| isSameShopper | 137 | function | 2 | An idempotency key only repeats the shopper's own submit. |
-| canAccessGuestOrder | 142 | function | 2 |  |
-| actionClientIp | 154 | function | 4 | Client IP for server actions (no Request object available — use headers). |
-| readUtmAttribution | 161 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
-| variantLabel | 186 | function | 1 |  |
-| getBaseUrl | 196 | function | 1 | Public base URL for building gateway callback/return links. |
-| pickLiveGateway | 210 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
-| waitForInvoicePaymentUrl | 301 | function | 1 |  |
-| buildIdempotentCheckoutResult | 342 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
-| **createStorefrontOrder** | 396 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
-| **createOneClickOrder** | 1032 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
-| **getOrderNumberByGuestToken** | 1350 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
-| **getOrderByNumber** | 1360 | function | 4 |  |
-| **checkOrderPaymentStatus** | 1378 | function | 1 | Storefront "check payment status" button on the pay/return page. |
-| orderOwnership | 1475 | function | 3 | Order history is keyed by the account only. |
-| **getMyOrders** | 1479 | function | 4 |  |
-| **getMyOrderSummary** | 1532 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
-| **getMyOrderDetail** | 1549 | function | 2 |  |
-| resolveFeedbackProductId | 1577 | function | 2 | Validates a public product id and confirms the product exists. |
-| **submitReview** | 1594 | function | 2 |  |
-| **submitQuestion** | 1638 | function | 2 |  |
-| isFeedbackRateLimited | 1669 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
+| needsVariantChoice | 68 | function | 2 | Same rule as listingNeedsSizeChoice() on the storefront. |
+| localizedProductName | 72 | function | 2 | Product name in the shopper's language: it goes into the order, the emails and the receipt. |
+| cancelUnpaidCheckout | 81 | function | 1 | Online order whose gateway invoice could not be created. |
+| setGuestAccessCookie | 98 | function | 1 |  |
+| guestTokenFromCookie | 114 | function | 1 |  |
+| issueGuestAccessToken | 127 | function | 3 | Issues a fresh guest access token for an order: stores only its SHA-256 hash on the order row and puts the plaintext token in the cookie. |
+| isSameShopper | 138 | function | 2 | An idempotency key only repeats the shopper's own submit. |
+| canAccessGuestOrder | 143 | function | 2 |  |
+| actionClientIp | 155 | function | 4 | Client IP for server actions (no Request object available — use headers). |
+| readUtmAttribution | 162 | function | 2 | Reads the utm_attribution cookie written by lib/shop/utm.ts on landing, so the order this checkout produces is tagged with whichever campai… |
+| variantLabel | 187 | function | 1 |  |
+| getBaseUrl | 197 | function | 1 | Public base URL for building gateway callback/return links. |
+| pickLiveGateway | 212 | function | 1 | Picks the gateway that should handle an "online" storefront payment: active, not in test mode, configured, and one we know how to invoice. |
+| waitForInvoicePaymentUrl | 303 | function | 1 |  |
+| buildIdempotentCheckoutResult | 344 | function | 1 | Success payload for an already-created order found by idempotency key (lookup hit or unique-violation winner): payment URL, requisites prev… |
+| **createStorefrontOrder** | 398 | function | 2 | Creates a storefront order: validates stock against the DB (never trusts client prices), decrements inventory, links the customer + account… |
+| **createOneClickOrder** | 1034 | function | 2 | One-click ("Купити в 1 клік") order: name + phone only, no cart, no promo, no online payment — the manager calls back and confirms delivery… |
+| **getOrderNumberByGuestToken** | 1352 | function | 1 | Resolves a guest access token (the pf_last_order cookie value) to its order number via the stored SHA-256 hash. |
+| **getOrderByNumber** | 1362 | function | 4 |  |
+| **checkOrderPaymentStatus** | 1380 | function | 1 | Storefront "check payment status" button on the pay/return page. |
+| orderOwnership | 1477 | function | 3 | Order history is keyed by the account only. |
+| **getMyOrders** | 1481 | function | 4 |  |
+| **getMyOrderSummary** | 1534 | function | 1 | Dashboard aggregates over ALL of the shopper's orders (no LIMIT): the real order count and lifetime spend. |
+| **getMyOrderDetail** | 1551 | function | 2 |  |
+| resolveFeedbackProductId | 1579 | function | 2 | Validates a public product id and confirms the product exists. |
+| **submitReview** | 1596 | function | 2 |  |
+| **submitQuestion** | 1640 | function | 2 |  |
+| isFeedbackRateLimited | 1671 | function | 2 | Shared per-IP limiter for the storefront review/question forms (server actions can't read the IP from a Request object, so resolve it via h… |
 
 ### app/admin/attention/page.tsx
 
@@ -6672,6 +6673,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **failFor** | 6 | function | 14 | fail() with the message in the language the app asked for (?locale= or x-locale). |
+
+### lib/api/shop-redirect.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **redirectInShop** | 6 | function | 2 | Sends the browser to a page of the shop. |
+| **redirectToReturnPage** | 11 | function | 4 | The return page of a payment; `/checkout/return` finds the order itself when no number came. |
 
 ### lib/browser-storage.ts
 

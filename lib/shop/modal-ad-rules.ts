@@ -1,6 +1,7 @@
 import { stripLocalePrefix } from '@/lib/i18n/config'
 
-export type ModalPageType = 'home' | 'catalog' | 'product' | 'cart' | 'quiet'
+/** `other`: articles, favorites, information pages: they belong to "all pages" only. */
+export type ModalPageType = 'home' | 'catalog' | 'product' | 'cart' | 'other' | 'quiet'
 
 export type ModalFrequency = 'every' | 'session' | 'days'
 
@@ -47,16 +48,17 @@ export function classifyStorefrontPath(pathname: string): ModalPageType {
     path.startsWith('/order/') ||
     path === '/sign-in' ||
     path === '/login' ||
+    path === '/unsubscribe' ||
     path === '/setup' ||
     path.startsWith('/setup/')
   ) {
     return 'quiet'
   }
   if (path === '/') return 'home'
-  if (path === '/catalog' || path.startsWith('/catalog/')) return 'catalog'
+  if (path === '/catalog' || path.startsWith('/catalog/') || path.startsWith('/category/')) return 'catalog'
   if (path.startsWith('/product/')) return 'product'
   if (path === '/cart') return 'cart'
-  return 'quiet'
+  return 'other'
 }
 
 function matchesPage(ad: ModalAdCap, page: ModalPageType): boolean {

@@ -33,6 +33,14 @@ describe('classifyStorefrontPath', () => {
     expect(classifyStorefrontPath('/ru/checkout/pay/ABC')).toBe('quiet')
     expect(classifyStorefrontPath('/account/orders')).toBe('quiet')
     expect(classifyStorefrontPath('/order/1')).toBe('quiet')
+    expect(classifyStorefrontPath('/unsubscribe')).toBe('quiet')
+  })
+
+  it('counts a category as the catalog, and other pages only for "all pages"', () => {
+    expect(classifyStorefrontPath('/ru/category/sofas')).toBe('catalog')
+    for (const path of ['/articles/how-to', '/favorites', '/about']) expect(classifyStorefrontPath(path)).toBe('other')
+    expect(pickEligibleAd([extra], 'other', emptyCapState(), 1)).toBeNull()
+    expect(pickEligibleAd([{ ...extra, targetPages: ['all'] }], 'other', emptyCapState(), 1)?.id).toBe(extra.id)
   })
 })
 

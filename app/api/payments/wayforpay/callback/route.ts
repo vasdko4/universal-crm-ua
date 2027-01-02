@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { redirectToReturnPage } from '@/lib/api/shop-redirect'
 import { db } from '@/lib/db'
 import { paymentGateways } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
@@ -16,16 +17,8 @@ export const maxDuration = 60
 // Service URL as approvedUrl/declinedUrl. Forward the shopper to the proper
 // return page instead of showing a 404.
 export async function GET(req: Request) {
-  const url = new URL(req.url)
-  const orderRef = url.searchParams.get('orderReference') || url.searchParams.get('order')
-  return redirectToReturn(req, orderRef ?? '')
-}
-
-// 303 turns the browser's POST navigation into a GET on the return page.
-function redirectToReturn(req: Request, orderReference: string) {
-  const target = new URL('/checkout/return', new URL(req.url).origin)
-  if (orderReference) target.searchParams.set('orderReference', orderReference)
-  return NextResponse.redirect(target, 303)
+  const { searchParams } = new URL(req.url)
+  return redirectToReturnPage(searchParams.get('orderReference') || searchParams.get('order'))
 }
 
 // WayForPay redirects the shopper's browser to returnUrl with a POST. If the
@@ -103,13 +96,13 @@ export async function POST(req: Request) {
   // The secret key is stored encrypted at rest (lib/secrets.ts).
   const secret = decryptSecret(((gateway?.config ?? {}) as Record<string, string>).merchantSecretKey)
   if (!secret) {
-    if (browserNav) return redirectToReturn(req, bodyOrderRef)
+    if (browserNav) return redirectToReturnPage(bodyOrderRef)
     return NextResponse.json({ error: 'gateway not configured' }, { status: 400 })
   }
 
   const result = wayforpayVerifyCallback(secret, body)
   if (!result.valid || !result.orderReference) {
-    if (browserNav) return redirectToReturn(req, bodyOrderRef)
+    if (browserNav) return redirectToReturnPage(bodyOrderRef)
     return NextResponse.json({ error: 'invalid signature' }, { status: 400 })
   }
 
@@ -117,7 +110,7 @@ export async function POST(req: Request) {
   // settle it and do not ack: WayForPay retries the callback, and a retry
   // carrying a known status settles normally. Log it for the admin.
   if (result.status == null) {
-    if (browserNav) return redirectToReturn(req, result.orderReference)
+    if (browserNav) return redirectToReturnPage(result.orderReference)
     await reportError(
       'payments.wayforpay-callback',
       new Error(
@@ -137,7 +130,7 @@ export async function POST(req: Request) {
     raw: result.raw,
   })
 
-  if (browserNav) return redirectToReturn(req, result.orderReference)
+  if (browserNav) return redirectToReturnPage(result.orderReference)
 
   // Acknowledge with the signed response WayForPay requires.
   return NextResponse.json(wayforpayCallbackResponse(secret, result.orderReference))

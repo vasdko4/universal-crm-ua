@@ -92,6 +92,14 @@ async function visitorToken(): Promise<string> {
   return token
 }
 
+const visitorHashOf = (token: string) => createHash('sha256').update(token).digest('hex')
+
+/** Hash of a visitor who has already drawn, or null. Sets no cookie: pages may ask for it. */
+export async function knownVisitorHash(): Promise<string | null> {
+  const token = (await cookies()).get(VISITOR_COOKIE)?.value ?? ''
+  return /^[a-f0-9]{48}$/.test(token) ? visitorHashOf(token) : null
+}
+
 /** True when this address has drawn too often today, over the wheel and all games. */
 export async function drawLimited(): Promise<boolean> {
   const ip = clientIpFromHeaders(await headers())
@@ -109,7 +117,7 @@ export async function drawPrize(game: string, config: WheelConfig, locale: Local
   const segments = liveSegments(config.segments, promos)
   if (!segments.length) return { ok: false, reason: 'closed' }
 
-  const visitorHash = createHash('sha256').update(await visitorToken()).digest('hex')
+  const visitorHash = visitorHashOf(await visitorToken())
   const spin = await db.transaction(async (tx) => {
     // Two clicks at once must not draw two prizes.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${visitorHash}, 0))`)

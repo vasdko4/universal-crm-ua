@@ -694,6 +694,7 @@ export function CheckoutFlow({
         email: looksLikeEmail(email) ? email.trim() : undefined,
         items: items.map((i) => ({
           productId: i.id,
+          variantId: i.variantId ?? null,
           name: i.variantLabel ? `${i.name} (${i.variantLabel})` : i.name,
           price: i.price,
           quantity: i.quantity,

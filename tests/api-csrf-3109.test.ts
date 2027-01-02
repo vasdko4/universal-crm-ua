@@ -125,7 +125,8 @@ describe('CSRF exclusions (deliberate, audit #5)', () => {
     expect(source('app/api/payments/wayforpay/callback/route.ts')).not.toContain('csrfCheck')
     // The WayForPay return path only resolves + 303-redirects (GET in the
     // callback route); its POST is the signed server-to-server callback.
-    expect(source('app/api/payments/wayforpay/callback/route.ts')).toContain('303')
+    expect(source('app/api/payments/wayforpay/callback/route.ts')).toContain('redirectToReturnPage')
+    expect(source('lib/api/shop-redirect.ts')).toContain('303')
   })
 
   it('cron routes are GET-only + CRON_SECRET — no csrfCheck', () => {

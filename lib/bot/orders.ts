@@ -7,6 +7,7 @@ import { btn, chunk, cut, esc, home, idOf, lines, link, pager, uah, when, type A
 import { pool } from '@/lib/db'
 import { carrierTrackingUrl, digitsPhone } from '@/lib/delivery/ttn'
 import { getAdminDictionary } from '@/lib/i18n/admin/dictionaries'
+import { serverMessage } from '@/lib/i18n/server-messages'
 import { getDeliveryMethodLabel, getOrderStatusLabel, getPaymentMethodLabel, getPaymentStatusLabel, ORDER_STATUS_TRANSITIONS, type OrderStatus } from '@/lib/order-status'
 import { ATTENTION_KINDS, getAttentionGroups, type AttentionKind } from '@/lib/orders/attention'
 import { splitOrderNote } from '@/lib/payments/public-requisites'
@@ -70,7 +71,7 @@ export async function orderScreen(user: BotUser, rawId: string): Promise<Screen>
     o.trackingNumber && `📮 ТТН: ${tracking ? `<a href="${esc(tracking)}">${esc(o.trackingNumber)}</a>` : esc(o.trackingNumber)}${o.deliveryStatus ? ` · ${esc(o.deliveryStatus)}` : ''}`,
     comment && `💬 ${esc(cut(comment, 400))}`,
     history.length > 0 && `\n<b>Останні зміни</b>`,
-    ...history.slice(0, 3).map((h) => `${when(h.createdAt)} · ${esc(cut(h.message ?? '', 120))}`),
+    ...history.slice(0, 3).map((h) => `${when(h.createdAt)} · ${esc(cut(serverMessage(h.message ?? '', 'uk'), 120))}`),
   )
 
   const rows: Button[][] = []
