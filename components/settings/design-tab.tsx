@@ -170,7 +170,7 @@ export function DesignSection({ data, setData, t }: SectionProps) {
           value={data.defaultLocale}
           onValueChange={(v) => setData((d) => ({ ...d, defaultLocale: v }))}
         >
-          <SelectTrigger className="max-w-xs">
+          <SelectTrigger aria-label={t.defaultLangTitle} className="max-w-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -189,7 +189,7 @@ export function DesignSection({ data, setData, t }: SectionProps) {
             setData((d) => ({ ...d, localePromptMode: v === 'modal' ? 'modal' : 'browser' }))
           }
         >
-          <SelectTrigger className="max-w-xs">
+          <SelectTrigger aria-label={t.localePromptTitle} className="max-w-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

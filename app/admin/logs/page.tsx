@@ -9,8 +9,8 @@ export default async function AdminLogsPage() {
   const initial = await getAdminLogs()
 
   return (
-    <main className="flex flex-col gap-6 p-4 md:p-6">
+    <div className="flex flex-col gap-6 p-4 md:p-6">
       <LogsViewer initial={initial} />
-    </main>
+    </div>
   )
 }

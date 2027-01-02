@@ -116,7 +116,10 @@ body:has([data-style='minimal']) {
     color: var(--primary-foreground);
   }
   & .tpl-btn-main:hover {
-    background: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+    background: var(--primary);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--primary) 88%, var(--foreground));
+    }
   }
   & .tpl-btn-alt {
     border-color: color-mix(in oklab, currentColor 30%, transparent);
@@ -144,7 +147,10 @@ body:has([data-style='minimal']) {
     justify-content: space-between;
     gap: 0.75rem;
     border-radius: calc(var(--radius) * 0.7);
-    background: color-mix(in oklab, var(--card) 94%, transparent);
+    background: var(--card);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--card) 94%, transparent);
+    }
     padding: 0.5rem 0.75rem;
     color: var(--card-foreground);
     font-size: 0.8125rem;
@@ -372,7 +378,10 @@ body:has([data-style='minimal']) {
   & .tpl-footer {
     --card: var(--deep);
     --foreground: var(--deep-foreground);
-    --muted-foreground: color-mix(in oklab, var(--deep-foreground) 76%, var(--deep));
+    --muted-foreground: var(--deep-foreground);
+    @supports (color: color-mix(in oklab, red, red)) {
+      --muted-foreground: color-mix(in oklab, var(--deep-foreground) 76%, var(--deep));
+    }
     --border: color-mix(in oklab, var(--deep-foreground) 16%, var(--deep));
     --primary: var(--pop);
     --primary-foreground: var(--pop-foreground);
@@ -650,7 +659,10 @@ body:has([data-style='minimal']) {
     padding: 1.125rem;
   }
   & .tpl-benefit:nth-child(even) {
-    background: color-mix(in oklab, var(--pop) 32%, var(--background));
+    background: var(--background);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--pop) 32%, var(--background));
+    }
   }
   & .tpl-benefit-icon {
     border-radius: 999px;
@@ -688,7 +700,10 @@ body:has([data-style='minimal']) {
 /* ---------- tech: dark bento ---------- */
 
 [data-style='tech'] {
-  --line: color-mix(in oklab, var(--primary) 22%, var(--border));
+  --line: var(--border);
+  @supports (color: color-mix(in oklab, red, red)) {
+    --line: color-mix(in oklab, var(--primary) 22%, var(--border));
+  }
   --hl: clamp(1.875rem, 8vw, 3.2rem);
 
   & .tpl-tech-panel {
@@ -852,7 +867,10 @@ body:has([data-style='minimal']) {
   }
   & .tpl-header button:not(.tpl-catalog-btn, [type='submit']):hover,
   & .tpl-header a[class*='size-10']:hover {
-    background: color-mix(in oklab, var(--deep-foreground) 14%, transparent);
+    background: transparent;
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--deep-foreground) 14%, transparent);
+    }
     color: var(--deep-foreground);
   }
 
@@ -967,7 +985,10 @@ body:has([data-style='minimal']) {
   }
   & .tpl-header button:not(.tpl-catalog-btn, [type='submit']):hover,
   & .tpl-header a[class*='size-10']:hover {
-    background: color-mix(in oklab, var(--deep-foreground) 14%, transparent);
+    background: transparent;
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--deep-foreground) 14%, transparent);
+    }
     color: var(--deep-foreground);
   }
   & .tpl-header {
@@ -1414,7 +1435,10 @@ body:has([data-style='minimal']) {
   --hero-bg: var(--secondary);
   --hero-fg: var(--foreground);
   --hero-muted: var(--muted-foreground);
-  --hero-line: color-mix(in oklab, var(--hero-fg) 18%, transparent);
+  --hero-line: transparent;
+  @supports (color: color-mix(in oklab, red, red)) {
+    --hero-line: color-mix(in oklab, var(--hero-fg) 18%, transparent);
+  }
   --pic-radius: var(--radius);
   position: relative;
   background: var(--hero-bg);
@@ -1452,7 +1476,10 @@ body:has([data-style='minimal']) {
 [data-style='bold'] .tpl-hero {
   --hero-bg: var(--deep);
   --hero-fg: var(--deep-foreground);
-  --hero-muted: color-mix(in oklab, var(--deep-foreground) 82%, var(--deep));
+  --hero-muted: var(--deep-foreground);
+  @supports (color: color-mix(in oklab, red, red)) {
+    --hero-muted: color-mix(in oklab, var(--deep-foreground) 82%, var(--deep));
+  }
 }
 /* Inset card instead of a full-width field. */
 :is([data-style='soft'], [data-style='tech'], [data-style='market']) .tpl-hero-wrap {
@@ -2074,7 +2101,10 @@ span.tpl-logo-plate[data-tone='light'] {
   & .tpl-gallery-thumb,
   & .blk-cat-photo,
   & .tpl-spotlight-media {
-    background: color-mix(in oklab, var(--muted) 70%, var(--background));
+    background: var(--muted);
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, var(--muted) 70%, var(--background));
+    }
   }
   & .tpl-gallery,
   & .tpl-gallery-thumb {
@@ -2120,7 +2150,10 @@ span.tpl-logo-plate[data-tone='light'] {
     border-radius: 999px;
   }
   & .tpl-card-fav {
-    background: color-mix(in oklab, white 82%, transparent);
+    background: white;
+    @supports (color: color-mix(in oklab, red, red)) {
+      background: color-mix(in oklab, white 82%, transparent);
+    }
     box-shadow: none;
   }
   & .tpl-card-foot {
@@ -2363,7 +2396,10 @@ span.tpl-logo-plate[data-tone='light'] {
 
 /* market: a light first screen for calm niches */
 :is([data-template='pharmacy'], [data-template='food'], [data-template='appliances'], [data-template='autoparts']) .tpl-hero {
-  --hero-bg: color-mix(in oklab, var(--primary) 13%, var(--card));
+  --hero-bg: var(--card);
+  @supports (color: color-mix(in oklab, red, red)) {
+    --hero-bg: color-mix(in oklab, var(--primary) 13%, var(--card));
+  }
   --hero-fg: var(--foreground);
   --hero-muted: var(--muted-foreground);
 
@@ -2396,7 +2432,10 @@ span.tpl-logo-plate[data-tone='light'] {
   @media (min-width: 1024px) {
     & .tpl-utility {
       background: var(--secondary);
-      color: color-mix(in oklab, var(--foreground) 78%, var(--secondary));
+      color: var(--foreground);
+      @supports (color: color-mix(in oklab, red, red)) {
+        color: color-mix(in oklab, var(--foreground) 78%, var(--secondary));
+      }
     }
     & .tpl-header .hd-row {
       gap: 2rem;
@@ -2509,7 +2548,10 @@ body:has([data-style='soft']) .tpl-bottom-nav {
 body:has([data-style='bold']) .tpl-bottom-nav {
   border-top: 0;
   background: var(--deep);
-  --muted-foreground: color-mix(in oklab, var(--deep-foreground) 78%, var(--deep));
+  --muted-foreground: var(--deep-foreground);
+  @supports (color: color-mix(in oklab, red, red)) {
+    --muted-foreground: color-mix(in oklab, var(--deep-foreground) 78%, var(--deep));
+  }
   --primary: var(--pop);
   --primary-foreground: var(--pop-foreground);
 }

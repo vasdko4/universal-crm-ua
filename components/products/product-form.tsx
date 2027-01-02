@@ -376,7 +376,7 @@ export function ProductForm({
               <div className="flex flex-col gap-2">
                 <Label>{t.salesTypeLabel}</Label>
                 <Select value={form.salesType} onValueChange={(v) => set('salesType', v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.salesTypeLabel}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -545,7 +545,7 @@ export function ProductForm({
               <div className="flex flex-col gap-2">
                 <Label>{t.currencyLabel}</Label>
                 <Select value={form.currency} onValueChange={(v) => set('currency', v)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.currencyLabel}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -693,7 +693,7 @@ export function ProductForm({
                   value={form.siteGroupId || 'none'}
                   onValueChange={(v) => set('siteGroupId', v === 'none' ? '' : v)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.siteGroupLabel}>
                     <SelectValue placeholder={t.notSelected} />
                   </SelectTrigger>
                   <SelectContent>
@@ -712,7 +712,7 @@ export function ProductForm({
                   value={form.marketplaceCategoryId || 'none'}
                   onValueChange={(v) => set('marketplaceCategoryId', v === 'none' ? '' : v)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.marketplaceCategoryLabel}>
                     <SelectValue placeholder={t.notSelected} />
                   </SelectTrigger>
                   <SelectContent>

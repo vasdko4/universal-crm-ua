@@ -17,7 +17,7 @@ export default async function AdminCronPage() {
   })
 
   return (
-    <main className="flex flex-col gap-6 p-4 md:p-6">
+    <div className="flex flex-col gap-6 p-4 md:p-6">
       <CronManager initial={initial} t={dict.cron} />
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="font-semibold text-foreground">{dict.cron.backupsTitle}</h2>
@@ -35,6 +35,6 @@ export default async function AdminCronPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   )
 }

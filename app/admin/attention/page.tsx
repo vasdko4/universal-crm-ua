@@ -14,7 +14,7 @@ export default async function AttentionPage() {
   const tag = user.locale === 'ru' ? 'ru-RU' : 'uk-UA'
 
   return (
-    <main className="flex flex-col gap-6 p-4 md:p-8">
+    <div className="flex flex-col gap-6 p-4 md:p-8">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t.title}</h1>
         <p className="text-sm text-muted-foreground">{t.subtitle}</p>
@@ -65,6 +65,6 @@ export default async function AttentionPage() {
           )}
         </section>
       ))}
-    </main>
+    </div>
   )
 }

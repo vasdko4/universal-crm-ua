@@ -267,7 +267,7 @@ export function OrdersList({
             applyFilters({ status: v, page: 1 })
           }}
         >
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger aria-label={t.statusPlaceholder} className="w-full sm:w-48">
             <SelectValue placeholder={t.statusPlaceholder} />
           </SelectTrigger>
           <SelectContent>
@@ -286,7 +286,7 @@ export function OrdersList({
             applyFilters({ payment: v, page: 1 })
           }}
         >
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger aria-label={t.paymentFilter} className="w-full sm:w-44">
             <SelectValue placeholder={t.paymentFilter} />
           </SelectTrigger>
           <SelectContent>
@@ -450,7 +450,7 @@ export function OrdersList({
                 <div className="w-full md:w-44">
                   {canEdit ? (
                     <Select value={o.status} onValueChange={(v) => (v === 'cancelled' ? setCancelId(o.id) : handleStatusChange(o.id, v))} disabled={isPending}>
-                      <SelectTrigger>
+                      <SelectTrigger aria-label={t.statusPlaceholder}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

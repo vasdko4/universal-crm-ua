@@ -222,7 +222,7 @@ function UsersTab({
             <div className="flex flex-col gap-2">
               <Label>{t.roleLabel}</Label>
               <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v })}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t.roleLabel}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -326,7 +326,7 @@ function UserRow({
                   })
                 }
               >
-                <SelectTrigger className="h-8 w-full">
+                <SelectTrigger aria-label={t.roleLabel} className="h-8 w-full">
                   <SelectValue>{roleName(user.role)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -353,7 +353,7 @@ function UserRow({
             })
           }
         >
-          <SelectTrigger className="h-8 w-44">
+          <SelectTrigger aria-label={t.roleLabel} className="h-8 w-44">
             <SelectValue>{roleName(user.role)}</SelectValue>
           </SelectTrigger>
           <SelectContent>

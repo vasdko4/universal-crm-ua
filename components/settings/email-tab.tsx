@@ -115,7 +115,7 @@ export function EmailSection({ data, setData, t, unsaved }: SectionProps & { uns
               set(host ? { provider: v, smtpHost: host, smtpPort: '587' } : { provider: v })
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger aria-label={t.providerLabel}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

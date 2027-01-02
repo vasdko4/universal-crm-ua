@@ -31,7 +31,10 @@
   --foreground: var(--blk-fg);
   --card: var(--blk-bg);
   --card-foreground: var(--blk-fg);
-  --muted-foreground: color-mix(in oklab, var(--blk-fg) 95%, var(--blk-bg));
+  --muted-foreground: var(--blk-fg);
+  @supports (color: color-mix(in oklab, red, red)) {
+    --muted-foreground: color-mix(in oklab, var(--blk-fg) 95%, var(--blk-bg));
+  }
   --border: color-mix(in oklab, var(--blk-fg) 22%, var(--blk-bg));
   --primary: var(--blk-fg);
   --primary-foreground: var(--blk-bg);

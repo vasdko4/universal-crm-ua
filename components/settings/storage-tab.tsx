@@ -157,7 +157,7 @@ export function StorageSection({ data, setData, t }: SectionProps) {
           onValueChange={(v) => set({ driver: v === 's3' ? 's3' : 'local' })}
           disabled={!canEdit}
         >
-          <SelectTrigger>
+          <SelectTrigger aria-label={t.storageDriverLabel}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

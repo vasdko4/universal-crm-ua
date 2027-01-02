@@ -483,6 +483,7 @@ export function ImportManager({
               accept=".csv,.xml"
               className="sr-only"
               id="import-file"
+              aria-label={t.import.uploadCardTitle}
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 // Otherwise the same file, corrected and chosen again, is ignored.

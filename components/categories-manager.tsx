@@ -354,7 +354,7 @@ export function CategoriesManager({ categories }: { categories: CategoryWithCoun
                   value={form.parentId || 'none'}
                   onValueChange={(v) => setForm((f) => ({ ...f, parentId: v === 'none' ? '' : v }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t.parentCategory}>
                     <SelectValue placeholder={t.none} />
                   </SelectTrigger>
                   <SelectContent>
