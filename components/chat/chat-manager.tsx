@@ -94,7 +94,7 @@ export function ChatManager({ initial }: { initial: ChatThread[] }) {
 
   const thread = threads.find((x) => x.id === selected)
   const when = (iso: string) =>
-    new Date(iso).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    new Date(iso).toLocaleString(locale === 'ru' ? 'ru-RU' : 'uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 
   return (
     <div className="flex flex-col gap-6">

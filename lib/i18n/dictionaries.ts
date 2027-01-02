@@ -687,6 +687,7 @@ export type Dictionary = {
     phoneSaveError: string
     phoneExit: string
     continueWithGoogle: string
+    googleFailed: string
     orDivider: string
     dialogTitle: string
     tabLogin: string
@@ -1390,6 +1391,7 @@ const uk: Dictionary = {
     phoneSaveError: 'Не вдалося зберегти номер',
     phoneExit: 'Вийти',
     continueWithGoogle: 'Продовжити з Google',
+    googleFailed: 'Не вдалося увійти через Google. Спробуйте ще раз або увійдіть з паролем.',
     orDivider: 'або',
     dialogTitle: 'Особистий кабінет',
     tabLogin: 'Вхід',
@@ -2096,6 +2098,7 @@ const ru: Dictionary = {
     phoneSaveError: 'Не удалось сохранить номер',
     phoneExit: 'Выйти',
     continueWithGoogle: 'Продолжить с Google',
+    googleFailed: 'Не удалось войти через Google. Попробуйте ещё раз или войдите с паролем.',
     orDivider: 'или',
     dialogTitle: 'Личный кабинет',
     tabLogin: 'Вход',

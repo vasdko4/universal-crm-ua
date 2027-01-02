@@ -2,7 +2,7 @@
 
 <!-- Сгенерировано: pnpm map. Не править руками. -->
 
-Всего 2977. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
+Всего 2979. Сигнатуры, вызовы и таблицы: `functions.jsonl` или `pnpm map:find <имя>`. **Жирным** выделены экспортируемые. «Вызовов» — число мест в коде, где функция используется (без тестов).
 
 ## i18n — Локализация uk/ru
 
@@ -66,8 +66,8 @@
 |---|--:|---|--:|---|
 | **isLocale** | 7 | function | 5 |  |
 | **normalizeLocale** | 11 | function | 8 |  |
-| **localizedPath** | 23 | function | 90 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
-| **stripLocalePrefix** | 30 | function | 8 | Strips a leading /ru locale prefix from a path, if present. |
+| **localizedPath** | 23 | function | 91 | Prefixes a site-relative path with the /ru segment for the 'ru' locale. |
+| **stripLocalePrefix** | 30 | function | 10 | Strips a leading /ru locale prefix from a path, if present. |
 | **pickLocalized** | 47 | function | 13 | Pick a localized value from bilingual DB fields with fallback. |
 | **localizeContent** | 57 | function | 4 | A page or article for the public API: texts in one language, without the *Ru columns. |
 | **ownMeta** | 76 | function | 2 | Meta title/description of a page or article: one field, written for the main language. |
@@ -76,8 +76,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| **getDictionary** | 2125 | function | 43 |  |
-| **fillTemplate** | 2135 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
+| **getDictionary** | 2128 | function | 43 |  |
+| **fillTemplate** | 2138 | function | 10 | Fills `{{name}}`-style placeholders in a dictionary string, e.g. |
 
 ### lib/i18n/plural.ts
 
@@ -372,8 +372,8 @@
 
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
-| GoogleIcon | 10 | component | 1 |  |
-| **GoogleSignInButton** | 38 | component | 3 | "Continue with Google" button + "or" divider. |
+| GoogleIcon | 11 | component | 1 |  |
+| **GoogleSignInButton** | 39 | component | 3 | "Continue with Google" button + "or" divider. |
 
 ### components/shop/auth/login-form.tsx
 
@@ -5874,6 +5874,13 @@
 | Функция | Строка | Вид | Вызовов | Описание |
 |---|--:|---|--:|---|
 | **adsItemId** | 5 | function | 3 | One id of a product for Google: the feed of Merchant Center and every event of the shop must name it alike, or remarketing cannot find the… |
+
+### lib/shop/after-login.ts
+
+| Функция | Строка | Вид | Вызовов | Описание |
+|---|--:|---|--:|---|
+| **afterLoginPath** | 5 | function | 2 | Where a sign-in leads: the page that asked for it, back to the checkout, otherwise the account. |
+| **googleLoginFailed** | 12 | function | 1 | Google sent the visitor back without signing them in. |
 
 ### lib/shop/arcade/bright-games.ts
 

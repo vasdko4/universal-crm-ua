@@ -6,6 +6,7 @@ import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/lib/i18n/client'
 import { localizedPath } from '@/lib/i18n/config'
+import { afterLoginPath } from '@/lib/shop/after-login'
 
 function GoogleIcon() {
   return (
@@ -37,10 +38,12 @@ function GoogleIcon() {
  */
 export function GoogleSignInButton({ withDivider = true }: { withDivider?: boolean }) {
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   const { dict, locale } = useI18n()
 
   async function signInWithGoogle() {
     setLoading(true)
+    setFailed(false)
     try {
       // Google refuses to render its sign-in page inside an iframe (the v0
       // preview runs in one), so we request the OAuth URL without redirecting
@@ -48,11 +51,12 @@ export function GoogleSignInButton({ withDivider = true }: { withDivider?: boole
       const inIframe = typeof window !== 'undefined' && window.self !== window.top
       const { data, error } = await authClient.signIn.social({
         provider: 'google',
-        callbackURL: localizedPath('/account', locale),
+        callbackURL: afterLoginPath(window.location.pathname, window.location.search, locale),
         errorCallbackURL: localizedPath('/account/login', locale) + '?error=google',
         disableRedirect: true,
       })
       if (error || !data?.url) {
+        setFailed(true)
         setLoading(false)
         return
       }
@@ -63,6 +67,7 @@ export function GoogleSignInButton({ withDivider = true }: { withDivider?: boole
         window.location.assign(data.url)
       }
     } catch {
+      setFailed(true)
       setLoading(false)
     }
   }
@@ -80,6 +85,11 @@ export function GoogleSignInButton({ withDivider = true }: { withDivider?: boole
         {loading ? <Loader2 className="size-4 animate-spin" /> : <GoogleIcon />}
         {dict.auth.continueWithGoogle}
       </Button>
+      {failed && (
+        <p className="mt-2 text-sm text-destructive" role="alert">
+          {dict.auth.googleFailed}
+        </p>
+      )}
       {withDivider && (
         <div className="my-4 flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
